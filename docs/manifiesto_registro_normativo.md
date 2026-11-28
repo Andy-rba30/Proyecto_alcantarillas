@@ -61,10 +61,11 @@ el archivo cambia.
 
 | id | Documento | Páginas | SHA-1 | Por qué no se registra |
 |---|---|---|---|---|
+| `AASHTO_GREEN_BOOK_2011` | A Policy on Geometric Design of Highways and Streets (Green Book), 6th Edition | 906 | `ed89f4c06e3e49a550f7621d623a78eeb18d6f41` | lo agrego el dueño al repositorio central de normas para otro proyecto; ninguna fase de la hoja de ruta v8 ni ninguna verificacion de M1 a M10 cita un numeral suyo. El diseño geometrico de la via es dato de este proyecto, no calculo |
 | `MDCTA_2016` | Manual de Dispositivos de Control del Transito Automotor para Calles y Carreteras | 532 | `58b948b70ca1fd28e133559471b2a4dba28afb1c` | es la norma de señalizacion vial (señales, marcas, semaforos); ninguna fase de la v8 ni ninguna verificacion de M1 a M10 cita un numeral suyo. La demarcacion del derecho de via que el DG-2018 §304.07.03 remite a la RM 404-2011-MTC/02 tampoco pasa por este manual |
 | `MSV_2017` | Manual de Seguridad Vial (2017) | 461 | `cc47c736c38503005a85966002a3ed267524b240` | ninguna fase de la hoja de ruta v8 cita un numeral suyo: trata la seguridad vial de la plataforma (barreras, zonas despejadas, señalizacion), no el drenaje transversal. Lo unico que roza al proyecto es la zona despejada junto a cabezales y aletas, y la v8 no la evalua |
 
-**Estado final (T-12):** 25 fuentes presentes y 2 PDF censados, todos en el repositorio de normas y ninguno en este; 12 fuentes citadas sin PDF (§2).
+**Estado final (T-12):** 25 fuentes presentes y 3 PDF censados, todos en el repositorio de normas y ninguno en este; 12 fuentes citadas sin PDF (§2).
 
 ## 2. Fuentes que se citan y NO están en el repositorio de normas
 
