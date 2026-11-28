@@ -327,28 +327,31 @@ def _cpu_de_import_cli() -> float:
     MEDIA-2). Con `.pyc` obsoletos o ausentes y `PYTHONDONTWRITEBYTECODE=1`
     en el entorno, cada subproceso recompilaba unos 130 modulos y la medida
     subia de 0.25 s a 1.0-1.4 s sin que `import cli` costase mas. Los hijos
-    escriben su bytecode en una carpeta temporal propia
-    (`PYTHONPYCACHEPREFIX`, con la escritura permitida) y una corrida de
-    calentamiento, que no cuenta, la llena: la medida no depende del estado
-    del `__pycache__` del arbol ni de lo que el entorno exporte.
-    """
-    import tempfile
+    tienen permitido escribir su bytecode y una corrida de calentamiento,
+    que no cuenta, renueva los `.pyc` obsoletos del `__pycache__` del arbol
+    (ignorado por git): la medida no depende de su estado ni de lo que el
+    entorno exporte.
 
+    NO SE USA `PYTHONPYCACHEPREFIX` (resello de `c307316`, ficha WIN-05): con
+    una carpeta propia el hijo dejaba de leer tambien los `.pyc` de la
+    biblioteca estandar, y la medida subia unos 50 ms (0.22-0.27 s contra
+    0.27-0.34 s en la misma maquina y el mismo arbol) sin que `import cli`
+    costase mas: el paso `-m aislado` daba rojo un tic de reloj por encima
+    del presupuesto.
+    """
     programa = ("import sys, time; sys.modules['weasyprint'] = None\n"
                 "t0 = time.process_time(); import cli\n"
                 "print(repr(time.process_time() - t0))")
-    with tempfile.TemporaryDirectory(prefix="pyc_import_cli_") as cache:
-        entorno = {k: v for k, v in os.environ.items()
-                   if k != "PYTHONDONTWRITEBYTECODE"}
-        entorno["PYTHONPYCACHEPREFIX"] = cache
-        medidas = []
-        for _ in range(1 + CORRIDAS_IMPORT_CLI):   # la primera calienta
-            hecho = subprocess.run(
-                [sys.executable, "-c", programa], env=entorno,
-                cwd=RAIZ, capture_output=True, text=True, encoding="utf-8",
-                timeout=120)
-            assert hecho.returncode == 0, hecho.stderr[-2000:]
-            medidas.append(float(hecho.stdout.strip().splitlines()[-1]))
+    entorno = {k: v for k, v in os.environ.items()
+               if k != "PYTHONDONTWRITEBYTECODE"}
+    medidas = []
+    for _ in range(1 + CORRIDAS_IMPORT_CLI):   # la primera calienta
+        hecho = subprocess.run(
+            [sys.executable, "-c", programa], env=entorno,
+            cwd=RAIZ, capture_output=True, text=True, encoding="utf-8",
+            timeout=120)
+        assert hecho.returncode == 0, hecho.stderr[-2000:]
+        medidas.append(float(hecho.stdout.strip().splitlines()[-1]))
     mejor = min(medidas[1:], default=None)
     assert mejor is not None, "ninguna corrida devolvio su tiempo de CPU"
     return mejor
