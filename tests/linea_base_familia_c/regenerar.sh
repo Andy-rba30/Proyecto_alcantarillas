@@ -103,6 +103,12 @@ set -e
 # en Windows, sin esto, `punto_cajon.py` usa cp1252 y muere en el primer «⁰»
 # (ronda 3 de Windows; la CLI ya lo hace sola, `cli.salida_en_utf8`).
 export PYTHONIOENCODING=utf-8
+# EL INTERPRETE, el que diga `PYTHON` y si no `python3` (uso a mano, CI de
+# Linux). El test pasa el suyo (`sys.executable`): en Git Bash de Windows
+# `python3` es el alias de la Microsoft Store, que sale con 49 sin escribir
+# nada, y aunque hubiera otro Python la linea base se mediria con un
+# interprete distinto del de la suite (auditoria de v2.0.0, ficha WIN-05).
+PY="${PYTHON:-python3}"
 DIR="${1:-tests/linea_base_familia_c}"
 mkdir -p "$DIR"
 EXT="tests/linea_base_familia_c/entradas_ampliadas.json"
@@ -132,12 +138,12 @@ if sed -b '' </dev/null >/dev/null 2>&1; then
 fi
 
 # --- 1 · la corrida ESTRECHA de C0, sin tocar -------------------------------
-python3 cli.py tests/ejemplo_puntos.csv --luz 2.75 --alcance perfil \
+"$PY" cli.py tests/ejemplo_puntos.csv --luz 2.75 --alcance perfil \
         --json "$TMP/informe.json" \
         --html "$TMP/memoria.html" > "$TMP/cli.txt" 2>&1 || true
 
 # --- 2 · la corrida ANCHA, a nivel de perfil --------------------------------
-python3 cli.py tests/ejemplo_puntos.csv --luz 2.75 --alcance perfil \
+"$PY" cli.py tests/ejemplo_puntos.csv --luz 2.75 --alcance perfil \
         --datos-externos "$EXT" \
         --json "$TMP/informe_ancho.json" \
         --html "$TMP/memoria_ancha.html" \
@@ -154,7 +160,7 @@ python3 cli.py tests/ejemplo_puntos.csv --luz 2.75 --alcance perfil \
 # comando con que se reprodujo la regresion de C1, y produce el
 # DatoInvalidoError cuyo `campo` y cuyo `motivo` se imprimen en el JSON y en
 # el HTML. Sin ella, un renombre de esos dos textos vuelve a ser invisible.
-python3 cli.py tests/ejemplo_puntos.csv --luz 2.75 --alcance perfil \
+"$PY" cli.py tests/ejemplo_puntos.csv --luz 2.75 --alcance perfil \
         --declarar 'diametros_normalizados={"inicio": -0.90, "paso": 0.15}' \
         --json "$TMP/informe_err.json" > "$TMP/cli_err.txt" 2>&1 || true
 
@@ -163,7 +169,7 @@ python3 cli.py tests/ejemplo_puntos.csv --luz 2.75 --alcance perfil \
 # ejecutan en vez de diferirse.
 # T-12: la misma invocacion escribe tambien la memoria RESUMIDA, la vista
 # para imprimir de ESTA corrida (`--html-resumida`), y la linea base la fija.
-python3 cli.py tests/ejemplo_puntos.csv --luz 2.75 --alcance expediente \
+"$PY" cli.py tests/ejemplo_puntos.csv --luz 2.75 --alcance expediente \
         --datos-externos "$EXT" \
         --json "$TMP/informe_exp.json" \
         --html "$TMP/memoria_exp.html" \
@@ -182,7 +188,7 @@ python3 cli.py tests/ejemplo_puntos.csv --luz 2.75 --alcance expediente \
 # ninguna corrida de la CLI llegaba a dimensionar un marco con lo que dice
 # el archivo.
 sed 's/^C-01,\(.*\),$/C-01,\1,38.30/' tests/ejemplo_puntos.csv > "$TMP/puntos_c.csv"
-python3 cli.py "$TMP/puntos_c.csv" --luz 2.75 --alcance perfil \
+"$PY" cli.py "$TMP/puntos_c.csv" --luz 2.75 --alcance perfil \
         --datos-externos "$EXT" \
         --json "$TMP/informe_c.json" > "$TMP/cli_c.txt" 2>&1 || true
 
@@ -192,7 +198,7 @@ python3 cli.py "$TMP/puntos_c.csv" --luz 2.75 --alcance perfil \
 # quedarse con el archivo de la corrida anterior.
 # Se lanza con `-m` desde la raiz, como todo lo que importa del paquete
 # `src` (EXT-9): como script, `sys.path[0]` seria su propio directorio.
-python3 -m tests.linea_base_familia_c.punto_cajon > "$TMP/cajon.html"
+"$PY" -m tests.linea_base_familia_c.punto_cajon > "$TMP/cajon.html"
 
 # Los patrones son especificos a proposito: un barrido de fechas generico
 # pisaria texto normativo. Medido en C0: en el HTML hay TRES fechas y las tres
@@ -213,7 +219,7 @@ norm () {
 # por que no es una bandera de la CLI). Una memoria de un proyecto real no
 # puede llevarla, y la suite la compara igual que el resto del archivo.
 rotular () {
-  norm "$1" | python3 -m tests.apoyo.rotulo_fixture
+  norm "$1" | "$PY" -m tests.apoyo.rotulo_fixture
 }
 norm "$TMP/cli.txt"           > "$DIR/cli_perfil.txt"
 rotular "$TMP/memoria.html"   > "$DIR/memoria_perfil.html"

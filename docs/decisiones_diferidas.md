@@ -10836,4 +10836,13 @@ impreso que no es de cálculo: la huella de los criterios.
 - **Qué haría falta:** nada en código; el par sellado (`9280 passed, 29
   skipped` sobre `4bf340f`) no se remide por esto, y el sello de los
   documentos generados se rehace en el próximo cierre con suite completa.
+- **Añadido en el resello (rama `claude/resello-c307316`):** la suite completa
+  sobre `c307316` lanzada desde Git Bash dio `5 errors` en
+  `tests/test_linea_base.py`: con `sh` en PATH el test corre `regenerar.sh`,
+  y su `python3` era el alias de la Microsoft Store (sale con 49 sin
+  escribir nada). El par de `4bf340f` los tenía como `skipped` porque allí
+  no había `sh`. `regenerar.sh` usa ahora `${PYTHON:-python3}` (a mano y en
+  la CI de Linux no cambia) y el test le pasa `sys.executable`: la línea
+  base se compara con la salida del mismo intérprete que corre la suite.
+  Ningún número de la línea base se movió (los cinco pasan sin regenerar).
 - **Dónde vive:** `tests/test_ext8_rendimiento_gui.py::_cpu_de_import_cli`

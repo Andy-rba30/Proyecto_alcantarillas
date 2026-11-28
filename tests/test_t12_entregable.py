@@ -403,7 +403,7 @@ def test_la_advertencia_la_pone_el_generador_y_no_el_programa():
     M11 solo si alguien lo mete donde no va.
     """
     script = (LINEA_BASE / "regenerar.sh").read_text(encoding="utf-8")
-    assert "python3 -m tests.apoyo.rotulo_fixture" in script
+    assert '"$PY" -m tests.apoyo.rotulo_fixture' in script
     from tests.apoyo.fuente_m11 import rutas_m11
     for fuente in (*rutas_m11(), RAIZ / "cli.py",
                    *sorted((RAIZ / "src" / "plantillas").glob("*.html"))):

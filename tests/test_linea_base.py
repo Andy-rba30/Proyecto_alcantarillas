@@ -67,6 +67,7 @@ declara las tres decisiones de C5 que toma prestadas para poder correr.
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -99,6 +100,13 @@ MOTIVO_SIN_SH = (
     "interprete la linea base no se puede regenerar para compararla (tipico "
     "en Windows sin Git Bash ni WSL)")
 
+# EL PYTHON DEL SCRIPT ES EL DE LA SUITE, no el `python3` que haya en PATH. En
+# Git Bash de Windows `python3` es el alias de la Microsoft Store: con `sh`
+# presente el script salia con 49 sin escribir nada y los cinco tests daban
+# ERROR (auditoria de v2.0.0, ficha WIN-05); y aun con otro Python en PATH la
+# linea base se compararia con la salida de un interprete distinto del medido.
+ENTORNO_DEL_SCRIPT = {**os.environ, "PYTHON": sys.executable}
+
 # Los generados. `regenerar.sh`, `README.md` y `entradas_ampliadas.json` son
 # ENTRADAS del proceso, no salidas, y por eso no se comparan.
 NO_GENERADOS = {"regenerar.sh", "README.md", "entradas_ampliadas.json",
@@ -123,7 +131,7 @@ def recien_generada(tmp_path_factory):
     if SIN_SH:
         pytest.skip(MOTIVO_SIN_SH)
     destino = tmp_path_factory.mktemp("linea_base")
-    r = subprocess.run([SH, str(SCRIPT), str(destino)], cwd=RAIZ,
+    r = subprocess.run([SH, str(SCRIPT), str(destino)], cwd=RAIZ, env=ENTORNO_DEL_SCRIPT,
                        capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 0, (
         f"`regenerar.sh` fallo con codigo {r.returncode}.\n"
@@ -205,7 +213,7 @@ def test_la_corrida_es_determinista(recien_generada, tmp_path):
         assert not distintos_de_lo_comprometido
         return
     segunda = tmp_path / "segunda"
-    r = subprocess.run([SH, str(SCRIPT), str(segunda)], cwd=RAIZ,
+    r = subprocess.run([SH, str(SCRIPT), str(segunda)], cwd=RAIZ, env=ENTORNO_DEL_SCRIPT,
                        capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 0, r.stderr
     distintos = [f.name for f in sorted(recien_generada.iterdir())
