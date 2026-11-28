@@ -1,6 +1,6 @@
-# Validación con HY-8: procedimiento para que el autor lo corra (T-11)
+# Validación con HY-8: procedimiento y corrida del autor (T-11)
 
-> **DOCUMENTO GENERADO — no se edita a mano.** Lo escribe `python -m tests.apoyo.validacion_externa --escribir` y `tests/test_t11_validacion_externa.py` lo regenera y lo compara. **HY-8 no está en el entorno de la cadena T y este documento NO afirma ningún resultado de HY-8**: dice qué entradas de cada punto hay que cargar, qué salida comparar y con qué tolerancia. Las entradas son las de la corrida del juego de la validación integral, que son **DATOS DE PRUEBA, NO DEL PROYECTO** (`tests/fixtures/juego_validacion_integral.py`).
+> **DOCUMENTO GENERADO — no se edita a mano.** Lo escribe `python -m tests.apoyo.validacion_externa --escribir` y `tests/test_t11_validacion_externa.py` lo regenera y lo compara. §1 a §5 dicen qué entradas de cada punto hay que cargar en HY-8, qué salida comparar y con qué tolerancia. §6 y §7 traen **la corrida que el autor hizo con HY-8 8.0.1.2 (build del 18 de febrero de 2025) el 2026-11-28**: las cifras de HY-8 son las que HY-8 imprimió (`tests/fixtures/corrida_hy8.py`), y la diferencia y el juicio los calcula este generador contra las cifras del programa del commit que lo regenera. Las entradas son las de la corrida del juego de la validación integral, que son **DATOS DE PRUEBA, NO DEL PROYECTO** (`tests/fixtures/juego_validacion_integral.py`).
 
 ## 1. Qué se valida y qué no
 
@@ -44,51 +44,67 @@ Ninguna norma fija estas cifras. Son un **criterio del proyecto**, propuesto por
 4. La **velocidad de salida** se informa **sin veredicto** donde el programa no la saca del mismo modo que HY-8 (columna «¿Lleva veredicto?» de §4): bajo control de entrada el programa da la estimación alta de la regla de doble n y HY-8 la del perfil del barril. Donde sí lleva veredicto (control de salida, sección de salida con el mismo tirante) se juzga con las bandas de la regla 1, por la misma razón que HW: lectura de T-11 sobre la decisión del dueño, que nombra HW y HW/D.
 5. La **versión de HY-8** y la **fecha de la corrida** son campo obligatorio del encabezado de cada tabla de §6: sin ellas la tabla no vale.
 
-## 6. Cómo dejar escrito el resultado
+## 6. El resultado de la corrida
 
-Una tabla por punto, con este encabezado y estas filas; las columnas de HY-8, la diferencia y el juicio las llena el autor. Si un número del programa cambia, este documento cambia con él: la comparación vale para el commit cuyo sello lleve.
+Una tabla por punto. La columna HY-8 es la lectura de su «Culvert Summary Table» en la fila del caudal de diseño, impresa en pies y convertida a metros (0.01 ft = 3 mm; en metros HY-8 imprime ±5 mm); HW de HY-8 = «Headwater Elevation» − cota de fondo de la entrada. La diferencia y el juicio los calcula el generador (§5): si un número del programa cambia, este documento cambia con él, y la comparación vale para el commit cuyo sello lleve. Desborde: «Roadway Discharge» = 0 en los cuatro puntos hasta 1.3·Q; las cuatro corridas son comparables.
 
-### A-01 — versión de HY-8: ______ · fecha de la corrida: ______ (obligatorios)
-
-| Magnitud | Programa | HY-8 | Diferencia (%) | Juicio (§5) |
-|---|---|---|---|---|
-| HW que gobierna (m) | 1.042 | | | |
-| HW/D que gobierna | 1.158 | | | |
-| Control | entrada | | | |
-| HW control de entrada (m) | 1.042 | | | |
-| HW control de salida (m) | 0.993 | | | |
-| Velocidad a la salida (m/s) — sin veredicto | 3.040 | | | |
-
-### A-02 — versión de HY-8: ______ · fecha de la corrida: ______ (obligatorios)
+### A-01 — versión de HY-8: 8.0.1.2 (build del 18 de febrero de 2025) · fecha de la corrida: 2026-11-28 (obligatorios) · tipo de flujo: 5-S2n
 
 | Magnitud | Programa | HY-8 | Diferencia (%) | Juicio (§5) |
 |---|---|---|---|---|
-| HW que gobierna (m) | 0.572 | | | |
-| HW/D que gobierna | 0.636 | | | |
-| Control | entrada | | | |
-| HW control de entrada (m) | 0.572 | | | |
-| HW control de salida (m) | no se forma | | | |
-| Velocidad a la salida (m/s) — sin veredicto | 2.681 | | | |
+| HW que gobierna (m) | 1.042 | 1.044 | +0.23 | coincide |
+| HW/D que gobierna | 1.158 | 1.160 | +0.23 | coincide |
+| Control | entrada | entrada | — | coincide |
+| HW control de entrada (m) | 1.042 | 1.045 | +0.33 | coincide |
+| HW control de salida (m) | 0.993 | 0.863 | -13.15 | discrepancia |
+| Velocidad a la salida (m/s) — sin veredicto | 3.040 | 2.472 | -18.69 | sin veredicto (§5, regla 4) |
+| Tirante normal, n máx. (m) | 0.627 | 0.625 | -0.36 | informativo |
+| Tirante crítico (m) | 0.640 | 0.640 | +0.02 | informativo |
 
-### B-01 — versión de HY-8: ______ · fecha de la corrida: ______ (obligatorios)
+**A-01, HW control de salida (m).** Causa identificada: el tirante de salida h_o de HW = H + h_o − S·L. El programa usa la aproximación del HDS-5, h_o = max(TW, (d_c + D)/2) = (0.640 + 0.900)/2 = 0.770 m; HY-8 calcula el perfil del barril y su tirante de salida es el crítico, d_c = 0.640 m. La diferencia entre las dos, (D − d_c)/2 = 0.130 m, es la de las cargas, 0.131 m. Con HW/D = 1.10, entre 0.75 y 1.2, la fuente admite la aproximación con cautela: «If a more accurate headwater is necessary, backwater calculations (Section 3.5) should be used to check the result from the approximate method» (HDS-5 3.ª ed., núm. 3.3.3, pág. impresa 3.24, PDF 106; hoja de ruta §4.3, `NOR-HDS-05`). HY-8 hace ese cálculo. El programa queda del lado seguro (carga mayor) y esta carga no gobierna el punto: el control y la carga que gobierna coinciden.
 
-| Magnitud | Programa | HY-8 | Diferencia (%) | Juicio (§5) |
-|---|---|---|---|---|
-| HW que gobierna (m) | 0.232 | | | |
-| HW/D que gobierna | 0.258 | | | |
-| Control | entrada | | | |
-| HW control de entrada (m) | 0.232 | | | |
-| HW control de salida (m) | no se forma | | | |
-| Velocidad a la salida (m/s) — sin veredicto | 1.809 | | | |
-
-### C-01 — versión de HY-8: ______ · fecha de la corrida: ______ (obligatorios)
+### A-02 — versión de HY-8: 8.0.1.2 (build del 18 de febrero de 2025) · fecha de la corrida: 2026-11-28 (obligatorios) · tipo de flujo: 1-S2n
 
 | Magnitud | Programa | HY-8 | Diferencia (%) | Juicio (§5) |
 |---|---|---|---|---|
-| HW que gobierna (m) | 0.623 | | | |
-| HW/D que gobierna | 0.692 | | | |
-| Control | salida | | | |
-| HW control de entrada (m) | 0.590 | | | |
-| HW control de salida (m) | 0.623 | | | |
-| Velocidad a la salida (m/s) | 1.728 | | | |
+| HW que gobierna (m) | 0.572 | 0.582 | +1.70 | coincide |
+| HW/D que gobierna | 0.636 | 0.646 | +1.70 | coincide |
+| Control | entrada | entrada | — | coincide |
+| HW control de entrada (m) | 0.572 | 0.579 | +1.24 | coincide |
+| HW control de salida (m) | no se forma | 0.314 | — | no comparable: el programa no la forma (§4) |
+| Velocidad a la salida (m/s) — sin veredicto | 2.681 | 2.167 | -19.16 | sin veredicto (§5, regla 4) |
+| Tirante normal, n máx. (m) | 0.336 | 0.335 | -0.16 | informativo |
+| Tirante crítico (m) | 0.403 | 0.402 | -0.20 | informativo |
+
+### B-01 — versión de HY-8: 8.0.1.2 (build del 18 de febrero de 2025) · fecha de la corrida: 2026-11-28 (obligatorios) · tipo de flujo: 1-JS1t
+
+| Magnitud | Programa | HY-8 | Diferencia (%) | Juicio (§5) |
+|---|---|---|---|---|
+| HW que gobierna (m) | 0.232 | 0.236 | +1.92 | coincide |
+| HW/D que gobierna | 0.258 | 0.263 | +1.92 | coincide |
+| Control | entrada | entrada | — | coincide |
+| HW control de entrada (m) | 0.232 | 0.238 | +2.48 | coincide |
+| HW control de salida (m) | no se forma | 0.119 | — | no comparable: el programa no la forma (§4) |
+| Velocidad a la salida (m/s) — sin veredicto | 1.809 | 0.512 | -71.69 | sin veredicto (§5, regla 4) |
+| Tirante normal, n máx. (m) | 0.140 | 0.140 | +0.07 | informativo |
+| Tirante crítico (m) | 0.175 | 0.174 | -0.61 | informativo |
+
+### C-01 — versión de HY-8: 8.0.1.2 (build del 18 de febrero de 2025) · fecha de la corrida: 2026-11-28 (obligatorios) · tipo de flujo: 3-M2t
+
+| Magnitud | Programa | HY-8 | Diferencia (%) | Juicio (§5) |
+|---|---|---|---|---|
+| HW que gobierna (m) | 0.623 | 0.624 | +0.14 | coincide |
+| HW/D que gobierna | 0.692 | 0.693 | +0.14 | coincide |
+| Control | salida | salida | — | coincide |
+| HW control de entrada (m) | 0.590 | 0.573 | -2.90 | coincide |
+| HW control de salida (m) | 0.623 | 0.622 | -0.20 | coincide |
+| Velocidad a la salida (m/s) | 1.728 | 1.728 | +0.03 | coincide |
+| Tirante normal, n máx. (m) | 0.425 | 0.424 | -0.26 | informativo |
+| Tirante crítico (m) | 0.371 | 0.372 | +0.18 | informativo |
+
+## 7. Resumen
+
+- **La carga que gobierna, su HW/D y el tipo de control**: 12 de 12 comparaciones coinciden.
+- **Todas las magnitudes con veredicto**: coinciden 18; para explicar, 0; discrepancias, 1. Cada fila que no coincide lleva su causa debajo de su tabla.
+- **Sin veredicto o no comparables**: las velocidades que el programa no saca del mismo modo que HY-8 (§5, regla 4) y la carga de control de salida donde el programa no la forma (§4).
 

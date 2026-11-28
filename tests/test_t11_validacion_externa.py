@@ -153,12 +153,19 @@ def test_cada_cifra_publicada_de_hec14_esta_escrita_en_su_pagina(clave):
 
 
 # ===========================================================================
-# HY-8: el procedimiento no afirma ningun resultado
+# HY-8: el procedimiento y la corrida del autor (ficha T11-04)
 # ===========================================================================
 
-def test_el_procedimiento_de_hy8_no_afirma_resultados(juego):
+def test_el_procedimiento_de_hy8_trae_la_corrida_del_autor(juego):
+    """
+    Hasta el cierre de WIN-05 el documento decia «NO afirma ningun resultado
+    de HY-8». Ahora trae la corrida del autor, con la version y la fecha que
+    la regla 5 exige, y las cifras de HY-8 salen del fixture, no del texto.
+    """
+    from tests.fixtures import corrida_hy8 as C
     texto = VE.generar_hy8(juego)
-    assert "NO afirma ningún resultado de HY-8" in texto
+    assert "NO afirma ningún resultado de HY-8" not in texto
+    assert f"HY-8 {C.VERSION_HY8}" in texto and C.FECHA_CORRIDA in texto
     assert "DATOS DE PRUEBA, NO DEL PROYECTO" in texto
     # Una fila de entradas y una de salidas por punto dimensionado.
     ids = [f["id"] for f in VE.filas_hy8(juego)]
@@ -254,3 +261,46 @@ def test_el_procedimiento_de_hy8_es_ejecutable(juego):
 
 def VE_volcado(informe):
     return V.volcado(informe)["puntos"]
+
+
+# ===========================================================================
+# HY-8: lo que la corrida del autor dice (ficha T11-04, cierre de WIN-05)
+# ===========================================================================
+
+def test_la_corrida_de_hy8_coincide_en_lo_que_gobierna(juego):
+    """
+    En los cuatro puntos, la carga que gobierna, su HW/D y el tipo de control
+    coinciden con HY-8 dentro del 3 %. Si un cambio del motor mueve una de
+    estas cifras fuera de la banda, este test lo dice antes que el documento.
+    """
+    comparacion = VE.comparacion_hy8(juego)
+    assert sorted(comparacion) == ["A-01", "A-02", "B-01", "C-01"]
+    for id_punto, filas in comparacion.items():
+        por_magnitud = {f["magnitud"]: f for f in filas}
+        for magnitud in ("HW que gobierna (m)", "HW/D que gobierna", "Control"):
+            assert por_magnitud[magnitud]["juicio"] == VE.JUICIO_COINCIDE, \
+                (id_punto, magnitud, por_magnitud[magnitud])
+
+
+def test_toda_fila_de_hy8_que_no_coincide_lleva_su_causa(juego):
+    """
+    §5, regla 1: lo que no coincide se explica o se investiga con su causa.
+    Hoy hay una sola: la carga de control de salida de A-01, que no gobierna
+    y cuya causa es la aproximacion de h_o del HDS-5 3.3.3.
+    """
+    comparacion = VE.comparacion_hy8(juego)
+    no_coinciden = [(i, f) for i, filas in comparacion.items() for f in filas
+                    if f["juicio"] in (VE.JUICIO_EXPLICAR,
+                                       VE.JUICIO_DISCREPANCIA)]
+    for id_punto, fila in no_coinciden:
+        assert fila["causa"] and fila["causa"] != VE.SIN_CAUSA, (id_punto, fila)
+    assert [(i, f["magnitud"], f["juicio"]) for i, f in no_coinciden] == [
+        ("A-01", "HW control de salida (m)", VE.JUICIO_DISCREPANCIA)]
+    causa = no_coinciden[0][1]["causa"]
+    assert "h_o" in causa and "3.3.3" in causa and "no gobierna" in causa
+    assert VE.SIN_CAUSA not in VE.generar_hy8(juego)
+
+
+def test_la_velocidad_con_veredicto_de_hy8_coincide_en_c01(juego):
+    c01 = {f["magnitud"]: f for f in VE.comparacion_hy8(juego)["C-01"]}
+    assert c01["Velocidad a la salida (m/s)"]["juicio"] == VE.JUICIO_COINCIDE

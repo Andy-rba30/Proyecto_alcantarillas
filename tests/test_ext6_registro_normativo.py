@@ -242,19 +242,21 @@ def test_el_repositorio_de_normas_enlazado_trae_todo_lo_que_el_registro_declara(
 
 
 def test_el_censo_de_presentes_sin_registrar_tiene_motivo_y_sha1_medido():
-    assert set(fu.PRESENTES_SIN_REGISTRAR) == {"MSV_2017", "MDCTA_2016"}
+    assert set(fu.PRESENTES_SIN_REGISTRAR) == {
+        "MSV_2017", "MDCTA_2016", "AASHTO_GREEN_BOOK_2011"}
     for p in fu.PRESENTES_SIN_REGISTRAR.values():
         assert p.por_que_no_se_registra.strip()
         assert p.que_lo_registraria.strip()
     # El sha1 se mide sobre el PDF, que desde T-12 solo esta en el repositorio
     # de normas: sin el enlace, esa mitad se salta (los textos ya se miraron).
     if not fu.directorios_de_normas():
-        pytest.skip("sin NORMAS_DIR: el sha1 de los dos PDF censados no se "
+        pytest.skip("sin NORMAS_DIR: el sha1 de los PDF censados no se "
                     "puede medir (ver CLAUDE.md)")
     for p in fu.PRESENTES_SIN_REGISTRAR.values():
         assert p.sha1 == sha1_de(fu.ruta_pdf(p)), p.id
     assert fu.PRESENTES_SIN_REGISTRAR["MSV_2017"].paginas_pdf == 461
     assert fu.PRESENTES_SIN_REGISTRAR["MDCTA_2016"].paginas_pdf == 532
+    assert fu.PRESENTES_SIN_REGISTRAR["AASHTO_GREEN_BOOK_2011"].paginas_pdf == 906
     assert "016-2016-MTC/14" in fu.PRESENTES_SIN_REGISTRAR["MDCTA_2016"].resolucion
 
 

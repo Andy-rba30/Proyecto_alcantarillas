@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **420** fichas del documento (`85` cerradas, `158` abiertas/parciales, `177` diferidas/declaradas).
+> Tabla derivada automáticamente de las **420** fichas del documento (`86` cerradas, `157` abiertas/parciales, `177` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -334,7 +334,7 @@ registro.
 | T11-01 | El juego de prueba entra sólo por las puertas de la CLI y no rellena ningún vacío del archivo | abierta / parcial |
 | T11-02 | La lista exacta de lo que detiene una etapa se MIDE sobre dos bases, y el contrato de entradas la repite en su §7 | abierta / parcial |
 | T11-03 | El escalón que no cabe bajo la subrasante es «no factible por rasante», con el delta de 7.A sólo cuando es geometría pura | abierta / parcial |
-| T11-04 | Validación externa: HDS-5 y HEC-14 contra sus ejemplos resueltos; HY-8 sólo como procedimiento, con la tolerancia que el dueño aceptó | abierta / parcial |
+| T11-04 | Validación externa: HDS-5 y HEC-14 contra sus ejemplos resueltos; HY-8 con la corrida del autor y la tolerancia que el dueño aceptó | cerrada |
 | T11-05 | La sensibilidad se mide con el barrido de PF-3 sobre el juego, una clave a la vez, y la lista se deriva del censo | abierta / parcial |
 | T11-06 | La hidrología calculada entra al índice de fórmulas con una tercera corrida de prueba | abierta / parcial |
 | T11-07 | El alcance declarado completa lo que el dueño dejó fuera | abierta / parcial |
@@ -7392,7 +7392,7 @@ y un test regenera cada uno.
   sección máxima supuesta, que el servicio no corre; para (6), decisión del dueño.
 - **Dónde vive:** `src/modulos/MD.py::_resumen_por_rasante`
 
-## T11-04 · Validación externa: HDS-5 y HEC-14 contra sus ejemplos resueltos; HY-8 sólo como procedimiento, con la tolerancia que el dueño aceptó
+## T11-04 · Validación externa: HDS-5 y HEC-14 contra sus ejemplos resueltos; HY-8 con la corrida del autor y la tolerancia que el dueño aceptó
 
 - **Cerrado (T-11):** `docs/validacion_hds5.md` se genera con los casos de `CP_HDS5_DG1` y la
   cuenta del test de T-2 (importada): 38 de 43 cifras dentro del 3 % de lectura, las cinco
@@ -7403,16 +7403,14 @@ y un test regenera cada uno.
   cifras, TODAS dentro del 1 % —la profundidad 3.3·D50 del apron SI cae sobre la frontera
   (0.495 frente a «0.50 m», redondeo de la fuente), y la comparación sin tolerancia la
   censaba fuera por 1e-17 (`TOL_FRONTERA_DE_BANDA`)—.
-- **Abierto:** HY-8 no está en el entorno: `docs/validacion_hy8.md` dice qué cargar por
-  punto (Roadway Data con la rasante de cada punto incluida), qué comparar y con qué
-  tolerancia, y no afirma ningún resultado. La tolerancia es la que el dueño ACEPTÓ el
-  2026-11-13 como **criterio del proyecto, NO normativo** (≤ 3 % coincide, 3–10 % se
-  explica, > 10 % discrepancia; sobre HW y HW/D; control distinto → explicar; velocidad sin
-  veredicto donde el programa no la saca del mismo modo; versión y fecha de HY-8
-  obligatorias), y un test fija las cinco reglas (corrección H5). Ningún ejemplo publicado
-  toca la transición 3.5 < q* < 4.0, el perfil de la lámina, V8 a presión, la Fase 8 ni el
-  cabezal.
-- **Qué haría falta:** que el autor corra HY-8 con ese procedimiento y deje sus tablas.
+- **Cerrado (ficha WIN-05):** HY-8. `docs/validacion_hy8.md` trae la corrida del autor
+  (HY-8 8.0.1.2, 2026-11-28; lecturas en `tests/fixtures/corrida_hy8.py`) y el generador
+  calcula diferencia y juicio. Coinciden en los cuatro puntos la carga que gobierna, su HW/D
+  y el control. La única discrepancia (salida de A-01) no gobierna y lleva su causa.
+- **Por qué:** HY-8 no estaba en el entorno de la cadena T; el autor lo corrió con el
+  procedimiento y la tolerancia que aceptó el 2026-11-13 (criterio del proyecto, no [N]).
+- **Qué haría falta:** nada. Afinar A-01 sería cambiar la aproximación h_o por el perfil
+  (`NOR-HDS-05`): cargas menos conservadoras y otra línea base.
 - **Dónde vive:** `tests/apoyo/validacion_externa.py::juicio_hy8`
 
 ## T11-05 · La sensibilidad se mide con el barrido de PF-3 sobre el juego, una clave a la vez, y la lista se deriva del censo
@@ -10814,35 +10812,20 @@ impreso que no es de cálculo: la huella de los criterios.
 
 ## WIN-05 · Observaciones de la auditoría de v2.0.0: codificación en `proceso/`, medida de `import cli` sin compilación y oráculo de ppp
 
-- **Cerrado (rama `fix/auditoria-v2-observaciones`, tras `5e73ae6`):** la
-  auditoría independiente de v2.0.0 (2026-11-28, Windows 11, 125 %) reprodujo
-  tres observaciones y se cierran sin mover ningún cálculo ni presupuesto:
-  (1) `proceso/` leía la salida de `git` y de `pytest` con la codificación
-  local (cp1252): `5e73ae6` y `proceso/verificar_sesion.py` dicen
-  `encoding="utf-8"`, y `proceso/tests` gana la guardia que `tests/` ya tenía
-  (`98676c2`), con el mismo detector; (2) `_cpu_de_import_cli` medía también la
-  recompilación cuando el árbol tenía `.pyc` obsoletos y el entorno exportaba
-  `PYTHONDONTWRITEBYTECODE=1` (1.0-1.4 s contra 0.25 s): los hijos escriben
-  su bytecode en una carpeta temporal y una corrida de calentamiento no
-  cuenta; el presupuesto de 0.30 s y las siete corridas no cambian;
-  (3) `test_c0` (`UI-4`) tomaba el esperado de `comp.factor_de_escala`, la
-  función que juzga: ahora sale de `GetDpiForWindow` y se exige que las dos
-  coincidan. `cli.__dir__` lista los nombres diferidos de `EXT-8-07`, y el
-  regenerador de este índice escribe LF también en Windows.
-- **Por qué:** con el entorno de la bitácora (`PYTHONIOENCODING=utf-8`, sin
-  modo UTF-8) `proceso/tests` daba `2 failed`; el paso `-m aislado` fallaba
-  por el estado del `__pycache__` y no por el import; y en `win32` un error
-  de escala de la GUI no lo habría visto ningún test.
-- **Qué haría falta:** nada en código; el par sellado (`9280 passed, 29
-  skipped` sobre `4bf340f`) no se remide por esto, y el sello de los
-  documentos generados se rehace en el próximo cierre con suite completa.
-- **Añadido en el resello (rama `claude/resello-c307316`):** la suite completa
-  sobre `c307316` lanzada desde Git Bash dio `5 errors` en
-  `tests/test_linea_base.py`: con `sh` en PATH el test corre `regenerar.sh`,
-  y su `python3` era el alias de la Microsoft Store (sale con 49 sin
-  escribir nada). El par de `4bf340f` los tenía como `skipped` porque allí
-  no había `sh`. `regenerar.sh` usa ahora `${PYTHON:-python3}` (a mano y en
-  la CI de Linux no cambia) y el test le pasa `sys.executable`: la línea
-  base se compara con la salida del mismo intérprete que corre la suite.
-  Ningún número de la línea base se movió (los cinco pasan sin regenerar).
+- **Cerrado (auditoría de v2.0.0 y su resello, 2026-11-28):** (1) `proceso/` leía la
+  salida de `git` y `pytest` con cp1252: dice `encoding="utf-8"` y gana la guardia de
+  `tests/` (`98676c2`). (2) `_cpu_de_import_cli` medía la recompilación con `.pyc`
+  obsoletos y `PYTHONDONTWRITEBYTECODE=1`: el hijo puede escribir bytecode y una corrida de
+  calentamiento no cuenta; sin `PYTHONPYCACHEPREFIX`, que le sumaba unos 50 ms. El
+  presupuesto de 0.30 s no cambia. (3) `test_c0` (`UI-4`) toma el esperado de
+  `GetDpiForWindow`, no de la función que juzga. (4) `regenerar.sh` usa `${PYTHON:-python3}`
+  y `test_linea_base` le pasa `sys.executable`: desde Git Bash, `python3` era el alias de la
+  Microsoft Store (5 errors); la línea base no se movió. (5) El Green Book del repositorio
+  central de normas se censa como de otro proyecto. (6) Los regeneradores de este índice y
+  de `validacion_*.md` escriben LF en Windows. (7) La corrida de HY-8 cierra T11-04.
+- **Por qué:** con el entorno de la bitácora cada uno daba rojo sin que el cálculo
+  estuviera mal, o dejaba sin ver un error real (la escala de la GUI en `win32`).
+- **Qué haría falta:** nada en código. El margen de `import cli` en esta máquina es
+  pequeño (0.22-0.30 s contra 0.30 s): si vuelve a fallar, medir antes de tocar el
+  presupuesto.
 - **Dónde vive:** `tests/test_ext8_rendimiento_gui.py::_cpu_de_import_cli`

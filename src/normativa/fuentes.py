@@ -1834,6 +1834,31 @@ PRESENTES_SIN_REGISTRAR: Dict[str, PdfPresenteSinRegistrar] = {
                 "como entregable del calculo; hoy no lo es"),
             # Verificada en el ejemplar: la PDF 2 imprime la RD 016-2016-MTC/14.
             resolucion="RD 016-2016-MTC/14"),
+        # EL REPOSITORIO DE NORMAS ES CENTRAL (ficha WIN-05): el dueño lo usa
+        # para varios proyectos, y este PDF entro (`5e1e614`, 2026-11-28) para
+        # otro. Se censa y no se registra: la guardia de PC-23 sigue pidiendo
+        # que todo PDF enlazado tenga un sitio, y el de este es «de otro
+        # proyecto». sha1 y paginas medidos sobre el ejemplar de ese commit.
+        PdfPresenteSinRegistrar(
+            id="AASHTO_GREEN_BOOK_2011",
+            titulo=("A Policy on Geometric Design of Highways and Streets "
+                    "(Green Book), 6th Edition"),
+            emisor="AASHTO",
+            archivo_pdf=("normas/AASHTO Green Book (6th Edition, 2011) - A "
+                         "Policy on Geometric Design of Highways and "
+                         "Streets.pdf"),
+            sha1="ed89f4c06e3e49a550f7621d623a78eeb18d6f41",
+            paginas_pdf=906,
+            por_que_no_se_registra=(
+                "lo agrego el dueño al repositorio central de normas para "
+                "otro proyecto; ninguna fase de la hoja de ruta v8 ni ninguna "
+                "verificacion de M1 a M10 cita un numeral suyo. El diseño "
+                "geometrico de la via es dato de este proyecto, no calculo"),
+            que_lo_registraria=(
+                "que una verificacion del proyecto necesitara un criterio "
+                "geometrico de la via (anchos, bermas, taludes de la "
+                "plataforma) con numeral del Green Book; entonces entra como "
+                "Fuente con paginacion medida y esa cita")),
     )
 }
 

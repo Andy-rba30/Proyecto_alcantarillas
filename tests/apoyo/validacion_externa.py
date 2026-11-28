@@ -50,6 +50,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from src.modelos import Magnitud, MaterialLecho, SeccionCircular
 from src.modulos import M6_proteccion as M6
+from tests.fixtures import corrida_hy8 as CORRIDA_HY8
 from tests.fixtures.casos_patron import CP_HDS5_DG1
 from tests.test_t2_hidraulica import _calcular_fila, _diferencia_relativa
 
@@ -634,17 +635,20 @@ def generar_hy8(informe: Any) -> str:
     discrepancia = f"{TOLERANCIA_HY8_DISCREPANCIA:.0%}"
     L: List[str] = []
     A = L.append
-    A("# Validación con HY-8: procedimiento para que el autor lo corra (T-11)")
+    A("# Validación con HY-8: procedimiento y corrida del autor (T-11)")
     A("")
     A("> **DOCUMENTO GENERADO — no se edita a mano.** Lo escribe "
       "`python -m tests.apoyo.validacion_externa --escribir` y "
       "`tests/test_t11_validacion_externa.py` lo regenera y lo compara. "
-      "**HY-8 no está en el entorno de la cadena T y este documento NO "
-      "afirma ningún resultado de HY-8**: dice qué entradas de cada punto "
-      "hay que cargar, qué salida comparar y con qué tolerancia. Las "
-      "entradas son las de la corrida del juego de la validación integral, "
-      "que son **DATOS DE PRUEBA, NO DEL PROYECTO** "
-      "(`tests/fixtures/juego_validacion_integral.py`).")
+      "§1 a §5 dicen qué entradas de cada punto hay que cargar en HY-8, qué "
+      "salida comparar y con qué tolerancia. §6 y §7 traen **la corrida que "
+      f"el autor hizo con HY-8 {CORRIDA_HY8.VERSION_HY8} el "
+      f"{CORRIDA_HY8.FECHA_CORRIDA}**: las cifras de HY-8 son las que HY-8 "
+      "imprimió (`tests/fixtures/corrida_hy8.py`), y la diferencia y el "
+      "juicio los calcula este generador contra las cifras del programa del "
+      "commit que lo regenera. Las entradas son las de la corrida del juego "
+      "de la validación integral, que son **DATOS DE PRUEBA, NO DEL "
+      "PROYECTO** (`tests/fixtures/juego_validacion_integral.py`).")
     A("")
     A("## 1. Qué se valida y qué no")
     A("")
@@ -788,35 +792,168 @@ def generar_hy8(informe: Any) -> str:
       "obligatorio del encabezado de cada tabla de §6: sin ellas la tabla no "
       "vale.")
     A("")
-    A("## 6. Cómo dejar escrito el resultado")
+    A("## 6. El resultado de la corrida")
     A("")
-    A("Una tabla por punto, con este encabezado y estas filas; las columnas "
-      "de HY-8, la diferencia y el juicio las llena el autor. Si un número "
-      "del programa cambia, este documento cambia con él: la comparación "
-      "vale para el commit cuyo sello lleve.")
+    A("Una tabla por punto. La columna HY-8 es la lectura de su «Culvert "
+      "Summary Table» en la fila del caudal de diseño, impresa en pies y "
+      "convertida a metros (0.01 ft = 3 mm; en metros HY-8 imprime ±5 mm); "
+      "HW de HY-8 = «Headwater Elevation» − cota de fondo de la entrada. La "
+      "diferencia y el juicio los calcula el generador (§5): si un número "
+      "del programa cambia, este documento cambia con él, y la comparación "
+      "vale para el commit cuyo sello lleve. Desborde: «Roadway Discharge» "
+      "= 0 en los cuatro puntos hasta 1.3·Q; las cuatro corridas son "
+      "comparables.")
     A("")
+    comparacion = comparacion_hy8(informe)
     for f in filas_hy8(informe):
-        d = volcado[f["id"]]["diseno"]
-        D = f["altura"]
-        A(f"### {f['id']} — versión de HY-8: ______ · fecha de la corrida: "
-          "______ (obligatorios)")
+        A(f"### {f['id']} — versión de HY-8: {CORRIDA_HY8.VERSION_HY8} · "
+          f"fecha de la corrida: {CORRIDA_HY8.FECHA_CORRIDA} (obligatorios) "
+          f"· tipo de flujo: {CORRIDA_HY8.FILAS_DE_DISENO[f['id']]['tipo_de_flujo']}")
         A("")
         A("| Magnitud | Programa | HY-8 | Diferencia (%) | Juicio (§5) |")
         A("|---|---|---|---|---|")
-        filas = [("HW que gobierna (m)", f"{d['HW_gobernante_m']:.3f}"),
-                 ("HW/D que gobierna", f"{d['HW_gobernante_m'] / D:.3f}"),
-                 ("Control", d["control_gobernante"]),
-                 ("HW control de entrada (m)", f"{d['HW_entrada_m']:.3f}"),
-                 ("HW control de salida (m)",
-                  "no se forma" if d.get("HW_salida_m") is None
-                  else f"{d['HW_salida_m']:.3f}")]
-        _como, veredicto = velocidad_hy8(d)
-        filas.append((f"Velocidad a la salida (m/s){'' if veredicto == 'sí' else ' — sin veredicto'}",
-                      f"{d['V_salida_m_s']:.3f}"))
-        for magnitud, valor in filas:
-            A(f"| {magnitud} | {valor} | | | |")
+        for fila in comparacion[f["id"]]:
+            A("| " + " | ".join(_celda(c) for c in (
+                fila["magnitud"], fila["programa"], fila["hy8"],
+                fila["diferencia"], fila["juicio"])) + " |")
         A("")
+        for fila in comparacion[f["id"]]:
+            if fila["causa"]:
+                A(f"**{f['id']}, {fila['magnitud']}.** {fila['causa']}")
+                A("")
+    A("## 7. Resumen")
+    A("")
+    cuenta = {j: 0 for j in (JUICIO_COINCIDE, JUICIO_EXPLICAR,
+                             JUICIO_DISCREPANCIA)}
+    for filas in comparacion.values():
+        for fila in filas:
+            if fila["juicio"] in cuenta:
+                cuenta[fila["juicio"]] += 1
+    gobierna = [fila for filas in comparacion.values() for fila in filas
+                if fila["magnitud"] in ("HW que gobierna (m)",
+                                        "HW/D que gobierna", "Control")]
+    A(f"- **La carga que gobierna, su HW/D y el tipo de control**: "
+      f"{sum(1 for x in gobierna if x['juicio'] == JUICIO_COINCIDE)} de "
+      f"{len(gobierna)} comparaciones coinciden.")
+    A(f"- **Todas las magnitudes con veredicto**: coinciden "
+      f"{cuenta[JUICIO_COINCIDE]}; para explicar, {cuenta[JUICIO_EXPLICAR]}; "
+      f"discrepancias, {cuenta[JUICIO_DISCREPANCIA]}. Cada fila que no "
+      "coincide lleva su causa debajo de su tabla.")
+    A("- **Sin veredicto o no comparables**: las velocidades que el programa "
+      "no saca del mismo modo que HY-8 (§5, regla 4) y la carga de control "
+      "de salida donde el programa no la forma (§4).")
+    A("")
     return "\n".join(L) + "\n"
+
+
+# ===========================================================================
+# La comparacion de la corrida de HY-8 del autor (§6 y §7)
+# ===========================================================================
+SIN_VEREDICTO = "sin veredicto (§5, regla 4)"
+NO_COMPARABLE = "no comparable: el programa no la forma (§4)"
+INFORMATIVO = "informativo"
+SIN_CAUSA = "SIN CAUSA DECLARADA (investigar)"
+
+
+def _causa_ho(d: Dict[str, Any], D: float, hw_hy8: float) -> str:
+    """
+    La causa de la discrepancia en la carga de control de salida cuando el
+    programa usa la aproximacion h_o = max(TW, (d_c + D)/2) y HY-8 calcula el
+    perfil (HDS-5 3.ª ed., num. 3.3.3, pag. impresa 3.24, PDF 106; registro
+    `HDS5_3ED.3.3.3#HO_1_2D`). Las cifras salen del volcado, no se escriben.
+    """
+    dc = d["y_critico_m"]
+    hw = d["HW_salida_m"]
+    return (
+        "Causa identificada: el tirante de salida h_o de HW = H + h_o − S·L. "
+        "El programa usa la aproximación del HDS-5, h_o = max(TW, (d_c + "
+        f"D)/2) = ({dc:.3f} + {D:.3f})/2 = {(dc + D) / 2:.3f} m; HY-8 "
+        "calcula el perfil del barril y su tirante de salida es el crítico, "
+        f"d_c = {dc:.3f} m. La diferencia entre las dos, (D − d_c)/2 = "
+        f"{(D - dc) / 2:.3f} m, es la de las cargas, {hw - hw_hy8:.3f} m. "
+        f"Con HW/D = {hw / D:.2f}, entre 0.75 y 1.2, la fuente admite la "
+        "aproximación con cautela: «If a more accurate headwater is "
+        "necessary, backwater calculations (Section 3.5) should be used to "
+        "check the result from the approximate method» (HDS-5 3.ª ed., núm. "
+        "3.3.3, pág. impresa 3.24, PDF 106; hoja de ruta §4.3, "
+        "`NOR-HDS-05`). HY-8 hace ese cálculo. El programa queda del lado "
+        "seguro (carga mayor) y esta carga no gobierna el punto: el control "
+        "y la carga que gobierna coinciden.")
+
+
+def comparacion_hy8(informe: Any) -> Dict[str, List[Dict[str, str]]]:
+    """
+    Por punto, las filas de §6: la cifra del programa (del volcado), la de
+    HY-8 (`tests/fixtures/corrida_hy8.py`, convertida de pies), la diferencia
+    hy8 / programa − 1 y el juicio de `juicio_hy8`. Toda fila con veredicto
+    que no coincide lleva su causa; si el generador no la conoce, escribe
+    `SIN_CAUSA` y el test lo pone en rojo.
+    """
+    from tests.apoyo import validacion_integral as V
+    volcado = {p["id"]: p for p in V.volcado(informe)["puntos"]}
+    salida: Dict[str, List[Dict[str, str]]] = {}
+    for f in filas_hy8(informe):
+        d = volcado[f["id"]]["diseno"]
+        g = volcado[f["id"]]["geometria"]
+        h = CORRIDA_HY8.FILAS_DE_DISENO[f["id"]]
+        D = f["altura"]
+        cp, ch = d["control_gobernante"], h["control"]
+        hw_hy8 = h["cota_carga_ft"] * M_POR_FT - g["cota_entrada_msnm"]
+        filas: List[Dict[str, str]] = []
+
+        def con_veredicto(magnitud, programa, hy8, causa=None):
+            j = juicio_hy8(programa, hy8, control_programa=cp, control_hy8=ch)
+            filas.append({
+                "magnitud": magnitud, "programa": f"{programa:.3f}",
+                "hy8": f"{hy8:.3f}",
+                "diferencia": f"{100 * (hy8 / programa - 1):+.2f}",
+                "juicio": j,
+                "causa": "" if j == JUICIO_COINCIDE else (causa or SIN_CAUSA)})
+
+        def sin_juicio(magnitud, programa, hy8, juicio):
+            dif = ("—" if programa is None
+                   else f"{100 * (hy8 / programa - 1):+.2f}")
+            filas.append({
+                "magnitud": magnitud,
+                "programa": "no se forma" if programa is None
+                else f"{programa:.3f}",
+                "hy8": f"{hy8:.3f}", "diferencia": dif, "juicio": juicio,
+                "causa": ""})
+
+        con_veredicto("HW que gobierna (m)", d["HW_gobernante_m"], hw_hy8)
+        con_veredicto("HW/D que gobierna", d["HW_gobernante_m"] / D,
+                      hw_hy8 / D)
+        filas.append({"magnitud": "Control", "programa": cp, "hy8": ch,
+                      "diferencia": "—",
+                      "juicio": (JUICIO_COINCIDE if cp == ch
+                                 else JUICIO_EXPLICAR),
+                      "causa": "" if cp == ch else SIN_CAUSA})
+        con_veredicto("HW control de entrada (m)", d["HW_entrada_m"],
+                      h["carga_control_entrada_ft"] * M_POR_FT)
+        hw_salida_hy8 = h["carga_control_salida_ft"] * M_POR_FT
+        if d.get("HW_salida_m") is None:
+            sin_juicio("HW control de salida (m)", None, hw_salida_hy8,
+                       NO_COMPARABLE)
+        else:
+            causa = (None if d.get("perfil_sustituye_aproximacion")
+                     else _causa_ho(d, D, hw_salida_hy8))
+            con_veredicto("HW control de salida (m)", d["HW_salida_m"],
+                          hw_salida_hy8, causa)
+        _como, veredicto = velocidad_hy8(d)
+        v_hy8 = h["velocidad_salida_ft_s"] * M_POR_FT
+        if veredicto == "sí":
+            con_veredicto("Velocidad a la salida (m/s)", d["V_salida_m_s"],
+                          v_hy8)
+        else:
+            sin_juicio("Velocidad a la salida (m/s) — sin veredicto",
+                       d["V_salida_m_s"], v_hy8, SIN_VEREDICTO)
+        if d.get("y_normal_m") is not None:
+            sin_juicio("Tirante normal, n máx. (m)", d["y_normal_m"],
+                       h["tirante_normal_ft"] * M_POR_FT, INFORMATIVO)
+        sin_juicio("Tirante crítico (m)", d["y_critico_m"],
+                   h["tirante_critico_ft"] * M_POR_FT, INFORMATIVO)
+        salida[f["id"]] = filas
+    return salida
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -824,10 +961,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     texto = generar()
     if "--escribir" in args:
         from tests.apoyo import validacion_integral as V
-        DOCUMENTO.write_text(texto, encoding="utf-8")
+        # `newline="\n"`: regenerados en Windows, los dos salen con LF, los
+        # mismos bytes que en Linux (`.gitattributes`: eol=lf; ficha WIN-05).
+        DOCUMENTO.write_text(texto, encoding="utf-8", newline="\n")
         print(f"escrito {DOCUMENTO}")
         DOCUMENTO_HY8.write_text(generar_hy8(V.correr_juego()),
-                                 encoding="utf-8")
+                                 encoding="utf-8", newline="\n")
         print(f"escrito {DOCUMENTO_HY8}")
     else:
         sys.stdout.write(texto)
