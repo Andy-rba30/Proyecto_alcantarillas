@@ -10845,8 +10845,10 @@ impreso que no es de cálculo: la huella de los criterios.
   máquina (16 hilos), archivo solo: `test_t11_sensibilidad.py` pasa de 6158 s a 1439 s
   (el fixture `medidas`, de 6105 s a 1388 s); `test_t11_validacion_integral.py` queda en
   1420 s, con `una` en 716 s y `una_titular` en 537 s (en la suite completa sobre
-  `e0e2604` cada una tardaba unos 2100 s). Los dos anexos salen idénticos byte a byte
-  (sus tests de sincronía pasan) y el par no cambia: no se añade ni quita ningún test.
+  `e0e2604` cada una tardaba unos 2100 s). Suite completa (`-n auto --dist loadfile`):
+  de 1 h 55 min a 3178 s (53 min), más 28 s de `-m aislado`. Los dos anexos salen
+  idénticos byte a byte (sus tests de sincronía pasan). El único test nuevo es el ancla
+  de esta ficha: collected 9314.
 - **Por qué:** `medidas` era 6180 de los 6879 s de la suite completa en el worker más
   cargado; las corridas no comparten estado (cada una limpia las declaraciones al entrar
   y usa su propio directorio temporal), así que repartirlas no cambia lo que miden.
