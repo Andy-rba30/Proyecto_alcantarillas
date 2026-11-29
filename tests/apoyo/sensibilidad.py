@@ -71,6 +71,7 @@ from src import barrido
 from src import criterios_adoptados as ca
 from src import datos_sitio as ds
 from src import servicio
+from tests.apoyo import procesos
 from tests.apoyo import validacion_integral as V
 from tests.apoyo.criterios import sin_valor
 from tests.fixtures import juego_validacion_integral as J
@@ -678,8 +679,33 @@ def medir(b: Barrido) -> Medida:
     return Medida(b, valores, resultado, leido)
 
 
+# LOS BARRIDOS SE REPARTEN EN PROCESOS (ficha SUITE-01 de
+# `docs/decisiones_diferidas.md`; el reparto y su numero de trabajadores
+# viven en `tests/apoyo/procesos.py`). Cada barrido es independiente: parte
+# del estado vacio de declaraciones, usa su propio directorio temporal y
+# repone el estado al salir (`medir`), de modo que correrlos en procesos
+# aparte no cambia ninguna medida y el anexo sale identico byte a byte. En
+# serie, el fixture `medidas` de `tests/test_t11_sensibilidad.py` fijaba la
+# pared de la suite completa (6180 s de 6879 s).
+
+
+def _medir_por_indice(indice: int) -> Medida:
+    """
+    El barrido `BARRIDOS[indice]` en un proceso trabajador, con su texto
+    plano (`procesos.texto_plano`) para que vuelva serializado.
+    """
+    return procesos.texto_plano(medir(BARRIDOS[indice]))
+
+
 def medir_todos() -> Tuple[Medida, ...]:
-    return tuple(medir(b) for b in BARRIDOS)
+    """
+    Todos los barridos, EN EL ORDEN DE `BARRIDOS`, repartidos en procesos
+    (`procesos.repartir`); con un solo trabajador, en serie y en este
+    proceso. El proceso que llama no cambia de estado.
+    """
+    if procesos.trabajadores(len(BARRIDOS)) == 1:
+        return tuple(medir(b) for b in BARRIDOS)
+    return procesos.repartir(_medir_por_indice, range(len(BARRIDOS)))
 
 
 _REFERENCIAS: Dict[str, Dict[str, str]] = {}

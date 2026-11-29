@@ -71,6 +71,7 @@ from src import datos_sitio as ds
 from src import servicio
 from src.modelos import TipoDeBloqueo
 from src.modulos import M11_reporte as M11
+from tests.apoyo import procesos
 from tests.apoyo.criterios import sin_valor
 from tests.fixtures import juego_validacion_integral as J
 
@@ -627,9 +628,36 @@ def quitar_una(base: Optional[Any] = None, *,
     entrada, de a una. `base` es la corrida de ese mismo juego.
     """
     completo = juego if juego is not None else juego_completo()
+    elementos = elementos_del_juego(completo)
+    if procesos.trabajadores(len(elementos)) > 1:
+        # SUITE-01: repartido en procesos. Cada trabajador corre UNA vez la
+        # base de este mismo juego (`_preparar_quitar_una`) y contra ella
+        # mide cada entrada que le toca; la base que se pasa no viaja.
+        efectos = procesos.repartir(
+            _efecto_de_quitar, elementos,
+            inicializador=_preparar_quitar_una,
+            argumentos_inicializador=(completo,))
+        return tuple(zip(elementos, efectos))
     base = base if base is not None else correr_juego(completo)
     return tuple((el, efecto(base, correr_juego(aplicar(completo, el.cambios))))
-                 for el in elementos_del_juego(completo))
+                 for el in elementos)
+
+
+# El juego y su corrida base, UNA por proceso trabajador de `quitar_una`.
+_BASE_DEL_TRABAJADOR: Dict[str, Any] = {}
+
+
+def _preparar_quitar_una(juego: Juego) -> None:
+    """Inicializador del trabajador: guarda el juego y corre su base."""
+    _BASE_DEL_TRABAJADOR["juego"] = juego
+    _BASE_DEL_TRABAJADOR["base"] = correr_juego(juego)
+
+
+def _efecto_de_quitar(el: Elemento) -> Efecto:
+    """El `Efecto` de quitar `el`, con su texto plano para que vuelva."""
+    juego = _BASE_DEL_TRABAJADOR["juego"]
+    otro = correr_juego(aplicar(juego, el.cambios))
+    return procesos.texto_plano(efecto(_BASE_DEL_TRABAJADOR["base"], otro))
 
 
 # LA SEGUNDA BASE DE LA LISTA EXACTA (correcciones de T-11, H1 de su

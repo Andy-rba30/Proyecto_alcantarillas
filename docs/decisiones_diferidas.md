@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **420** fichas del documento (`86` cerradas, `157` abiertas/parciales, `177` diferidas/declaradas).
+> Tabla derivada automáticamente de las **421** fichas del documento (`87` cerradas, `157` abiertas/parciales, `177` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -484,6 +484,7 @@ registro.
 | EXT-8-07 | Importación perezosa de M11_reporte, M12_metrados y MH_hidrologia para mantener import cli bajo 0.30 s | cerrada |
 | WIN-04 | Ronda 4 de Windows: geometría escalada en tests UI-4/VE-5, ruta nativa en c5, tope de ext5 y PDFs binarios en Normas | cerrada |
 | WIN-05 | Observaciones de la auditoría de v2.0.0: codificación en `proceso/`, medida de `import cli` sin compilación y oráculo de ppp | cerrada |
+| SUITE-01 | Los dos anexos más lentos reparten sus corridas en procesos | cerrada |
 
 ---
 
@@ -10829,3 +10830,28 @@ impreso que no es de cálculo: la huella de los criterios.
   pequeño (0.22-0.30 s contra 0.30 s): si vuelve a fallar, medir antes de tocar el
   presupuesto.
 - **Dónde vive:** `tests/test_ext8_rendimiento_gui.py::_cpu_de_import_cli`
+
+## SUITE-01 · Los dos anexos más lentos reparten sus corridas en procesos
+
+- **Cerrado (2026-11-29):** `tests/apoyo/procesos.py::repartir` corre en un
+  `ProcessPoolExecutor` (biblioteca estándar) los 97 barridos de
+  `sensibilidad.medir_todos` y las 72 y 71 corridas de «quitar una entrada a la vez» de
+  `validacion_integral.quitar_una`, en su orden. Cada trabajador de `quitar_una` corre la
+  base una vez en su inicializador. Lo que vuelve pasa por `texto_plano`: el volcado lleva
+  `ReferenciaNormativa`, subclase de `str` que pickle no reconstruye, y lo que se lee de él
+  es su texto. Procesos por reparto: `TRABAJADORES_POR_DEFECTO`, la mitad de los núcleos,
+  porque en la suite completa los dos anexos corren a la vez;
+  `ALCANTARILLAS_TRABAJADORES_ANEXOS` lo fija y con 1 vuelve a la serie. Medido en esta
+  máquina (16 hilos), archivo solo: `test_t11_sensibilidad.py` pasa de 6158 s a 1439 s
+  (el fixture `medidas`, de 6105 s a 1388 s); `test_t11_validacion_integral.py` queda en
+  1420 s, con `una` en 716 s y `una_titular` en 537 s (en la suite completa sobre
+  `e0e2604` cada una tardaba unos 2100 s). Los dos anexos salen idénticos byte a byte
+  (sus tests de sincronía pasan) y el par no cambia: no se añade ni quita ningún test.
+- **Por qué:** `medidas` era 6180 de los 6879 s de la suite completa en el worker más
+  cargado; las corridas no comparten estado (cada una limpia las declaraciones al entrar
+  y usa su propio directorio temporal), así que repartirlas no cambia lo que miden.
+- **Qué haría falta:** `variantes` sigue en serie porque devuelve objetos `Informe`
+  enteros que los tests recorren; repartirla exigiría que cada test pida solo datos
+  planos. Si la memoria libre no alcanza para dos repartos de la mitad de los núcleos,
+  bajar la variable de entorno.
+- **Dónde vive:** `tests/apoyo/procesos.py::repartir`
