@@ -658,12 +658,13 @@ si las obras reales caen en esos casos:
    empernada del TMC y la Clase IV de concreto por encima de 300 mm (ilegible en el ejemplar
    de AASHTO M 170M): DatoFaltante que detiene el escalón.
 
-**HY-8:** el dueño recuerda haber comparado la app con HY-8, pero el repositorio no guarda
-esos resultados: `docs/validacion_hy8.md` (generado, último cambio en VE-3.10) sólo trae el
-procedimiento, las entradas y las salidas del programa, y la fila INF-3.2.2 del tracker
-sigue «Cerrado parcial». Para cerrarla: copiar al repo la tabla HY-8 contra la app (HW de
-entrada y de salida, control, velocidad de salida, por punto) con la versión de la app con
-que se corrió; si fue antes de VE-3.15, revisar C-01, cuyos números movieron T8-08 y T8-09.
+**HY-8 (cerrado el 2026-11-28, ficha T11-04):** el dueño corrió HY-8 8.0.1.2 sobre las
+entradas de §3 de `docs/validacion_hy8.md` y la Culvert Summary Table quedó en
+`tests/fixtures/corrida_hy8.py`, en pies, tal como HY-8 la imprimió. El generador compara
+y escribe §6 y §7: la carga que gobierna coincide (≤ 3 %) en los cuatro puntos, 12 de 12;
+la única discrepancia es la carga de control de salida de A-01 (−13 %), que no gobierna y
+se explica por la aproximación ho = max(TW, (dc+D)/2) de HDS-5 3.3.3 frente al perfil de
+remanso de HY-8, del lado conservador. Sellado en `71a19dc`.
 
 ## Entorno
 

@@ -2934,3 +2934,22 @@ Entorno medido: Windows 11 Home (`10.0.26300`, Build `26300`), `16` hilos lógic
 | proceso (`python -m pytest proceso/tests`), `e2b5d07` / cierre | sí | — | 145 | 0 | 145 |
 
 Los `29` saltos en Windows corresponden a los `13` de diseño de `tests/test_familias_del_csv.py` más `16` saltos de plataforma Windows/POSIX (`WIN-01` a `WIN-04`), con `0 errors`. Verificación C3 PyInstaller (`6.19.0`) en Windows 11: compilación de `empaquetado/proyecto_alcantarillas.spec` limpia (`rc = 0`), generando `alcantarillas_cli.exe` (`17,473,499` bytes) y `alcantarillas_gui.exe` (`17,476,667` bytes); `alcantarillas_cli.exe --help` (`rc = 0`) y `alcantarillas_cli.exe --prevuelo` verificados sobre el árbol congelado (queda pendiente únicamente la prueba interactiva en pantalla de exportación PDF con WeasyPrint empaquetado desde `alcantarillas_gui.exe`). Bitácora paso a paso completa en `proceso/planes_mejora/ve3_estado/BITACORA_CIERRE_N1_N3_WINDOWS_2026-11-24.md`.
+
+## Re-sello de `c307316` con HY-8 y el Green Book censado (2026-11-28): el par MEDIDO, sellado en `71a19dc`
+
+Árbol del código sellado: `claude/resello-c307316` en `e0e2604` = `c307316` (`main`, ficha `WIN-05`) + `18fb90b` (`tests/linea_base_familia_c/regenerar.sh` usa `"$PY"`, con `PY="${PYTHON:-python3}"`, y `tests/test_linea_base.py` le pasa `PYTHON=sys.executable`: en Windows `python3` es el alias de la Microsoft Store y los 5 tests de línea base daban error) + `6b875cd` (`_cpu_de_import_cli` ya no fija `PYTHONPYCACHEPREFIX`, que sumaba unos 50 ms a la medida; el presupuesto de `0.30 s` se mantiene por decisión del dueño) + `8767e2c` (corrida HY-8 8.0.1.2 del dueño en `tests/fixtures/corrida_hy8.py`, `docs/validacion_hy8.md` regenerado con §6 y §7, ficha `T11-04` cerrada; `AASHTO_GREEN_BOOK_2011` censado como `PdfPresenteSinRegistrar` porque pertenece a otro proyecto del repositorio central de normas) + `e0e2604` (manifiestos, `trazabilidad.csv` e `indice_formulas.md` regenerados con sello PROVISIONAL). Sellado en `71a19dc` sin cambiar cálculo ni código. Repositorio de normas: `5e1e614` al inicio y al final de la corrida.
+
+Incidentes de las corridas previas, ya resueltos en este árbol: (1) los 5 errores de `tests/test_linea_base.py` (alias `python3`, `18fb90b`); (2) el test `aislado` de `import cli` salió intermitente sobre el umbral por `PYTHONPYCACHEPREFIX` (`6b875cd`); en esta corrida pasó en el primer intento (`25.96 s`); (3) un test de ventana falló mientras otra sesión controlaba el escritorio para correr HY-8: pasa solo, es ambiental; (4) el Green Book entró a `NORMAS_DIR` a mitad de una corrida y disparó la guardia de PDF sin registrar: se censó en `8767e2c`.
+
+Entorno medido: Windows 11 Home (`10.0.26300`), `16` hilos lógicos, Python `3.13.2`, PyMuPDF sí, ventana Tk sí, `NORMAS_DIR` = clon en `5e1e614`, worktree limpio (`D:\alc_limpio`), `status_lineas: 0` al final de los dos pasos. Corrida paralela `17:51:38` a `19:46:19` (`6879.12 s`, `1 h 54 min 39 s`), sin hibernación.
+
+| Suite y árbol | `NORMAS_DIR` | Ventana Tk | `passed` | `skipped` | `collected` |
+|---|---|---|---|---|---|
+| entregable, `e0e2604`, worktree limpio Windows, `-n auto` (16) `--dist loadfile` | sí | sí | 9286 + los 2 de sello (PROVISIONAL antes de sellar; verdes tras `71a19dc`) | 24 | 9312 (+1 `aislado` deseleccionado) |
+| entregable, `e0e2604`, paso `-m aislado` sin `-n` (25.96 s, intento 1) | sí | sí | 1 | 0 | 1 (9312 deseleccionados) |
+| **entregable, `e0e2604`, par del sello (`71a19dc`)** | sí | sí | **9289** | **24** | **9313** |
+| entregable, `71a19dc`, tras sellar: sello y sincronía (`test_trazabilidad_csv`, `test_indice_formulas`, `test_ext9_paquete_servicio`, `test_manifiesto_citas`, 332.73 s) | sí | sí | 73 | 0 | 73 |
+
+Los `24` saltos son los `13` de diseño de `tests/test_familias_del_csv.py` más `11` de plataforma (`tests/test_ve5_gui.py` 4, `tests/test_ui5_decisiones.py` 5, `tests/test_ui2_pestana4.py` 1, `tests/test_ui4_recorrido_ventana.py` 1 sin ImageMagick), con `0 errors`. Ningún test de `tests/test_linea_base.py` figura entre los saltos.
+
+Duración (`--durations=40`): el camino crítico es la preparación (fixture) de `tests/test_t11_sensibilidad.py::test_el_anexo_de_sensibilidad_esta_sincronizado`, `6180.32 s` de los `6879.12 s` de pared; le siguen las de `tests/test_t11_validacion_integral.py` (`2141.71 s` y `2075.39 s`) y `tests/test_ui4_recorrido_ventana.py` (`539.32 s`). Con `--dist loadfile` cada archivo va entero a un trabajador, así que la pared la fija ese archivo.
