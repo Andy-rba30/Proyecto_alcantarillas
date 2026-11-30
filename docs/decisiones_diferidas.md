@@ -464,7 +464,7 @@ registro.
 | D3-01 | `modelos.py` partido en el paquete `src/modelos/` | cerrada |
 | D3-02 | `M11_reporte.py` partido en el subpaquete `src/modulos/M11_reporte/` | cerrada |
 | D3-03 | `constantes_normativas.py` no se partió | diferida / declarada |
-| EXT-8-06 | El presupuesto de `import cli` se mide con el mínimo de siete corridas, en tiempo de CPU | diferida / declarada |
+| EXT-8-06 | El presupuesto de `import cli` se mide con un mínimo de corridas, en tiempo de CPU | diferida / declarada |
 | WIN-01 | Las rutas del JSON y de la sesión en Windows: el CSV en `/`, la hidrología con el separador del sistema | cerrada |
 | WIN-02 | El contraste fórmula–cuña dice «coincide» cuando la diferencia es ruido de punto flotante | cerrada |
 | WIN-03 | En Windows las emergentes toman el foco y las ventanas escalan su tamaño con los ppp | cerrada |
@@ -10301,7 +10301,7 @@ impreso que no es de cálculo: la huella de los criterios.
   texto (cifras de D3-02 y D3-03, estado del plan) están aplicados.
 - **Dónde vive:** `src/constantes_normativas.py::Y_SOBRE_D_MAX`
 
-## EXT-8-06 · El presupuesto de `import cli` se mide con el mínimo de siete corridas, en tiempo de CPU
+## EXT-8-06 · El presupuesto de `import cli` se mide con un mínimo de corridas, en tiempo de CPU
 
 - **Qué se difirió:** subir el presupuesto de 0.30 s. El hallazgo H2 de la
   auditoría del cierre de VE-7 midió el test intermitente: en reposo el
@@ -10320,10 +10320,10 @@ impreso que no es de cálculo: la huella de los criterios.
   el test mide `time.process_time()` alrededor de `import cli` en el subproceso; el
   presupuesto (0.30 s) y el mínimo de siete no cambian. Medido con cuatro procesos quemando
   CPU: el reloj da un mínimo de 0.69 a 0.88 s; el tiempo de CPU, 0.280 a 0.293 s.
-  `thread_time` se probó y da lo mismo; se eligió el del proceso, que es lo que el dueño pidió.
+  `thread_time` da lo mismo.
   El margen sigue siendo estrecho (en reposo, unos 0.27 s de CPU): bajarlo es abaratar el
   import (el tiempo propio de `src.modelos` es de unos 100 ms), no relajar el test.
-- **Tercera decisión del dueño (misma sesión): el test corre aislado.** Con tiempo de CPU la CI
+- **Tercera decisión del dueño: el test corre aislado.** Con tiempo de CPU la CI
   falló una vez más (0.342 s, runner cargado): en una máquina virtual compartida también la CPU
   medida sube con la carga, y abaratar el import exige reestructurar el núcleo (de unos 0.43 s
   perfilados, 0.26 s son la creación de las 227 clases `@dataclass` de `src.modelos`, el esquema
@@ -10332,6 +10332,8 @@ impreso que no es de cálculo: la huella de los criterios.
   la CI lo corre en un paso propio sin `-n` en los dos trabajos; la guardia
   `tests/test_guardias_de_la_suite.py::TESTS_AISLADOS` fija qué tests la llevan y que la CI
   tenga su paso. El par de la suite completa suma la corrida en paralelo y el paso aislado.
+- **Cuarta decisión del dueño (2026-11-29):** veinticinco corridas, mismo presupuesto (medidas
+  en el comentario de `CORRIDAS_IMPORT_CLI`).
 - **Dónde vive:** `tests/test_ext8_rendimiento_gui.py::CORRIDAS_IMPORT_CLI`
 
 ## WIN-01 · Las rutas del JSON y de la sesión en Windows: el CSV en `/`, la hidrología con el separador del sistema

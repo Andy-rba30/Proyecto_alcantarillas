@@ -78,7 +78,7 @@ PLANTILLAS = (RAIZ / "src" / "plantillas" / "memoria_alcantarillas.html",
 # liberado al corregir.
 
 # El presupuesto del prompt: `import cli` < 0.3 s sin weasyprint. Se mide en
-# un subproceso limpio y se toma el MINIMO de siete corridas, porque lo que
+# un subproceso limpio y se toma el MINIMO de veinticinco corridas, porque lo que
 # se acota es el coste del import y no el ruido de la maquina. Eran tres
 # hasta el H2 de la auditoria del cierre de VE-7, que el dueño resolvio
 # midiendo mejor y sin subir el presupuesto (ficha EXT-8-06).
@@ -94,8 +94,14 @@ PLANTILLAS = (RAIZ / "src" / "plantillas" / "memoria_alcantarillas.html",
 # en una maquina virtual compartida tambien la CPU medida sube con la carga.
 # Segunda decision del dueño: el test lleva la marca `aislado` y corre en su
 # propio paso, sin otros tests en paralelo (conftest.py, MOTIVO_AISLADO).
+# Cuarta (ficha EXT-8-06, 2026-11-29): el minimo es de VEINTICINCO corridas,
+# no de siete. En una portatil con Windows y otras aplicaciones abiertas el
+# minimo de cada serie de doce corridas iba de 0.234 a 0.359 s sin cambiar
+# el codigo: `process_time` avanza a saltos de 15.6 ms y el antivirus y la
+# carga de la maquina suman tiempo de sistema. Con cuarenta corridas el
+# minimo fue 0.219-0.250 s. El presupuesto no cambia.
 PRESUPUESTO_IMPORT_CLI_S = 0.3
-CORRIDAS_IMPORT_CLI = 7
+CORRIDAS_IMPORT_CLI = 25
 
 # Tamano de la memoria por punto, MEDIDO despues de corregir (ficha EXT-8-01
 # de decisiones_diferidas.md): coste marginal por punto de la corrida a
@@ -359,7 +365,7 @@ def _cpu_de_import_cli() -> float:
 
 @pytest.mark.aislado
 def test_pc10_import_cli_cabe_en_el_presupuesto_sin_weasyprint():
-    """Tiempo de CPU del import, minimo de siete corridas, en subproceso."""
+    """Tiempo de CPU del import, minimo de veinticinco corridas, en subproceso."""
     medido = _cpu_de_import_cli()
     assert medido < PRESUPUESTO_IMPORT_CLI_S, (
         f"`import cli` cuesta {medido:.3f} s de CPU (minimo de "
