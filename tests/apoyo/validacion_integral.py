@@ -654,10 +654,10 @@ def _preparar_quitar_una(juego: Juego) -> None:
 
 
 def _efecto_de_quitar(el: Elemento) -> Efecto:
-    """El `Efecto` de quitar `el`, con su texto plano para que vuelva."""
+    """El `Efecto` de quitar `el`, contra la base de este trabajador."""
     juego = _BASE_DEL_TRABAJADOR["juego"]
     otro = correr_juego(aplicar(juego, el.cambios))
-    return procesos.texto_plano(efecto(_BASE_DEL_TRABAJADOR["base"], otro))
+    return efecto(_BASE_DEL_TRABAJADOR["base"], otro)
 
 
 # LA SEGUNDA BASE DE LA LISTA EXACTA (correcciones de T-11, H1 de su
@@ -684,13 +684,21 @@ def quitar_una_en_la_titular(titular: Optional[Any] = None
 
 
 def variantes(base: Optional[Any] = None) -> Tuple[Tuple[str, str, Any, Efecto], ...]:
-    completo = juego_completo()
-    base = base if base is not None else correr_juego(completo)
-    salida = []
-    for nombre, (texto, cambios) in J.VARIANTES.items():
-        informe = correr_juego(aplicar(completo, cambios))
-        salida.append((nombre, texto, informe, efecto(base, informe)))
-    return tuple(salida)
+    """
+    Cada variante de `J.VARIANTES`, en su orden: (nombre, texto, informe,
+    efecto contra `base`). Las corridas se reparten en procesos (SUITE-01) y
+    vuelven como `Informe` entero; el efecto se mide aqui.
+    """
+    nombres = tuple(J.VARIANTES)
+    informes = procesos.repartir(_correr_variante, nombres)
+    base = base if base is not None else correr_juego(juego_completo())
+    return tuple((nombre, J.VARIANTES[nombre][0], informe, efecto(base, informe))
+                 for nombre, informe in zip(nombres, informes))
+
+
+def _correr_variante(nombre: str) -> Any:
+    """La corrida del juego completo con los cambios de la variante `nombre`."""
+    return correr_juego(aplicar(juego_completo(), J.VARIANTES[nombre][1]))
 
 
 # ---------------------------------------------------------------------------
@@ -734,19 +742,21 @@ def sensibilidad_q_extremo_A01(factores: Sequence[float] = FACTORES_Q_EXTREMO_A0
     primer escalon) con `Q_evento_extremo_m3s` de A-01 = factor · Q de
     diseño, sobre el juego. Lee el volcado; no calcula.
     """
+    return procesos.repartir(_q_extremo_A01, tuple(factores))
+
+
+def _q_extremo_A01(k: float) -> Tuple[float, float, str, str]:
+    """Una fila de `sensibilidad_q_extremo_A01`, en su proceso trabajador."""
     q_diseno = next(float(f[3]) for f in csv.reader(
         CSV_FIXTURE.read_text(encoding="utf-8").splitlines()) if f[0] == "A-01")
-    salida = []
-    for k in factores:
-        q = round(q_diseno * k, 3)
-        informe = correr_juego(aplicar(juego_completo(), (
-            ("externo", "A-01", "Q_evento_extremo_m3s", q),)))
-        p = next(x for x in volcado(informe)["puntos"] if x["id"] == "A-01")
-        seccion = p["diseno"]["seccion"] if p.get("diseno") else "no dimensiona"
-        incumplidas = ", ".join((p.get("iteraciones") or [{}])[0].get(
-            "incumplidas") or []) or "ninguna"
-        salida.append((k, q, seccion, incumplidas))
-    return tuple(salida)
+    q = round(q_diseno * k, 3)
+    informe = correr_juego(aplicar(juego_completo(), (
+        ("externo", "A-01", "Q_evento_extremo_m3s", q),)))
+    p = next(x for x in volcado(informe)["puntos"] if x["id"] == "A-01")
+    seccion = p["diseno"]["seccion"] if p.get("diseno") else "no dimensiona"
+    incumplidas = ", ".join((p.get("iteraciones") or [{}])[0].get(
+        "incumplidas") or []) or "ninguna"
+    return (k, q, seccion, incumplidas)
 
 
 def _filas_de_la_corrida(informe: Any) -> List[Tuple[Any, ...]]:

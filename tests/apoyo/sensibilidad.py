@@ -690,11 +690,8 @@ def medir(b: Barrido) -> Medida:
 
 
 def _medir_por_indice(indice: int) -> Medida:
-    """
-    El barrido `BARRIDOS[indice]` en un proceso trabajador, con su texto
-    plano (`procesos.texto_plano`) para que vuelva serializado.
-    """
-    return procesos.texto_plano(medir(BARRIDOS[indice]))
+    """El barrido `BARRIDOS[indice]`, en el proceso trabajador que le toque."""
+    return medir(BARRIDOS[indice])
 
 
 def medir_todos() -> Tuple[Medida, ...]:
@@ -703,8 +700,6 @@ def medir_todos() -> Tuple[Medida, ...]:
     (`procesos.repartir`); con un solo trabajador, en serie y en este
     proceso. El proceso que llama no cambia de estado.
     """
-    if procesos.trabajadores(len(BARRIDOS)) == 1:
-        return tuple(medir(b) for b in BARRIDOS)
     return procesos.repartir(_medir_por_indice, range(len(BARRIDOS)))
 
 
