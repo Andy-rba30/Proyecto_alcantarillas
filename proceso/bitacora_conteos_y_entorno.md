@@ -2953,3 +2953,24 @@ Entorno medido: Windows 11 Home (`10.0.26300`), `16` hilos lógicos, Python `3.1
 Los `24` saltos son los `13` de diseño de `tests/test_familias_del_csv.py` más `11` de plataforma (`tests/test_ve5_gui.py` 4, `tests/test_ui5_decisiones.py` 5, `tests/test_ui2_pestana4.py` 1, `tests/test_ui4_recorrido_ventana.py` 1 sin ImageMagick), con `0 errors`. Ningún test de `tests/test_linea_base.py` figura entre los saltos.
 
 Duración (`--durations=40`): el camino crítico es la preparación (fixture) de `tests/test_t11_sensibilidad.py::test_el_anexo_de_sensibilidad_esta_sincronizado`, `6180.32 s` de los `6879.12 s` de pared; le siguen las de `tests/test_t11_validacion_integral.py` (`2141.71 s` y `2075.39 s`) y `tests/test_ui4_recorrido_ventana.py` (`539.32 s`). Con `--dist loadfile` cada archivo va entero a un trabajador, así que la pared la fija ese archivo.
+
+## SUITE-01 y cuarta decisión de EXT-8-06 (2026-11-30): el par MEDIDO, sellado en `75c814e`
+
+Árbol del código sellado: `claude/heuristic-darwin-18ee5d` en `8e359a6` = `253c230` (bitácora del re-sello de `c307316`) + `f866db4` y `dcc878a` (`tests/apoyo/procesos.py::repartir`: los barridos de `sensibilidad.medir_todos` y, en `validacion_integral`, `quitar_una`, las variantes y el caudal extremo de A-01 corren en un `ProcessPoolExecutor`; los trabajadores registran en `copyreg` reductores para `ReferenciaNormativa` y `mappingproxy`; ficha `SUITE-01`) + `d81be1d` (ficha) + `f41ef96` (`CORRIDAS_IMPORT_CLI` de 7 a 25, cuarta decisión del dueño en `EXT-8-06`; el presupuesto sigue en `0.30 s`) + `8e359a6` (sello PROVISIONAL). Sellado en `75c814e` sin cambiar cálculo ni código. Repositorio de normas: `5e1e614` al inicio y al final.
+
+Entorno medido: Windows 11 Home (`10.0.26300`), `16` hilos lógicos (i7-11800H), Python `3.13.2`, PyMuPDF sí, ventana Tk sí, `NORMAS_DIR` = clon en `5e1e614`, Git Bash (`C:\Program Files\Git\bin`) al frente del `PATH` para `tests/test_linea_base.py`, worktree limpio desacoplado, `status_lineas: 0` al final de los dos pasos. Corrida paralela `09:18:20` a `10:09:47` (`3087.78 s`, `51 min 28 s`), con la portátil conectada y otras aplicaciones abiertas.
+
+| Suite y árbol | `NORMAS_DIR` | Ventana Tk | `passed` | `skipped` | `collected` |
+|---|---|---|---|---|---|
+| entregable, `8e359a6`, worktree limpio Windows, `-n auto` (16) `--dist loadfile` | sí | sí | 9287 + los 2 de sello (PROVISIONAL antes de sellar; verdes tras `75c814e`) | 24 | 9313 (+1 `aislado` deseleccionado) |
+| entregable, `8e359a6`, paso `-m aislado` sin `-n`, intento 1 justo tras la corrida paralela (`0.312 s` contra `0.30 s`) | sí | sí | 0 (1 failed) | 0 | 1 (9313 deseleccionados) |
+| entregable, `8e359a6`, paso `-m aislado` sin `-n`, intento 2 (38.05 s) | sí | sí | 1 | 0 | 1 (9313 deseleccionados) |
+| **entregable, `8e359a6`, par del sello (`75c814e`)** | sí | sí | **9290** | **24** | **9314** |
+| entregable, `75c814e`, tras sellar: sello y sincronía (`test_trazabilidad_csv`, `test_indice_formulas`, `test_ext9_paquete_servicio`, `test_manifiesto_citas`, 140.81 s) | sí | sí | 73 | 0 | 73 |
+| proceso (`python -m pytest proceso/tests`), `75c814e` | sí | — | 146 | 0 | 146 |
+
+El recogido sube de `9313` a `9314` por el test de ancla de la ficha `SUITE-01`. Los `24` saltos son los mismos `13` de diseño y `11` de plataforma del re-sello de `c307316`, con `0 errors`.
+
+El paso aislado falló en su primer intento por segunda vez seguida, y las dos veces corrió justo después de la corrida paralela (`0.328 s` con siete corridas; `0.312 s` con veinticinco). Al repetirlo, con la máquina en reposo, pasó. Si vuelve a pasar, conviene correr el paso aislado tras unos minutos de reposo antes de leerlo como regresión.
+
+Duración (`--durations=40`): la pared baja de `6879.12 s` a `3087.78 s`. Las preparaciones más largas son las de `tests/test_t11_sensibilidad.py` (`2116.65 s`, antes `6180.32 s`), `tests/test_ui4_recorrido_ventana.py` (`1220.19 s`) y las dos de `tests/test_t11_validacion_integral.py` (`1044.99 s` y `844.72 s`, antes `2141.71 s` y `2075.39 s`).
