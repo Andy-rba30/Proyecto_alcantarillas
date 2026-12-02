@@ -60,6 +60,8 @@ EJERCITA_LA_QUINTA = frozenset({
     "F3.SELVA_ALTA_TMC", "F4.N_CAJON", "F4.PISO_HW", "F5.V1.RECEPTOR",
     "F5.V5_PERFIL", "F5.V8.DESBORDE", "F6.CAIDA", "F6.CAIDA_ESTANQUE",
     "F8.COBERTURA",
+    # Fase 10 con bordillo (2026-12-02): el bordillo y los dos tramos de B-01.
+    "F10.CAPACIDAD_BORDILLO", "F10.APORTE_CAPACIDAD_BORDILLO",
 })
 # (d) Sin ninguna puerta en las cinco: (razon MEDIDA, test que mide la
 #     formula como archivo::test). Nada se forzo con datos invalidos.

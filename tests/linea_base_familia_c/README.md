@@ -1702,3 +1702,15 @@ y el criterio nuevo `factor_intervalo_fijo_p24`), en los cuatro JSON y en las cu
 memorias de la CLI, y en éstas el recuento: «142 criterios declarados» por 141 en su rama; integrado detrás de (a), (g) y (c), 145 → 146.
 
 **Diámetros, secciones, materiales y HW movidos: ninguno.**
+
+## Regenerada en la Fase 10 con bordillo (2026-12-02, sobre `d10d72b`): la huella y la lista de vacíos, ningún número de cálculo
+
+Tres criterios nuevos de la Fase 10: `tipo_drenaje_longitudinal` y
+`uso_max_capacidad_bordillo` (opcionales, sin valor: sin declararlos la Fase 10 es la de
+la cuneta y no se leen) y `seccion_bordillo` (sin valor, sólo con el bordillo). Esta línea
+base no declara el bordillo. Cambian `criterios_sha1` en los cuatro JSON y en las cuatro
+memorias de la CLI, la lista de vacíos de los JSON y de los tableros (entra
+`seccion_bordillo`) y el recuento del encabezado («169 criterios declarados, 28 todavía
+sin valor» → «172 …, 29 …»). `cli_*.txt`, CSV y la memoria del cajón, idénticos.
+
+**Diámetros, secciones, materiales y HW movidos: ninguno.**

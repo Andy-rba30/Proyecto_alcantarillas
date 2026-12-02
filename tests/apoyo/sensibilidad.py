@@ -411,6 +411,14 @@ NO_BARRIBLES: Dict[str, str] = {
     "clases_producto_por_relleno": _R_TABLA,
     "parametros_diseno_hdpe": _R_POR_CAMPO,
     "perfil_hdpe_fabricante": _R_OPCIONAL,
+    # --- Fase 10 con bordillo (2026-12-02) --- el juego es de cuneta: el
+    # tipo de drenaje y el uso maximo son opcionales sin valor, y la seccion
+    # del bordillo solo la lee la Fase 10 con «bordillo».
+    "tipo_drenaje_longitudinal": _R_OPCIONAL,
+    "uso_max_capacidad_bordillo": _R_OPCIONAL,
+    "seccion_bordillo": (
+        _R_SIN_VALOR + "; y sólo la lee la Fase 10 con "
+        "'tipo_drenaje_longitudinal' = «bordillo», que el juego no declara"),
     "angulo_aletas": _R_POR_CAMPO,
     "factores_carga_aashto": _R_TABLA,
     "peso_especifico_concreto_kn_m3": _R_ANALOGIA,

@@ -30,5 +30,12 @@
  "Mw_licuefaccion": 8.0,
  "incremento_acero_por_despiece": 0.1,
  "clase_concreto_losa_entrega": "E",
- "carga_viva_tubo_concreto_somero": "largo_del_neumatico"
+ "carga_viva_tubo_concreto_somero": "largo_del_neumatico",
+ "tipo_drenaje_longitudinal": "bordillo",
+ "seccion_bordillo": {
+  "altura_m": 0.15,
+  "ancho_inundacion_admisible_m": 3.0,
+  "n": 0.016
+ },
+ "uso_max_capacidad_bordillo": 0.85
 }

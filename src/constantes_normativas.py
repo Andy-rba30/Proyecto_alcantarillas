@@ -5128,7 +5128,11 @@ HEC11_ENROCADO_ESPESOR_MIN_M = 0.300
 # «Ku = Unit conversion constant, 0.56 in CU (0.376 in SI)» (HEC22.5.3.1#KU).
 # Los exponentes son los IMPRESOS (1.67 y 2.67, redondeo de 5/3 y 8/3 que la
 # fuente fija asi): con ellos se reproducen los valores de control del dueño.
-HEC22_KU_SI = 0.376          # SI (Q en m3/s, T en m); 0.56 en unidades inglesas (CU)
+HEC22_KU_SI = 0.376          # SI (Q en m3/s, T en m)
+# Imperial: 0.56 («0.56 in CU», misma cita). Es el redondeo a dos cifras de
+# 0.376 / 0.3048^(1/3) = 0.5587: desde el 0.56 impreso el 0.376 sale 0.2 %
+# alto, y por eso se transcribe la cifra SI que la fuente imprime, no la
+# conversion. No entra al calculo.
 HEC22_EXPONENTE_SX = 1.67
 HEC22_EXPONENTE_SL = 0.5
 HEC22_EXPONENTE_T = 2.67

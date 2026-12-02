@@ -3,7 +3,7 @@
     "csv": "tests/ejemplo_puntos.csv",
     "generado_utc": "<UTC>",
     "csv_sha1": "7ae59002159b228f3681ec0d34a4e8ae65052015",
-    "criterios_sha1": "08cbde9821a0d9725e72f311fa2350a44a95ad70",
+    "criterios_sha1": "bab6dbb5567ccb634297d5f8c9474635d3698b14",
     "corredor_del_proyecto": {
       "valor": "terraplen de ~5 km de la Fase 0-bis de la hoja de ruta, num. 150",
       "origen": "src/datos_sitio.py"
@@ -1148,6 +1148,7 @@
       "peso_especifico_saturado_relleno_kn_m3",
       "phi_relleno_trasdos",
       "remanso_derecho_via",
+      "seccion_bordillo",
       "sobreelevacion_admisible_remanso_m",
       "talud_delante_del_cabezal",
       "umbral_no_colapso_evento_extremo"

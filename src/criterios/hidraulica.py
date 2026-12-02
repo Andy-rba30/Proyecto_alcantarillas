@@ -1893,7 +1893,7 @@ CRITERIOS: Dict[str, Criterio] = {
                  "a un bordillo (HEC-22, num. 5.3)",
         justificacion="Decide con que canal calcula la Fase 10 la capacidad "
                       "que juzgan VB2 y la longitud por capacidad de VB1. "
-                      "OPCIONAL y sin valor de archivo: la hoja de ruta (Sec. "
+                      "Opcional y sin valor de archivo: la hoja de ruta (Sec. "
                       "10) y el Manual de Hidrologia (num. 4.1.2.1, cita "
                       "MC_HHD.4.1.2.1a) tratan el drenaje longitudinal como "
                       "una CUNETA, y sin declaracion la Fase 10 es la de la "
@@ -1968,8 +1968,8 @@ CRITERIOS: Dict[str, Criterio] = {
                  "longitudinal (`S_cuneta`) son datos externos por punto",
         justificacion="Decide la capacidad del bordillo que juzgan VB2 y la "
                       "longitud por capacidad de VB1 cuando "
-                      "'tipo_drenaje_longitudinal' = «bordillo». SIN VALOR "
-                      "DE ARCHIVO: los tres campos son de la obra --la "
+                      "'tipo_drenaje_longitudinal' = «bordillo». Sin valor "
+                      "de archivo: los tres campos son de la obra --la "
                       "seccion tipica y la especificacion del pavimento-- y "
                       "ninguna fuente los fija para ella. HEC-22 (num. "
                       "7.4.2, paso 3, cita HEC22.7.4.2#PASO_3) manda "
@@ -2021,20 +2021,19 @@ CRITERIOS: Dict[str, Criterio] = {
         nivel=NIVEL_PERFIL,
         etiqueta="A",
         forma=FORMA_FLOAT,
-        positivo=True,
         sensibilidad=(0.50, 1.00),
         concepto="Fraccion de la capacidad del bordillo (Ec. (5.2) de "
                  "HEC-22) que el proyecto admite usar: Q_adm = uso · "
                  "Q_bordillo",
         justificacion="Decide cuanta reserva se deja sobre la capacidad del "
-                      "bordillo que juzgan VB2 y VB1. OPCIONAL: sin "
+                      "bordillo que juzgan VB2 y VB1. Opcional: sin "
                       "declararlo la capacidad admisible es la de la Ec. "
                       "(5.2) con el ancho limitado (uso = 1), que es lo que "
                       "la fuente calcula; HEC-22 no fija ninguna reserva "
                       "sobre ella. Declarado, la capacidad admisible es esa "
                       "fraccion: un margen contra lo que la ecuacion no "
                       "mira (sedimento, irregularidades del pavimento, "
-                      "obstrucciones locales). La ventana es ADOPTADA: de "
+                      "obstrucciones locales). La ventana es adoptada: de "
                       "0.50 (por debajo, el margen deja de ser una reserva y "
                       "es otro ancho de diseño, que se declara en "
                       "'seccion_bordillo') a 1.00 (sin reserva). La obra que "

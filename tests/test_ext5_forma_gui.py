@@ -112,7 +112,11 @@ SEIS_EXTERNAS = ("luz_m", "TW_m", "longitud_m", "S_conducto",
                  # perfil de remanso de V5); faltaba aqui desde VE-4c.
                  "seccion_cauce_aproximacion",
                  # --- VE-5 (m45, item 18) --- el arrastre del cauce, V6.
-                 "arrastre_de_solidos")
+                 "arrastre_de_solidos",
+                 # Fase 10 con bordillo (2026-12-02): la pendiente transversal
+                 # junto al bordillo y el fin del tramo del lado de
+                 # progresivas mayores.
+                 "Sx_bordillo", "fin_tramo_cuneta_km")
 
 
 def _formas_de(clave):

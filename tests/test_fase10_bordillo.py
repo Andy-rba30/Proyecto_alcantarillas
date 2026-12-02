@@ -140,7 +140,8 @@ def test_hec22_esta_dada_de_alta_con_la_ec_5_2_en_su_pagina():
     assert "0.376 in SI" in reg.cita("HEC22.5.3.1#KU").texto_literal.texto
     assert CN.HEC22_KU_SI == pytest.approx(0.376, rel=REL_FORMULA)
     assert (CN.HEC22_EXPONENTE_SX, CN.HEC22_EXPONENTE_SL,
-            CN.HEC22_EXPONENTE_T) == pytest.approx((1.67, 0.5, 2.67))
+            CN.HEC22_EXPONENTE_T) == pytest.approx((1.67, 0.5, 2.67),
+                                                   rel=REL_FORMULA)
     fundamento = reg.fundamento("F10.CAPACIDAD_BORDILLO")
     assert "HEC22.5.3.1#EC_5_2" in fundamento.citas
     assert "MC_HHD.4.1.2c" in fundamento.citas
@@ -164,9 +165,10 @@ def test_valores_de_control_del_dueno(caso, gobierna):
     assert c.ancho_inundacion_m == pytest.approx(d["T"], rel=REL_ARITMETICA)
     assert c.Q_bordillo_m3s == pytest.approx(d["Q"], rel=REL_ARITMETICA)
     # Lo que el dueño verifico fuera de la app, en L/s con dos decimales.
-    assert round(c.Q_bordillo_m3s * 1000, 2) == pytest.approx(d["Q_dueno_Ls"])
+    assert round(c.Q_bordillo_m3s * 1000, 2) == pytest.approx(d["Q_dueno_Ls"],
+                                                           rel=REL_FORMULA)
     # Sin 'uso_max_capacidad_bordillo' la capacidad admisible es la entera.
-    assert c.uso_maximo == pytest.approx(1.0)
+    assert c.uso_maximo == pytest.approx(1.0, rel=REL_FORMULA)
     assert c.Q_admisible_m3s == pytest.approx(c.Q_bordillo_m3s,
                                               rel=REL_FORMULA)
     assert c.gobierna == gobierna
@@ -190,6 +192,19 @@ def test_el_ejemplo_5_1_de_hec22_se_reproduce():
     pie3 = CN.PIE_EN_METROS ** 3
     medio = 0.05                       # media unidad de la cifra impresa
     assert (d["Q_impreso_ft3s"] - medio) * pie3 <= c.Q_bordillo_m3s         < (d["Q_impreso_ft3s"] + medio) * pie3
+
+
+def test_el_tipo_de_drenaje_sin_declarar_es_la_cuneta_y_no_registra_uso():
+    assert M10.tipo_de_drenaje() == M10.TIPO_CUNETA
+    assert M10.tipo_de_drenaje_declarado() == M10.TIPO_CUNETA
+    assert M10.CRITERIO_TIPO_DRENAJE not in ca.criterios_usados()
+    ca.establecer_valor_dinamico(M10.CRITERIO_TIPO_DRENAJE, M10.TIPO_BORDILLO)
+    ca.reiniciar_usos()
+    # El pre-vuelo lo lee sin registrar uso; la Fase 10, registrandolo.
+    assert M10.tipo_de_drenaje_declarado() == M10.TIPO_BORDILLO
+    assert M10.CRITERIO_TIPO_DRENAJE not in ca.criterios_usados()
+    assert M10.tipo_de_drenaje("B-01") == M10.TIPO_BORDILLO
+    assert M10.CRITERIO_TIPO_DRENAJE in ca.criterios_usados()
 
 
 def test_el_uso_maximo_reduce_la_capacidad_admisible():
@@ -247,9 +262,11 @@ def test_vb2_y_vb1_no_cumplen_con_Sx_0025(tmp_path):
     assert not vb2.cumple and not vb1.cumple
     assert vb2.valor_admisible == pytest.approx(CP["control_Sx_0025"]["Q"],
                                                 rel=REL_ARITMETICA)
-    assert vb2.valor_obtenido == pytest.approx(CP["tramo_50m"]["Q"])
+    assert vb2.valor_obtenido == pytest.approx(CP["tramo_50m"]["Q"],
+                                               rel=REL_FORMULA)
     assert vb2.paso.fundamento_id == "F10.APORTE_CAPACIDAD_BORDILLO"
-    assert vb1.valor_obtenido == pytest.approx(CP["tramo_50m"]["s"])
+    assert vb1.valor_obtenido == pytest.approx(CP["tramo_50m"]["s"],
+                                               rel=REL_FORMULA)
     assert vb1.valor_admisible == pytest.approx(
         CP["tramo_50m"]["L_Sx_0025"], rel=REL_ARITMETICA)
     assert vb1.criterio_aplicado == M10.CRITERIO_SECCION_BORDILLO
@@ -271,7 +288,7 @@ def test_la_longitud_declarada_sigue_ganando_con_bordillo(tmp_path):
     _declarar_bordillo()
     b01 = _punto(_correr(tmp_path, _bordillo_b01(0.058, L_hidraulico_m=120.0)))
     assert b01.espaciamiento.longitud_hidraulica is None
-    assert b01.espaciamiento.L_hidraulico == pytest.approx(120.0)
+    assert b01.espaciamiento.L_hidraulico == pytest.approx(120.0, rel=REL_FORMULA)
     assert isinstance(b01.aporte_alivio.capacidad, CapacidadBordillo)
 
 
@@ -329,14 +346,15 @@ def test_dos_tramos_vb1_mas_y_vb2_mas(tmp_path):
     q_adm = CP["control_Sx_0058"]["Q_adm_085"]
     assert vb2.valor_admisible == pytest.approx(q_adm, rel=REL_ARITMETICA)
     assert vb2.cumple and vb2m.cumple and vb1.cumple and vb1m.cumple
-    assert vb1.valor_obtenido == pytest.approx(d["s_menor"])
-    assert vb1m.valor_obtenido == pytest.approx(d["s_mayor"])
+    assert vb1.valor_obtenido == pytest.approx(d["s_menor"], rel=REL_FORMULA)
+    assert vb1m.valor_obtenido == pytest.approx(d["s_mayor"], rel=REL_FORMULA)
     assert b01.aporte_alivio.lado == LADO_MENOR
     assert b01.aporte_alivio_mayor.lado == LADO_MAYOR
     assert b01.tramo_alivio_mayor.lado == LADO_MAYOR
     lh = b01.espaciamiento.longitud_hidraulica
     assert lh.metodo_aporte == METODO_APORTE_DOS_TRAMOS
-    assert lh.longitud_tramo_mayor_m == pytest.approx(d["s_mayor"])
+    assert lh.longitud_tramo_mayor_m == pytest.approx(d["s_mayor"],
+                                                     rel=REL_FORMULA)
     assert lh.L_hidraulico == pytest.approx(d["L"], rel=REL_ARITMETICA)
     # El lado mayor ya no es «cuneta que VB1 no mira».
     assert not any("del lado de progresivas mayores de B-01" in a
@@ -347,7 +365,8 @@ def test_dos_tramos_vb1_mas_y_vb2_mas(tmp_path):
     assert p["tramo_alivio_mayor"]["lado"] == LADO_MAYOR
     assert p["aporte_alivio_mayor"]["capacidad"]["tipo_drenaje"] == "bordillo"
     assert p["espaciamiento_alivio"]["longitud_hidraulica"][
-        "longitud_tramo_mayor_m"] == pytest.approx(d["s_mayor"])
+        "longitud_tramo_mayor_m"] == pytest.approx(d["s_mayor"],
+                                                    rel=REL_FORMULA)
     texto = cli.volcar(informe)
     assert "(VB1+)" in texto and "Fase 10 bordillo" in texto
     html = M11.memoria_html(informe, proyecto="prueba bordillo")
@@ -367,7 +386,7 @@ def test_dos_tramos_con_la_cuneta_de_siempre(tmp_path):
     assert vb2m.paso.fundamento_id == "F10.APORTE_CAPACIDAD"
     assert vb2m.valor_obtenido == pytest.approx(0.095 * 100 / 150,
                                                 rel=REL_FORMULA)
-    assert vb1m.valor_obtenido == pytest.approx(100.0)
+    assert vb1m.valor_obtenido == pytest.approx(100.0, rel=REL_FORMULA)
 
 
 def test_un_fin_que_no_es_posterior_a_la_obra_se_detiene(tmp_path):

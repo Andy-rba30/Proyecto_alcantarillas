@@ -888,6 +888,12 @@ PERFIL_SIN_VALOR_QUE_ESPERA_UNA_ENTRADA = {
         "(num. 3.8.1). Solo los lee el caudal CALCULADO con "
         "'relacion_intensidad_duracion' = 'idf_regional_ec17'; con el valor "
         "de archivo ('dick_peschke') nunca se leen"),
+    # --- Fase 10 con bordillo (2026-12-02) ---
+    "seccion_bordillo": (
+        "la seccion tipica de la via: altura del bordillo, ancho admisible "
+        "de inundacion y n del pavimento (Tabla 5.3 de HEC-22). Solo la lee "
+        "la Fase 10 con 'tipo_drenaje_longitudinal' = «bordillo»; sin "
+        "declararlo (la cuneta) nunca se lee"),
 }
 
 

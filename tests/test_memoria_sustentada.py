@@ -729,6 +729,11 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # C del dueño A-02 cierra el tramo de B-01 y VB1 se evalua (530 m).
         "F10.CAPACIDAD", "F10.APORTE", "F10.L_HIDRAULICO",
         "F10.APORTE_CAPACIDAD",
+        # --- Fase 10 con bordillo (2026-12-02) --- Los dos del bordillo, por
+        # la misma razon y una mas: solo los emite la Fase 10 con
+        # 'tipo_drenaje_longitudinal' = «bordillo», que esta corrida no
+        # declara. Los mide `tests/test_fase10_bordillo.py`.
+        "F10.CAPACIDAD_BORDILLO", "F10.APORTE_CAPACIDAD_BORDILLO",
         # LOS SIETE DE T-7a, por la misma razon y una mas: la Fase 9 del
         # punto cuelga de un punto DIMENSIONADO y solo corre a expediente,
         # donde ningun punto del fixture dimensiona (V5). Que los pasos

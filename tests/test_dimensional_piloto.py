@@ -485,6 +485,22 @@ CONSTANTES_SI: Dict[str, ConstanteSI] = {
     # --- VE-5 fixve4 --- La conversion a SI del coeficiente del desborde de
     # la plataforma (HDS-5 num. 3.1.5): Q_o = C_d·L·HW_r^1.5 con el C_r de la
     # Figura 3.11 leido como numero; el factor lleva la dimension de C_d.
+    # --- Fase 10 con bordillo (2026-12-02) --- La Ku de la Ec. (5.2) de
+    # HEC-22 (4a ed., num. 5.3.1): Q = (Ku/n)·Sx^1.67·SL^0.5·T^2.67. Con el
+    # 2.67 impreso como 8/3, Ku lleva L^(1/3)/T, como la k_n de Manning.
+    "HEC22_KU_SI": ConstanteSI(
+        dimension=L ** F(1, 3) / T,
+        formula="c * v['T'] ** F(8, 3)",
+        simbolos={"T": L},
+        cierra_a=L ** 3 / T,
+        imperial_en_comentario=r"Imperial:\s*([0-9.]+)",
+        huella_en_los_pasos=r"HEC22_KU_SI|Ku = 0\.376",
+        cierra_desde_el_comentario=False,
+        la_nombra_algun_paso=False,
+        nota="El 0.56 impreso para unidades inglesas es el redondeo a dos "
+             "cifras de 0.5587 = 0.376 / 0.3048^(1/3): desde 0.5587 cierra; "
+             "desde 0.56 el 0.376 sale 0.2 % alto. La nombra el paso 10.2 "
+             "del bordillo, que el piloto M3-M5 no ejercita."),
     "K_CD_DESBORDE_SI": ConstanteSI(
         dimension=L ** F(1, 2) / T,
         formula="c * v['C_r'] * v['L'] * v['HW_r'] ** F(3, 2)",

@@ -86,15 +86,17 @@ def test_toda_fuente_presente_declara_su_vigencia():
         # EXT-6 (DG-2018) y T-0 de la cadena T (HEC-14 y WSDOT).
         # Y una cuarta desde VE-3.6 (el USBR de la Familia C), una quinta
         # desde N3 del plan 12 (HEC-11), una sexta desde N2 del plan 12 (el
-        # marco legal: Ley 29338, su Reglamento y el RNGIV) y una septima
-        # desde N1 (el Manual de Puentes 2018).
+        # marco legal: Ley 29338, su Reglamento y el RNGIV), una septima
+        # desde N1 (el Manual de Puentes 2018) y una octava desde la Fase 10
+        # con bordillo (HEC-22, 4a ed.).
         assert f.vigencia.fecha in (fu.VIGENCIA_VERIFICADA_EL,
                                     fu.VIGENCIA_VERIFICADA_EL_EXT6,
                                     fu.VIGENCIA_VERIFICADA_EL_T0,
                                     fu.VIGENCIA_VERIFICADA_EL_VE3,
                                     fu.VIGENCIA_VERIFICADA_EL_N3,
                                     fu.VIGENCIA_VERIFICADA_EL_MARCO_LEGAL,
-                                    fu.VIGENCIA_VERIFICADA_EL_N1MP), f.id
+                                    fu.VIGENCIA_VERIFICADA_EL_N1MP,
+                                    fu.VIGENCIA_VERIFICADA_EL_BORDILLO), f.id
         assert f.vigencia.como.strip(), f.id
 
 

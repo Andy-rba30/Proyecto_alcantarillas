@@ -708,7 +708,9 @@ def test_h2_guardia_el_valor_de_archivo_de_todos_los_criterios_sigue_pasando():
     # 'intervalos_de_clase_chi_cuadrado' [A] (ficha T1-01).
     # 168 desde VE-5-gui: 'techos_de_transcripcion_fase_6' (ficha T8-11).
     # 169 desde VE-6-m9: 'cuantia_minima_muro_e060' [N→] (ficha T7C-10).
-    assert len(ca.CRITERIOS) == 169 and barridos > 100, (len(ca.CRITERIOS),
+    # 172 desde la Fase 10 con bordillo (2026-12-02): 'tipo_drenaje_
+    # longitudinal', 'seccion_bordillo' y 'uso_max_capacidad_bordillo'.
+    assert len(ca.CRITERIOS) == 172 and barridos > 100, (len(ca.CRITERIOS),
                                                           barridos)
 
 

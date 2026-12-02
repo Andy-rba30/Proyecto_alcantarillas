@@ -1278,7 +1278,11 @@ SIN_NADA_QUE_BARRER = {
     # VE-5 (gui, ficha T8-11): los techos de transcripcion de la Fase 6,
     # opcional sin valor de archivo; su `sensibilidad` explica las dos
     # lecturas (sin declarar o declarado) y no trae valores que barrer.
-    "techos_de_transcripcion_fase_6"}
+    "techos_de_transcripcion_fase_6",
+    # Fase 10 con bordillo (2026-12-02): la seccion del bordillo, sin valor
+    # de archivo; su ventana es por campo y sin un dict de partida no hay
+    # campo que mover (la ventana por campo se barre sobre el valor).
+    "seccion_bordillo"}
 # VE-3.5 lo habia sumado ('dimensionamiento_zapata_cabezal', sin valor de
 # archivo y sin ventana). Desde VE-3.9 tiene valor de archivo y ventana por
 # campo (decision del dueño), y ya hay que barrer.
@@ -1368,7 +1372,11 @@ def test_4_el_barrido_cubre_los_141_y_censa_lo_que_no_barre(candidatos):
     # 168 desde VE-5-gui: 'techos_de_transcripcion_fase_6' (ficha T8-11).
     # 169 desde VE-6-m9: 'cuantia_minima_muro_e060' [N→] (ficha T7C-10; era
     # la constante CUANTIA_MIN_MURO), sin ventana.
-    assert len(por_clave) == len(ca.CRITERIOS) == 169
+    # 172 desde la Fase 10 con bordillo (2026-12-02): 'tipo_drenaje_
+    # longitudinal' (opcional, cuneta | bordillo), 'seccion_bordillo' (sin
+    # valor, ventana por campo) y 'uso_max_capacidad_bordillo' (opcional,
+    # 0.50-1.00); los tres con ventana que barrer.
+    assert len(por_clave) == len(ca.CRITERIOS) == 172
     assert fuera == FILAS_FUERA_DE_SU_VENTANA
     assert {k for k, cs in por_clave.items() if not cs} == SIN_NADA_QUE_BARRER
     # Y el barrido no es de juguete: cada valor de archivo esta, y mas.
