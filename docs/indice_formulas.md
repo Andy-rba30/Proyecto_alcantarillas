@@ -7,7 +7,7 @@
 > Si difieren, lo que hay que corregir es el cálculo o el registro, no
 > este archivo.
 >
-> **Sello.** Fecha de generación: 2026-11-30 · Commit del árbol de origen: `8e359a6` · Suite: 9290 passed, 24 skipped (Windows 11 · Python 3.13.2 · PyMuPDF sí · ventana Tk sí · repositorio de normas enlazado · paralelo -n 16 más el paso aislado)
+> **Sello.** Fecha de generación: 2026-12-02 · Commit del árbol de origen: `81260c1` · Suite: PROVISIONAL: pendiente del par medido sobre 81260c1
 >
 > **Qué es una fila.** Una fórmula distinta que la corrida evaluó:
 > fase, módulo emisor (derivado del AST de `src/modulos/`, no de una
@@ -156,7 +156,7 @@ proyecto, y las dos de VE-7 no son un diseño válido.
   - A-05: Fase 11 - Metrados y compatibilidad rasante (M12) → metrado de revestimiento de la entrada (emboquillado): no medido (`TipoDeBloqueo.METODO_NO_EVALUABLE`).
   - A-06: Fases 3-5 - Diseno hidraulico (MD: M2/M3/M4/M5) → material y diametro (bucle de MD) (`TipoDeBloqueo.DISENO_NO_FACTIBLE`).
 
-Pasos emitidos: **6976** · fórmulas distintas: **1562** · de 156 fundamentos: con paso **147**, por elección **6**, por el bloque fijo de umbrales **1**, sin ninguna puerta **2**.
+Pasos emitidos: **6976** · fórmulas distintas: **1562** · de 158 fundamentos: con paso **147**, por elección **6**, por el bloque fijo de umbrales **1**, sin ninguna puerta **4**.
 
 ## 2. Índice
 
@@ -1770,6 +1770,8 @@ es lo que impide leer el índice como cobertura.
 
 | Fundamento | Fase | Paso | Módulo emisor |
 |---|---|---|---|
+| `F10.APORTE_CAPACIDAD_BORDILLO` | Fase 10 - Alcantarillas de alivio: espaciamiento | Verificacion VB2 con bordillo: el caudal de aporte del tramo contra la capacidad admisible de la cuneta junto al bordillo | `M10_espaciamiento` |
+| `F10.CAPACIDAD_BORDILLO` | Fase 10 - Alcantarillas de alivio: espaciamiento | Capacidad admisible de la cuneta de calzada junto al bordillo: la Ec. (5.2) de HEC-22 con el ancho de inundacion limitado por el admisible y por la altura del bordillo | `M10_espaciamiento` |
 | `F6.TW_ALTO` | Fase 6 - Proteccion de entrada y salida | Proteccion aguas abajo con el tirante del receptor alto: atenuacion de la velocidad por la Figura 10.3 de HEC-14 y piedra por la Ec. (10.6) | `M6_proteccion` |
 | `FH.C_SUBAREAS` | Fase 1-bis - Hidrologia: caudal de diseño | Coeficiente de escorrentia de una cuenca con subareas de distinto coeficiente, ponderado por area | `MH_hidrologia` |
 

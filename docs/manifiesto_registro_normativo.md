@@ -15,7 +15,7 @@
 
 ## 1. Fuentes
 
-Las 25 presentes, con el SHA-1 exacto contra el que se
+Las 26 presentes, con el SHA-1 exacto contra el que se
 verificó cada cita y la regla de paginación MEDIDA, no supuesta. **Desde
 T-12 su PDF vive SOLO en el repositorio de normas**, enlazado por
 `NORMAS_DIR` (`fuentes.directorios_de_normas`): los dieciséis que hasta
@@ -41,6 +41,7 @@ de la §1-bis, son los PDF de ese repositorio.
 | `HDS5_SI_1985` | HDS-5 «Hydraulic Design of Highway Culverts» (FHWA-IP-85-15), copia rotulada «SI» por sus cartas metricas | September 1985 | **sin determinar** | 410 | `59c6623c78793f7f947b7095027096b86f88ddf0` | sí | **posterior detectada** 2026-09-14: HDS-5 Third Edition, FHWA-HIF-12-026 (2012), presente en normas/ como HDS5_3ED |
 | `HEC11` | HEC-11 «Design of Riprap Revetment» (Hydraulic Engineering Circular No. 11, FHWA-IP-89-016), version metrica | version metrica (SI) de la de marzo de 1989, conversion electronica de la FHWA; la biblioteca de la FHWA la lista como FHWA-IF-00-022-1 (2000) | **sin determinar** | 193 | `583b1c305c57030a93f3885d5e160fb45a023651` | sí | **posterior detectada** 2026-11-24: ninguna edicion de HEC-11: la FHWA la archiva y la da por sustituida por HEC-23 «Bridge Scour and Stream Instability Countermeasures» (3a ed., FHWA-NHI-09-111 y -112, septiembre de 2009), que es otro documento |
 | `HEC14` | HEC-14 «Hydraulic Design of Energy Dissipators for Culverts and Channels» (Hydraulic Engineering Circular No. 14, FHWA-NHI-06-086) | Third Edition, July 2006 (con la fe de erratas del 1 de octubre de 2012 en la PDF 3) | por capítulo: 1=13, 10=201, 11=221, 12=245, 2=27, 3=31, 4=41, 5=53, 6=63, 7=77, 8=123, 9=157, A=249, B=259, C=277, D=279, R=283 | 287 | `1bffcbe220cd67e4c0de8b87b46d1ece64ce7217` | sí | confirmada 2026-11-11 |
+| `HEC22` | HEC-22 «Urban Drainage Design» (Hydraulic Engineering Circular No. 22, FHWA-HIF-24-006) | Fourth Edition, February 2024 | corrida, +32 | 313 | `7a794d1ae5d5cba1aa442b4cc20f1a3a57fa450e` | sí | confirmada 2026-12-02 |
 | `LEY_29338` | Ley 29338, Ley de Recursos Hidricos | Ley 29338, compilacion con notas del SPIJ y concordancias hasta la Ley 32513 (04-12-2025) | **sin determinar** | 49 | `ac47b59be519288b6aaa3d0eb32bc2b96dd80416` | sí | confirmada 2026-11-24; aprobada por Ley 29338 |
 | `MC_HHD` | Manual de Hidrologia, Hidraulica y Drenaje | Version Libro | corrida, +3 | 225 | `a31e853b8171b931863d7afa4379bbbc57cacb0d` | sí | confirmada 2026-09-14; aprobada por RD 20-2011-MTC/14 |
 | `MP` | Manual de Puentes | Version Libro | corrida, +1 | 673 | `67a7a9f1c61cad8f9ca179cd4ca777f96b49dc44` | sí | **posterior detectada** 2026-09-14: Manual de Puentes, diciembre de 2018 (RD 19-2018-MTC/14, 630 paginas), presente en normas/ como MP2018; aprobada por RD 041-2016-MTC/14; **derogada por RD 19-2018-MTC/14** |
@@ -65,7 +66,7 @@ el archivo cambia.
 | `MDCTA_2016` | Manual de Dispositivos de Control del Transito Automotor para Calles y Carreteras | 532 | `58b948b70ca1fd28e133559471b2a4dba28afb1c` | es la norma de señalizacion vial (señales, marcas, semaforos); ninguna fase de la v8 ni ninguna verificacion de M1 a M10 cita un numeral suyo. La demarcacion del derecho de via que el DG-2018 §304.07.03 remite a la RM 404-2011-MTC/02 tampoco pasa por este manual |
 | `MSV_2017` | Manual de Seguridad Vial (2017) | 461 | `cc47c736c38503005a85966002a3ed267524b240` | ninguna fase de la hoja de ruta v8 cita un numeral suyo: trata la seguridad vial de la plataforma (barreras, zonas despejadas, señalizacion), no el drenaje transversal. Lo unico que roza al proyecto es la zona despejada junto a cabezales y aletas, y la v8 no la evalua |
 
-**Estado final (T-12):** 25 fuentes presentes y 3 PDF censados, todos en el repositorio de normas y ninguno en este; 12 fuentes citadas sin PDF (§2).
+**Estado final (T-12):** 26 fuentes presentes y 3 PDF censados, todos en el repositorio de normas y ninguno en este; 12 fuentes citadas sin PDF (§2).
 
 ## 2. Fuentes que se citan y NO están en el repositorio de normas
 
@@ -1591,6 +1592,32 @@ línea que se pueda romper.
 > **`HEC14.F3.3`** — LEIDA POR IMAGEN, con una tolerancia de lectura de 0.01 en yo/D (`tolerancias.TOL_LECTURA_FIGURA_HEC14`). La figura es una imagen incrustada (403 x 659 px la 3.3, 454 x 668 px la 3.4); se extrajo sin reescalar y cada celda se leyo como el centro de la traza de la curva en las dos columnas de pixeles a cuatro pixeles de cada linea vertical de la reticula (TW/D = 0, 0.1, ..., 1.0), promediadas, sobre una escala vertical lineal calibrada con las lineas horizontales (0.05 en yo/D = unos 30 px). Donde la traza cae sobre una linea de la reticula la celda se leyo sobre la pagina renderizada a 200 dpi. Las celdas en que la curva ya se confundio con la recta de 45 grados («the tailwater and brink depth vary linearly at the 45o line», pag. 3-4) llevan el valor de esa recta en la columna. Celda vacia (NO_IMPRESO): la curva no esta dibujada en esa columna --sale por el techo yo/D = 1.0, o arranca a la derecha de TW/D = 0--. Las curvas de trazo DISCONTINUO se transcriben como se dibujan; la figura no dice que significa el trazo, y en la circular la de 6.0 da en TW/D = 0 un borde (0.973 D) MAYOR que el critico de ese caudal (0.955 D), contra la frase «Since critical depth is larger than brink depth» de la pag. 3-3: por eso M4 contrasta toda lectura con el critico y no usa la que no queda debajo. «Ku = 1.811 for SI, Ku = 1.0 for CU» esta impreso dentro de la figura. Ejes: «TW/D» y «yo/D»; familia «KuQ/(BD3/2)» = 0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5 y 4.0 (trazo continuo) y 5.0, 6.0, 7.0 y 8.0 (discontinuo); no hay curva 4.5. «D = height of barrel», «B = width of barrel». La curva 3.0 arranca en TW/D = 0.05: su celda de TW/D = 0 no esta impresa.
 
 > **`HEC14.F3.4`** — LEIDA POR IMAGEN, con una tolerancia de lectura de 0.01 en yo/D (`tolerancias.TOL_LECTURA_FIGURA_HEC14`). La figura es una imagen incrustada (403 x 659 px la 3.3, 454 x 668 px la 3.4); se extrajo sin reescalar y cada celda se leyo como el centro de la traza de la curva en las dos columnas de pixeles a cuatro pixeles de cada linea vertical de la reticula (TW/D = 0, 0.1, ..., 1.0), promediadas, sobre una escala vertical lineal calibrada con las lineas horizontales (0.05 en yo/D = unos 30 px). Donde la traza cae sobre una linea de la reticula la celda se leyo sobre la pagina renderizada a 200 dpi. Las celdas en que la curva ya se confundio con la recta de 45 grados («the tailwater and brink depth vary linearly at the 45o line», pag. 3-4) llevan el valor de esa recta en la columna. Celda vacia (NO_IMPRESO): la curva no esta dibujada en esa columna --sale por el techo yo/D = 1.0, o arranca a la derecha de TW/D = 0--. Las curvas de trazo DISCONTINUO se transcriben como se dibujan; la figura no dice que significa el trazo, y en la circular la de 6.0 da en TW/D = 0 un borde (0.973 D) MAYOR que el critico de ese caudal (0.955 D), contra la frase «Since critical depth is larger than brink depth» de la pag. 3-3: por eso M4 contrasta toda lectura con el critico y no usa la que no queda debajo. «Ku = 1.811 for SI, Ku = 1.0 for CU» esta impreso dentro de la figura. Ejes: «TW/D» y «yo/D»; familia «KuQ/D2.5» = 0.0 a 3.5 de 0.5 en 0.5 (trazo continuo) y 4.0 a 6.0 (discontinuo). «D = culvert diameter». Contrastada con los tres anclajes que la ficha T8-08 tomo antes de digitalizar (descarga libre, curvas 1.0, 2.0 y 3.0: 0.323, 0.467 y 0.572; la tabla da 0.322, 0.466 y 0.570) y con el ejemplo resuelto de la pag. impresa 3-4 (yo/D impreso 0.64, 0.55, 0.47 y 0.42; la tabla interpolada da 0.637, 0.547, 0.476 y 0.424).
+
+### HEC-22 «Urban Drainage Design» (Hydraulic Engineering Circular No. 22, FHWA-HIF-24-006)  (`HEC22`)
+
+| id de la cita | Numeral | Título literal del numeral | Página | Carácter | Verificada |
+|---|---|---|---|---|---|
+| `HEC22.5.1.1#T5_1` | 5.1.1, Tabla 5.1 | «5.1.1 Design Frequency and Spread» | pág. impresa **38** · PDF 70 | recomendacion | 2026-12-02 · texto |
+| `HEC22.5.2.2#PENDIENTE` | 5.2.2 | «5.2.2 Longitudinal Grade» | pág. impresa **40** · PDF 72 | recomendacion | 2026-12-02 · texto |
+| `HEC22.5.3.1#EC_5_2` | 5.3.1, Ec. (5.2) | «5.3.1 Capacity Relationship» | pág. impresa **47** · PDF 79 | definicion | 2026-12-02 · ambos |
+| `HEC22.5.3.1#KU` | 5.3.1, Ec. (5.2) | «5.3.1 Capacity Relationship» | pág. impresa **47** · PDF 79 | definicion | 2026-12-02 · ambos |
+| `HEC22.5.3.1#T5_3` | 5.3.1, Tabla 5.3 | «5.3.1 Capacity Relationship» | pág. impresa **47** · PDF 79 | definicion | 2026-12-02 · texto |
+| `HEC22.5.3.1#T5_3_SEDIMENTO` | 5.3.1, Tabla 5.3, nota «*» | «5.3.1 Capacity Relationship» | pág. impresa **47** · PDF 79 | recomendacion | 2026-12-02 · texto |
+| `HEC22.7.4.2#PASO_3` | 7.4.2, paso 3 | «7.4.2 Inlet Spacing on Continuous Grades» | pág. impresa **116** · PDF 148 | recomendacion | 2026-12-02 · texto |
+
+> **`HEC22.5.1.1#T5_1`** — La Tabla 5.1 da EJEMPLOS, no exigencias: «Shoulder», «Shoulder + 3 ft» y «1/2 Driving Lane» segun la clase de via y la velocidad. El ancho admisible de inundacion es eleccion del proyectista (criterio 'seccion_bordillo'); la Fase 10 lo imprime con esta cita para que se vea de que tipo de decision es.
+
+> **`HEC22.5.2.2#PENDIENTE`** — Es la pendiente de la cuneta de un pavimento CON bordillo. La Fase 10 la avisa junto a la banda del num. 4.1.2 c) del Manual de Hidrologia (0.5 % < i < 2 %, desigualdades estrictas), que es del drenaje longitudinal entero y sigue rigiendo: con SL = 0.005 exacto HEC-22 da la pendiente por deseable y el Manual la deja en el borde de su banda.
+
+> **`HEC22.5.3.1#EC_5_2`** — La Ec. (5.2), leida de la pagina renderizada: Q = (Ku / n)·Sx^1.67·SL^0.5·T^2.67, con Q en m3/s, T el ancho de inundacion («spread») en m, Sx la pendiente transversal y SL la longitudinal en m/m. Los exponentes son los IMPRESOS (1.67 y 2.67, no 5/3 y 8/3): con ellos se reproducen los valores de control del dueño (65.92 L/s y 180.84 L/s). La tercera edicion (FHWA-NHI-10-009) numera esta ecuacion «4-2». Sigue: «Equation 5.2 neglects the resistance of the curb face since this resistance is negligible».
+
+> **`HEC22.5.3.1#KU`** — Es el renglon de Ku en la lista de variables de la Ec. (5.2). El proyecto calcula en SI (`HEC22_KU_SI` = 0.376); el 0.56 es el de unidades inglesas y no entra al calculo.
+
+> **`HEC22.5.3.1#T5_3`** — Siete filas, transcritas en `HEC22_N_TABLA_5_3`: «Concrete gutter, troweled finish» 0.012; «Asphalt pavement: smooth texture» 0.013; «Asphalt pavement: rough texture» 0.016; «Asphalt pavement: smooth texture with concrete gutter» 0.013; «Asphalt pavement: rough texture with concrete gutter» 0.015; «Concrete pavement: float finished» 0.014; «Concrete pavement: broom finished» 0.016. Acota la ventana del n del criterio 'seccion_bordillo'; que fila describe el pavimento de la obra lo declara el proyectista con el n.
+
+> **`HEC22.5.3.1#T5_3_SEDIMENTO`** — Es la llamada de la columna «Manning’s n *». Sube el techo de la ventana del n de 'seccion_bordillo' de 0.016 a 0.018; si se aplica o no a la obra lo decide el proyectista al declarar el n (la fuente no dice desde que pendiente es «small»).
+
+> **`HEC22.7.4.2#PASO_3`** — Sigue en la pag. impresa 117 (PDF 149): «If the calculated spread is near the allowable spread and the depth at the curb is less than the actual curb height, continue to step 4. Otherwise, move the inlet to expand or decrease the drainage area».
 
 ### Ley 29338, Ley de Recursos Hidricos  (`LEY_29338`)
 
@@ -3630,7 +3657,9 @@ recomienda.
 | `F1.TW` | Fase 1 - Datos de entrada | TW en el cuerpo receptor: nivel de agua durante la avenida, por Manning en la seccion del receptor (Sec. 1.3) | **define** | `MC_HHD.4.1.1.3.6` |
 | `F10.APORTE` | Fase 10 - Alcantarillas de alivio: espaciamiento | Caudal aportante por metro de cuneta: escorrentia especifica del area tributaria por su ancho | **define** | `MC_HHD.4.1.2.1b`, `MC_HHD.4.1.2a` |
 | `F10.APORTE_CAPACIDAD` | Fase 10 - Alcantarillas de alivio: espaciamiento | Verificacion VB2: el caudal de aporte del alivio contra la capacidad admisible de la cuneta | **obliga** | `MC_HHD.4.1.2.1a#CONDICION`, `MC_HHD.4.1.2.1a`, `MC_HHD.4.1.2.1b` |
+| `F10.APORTE_CAPACIDAD_BORDILLO` | Fase 10 - Alcantarillas de alivio: espaciamiento | Verificacion VB2 con bordillo: el caudal de aporte del tramo contra la capacidad admisible de la cuneta junto al bordillo | **recomienda** | `HEC22.7.4.2#PASO_3`, `MC_HHD.4.1.2.1a#CONDICION` |
 | `F10.CAPACIDAD` | Fase 10 - Alcantarillas de alivio: espaciamiento | Capacidad admisible de la cuneta: el menor del caudal con la cuneta llena y del que produce la velocidad limite admisible | **define** | `MC_HHD.4.1.2.1a`, `MC_HHD.4.1.2.1a#MANNING`, `MC_HHD.4.1.2.1a#VELOCIDAD`, `MC_HHD.4.1.2.1#T32`, `MC_HHD.4.1.2.1#T09`, `MC_HHD.4.1.2.1#T304_12`, `MC_HHD.4.1.2.1e` |
+| `F10.CAPACIDAD_BORDILLO` | Fase 10 - Alcantarillas de alivio: espaciamiento | Capacidad admisible de la cuneta de calzada junto al bordillo: la Ec. (5.2) de HEC-22 con el ancho de inundacion limitado por el admisible y por la altura del bordillo | **define** | `HEC22.5.3.1#EC_5_2`, `HEC22.5.3.1#KU`, `HEC22.5.3.1#T5_3`, `HEC22.5.3.1#T5_3_SEDIMENTO`, `HEC22.7.4.2#PASO_3`, `HEC22.5.1.1#T5_1`, `HEC22.5.2.2#PENDIENTE`, `MC_HHD.4.1.2c` |
 | `F10.CUNETA` | Fase 10 - Alcantarillas de alivio: espaciamiento | Longitud maxima de recorrido de la cuneta, que fija el espaciamiento de las alcantarillas de alivio | **obliga** | `MC_HHD.4.1.2.1d` |
 | `F10.L_HIDRAULICO` | Fase 10 - Alcantarillas de alivio: espaciamiento | Longitud por capacidad de la cuneta: a partir de ella el caudal aportante supera la capacidad admisible | **define** | `MC_HHD.4.1.2.1a`, `MC_HHD.4.1.2.1b`, `DG2018.304.11` |
 | `F10.TRAMO` | Fase 10 - Alcantarillas de alivio: espaciamiento | Verificacion VB1: espaciamiento adoptado entre alcantarillas de alivio contra el espaciamiento maximo | **obliga** | `MC_HHD.4.1.2.1d`, `DG2018.304.11#DESAGUE`, `MC_HHD.4.1.2.1d#ALIVIO` |
@@ -3948,7 +3977,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 688.
+Citas sin firma de verificación: **26** de 695.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`
