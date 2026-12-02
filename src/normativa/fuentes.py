@@ -1506,6 +1506,90 @@ HEC11 = Fuente(
 )
 
 # ===========================================================================
+# Fase 10 con bordillo (2026-12-02) - HEC-22, 4.a edicion
+# ===========================================================================
+# EL FLUJO JUNTO AL BORDILLO. La Fase 10 de la hoja de ruta supone que el
+# agua de la plataforma va por una cuneta (Manual de Hidrologia num. 4.1.2.1);
+# en una via en terraplen la lleva la cuneta de calzada que forman el
+# pavimento y el bordillo hasta las bajantes, y su capacidad no la da el
+# Manual: la da la ecuacion de Izzard que HEC-22 escribe como Ec. (5.2). El
+# PDF estuvo en `normas_2/` del repositorio de normas, «sin integrar» en la
+# tabla del plan 12 («Fuentes [C] de apoyo»), y esta sesion lo paso a
+# `normas/` (rama `hec22-a-normas` del repositorio de normas, commit
+# `7f6b3c0`) para darlo de alta aqui con sha1, paginas y paginacion MEDIDOS.
+#
+#   1. ES LA CUARTA EDICION (FHWA-HIF-24-006, febrero de 2024). La ecuacion
+#      que la tercera (FHWA-NHI-10-009, 2009) numera «4-2» es aqui la (5.2),
+#      num. 5.3.1, pag. impresa 47: mismo texto, mismo Ku = 0.376 en SI y
+#      mismos exponentes impresos (1.67, 0.5, 2.67). Quien la cite como «4-2»
+#      cita la tercera, que no esta en `normas/`.
+#   2. FOLIO CORRIDO, +32. Medido en las 313 paginas: 281 imprimen un folio
+#      arabigo en la cabecera y las 281 dan pdf = impresa + 32; las PDF 3 a
+#      32 imprimen romanas (i a xxx) y las PDF 1 y 2 (portada y formulario)
+#      ninguno. Ninguna cita cae en las preliminares.
+#   3. EL TEXTO SE EXTRAE BIEN; LAS ECUACIONES SALEN EN PEDAZOS (la (5.2)
+#      llega como «1.67 / 0.5 / 2.67 / u / x / L / K / Q = / S / S / T / n»):
+#      se leyeron renderizando la pagina.
+#   4. ES [C]: fuente tecnica de EE.UU., no norma peruana.
+VIGENCIA_VERIFICADA_EL_BORDILLO = "2026-12-02"
+
+HEC22 = Fuente(
+    id="HEC22",
+    titulo=("HEC-22 «Urban Drainage Design» (Hydraulic Engineering Circular "
+            "No. 22, FHWA-HIF-24-006)"),
+    emisor="FHWA — Federal Highway Administration",
+    # LO QUE LA PORTADA IMPRIME (PDF 1): «Publication No. FHWA-HIF-24-006 /
+    # February 2024 / Hydraulic Engineering Circular No. 22 / Urban Drainage
+    # Design / Fourth Edition».
+    edicion="Fourth Edition, February 2024",
+    anio=2024,
+    archivo_pdf="normas/hif24006.pdf",
+    sha1="7a794d1ae5d5cba1aa442b4cc20f1a3a57fa450e",
+    paginas_pdf=313,
+    # MEDIDO en esta sesion barriendo las 313 paginas: el folio es una linea
+    # sola en la cabecera, junto a «HEC-22, 4th edition» y al titulo del
+    # capitulo. 281 paginas confirman el +32; ninguna lo contradice.
+    paginacion=Corrida(desfase=32),
+    vigencia=Vigencia(
+        estado=VIGENCIA_CONFIRMADA, fecha=VIGENCIA_VERIFICADA_EL_BORDILLO,
+        como=("busqueda web (WebSearch) desde la sesion de la Fase 10 con "
+              "bordillo sobre resultados de la biblioteca de hidraulica de "
+              "la FHWA (fhwa.dot.gov/engineering/hydraulics, listado y ficha "
+              "de HEC 22), del repositorio ROSA P del USDOT («Urban Drainage "
+              "Design Fourth Edition») y de un departamento de transporte "
+              "estatal que reproduce el PDF de febrero de 2024; ninguna "
+              "pagina se leyo entera, de modo que la confirmacion es por lo "
+              "que los resultados transcriben: la cuarta edicion "
+              "(FHWA-HIF-24-006, 2024) es la ultima listada, y la tercera "
+              "(FHWA-NHI-10-009, 2009, revisada en 2013) la anterior"),
+        pendiente_gabinete=("leer la ficha de HEC 22 en la biblioteca de "
+                            "hidraulica de la FHWA y confirmar que no hay "
+                            "fe de erratas de la cuarta edicion")),
+    nota=(
+        "ENTRA CON LA FASE 10 CON BORDILLO (2026-12-02). Lo que el proyecto "
+        "le pide, y solo eso: (1) la capacidad del flujo en la cuneta de "
+        "calzada junto al bordillo, Ec. (5.2) del num. 5.3.1 (pag. impresa "
+        "47), Q = (Ku/n)·Sx^1.67·SL^0.5·T^2.67 con Ku = 0.376 en SI; (2) la "
+        "Tabla 5.3 de n de Manning de cunetas y pavimentos (misma pagina), "
+        "que acota la ventana del n del criterio 'seccion_bordillo'; (3) la "
+        "pendiente longitudinal deseable y minima de la cuneta con bordillo "
+        "del num. 5.2.2 (pag. impresa 40), que la Fase 10 avisa junto a la "
+        "banda del num. 4.1.2 c) del Manual de Hidrologia; y (4) el paso 3 "
+        "del procedimiento de espaciamiento de sumideros del num. 7.4.2 "
+        "(pags. impresas 116-117): comparar el ancho de inundacion con el "
+        "admisible y el tirante junto al bordillo con su altura, que es de "
+        "donde sale T <= min(T_admisible, h/Sx). La Tabla 5.1 (num. 5.1.1, "
+        "pag. impresa 38) da EJEMPLOS de ancho de inundacion de diseño "
+        "(«Shoulder», «Shoulder + 3 ft», «1/2 Driving Lane»): el ancho "
+        "admisible lo declara el proyectista. Es [C]: fuente tecnica de "
+        "EE.UU., no norma peruana; su ambito es el drenaje de pavimentos, "
+        "no las alcantarillas de alivio, y lo que la Fase 10 toma de ella "
+        "es la capacidad del canal que descarga en el alivio. VIGENCIA "
+        "(2026-12-02): la cuarta edicion es la ultima que listan los "
+        "resultados de la FHWA."),
+)
+
+# ===========================================================================
 # N2 del plan 12 (2026-11-24) - EL MARCO LEGAL: Ley 29338, su Reglamento y
 # el RNGIV
 # ===========================================================================
@@ -1760,7 +1844,7 @@ FUENTES: Dict[str, Fuente] = {
         HDS5_3ED, HDS5_SI_1985, AASHTO_LRFD_9,
         AASHTO_M170M, AASHTO_M36, ASTM_A760, ASTM_A796, AASHTO_M294_TRAD,
         DG2018, HEC14, WSDOT_HM, USBR_DSCS, USACE_EM_1110_2_2902, HEC11,
-        LEY_29338, REG_LEY_29338, RNGIV,
+        LEY_29338, REG_LEY_29338, RNGIV, HEC22,
     )
 }
 

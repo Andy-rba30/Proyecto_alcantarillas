@@ -7,6 +7,8 @@ from src.constantes_normativas import (
     BORDE_LIBRE_BADEN_RANGO_M,
     H_O_CONDICION_TEXTO,
     H_O_NUMERAL,
+    HEC22_N_INCREMENTO_SEDIMENTO,
+    HEC22_N_TABLA_5_3,
     V_MIN,
     Y_SOBRE_D_MAX,
 )
@@ -1864,6 +1866,184 @@ CRITERIOS: Dict[str, Criterio] = {
                         "perfil de la rasante: si la cuneta descarga o no en "
                         "la quebrada de la obra de Familia A",
             dominio="si | no",
+        ),
+    ),
+
+    # ----------------------------------------------------------------------
+    # --- Fase 10 con bordillo (2026-12-02) --- Tres criterios para la obra
+    # cuyo drenaje longitudinal NO es una cuneta excavada sino el BORDILLO
+    # junto a la berma (via en terraplen: el agua de la calzada corre por la
+    # cuneta de calzada que forman el pavimento y el bordillo hasta bajantes
+    # por el talud que descargan en los alivios). Sin declarar el primero, la
+    # Fase 10 es EXACTAMENTE la de la cuneta: ninguno de los tres se lee.
+    # ----------------------------------------------------------------------
+    "tipo_drenaje_longitudinal": Criterio(
+        valor=None,                 # OPCIONAL: sin valor, rige la cuneta
+        opcional=True,
+        # DE PERFIL: lo lee M10 (`tipo_de_drenaje`) en la Fase 10 de todo
+        # alivio, que corre a perfil. Lo mide la corrida con opcionales de
+        # `tests/test_nivel_medido.py`, que lo declara «cuneta».
+        nivel=NIVEL_PERFIL,
+        etiqueta="A",
+        forma=FORMA_CATEGORIA,
+        sensibilidad=("cuneta", "bordillo"),
+        concepto="Tipo de drenaje longitudinal que descarga en las "
+                 "alcantarillas de alivio (Familia B): la cuneta del Manual "
+                 "de Hidrologia (num. 4.1.2.1) o la cuneta de calzada junto "
+                 "a un bordillo (HEC-22, num. 5.3)",
+        justificacion="Decide con que canal calcula la Fase 10 la capacidad "
+                      "que juzgan VB2 y la longitud por capacidad de VB1. "
+                      "OPCIONAL y sin valor de archivo: la hoja de ruta (Sec. "
+                      "10) y el Manual de Hidrologia (num. 4.1.2.1, cita "
+                      "MC_HHD.4.1.2.1a) tratan el drenaje longitudinal como "
+                      "una CUNETA, y sin declaracion la Fase 10 es la de la "
+                      "cuneta, sin cambiar un numero ni un texto. «bordillo» "
+                      "es la obra en terraplen sin cuneta: el agua de la "
+                      "calzada la conduce el triangulo pavimento-bordillo "
+                      "hasta las bajantes, y su capacidad es la de la Ec. "
+                      "(5.2) de HEC-22 [C] (cita HEC22.5.3.1#EC_5_2) con el "
+                      "ancho de inundacion limitado por el admisible y por "
+                      "la altura del bordillo ('seccion_bordillo'). Las "
+                      "alertas propias de la cuneta excavada --seccion "
+                      "minima de la Tabla Nº 34, revestimiento y velocidad "
+                      "limite de las Tablas Nº 32 y 33, talud interior de la "
+                      "Tabla 304.12-- no se aplican al bordillo y la memoria "
+                      "dice por que; la banda de pendiente del num. 4.1.2 c) "
+                      "si, porque es del drenaje longitudinal entero. Es un "
+                      "criterio de CORREDOR: si la obra tiene tramos en corte "
+                      "con cuneta y tramos en terraplen con bordillo, los "
+                      "alivios de cada clase se corren por separado",
+        fuente="Manual de Hidrologia, Hidraulica y Drenaje (MTC), num. "
+               "4.1.2.1 (pags. impresas 173-180), la cuneta; HEC-22 4a ed. "
+               "(FHWA-HIF-24-006, 2024), num. 5.3.1, Ec. (5.2), pag. impresa "
+               "47, el flujo junto al bordillo [C]",
+        reemplazado_por="El tipo de drenaje longitudinal de la seccion "
+                        "tipica del expediente, por tramo; si la obra mezcla "
+                        "los dos, un dato externo por punto",
+        resolucion=Libre(
+            que_lo_fija="el proyectista del drenaje longitudinal, con la "
+                        "seccion tipica de la via: cuneta excavada en corte "
+                        "o bordillo junto a la berma en terraplen",
+            dominio="cuneta | bordillo",
+        ),
+    ),
+
+    "seccion_bordillo": Criterio(
+        valor=None,                 # VACIO: solo lo lee la Fase 10 con bordillo
+        # DE PERFIL: lo consume M10 (`capacidad_bordillo`), que corre a
+        # perfil; ninguna corrida de archivo lo invoca porque el tipo de
+        # drenaje de archivo es la cuneta. Lo mide
+        # `tests/test_fase10_bordillo.py` con una corrida de perfil que
+        # declara el bordillo.
+        nivel=NIVEL_PERFIL,
+        etiqueta="A",
+        forma=FORMA_DICT_CON_CAMPOS,
+        # VENTANA POR CAMPO, y cada banda dice de donde sale:
+        #   altura_m                      0.10 a 0.30 m, ADOPTADA por el
+        #                                 proyecto: ni HEC-22 ni el DG-2018
+        #                                 fijan la altura del bordillo (el
+        #                                 ejemplo 7.9 de HEC-22 usa 0.15 m).
+        #   ancho_inundacion_admisible_m  0.50 a 3.90 m: de la berma mas
+        #                                 angosta a la mas ancha de la Tabla
+        #                                 304.02 del DG-2018 (0.50 y 3.00 m),
+        #                                 mas los 3 ft (0.90 m) del ejemplo
+        #                                 «Shoulder + 3 ft» de la Tabla 5.1
+        #                                 de HEC-22. Techo adoptado.
+        #   n                             la Tabla 5.3 de HEC-22 [C]: de su
+        #                                 menor n (0.012) a su mayor (0.016)
+        #                                 mas el 0.002 de su nota «*».
+        sensibilidad={
+            "altura_m": (0.10, 0.30),                         # m
+            "ancho_inundacion_admisible_m": (0.50, 3.90),     # m
+            # Redondeado a la cifra que la tabla imprime (milesimas).
+            "n": (min(n for _t, n in HEC22_N_TABLA_5_3),
+                  round(max(n for _t, n in HEC22_N_TABLA_5_3)
+                        + HEC22_N_INCREMENTO_SEDIMENTO, 3))},
+        concepto="Seccion de la cuneta de calzada junto al bordillo con que "
+                 "la Fase 10 calcula su capacidad (Ec. (5.2) de HEC-22): "
+                 "altura del bordillo h, ancho admisible de inundacion "
+                 "T_adm (en la obra que la motivo, la berma: la calzada no "
+                 "se moja) y n de Manning del pavimento. La pendiente "
+                 "transversal junto al bordillo (`Sx_bordillo`) y la "
+                 "longitudinal (`S_cuneta`) son datos externos por punto",
+        justificacion="Decide la capacidad del bordillo que juzgan VB2 y la "
+                      "longitud por capacidad de VB1 cuando "
+                      "'tipo_drenaje_longitudinal' = «bordillo». SIN VALOR "
+                      "DE ARCHIVO: los tres campos son de la obra --la "
+                      "seccion tipica y la especificacion del pavimento-- y "
+                      "ninguna fuente los fija para ella. HEC-22 (num. "
+                      "7.4.2, paso 3, cita HEC22.7.4.2#PASO_3) manda "
+                      "comparar el ancho de inundacion con el admisible y el "
+                      "tirante junto al bordillo con su altura: el ancho con "
+                      "que se calcula la capacidad es T = min(T_adm, h / "
+                      "Sx). El ancho admisible es una ELECCION de diseño: la "
+                      "Tabla 5.1 de HEC-22 (cita HEC22.5.1.1#T5_1) da solo "
+                      "ejemplos («Shoulder», «Shoulder + 3 ft», «1/2 Driving "
+                      "Lane») segun la clase de via. El n sale de la Tabla "
+                      "5.3 de HEC-22 (cita HEC22.5.3.1#T5_3) segun el "
+                      "pavimento, con 0.002 mas donde la pendiente es "
+                      "pequeña y puede haber sedimento (nota «*», cita "
+                      "HEC22.5.3.1#T5_3_SEDIMENTO). Sensibilidad: la "
+                      "capacidad crece con T^2.67 y con 1/n, de modo que "
+                      "con Sx = 0.025, SL = 0.005 y n = 0.016 pasa de 65.9 "
+                      "L/s con T = 3.00 m a 22.3 L/s con T = 2.00 m; y con "
+                      "Sx = 0.058 la altura del bordillo gobierna (h / Sx = "
+                      "2.59 m con h = 0.15 m) y la capacidad es 180.8 L/s",
+        fuente="HEC-22 4a ed. (FHWA-HIF-24-006, 2024): num. 5.3.1, Ec. (5.2) "
+               "y Tabla 5.3, pag. impresa 47; num. 5.1.1, Tabla 5.1, pag. "
+               "impresa 38; num. 7.4.2, paso 3, pags. impresas 116-117 [C]. "
+               "DG-2018, Tabla 304.02 (ancho de bermas). La seccion es de la "
+               "obra: PENDIENTE de la seccion tipica del expediente",
+        reemplazado_por="La seccion tipica de la via del expediente (altura "
+                        "del bordillo y ancho de la berma) y la "
+                        "especificacion del pavimento; si cambian entre "
+                        "tramos, dato externo por punto",
+        verificacion_pendiente="Confirmar con la seccion tipica la altura "
+                               "del bordillo y el ancho de berma que se "
+                               "admite inundar, y con la especificacion el "
+                               "pavimento (la fila de la Tabla 5.3)",
+        resolucion=Libre(
+            que_lo_fija="el proyectista de la seccion tipica de la via: la "
+                        "altura del bordillo y el ancho de inundacion que "
+                        "admite; el n, por el pavimento (Tabla 5.3 de "
+                        "HEC-22)",
+            dominio="altura_m > 0, ancho_inundacion_admisible_m > 0, n > 0, "
+                    "cada uno dentro de su ventana",
+        ),
+    ),
+
+    "uso_max_capacidad_bordillo": Criterio(
+        valor=None,                 # OPCIONAL: sin valor, la capacidad entera
+        opcional=True,
+        # DE PERFIL: lo lee M10 (`capacidad_bordillo`) solo con el bordillo
+        # declarado; ninguna corrida de archivo lo invoca. Lo mide
+        # `tests/test_fase10_bordillo.py`.
+        nivel=NIVEL_PERFIL,
+        etiqueta="A",
+        forma=FORMA_FLOAT,
+        positivo=True,
+        sensibilidad=(0.50, 1.00),
+        concepto="Fraccion de la capacidad del bordillo (Ec. (5.2) de "
+                 "HEC-22) que el proyecto admite usar: Q_adm = uso · "
+                 "Q_bordillo",
+        justificacion="Decide cuanta reserva se deja sobre la capacidad del "
+                      "bordillo que juzgan VB2 y VB1. OPCIONAL: sin "
+                      "declararlo la capacidad admisible es la de la Ec. "
+                      "(5.2) con el ancho limitado (uso = 1), que es lo que "
+                      "la fuente calcula; HEC-22 no fija ninguna reserva "
+                      "sobre ella. Declarado, la capacidad admisible es esa "
+                      "fraccion: un margen contra lo que la ecuacion no "
+                      "mira (sedimento, irregularidades del pavimento, "
+                      "obstrucciones locales). La ventana es ADOPTADA: de "
+                      "0.50 (por debajo, el margen deja de ser una reserva y "
+                      "es otro ancho de diseño, que se declara en "
+                      "'seccion_bordillo') a 1.00 (sin reserva). La obra que "
+                      "motivo el criterio se diseñó con 0.85",
+        fuente="Adopcion del proyectista. HEC-22 4a ed., num. 5.3.1, Ec. "
+               "(5.2), pag. impresa 47 [C], da la capacidad sin reserva",
+        resolucion=Libre(
+            que_lo_fija="el proyectista del drenaje longitudinal",
+            dominio="0.50 <= uso <= 1.00",
         ),
     ),
 }

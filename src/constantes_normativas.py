@@ -5113,6 +5113,49 @@ HEC11_ENROCADO_ESPESOR_MIN_M = 0.300
 
 
 # ===========================================================================
+# --- Fase 10 con bordillo (2026-12-02) --- HEC-22, 4.a edicion
+# ===========================================================================
+# [C], CON EL MISMO REGIMEN QUE HEC-14 Y HEC-11: transcripcion de una fuente
+# tecnica de EE.UU. (`fuentes.HEC22`, FHWA-HIF-24-006, folio corrido +32).
+# No es norma peruana ni la vuelve tal estar aqui. Lo que el proyecto ELIGE
+# sobre ella (el tipo de drenaje, la altura del bordillo, el ancho admisible
+# de inundacion, el n y el uso maximo de la capacidad) vive en
+# `src/criterios/hidraulica.py`.
+#
+# num. 5.3.1, Ec. (5.2), pag. impresa 47 (PDF 79; cita HEC22.5.3.1#EC_5_2),
+# leida renderizando la pagina:
+#   Q = (Ku / n) · Sx^1.67 · SL^0.5 · T^2.67
+# «Ku = Unit conversion constant, 0.56 in CU (0.376 in SI)» (HEC22.5.3.1#KU).
+# Los exponentes son los IMPRESOS (1.67 y 2.67, redondeo de 5/3 y 8/3 que la
+# fuente fija asi): con ellos se reproducen los valores de control del dueño.
+HEC22_KU_SI = 0.376          # SI (Q en m3/s, T en m); 0.56 en unidades inglesas (CU)
+HEC22_EXPONENTE_SX = 1.67
+HEC22_EXPONENTE_SL = 0.5
+HEC22_EXPONENTE_T = 2.67
+# Tabla 5.3 «Manning’s n for street and pavement gutters (FHWA 1977)», misma
+# pagina (cita HEC22.5.3.1#T5_3): (tipo de cuneta o pavimento, n), en el
+# orden impreso. Y su llamada «*»: «For gutters with small slope, where
+# sediment may accumulate, increase “n” by 0.002» (HEC22.5.3.1#T5_3_
+# SEDIMENTO). Acotan la ventana del n del criterio 'seccion_bordillo'.
+HEC22_N_TABLA_5_3: Tuple[Tuple[str, float], ...] = (
+    ("Concrete gutter, troweled finish", 0.012),
+    ("Asphalt pavement: smooth texture", 0.013),
+    ("Asphalt pavement: rough texture", 0.016),
+    ("Asphalt pavement: smooth texture with concrete gutter", 0.013),
+    ("Asphalt pavement: rough texture with concrete gutter", 0.015),
+    ("Concrete pavement: float finished", 0.014),
+    ("Concrete pavement: broom finished", 0.016),
+)
+HEC22_N_INCREMENTO_SEDIMENTO = 0.002
+# num. 5.2.2 «Longitudinal Grade», pag. impresa 40 (PDF 72; cita
+# HEC22.5.2.2#PENDIENTE): «Desirable gutter grades are greater than or equal
+# to 0.5 percent for curbed pavements with an absolute minimum of 0.3
+# percent.» En m/m; desigualdades NO estrictas («greater than or equal»).
+HEC22_PENDIENTE_CUNETA_BORDILLO_DESEABLE = 0.005
+HEC22_PENDIENTE_CUNETA_BORDILLO_MINIMA = 0.003
+
+
+# ===========================================================================
 # --- T-5 --- (cadena T, 2026-11-12) Fase 8: estructural del conducto
 # ===========================================================================
 # DOS CLASES DE NUMERO EN ESTE BLOQUE, y no se mezclan:

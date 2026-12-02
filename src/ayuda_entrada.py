@@ -59,8 +59,11 @@ La del JSON: las claves de `servicio.CLAVES_EXTERNAS` estan en el censo desde
 EXT-5 (EXT-G-03). Dos (`Q_m3s`, `S_cauce`) como columnas del CSV, que ademas
 lo son; las demas (`luz_m`, `TW_m`, `longitud_m`, `S_conducto`,
 `L_hidraulico_m`, `categoria_tr`, desde T-2 `seccion_receptor_medida` y
-`acceso_mantenimiento_previsto`, y desde T-6 `bombeo` y `peralte`) como la
-poblacion `dato_externo` de `variables_entrada`. Hasta EXT-5 esas seis iban vacias y esta ayuda lo decia,
+`acceso_mantenimiento_previsto`, desde T-6 `bombeo` y `peralte`, desde T-9
+las de la Fase 10 --`ancho_tributario_m`, `S_cuneta` e
+`inicio_tramo_cuneta_km`-- y desde la Fase 10 con bordillo `Sx_bordillo` y
+`fin_tramo_cuneta_km`) como la poblacion `dato_externo` de
+`variables_entrada`. Hasta EXT-5 esas seis iban vacias y esta ayuda lo decia,
 prefiriendo un hueco declarado a parsear la prosa del docstring de `cli.py`
 --- y sigue sin parsearla: un docstring no es una interfaz ---. Lo que cambio
 es donde vive la declaracion: en el censo, que es el mismo sitio del que

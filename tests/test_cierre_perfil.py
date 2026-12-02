@@ -504,6 +504,11 @@ VACIOS_DE_PERFIL_NO_INVOCADOS = [
     # 1-bis con 'relacion_intensidad_duracion' = 'idf_regional_ec17', que
     # esta corrida no declara. Lo ejercita `tests/test_ve5_mh.py`.
     "factores_idf_regional",
+    # --- Fase 10 con bordillo (2026-12-02) --- La seccion del bordillo
+    # (altura, ancho admisible de inundacion y n): solo la lee la Fase 10 con
+    # 'tipo_drenaje_longitudinal' = «bordillo», que esta corrida no declara
+    # (sin declarar es la cuneta). Lo ejercita `tests/test_fase10_bordillo.py`.
+    "seccion_bordillo",
 ]
 VACIOS_DE_PERFIL_DEL_CAJON = [
     "secciones_cajon_normalizadas",   # la progresion B*H

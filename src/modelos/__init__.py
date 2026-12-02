@@ -105,6 +105,10 @@ from src.modelos.rasante_espaciamiento import (
     LongitudHidraulica, AporteDelAlivio, ExtremoDeTramo, TramoDeAlivio,
     CompatibilidadGeometrica, MetodoLongitud, OrigenPendiente,
     PendienteAdoptada, LongitudConducto,
+    # --- Fase 10 con bordillo (2026-12-02) ---
+    METODO_APORTE_DOS_TRAMOS, CAPACIDAD_ANCHO_ADMISIBLE,
+    CAPACIDAD_ALTURA_BORDILLO, CODIGO_VB1_MAYOR, CODIGO_VB2_MAYOR,
+    LADO_MENOR, LADO_MAYOR, CapacidadBordillo,
 )
 from src.modelos.cabezal import (
     PasoSismico, CadenaSismica, GeometriaCabezal, ORIGEN_DIMENSION_REGLA,

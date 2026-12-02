@@ -315,7 +315,11 @@ def test_las_ocho_claves_del_json_tienen_ficha_y_sale_del_censo():
                     "longitud_cresta_desborde_m",
                     # --- VE-5 (m45, item 18) --- el arrastre de solidos del
                     # cauce, que V6 lee con mas de una celda: veinticinco.
-                    "arrastre_de_solidos"}
+                    "arrastre_de_solidos",
+                    # --- Fase 10 con bordillo (2026-12-02) --- la pendiente
+                    # transversal junto al bordillo y el fin del tramo del
+                    # lado de progresivas mayores: veintisiete.
+                    "Sx_bordillo", "fin_tramo_cuneta_km"}
     for clave in seis:
         assert ve.variable(clave).poblacion is Poblacion.DATO_EXTERNO
 

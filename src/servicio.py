@@ -110,6 +110,8 @@ from src.modelos import (ORIGEN_CAUDAL_CALCULADO,               # --- T-9 ---
                          TramoDeAlivio)
 from src.modelos import (AporteDelAlivio,             # --- T-9 (correcciones) ---
                          ExtremoDeTramo)
+from src.modelos import LADO_MAYOR, LADO_MENOR   # --- Fase 10 con bordillo ---
+from src.dominios import METROS_POR_KM           # --- Fase 10 con bordillo ---
 from src.modelos import ObstaculoAnticipado                    # --- VE-4b ---
 from src.modelos import (FilaCompatibilidadRasante,   # --- VE-5 met ---
                          MetradoDelPunto, TipoDeBloqueo as _TipoDeBloqueo)
@@ -413,6 +415,11 @@ FAMILIAS_QUE_USAN: Dict[str, Tuple[Familia, ...]] = {
     "ancho_tributario_m": (Familia.B,),
     "S_cuneta": (Familia.B,),
     "inicio_tramo_cuneta_km": (Familia.B,),
+    # --- Fase 10 con bordillo (2026-12-02) --- La pendiente transversal
+    # junto al bordillo y el fin del tramo del lado de progresivas mayores:
+    # solo las leen `_fase_10` y `_verificar_tramos_de_alivio`.
+    "Sx_bordillo": (Familia.B,),
+    "fin_tramo_cuneta_km": (Familia.B,),
     # La fila de la Tabla N 02. AQUI HABIA UNA `(Familia.A,)` Y LA MEDIDA LA
     # CORRIGIO, que es justamente para lo que esta la medida:
     #
@@ -473,6 +480,14 @@ ETAPA_TRAMO_ALIVIO = "VB1: espaciamiento adoptado por tramo (Sec. 10)"
 ETAPA_CAPACIDAD_CUNETA = "capacidad de la cuneta (num. 4.1.2.1 a)"
 ETAPA_APORTE_CAPACIDAD = ("VB2: caudal de aporte frente a la capacidad de la "
                           "cuneta (num. 4.1.2.1 a)")
+# --- Fase 10 con bordillo (2026-12-02) ---
+ETAPA_TIPO_DRENAJE = "tipo de drenaje longitudinal (Sec. 10)"
+ETAPA_CAPACIDAD_BORDILLO = ("capacidad de la cuneta junto al bordillo "
+                            "(HEC-22, Ec. (5.2))")
+ETAPA_APORTE_CAPACIDAD_BORDILLO = ("VB2: caudal de aporte frente a la "
+                                   "capacidad del bordillo (HEC-22)")
+ETAPA_TRAMO_ALIVIO_MAYOR = ("VB1+: espaciamiento adoptado del tramo del lado "
+                            "de progresivas mayores (Sec. 10)")
 DETALLE_FALTA_EXTREMO_TRAMO = (
     "el tramo de cuneta del lado de progresivas menores de esta alcantarilla "
     "de alivio no tiene extremo (ninguna obra anterior en progresiva que lo "
@@ -482,17 +497,27 @@ DETALLE_FALTA_EXTREMO_TRAMO = (
 
 
 def claves_de_la_cuneta_necesarias(tramo_conocido: bool,
-                                   caudal_calculado: bool) -> Tuple[str, ...]:
+                                   caudal_calculado: bool,
+                                   tipo: str = M10.TIPO_CUNETA
+                                   ) -> Tuple[str, ...]:
     """
     --- T-9 (correcciones, H1) --- Los datos del trazo que la Fase 10 necesita
     para CALCULAR la longitud por capacidad: con el tramo del alivio conocido
     y el caudal declarado, solo la pendiente de la cuneta (q' = Q / s); si no,
     tambien el ancho tributario (q' = q · b). La misma regla la lee el
     pre-vuelo, para que su texto sea el del bloqueo.
+
+    --- Fase 10 con bordillo (2026-12-02) --- Con el BORDILLO
+    ('tipo_drenaje_longitudinal'), ademas la pendiente transversal junto a
+    el (`Sx_bordillo`), sin la que la Ec. (5.2) de HEC-22 no se calcula.
     """
     if tramo_conocido and not caudal_calculado:
-        return ("S_cuneta",)
-    return CLAVES_DE_LA_CUNETA
+        claves: Tuple[str, ...] = ("S_cuneta",)
+    else:
+        claves = CLAVES_DE_LA_CUNETA
+    if tipo == M10.TIPO_BORDILLO:
+        return claves + (M10.DATO_SX_BORDILLO,)
+    return claves
 
 
 def detalle_falta_l_hidraulico(faltan: Tuple[str, ...]) -> str:
@@ -549,6 +574,13 @@ EXTERNOS_CON_VIA_ALTERNA += ("bombeo", "peralte")
 # (`L_hidraulico_m`), que gana --, y el pre-vuelo las nombra dentro de la
 # entrada de `L_hidraulico_m` cuando faltan las dos vias.
 EXTERNOS_CON_VIA_ALTERNA += ("ancho_tributario_m", "S_cuneta")
+# --- Fase 10 con bordillo (2026-12-02) --- La pendiente transversal junto
+# al bordillo, por lo mismo que `S_cuneta`: la longitud por capacidad
+# DECLARADA es su via alterna, y el pre-vuelo la nombra dentro de la
+# entrada de `L_hidraulico_m` (solo con el bordillo declarado). Y el fin del
+# tramo del lado de progresivas mayores no es falta nunca: sin el, el tramo
+# de ese lado se avisa como hoy y nada se detiene.
+EXTERNOS_CON_VIA_ALTERNA += ("Sx_bordillo", "fin_tramo_cuneta_km")
 # --- T-9 (correcciones, H2) --- `inicio_tramo_cuneta_km` SALE de esta lista:
 # un alivio sin extremo deja VB1 sin evaluar y eso es un `Bloqueo` que espera
 # ese dato, de modo que el pre-vuelo tiene regla propia para el
@@ -821,6 +853,14 @@ CLAVES_QUE_ADMITEN_CERO += CLAVES_TRANSVERSALES
 CLAVES_CUNETA: Tuple[str, ...] = CLAVES_DE_LA_CUNETA + ("inicio_tramo_cuneta_km",)
 CLAVES_EXTERNAS += CLAVES_CUNETA
 CLAVES_QUE_ADMITEN_CERO += ("inicio_tramo_cuneta_km",)
+# --- Fase 10 con bordillo (2026-12-02) --- Dos entradas mas de la Fase 10,
+# opcionales y sin valor por defecto: la pendiente transversal junto al
+# bordillo (m/m; la lee solo la Fase 10 con 'tipo_drenaje_longitudinal' =
+# «bordillo») y la progresiva donde TERMINA el tramo del lado de
+# progresivas mayores que descarga en el alivio (km; con ella VB1+ y VB2+
+# miden ese tramo). La longitudinal junto al bordillo es `S_cuneta`.
+CLAVES_BORDILLO: Tuple[str, ...] = ("Sx_bordillo", "fin_tramo_cuneta_km")
+CLAVES_EXTERNAS += CLAVES_BORDILLO
 CLAVES_CON_SIGNO: Tuple[str, ...] = ("peralte",)
 
 # --- T-7b --- (cadena T; PUNTO 0, decision del dueño del 2026-11-13). LAS
@@ -1689,6 +1729,11 @@ _DOMINIO_DE_CLAVE: Dict[str, Tuple[float, str]] = {
     "S_cuneta": (S_CAUCE_MAX,
                  "una pendiente de cuneta en m/m (0.01 = 1 %): un valor >= 1 "
                  "delata una pendiente escrita en PORCENTAJE"),
+    # --- Fase 10 con bordillo --- La transversal junto al bordillo: la
+    # misma magnitud que `bombeo` y el mismo error de transcripcion.
+    "Sx_bordillo": (S_CAUCE_MAX,
+                    "una pendiente transversal en m/m (0.025 = 2.5 %): un "
+                    "valor >= 1 delata una pendiente escrita en PORCENTAJE"),
 }
 
 
@@ -2077,6 +2122,12 @@ class InformePunto:
     # contra la capacidad de la cuneta, con la capacidad y sus pasos. None
     # fuera de la Familia B o sin caudal del punto.
     aporte_alivio: Optional[AporteDelAlivio] = None
+    # --- Fase 10 con bordillo (2026-12-02) --- El tramo del lado de
+    # progresivas MAYORES, cuando el punto lo declara (`fin_tramo_cuneta_km`):
+    # su VB1+ y, con los dos tramos conocidos, la VB2+ de su parte del
+    # caudal. None sin declararlo.
+    tramo_alivio_mayor: Optional[TramoDeAlivio] = None
+    aporte_alivio_mayor: Optional[AporteDelAlivio] = None
     # --- T-9 (correcciones) --- si la Fase 2 clasifico el punto como
     # alcantarilla: VB1 solo se evalua para las que si (`correr_punto`).
     fase_2_cerrada: bool = False
@@ -2150,6 +2201,14 @@ class InformePunto:
         if self.tramo_alivio is not None and \
                 self.tramo_alivio.verificacion is not None:
             filas.append((FASE_ALIVIO, self.tramo_alivio.verificacion))
+        # --- Fase 10 con bordillo --- VB2+ y VB1+, las del tramo del lado de
+        # progresivas mayores, cuando el punto lo declara.
+        if self.aporte_alivio_mayor is not None and \
+                self.aporte_alivio_mayor.verificacion is not None:
+            filas.append((FASE_ALIVIO, self.aporte_alivio_mayor.verificacion))
+        if self.tramo_alivio_mayor is not None and \
+                self.tramo_alivio_mayor.verificacion is not None:
+            filas.append((FASE_ALIVIO, self.tramo_alivio_mayor.verificacion))
         return tuple(filas)
 
     def incumplidas(self) -> Tuple[Verificacion, ...]:
@@ -2338,6 +2397,14 @@ class InformePunto:
         # y cuenta para el cierre.
         if self.tramo_alivio is not None:
             avisos.extend(a for a in self.tramo_alivio.avisos
+                          if a not in avisos)
+        # --- Fase 10 con bordillo --- los del lado de progresivas mayores.
+        if self.aporte_alivio_mayor is not None and \
+                self.aporte_alivio_mayor.aviso and \
+                self.aporte_alivio_mayor.aviso not in avisos:
+            avisos.append(self.aporte_alivio_mayor.aviso)
+        if self.tramo_alivio_mayor is not None:
+            avisos.extend(a for a in self.tramo_alivio_mayor.avisos
                           if a not in avisos)
         return tuple(avisos)
 
@@ -4506,6 +4573,20 @@ def _fase_10(informe: InformePunto, externos: DatosExternos,
 
     `tramo` es None en `correr_punto` suelto (no hay otras obras), o la
     excepcion que el extremo levanto (la registra VB1, no esta fase).
+
+    --- Fase 10 con bordillo (2026-12-02) --- DOS AGREGADOS, y sin declarar
+    ninguno la fase es EXACTAMENTE la de antes:
+
+      * el tipo de drenaje longitudinal ('tipo_drenaje_longitudinal',
+        opcional): con «bordillo», la capacidad es la de la cuneta de
+        calzada junto al bordillo (HEC-22, Ec. (5.2) [C]) y pide ademas la
+        pendiente transversal `Sx_bordillo`; la longitudinal es `S_cuneta`.
+      * el tramo del lado de progresivas MAYORES (`fin_tramo_cuneta_km`, en
+        `tramo.fin_tramo_km`): con los dos tramos conocidos, el caudal del
+        punto se reparte en los dos por longitud --VB2 juzga la parte del
+        lado menor y VB2+ la del mayor-- y la longitud por capacidad se
+        calcula con q' = Q / (s_menor + s_mayor). VB1+ la verifica
+        `_verificar_tramos_de_alivio`.
     """
     if informe.punto.familia not in familias_que_usan("L_hidraulico_m"):
         return
@@ -4516,23 +4597,67 @@ def _fase_10(informe: InformePunto, externos: DatosExternos,
     tramo_s = (tramo.longitud_m if isinstance(tramo, ExtremoDeTramo)
                else None)
     tramo_conocido = tramo_s is not None and tramo_s > 0
+    # --- Fase 10 con bordillo --- el tipo (sin declarar: la cuneta, sin
+    # registrar uso) y, con el bordillo, su pendiente transversal.
+    tipo = _etapa(informe.bloqueos, FASE_ALIVIO, ETAPA_TIPO_DRENAJE,
+                  lambda: M10.tipo_de_drenaje(id_punto))
+    if tipo is None:
+        return                       # el tipo ya dejo su bloqueo
+    bordillo = tipo == M10.TIPO_BORDILLO
+    Sx = (externos.valor(id_punto, M10.DATO_SX_BORDILLO) if bordillo
+          else None)
+    con_pendientes = S_cuneta is not None and (not bordillo or Sx is not None)
+    s_mayor = (tramo.longitud_mayor_m if isinstance(tramo, ExtremoDeTramo)
+               else None)
 
     capacidad = None
-    if S_cuneta is not None:
+    if con_pendientes and bordillo:
+        capacidad = _etapa(informe.bloqueos, FASE_ALIVIO,
+                           ETAPA_CAPACIDAD_BORDILLO,
+                           lambda: M10.capacidad_bordillo(S_cuneta=S_cuneta,
+                                                          Sx=Sx,
+                                                          id_punto=id_punto))
+    elif con_pendientes:
         capacidad = _etapa(informe.bloqueos, FASE_ALIVIO,
                            ETAPA_CAPACIDAD_CUNETA,
                            lambda: M10.capacidad_cuneta(S_cuneta=S_cuneta,
                                                         id_punto=id_punto))
-    if aporte is not None and (capacidad is not None or S_cuneta is None):
+    if aporte is not None and (capacidad is not None or not con_pendientes):
         Q, origen, _caudal_calc, _area = aporte
-        informe.aporte_alivio = _etapa(
-            informe.bloqueos, FASE_ALIVIO, ETAPA_APORTE_CAPACIDAD,
-            lambda: M10.verificar_aporte(
-                capacidad=capacidad, Q_aporte_m3s=Q, origen_aporte=origen,
-                id_punto=id_punto,
-                aviso_sin_capacidad=(
-                    M10.AVISO_VB2_SIN_PENDIENTE if L_hidraulico is not None
-                    else M10.AVISO_VB2_SIN_PENDIENTE_NI_LONGITUD)))
+        if bordillo:
+            aviso_sin = (M10.AVISO_VB2_SIN_PENDIENTES_BORDILLO
+                         if L_hidraulico is not None else
+                         M10.AVISO_VB2_SIN_PENDIENTES_BORDILLO_NI_LONGITUD)
+        else:
+            aviso_sin = (M10.AVISO_VB2_SIN_PENDIENTE
+                         if L_hidraulico is not None
+                         else M10.AVISO_VB2_SIN_PENDIENTE_NI_LONGITUD)
+        etapa_vb2 = (ETAPA_APORTE_CAPACIDAD_BORDILLO if bordillo
+                     else ETAPA_APORTE_CAPACIDAD)
+        if capacidad is not None and tramo_conocido and s_mayor is not None:
+            # Los dos tramos: cada VB2 con su parte del caudal del punto.
+            s_total = tramo_s + s_mayor
+            for lado, s_lado, campo in (
+                    (LADO_MENOR, tramo_s, "aporte_alivio"),
+                    (LADO_MAYOR, s_mayor, "aporte_alivio_mayor")):
+                origen_lado = (
+                    f"{origen}; parte del tramo del lado de {lado}: Q · "
+                    f"s / (s_menor + s_mayor) = {Q:g} · {s_lado:.1f} / "
+                    f"{s_total:.1f}")
+                Q_lado = Q * s_lado / s_total
+                setattr(informe, campo, _etapa(
+                    informe.bloqueos, FASE_ALIVIO, etapa_vb2,
+                    lambda Q_lado=Q_lado, origen_lado=origen_lado, lado=lado:
+                    M10.verificar_aporte(
+                        capacidad=capacidad, Q_aporte_m3s=Q_lado,
+                        origen_aporte=origen_lado, id_punto=id_punto,
+                        aviso_sin_capacidad=aviso_sin, lado=lado)))
+        else:
+            informe.aporte_alivio = _etapa(
+                informe.bloqueos, FASE_ALIVIO, etapa_vb2,
+                lambda: M10.verificar_aporte(
+                    capacidad=capacidad, Q_aporte_m3s=Q, origen_aporte=origen,
+                    id_punto=id_punto, aviso_sin_capacidad=aviso_sin))
 
     if L_hidraulico is not None:
         informe.espaciamiento = _etapa(
@@ -4541,7 +4666,7 @@ def _fase_10(informe: InformePunto, externos: DatosExternos,
         return
     caudal_calculado = (aporte is not None and aporte[2] is not None)
     faltan = tuple(c for c in claves_de_la_cuneta_necesarias(
-                       tramo_conocido, caudal_calculado)
+                       tramo_conocido, caudal_calculado, tipo)
                    if externos.valor(id_punto, c) is None)
     if faltan:
         _falta_dato(informe.bloqueos, FASE_ALIVIO, ETAPA_FALTA_L_HIDRAULICO,
@@ -4565,7 +4690,8 @@ def _fase_10(informe: InformePunto, externos: DatosExternos,
             longitud = M10.longitud_hidraulica_por_tramo(
                 capacidad=capacidad, Q_aporte_m3s=Q, origen_aporte=origen,
                 longitud_tramo_m=tramo_s, extremo=tramo.extremo,
-                periodo_retorno=texto_tr, id_punto=id_punto)
+                periodo_retorno=texto_tr, id_punto=id_punto,
+                longitud_tramo_mayor_m=s_mayor)
             return espaciamiento_alivio(longitud.L_hidraulico,
                                         longitud_hidraulica=longitud)
     else:
@@ -4650,7 +4776,9 @@ def _texto_periodo_retorno(informe: InformePunto, calculado: bool) -> str:
 
 def extremos_de_los_tramos(obras: Sequence[Tuple[str, Familia, float]],
                            inicio_de: Callable[[str], Optional[float]],
-                           solo: Optional[Sequence[str]] = None
+                           solo: Optional[Sequence[str]] = None,
+                           fin_de: Optional[Callable[[str], Optional[float]]]
+                           = None
                            ) -> Dict[str, Any]:
     """
     --- T-9 (correcciones, H2, H3 y decision C) --- El extremo del tramo de
@@ -4664,6 +4792,12 @@ def extremos_de_los_tramos(obras: Sequence[Tuple[str, Familia, float]],
     los ids que interesan (None: todos los alivios). Lo usan
     `correr` --ANTES de los puntos, porque la Fase 10 necesita la longitud
     del tramo-- y el pre-vuelo, para decir que alivio queda sin extremo.
+
+    --- Fase 10 con bordillo (2026-12-02) --- `fin_de(id)` es el
+    `fin_tramo_cuneta_km` declarado o None (None: ninguno). Con el, el
+    extremo lleva el tramo del lado de progresivas mayores, y se AVISA
+    cuando ese tramo se superpone con el tramo del lado de progresivas
+    menores de otro alivio: un mismo tramo de cuneta no descarga en dos.
     """
     extremos: Dict[str, Any] = {}
     for id_punto, familia, progresiva in obras:
@@ -4672,12 +4806,56 @@ def extremos_de_los_tramos(obras: Sequence[Tuple[str, Familia, float]],
         if solo is not None and id_punto not in solo:
             continue
         try:
-            extremos[id_punto] = M10.extremo_del_tramo(
+            extremo = M10.extremo_del_tramo(
                 id_punto=id_punto, progresiva_km=progresiva,
-                inicio_declarado_km=inicio_de(id_punto), obras=obras)
+                inicio_declarado_km=inicio_de(id_punto), obras=obras,
+                fin_declarado_km=(None if fin_de is None
+                                  else fin_de(id_punto)))
         except ErrorProyecto as exc:
             extremos[id_punto] = exc
+            continue
+        if fin_de is not None:
+            extremo = _con_superposiciones(extremo, obras, fin_de)
+        extremos[id_punto] = extremo
     return extremos
+
+
+def _con_superposiciones(extremo: ExtremoDeTramo,
+                         obras: Sequence[Tuple[str, Familia, float]],
+                         fin_de: Callable[[str], Optional[float]]
+                         ) -> ExtremoDeTramo:
+    """
+    --- Fase 10 con bordillo --- El aviso de un tramo del lado de
+    progresivas MENORES de este alivio que se superpone con el tramo del
+    lado de progresivas MAYORES que otro alivio declara: la misma cuneta
+    contada en dos alivios (por ejemplo, un alivio que declara su fin y el
+    siguiente que no declara su inicio). No detiene nada: los dos tramos son
+    datos, y cual esta mal lo sabe quien los declaro.
+    """
+    if extremo.progresiva_extremo_km is None:
+        return extremo
+    desde, hasta = sorted((extremo.progresiva_extremo_km,
+                           extremo.progresiva_km))
+    avisos = list(extremo.avisos)
+    for otro, familia, progresiva in obras:
+        if otro == extremo.id_punto or \
+                familia not in familias_que_usan("fin_tramo_cuneta_km"):
+            continue
+        fin = fin_de(otro)
+        if fin is None or not progresiva < hasta:
+            continue
+        solape = (min(fin, hasta) - max(progresiva, desde)) * METROS_POR_KM
+        if solape > TOL_UMBRAL_NORMATIVO:
+            avisos.append(
+                f"tramos de cuneta superpuestos: el de {extremo.id_punto} "
+                f"(lado de progresivas menores, km {desde:.3f} a {hasta:.3f}) "
+                f"y el de {otro} (lado de progresivas mayores, declarado "
+                f"hasta el km {fin:.3f}) comparten {solape:.1f} m; un mismo "
+                f"tramo de cuneta no descarga en dos alivios: declarar "
+                f"`inicio_tramo_cuneta_km` de {extremo.id_punto} o "
+                f"`fin_tramo_cuneta_km` de {otro} donde cambia el sentido "
+                f"del flujo")
+    return replace(extremo, avisos=tuple(avisos))
 
 
 def _verificar_tramos_de_alivio(informe: "Informe",
@@ -4735,6 +4913,24 @@ def _verificar_tramos_de_alivio(informe: "Informe",
                         tramo.falta,
                         DETALLE_FALTA_EXTREMO_TRAMO
                         if tramo.falta == M10.FALTA_EXTREMO else tramo.aviso)
+        # --- Fase 10 con bordillo --- VB1+: el tramo del lado de
+        # progresivas mayores, si el punto declara su fin. Contra el
+        # espaciamiento maximo del punto (el fin declarado no es otro
+        # alivio), como el inicio declarado del otro lado.
+        if ext.fin_tramo_km is None:
+            continue
+        i.tramo_alivio_mayor = _etapa(
+            i.bloqueos, FASE_ALIVIO, ETAPA_TRAMO_ALIVIO_MAYOR,
+            lambda: M10.verificar_tramo(
+                id_punto=punto.id, progresiva_km=punto.progresiva_km,
+                extremo=M10.EXTREMO_FIN_DECLARADO,
+                progresiva_extremo_km=ext.fin_tramo_km,
+                origen_extremo=M10.ORIGEN_EXTREMO_FIN_DECLARADO,
+                maximos=((punto.id, i.espaciamiento),), lado=LADO_MAYOR))
+        mayor = i.tramo_alivio_mayor
+        if mayor is not None and mayor.verificacion is None and mayor.falta:
+            _falta_dato(i.bloqueos, FASE_ALIVIO, ETAPA_TRAMO_ALIVIO_MAYOR,
+                        mayor.falta, mayor.aviso)
 
 
 def _diferir_fase_8(informe: InformePunto) -> None:
@@ -5459,7 +5655,8 @@ def correr(ruta_csv: Path, externos: DatosExternos,
         if id_punto not in extremos:
             extremos.update(extremos_de_los_tramos(
                 obras, lambda i: externos.valor(i, "inicio_tramo_cuneta_km"),
-                solo=(id_punto,)))
+                solo=(id_punto,),
+                fin_de=lambda i: externos.valor(i, "fin_tramo_cuneta_km")))
         return extremos.get(id_punto)
 
     informe.puntos = [correr_punto(punto, externos, alcance, hidrologia,

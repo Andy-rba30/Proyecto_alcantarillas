@@ -187,10 +187,15 @@ def test_todo_criterio_de_perfil_sin_valor_tiene_ficha_declarable():
     # ficha VE7B-05).
     # --- VE-5 (mh) --- 'factores_idf_regional' (ficha T1-05), [S] de un
     # estudio regional: su VALOR lo da ese estudio.
+    # --- Fase 10 con bordillo (2026-12-02) --- 'seccion_bordillo': la
+    # altura, el ancho admisible de inundacion y el n del bordillo, que solo
+    # lee la Fase 10 con 'tipo_drenaje_longitudinal' = «bordillo»; su VALOR
+    # lo da la seccion tipica de la obra.
     assert sorted(claves) == ["TW_receptor",
                               "factores_idf_regional", "homogeneidad_serie_fen",
                               "margen_estacional_nf_v7_m",
-                              "peso_especifico_saturado_relleno_kn_m3"]
+                              "peso_especifico_saturado_relleno_kn_m3",
+                              "seccion_bordillo"]
     for clave in claves:
         c = CRITERIOS[clave]
         for campo in ("concepto", "justificacion", "fuente"):
@@ -874,7 +879,13 @@ def test_los_opcionales_declarados_hoy():
     # 'perfil_hdpe_fabricante' (auditoria de T-5 y decision del dueño): sin
     # declarar, el HDPE queda «no verificado con un producto real» y no se
     # adopta; declarado, se verifica con las propiedades del fabricante.
-    assert opcionales == {"v_max_concreto_eleccion",
+    # Y desde la Fase 10 con bordillo (2026-12-02) dos mas: el tipo de
+    # drenaje longitudinal (sin declarar, la cuneta del Manual) y el uso
+    # maximo de la capacidad del bordillo (sin declarar, la capacidad entera
+    # de la Ec. (5.2) de HEC-22).
+    assert opcionales == {"tipo_drenaje_longitudinal",
+                          "uso_max_capacidad_bordillo",
+                          "v_max_concreto_eleccion",
                           "riesgo_admisible_propietario",
                           "D_max_catalogo",
                           "perfil_hdpe_fabricante",

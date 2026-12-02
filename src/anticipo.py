@@ -533,7 +533,13 @@ def datos_faltantes_por_punto(ruta_csv: Any, externos: Any,
     # conocido la longitud por capacidad no pide el ancho tributario.
     extremos = servicio.extremos_de_los_tramos(
         _obras_de(filas),
-        lambda id_punto: externos.valor(id_punto, "inicio_tramo_cuneta_km"))
+        lambda id_punto: externos.valor(id_punto, "inicio_tramo_cuneta_km"),
+        fin_de=lambda id_punto: externos.valor(id_punto,
+                                               "fin_tramo_cuneta_km"))
+    # --- Fase 10 con bordillo --- el tipo de drenaje longitudinal, sin
+    # registrar uso (el pre-vuelo anticipa, no calcula): con el bordillo, la
+    # longitud por capacidad pide ademas `Sx_bordillo`.
+    tipo_drenaje = servicio.M10.tipo_de_drenaje_declarado()
     for fila in filas:
         id_punto = fila.get("id", "") or "(fila sin id)"
         familia = _familia_de(fila)
@@ -632,7 +638,8 @@ def datos_faltantes_por_punto(ruta_csv: Any, externos: Any,
                                                       m0.COLUMNA_CAUDAL) is None
                                     and id_punto in ids_con_caudal_calculable)
                 faltan = tuple(c for c in servicio.claves_de_la_cuneta_necesarias(
-                                   tramo_conocido, caudal_calculado)
+                                   tramo_conocido, caudal_calculado,
+                                   tipo_drenaje)
                                if externos.dato(id_punto, c) is None)
                 if faltan:
                     anadir(clave, EXTERNO,

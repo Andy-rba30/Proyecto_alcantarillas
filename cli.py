@@ -73,6 +73,11 @@ diferencia importa porque se corrigen en sitios distintos:
       cuneta), `S_cuneta` (pendiente longitudinal de la cuneta) y
       `inicio_tramo_cuneta_km` (progresiva donde empieza el tramo que
       descarga en el alivio, el extremo de VB1).
+      Y, desde la Fase 10 con bordillo, tambien solo por el JSON y
+      opcionales: `Sx_bordillo` (pendiente transversal del pavimento junto
+      al bordillo, que la Fase 10 lee solo con 'tipo_drenaje_longitudinal' =
+      «bordillo») y `fin_tramo_cuneta_km` (progresiva donde termina el
+      tramo del lado de progresivas mayores, el extremo de VB1+).
       Y, desde T-7b, las de V5 y V8, por punto o globales y sin valor por
       defecto: `ancho_derecho_via_m` (ancho total de la faja del derecho de
       via en el cruce, de la resolucion que lo aprueba; Familias A y B),
@@ -155,6 +160,17 @@ MD recibe L y TW en vez de derivarlos:
                           (B, o A por 'obras_familia_a_extremo_de_cuneta').
                           Sin el y sin obra anterior, VB1 no se evalua y es
                           un bloqueo del punto.
+    Sx_bordillo     m/m   pendiente transversal junto al bordillo (trazo),
+                          solo con 'tipo_drenaje_longitudinal' = «bordillo»:
+                          la capacidad es entonces la de HEC-22, Ec. (5.2),
+                          con 'seccion_bordillo' y S_cuneta como pendiente
+                          longitudinal. Sin ella, como sin S_cuneta.
+    fin_tramo_cuneta_km
+                    km    progresiva donde termina, del lado de progresivas
+                          mayores, el tramo que llega al alivio en el otro
+                          sentido: extremo de VB1+, posterior a la obra. Con
+                          los dos tramos, VB2 y VB2+ juzgan cada uno su parte
+                          del caudal del punto. Opcional.
     bombeo, peralte m/m   pendiente transversal de la plataforma en el cruce,
                           de la seccion tipica (DG-2018 num. 304.05 y 304.06;
                           0.02 = 2 %). OPCIONALES y solo por el JSON: afinan
@@ -267,7 +283,7 @@ import ast
 import json
 import math
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -294,6 +310,7 @@ from src.modelos import (ORIGEN_DIMENSION_DECLARADA,   # --- T-7a ---
 from src.modelos import ALCANCE_DECLARADO               # --- T-10 ---
 from src.modelos import TipoDeBloqueo                   # --- VE-3.14 ---
 from src.modelos import MURO_ALERO                      # --- VE-7 ---
+from src.modelos import CapacidadBordillo, LADO_MAYOR   # --- Fase 10 con bordillo ---
 from src.modulos import M2_material as M2
 from src.modulos import M5_verificaciones as M5
 from src.modulos.M8_estructural import (CODIGO_PASO_HMAX_TIPO4,
@@ -996,7 +1013,24 @@ def _espaciamiento_json(e: Espaciamiento) -> Dict[str, Any]:
         "origen_L_hidraulico": e.origen_L_hidraulico,
         "longitud_hidraulica": None}
     lh = e.longitud_hidraulica
-    if lh is not None:
+    if lh is not None and isinstance(lh.capacidad, CapacidadBordillo):
+        # --- Fase 10 con bordillo --- la capacidad del bordillo y el mismo
+        # reparto del aporte.
+        salida["longitud_hidraulica"] = {
+            **_capacidad_bordillo_json(lh.capacidad),
+            "escorrentia_m3s_km2": _num(lh.escorrentia_m3s_km2),
+            "origen_escorrentia": lh.origen_escorrentia,
+            "ancho_tributario_m": _num(lh.ancho_tributario_m),
+            "q_por_metro_m3s_m": _num(lh.q_por_metro_m3s_m),
+            "L_hidraulico_m": _num(lh.L_hidraulico),
+            "metodo_aporte": lh.metodo_aporte,
+            "Q_aporte_m3s": _num(lh.Q_aporte_m3s),
+            "longitud_tramo_m": _num(lh.longitud_tramo_m),
+            "s_implicita_m": _num(lh.s_implicita_m)}
+        if lh.longitud_tramo_mayor_m is not None:
+            salida["longitud_hidraulica"]["longitud_tramo_mayor_m"] = _num(
+                lh.longitud_tramo_mayor_m)
+    elif lh is not None:
         c = lh.capacidad
         salida["longitud_hidraulica"] = {
             "profundidad_m": _num(c.profundidad_m),
@@ -1023,7 +1057,28 @@ def _espaciamiento_json(e: Espaciamiento) -> Dict[str, Any]:
             "Q_aporte_m3s": _num(lh.Q_aporte_m3s),
             "longitud_tramo_m": _num(lh.longitud_tramo_m),
             "s_implicita_m": _num(lh.s_implicita_m)}
+        # --- Fase 10 con bordillo --- solo con el tramo del lado de
+        # progresivas mayores: los demas puntos no cambian de forma.
+        if lh.longitud_tramo_mayor_m is not None:
+            salida["longitud_hidraulica"]["longitud_tramo_mayor_m"] = _num(
+                lh.longitud_tramo_mayor_m)
     return salida
+
+
+def _capacidad_bordillo_json(c: Any) -> Dict[str, Any]:
+    """--- Fase 10 con bordillo --- La capacidad del bordillo (HEC-22)."""
+    return {"tipo_drenaje": "bordillo",
+            "altura_bordillo_m": _num(c.altura_bordillo_m),
+            "ancho_admisible_m": _num(c.ancho_admisible_m),
+            "n": _num(c.n), "Sx_bordillo": _num(c.Sx),
+            "S_cuneta": _num(c.S),
+            "ancho_limite_bordillo_m": _num(c.ancho_limite_bordillo_m),
+            "ancho_inundacion_m": _num(c.ancho_inundacion_m),
+            "tirante_bordillo_m": _num(c.tirante_bordillo_m),
+            "Q_bordillo_m3s": _num(c.Q_bordillo_m3s),
+            "V_m_s": _num(c.V_m_s), "uso_maximo": _num(c.uso_maximo),
+            "Q_admisible_m3s": _num(c.Q_admisible_m3s),
+            "gobierna_capacidad": c.gobierna}
 
 
 def _aporte_alivio_json(a: Any) -> Optional[Dict[str, Any]]:
@@ -1031,6 +1086,18 @@ def _aporte_alivio_json(a: Any) -> Optional[Dict[str, Any]]:
     if a is None:
         return None
     c = a.capacidad
+    if isinstance(c, CapacidadBordillo):
+        salida = {"Q_aporte_m3s": _num(a.Q_aporte_m3s),
+                  "origen_aporte": a.origen_aporte,
+                  "evaluada": a.verificacion is not None,
+                  "aviso": a.aviso or None,
+                  "capacidad": _capacidad_bordillo_json(c)}
+        if a.lado:
+            salida["lado"] = a.lado
+        return salida
+    if a.lado:
+        # --- Fase 10 con bordillo --- la VB2 de un tramo (dos declarados).
+        return {**_aporte_alivio_json(replace(a, lado="")), "lado": a.lado}
     return {"Q_aporte_m3s": _num(a.Q_aporte_m3s),
             "origen_aporte": a.origen_aporte,
             "evaluada": a.verificacion is not None,
@@ -1063,7 +1130,9 @@ def _tramo_alivio_json(t: Any) -> Optional[Dict[str, Any]]:
             # sin evaluar (es un bloqueo del punto) y los huecos de cuneta
             # que VB1 no mira.
             "falta": t.falta or None,
-            "huecos": list(t.avisos)}
+            "huecos": list(t.avisos),
+            # --- Fase 10 con bordillo --- solo el del lado mayor lo dice.
+            **({"lado": t.lado} if t.lado == LADO_MAYOR else {})}
 
 
 def _caudal_json(c: Any) -> Dict[str, Any]:
@@ -1247,6 +1316,15 @@ def _punto_json(informe: InformePunto) -> Dict[str, Any]:
                 if informe.resultado is not None else None)
     if gobierno is not None:
         salida["gobierno_por_receptor"] = _gobierno_por_receptor_json(gobierno)
+    # --- Fase 10 con bordillo --- El tramo del lado de progresivas mayores
+    # (VB1+) y su VB2+, solo en el punto que declara `fin_tramo_cuneta_km`:
+    # los demas no cambian de forma.
+    if informe.tramo_alivio_mayor is not None:
+        salida["tramo_alivio_mayor"] = _tramo_alivio_json(
+            informe.tramo_alivio_mayor)
+    if informe.aporte_alivio_mayor is not None:
+        salida["aporte_alivio_mayor"] = _aporte_alivio_json(
+            informe.aporte_alivio_mayor)
     # --- VE-5 met --- Fase 11: la fila del cuadro de compatibilidad (todo
     # punto) y el metrado (solo el que se metro, a expediente).
     salida.update(_fase_11_json(informe))
@@ -1909,7 +1987,20 @@ def _lineas_punto(informe: InformePunto) -> List[str]:
     # --- T-9 (correcciones, H1) --- la cuneta y su capacidad, de la que VB2
     # juzga el aporte (la verificacion sale en la tabla de arriba).
     aporte = informe.aporte_alivio
-    if aporte is not None and aporte.capacidad is not None:
+    if aporte is not None and isinstance(aporte.capacidad, CapacidadBordillo):
+        # --- Fase 10 con bordillo --- el bordillo y su capacidad.
+        c = aporte.capacidad
+        out.append(f"{SANGRIA}Fase 10 bordillo h = "
+                   f"{_fmt(c.altura_bordillo_m)} m, T = "
+                   f"{_fmt(c.ancho_inundacion_m)} m (n = "
+                   f"{_fmt(c.n, DECIMALES_PENDIENTE)}, Sx = "
+                   f"{_fmt(c.Sx, DECIMALES_PENDIENTE)}, SL = "
+                   f"{_fmt(c.S, DECIMALES_PENDIENTE)} m/m): Q_adm = "
+                   f"{_fmt(c.Q_admisible_m3s, DECIMALES_PENDIENTE)} m3/s "
+                   f"({c.gobierna}); Q de aporte = "
+                   f"{_fmt(aporte.Q_aporte_m3s, DECIMALES_PENDIENTE)} m3/s"
+                   + (f" (lado de {aporte.lado})" if aporte.lado else ""))
+    elif aporte is not None and aporte.capacidad is not None:
         c = aporte.capacidad
         out.append(f"{SANGRIA}Fase 10 cuneta {_fmt(c.profundidad_m)} x "
                    f"{_fmt(c.ancho_m)} m ({c.revestimiento}, S = "
@@ -1924,6 +2015,18 @@ def _lineas_punto(informe: InformePunto) -> List[str]:
         out.append(f"{SANGRIA}Fase 10 tramo de cuneta (VB1): "
                    f"{_fmt(tramo.longitud_m)} m desde {tramo.extremo} "
                    f"({tramo.origen_extremo})")
+    # --- Fase 10 con bordillo --- el tramo del lado de progresivas mayores.
+    mayor = informe.aporte_alivio_mayor
+    if mayor is not None:
+        out.append(f"{SANGRIA}Fase 10 Q de aporte del lado de "
+                   f"{mayor.lado} (VB2+) = "
+                   f"{_fmt(mayor.Q_aporte_m3s, DECIMALES_PENDIENTE)} m3/s")
+    tramo_mayor = informe.tramo_alivio_mayor
+    if tramo_mayor is not None and tramo_mayor.longitud_m is not None:
+        out.append(f"{SANGRIA}Fase 10 tramo de cuneta del lado de "
+                   f"{tramo_mayor.lado} (VB1+): "
+                   f"{_fmt(tramo_mayor.longitud_m)} m hasta el "
+                   f"{tramo_mayor.extremo} ({tramo_mayor.origen_extremo})")
 
     # --- T-2 --- Los avisos del punto (TW con la seccion adoptada del
     # receptor, acceso de mantenimiento declarado como no previsto) y la

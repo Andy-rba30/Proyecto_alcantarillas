@@ -19132,4 +19132,194 @@ AASHTO_PGA_INTERPOLACION = _cita(
           "0.52 g, 0.511 a 0.515 g (ficha N1MP-04)."),
 )
 
+
+# ===========================================================================
+# HEC-22, 4.a edicion (Fase 10 con bordillo, 2026-12-02)  (desfase +32)
+# ===========================================================================
+# La capacidad del flujo en la cuneta de calzada junto al bordillo, cuando el
+# drenaje longitudinal de la Familia B es un bordillo y no una cuneta
+# excavada ('tipo_drenaje_longitudinal' = «bordillo»). Cada pagina se leyo
+# por su capa de texto; la Ec. (5.2), que la capa entrega en pedazos, ademas
+# renderizando la pagina (PDF 79).
+FECHA_BORDILLO = "2026-12-02"
+POR_BORDILLO = "fase10-bordillo · lectura directa de la pagina por la sesion"
+BORDILLO = (FECHA_BORDILLO, POR_BORDILLO)
+_SHA["HEC22"] = "7a794d1ae5d5cba1aa442b4cc20f1a3a57fa450e"
+
+HEC22_5_3_1_EC_5_2 = _cita(
+    id="HEC22.5.3.1#EC_5_2",
+    fuente_id="HEC22",
+    numeral="5.3.1, Ec. (5.2)",
+    titulo_numeral="5.3.1 Capacity Relationship",
+    pagina_impresa="47",
+    pagina_pdf=79,
+    texto_literal=Verbatim(
+        texto=("Izzard stated that the hydraulic radius used in Manning’s "
+               "equation does not adequately describe the gutter "
+               "cross-section, particularly where the top width of the water "
+               "surface may be more than 40 times the depth at the curb, and "
+               "modified Manning’s equation for gutter flow (Izzard 1946):"),
+        pagina_pdf=79),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=BORDILLO,
+    nota=("La Ec. (5.2), leida de la pagina renderizada: Q = (Ku / n)·"
+          "Sx^1.67·SL^0.5·T^2.67, con Q en m3/s, T el ancho de inundacion "
+          "(«spread») en m, Sx la pendiente transversal y SL la "
+          "longitudinal en m/m. Los exponentes son los IMPRESOS (1.67 y "
+          "2.67, no 5/3 y 8/3): con ellos se reproducen los valores de "
+          "control del dueño (65.92 L/s y 180.84 L/s). La tercera edicion "
+          "(FHWA-NHI-10-009) numera esta ecuacion «4-2». Sigue: «Equation "
+          "5.2 neglects the resistance of the curb face since this "
+          "resistance is negligible»."),
+)
+
+HEC22_5_3_1_KU = _cita(
+    id="HEC22.5.3.1#KU",
+    fuente_id="HEC22",
+    numeral="5.3.1, Ec. (5.2)",
+    titulo_numeral="5.3.1 Capacity Relationship",
+    pagina_impresa="47",
+    pagina_pdf=79,
+    texto_literal=Verbatim(
+        texto="Unit conversion constant, 0.56 in CU (0.376 in SI)",
+        pagina_pdf=79),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=BORDILLO,
+    nota=("Es el renglon de Ku en la lista de variables de la Ec. (5.2). El "
+          "proyecto calcula en SI (`HEC22_KU_SI` = 0.376); el 0.56 es el de "
+          "unidades inglesas y no entra al calculo."),
+)
+
+HEC22_5_3_1_T5_3 = _cita(
+    id="HEC22.5.3.1#T5_3",
+    fuente_id="HEC22",
+    numeral="5.3.1, Tabla 5.3",
+    titulo_numeral="5.3.1 Capacity Relationship",
+    pagina_impresa="47",
+    pagina_pdf=79,
+    texto_literal=Verbatim(
+        texto=("Table 5.3. Manning’s n for street and pavement gutters "
+               "(FHWA 1977)."),
+        pagina_pdf=79),
+    caracter=Caracter.DEFINICION,
+    sesion=BORDILLO,
+    nota=("Siete filas, transcritas en `HEC22_N_TABLA_5_3`: «Concrete "
+          "gutter, troweled finish» 0.012; «Asphalt pavement: smooth "
+          "texture» 0.013; «Asphalt pavement: rough texture» 0.016; "
+          "«Asphalt pavement: smooth texture with concrete gutter» 0.013; "
+          "«Asphalt pavement: rough texture with concrete gutter» 0.015; "
+          "«Concrete pavement: float finished» 0.014; «Concrete pavement: "
+          "broom finished» 0.016. Acota la ventana del n del criterio "
+          "'seccion_bordillo'; que fila describe el pavimento de la obra lo "
+          "declara el proyectista con el n."),
+)
+
+HEC22_5_3_1_T5_3_SEDIMENTO = _cita(
+    id="HEC22.5.3.1#T5_3_SEDIMENTO",
+    fuente_id="HEC22",
+    numeral="5.3.1, Tabla 5.3, nota «*»",
+    titulo_numeral="5.3.1 Capacity Relationship",
+    pagina_impresa="47",
+    pagina_pdf=79,
+    texto_literal=Verbatim(
+        texto=("*For gutters with small slope, where sediment may "
+               "accumulate, increase “n” by 0.002."),
+        pagina_pdf=79),
+    caracter=Caracter.RECOMENDACION,
+    sesion=BORDILLO,
+    nota=("Es la llamada de la columna «Manning’s n *». Sube el techo de "
+          "la ventana del n de 'seccion_bordillo' de 0.016 a 0.018; si se "
+          "aplica o no a la obra lo decide el proyectista al declarar el n "
+          "(la fuente no dice desde que pendiente es «small»)."),
+)
+
+HEC22_5_2_2_PENDIENTE = _cita(
+    id="HEC22.5.2.2#PENDIENTE",
+    fuente_id="HEC22",
+    numeral="5.2.2",
+    titulo_numeral="5.2.2 Longitudinal Grade",
+    pagina_impresa="40",
+    pagina_pdf=72,
+    texto_literal=Verbatim(
+        texto=("Desirable gutter grades are greater than or equal to 0.5 "
+               "percent for curbed pavements with an absolute minimum of 0.3 "
+               "percent."),
+        pagina_pdf=72),
+    caracter=Caracter.RECOMENDACION,
+    sesion=BORDILLO,
+    nota=("Es la pendiente de la cuneta de un pavimento CON bordillo. La "
+          "Fase 10 la avisa junto a la banda del num. 4.1.2 c) del Manual "
+          "de Hidrologia (0.5 % < i < 2 %, desigualdades estrictas), que es "
+          "del drenaje longitudinal entero y sigue rigiendo: con SL = 0.005 "
+          "exacto HEC-22 da la pendiente por deseable y el Manual la deja en "
+          "el borde de su banda."),
+)
+
+HEC22_7_4_2_PASO_3 = _cita(
+    id="HEC22.7.4.2#PASO_3",
+    fuente_id="HEC22",
+    numeral="7.4.2, paso 3",
+    titulo_numeral="7.4.2 Inlet Spacing on Continuous Grades",
+    pagina_impresa="116",
+    pagina_pdf=148,
+    pagina_pdf_titulo=147,
+    texto_literal=Verbatim(
+        texto=("Compare the spread with the allowable spread. Compare the "
+               "depth at the curb with the actual curb height."),
+        pagina_pdf=148),
+    caracter=Caracter.RECOMENDACION,
+    sesion=BORDILLO,
+    interpretacion=Interpretacion(
+        texto=("La capacidad admisible de la cuneta junto al bordillo es la "
+               "de la Ec. (5.2) con el ancho de inundacion T = min(T_adm, "
+               "h / Sx): el menor del ancho admisible declarado y del ancho "
+               "con que el tirante junto al bordillo (d = T·Sx) llega a su "
+               "altura. Las dos comparaciones del paso 3 se leen como los "
+               "dos limites de T, como la cuneta del Manual tiene los suyos "
+               "(llena y velocidad limite)."),
+        en_contra=(
+            "El paso 3 es del procedimiento de espaciamiento de SUMIDEROS en "
+            "pendiente continua, no de alcantarillas de alivio: el proyecto "
+            "lo lleva al bordillo que descarga en una bajante, que hace de "
+            "sumidero.",
+            "La fuente compara el ancho calculado con el admisible y el "
+            "tirante con la altura del bordillo; no dice que la capacidad sea "
+            "la del menor de los dos anchos: eso es la lectura.",
+            "Con T = h / Sx el agua llega a la corona del bordillo sin borde "
+            "libre; un margen sobre esa capacidad es eleccion del proyectista "
+            "('uso_max_capacidad_bordillo')."),
+        a_favor=(
+            "«If the calculated spread is near the allowable spread and the "
+            "depth at the curb is less than the actual curb height, continue "
+            "to step 4. Otherwise, move the inlet» (pag. impresa 117): los "
+            "dos son condiciones que el diseño tiene que cumplir.",)),
+    nota=("Sigue en la pag. impresa 117 (PDF 149): «If the calculated "
+          "spread is near the allowable spread and the depth at the curb is "
+          "less than the actual curb height, continue to step 4. Otherwise, "
+          "move the inlet to expand or decrease the drainage area»."),
+)
+
+HEC22_5_1_1_T5_1 = _cita(
+    id="HEC22.5.1.1#T5_1",
+    fuente_id="HEC22",
+    numeral="5.1.1, Tabla 5.1",
+    titulo_numeral="5.1.1 Design Frequency and Spread",
+    pagina_impresa="38",
+    pagina_pdf=70,
+    pagina_pdf_titulo=69,
+    texto_literal=Verbatim(
+        texto=("Table 5.1 provides example minimum design frequencies and "
+               "spread based on the type of highway and traffic speed."),
+        pagina_pdf=70),
+    caracter=Caracter.RECOMENDACION,
+    sesion=BORDILLO,
+    nota=("La Tabla 5.1 da EJEMPLOS, no exigencias: «Shoulder», «Shoulder + "
+          "3 ft» y «1/2 Driving Lane» segun la clase de via y la velocidad. "
+          "El ancho admisible de inundacion es eleccion del proyectista "
+          "(criterio 'seccion_bordillo'); la Fase 10 lo imprime con esta "
+          "cita para que se vea de que tipo de decision es."),
+)
+
 CITAS: Dict[str, Cita] = {c.id: c for c in _TODAS}

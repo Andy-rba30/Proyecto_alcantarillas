@@ -320,6 +320,14 @@ def _bloques_fases_finales(informe: Any) -> str:
                                  or ()) if a not in avisos_10)
     if tramo is not None:
         avisos_10.extend(a for a in tramo.avisos if a not in avisos_10)
+    # --- Fase 10 con bordillo --- los del tramo del lado de progresivas
+    # mayores (VB2+ sin evaluar), si el punto lo declara.
+    tramo_mayor = getattr(informe, "tramo_alivio_mayor", None)
+    aporte_mayor = getattr(informe, "aporte_alivio_mayor", None)
+    if aporte_mayor is not None and aporte_mayor.aviso and             aporte_mayor.aviso not in avisos_10:
+        avisos_10.append(aporte_mayor.aviso)
+    if tramo_mayor is not None:
+        avisos_10.extend(a for a in tramo_mayor.avisos if a not in avisos_10)
     html_avisos_10 = "".join(
         f'<div class="aviso"><p><b>Aviso:</b> {_esc(a)}.</p></div>'
         for a in avisos_10)
@@ -346,6 +354,19 @@ def _bloques_fases_finales(informe: Any) -> str:
             texto_tramo += (f" Caudal de aporte de VB2: "
                             f"{_num(aporte.Q_aporte_m3s)} m3/s, "
                             f"{_esc(aporte.origen_aporte)}.")
+        # --- Fase 10 con bordillo --- el tramo del lado de progresivas
+        # mayores (VB1+) y su parte del caudal (VB2+), si se declaro.
+        if tramo_mayor is not None and tramo_mayor.longitud_m is not None:
+            texto_tramo += (
+                f" Tramo de cuneta del lado de progresivas mayores que "
+                f"descarga en esta obra (VB1+): "
+                f"{_num(tramo_mayor.longitud_m, FMT_2)} m hasta el "
+                f"{_esc(tramo_mayor.extremo)} "
+                f"({_esc(tramo_mayor.origen_extremo)}).")
+        if aporte_mayor is not None:
+            texto_tramo += (f" Caudal de aporte de VB2+: "
+                            f"{_num(aporte_mayor.Q_aporte_m3s)} m3/s, "
+                            f"{_esc(aporte_mayor.origen_aporte)}.")
         partes.append(
             "<h4>Fase 10 &mdash; Espaciamiento de alcantarillas de alivio</h4>"
             f"<p>Espaciamiento maximo {_num(e.espaciamiento_max, FMT_2)} m: "

@@ -60,6 +60,11 @@ VALOR_DE_PRUEBA = {
     "ancho_tributario_m": 12.0,
     "S_cuneta": 0.01,
     "inicio_tramo_cuneta_km": 2.2,
+    # --- Fase 10 con bordillo (2026-12-02) --- la pendiente transversal
+    # junto al bordillo y el fin del tramo del lado de progresivas mayores
+    # (Familia B).
+    "Sx_bordillo": 0.025,
+    "fin_tramo_cuneta_km": 2.6,
     # --- T-7b --- el ancho del derecho de via de V5 (Familias A y B: en la
     # C la sustituye VC1 y el dato no se lee).
     "ancho_derecho_via_m": 400.0,

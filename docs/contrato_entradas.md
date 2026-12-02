@@ -161,7 +161,8 @@ punto o global, o por su bandera de línea de comandos. Las veintiuna claves (oc
 T-2, que sumó `seccion_receptor_medida` y `acceso_mantenimiento_previsto`; doce hasta
 T-6, que sumó `bombeo` y `peralte`; dieciocho desde T-8, que sumó las seis de la Fase 6;
 veintiuna desde T-9, que sumó las tres de la cuneta de la Fase 10, las tres últimas de
-la tabla):
+la tabla; y dos más desde la Fase 10 con bordillo, `Sx_bordillo` y `fin_tramo_cuneta_km`,
+que siguen a esas tres):
 
 | Clave | Unidad | Origen | Qué es | Si no se declara |
 |---|---|---|---|---|
@@ -171,7 +172,7 @@ la tabla):
 | `Q_m3s` | m³/s | Estudio hidrológico · ANA / Junta | El mismo dato de la columna, para los puntos que la dejan vacía (Familia C) | Vale la celda del CSV |
 | `S_conducto` | m/m | Trazo | Pendiente del barril, cuando no es la del cauce. Admite **0** (barril horizontal, HDS-5 num. 3.3.4) desde T-2; negativa, no | Vale `S_cauce`, o el límite de pendiente adoptado (`pendiente_minima_conducto` / `pendiente_maxima_conducto`) cuando la del cauce lo traspasa; la memoria imprime cuál de los orígenes fue (T-6) |
 | `S_cauce` | m/m | Topografía / QGIS · ANA / Junta | La misma de la columna, para la Familia C (pendiente del canal) | Vale la celda del CSV |
-| `L_hidraulico_m` | m | Estudio hidrológico | Longitud de cuneta a la que se agota su capacidad (Familia B, Fase 10). Declarada **gana** | Desde T-9 la calcula la Fase 10 (M10) con la sección y el revestimiento de la cuneta (criterios `seccion_cuneta` [A], con el mínimo de la Tabla Nº 34 para región muy lluviosa como valor de archivo, y `revestimiento_cuneta` [A]), `S_cuneta` y el aporte del punto: con el tramo del alivio conocido y el caudal declarado, Q / s; si no, la escorrentía específica por `ancho_tributario_m`. Si falta un dato que haga falta, la etapa de espaciamiento del punto se detiene nombrándolo |
+| `L_hidraulico_m` | m | Estudio hidrológico | Longitud de cuneta (o de bordillo) a la que se agota su capacidad (Familia B, Fase 10). Declarada **gana** | Desde T-9 la calcula la Fase 10 (M10) con la sección y el revestimiento de la cuneta (criterios `seccion_cuneta` [A], con el mínimo de la Tabla Nº 34 para región muy lluviosa como valor de archivo, y `revestimiento_cuneta` [A]), `S_cuneta` y el aporte del punto: con el tramo del alivio conocido y el caudal declarado, Q / s (Q / (s_menor + s_mayor) con `fin_tramo_cuneta_km`); si no, la escorrentía específica por `ancho_tributario_m`. Con `tipo_drenaje_longitudinal` = `bordillo` (§3.5) la capacidad es la del bordillo (HEC-22, Ec. (5.2)) y pide además `Sx_bordillo`. Si falta un dato que haga falta, la etapa de espaciamiento del punto se detiene nombrándolo |
 | `bombeo` | m/m | Trazo | Bombeo de la plataforma en el cruce, como pendiente transversal media de la semiplataforma (sección típica; DG-2018 núm. 304.05). `0.02` = 2 %. Por el JSON, por `--bombeo` o por su campo de la pestaña 1 (VE-5). **Excluyente con `peralte`** en un mismo punto | La plataforma se toma horizontal a la cota de rasante, y la memoria lo **avisa** con lo que cada 1 % acortaría la longitud |
 | `peralte` | m/m | Trazo | Peralte de la plataforma en el cruce, con signo (DG-2018 núm. 304.06): positivo sube el borde del lado de la **entrada** del conducto y baja el de la salida. Por el JSON, por `--peralte` o por su campo de la pestaña 1 (VE-5). **Excluyente con `bombeo`**: una sección tiene uno u otro, y el punto en curva anula un bombeo global declarando `bombeo` = 0 | Vale cero: los dos bordes a la misma cota |
 | `categoria_tr` | texto | Estudio hidrológico | Fila de la Tabla N° 02 que corresponde al cauce (quebrada importante o menor) | Familia A: la decide `area_ha` contra el criterio `umbral_area_quebrada_importante_ha`. Familia B: fila fija |
@@ -186,8 +187,10 @@ la tabla):
 | `duracion_caudal_pico_min` | min | **Estudio hidrológico** | Duración del caudal pico del hidrograma de diseño: el tiempo t de la hoya de socavación de HEC-14 (T-8) | Rige el criterio [A] `duracion_caudal_pico_socavacion_min` (**360 min**, elección del proyecto en la ventana 30–360: HEC-14 num. 5.1.2 recomienda 30 min «lacking this knowledge» y dice que con ellos se alcanza de 2/3 a 3/4 de la hoya máxima): la corrida lo avisa con la profundidad a 30 min al lado. Por debajo de 30 min la fuente dice que sus exponentes no aplican: la hoya se estima con 30 min como cota superior, con aviso |
 | `profundidad_socavacion_estimada_m` | m (admite 0: lecho de roca), **medida desde la cota que fija el criterio `referencia_profundidad_socavacion`** (por defecto, el fondo del cauce receptor al pie de la salida) | **Estudio de socavación** del cauce receptor | Profundidad de socavación a la salida de un estudio del cauce. **Gana** sobre la hoya que estima el programa y es la que se entrega al desplante del cabezal de salida (HEC-14 num. 5.1.3), con la cota del fondo de la hoya (T-8) | Se entrega la estimada (si el lecho está declarado) o ninguna, con aviso; si la declarada es menor que la estimada, la corrida lo avisa |
 | `ancho_tributario_m` | m | **Trazo** | Ancho de la faja que drena a la cuneta por metro de cuneta: semiplataforma, berma y talud de corte que vierten a ella (sección típica, DG-2018). Familia B (T-9) | Hace falta sólo cuando el tramo del alivio no se conoce o el caudal se calcula: entonces, sin él (ni `L_hidraulico_m`), la Fase 10 no calcula la longitud por capacidad y se detiene nombrándolo. No se deduce del `ancho_plataforma` |
-| `S_cuneta` | m/m | **Trazo** | Pendiente longitudinal de la cuneta que descarga en el alivio, la de la rasante en el tramo (perfil longitudinal). Entra a Manning. **No se deriva del CSV**: `cota_rasante` es la rasante en cada cruce, y la pendiente de la cuneta es la local del tramo, con sus curvas verticales. Familia B (T-9) | Sin ella no hay capacidad de la cuneta: **VB2** (el caudal de aporte contra la capacidad, la condición literal del Manual) no se evalúa —con `L_hidraulico_m` declarado, sólo se avisa— y, sin la longitud declarada, la Fase 10 se detiene nombrándola. Fuera de 0.5 % < i < 2 % (Manual de Hidrología núm. 4.1.2 c)) la corrida **avisa**, con el mínimo del DG-2018 (núm. 304.11) al lado |
+| `S_cuneta` | m/m | **Trazo** | Pendiente longitudinal de la cuneta que descarga en el alivio, la de la rasante en el tramo (perfil longitudinal). Entra a Manning. **No se deriva del CSV**: `cota_rasante` es la rasante en cada cruce, y la pendiente de la cuneta es la local del tramo, con sus curvas verticales. Con el **bordillo** es la S<sub>L</sub> de la Ec. (5.2) de HEC-22: la pendiente longitudinal de la cuneta de calzada junto al bordillo, que HEC-22 llama precisamente cuneta (*gutter*), y por eso no tiene nombre propio. Familia B (T-9) | Sin ella no hay capacidad de la cuneta: **VB2** (el caudal de aporte contra la capacidad, la condición literal del Manual) no se evalúa —con `L_hidraulico_m` declarado, sólo se avisa— y, sin la longitud declarada, la Fase 10 se detiene nombrándola. Fuera de 0.5 % < i < 2 % (Manual de Hidrología núm. 4.1.2 c)) la corrida **avisa**, con el mínimo del DG-2018 (núm. 304.11) al lado; con el bordillo, la misma banda —es del drenaje longitudinal entero— con el 0.5 % deseable y el 0.3 % mínimo absoluto de HEC-22 (núm. 5.2.2) al lado |
 | `inicio_tramo_cuneta_km` | km (admite 0) | **Trazo** | Progresiva donde empieza, del lado de progresivas **menores**, el tramo de cuneta que descarga en el alivio (punto alto de la rasante, inicio del corte, otra obra de drenaje transversal). **Gana** sobre la obra anterior del CSV; no puede ser posterior a la obra (la etapa se detiene con `DatoInvalidoError`). Familia B (T-9) | El tramo empieza en la obra anterior en progresiva —de Familia B, o de Familia A por el criterio `obras_familia_a_extremo_de_cuneta` (`si` por defecto)—; si no hay ninguna, **VB1 no se evalúa** y es un **bloqueo** del punto que espera este dato: la longitud del tramo no se supone. La cuneta que VB1 no mira (entre la obra anterior y el inicio declarado, y la del lado de progresivas mayores cuando la obra siguiente no es otro alivio) se avisa |
+| `Sx_bordillo` | m/m | **Trazo** (sección típica: bombeo o peralte del lado del bordillo) | Pendiente transversal del pavimento junto al bordillo, la S<sub>x</sub> de la Ec. (5.2) de HEC-22. Sólo con `tipo_drenaje_longitudinal` = `bordillo` (§3.5). Familia B (Fase 10 con bordillo) | Con la cuneta no se lee. Con el bordillo, sin ella no hay capacidad: VB2 no se evalúa —con `L_hidraulico_m` declarado, sólo se avisa— y, sin la longitud declarada, la Fase 10 se detiene nombrándola. Un valor ≥ 1 delata una pendiente en porcentaje y detiene la carga |
+| `fin_tramo_cuneta_km` | km | **Trazo** (perfil longitudinal y proyecto de drenaje longitudinal) | Progresiva donde **termina**, del lado de progresivas **mayores**, el tramo de cuneta o de bordillo que llega al alivio en el otro sentido (punto alto de la rasante, fin del terraplén). Tiene que ser **posterior** a la obra (si no, la etapa se detiene con `DatoInvalidoError`). Familia B (Fase 10 con bordillo) | VB1 mide sólo el tramo del lado de progresivas menores y la corrida avisa del otro, como siempre. Declarado: **VB1+** mide este tramo contra el espaciamiento máximo del punto; con los dos tramos conocidos el caudal del punto se reparte entre ellos por longitud —**VB2** juzga la parte del lado menor y **VB2+** la del mayor— y la longitud por capacidad se calcula con q' = Q / (s_menor + s_mayor). Se avisa si el tramo pasa por la obra siguiente, si queda un hueco hasta una obra siguiente de Familia A, o si se superpone con el tramo del lado menor de otro alivio |
 
 | `ancho_derecho_via_m` | m | **Trazo** (la resolución que aprueba el derecho de vía del tramo; DG-2018 núm. 304.07.02) | Ancho **total** de la faja del derecho de vía en el cruce. V5 compara con su **mitad** la extensión del embalse aguas arriba, con el método que declare `remanso_derecho_via`. Familias A y B (en la C, V5 se sustituye por VC1). Por punto o global (T-7b) | Sólo se lee con `remanso_derecho_via` declarado y a nivel de expediente; entonces, sin él, V5 se detiene con `DatoFaltanteError`. **No tiene valor por defecto**: el mínimo de la Tabla 304.09 (si la clase de vía está declarada) y los 5.00 m del núm. 304.07.02 se **contrastan y se avisan**, no lo sustituyen |
 | `Q_evento_extremo_m3s` | m³/s | **Estudio hidrológico** | Caudal del periodo de retorno que declare `TR_evento_extremo`, para V8. No puede ser menor que el de diseño. Por punto o global (T-7b) | Sólo se lee con `TR_evento_extremo` declarado; entonces, sin él, V8 se detiene con `DatoFaltanteError`. El programa **no lo escala** del caudal de diseño |
@@ -377,6 +380,52 @@ LRFD 1.3.2.1, que depende de tres clasificaciones:
 | Importancia operativa del cruce (η_I), la misma del conducto | criterio `eta_importancia_operativa_conducto` [A]: 1.05 | **Propietario** | Rige 1.05, el extremo desfavorable de la graduación |
 | Ductilidad del cabezal (η_D) | criterio `eta_ductilidad_cabezal` [A]: 1.00, ventana 0.95–1.05 | **Proyectista** estructural | Rige 1.00 («conventional designs and details», AASHTO 1.3.3) |
 | Redundancia del cabezal (η_R) | criterio `eta_redundancia_cabezal` [A]: 1.00, ventana 0.95–1.05 | **Propietario** | Rige 1.00 («conventional levels of redundancy», AASHTO 1.3.4); 1.05 si clasifica la pantalla en voladizo como no redundante |
+
+### 3.5 Drenaje longitudinal con bordillo (Fase 10, Familia B)
+
+La Fase 10 supone que el agua de la plataforma llega a los alivios por una **cuneta**
+(Manual de Hidrología, núm. 4.1.2.1). Una vía en terraplén sin cuneta la conduce por la
+cuneta de calzada que forman el pavimento y un **bordillo** junto a la berma, hasta bajantes
+por el talud que descargan en los alivios. Para esa obra:
+
+| Dato | Clave | Quién lo debe | Mientras no llega |
+|---|---|---|---|
+| Tipo de drenaje longitudinal | criterio `tipo_drenaje_longitudinal` [A], **opcional**: `cuneta` o `bordillo` | **Proyectista** (sección típica) | Sin declarar es la cuneta, y la Fase 10 es exactamente la de siempre: ninguno de los otros datos de esta tabla se lee |
+| Altura del bordillo, ancho admisible de inundación y n del pavimento | criterio `seccion_bordillo` [A], dict `{"altura_m", "ancho_inundacion_admisible_m", "n"}`, sin valor de archivo; ventanas 0.10–0.30 m, 0.50–3.90 m y 0.012–0.018 (Tabla 5.3 de HEC-22 y su nota «*») | **Proyectista** (sección típica y especificación del pavimento) | Con el bordillo declarado, la capacidad no se calcula: `CriterioPendienteError` |
+| Uso máximo de la capacidad del bordillo | criterio `uso_max_capacidad_bordillo` [A], **opcional**, ventana 0.50–1.00 | **Proyectista** | Sin declarar, la capacidad admisible es la de la Ec. (5.2) entera (uso = 1) |
+| Pendiente transversal junto al bordillo | dato externo `Sx_bordillo` (§3) | Trazo | Sin ella no hay capacidad (VB2 sin evaluar; sin `L_hidraulico_m`, la Fase 10 se detiene) |
+| Pendiente longitudinal junto al bordillo | dato externo `S_cuneta` (§3) | Trazo | Ídem |
+
+La capacidad es la de **HEC-22, 4.ª ed. (FHWA-HIF-24-006, 2024), núm. 5.3.1, Ec. (5.2),
+pág. impresa 47** [C] —la misma ecuación que la 3.ª edición numera «4-2»—:
+Q = (K<sub>u</sub>/n)·S<sub>x</sub><sup>1.67</sup>·S<sub>L</sub><sup>0.5</sup>·T<sup>2.67</sup>,
+con K<sub>u</sub> = 0.376 en SI y T = min(ancho admisible, h/S<sub>x</sub>): los dos límites
+que el paso 3 del núm. 7.4.2 de HEC-22 manda comparar. VB2 juzga el aporte contra
+uso · Q, y VB1 la longitud del tramo contra el menor de `long_max_cuneta` y la longitud
+por capacidad calculada con esa capacidad (`L_hidraulico_m` declarada sigue ganando). Con
+el bordillo **no se aplican** la sección mínima de la Tabla Nº 34, las Tablas Nº 32 y 33
+(revestimiento y velocidad límite) ni la Tabla 304.12 (talud interior), y la memoria dice
+por qué; la banda de pendiente 0.5 % < i < 2 % del núm. 4.1.2 c) **sí**, porque es del
+drenaje longitudinal entero, con el 0.5 % deseable y el 0.3 % mínimo de HEC-22 (núm. 5.2.2)
+al lado.
+
+Un alivio con bordillo y tramos de los dos lados, en `--datos-externos` (los criterios, con
+`--declarar` o en la pestaña 2):
+
+    {
+      "globales": {"Sx_bordillo": 0.025},
+      "puntos": {
+        "B-01": {"S_cuneta": 0.005, "inicio_tramo_cuneta_km": 2.400,
+                 "fin_tramo_cuneta_km": 2.550}
+      }
+    }
+
+y, en la línea de órdenes (una sola línea):
+
+    python cli.py puntos.csv --datos-externos datos.json
+        --declarar tipo_drenaje_longitudinal=bordillo
+        --declarar "seccion_bordillo={'altura_m': 0.15, 'ancho_inundacion_admisible_m': 3.0, 'n': 0.016}"
+        --declarar uso_max_capacidad_bordillo=0.85
 
 ---
 

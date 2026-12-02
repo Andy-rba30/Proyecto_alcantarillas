@@ -90,6 +90,9 @@ OPCIONALES_PARA_MEDIR = {
     # VE-5 (ficha T8-11): un techo cualquiera; esta corrida no declara datos
     # de la Fase 6, de modo que no sale ningun aviso y nada se mueve.
     "techos_de_transcripcion_fase_6": {"D84_m": 4.0},
+    # Fase 10 con bordillo (2026-12-02): el tipo de drenaje que la Fase 10
+    # aplica sin declararlo, la cuneta. Nada se mueve; B-01 lo lee.
+    "tipo_drenaje_longitudinal": "cuneta",
 }
 
 

@@ -223,6 +223,24 @@ CODIGO_VB2 = "VB2"
 METODO_APORTE_TRAMO = "caudal del alivio repartido en su tramo (q' = Q / s)"
 METODO_APORTE_AREA = ("escorrentia especifica por el ancho tributario "
                       "(q' = q · b)")
+# --- Fase 10 con bordillo (2026-12-02) --- El reparto con los DOS tramos del
+# alivio conocidos: el de progresivas menores y el de mayores
+# (`fin_tramo_cuneta_km`).
+METODO_APORTE_DOS_TRAMOS = ("caudal del alivio repartido en sus dos tramos "
+                            "(q' = Q / (s_menor + s_mayor))")
+# Los dos limites del ancho de inundacion del flujo junto al bordillo
+# (HEC-22, num. 7.4.2, paso 3): el admisible declarado y el que llena el
+# bordillo hasta su altura (h / Sx). Rotulos, no valores.
+CAPACIDAD_ANCHO_ADMISIBLE = "ancho admisible de inundacion"
+CAPACIDAD_ALTURA_BORDILLO = "altura del bordillo"
+# Las verificaciones del tramo del lado de PROGRESIVAS MAYORES, cuando el
+# punto lo declara (`fin_tramo_cuneta_km`): las hermanas de VB1 y VB2, con
+# codigo propio para que no se confundan en el cuadro del punto.
+CODIGO_VB1_MAYOR = "VB1+"
+CODIGO_VB2_MAYOR = "VB2+"
+# Los dos lados del alivio, como rotulo.
+LADO_MENOR = "progresivas menores"
+LADO_MAYOR = "progresivas mayores"
 
 
 @dataclass(frozen=True)
@@ -334,6 +352,42 @@ class CapacidadCuneta:
 
 
 @dataclass(frozen=True)
+class CapacidadBordillo:
+    """
+    --- Fase 10 con bordillo (2026-12-02) --- La capacidad admisible de la
+    cuneta de calzada que forman el pavimento y el BORDILLO (HEC-22 4a ed.,
+    num. 5.3.1, Ec. (5.2) [C]), cuando el criterio
+    'tipo_drenaje_longitudinal' declara «bordillo»:
+
+        T       = min(T_admisible, h / Sx)
+        Q_bord  = (Ku / n) · Sx^1.67 · SL^0.5 · T^2.67
+        Q_adm   = uso · Q_bord
+
+    Comparte con `CapacidadCuneta` lo que leen VB2, la longitud por
+    capacidad y el servicio --`S`, `Q_admisible_m3s`, `gobierna`, `pasos` y
+    `avisos`--, de modo que la Fase 10 corre igual con los dos canales.
+    `gobierna` dice cual de los dos limites del ancho rige
+    (`CAPACIDAD_ANCHO_ADMISIBLE` o `CAPACIDAD_ALTURA_BORDILLO`).
+    """
+    altura_bordillo_m: float
+    ancho_admisible_m: float
+    n: float
+    Sx: float                     # pendiente transversal junto al bordillo, m/m
+    S: float                      # pendiente longitudinal (SL), m/m
+    ancho_limite_bordillo_m: float   # h / Sx
+    ancho_inundacion_m: float     # T = min(T_adm, h / Sx)
+    tirante_bordillo_m: float     # d = T · Sx
+    area_m2: float                # Sx · T² / 2
+    Q_bordillo_m3s: float         # Ec. (5.2) con T
+    V_m_s: float                  # Q_bordillo / area (informativa)
+    uso_maximo: float             # 1 sin declarar 'uso_max_capacidad_bordillo'
+    Q_admisible_m3s: float
+    gobierna: str                 # CAPACIDAD_ANCHO_ADMISIBLE | ..._ALTURA_BORDILLO
+    pasos: Tuple["PasoDeMemoria", ...] = ()
+    avisos: Tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class LongitudHidraulica:
     """
     --- T-9 --- La longitud por capacidad de la cuneta (Sec. 10 punto 2 de la
@@ -375,6 +429,9 @@ class LongitudHidraulica:
     Q_aporte_m3s: Optional[float] = None
     longitud_tramo_m: Optional[float] = None
     s_implicita_m: Optional[float] = None
+    # --- Fase 10 con bordillo --- el tramo del lado de progresivas mayores,
+    # cuando se declara (`fin_tramo_cuneta_km`) y el reparto es por tramo.
+    longitud_tramo_mayor_m: Optional[float] = None
 
 
 @dataclass(frozen=True)
@@ -394,9 +451,14 @@ class AporteDelAlivio:
     """
     Q_aporte_m3s: float
     origen_aporte: str
-    capacidad: Optional[CapacidadCuneta]
+    capacidad: Optional[CapacidadCuneta]      # o `CapacidadBordillo`
     verificacion: Optional["Verificacion"] = None
     aviso: str = ""
+    # --- Fase 10 con bordillo (2026-12-02) --- con los dos tramos del alivio
+    # declarados, VB2 se evalua por tramo con la parte del caudal del punto
+    # que le toca: `lado` dice cual (LADO_MENOR o LADO_MAYOR). "" es la VB2
+    # de siempre, con el caudal entero del punto.
+    lado: str = ""
 
     @property
     def pasos(self) -> Tuple["PasoDeMemoria", ...]:
@@ -430,6 +492,12 @@ class ExtremoDeTramo:
     origen_extremo: str
     familia_extremo: Optional["Familia"] = None
     avisos: Tuple[str, ...] = ()
+    # --- Fase 10 con bordillo (2026-12-02) --- El tramo del lado de
+    # PROGRESIVAS MAYORES, cuando el punto lo declara
+    # (`fin_tramo_cuneta_km`): a un alivio le llegan tramos de los dos
+    # sentidos. None sin declarar, y entonces todo es como antes (el aviso
+    # de la cuneta que VB1 no mira incluido).
+    fin_tramo_km: Optional[float] = None
 
     @property
     def longitud_m(self) -> Optional[float]:
@@ -437,6 +505,13 @@ class ExtremoDeTramo:
         if self.progresiva_extremo_km is None:
             return None
         return abs(self.progresiva_km - self.progresiva_extremo_km) * METROS_POR_KM
+
+    @property
+    def longitud_mayor_m(self) -> Optional[float]:
+        """(fin − progresiva) en metros, o None sin `fin_tramo_cuneta_km`."""
+        if self.fin_tramo_km is None:
+            return None
+        return (self.fin_tramo_km - self.progresiva_km) * METROS_POR_KM
 
 
 @dataclass(frozen=True)
@@ -471,6 +546,10 @@ class TramoDeAlivio:
     # expediente cerrado. `avisos` son los huecos de cuneta que VB1 no mira.
     falta: str = ""
     avisos: Tuple[str, ...] = ()
+    # --- Fase 10 con bordillo (2026-12-02) --- de que lado del alivio es el
+    # tramo: el de progresivas menores (VB1, el de siempre) o el de mayores
+    # (VB1+, con `fin_tramo_cuneta_km`).
+    lado: str = LADO_MENOR
 
 
 @dataclass(frozen=True)

@@ -3658,6 +3658,67 @@ APORTE_FRENTE_A_CAPACIDAD = _fundamento(
         "82 % mayor que la capacidad de la cuneta."),
 )
 
+# --- Fase 10 con bordillo (2026-12-02) --- Cuando el drenaje longitudinal de
+# la Familia B es un BORDILLO ('tipo_drenaje_longitudinal' = «bordillo»), la
+# capacidad del canal que descarga en el alivio no es la de la cuneta del
+# Manual: es la de la cuneta de calzada que forman el pavimento y el bordillo,
+# por la Ec. (5.2) de HEC-22 [C]. Los pasos de la longitud por capacidad, del
+# espaciamiento maximo y de VB1 son los mismos de la cuneta (F10.APORTE,
+# F10.L_HIDRAULICO, F10.CUNETA, F10.TRAMO).
+CAPACIDAD_BORDILLO = _fundamento(
+    id="F10.CAPACIDAD_BORDILLO",
+    fase=F10,
+    que_paso=("Capacidad admisible de la cuneta de calzada junto al "
+              "bordillo: la Ec. (5.2) de HEC-22 con el ancho de inundacion "
+              "limitado por el admisible y por la altura del bordillo"),
+    por_que=(
+        "Sin cuneta excavada, el agua de la plataforma corre por el "
+        "triangulo que forman el pavimento y el bordillo hasta la bajante "
+        "que descarga en el alivio. Su capacidad no la da el Manual de "
+        "Hidrologia, que trata la cuneta: la da la ecuacion de Izzard que "
+        "HEC-22 escribe como Ec. (5.2), en funcion del ancho de agua sobre "
+        "el pavimento. Ese ancho tiene dos limites, los dos que HEC-22 manda "
+        "comparar al espaciar sumideros: el ancho admisible de inundacion "
+        "que el proyecto declara y el ancho con que el tirante junto al "
+        "bordillo llega a su altura. Rige el menor: un agua que no invade "
+        "la calzada pero rebasa el bordillo baja por el talud del terraplen "
+        "antes de llegar a la bajante."),
+    verbo=Verbo.DEFINE,
+    citas=("HEC22.5.3.1#EC_5_2", "HEC22.5.3.1#KU", "HEC22.5.3.1#T5_3",
+           "HEC22.5.3.1#T5_3_SEDIMENTO", "HEC22.7.4.2#PASO_3",
+           "HEC22.5.1.1#T5_1", "HEC22.5.2.2#PENDIENTE", "MC_HHD.4.1.2c"),
+    que_pasa_si_no_se_hace=(
+        "La Fase 10 calcularia con una cuneta que la obra no tiene --la "
+        "Tabla Nº 34, el revestimiento y la velocidad limite de una seccion "
+        "excavada-- o pediria declarar a mano la longitud por capacidad, "
+        "sin procedimiento que la sostenga en la memoria."),
+)
+
+APORTE_FRENTE_A_CAPACIDAD_BORDILLO = _fundamento(
+    id="F10.APORTE_CAPACIDAD_BORDILLO",
+    fase=F10,
+    que_paso=("Verificacion VB2 con bordillo: el caudal de aporte del tramo "
+              "contra la capacidad admisible de la cuneta junto al bordillo"),
+    por_que=(
+        "Es la condicion de la cuneta del Manual --la capacidad tiene que "
+        "superar al caudal de aporte-- llevada al canal que la obra tiene. "
+        "HEC-22 la expresa en el paso 3 del espaciamiento de sumideros: el "
+        "ancho de inundacion que produce el caudal que llega no puede pasar "
+        "del admisible, ni el tirante junto al bordillo de su altura. Con la "
+        "capacidad calculada con el menor de esos dos anchos, las dos "
+        "comparaciones se reducen a una: el caudal de aporte contra la "
+        "capacidad. Un bordillo que no conduce su aporte inunda la calzada o "
+        "vierte por el talud antes de llegar a la bajante del alivio."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("HEC22.7.4.2#PASO_3", "MC_HHD.4.1.2.1a#CONDICION"),
+    que_pasa_si_no_se_hace=(
+        "La longitud por capacidad del bordillo se calcularia sin que nada "
+        "dijera si el bordillo conduce el caudal que el punto declara; con "
+        "un aporte mayor que la capacidad, VB1 podria cumplir con una "
+        "longitud que el bordillo no sostiene (el hallazgo H1 de la "
+        "auditoria de T-9, en otro canal)."),
+)
+
 
 # ===========================================================================
 # --- T-7a --- Fase 9: el cabezal POR PUNTO (geometria y aleros)

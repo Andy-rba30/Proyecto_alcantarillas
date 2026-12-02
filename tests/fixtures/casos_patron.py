@@ -2488,6 +2488,65 @@ CP_T9_CUNETA = {
 
 
 # ===========================================================================
+# --- Fase 10 con bordillo (2026-12-02) --- CP_F10_BORDILLO: la capacidad de
+# la cuneta de calzada junto al bordillo (HEC-22 4a ed., num. 5.3.1, Ec.
+# (5.2), pag. impresa 47 [C]) y el reparto con los dos tramos del alivio
+# ===========================================================================
+# CALCULADO A MANO con la aritmetica escrita, con los exponentes IMPRESOS
+# (1.67, 0.5, 2.67) y Ku = 0.376 (SI):
+#   Q = (Ku / n) · Sx^1.67 · SL^0.5 · T^2.67 ,   T = min(T_adm, h / Sx)
+#
+# «control_*» -- los VALORES DE CONTROL DEL DUEÑO (su verificacion fuera de
+# la app): n = 0.016, SL = 0.005, h = 0.15 m, T_adm = 3.00 m.
+#   Ku / n = 0.376 / 0.016 = 23.5 ;  SL^0.5 = 0.07071068
+#   Sx = 0.025:  h / Sx = 6.000 m > 3.00  ->  T = 3.000 m (gobierna el ancho)
+#     Sx^1.67 = 0.002111348 ; T^2.67 = 18.78944
+#     Q = 23.5 · 0.002111348 · 0.07071068 · 18.78944 = 0.0659214 m3/s
+#       = 65.92 L/s  (el dueño: 65.92 L/s)
+#   Sx = 0.058:  h / Sx = 2.586207 m < 3.00  ->  T = 2.586 m (gobierna h)
+#     Sx^1.67 = 0.008608446 ; T^2.67 = 12.64186
+#     Q = 23.5 · 0.008608446 · 0.07071068 · 12.64186 = 0.1808375 m3/s
+#       = 180.84 L/s (el dueño: 180.84 L/s) ; d = T · Sx = 0.150 m = h
+#   Con uso = 0.85: Q_adm = 0.85 · 0.1808375 = 0.1537119 m3/s
+#
+# «tramo_50m» -- B-01 (Q = 0.095 m3/s) con su tramo de 50 m (inicio en 2+400):
+#   L = Q_adm · s / Q :  Sx 0.025 -> 0.0659214 · 50 / 0.095 = 34.6955 m (< 50:
+#   VB1 NO CUMPLE; VB2: 0.095 > 0.0659 NO CUMPLE) ; Sx 0.058 -> 0.1808375 ·
+#   50 / 0.095 = 95.1776 m (VB1 y VB2 CUMPLEN).
+#
+# «dos_tramos» -- el mismo B-01 con fin del tramo en 2+550: s_menor = 50 m,
+#   s_mayor = 100 m, Sx 0.058, uso 0.85:
+#   q' = 0.095 / 150 = 0.000633333 m3/s por m
+#   Q_menor = 0.095 · 50 / 150 = 0.0316667 ; Q_mayor = 0.095 · 100 / 150 =
+#   0.0633333 (los dos < 0.1537119: VB2 y VB2+ CUMPLEN)
+#   L = 0.1537119 · 150 / 0.095 = 242.7030 m > 200 -> espaciamiento 200 m
+#   (gobierna 'long_max_cuneta'); VB1: 50 <= 200 y VB1+: 100 <= 200.
+#
+# «hec22_ejemplo_5_1» -- CONTRASTE CON LA FUENTE: el Ejemplo 5.1 de HEC-22
+#   (num. 5.3.2.1, pag. impresa 48, PDF 80), paso 2: Sx = 0.020, SL = 0.010,
+#   n = 0.016, T = 8.2 ft (2.5 m). La fuente calcula en unidades inglesas
+#   (Ku = 0.56) e imprime «1.4 ft3/s (0.040 m3/s)»: el SI es la CONVERSION
+#   del 1.4 ya redondeado. En SI, a mano: 23.5 · 0.020^1.67 · 0.1 · 2.5^2.67
+#   = 0.039472 m3/s = 1.394 ft3/s, dentro del redondeo del 1.4 impreso
+#   ([1.35, 1.45) ft3/s = [0.03823, 0.04106) m3/s).
+CP_F10_BORDILLO = {
+    "control_Sx_0025": {"n": 0.016, "SL": 0.005, "h": 0.15, "T_adm": 3.00,
+                        "Sx": 0.025, "T": 3.000, "Q": 0.0659214,
+                        "Q_dueno_Ls": 65.92},
+    "control_Sx_0058": {"n": 0.016, "SL": 0.005, "h": 0.15, "T_adm": 3.00,
+                        "Sx": 0.058, "T": 2.586207, "Q": 0.1808375,
+                        "Q_dueno_Ls": 180.84, "Q_adm_085": 0.1537119},
+    "tramo_50m": {"Q": 0.095, "s": 50.0, "L_Sx_0025": 34.6955,
+                  "L_Sx_0058": 95.1776},
+    "dos_tramos": {"s_menor": 50.0, "s_mayor": 100.0,
+                   "Q_menor": 0.0316667, "Q_mayor": 0.0633333,
+                   "L": 242.7030},
+    "hec22_ejemplo_5_1": {"Sx": 0.020, "SL": 0.010, "n": 0.016, "T": 2.5,
+                          "Q_impreso_ft3s": 1.4, "Q": 0.039472},
+}
+
+
+# ===========================================================================
 # --- T-7b --- ESTABILIDAD DEL CABEZAL: dorados A MANO, con la aritmetica
 # ===========================================================================
 # Ninguna fuente de normas/ trae un ejemplo resuelto del cabezal (el «PDF de

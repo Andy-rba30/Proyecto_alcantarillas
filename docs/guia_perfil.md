@@ -151,6 +151,8 @@ si no se declara:
 | `ancho_tributario_m` | no | número | — | B | el programa la resuelve por otra vía |
 | `S_cuneta` | no | número | — | B | el programa la resuelve por otra vía |
 | `inicio_tramo_cuneta_km` | no | número | — | B | el pre-vuelo la lista como falta |
+| `Sx_bordillo` | no | número | — | B | el programa la resuelve por otra vía |
+| `fin_tramo_cuneta_km` | no | número | — | B | el programa la resuelve por otra vía |
 | `ancho_derecho_via_m` | no | número | — | A, B | nada a nivel de perfil; a expediente, con `remanso_derecho_via` declarado, V5 se detiene |
 | `Q_evento_extremo_m3s` | no | número | — | las tres | nada a nivel de perfil; a expediente, con `TR_evento_extremo` declarado, V8 se detiene |
 | `TW_evento_extremo_m` | no | número | — | las tres | nada a nivel de perfil; a expediente, con `TR_evento_extremo` declarado, V8 se detiene |
@@ -395,6 +397,7 @@ dentro de la que se elige. La tabla sale de esas fichas:
 | `homogeneidad_serie_fen` | [A] | `categoria` | una de: `serie_completa`, `serie_sin_fen`, `dos_poblaciones` |
 | `margen_estacional_nf_v7_m` | [A] | `float` | m >= 0 |
 | `peso_especifico_saturado_relleno_kn_m3` | [S] | `float` | sin ventana: lo da el ensayo (peso especifico saturado del relleno compactado del trasdos), con su trazabilidad (cantera, ensayo, grado de compactacion y laboratorio) |
+| `seccion_bordillo` | [A] | `dict_con_campos` | altura_m > 0, ancho_inundacion_admisible_m > 0, n > 0, cada uno dentro de su ventana |
 <!-- fin: criterios -->
 
 Ninguno de los cuatro detiene este ejemplo, porque sólo se invocan en
@@ -446,6 +449,7 @@ elegir):
 --declarar homogeneidad_serie_fen=serie_completa
 --declarar margen_estacional_nf_v7_m=0.0
 --declarar peso_especifico_saturado_relleno_kn_m3=20.0
+--declarar 'seccion_bordillo={"altura_m": 0.15, "ancho_inundacion_admisible_m": 3.0, "n": 0.016}'
 ```
 
 Por forma: un `float` se escribe con punto decimal; un `int` sin decimales;

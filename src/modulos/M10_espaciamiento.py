@@ -97,7 +97,7 @@ Uso
 from __future__ import annotations
 
 import math
-from typing import Optional, Sequence, Tuple
+from typing import Any, Optional, Sequence, Tuple
 
 from src import criterios_adoptados as ca
 from src import datos_sitio as ds
@@ -129,6 +129,16 @@ from src.modelos import (CAPACIDAD_CUNETA_LLENA, CAPACIDAD_VELOCIDAD_LIMITE,
 from src.modelos import (CODIGO_VB2, METODO_APORTE_AREA,   # --- T-9 (correcciones) ---
                          METODO_APORTE_TRAMO, AporteDelAlivio, ExtremoDeTramo,
                          Familia)
+# --- Fase 10 con bordillo (2026-12-02) --- HEC-22 [C] y los dos lados.
+from src.constantes_normativas import (
+    HEC22_EXPONENTE_SL, HEC22_EXPONENTE_SX, HEC22_EXPONENTE_T, HEC22_KU_SI,
+    HEC22_N_INCREMENTO_SEDIMENTO, HEC22_N_TABLA_5_3,
+    HEC22_PENDIENTE_CUNETA_BORDILLO_DESEABLE,
+    HEC22_PENDIENTE_CUNETA_BORDILLO_MINIMA)
+from src.modelos import (CAPACIDAD_ALTURA_BORDILLO, CAPACIDAD_ANCHO_ADMISIBLE,
+                         CODIGO_VB1_MAYOR, CODIGO_VB2_MAYOR, LADO_MAYOR,
+                         LADO_MENOR, METODO_APORTE_DOS_TRAMOS,
+                         CapacidadBordillo)
 from src.normativa.citas import MC_HHD_CUNETA as _cita_cuneta
 from src.tolerancias import TOL_BRENT, TOL_UMBRAL_NORMATIVO
 
@@ -147,6 +157,14 @@ NUMERAL_FASE_10_CAPACIDAD = ReferenciaNormativa(
     seccion_hoja_ruta="Fase 10",
     numeral_norma="Manual de Hidrologia, Hidraulica y Drenaje (MTC), "
                   "num. 4.1.2.1 a), pag. 177",
+)
+
+# --- Fase 10 con bordillo --- el de VB2 cuando el canal es el bordillo: la
+# capacidad de HEC-22 [C] y el paso 3 de su espaciamiento de sumideros.
+NUMERAL_FASE_10_BORDILLO = ReferenciaNormativa(
+    seccion_hoja_ruta="Fase 10",
+    numeral_norma="HEC-22 4a ed. (FHWA-HIF-24-006), num. 5.3.1, Ec. (5.2), "
+                  "pag. 47 y num. 7.4.2, paso 3, pag. 116 [C]",
 )
 
 CRITERIO_LONG_MAX_CUNETA = "long_max_cuneta"
@@ -206,6 +224,44 @@ AVISO_VB2_SIN_PENDIENTE_NI_LONGITUD = (
     "EVALUO: falta la pendiente de la cuneta (`S_cuneta`, por "
     "--datos-externos), sin la que la capacidad no se calcula; por la misma "
     "falta la Fase 10 del punto se detiene (ver su bloqueo)")
+
+# ---------------------------------------------------------------------------
+# --- Fase 10 con bordillo (2026-12-02) ---
+# ---------------------------------------------------------------------------
+# EL TIPO DE DRENAJE LONGITUDINAL. Criterio OPCIONAL: sin declararlo es la
+# cuneta, y la Fase 10 es la de siempre (no se lee ninguno de los otros dos).
+# Con «bordillo», la capacidad es la de la cuneta de calzada que forman el
+# pavimento y el bordillo (HEC-22, Ec. (5.2) [C]); la longitud por capacidad,
+# el espaciamiento maximo y VB1 no cambian.
+CRITERIO_TIPO_DRENAJE = "tipo_drenaje_longitudinal"
+CRITERIO_SECCION_BORDILLO = "seccion_bordillo"
+CRITERIO_USO_MAX_BORDILLO = "uso_max_capacidad_bordillo"
+TIPO_CUNETA = "cuneta"
+TIPO_BORDILLO = "bordillo"
+TIPOS_DE_DRENAJE = (TIPO_CUNETA, TIPO_BORDILLO)
+CAMPOS_SECCION_BORDILLO = ("altura_m", "ancho_inundacion_admisible_m", "n")
+# La pendiente transversal junto al bordillo, dato externo por punto (o
+# global). La longitudinal es `S_cuneta`: en HEC-22 el triangulo pavimento-
+# bordillo ES la cuneta («gutter»), y su pendiente es la misma magnitud.
+DATO_SX_BORDILLO = "Sx_bordillo"
+AVISO_VB2_SIN_PENDIENTES_BORDILLO = (
+    "VB2 (caudal de aporte frente a la capacidad del bordillo) NO SE "
+    "EVALUO: falta la pendiente longitudinal (`S_cuneta`) o la transversal "
+    "junto al bordillo (`Sx_bordillo`), por --datos-externos, sin las que la "
+    "capacidad de la Ec. (5.2) de HEC-22 no se calcula. La longitud por "
+    "capacidad se declaro (`L_hidraulico_m`) y no se exigen los datos: "
+    "quien la declara declara que el bordillo conduce su aporte hasta ella")
+AVISO_VB2_SIN_PENDIENTES_BORDILLO_NI_LONGITUD = (
+    "VB2 (caudal de aporte frente a la capacidad del bordillo) NO SE "
+    "EVALUO: falta la pendiente longitudinal (`S_cuneta`) o la transversal "
+    "junto al bordillo (`Sx_bordillo`), por --datos-externos, sin las que la "
+    "capacidad no se calcula; por la misma falta la Fase 10 del punto se "
+    "detiene (ver su bloqueo)")
+# EL TRAMO DEL LADO DE PROGRESIVAS MAYORES (`fin_tramo_cuneta_km`).
+DATO_FIN_TRAMO = "fin_tramo_cuneta_km"
+EXTREMO_FIN_DECLARADO = "fin declarado"
+ORIGEN_EXTREMO_FIN_DECLARADO = ("el fin del tramo declarado para el punto "
+                                "(dato externo `fin_tramo_cuneta_km`)")
 
 
 def _lectura(cita_id: str) -> str:
@@ -813,10 +869,400 @@ def capacidad_cuneta(*, S_cuneta: float,
         avisos=tuple(avisos), ancho_fondo_m=b)
 
 
+# ===========================================================================
+# 1-bis. Capacidad del bordillo (HEC-22 4a ed., num. 5.3.1, Ec. (5.2) [C])
+# ===========================================================================
+
+def tipo_de_drenaje(id_punto: Optional[str] = None) -> str:
+    """
+    --- Fase 10 con bordillo --- El tipo de drenaje longitudinal de la
+    Familia B: el criterio OPCIONAL 'tipo_drenaje_longitudinal'. Sin
+    declarar es la cuneta del Manual de Hidrologia (num. 4.1.2.1), que es la
+    que la hoja de ruta (Sec. 10) supone, y la lectura no registra uso: la
+    Fase 10 es entonces EXACTAMENTE la de antes. Un valor fuera de los dos
+    es `DatoInvalidoError` (segunda linea: la puerta del criterio ya lo
+    rechaza).
+    """
+    tipo = ca.valor_si_declarado(CRITERIO_TIPO_DRENAJE)
+    if tipo is None:
+        return TIPO_CUNETA
+    if tipo not in TIPOS_DE_DRENAJE:
+        raise DatoInvalidoError(
+            CRITERIO_TIPO_DRENAJE, valor=tipo, id_punto=id_punto,
+            motivo="los tipos de drenaje longitudinal admitidos son "
+                   + ", ".join(TIPOS_DE_DRENAJE))
+    return tipo
+
+
+def tipo_de_drenaje_declarado() -> str:
+    """
+    El mismo tipo, SIN registrar uso: para quien anticipa (el pre-vuelo) y
+    no calcula. Lee el criterio efectivo (archivo o declarado en caliente).
+    """
+    tipo = ca.criterio_efectivo(CRITERIO_TIPO_DRENAJE).valor
+    return TIPO_CUNETA if tipo is None else tipo
+
+
+def _seccion_bordillo_declarada(id_punto: Optional[str]) -> dict:
+    """
+    La seccion del bordillo (criterio 'seccion_bordillo' [A]): altura,
+    ancho admisible de inundacion y n. Sin valor detiene con
+    `CriterioPendienteError` (`ca.valor`); cada campo, finito y positivo.
+    """
+    seccion = ca.valor(CRITERIO_SECCION_BORDILLO)
+    if not isinstance(seccion, dict):
+        raise DatoInvalidoError(
+            CRITERIO_SECCION_BORDILLO, valor=seccion, id_punto=id_punto,
+            motivo="la seccion del bordillo es un dict con "
+                   + ", ".join(CAMPOS_SECCION_BORDILLO))
+    for campo in CAMPOS_SECCION_BORDILLO:
+        _finito_positivo(f"{CRITERIO_SECCION_BORDILLO}.{campo}",
+                         seccion.get(campo), campo, id_punto)
+    return seccion
+
+
+def _uso_maximo_declarado(id_punto: Optional[str]) -> Optional[float]:
+    """
+    El uso maximo de la capacidad del bordillo, o None sin declararlo
+    (criterio OPCIONAL: sin el, la capacidad admisible es la entera).
+    """
+    uso = ca.valor_si_declarado(CRITERIO_USO_MAX_BORDILLO)
+    if uso is None:
+        return None
+    uso = _finito_positivo(CRITERIO_USO_MAX_BORDILLO, uso,
+                           "el uso maximo de la capacidad del bordillo",
+                           id_punto)
+    if uso > 1 + TOL_UMBRAL_NORMATIVO:
+        raise DatoInvalidoError(
+            CRITERIO_USO_MAX_BORDILLO, valor=uso, id_punto=id_punto,
+            motivo="el uso maximo es una fraccion de la capacidad: no puede "
+                   "pasar de 1")
+    return uso
+
+
+def aviso_de_pendiente_bordillo(S: float) -> str:
+    """
+    El aviso de la pendiente longitudinal de la cuneta junto al bordillo, o
+    "" si no hay nada que avisar. Dos fuentes, y las dos se nombran:
+
+      * la banda del num. 4.1.2 c) del Manual de Hidrologia (0.5 % < i <
+        2 %, desigualdades estrictas), que es del DRENAJE LONGITUDINAL
+        entero y no solo de la cuneta: sigue rigiendo con el bordillo;
+      * HEC-22, num. 5.2.2: para pavimentos con bordillo, 0.5 % deseable y
+        0.3 % minimo absoluto («greater than or equal»).
+
+    No detiene nada: la pendiente es un dato del trazo. Las cifras del
+    DG-2018 para cunetas revestidas y sin revestir, que nombra el aviso de
+    la cuneta (`aviso_de_pendiente`), no se repiten: son de la cuneta.
+    """
+    minimo, maximo = PENDIENTE_DRENAJE_LONGITUDINAL
+    fuera_de_la_banda = not (minimo < S < maximo)
+    if S < HEC22_PENDIENTE_CUNETA_BORDILLO_MINIMA:
+        hec22 = "por debajo de su minimo absoluto"
+    elif S < HEC22_PENDIENTE_CUNETA_BORDILLO_DESEABLE:
+        hec22 = "por debajo de la deseable y sobre el minimo absoluto"
+    else:
+        hec22 = "dentro de lo que pide"
+    if not fuera_de_la_banda and \
+            not S < HEC22_PENDIENTE_CUNETA_BORDILLO_DESEABLE:
+        return ""
+    banda = ("fuera de" if fuera_de_la_banda else "dentro de")
+    return (f"pendiente longitudinal de la cuneta junto al bordillo SL = "
+            f"{S:.4f} m/m {banda} la banda del Manual de Hidrologia "
+            f"({NUMERAL_PENDIENTE_DRENAJE_LONGITUDINAL}), {minimo:.3f} < i < "
+            f"{maximo:.3f}, que es del drenaje longitudinal entero; HEC-22 "
+            f"(num. 5.2.2) da para pavimentos con bordillo "
+            f"{HEC22_PENDIENTE_CUNETA_BORDILLO_DESEABLE:.3f} como deseable y "
+            f"{HEC22_PENDIENTE_CUNETA_BORDILLO_MINIMA:.3f} como minimo "
+            f"absoluto, y esta pendiente queda {hec22}. La capacidad se "
+            f"calculo con la pendiente declarada")
+
+
+def _filas_de_la_tabla_5_3(n: float) -> str:
+    """Las filas de la Tabla 5.3 de HEC-22 cuyo n (o n + 0.002) es este."""
+    exactas = [t for t, nr in HEC22_N_TABLA_5_3
+               if abs(n - nr) <= TOL_UMBRAL_NORMATIVO]
+    con_sedimento = [t for t, nr in HEC22_N_TABLA_5_3
+                     if abs(n - nr - HEC22_N_INCREMENTO_SEDIMENTO)
+                     <= TOL_UMBRAL_NORMATIVO]
+    partes = []
+    if exactas:
+        partes.append("fila(s) " + "; ".join(f"«{t}»" for t in exactas))
+    if con_sedimento:
+        partes.append("fila(s) " + "; ".join(f"«{t}»" for t in con_sedimento)
+                      + f" mas {HEC22_N_INCREMENTO_SEDIMENTO:g} de la nota «*»")
+    if not partes:
+        return ("ninguna fila de la Tabla 5.3 de HEC-22 da este n: valor "
+                "dentro de la ventana, entre sus filas")
+    return "Tabla 5.3 de HEC-22: " + " o ".join(partes)
+
+
+def capacidad_bordillo(*, S_cuneta: float, Sx: float,
+                       id_punto: Optional[str] = None) -> CapacidadBordillo:
+    """
+    --- Fase 10 con bordillo (2026-12-02) --- Capacidad admisible de la
+    cuneta de calzada junto al bordillo, HEC-22 4a ed., num. 5.3.1, Ec.
+    (5.2), pag. impresa 47 [C] (cita HEC22.5.3.1#EC_5_2):
+
+        T_h    = h / Sx
+        T      = min(T_adm, T_h)
+        Q_bord = (Ku / n) · Sx^1.67 · SL^0.5 · T^2.67,   Ku = 0.376 (SI)
+        Q_adm  = uso · Q_bord
+
+    El ancho de inundacion tiene los dos limites que el paso 3 del num.
+    7.4.2 de HEC-22 manda comparar (cita HEC22.7.4.2#PASO_3): el ancho
+    admisible y el ancho con que el tirante junto al bordillo, d = T·Sx,
+    llega a su altura h. Rige el menor, y `gobierna` lo dice. `uso` es el
+    criterio opcional 'uso_max_capacidad_bordillo' (1 sin declararlo).
+
+    h, T_adm y n son el criterio 'seccion_bordillo' [A]; Sx es el dato
+    externo `Sx_bordillo` y SL el `S_cuneta` del punto. Lo que la cuneta
+    del Manual mira y el bordillo no --la Tabla Nº 34, las Tablas Nº 32 y
+    33, la Tabla 304.12, el borde libre-- no se aplica, y la nota del paso
+    dice por que; la banda de pendiente del num. 4.1.2 c) si
+    (`aviso_de_pendiente_bordillo`).
+    """
+    S = _finito_positivo("S_cuneta", S_cuneta,
+                         "la pendiente longitudinal de la cuneta junto al "
+                         "bordillo (SL)", id_punto)
+    Sx = _finito_positivo(DATO_SX_BORDILLO, Sx,
+                          "la pendiente transversal junto al bordillo (Sx)",
+                          id_punto)
+    seccion = _seccion_bordillo_declarada(id_punto)
+    uso_declarado = _uso_maximo_declarado(id_punto)
+    uso = 1.0 if uso_declarado is None else uso_declarado
+    h = float(seccion["altura_m"])
+    T_adm = float(seccion["ancho_inundacion_admisible_m"])
+    n = float(seccion["n"])
+
+    T_h = h / Sx
+    if T_h < T_adm:
+        T, gobierna = T_h, CAPACIDAD_ALTURA_BORDILLO
+    else:
+        T, gobierna = T_adm, CAPACIDAD_ANCHO_ADMISIBLE
+    Q_bord = ((HEC22_KU_SI / n) * Sx ** HEC22_EXPONENTE_SX
+              * S ** HEC22_EXPONENTE_SL * T ** HEC22_EXPONENTE_T)
+    Q_adm = uso * Q_bord
+    d = T * Sx
+    A = Sx * T ** 2 / 2
+    if not (math.isfinite(Q_adm) and Q_adm > 0 and A > 0):
+        raise LimiteNumericoError(
+            "capacidad del bordillo", valor=Q_adm, id_punto=id_punto,
+            motivo=f"la capacidad no es un caudal positivo con la seccion "
+                   f"{seccion}, Sx = {Sx:g} y SL = {S:g}")
+    V = Q_bord / A
+
+    avisos = []
+    pendiente = aviso_de_pendiente_bordillo(S)
+    if pendiente:
+        avisos.append(pendiente)
+    if gobierna == CAPACIDAD_ALTURA_BORDILLO:
+        avisos.append(
+            f"capacidad del bordillo gobernada por su ALTURA: con Sx = "
+            f"{Sx:.4f} el tirante junto al bordillo llega a h = {h:.3f} m con "
+            f"un ancho de inundacion T = h / Sx = {T_h:.3f} m, menor que el "
+            f"admisible de {T_adm:.3f} m; con mas caudal el agua rebasa el "
+            f"bordillo antes de ocupar el ancho admisible (HEC-22, num. "
+            f"7.4.2, paso 3: comparar el tirante con la altura del bordillo)")
+    filas = _filas_de_la_tabla_5_3(n)
+    notas = [
+        "Donde los pasos 10.3 a 10.5 dicen «cuneta», es esta: la cuneta de "
+        "calzada que forman el pavimento y el bordillo («gutter» en HEC-22), "
+        "que lleva el agua de la plataforma hasta la bajante que descarga "
+        "en el alivio.",
+        "La Ec. (5.2) desprecia la resistencia de la cara del bordillo "
+        "(HEC-22, num. 5.3.1). Sus exponentes son los impresos (1.67 y "
+        "2.67).",
+        f"n = {n:g}: {filas} (criterio 'seccion_bordillo').",
+        (f"Uso maximo de la capacidad: {uso:g} (criterio "
+         f"'{CRITERIO_USO_MAX_BORDILLO}' [A]): Q_adm = uso · Q_bord."
+         if uso_declarado is not None else
+         f"Sin '{CRITERIO_USO_MAX_BORDILLO}' declarado, la capacidad "
+         "admisible es la de la Ec. (5.2) entera (uso = 1, sin reserva)."),
+        "NO SE APLICAN AL BORDILLO, y por que: la seccion minima de la "
+        "Tabla Nº 34 del Manual de Hidrologia (es de la cuneta excavada; la "
+        "seccion del bordillo es el triangulo pavimento-bordillo de altura "
+        "declarada); el n de la Tabla Nº 32 y la velocidad limite de la "
+        "Tabla Nº 33 (son del revestimiento de una cuneta: aqui el agua "
+        "corre sobre el pavimento, su n sale de la Tabla 5.3 de HEC-22 y la "
+        "capacidad la limitan el ancho de inundacion y la altura del "
+        "bordillo, no una velocidad de erosion; V se imprime como "
+        "informacion); el talud interior de la Tabla 304.12 (no hay talud "
+        "interior: la pendiente transversal es la del pavimento, Sx); y el "
+        "borde libre (lo sustituye el limite T <= h / Sx). La banda de "
+        "pendiente del num. 4.1.2 c) SI se aplica: es del drenaje "
+        "longitudinal entero.",
+    ]
+    for aviso in avisos:
+        notas.append(aviso[0].upper() + aviso[1:] + ".")
+
+    paso_capacidad = paso(
+        "F10.CAPACIDAD_BORDILLO", codigo=CODIGO_CAPACIDAD,
+        que="Capacidad admisible de la cuneta de calzada junto al bordillo: "
+            "Ec. (5.2) de HEC-22 con el ancho de inundacion limitado por el "
+            "admisible y por la altura del bordillo",
+        formula=("T_h = h / Sx ; T = min(T_adm, T_h) ; Q_bord = (Ku/n)·"
+                 "Sx^1.67·SL^0.5·T^2.67 ; d = T·Sx ; A = Sx·T²/2 ; "
+                 "V = Q_bord / A ; Q_adm = uso · Q_bord"),
+        formula_cita_id="HEC22.5.3.1#EC_5_2",
+        citas_textuales=("HEC22.5.3.1#EC_5_2", "HEC22.5.3.1#KU",
+                         "HEC22.5.3.1#T5_3", "HEC22.5.3.1#T5_3_SEDIMENTO",
+                         "HEC22.7.4.2#PASO_3", "HEC22.5.1.1#T5_1",
+                         "HEC22.5.2.2#PENDIENTE", "MC_HHD.4.1.2c"),
+        sustitucion=(
+            Magnitud("h", h, "m", f"criterio adoptado "
+                     f"'{CRITERIO_SECCION_BORDILLO}' [A], altura del bordillo",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("T_adm", T_adm, "m", f"criterio adoptado "
+                     f"'{CRITERIO_SECCION_BORDILLO}' [A], ancho admisible de "
+                     "inundacion", cifras=CIFRAS_MAGNITUD),
+            Magnitud("n", n, "", f"criterio adoptado "
+                     f"'{CRITERIO_SECCION_BORDILLO}' [A]; {filas}",
+                     cifras=CIFRAS_FINA),
+            Magnitud("Sx", Sx, "m/m", "dato externo `Sx_bordillo` "
+                     "(pendiente transversal junto al bordillo)",
+                     cifras=CIFRAS_FINA),
+            Magnitud("SL", S, "m/m", "dato externo `S_cuneta` (pendiente "
+                     "longitudinal de la cuneta junto al bordillo)",
+                     cifras=CIFRAS_FINA),
+            Magnitud("Ku", HEC22_KU_SI, "", "HEC-22, Ec. (5.2), constante "
+                     "en SI [C]", cifras=CIFRAS_FINA),
+            Magnitud("T_h", T_h, "m", "h / Sx: ancho con el que el agua "
+                     "llega a la corona del bordillo", cifras=CIFRAS_MAGNITUD),
+            Magnitud("T", T, "m", f"min(T_adm, T_h); gobierna: {gobierna}",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("d", d, "m", "T · Sx: tirante junto al bordillo",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("A", A, "m2", "Sx · T² / 2", cifras=CIFRAS_FINA),
+            Magnitud("Q_bord", Q_bord, "m3/s", "Ec. (5.2) con T",
+                     cifras=CIFRAS_FINA),
+            Magnitud("V", V, "m/s", "Q_bord / A (informativa: no se juzga)",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("uso", uso, "", (f"criterio adoptado "
+                                      f"'{CRITERIO_USO_MAX_BORDILLO}' [A]"
+                                      if uso_declarado is not None else
+                                      "sin declarar: 1 (capacidad entera)"),
+                     cifras=CIFRAS_FACTOR)),
+        resultado=Magnitud("Q_adm", Q_adm, "m3/s",
+                           f"gobierna: {gobierna}", cifras=CIFRAS_FINA),
+        veredicto=Veredicto(
+            tipo=TipoDeVeredicto.SIN_VEREDICTO,
+            explicacion="capacidad, no verificacion: la juzga VB2 contra el "
+                        "caudal de aporte y entra a la longitud por capacidad "
+                        "(paso 10.4)"),
+        elecciones=(
+            EleccionDeProyecto(
+                que_se_adopto="tipo de drenaje longitudinal",
+                valor=TIPO_BORDILLO,
+                entre=("cuneta: Manual de Hidrologia, num. 4.1.2.1 (sin "
+                       "declarar)",
+                       "bordillo: cuneta de calzada junto al bordillo, "
+                       "HEC-22, num. 5.3.1"),
+                de_donde=f"el criterio adoptado '{CRITERIO_TIPO_DRENAJE}' "
+                         "[A]",
+                por_que="la obra no tiene cuneta excavada: el agua de la "
+                        "calzada la lleva el bordillo junto a la berma hasta "
+                        "las bajantes que descargan en los alivios",
+                cita_id="HEC22.5.3.1#EC_5_2",
+                clave_criterio=CRITERIO_TIPO_DRENAJE),
+            EleccionDeProyecto(
+                que_se_adopto="ancho admisible de inundacion",
+                valor=f"{T_adm:g} m",
+                entre=("«Shoulder»", "«Shoulder + 3 ft»",
+                       "«1/2 Driving Lane»"),
+                de_donde=f"el criterio adoptado '{CRITERIO_SECCION_BORDILLO}' "
+                         "[A]",
+                por_que="la Tabla 5.1 de HEC-22 da solo EJEMPLOS de ancho "
+                        "de diseño segun la clase de via y la velocidad; el "
+                        "ancho que la obra admite inundar es decision del "
+                        "proyectista",
+                cita_id="HEC22.5.1.1#T5_1",
+                clave_criterio=CRITERIO_SECCION_BORDILLO)),
+        nota_del_proyecto=" ".join(notas))
+
+    return CapacidadBordillo(
+        altura_bordillo_m=h, ancho_admisible_m=T_adm, n=n, Sx=Sx, S=S,
+        ancho_limite_bordillo_m=T_h, ancho_inundacion_m=T,
+        tirante_bordillo_m=d, area_m2=A, Q_bordillo_m3s=Q_bord, V_m_s=V,
+        uso_maximo=uso, Q_admisible_m3s=Q_adm, gobierna=gobierna,
+        pasos=(paso_capacidad,), avisos=tuple(avisos))
+
+
+def _verificar_aporte_bordillo(capacidad: CapacidadBordillo, Q: float,
+                               origen_aporte: str, lado: str
+                               ) -> AporteDelAlivio:
+    """VB2 (o VB2+) con el bordillo: el aporte del tramo contra su capacidad."""
+    Q_adm = capacidad.Q_admisible_m3s
+    cumple = Q <= Q_adm + TOL_UMBRAL_NORMATIVO
+    codigo = CODIGO_VB2_MAYOR if lado == LADO_MAYOR else CODIGO_VB2
+    sufijo = f" (tramo del lado de {lado})" if lado else ""
+    paso_vb2 = paso(
+        "F10.APORTE_CAPACIDAD_BORDILLO", codigo=CODIGO_APORTE_CAPACIDAD,
+        que=f"{codigo} - Caudal de aporte frente a la capacidad admisible de "
+            f"la cuneta junto al bordillo{sufijo}",
+        formula="Q_aporte <= Q_adm",
+        formula_cita_id="HEC22.7.4.2#PASO_3",
+        citas_textuales=("HEC22.7.4.2#PASO_3", "MC_HHD.4.1.2.1a#CONDICION"),
+        sustitucion=(
+            Magnitud("Q_aporte", Q, "m3/s", origen_aporte,
+                     cifras=CIFRAS_FINA),
+            Magnitud("Q_adm", Q_adm, "m3/s", f"paso {CODIGO_CAPACIDAD} "
+                     f"(gobierna: {capacidad.gobierna})",
+                     cifras=CIFRAS_FINA)),
+        resultado=Magnitud("Q_aporte", Q, "m3/s",
+                           "caudal que el bordillo entrega a la bajante del "
+                           "alivio", cifras=CIFRAS_FINA),
+        umbral=Umbral(
+            descripcion="capacidad admisible de la cuneta junto al bordillo",
+            valor=Q_adm, unidad="m3/s", cita_id="HEC22.7.4.2#PASO_3",
+            caracter="RECOMENDACION de HEC-22 [C] en el procedimiento de "
+                     "espaciamiento de sumideros: «Compare the spread with "
+                     "the allowable spread. Compare the depth at the curb "
+                     "with the actual curb height.» Con la capacidad "
+                     "calculada con el menor de los dos anchos, las dos "
+                     "comparaciones son esta",
+            aplicacion="Umbral DURO POR ADOPCION del proyecto, el de la "
+                       "cuneta del Manual (num. 4.1.2.1 a), «Q manning > Q "
+                       "de aporte») llevado al bordillo. El remedio de un "
+                       "incumplimiento es un tramo mas corto (otra bajante "
+                       "o alivio), un bordillo mas alto o un ancho de "
+                       "inundacion mayor, si la via lo admite",
+            criterio_aplicado=CRITERIO_SECCION_BORDILLO),
+        veredicto=Veredicto(
+            tipo=(TipoDeVeredicto.CUMPLE if cumple
+                  else TipoDeVeredicto.NO_CUMPLE),
+            margen=Q_adm - Q, unidad="m3/s",
+            explicacion=("el bordillo conduce el caudal de aporte" if cumple
+                         else "el caudal de aporte supera la capacidad del "
+                              "bordillo: inunda la calzada mas alla del "
+                              "ancho admisible o vierte por el talud antes de "
+                              "llegar a la bajante")),
+        nota_del_proyecto=(
+            "En la Familia B el caudal del punto es, por contrato, el del "
+            "drenaje longitudinal que descarga en el alivio. "
+            + ("Con los dos tramos del alivio declarados, cada uno se juzga "
+               "con la parte del caudal del punto proporcional a su "
+               "longitud (reparto uniforme)."
+               if lado else
+               "Si el alivio recibe bordillos de los dos lados, el caudal "
+               "declarado es la suma y la comparacion queda del lado "
+               "seguro; declarando `fin_tramo_cuneta_km` se juzga cada "
+               "tramo con su parte.")))
+    verificacion = Verificacion(
+        cumple=cumple, numeral=NUMERAL_FASE_10_BORDILLO,
+        valor_obtenido=Q, valor_admisible=Q_adm,
+        criterio_aplicado=CRITERIO_SECCION_BORDILLO, codigo=codigo,
+        paso=paso_vb2)
+    return AporteDelAlivio(Q_aporte_m3s=Q, origen_aporte=origen_aporte,
+                           capacidad=capacidad, verificacion=verificacion,
+                           lado=lado)
+
+
 def verificar_aporte(*, capacidad: Optional[CapacidadCuneta],
                      Q_aporte_m3s: float, origen_aporte: str,
                      id_punto: Optional[str] = None,
-                     aviso_sin_capacidad: str = AVISO_VB2_SIN_PENDIENTE
+                     aviso_sin_capacidad: str = AVISO_VB2_SIN_PENDIENTE,
+                     lado: str = ""
                      ) -> AporteDelAlivio:
     """
     --- T-9 (correcciones de la auditoria, H1) --- VB2, la condicion literal
@@ -831,19 +1277,30 @@ def verificar_aporte(*, capacidad: Optional[CapacidadCuneta],
     de la cuneta) no hay verificacion: el resultado lleva el aviso de que no
     se evaluo y el servicio decide si eso detiene (sin la longitud declarada,
     la Fase 10 ya se detiene nombrando el dato) o solo avisa.
+
+    --- Fase 10 con bordillo (2026-12-02) --- Con una `CapacidadBordillo`
+    la verificacion es la del bordillo (`_verificar_aporte_bordillo`). Y
+    `lado` (LADO_MENOR o LADO_MAYOR) es la VB2 de UN tramo cuando el alivio
+    declara los dos (`fin_tramo_cuneta_km`): el caudal es la parte del punto
+    que le toca y el codigo del lado mayor es VB2+. Sin `lado` el paso es
+    exactamente el de antes.
     """
     Q = _finito_positivo("Q_m3s", Q_aporte_m3s,
                          "el caudal de aporte del alivio", id_punto)
     if capacidad is None:
         return AporteDelAlivio(Q_aporte_m3s=Q, origen_aporte=origen_aporte,
                                capacidad=None, verificacion=None,
-                               aviso=aviso_sin_capacidad)
+                               aviso=aviso_sin_capacidad, lado=lado)
+    if isinstance(capacidad, CapacidadBordillo):
+        return _verificar_aporte_bordillo(capacidad, Q, origen_aporte, lado)
     Q_adm = capacidad.Q_admisible_m3s
     cumple = Q <= Q_adm + TOL_UMBRAL_NORMATIVO
+    codigo = CODIGO_VB2_MAYOR if lado == LADO_MAYOR else CODIGO_VB2
     paso_vb2 = paso(
         "F10.APORTE_CAPACIDAD", codigo=CODIGO_APORTE_CAPACIDAD,
-        que="VB2 - Caudal de aporte del alivio frente a la capacidad "
-            "admisible de la cuneta",
+        que=f"{codigo} - Caudal de aporte del alivio frente a la capacidad "
+            "admisible de la cuneta"
+            + (f" (tramo del lado de {lado})" if lado else ""),
         formula="Q_aporte <= Q_adm",
         formula_cita_id="MC_HHD.4.1.2.1a#CONDICION",
         citas_textuales=("MC_HHD.4.1.2.1a#CONDICION", "MC_HHD.4.1.2.1b"),
@@ -877,16 +1334,22 @@ def verificar_aporte(*, capacidad: Optional[CapacidadCuneta],
                               "al alivio")),
         nota_del_proyecto=(
             "En la Familia B el caudal del punto es, por contrato, el de la "
-            "cuneta que descarga en el alivio, y es el que se compara. Si el "
-            "alivio recibe cunetas de los dos lados, el caudal declarado es "
-            "la suma y la comparacion queda del lado seguro."))
+            "cuneta que descarga en el alivio, y es el que se compara. "
+            + ("Con los dos tramos del alivio declarados "
+               "(`fin_tramo_cuneta_km`), cada uno se juzga con la parte del "
+               "caudal del punto proporcional a su longitud (reparto "
+               "uniforme)." if lado else
+               "Si el alivio recibe cunetas de los dos lados, el caudal "
+               "declarado es la suma y la comparacion queda del lado "
+               "seguro.")))
     verificacion = Verificacion(
         cumple=cumple, numeral=NUMERAL_FASE_10_CAPACIDAD,
         valor_obtenido=Q, valor_admisible=Q_adm,
-        criterio_aplicado=CRITERIO_SECCION_CUNETA, codigo=CODIGO_VB2,
+        criterio_aplicado=CRITERIO_SECCION_CUNETA, codigo=codigo,
         paso=paso_vb2)
     return AporteDelAlivio(Q_aporte_m3s=Q, origen_aporte=origen_aporte,
-                           capacidad=capacidad, verificacion=verificacion)
+                           capacidad=capacidad, verificacion=verificacion,
+                           lado=lado)
 
 
 # ===========================================================================
@@ -1007,7 +1470,8 @@ def longitud_hidraulica_por_tramo(*, capacidad: CapacidadCuneta,
                                   Q_aporte_m3s: float, origen_aporte: str,
                                   longitud_tramo_m: float, extremo: str,
                                   periodo_retorno: str = "",
-                                  id_punto: Optional[str] = None
+                                  id_punto: Optional[str] = None,
+                                  longitud_tramo_mayor_m: Optional[float] = None
                                   ) -> LongitudHidraulica:
     """
     --- T-9 (correcciones de la auditoria, H1) --- La longitud por capacidad
@@ -1022,11 +1486,31 @@ def longitud_hidraulica_por_tramo(*, capacidad: CapacidadCuneta,
     impresa 177): L_hidraulico >= s si y solo si Q_adm >= Q. No usa el area
     tributaria ni el ancho tributario, de modo que no puede repartir el
     caudal de una cuenca mayor que la faja del tramo (el CUMPLE falso de H1).
+
+    --- Fase 10 con bordillo (2026-12-02) --- Con el tramo del lado de
+    progresivas MAYORES declarado (`longitud_tramo_mayor_m`, de
+    `fin_tramo_cuneta_km`), el caudal del punto se reparte en los DOS:
+
+        q'           = Q / (s_menor + s_mayor)
+        L_hidraulico = Q_adm / q'
+
+    y L_hidraulico >= s de un lado si y solo si la parte del caudal de ese
+    lado (q' · s) no supera la capacidad. Sin el, todo es como antes.
     """
     Q = _finito_positivo("Q_m3s", Q_aporte_m3s,
                          "el caudal de aporte del alivio", id_punto)
     s = _finito_positivo("longitud del tramo", longitud_tramo_m,
                          "la longitud del tramo de cuneta", id_punto)
+    if longitud_tramo_mayor_m is not None:
+        return _longitud_hidraulica_dos_tramos(
+            capacidad=capacidad, Q=Q, origen_aporte=origen_aporte, s=s,
+            s_mayor=_finito_positivo(
+                "longitud del tramo del lado de progresivas mayores",
+                longitud_tramo_mayor_m,
+                "la longitud del tramo de cuneta del lado de progresivas "
+                "mayores", id_punto),
+            extremo=extremo, periodo_retorno=periodo_retorno,
+            id_punto=id_punto)
     q_metro = Q / s
     L = capacidad.Q_admisible_m3s / q_metro
     if not (math.isfinite(L) and L > 0 and q_metro > 0):
@@ -1066,6 +1550,68 @@ def longitud_hidraulica_por_tramo(*, capacidad: CapacidadCuneta,
         pasos=(*capacidad.pasos, paso_aporte, paso_L),
         avisos=tuple(capacidad.avisos), metodo_aporte=METODO_APORTE_TRAMO,
         Q_aporte_m3s=Q, longitud_tramo_m=s)
+
+
+def _longitud_hidraulica_dos_tramos(*, capacidad: Any, Q: float,
+                                    origen_aporte: str, s: float,
+                                    s_mayor: float, extremo: str,
+                                    periodo_retorno: str,
+                                    id_punto: Optional[str]
+                                    ) -> LongitudHidraulica:
+    """
+    --- Fase 10 con bordillo --- La longitud por capacidad con los DOS
+    tramos del alivio: q' = Q / (s_menor + s_mayor). Ver
+    `longitud_hidraulica_por_tramo`.
+    """
+    s_total = s + s_mayor
+    q_metro = Q / s_total
+    L = capacidad.Q_admisible_m3s / q_metro
+    if not (math.isfinite(L) and L > 0 and q_metro > 0):
+        raise LimiteNumericoError(
+            "L_hidraulico", valor=L, id_punto=id_punto,
+            motivo=f"la longitud por capacidad no es finita y positiva con "
+                   f"Q_adm = {capacidad.Q_admisible_m3s:g} m3/s, Q = {Q:g} "
+                   f"m3/s y s_menor + s_mayor = {s_total:g} m")
+    paso_aporte = paso(
+        "F10.APORTE", codigo=CODIGO_APORTE,
+        que="Caudal aportante por metro de cuneta, con los dos tramos del "
+            "alivio",
+        formula="q' = Q / (s_menor + s_mayor)   [Q en m3/s, s en m, q' en "
+                "m3/s por m]",
+        formula_cita_id="MC_HHD.4.1.2.1b",
+        citas_textuales=("MC_HHD.4.1.2.1b", "MC_HHD.4.1.2a"),
+        sustitucion=(
+            Magnitud("Q", Q, "m3/s", origen_aporte, cifras=CIFRAS_FINA),
+            Magnitud("s_menor", s, "m", f"tramo del lado de {LADO_MENOR} "
+                     f"desde {extremo} (paso {CODIGO_TRAMO})",
+                     cifras=CIFRAS_FACTOR),
+            Magnitud("s_mayor", s_mayor, "m", f"tramo del lado de "
+                     f"{LADO_MAYOR} hasta el fin declarado "
+                     f"(`{DATO_FIN_TRAMO}`)", cifras=CIFRAS_FACTOR)),
+        resultado=Magnitud("q'", q_metro, "m3/s por m",
+                           "caudal aportante por metro de cuneta",
+                           cifras=CIFRAS_FINA + CIFRAS_FACTOR),
+        veredicto=Veredicto(
+            tipo=TipoDeVeredicto.SIN_VEREDICTO,
+            explicacion="caudal por metro, no verificacion"),
+        nota_del_proyecto=" ".join(t for t in (
+            "A este alivio le llegan tramos de los dos sentidos: el de "
+            "progresivas menores y el de mayores, declarado con "
+            f"`{DATO_FIN_TRAMO}`. El caudal del punto es la suma de los dos "
+            "y se reparte uniformemente en su longitud total; con este "
+            "reparto, la longitud por capacidad supera a cada tramo si y "
+            "solo si la parte del caudal de ese tramo no supera la capacidad "
+            "(VB2 y VB2+).",
+            periodo_retorno, _lectura("MC_HHD.4.1.2a")) if t))
+    paso_L = _paso_longitud(capacidad, q_metro, L)
+    return LongitudHidraulica(
+        capacidad=capacidad, escorrentia_m3s_km2=None,
+        origen_escorrentia=origen_aporte, ancho_tributario_m=None,
+        q_por_metro_m3s_m=q_metro, L_hidraulico=L,
+        pasos=(*capacidad.pasos, paso_aporte, paso_L),
+        avisos=tuple(capacidad.avisos),
+        metodo_aporte=METODO_APORTE_DOS_TRAMOS, Q_aporte_m3s=Q,
+        longitud_tramo_m=s, longitud_tramo_mayor_m=s_mayor)
 
 
 def _paso_longitud(capacidad: CapacidadCuneta, q_metro: float,
@@ -1145,6 +1691,10 @@ def espaciamiento_alivio(L_hidraulico: float, *,
         "capacidad frente a su caudal aportante, declarada (el programa no "
         "conoce el caudal ni el periodo de retorno con que se calculo)"
         if longitud_hidraulica is None else
+        f"paso {CODIGO_L_HIDRAULICO}: calculada con la seccion del bordillo, "
+        "la pendiente transversal y la longitudinal y el aporte del punto "
+        f"({longitud_hidraulica.metodo_aporte})"
+        if isinstance(longitud_hidraulica.capacidad, CapacidadBordillo) else
         f"paso {CODIGO_L_HIDRAULICO}: calculada con la seccion, el "
         "revestimiento y la pendiente de la cuneta y el aporte del punto "
         f"({longitud_hidraulica.metodo_aporte})")
@@ -1244,7 +1794,8 @@ def _progresiva_valida(campo: str, valor: float, id_punto: str) -> float:
 
 def extremo_del_tramo(*, id_punto: str, progresiva_km: float,
                       inicio_declarado_km: Optional[float],
-                      obras: Sequence[Tuple[str, Familia, float]]
+                      obras: Sequence[Tuple[str, Familia, float]],
+                      fin_declarado_km: Optional[float] = None
                       ) -> ExtremoDeTramo:
     """
     --- T-9 (correcciones de la auditoria, H3 y decision C) --- El extremo del
@@ -1269,6 +1820,15 @@ def extremo_del_tramo(*, id_punto: str, progresiva_km: float,
     anterior y un inicio declarado posterior a ella, y la del lado de
     progresivas mayores del alivio cuando la obra siguiente no es otro
     alivio (que la mediria como su propio tramo) o no hay ninguna.
+
+    --- Fase 10 con bordillo (2026-12-02) --- `fin_declarado_km` (dato
+    externo `fin_tramo_cuneta_km`) es el extremo del tramo del lado de
+    PROGRESIVAS MAYORES, que llega al alivio en el otro sentido: tiene que
+    ser POSTERIOR a la obra (DatoInvalidoError nombrando el par), y con el
+    VB1+ mide ese tramo. Declarado, el aviso de la cuneta del lado de
+    progresivas mayores que VB1 no mira se sustituye por los suyos: el
+    tramo que pasa por la obra siguiente, o el hueco entre el fin y una
+    obra siguiente de Familia A. Sin declarar, todo es como antes.
     """
     prog = _progresiva_valida("progresiva_km", progresiva_km, id_punto)
     familias_extremo = ((Familia.B, Familia.A) if _obras_A_son_extremo(id_punto)
@@ -1312,7 +1872,36 @@ def extremo_del_tramo(*, id_punto: str, progresiva_km: float,
     else:
         extremo, prog_extremo, origen = None, None, ORIGEN_EXTREMO_NINGUNO
 
-    if siguiente is None:
+    fin: Optional[float] = None
+    if fin_declarado_km is not None:
+        fin = _progresiva_valida(DATO_FIN_TRAMO, fin_declarado_km, id_punto)
+        if not fin > prog + TOL_UMBRAL_NORMATIVO:
+            raise DatoInvalidoError(
+                f"{DATO_FIN_TRAMO} / progresiva_km",
+                valor=f"{fin:g} km / {prog:g} km", id_punto=id_punto,
+                motivo="el fin declarado del tramo de cuneta no es POSTERIOR "
+                       "a la obra: `fin_tramo_cuneta_km` es el extremo del "
+                       "tramo del lado de progresivas mayores del alivio, y "
+                       "no se acepta en silencio un tramo que termina antes "
+                       "de su desague")
+        if siguiente is not None and \
+                siguiente[2] < fin - TOL_UMBRAL_NORMATIVO:
+            avisos.append(
+                f"el tramo de cuneta del lado de progresivas mayores de "
+                f"{id_punto}, declarado hasta el km {fin:.3f}, pasa por "
+                f"{siguiente[0]} (km {siguiente[2]:.3f}, Familia "
+                f"{siguiente[1].value}): si esa obra recoge la cuneta, el "
+                f"tramo de {id_punto} termina en ella y VB1+ lo mide de mas")
+        elif siguiente is not None and siguiente[1] is not Familia.B and \
+                siguiente[2] > fin + TOL_UMBRAL_NORMATIVO:
+            hueco = (siguiente[2] - fin) * METROS_POR_KM
+            avisos.append(
+                f"tramo de cuneta que VB1 no mira: entre el fin declarado del "
+                f"tramo de {id_punto} (km {fin:.3f}) y {siguiente[0]} (km "
+                f"{siguiente[2]:.3f}, Familia {siguiente[1].value}) quedan "
+                f"{hueco:.1f} m; si en ellos hay cuneta, descarga en otra "
+                f"obra y ninguna verificacion mide su longitud")
+    elif siguiente is None:
         avisos.append(
             f"tramo de cuneta que VB1 no mira: del lado de progresivas "
             f"mayores de {id_punto} (km {prog:.3f}) no hay obra que cierre el "
@@ -1331,7 +1920,8 @@ def extremo_del_tramo(*, id_punto: str, progresiva_km: float,
     return ExtremoDeTramo(
         id_punto=id_punto, progresiva_km=prog, extremo=extremo,
         progresiva_extremo_km=prog_extremo, origen_extremo=origen,
-        familia_extremo=familia_extremo, avisos=tuple(avisos))
+        familia_extremo=familia_extremo, avisos=tuple(avisos),
+        fin_tramo_km=fin)
 
 
 def _criterio_que_gobierna(e: Espaciamiento) -> Optional[str]:
@@ -1339,6 +1929,8 @@ def _criterio_que_gobierna(e: Espaciamiento) -> Optional[str]:
     if e.gobierna is GobiernaEspaciamiento.NORMATIVO:
         return e.criterio_normativo
     if e.longitud_hidraulica is not None:
+        if isinstance(e.longitud_hidraulica.capacidad, CapacidadBordillo):
+            return CRITERIO_SECCION_BORDILLO
         return CRITERIO_SECCION_CUNETA
     return None          # L_hidraulico declarado: es un dato, no un criterio
 
@@ -1349,7 +1941,8 @@ def verificar_tramo(*, id_punto: str, progresiva_km: float,
                     origen_extremo: str,
                     maximos: Sequence[Tuple[str, Optional[Espaciamiento]]],
                     obra_de_familia_a: bool = False,
-                    avisos: Sequence[str] = ()) -> TramoDeAlivio:
+                    avisos: Sequence[str] = (),
+                    lado: str = LADO_MENOR) -> TramoDeAlivio:
     """
     VB1: el tramo de cuneta que descarga en el alivio `id_punto`, del
     extremo de su lado de progresivas menores al punto, no puede exceder el
@@ -1375,8 +1968,17 @@ def verificar_tramo(*, id_punto: str, progresiva_km: float,
     como `Bloqueo` del punto: una verificacion de la aceptacion de la
     Familia B que no se evaluo no puede dejar el expediente cerrado.
     `avisos` son los huecos de cuneta que VB1 no mira (`extremo_del_tramo`).
+
+    --- Fase 10 con bordillo (2026-12-02) --- Con `lado` = LADO_MAYOR es
+    VB1+: el tramo del lado de progresivas MAYORES, del alivio al fin
+    declarado (`fin_tramo_cuneta_km`), contra el espaciamiento maximo del
+    punto. Mismo umbral y misma formula; cambian el codigo y los textos que
+    nombran el dato. Con LADO_MENOR (por omision) el paso es el de antes.
     """
     avisos = tuple(avisos)
+    mayor = lado == LADO_MAYOR
+    codigo = CODIGO_VB1_MAYOR if mayor else CODIGO_VB1
+    dato_extremo = DATO_FIN_TRAMO if mayor else FALTA_EXTREMO
     if extremo is None or progresiva_extremo_km is None:
         return TramoDeAlivio(
             id_punto=id_punto, progresiva_km=progresiva_km, extremo=None,
@@ -1384,8 +1986,7 @@ def verificar_tramo(*, id_punto: str, progresiva_km: float,
             longitud_m=None, verificacion=None, aviso=AVISO_TRAMO_SIN_EXTREMO,
             falta=FALTA_EXTREMO, avisos=avisos)
     _progresiva_valida("progresiva_km", progresiva_km, id_punto)
-    _progresiva_valida("inicio_tramo_cuneta_km", progresiva_extremo_km,
-                       id_punto)
+    _progresiva_valida(dato_extremo, progresiva_extremo_km, id_punto)
     s = abs(progresiva_km - progresiva_extremo_km) * METROS_POR_KM
     conocidos = [(i, e) for i, e in maximos if e is not None]
     faltan = [i for i, e in maximos if e is None]
@@ -1396,13 +1997,14 @@ def verificar_tramo(*, id_punto: str, progresiva_km: float,
             id_punto=id_punto, progresiva_km=progresiva_km, extremo=extremo,
             progresiva_extremo_km=progresiva_extremo_km,
             origen_extremo=origen_extremo, longitud_m=s, verificacion=None,
-            aviso=(f"VB1 (espaciamiento entre alivios) NO SE EVALUO: el tramo "
-                   f"de {s:.1f} m entre {extremo} y {id_punto} no excede el "
+            aviso=(f"{codigo} (espaciamiento entre alivios) NO SE EVALUO: el "
+                   f"tramo de {s:.1f} m entre {extremo} y {id_punto} no "
+                   f"excede el "
                    f"limite normativo ({L_normativo:g} m), pero el "
                    f"espaciamiento maximo de {', '.join(faltan)} no se conoce "
                    f"(su Fase 10 no cerro: ver sus bloqueos) y la longitud "
                    f"por capacidad podria ser menor"),
-            falta=FALTA_MAXIMO, avisos=avisos)
+            falta=FALTA_MAXIMO, avisos=avisos, lado=lado)
 
     if faltan:
         admisible, de_quien, criterio = (L_normativo, "limite normativo",
@@ -1447,8 +2049,11 @@ def verificar_tramo(*, id_punto: str, progresiva_km: float,
     cumple = s <= admisible + TOL_UMBRAL_NORMATIVO
     paso_tramo = paso(
         "F10.TRAMO", codigo=CODIGO_TRAMO,
-        que="VB1 - Espaciamiento adoptado entre la alcantarilla de alivio y "
-            "el extremo de su tramo de cuneta",
+        que=("VB1+ - Espaciamiento adoptado entre la alcantarilla de alivio "
+             "y el fin de su tramo de cuneta del lado de progresivas mayores"
+             if mayor else
+             "VB1 - Espaciamiento adoptado entre la alcantarilla de alivio y "
+             "el extremo de su tramo de cuneta"),
         formula="s = |progresiva − progresiva_extremo| · 1000 <= "
                 "espaciamiento_max",
         formula_cita_id="MC_HHD.4.1.2.1d",
@@ -1486,6 +2091,12 @@ def verificar_tramo(*, id_punto: str, progresiva_km: float,
             margen=admisible - s, unidad="m",
             explicacion=("el tramo de cuneta no excede el espaciamiento "
                          "maximo" if cumple else
+                         "el tramo de cuneta del lado de progresivas mayores "
+                         "excede el espaciamiento maximo: hace falta otra "
+                         f"alcantarilla de alivio entre {id_punto} y el fin "
+                         "declarado, o declarar con su procedencia donde "
+                         "termina de verdad la cuneta que descarga en el "
+                         "alivio (`fin_tramo_cuneta_km`)" if mayor else
                          "el tramo de cuneta excede el espaciamiento maximo: "
                          "hace falta otra alcantarilla de alivio entre "
                          f"{extremo} y {id_punto}, o declarar con su "
@@ -1496,9 +2107,9 @@ def verificar_tramo(*, id_punto: str, progresiva_km: float,
     verificacion = Verificacion(
         cumple=cumple, numeral=NUMERAL_FASE_10, valor_obtenido=s,
         valor_admisible=admisible, criterio_aplicado=criterio,
-        codigo=CODIGO_VB1, paso=paso_tramo)
+        codigo=codigo, paso=paso_tramo)
     return TramoDeAlivio(
         id_punto=id_punto, progresiva_km=progresiva_km, extremo=extremo,
         progresiva_extremo_km=progresiva_extremo_km,
         origen_extremo=origen_extremo, longitud_m=s,
-        verificacion=verificacion, aviso="", avisos=avisos)
+        verificacion=verificacion, aviso="", avisos=avisos, lado=lado)

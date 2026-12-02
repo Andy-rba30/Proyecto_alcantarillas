@@ -538,7 +538,9 @@ def test_toda_fuente_presente_lleva_vigencia_como_campo_y_no_como_marca():
                  "REG_LEY_29338": fu.VIGENCIA_VERIFICADA_EL_MARCO_LEGAL,
                  "RNGIV": fu.VIGENCIA_VERIFICADA_EL_MARCO_LEGAL,
                  # N1 del plan de normas 2: el Manual de Puentes 2018.
-                 "MP2018": fu.VIGENCIA_VERIFICADA_EL_N1MP}.get(
+                 "MP2018": fu.VIGENCIA_VERIFICADA_EL_N1MP,
+                 # Fase 10 con bordillo (2026-12-02): HEC-22, 4a ed.
+                 "HEC22": fu.VIGENCIA_VERIFICADA_EL_BORDILLO}.get(
                      f.id, fu.VIGENCIA_VERIFICADA_EL)
         assert f.vigencia.fecha == fecha, f.id
         assert "VIGENCIA CONFIRMADA" not in f.nota and "EDICION POSTERIOR DETECTADA" not in f.nota, f.id

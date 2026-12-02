@@ -997,7 +997,9 @@ _EXTERNOS: Dict[str, _Externo] = {
                  "espaciamiento de las alcantarillas de alivio (Fase 10, "
                  "Familia B). Declarada GANA; sin declarar, la Fase 10 la "
                  "calcula con 'ancho_tributario_m', 'S_cuneta' y los "
-                 "criterios de la cuneta (T-9)",
+                 "criterios de la cuneta (T-9), o, con "
+                 "'tipo_drenaje_longitudinal' = bordillo, con los del "
+                 "bordillo y 'Sx_bordillo'",
         unidad="m",
         resolucion=Libre(
             que_lo_fija="el calculo hidraulico de la cuneta, cuando se hace "
@@ -1033,8 +1035,11 @@ _EXTERNOS: Dict[str, _Externo] = {
     "S_cuneta": _Externo(
         concepto="Pendiente longitudinal de la cuneta que descarga en el "
                  "alivio (la de la rasante en el tramo), para su capacidad "
-                 "por Manning en la Fase 10 (Familia B). No se deduce de "
-                 "las cotas de rasante del CSV, que son de los cruces",
+                 "por Manning en la Fase 10 (Familia B); con "
+                 "'tipo_drenaje_longitudinal' = bordillo, la de la cuneta de "
+                 "calzada junto al bordillo (SL de la Ec. (5.2) de HEC-22). "
+                 "No se deduce de las cotas de rasante del CSV, que son de "
+                 "los cruces",
         unidad="m/m",
         resolucion=Libre(
             que_lo_fija="el perfil longitudinal del trazo en el tramo de "
@@ -1045,7 +1050,8 @@ _EXTERNOS: Dict[str, _Externo] = {
         dominio="S_CAUCE_MAX",
         fase_declarada=_FASE_DE_MODULO["M10_espaciamiento"],
         nota="Fuera de 0.5 % < i < 2 % (Manual de Hidrologia num. 4.1.2 c)) "
-             "la corrida avisa; no detiene nada",
+             "la corrida avisa; no detiene nada. Con el bordillo avisa "
+             "tambien bajo el 0.5 % deseable de HEC-22 (num. 5.2.2)",
     ),
 
     "inicio_tramo_cuneta_km": _Externo(
@@ -1064,6 +1070,47 @@ _EXTERNOS: Dict[str, _Externo] = {
              "tramo (de Familia B, o de Familia A por el criterio "
              "'obras_familia_a_extremo_de_cuneta'), VB1 no se evalua y la "
              "corrida lo registra como bloqueo que espera este dato",
+    ),
+
+    # --- Fase 10 con bordillo (2026-12-02) --- Dos entradas mas de la Fase
+    # 10 que el CSV no trae: las leen `servicio._fase_10` y
+    # `servicio._verificar_tramos_de_alivio`, y por eso la fase se declara.
+    "Sx_bordillo": _Externo(
+        concepto="Pendiente transversal del pavimento junto al bordillo (la "
+                 "de la berma o del carril que vierte a el, con su peralte "
+                 "si lo hay), para la capacidad del bordillo por la Ec. "
+                 "(5.2) de HEC-22 en la Fase 10 (Familia B). Solo con "
+                 "'tipo_drenaje_longitudinal' = bordillo",
+        unidad="m/m",
+        resolucion=Libre(
+            que_lo_fija="la seccion tipica de la via (bombeo o peralte del "
+                        "lado del bordillo) en el tramo",
+            dominio="m/m > 0; un valor >= 1 delata una pendiente en "
+                    "porcentaje",
+        ),
+        dominio="S_CAUCE_MAX",
+        fase_declarada=_FASE_DE_MODULO["M10_espaciamiento"],
+        nota="Con la cuneta no se lee. Con el bordillo, sin el --y sin "
+             "'L_hidraulico_m' declarada-- la Fase 10 se detiene",
+    ),
+
+    "fin_tramo_cuneta_km": _Externo(
+        concepto="Progresiva donde termina, del lado de progresivas mayores, "
+                 "el tramo de cuneta (o de bordillo) que descarga en el "
+                 "alivio en el otro sentido (punto alto de la rasante, fin "
+                 "del terraplen): extremo del tramo de VB1+. Tiene que ser "
+                 "posterior a la obra",
+        unidad="km",
+        resolucion=Libre(
+            que_lo_fija="el trazo (perfil longitudinal y planta de drenaje)",
+            dominio="km > progresiva del punto y finito",
+        ),
+        fase_declarada=_FASE_DE_MODULO["M10_espaciamiento"],
+        nota="Opcional. Sin el, VB1 mide solo el tramo del lado de "
+             "progresivas menores, como siempre, y la corrida avisa del otro. "
+             "Con el, VB1+ mide este tramo y, con los dos conocidos y el "
+             "caudal declarado, el caudal del punto se reparte entre los dos "
+             "por longitud (VB2 y VB2+)",
     ),
 
     "categoria_tr": _Externo(
@@ -1929,6 +1976,22 @@ _META_CRITERIOS: Dict[str, _Meta] = {
         unidad="-",
         nota="Categoria si/no: si la obra de Familia A anterior cierra el "
              "tramo de cuneta del alivio siguiente (extremo de VB1)"),
+    # --- Fase 10 con bordillo (2026-12-02) --- los consume M10; los dos
+    # ultimos solo con 'tipo_drenaje_longitudinal' = bordillo.
+    "tipo_drenaje_longitudinal": _Meta(
+        unidad="-",
+        nota="Categoria opcional cuneta/bordillo: sin declarar, la cuneta "
+             "del Manual de Hidrologia; con «bordillo», la capacidad es la "
+             "de la Ec. (5.2) de HEC-22"),
+    "seccion_bordillo": _Meta(
+        unidad="m",
+        nota="Dict: altura_m (m), ancho_inundacion_admisible_m (m) y n (-) "
+             "de la cuneta de calzada junto al bordillo. Sin valor de "
+             "archivo: lo declara la obra con el bordillo"),
+    "uso_max_capacidad_bordillo": _Meta(
+        unidad="-",
+        nota="Fraccion opcional de la capacidad del bordillo que se admite "
+             "usar (0.50 a 1.00); sin declarar, 1"),
     "longitud_proteccion_salida": _Meta(unidad="m"),
     # --- T-8 --- los tres criterios de la Fase 6; los consume M6.
     "tipo_proteccion_entrada": _Meta(
