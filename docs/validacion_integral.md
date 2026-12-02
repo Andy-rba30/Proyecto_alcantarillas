@@ -267,6 +267,9 @@ Ningún criterio se rellenó en `criterios_adoptados.py`: los que el juego neces
 | `factores_idf_regional` | [S] | perfil | — | ensayo | sí | no | PENDIENTE - Estudio regional de curvas intensidad-duracion-frecuencia de la zona del corredor (o curvas IDF de una estacion pluviografica representativa), con los factores de la ecuacion (17) del num. |
 | `v_max_concreto_eleccion` | [A] | perfil | opcional | decision | sí | no | Manual de Hidrologia, Hidraulica y Drenaje (MTC, RD 20-2011-MTC/14), Tabla N 10 'Velocidades maximas admisibles (m/s) en conductos revestidos', num. |
 | `TW_receptor` | [A] | perfil | — | dato del receptor (ANA / Junta) | sí | no | PENDIENTE: ANA / Junta de Usuarios del Bajo Piura |
+| `tipo_drenaje_longitudinal` | [A] | perfil | opcional | decision | sí | no | Manual de Hidrologia, Hidraulica y Drenaje (MTC), num. |
+| `seccion_bordillo` | [A] | perfil | — | decision | sí | no | HEC-22 4a ed. |
+| `uso_max_capacidad_bordillo` | [A] | perfil | opcional | decision | sí | no | Adopcion del proyectista. |
 | `remanso_derecho_via` | [A] | expediente | — | decision | sí | sí | Fase 5, V5 de la hoja de ruta. |
 | `sobreelevacion_admisible_remanso_m` | [A] | expediente | — | decision | sí | no | Adopcion del proyectista dentro de la ventana que describe el HDS-5 num. |
 | `TR_evento_extremo` | [A] | expediente | — | decision | sí | sí | PENDIENTE - Fase 5, V8 de la hoja de ruta: '[N] verificacion, no diseño', sin numeral que fije el TR ni el umbral |
