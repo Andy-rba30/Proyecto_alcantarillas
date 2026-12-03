@@ -152,6 +152,22 @@
     "n": 0.035,
     "altura_total_m": 2.5
    }
+  },
+  "A-07": {
+   "Q_evento_extremo_m3s": 0.53,
+   "TW_evento_extremo_m": 0.5,
+   "tipo_terreno_receptor": "graduado_grava_a_piedras_mayor_20cm",
+   "tipo_terreno_entrada": "graduado_grava_a_piedras_mayor_20cm",
+   "profundidad_socavacion_estimada_m": 0.8,
+   "seccion_cauce_aproximacion": {
+    "b_m": 1.0,
+    "z_HV": 1.5,
+    "S": 0.006,
+    "n": 0.035,
+    "altura_total_m": 2.5
+   },
+   "n_barriles_del_punto": 2,
+   "arrastre_de_solidos": false
   }
  }
 }

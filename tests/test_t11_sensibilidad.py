@@ -142,7 +142,11 @@ def test_los_juicios_del_anexo(medidas):
             # 'nf_del_punto' V7 pide el ascenso estacional del freatico
             # ('margen_estacional_nf_v7_m', sin valor) y los puntos que la
             # evaluan dejan de dimensionar hasta que se declare.
-            "nivel_agua_diseno_v7"},
+            "nivel_agua_diseno_v7",
+            # --- generalizar-opciones-obra --- con la busqueda activa el
+            # marco de C-01 gana con el cabezal recto a escuadra (sin aleros,
+            # otro ke) y los tubos llevan el rotulo de su alternativa.
+            "busqueda_alternativas_obra"},
         "MUEVE VEREDICTOS": {
             "factor_muro_eleccion",
             # --- VE-3.5 --- los dos [A] de §3.1 se miden sobre la zapata de

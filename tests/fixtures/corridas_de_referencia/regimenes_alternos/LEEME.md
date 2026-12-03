@@ -20,6 +20,7 @@ El CSV y los JSON no admiten esta cabecera; vale para los cinco archivos.
 | A-05 (entrada a 40.45, relleno somero) y `carga_viva_tubo_concreto_somero` | la cobertura mínima con relleno por debajo del dominio de la rueda distribuida (`F8.COBERTURA`) |
 | A-06 (Q = 0.02 m³/s, S = 0.09) | el piso de la carga de control de entrada cuando Ks·S la anula (`F4.PISO_HW`, elección); el punto no cierra (V2) |
 | `tipo_drenaje_longitudinal` = bordillo, `seccion_bordillo` (0.15 m, 3.00 m, n 0.016), `uso_max_capacidad_bordillo` = 0.85, y en B-01 `Sx_bordillo` = 0.058 y `fin_tramo_cuneta_km` = 2.55 | la capacidad del bordillo de HEC-22, Ec. (5.2) (`F10.CAPACIDAD_BORDILLO`, gobierna la altura del bordillo), VB2 y VB2+ con el caudal repartido en los dos tramos (`F10.APORTE_CAPACIDAD_BORDILLO`) y VB1+ del tramo del lado de progresivas mayores (Fase 10 con bordillo, 2026-12-02) |
+| A-07 (la fila de A-02 en 4+100, con `n_barriles_del_punto` = 2 y `arrastre_de_solidos` = false) | dos tubos en paralelo de una obra (rama `generalizar-opciones-obra`): el reparto Q/N, V6 con la multicelda aceptada y la geometria de los tubos con su separacion (`F7.TUBOS_PARALELOS`) |
 | `licuefaccion_ems`, `Mw_licuefaccion`, `incremento_acero_por_despiece`, `clase_concreto_losa_entrega` | quitar bloqueos que no son el objeto de esta corrida |
 
 La corrida ejercita fórmulas y no es un diseño: no cumplen `A2` del pórtico de C-01 y, en

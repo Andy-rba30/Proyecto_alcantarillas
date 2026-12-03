@@ -394,6 +394,10 @@ NO_BARRIBLES: Dict[str, str] = {
     "secciones_cajon_normalizadas": _R_TABLA,
     "embocadura_cajon": _R_TABLA,
     "n_celdas_cajon": _R_PROSA,
+    # --- generalizar-opciones-obra --- el tope de barriles solo actua con
+    # la busqueda activa o con barriles declarados por obra, y su ventana
+    # (1 a 3) esta en prosa, como la de 'n_celdas_cajon'.
+    "n_barriles_max_obra": _R_PROSA,
     "ke_entrada_cajon": _R_TABLA,
     "D_max_catalogo": _R_OPCIONAL,
     "cobertura_minima_aashto": _R_TABLA,
