@@ -7,7 +7,7 @@
 > Si difieren, lo que hay que corregir es el cálculo o el registro, no
 > este archivo.
 >
-> **Sello.** Fecha de generación: 2026-12-02 · Commit del árbol de origen: `1c0178d` · Suite: PROVISIONAL: pendiente del par medido sobre 1c0178d
+> **Sello.** Fecha de generación: 2026-12-02 · Commit del árbol de origen: `1a0272c` · Suite: 9327 passed, 26 skipped (Windows 11 · Python 3.13.2 · PyMuPDF sí · ventana Tk sí · repositorio de normas enlazado · paralelo -n 16 más el paso aislado)
 >
 > **Qué es una fila.** Una fórmula distinta que la corrida evaluó:
 > fase, módulo emisor (derivado del AST de `src/modulos/`, no de una
