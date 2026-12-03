@@ -512,7 +512,8 @@ def factor_cara_del_muro(embocadura: EmbocaduraDelPunto) -> float:
     return 1.0 / coseno
 
 
-def filas_hds5_del_cajon(embocadura: EmbocaduraDelPunto
+def filas_hds5_del_cajon(embocadura: EmbocaduraDelPunto,
+                         carta: Optional[str] = None
                          ) -> Tuple[frozenset, frozenset]:
     """
     Las claves de fila de las Tablas A.1 y C.2 del HDS-5 que valen para un
@@ -525,6 +526,9 @@ def filas_hds5_del_cajon(embocadura: EmbocaduraDelPunto
     el barril. Con un TUBO no se llama: la Tabla C.2 agrupa «Headwall or
     headwall and wingwalls» y el angulo no elige fila.
     """
+    # --- generalizar-opciones-obra --- `carta` es la de la alternativa de la
+    # obra: con ella se elige la fila del ke, en vez de con la del criterio
+    # 'embocadura_cajon' (`servicio._coherencia_de_la_alternativa`).
     if es_paralelo_a_la_via(embocadura):
         # --- VE-6 (ficha T7A-03) --- las filas de la Carta 11 cuyo rotulo
         # contiene el esviaje del cruce, y el ke del cabezal paralelo al
@@ -537,7 +541,8 @@ def filas_hds5_del_cajon(embocadura: EmbocaduraDelPunto
         # BORDE de la fila declarada (`KE_C2_POR_FILA_CARTA_11`, lectura de
         # los rotulos): el chaflan, solo la escuadra; el bisel, la de bordes
         # biselados y la escuadra.
-        declarada = ca.valor_si_declarado(CRITERIO_EMBOCADURA_CAJON)
+        declarada = (carta if carta is not None
+                     else ca.valor_si_declarado(CRITERIO_EMBOCADURA_CAJON))
         c2 = (KE_C2_POR_FILA_CARTA_11[declarada] if declarada in a1
               else CAJON_C2_SIN_ALETAS)
         return a1, c2
@@ -547,7 +552,8 @@ def filas_hds5_del_cajon(embocadura: EmbocaduraDelPunto
         # (`KE_C2_POR_FILA_SIN_ALETAS`, la lectura de los rotulos de
         # `KE_C2_POR_FILA_CARTA_11`): el chaflan y la escala 2 de la Carta
         # 8, solo la escuadra; los biseles, la biselada y la escuadra.
-        declarada = ca.valor_si_declarado(CRITERIO_EMBOCADURA_CAJON)
+        declarada = (carta if carta is not None
+                     else ca.valor_si_declarado(CRITERIO_EMBOCADURA_CAJON))
         c2 = (KE_C2_POR_FILA_SIN_ALETAS[declarada]
               if declarada in CAJON_A1_SIN_ALETAS
               and declarada in KE_C2_POR_FILA_SIN_ALETAS

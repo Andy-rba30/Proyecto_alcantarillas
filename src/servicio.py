@@ -175,6 +175,7 @@ from src.modulos import ML_licuefaccion as ML
 from src.modulos.M1_clasificacion import clasificar, exigir_alcance
 from src.modulos.M2_material import (CRITERIO_BUSQUEDA_ALTERNATIVAS,
                                      CRITERIO_N_BARRILES_MAX,
+                                     busqueda_activa,
                                      cabezal_de_la_embocadura,
                                      clave_del_canto, matriz_durabilidad,
                                      numero_de_barriles)
@@ -3892,8 +3893,9 @@ def _seguir_la_alternativa(informe: InformePunto) -> None:
             "la embocadura queda normal al barril")
     if material.alternativa and resultado.alternativas_descartadas:
         informe.avisos_de_expediente.append(
-            f"{punto.id}: busqueda de alternativas: adoptada "
-            f"«{material.nombre}» tras descartar "
+            f"{punto.id}: alternativas de la obra"
+            + (" (busqueda activa)" if busqueda_activa() else "")
+            + f": adoptada «{material.nombre}» tras descartar "
             f"{len(resultado.alternativas_descartadas)} anterior(es), en el "
             "orden de la busqueda: "
             + " | ".join(resultado.alternativas_descartadas))
@@ -3905,7 +3907,7 @@ def _coherencia_de_la_alternativa(embocadura, material, id_punto) -> str:
     filas del cabezal que pide (`M9.filas_hds5_del_cajon`), o
     `DatoInvalidoError`.
     """
-    a1_ok, c2_ok = filas_hds5_del_cajon(embocadura)
+    a1_ok, c2_ok = filas_hds5_del_cajon(embocadura, carta=material.carta_hds5)
     if material.carta_hds5 not in a1_ok or material.ke_fila_c2 not in c2_ok:
         raise DatoInvalidoError(
             "embocadura de la alternativa",
@@ -3938,6 +3940,16 @@ def _fase_embocadura(informe: InformePunto) -> bool:
     if informe.embocadura is None:
         return False
     if punto.familia is not Familia.C:
+        return True
+    # --- generalizar-opciones-obra --- Si el marco de la obra no va a usar
+    # la carta y el ke de los criterios del proyecto -- la obra declara su
+    # embocadura o la busqueda le asigna una a cada alternativa --, no se
+    # juzga aqui su coherencia: la de la carta de la alternativa adoptada la
+    # comprueba `_seguir_la_alternativa` despues de MD. La carta de cajon
+    # declarada por punto (VE-7) si usa los criterios, y se sigue juzgando.
+    opciones = punto.opciones
+    if not opciones.carta_cajon_declarada and (
+            opciones.embocadura is not None or busqueda_activa()):
         return True
     antes = len(informe.bloqueos)
     informe.coherencia_embocadura = _etapa(

@@ -413,9 +413,13 @@ class OpcionesDeObra:
 
     @property
     def declaradas(self) -> Tuple[str, ...]:
-        """Los nombres de los campos declarados, en orden."""
+        """
+        Los nombres de los campos declarados, en orden: los que no tienen su
+        valor por defecto. Un `false` o un cero declarados SI cuentan (el
+        conducto «solo tubos», un borde libre nulo).
+        """
         return tuple(f.name for f in fields(self)
-                     if getattr(self, f.name) not in (None, False))
+                     if getattr(self, f.name) is not f.default)
 
 
 @dataclass(frozen=True)

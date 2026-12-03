@@ -1299,19 +1299,19 @@ def _candidatos_de_las_alternativas(punto, alternativas, durabilidad):
     material (`_AlternativaOmitida`) y las que no se pudieron construir
     (`_AlternativaFallida`).
     """
-    for alternativa in alternativas:
+    for indice, alternativa in enumerate(alternativas):
         try:
             candidatos = materiales_de_la_alternativa(punto, alternativa,
                                                       durabilidad)
         except ErrorProyecto as exc:
-            yield _AlternativaFallida(
+            yield indice, _AlternativaFallida(
                 nombre=(("Marco de concreto" if alternativa.forma is
                          FormaSeccion.RECTANGULAR else "Tubos")
                         + f" ({alternativa.rotulo})"),
                 error=exc)
             continue
         for candidato in candidatos:
-            yield (_AlternativaOmitida(
+            yield indice, (_AlternativaOmitida(
                 f"{candidato} ({alternativa.rotulo}: no se prueba)")
                 if isinstance(candidato, str) else candidato)
 
@@ -1453,13 +1453,26 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
     busca = not (len(alternativas) == 1
                  and alternativas[0].es_la_del_catalogo)
     if busca:
-        candidatos = tuple(_candidatos_de_las_alternativas(
+        con_indice = tuple(_candidatos_de_las_alternativas(
             punto, alternativas, durabilidad))
+        indices = tuple(i for i, _ in con_indice)
+        candidatos = tuple(c for _, c in con_indice)
         # Una alternativa que no se pudo construir cuenta como candidato: el
         # bucle la clasifica (un criterio pendiente sale como tal, no como
         # «no factible»). Solo sin ninguno de los dos no hay material.
         if not any(isinstance(c, (Material, _AlternativaFallida))
                    for c in candidatos):
+            omitidas = [c.texto for c in candidatos
+                        if isinstance(c, _AlternativaOmitida)]
+            if omitidas:
+                # Ninguna alternativa aplica a ningun material: es la
+                # embocadura (o los barriles) que la obra declara, no el
+                # catalogo. Se corrige el dato, no se declara «no factible».
+                raise DatoInvalidoError(
+                    "embocadura_conducto_del_punto",
+                    valor=punto.opciones.embocadura, id_punto=punto.id,
+                    motivo="ninguna alternativa de la obra aplica a ningun "
+                           "material candidato: " + " | ".join(omitidas))
             raise DisenoNoFactibleError(
                 motivo=_motivo_sin_candidatos(punto, durabilidad),
                 id_punto=punto.id)
@@ -1469,6 +1482,7 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
             raise DisenoNoFactibleError(
                 motivo=_motivo_sin_candidatos(punto, durabilidad),
                 id_punto=punto.id)
+        indices = (0,) * len(candidatos)
 
     fallos: List[str] = []
     pendientes: List[CriterioPendienteError] = []
@@ -1498,7 +1512,23 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
             registrar(paso_diseno)
 
     probados = 0
-    for candidato in candidatos:
+    # --- generalizar-opciones-obra --- DONDE EMPIEZA LA ALTERNATIVA EN CURSO
+    # en cada lista de «no se evaluo». Las reglas de abajo (un material mas
+    # preferente que no se evaluo bloquea al que cierra) valen DENTRO de una
+    # alternativa, que es donde se compara un material con otro; una
+    # alternativa ANTERIOR que no se pudo evaluar queda descartada con su
+    # porque en `fallos` (y en `alternativas_descartadas`), pero no impide
+    # adoptar la que cumple: el orden de la busqueda es de costo, no una
+    # preferencia de catalogo. Con una sola alternativa (sin busqueda) las
+    # listas se leen enteras, como siempre.
+    inicio_de: dict = {}
+    alternativa_en_curso = None
+    for indice, candidato in zip(indices, candidatos):
+        if indice != alternativa_en_curso:
+            alternativa_en_curso = indice
+            inicio_de = {id(lista): len(lista) for lista in (
+                pendientes, faltantes, no_evaluables, invalidos_de_criterio,
+                invalidos_del_punto)}
         if isinstance(candidato, _AlternativaOmitida):
             # Una alternativa que las tablas no traen para ese material: no
             # se prueba, y la memoria dice por que.
@@ -1584,11 +1614,13 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
             # criterio vacio, el punto NO esta diseñado: estaria eligiendo
             # este material por descarte de otro que nunca se llego a evaluar,
             # y la memoria no podria defender la eleccion de Sec. 3.4.
-            _exigir_criterios_declarados(pendientes)
-            _exigir_criterios_validos(invalidos_de_criterio)
-            _exigir_metodo_evaluable(no_evaluables)
-            _exigir_datos_validos_al_aceptar(invalidos_del_punto)
-            _exigir_datos_presentes(faltantes)
+            def de_esta(lista):
+                return lista[inicio_de.get(id(lista), 0):]
+            _exigir_criterios_declarados(de_esta(pendientes))
+            _exigir_criterios_validos(de_esta(invalidos_de_criterio))
+            _exigir_metodo_evaluable(de_esta(no_evaluables))
+            _exigir_datos_validos_al_aceptar(de_esta(invalidos_del_punto))
+            _exigir_datos_presentes(de_esta(faltantes))
             # --- VE-3.13 (decision 8 del dueño) --- si el diametro lo
             # goberno el NIVEL DEL RECEPTOR, se dice; el diametro no cambia.
             gobierno = _gobierno_por_receptor(punto, resultado, recorridos,

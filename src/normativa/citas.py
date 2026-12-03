@@ -19352,10 +19352,9 @@ EG2013_506_08_MULTIPLES = _cita(
           "la salvedad «si los planos no indican otra cosa». El Manual de "
           "Hidrologia (num. 4.1.1.3.4 a), cita MC_HHD.4.1.1.3.4a#SEPARACION) "
           "RECOMIENDA la misma mitad del diametro para toda tuberia, con un "
-          "minimo de 0.4 m y un maximo de 1.0 m. El proyecto toma s = D/2 "
-          "acotada entre 0.60 m (este numeral, en el concreto; 0.40 m en el "
-          "TMC y el HDPE, por el Manual) y 1.00 m (el maximo del Manual, que "
-          "es lo que los planos indican por encima de D/2): "
+          "minimo de 0.4 m y un maximo de 1.0 m. En el concreto rige esta "
+          "EXIGENCIA, s = max(D/2, 0.60 m), sin el tope del Manual; en el TMC "
+          "y el HDPE, que la Seccion 506 no alcanza, el Manual: "
           "`M2.separacion_entre_tubos`. La distancia libre es entre las "
           "superficies externas, la misma medida del Manual."),
 )

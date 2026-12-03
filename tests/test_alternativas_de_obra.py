@@ -270,7 +270,8 @@ def test_v6_decide_tambien_con_varios_tubos():
 @pytest.mark.parametrize("tipo, D, s", [
     (TipoMaterial.CONCRETO_REFORZADO, 0.90, 0.60),   # D/2 = 0.45 < 0.60
     (TipoMaterial.CONCRETO_REFORZADO, 1.50, 0.75),   # D/2
-    (TipoMaterial.CONCRETO_REFORZADO, 2.40, 1.00),   # D/2 = 1.20 > 1.00
+    (TipoMaterial.CONCRETO_REFORZADO, 2.40, 1.20),   # EG-2013: sin tope
+    (TipoMaterial.TMC, 2.40, 1.00),                  # Manual: tope 1.0 m
     (TipoMaterial.TMC, 0.60, 0.40),                  # D/2 = 0.30 < 0.40
     (TipoMaterial.TMC, 1.20, 0.60),
 ])
@@ -338,6 +339,70 @@ def test_una_alternativa_que_no_se_construye_no_es_no_factible(
         disenar_punto(_punto(), L=L_CONDUCTO, TW=TW_LIBRE,
                       verificar=lambda **kw: (_verificacion(False),))
     assert exc.value.clave == "secciones_cajon_normalizadas"
+
+
+def test_una_alternativa_anterior_sin_evaluar_no_impide_adoptar_otra(
+        busqueda):
+    """
+    Un dato que falta en una alternativa ANTERIOR (la pared del HDPE de un
+    tubo) no bloquea la que cumple despues: queda descartada con su porque.
+    Dentro de una misma alternativa la regla de siempre sigue valiendo.
+    """
+    from src.modelos import DatoFaltanteError
+
+    def verificar(*, punto, material, seccion, resultado):
+        if material.tipo is TipoMaterial.HDPE and material.n_barriles == 1:
+            raise DatoFaltanteError("espesor_pared_conducto[hdpe][1350]")
+        return (_verificacion((material.n_barriles or 1) >= 2),)
+
+    r = disenar_punto(_punto(), L=L_CONDUCTO, TW=TW_LIBRE,
+                      verificar=verificar)
+    assert r.material.n_barriles == 2
+    assert any("DatoFaltanteError" in d and "HDPE" in d
+               for d in r.alternativas_descartadas)
+
+
+def test_dentro_de_una_alternativa_el_material_sin_evaluar_bloquea(busqueda):
+    from src.modelos import CriterioPendienteError
+
+    def verificar(*, punto, material, seccion, resultado):
+        if material.tipo is TipoMaterial.CONCRETO_REFORZADO:
+            raise CriterioPendienteError("columna_n_manning_concreto")
+        return (_verificacion(True),)
+
+    # el concreto (mas preferente) no se evaluo y el TMC de la MISMA
+    # alternativa cumple: no se elige el TMC por descarte del concreto
+    with pytest.raises(CriterioPendienteError):
+        disenar_punto(_punto(), L=L_CONDUCTO, TW=TW_LIBRE,
+                      verificar=verificar)
+
+
+def test_una_embocadura_que_no_aplica_es_un_dato_invalido_no_un_no_factible():
+    punto = _con(_punto(familia=Familia.C), embocadura=EMBOCADURA_MITERED)
+    with pytest.raises(DatoInvalidoError) as exc:
+        disenar_punto(punto, L=L_CONDUCTO, TW=TW_LIBRE,
+                      verificar=lambda **kw: (_verificacion(True),))
+    assert exc.value.campo == "embocadura_conducto_del_punto"
+    assert "no es de un marco" in str(exc.value)
+
+
+def test_la_coherencia_del_marco_se_juzga_con_la_carta_de_la_alternativa():
+    """
+    Con el criterio del proyecto en una carta sin aletas cuyo ke es otro (a
+    escuadra), el marco con bisel de la obra es coherente con SU carta.
+    """
+    marco, _ = M2.variante(_concreto(RECT), embocadura=EMBOCADURA_BISEL)
+    embocadura = M9.embocadura_del_punto(
+        esviaje_grados=0.0, familia=Familia.C, id_punto="X",
+        tipo="cabezal_recto", criterio_tipo="embocadura_conducto_del_punto",
+        origen_tipo=marco.alternativa)
+    ca.establecer_valor_dinamico("embocadura_cajon",
+                                 "cajon_concreto_aletas_90_15")
+    try:
+        nota = servicio._coherencia_de_la_alternativa(embocadura, marco, "X")
+    finally:
+        ca.quitar_valor_dinamico("embocadura_cajon")
+    assert marco.carta_hds5 in nota and marco.ke_fila_c2 in nota
 
 
 def test_md_sin_busqueda_no_registra_descartes():
@@ -421,3 +486,28 @@ def test_la_zanja_de_dos_tubos_cita_la_separacion(dos_tubos_biselados):
 def a_metrado_pasos(informe_punto):
     metrado = informe_punto.metrado
     return () if metrado is None else metrado.pasos
+
+
+# --------------------------------------------------------------------------
+# De punta a punta: la busqueda activa en el juego de validacion
+# --------------------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def juego_con_busqueda():
+    from tests.apoyo import validacion_integral as V
+    return V.correr_juego(V.aplicar(V.juego_completo(), [
+        ("declarar", "busqueda_alternativas_obra", "activa")]))
+
+
+def test_la_busqueda_activa_de_punta_a_punta(juego_con_busqueda):
+    puntos = {p.punto.id: p for p in juego_con_busqueda.puntos}
+    a01, c01 = puntos["A-01"], puntos["C-01"]
+    assert a01.dimensionado
+    assert a01.resultado.material.alternativa       # adopto una alternativa
+    # el marco de C-01 lleva la embocadura de su alternativa y el cabezal la
+    # sigue; su coherencia es la de su propia carta
+    if c01.dimensionado:
+        m = c01.resultado.material
+        assert m.embocadura and m.carta_hds5
+        assert c01.embocadura.tipo == M2.cabezal_de_la_embocadura(m)
+        assert m.carta_hds5 in (c01.coherencia_embocadura or "")

@@ -2450,7 +2450,7 @@ def geometria_tubos_en_paralelo(*, material: Material,
     de una alternativa de la obra (`Material.n_barriles`), con su
     `PasoDeMemoria` (F7.TUBOS_PARALELOS):
 
-        s        = min(max(D/2, s_min), s_max)        (M2.separacion_entre_tubos)
+        s        = D/2 con el minimo de la fuente     (M2.separacion_entre_tubos)
         ancho    = n·Bc + (n - 1)·s
 
     s es la distancia libre entre superficies externas que el EG-2013 exige
@@ -2468,8 +2468,8 @@ def geometria_tubos_en_paralelo(*, material: Material,
         "F7.TUBOS_PARALELOS",
         codigo="7.B.T",
         que="Geometria de los tubos en paralelo",
-        formula=("s = min(max(D/2, s_min), s_max) ; ancho = n·Bc + "
-                 "(n - 1)·s"),
+        formula=("s = max(D/2, s_min) [concreto] o min(max(D/2, s_min), "
+                 "s_max) [TMC, HDPE] ; ancho = n·Bc + (n - 1)·s"),
         citas_textuales=("EG2013.506.08#MULTIPLES",
                          "MC_HHD.4.1.1.3.4a#SEPARACION"),
         sustitucion=(
@@ -2486,11 +2486,11 @@ def geometria_tubos_en_paralelo(*, material: Material,
         veredicto=Veredicto(tipo=TipoDeVeredicto.SIN_VEREDICTO,
                             explicacion="geometria: no se contrasta"),
         nota_del_proyecto=(
-            "El EG-2013 exige la separacion «si los planos no indican otra "
-            "cosa» y el Manual la recomienda con un maximo de 1.0 m: el "
-            "proyecto toma la mitad del diametro acotada entre los dos "
-            "(0.60 m de minimo en el concreto, 0.40 m en el TMC y el "
-            "HDPE)."),
+            "En la tuberia de concreto reforzado rige la exigencia del "
+            "EG-2013 (la mitad del diametro, nunca menos de 0.60 m), sin el "
+            "tope de 1.0 m que el Manual recomienda; en el TMC y el HDPE, que "
+            "la Seccion 506 no alcanza, la recomendacion del Manual (entre "
+            "0.4 m y 1.0 m)."),
     )
 
 

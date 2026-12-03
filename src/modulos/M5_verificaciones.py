@@ -4744,17 +4744,20 @@ ORIGEN_CARGA_VELOCIDAD_DECLARADA = (
     "cruce con su caudal; se suma aguas abajo y la comparacion es de energias")
 
 
-def carga_velocidad_canal(*, Q: float, seccion: SeccionReceptor
+def carga_velocidad_canal(*, Q: float, seccion: SeccionReceptor,
+                          tirante: Optional[float] = None
                           ) -> Tuple[float, float, float, float]:
     """
-    La carga de velocidad del canal en el cruce, m: hv = v^2/(2 g), con v = Q/A
-    y A el area mojada del tirante NORMAL del canal (Manning en su seccion
-    medida, `M3.tirante_normal_trapecial`, la misma lectura que
-    `M7.remanso_canal`). Devuelve (hv, y_n, A, v).
+    La carga de velocidad del canal aguas abajo, m: hv = v^2/(2 g), con v = Q/A
+    y A el area mojada de la seccion medida del canal con el TIRANTE con que
+    VC3 mide la lamina aguas abajo (`tirante`, el TW de la Fase 4). Sin TW (o
+    con TW = 0, salida libre), el tirante NORMAL del canal (Manning en su
+    seccion medida, `M3.tirante_normal_trapecial`, la misma lectura que
+    `M7.remanso_canal`). Devuelve (hv, y, A, v), con y el tirante usado.
 
-    Es la carga de velocidad del flujo uniforme del canal: con el TW igual al
-    tirante normal aguas abajo (Sec. 1.3), la energia del canal en ese punto
-    es su lamina mas hv (USBR 1978, num. 2-6, perdidas de energia).
+    La energia del canal en ese punto es su lamina mas hv (USBR 1978, num.
+    2-6, perdidas de energia): lamina y carga de velocidad tienen que salir
+    del MISMO tirante, o la comparacion mezcla dos estados del canal.
     """
     from src.modulos.M3_hidraulica import (area_trapecial,
                                            tirante_normal_trapecial)
@@ -4765,7 +4768,10 @@ def carga_velocidad_canal(*, Q: float, seccion: SeccionReceptor
                    "un numero finito no negativo")
     if not Q > 0:
         return 0.0, 0.0, 0.0, 0.0
-    y_n = tirante_normal_trapecial(Q=Q, seccion=seccion)
+    if tirante is not None and tirante > 0 and math.isfinite(tirante):
+        y_n = tirante
+    else:
+        y_n = tirante_normal_trapecial(Q=Q, seccion=seccion)
     A = area_trapecial(b=seccion.b_m, z=seccion.z_HV, y=y_n)
     if not A > 0:
         raise LimiteNumericoError(
@@ -4933,13 +4939,15 @@ def pieza_vc3(*, punto: PuntoCritico, resultado: ResultadoHidraulico,
     """
     if punto.familia is not Familia.C:
         return None
+    TW = resultado.TW_m if resultado.TW_m is not None else 0.0
     hv_canal, origen_hv = carga_velocidad_del_canal_del_punto(
         punto=punto, Q=resultado.Q,
-        seccion=None if expediente is None else expediente.seccion_canal)
+        seccion=None if expediente is None else expediente.seccion_canal,
+        tirante=TW)
     return vc3_rasante_canal(
         punto=punto, cota_entrada_msnm=cota_de_entrada(punto).valor,
         HW=resultado.HW,
-        TW=resultado.TW_m if resultado.TW_m is not None else 0.0,
+        TW=TW,
         desnivel_perfil_m=(None if expediente is None
                            else expediente.desnivel_perfil_canal_m),
         hv_canal=hv_canal, origen_hv=origen_hv)
@@ -4947,7 +4955,8 @@ def pieza_vc3(*, punto: PuntoCritico, resultado: ResultadoHidraulico,
 
 def carga_velocidad_del_canal_del_punto(
         *, punto: PuntoCritico, Q: float,
-        seccion: Optional[SeccionReceptor]) -> Tuple[Optional[float], str]:
+        seccion: Optional[SeccionReceptor],
+        tirante: Optional[float] = None) -> Tuple[Optional[float], str]:
     """
     La carga de velocidad del canal que VC3 usa en ESE punto, con su origen:
     la que la obra declara (`OpcionesDeObra.carga_velocidad_canal_m`), que
@@ -4960,10 +4969,14 @@ def carga_velocidad_del_canal_del_punto(
         return declarada, ORIGEN_CARGA_VELOCIDAD_DECLARADA
     if seccion is None:
         return None, ""
-    hv, y_n, A, v = carga_velocidad_canal(Q=Q, seccion=seccion)
+    hv, y, A, v = carga_velocidad_canal(Q=Q, seccion=seccion,
+                                        tirante=tirante)
+    de_que_tirante = ("el TW aguas abajo, el mismo de la lamina"
+                      if tirante is not None and tirante > 0 else
+                      "el tirante normal (Manning), sin TW")
     return hv, (f"v^2/2g del canal calculada con su caudal Q = {Q:.3f} m3/s "
-                f"en su seccion medida (`seccion_receptor_medida`): tirante "
-                f"normal y_n = {y_n:.3f} m (Manning), A = {A:.3f} m2, "
+                f"en su seccion medida (`seccion_receptor_medida`) con "
+                f"{de_que_tirante}: y = {y:.3f} m, A = {A:.3f} m2, "
                 f"v = {v:.3f} m/s; se suma aguas abajo y la comparacion es de "
                 "energias (la obra puede reemplazarla con "
                 "`carga_velocidad_canal_m`)")

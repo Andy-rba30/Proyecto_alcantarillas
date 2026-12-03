@@ -2083,7 +2083,12 @@ CRITERIOS: Dict[str, Criterio] = {
                       "la corrida dimensiona como antes y la obra solo cambia "
                       "si declara sus opciones; «activa» prueba las "
                       "alternativas y la memoria dice por que se descarto "
-                      "cada una",
+                      "cada una. Con ella activa, la embocadura y el numero "
+                      "de celdas de las obras que no los declaran los pone "
+                      "la busqueda, no 'embocadura_cajon' ni "
+                      "'n_celdas_cajon'; el extremo cortado al talud "
+                      "(mitered) entra en el orden pero no lleva cabezal, y "
+                      "la Fase 9 lo dice como metodo no evaluable",
         fuente="HDS-5 (FHWA-HIF-12-026), num. 5.4.3 y Tabla A.1; Manual de "
                "Hidrologia, Hidraulica y Drenaje (MTC 2011), num. 4.1.1.3.4 "
                "a). El orden de la busqueda es una adopcion del proyecto",

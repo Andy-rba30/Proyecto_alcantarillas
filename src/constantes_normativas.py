@@ -2227,10 +2227,11 @@ ANCHO_ZANJA_EG2013 = {
 #     para toda tuberia: la mitad del diametro, «con un maximo de 1.0 m y 0.4
 #     m como minimo», para que se pueda compactar el relleno entre tubos
 #     (cita MC_HHD.4.1.1.3.4a#SEPARACION).
-# La lectura del proyecto, en `M2.separacion_entre_tubos`: s = D/2 acotada
-# entre el minimo (0.60 m en el concreto, por el EG-2013; 0.40 m en el TMC y
-# el HDPE, por el Manual) y el maximo de 1.00 m del Manual, que es la otra
-# cosa que los planos indican y el EG-2013 admite.
+# Como se aplican, en `M2.separacion_entre_tubos`: en la tuberia de concreto
+# reforzado rige la EXIGENCIA del EG-2013, s = max(D/2, 0.60 m), sin el tope
+# del Manual (una recomendacion no levanta una exigencia; una separacion
+# mayor solo ayuda a compactar); en el TMC y el HDPE, que la Seccion 506 no
+# alcanza, la recomendacion del Manual, s = D/2 entre 0.40 m y 1.00 m.
 SEPARACION_TUBOS_FRACCION_DE_D = 0.5         # «1/2 diametro» / «la mitad del diametro»
 SEPARACION_TUBOS_MIN_CONCRETO_M = 0.60       # EG-2013 506.08: «nunca inferior a 60 cm»
 SEPARACION_TUBOS_MIN_M = 0.40                # MC-HHD 4.1.1.3.4 a): «0.4 m como minimo»

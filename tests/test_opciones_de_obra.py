@@ -239,10 +239,24 @@ def test_pieza_vc3_lleva_la_carga_de_velocidad_calculada():
                      resultado=replace(_resultado(Q=0.80), TW_m=0.41),
                      expediente=expediente)
     (hv,) = [m for m in v.paso.sustitucion if m.simbolo == "hv_canal"]
+    # con el MISMO tirante con que VC3 mide la lamina aguas abajo (el TW)
     assert hv.valor == pytest.approx(
-        M5.carga_velocidad_canal(Q=0.80, seccion=_CANAL)[0],
+        M5.carga_velocidad_canal(Q=0.80, seccion=_CANAL, tirante=0.41)[0],
         rel=REL_TRANSPORTE)
+    assert "TW aguas abajo" in hv.procedencia
     assert "calculada" in v.paso.nota_del_proyecto
+
+
+def test_la_carga_de_velocidad_usa_el_tirante_que_se_le_da():
+    hv, y, A, v = M5.carga_velocidad_canal(Q=0.80, seccion=_CANAL,
+                                           tirante=0.50)
+    assert y == pytest.approx(0.50, rel=REL_TRANSPORTE)
+    assert A == pytest.approx((1.0 + 0.50) * 0.50, rel=REL_TRANSPORTE)
+    assert hv == pytest.approx((0.80 / A) ** 2 / (2 * 9.81),
+                               rel=REL_TRANSPORTE)
+    # sin tirante (salida libre), el normal
+    normal = M5.carga_velocidad_canal(Q=0.80, seccion=_CANAL, tirante=0.0)
+    assert normal == M5.carga_velocidad_canal(Q=0.80, seccion=_CANAL)
 
 
 # --------------------------------------------------------------------------

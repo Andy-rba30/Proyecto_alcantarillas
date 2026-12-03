@@ -2934,36 +2934,44 @@ def separacion_entre_tubos(material: Material, D: float) -> Tuple[float, str]:
     """
     --- generalizar-opciones-obra --- La separacion entre tubos en paralelo,
     medida entre sus superficies externas, m, y su procedencia: la mitad del
-    diametro, acotada entre el minimo y el maximo de las fuentes, para que se
-    pueda compactar el relleno entre tubos.
+    diametro con el minimo de la fuente que rige, para que se pueda compactar
+    el relleno entre tubos.
 
-        s = min(max(D/2, s_min), s_max)
+        concreto reforzado:  s = max(D/2, 0.60 m)            (EG-2013 506.08)
+        TMC y HDPE:          s = min(max(D/2, 0.40 m), 1.00 m)
+                                                   (Manual, num. 4.1.1.3.4 a))
 
-    s_min es 0.60 m en el concreto reforzado (EG-2013 num. 506.08, que lo
-    EXIGE «si los planos no indican otra cosa») y 0.40 m en el TMC y el HDPE
-    (Manual de Hidrologia num. 4.1.1.3.4 a), que lo RECOMIENDA para toda
-    tuberia); s_max es el 1.00 m del Manual, que es lo que los planos indican
-    por encima de la mitad del diametro. D es el diametro interior del tubo,
-    el que las dos fuentes nombran.
+    En el concreto rige la EXIGENCIA del EG-2013 («la distancia libre entre 2
+    lineas de tuberia debera ser igual a 1/2 diametro, y nunca inferior a 60
+    cm»), sin el tope de 1.0 m del Manual: una recomendacion no levanta una
+    exigencia, y una separacion mayor solo ayuda a compactar. En el TMC y el
+    HDPE, que la Seccion 506 no alcanza, la recomendacion del Manual. D es el
+    diametro interior del tubo, el que las dos fuentes nombran.
     """
     if not (D > 0 and math.isfinite(D)):
         raise DatoInvalidoError(
             "D", valor=D,
             motivo="la separacion entre tubos se mide con el diametro del "
                    "tubo, que tiene que ser finito y positivo")
-    concreto = material.tipo is TipoMaterial.CONCRETO_REFORZADO
-    s_min = (SEPARACION_TUBOS_MIN_CONCRETO_M if concreto
-             else SEPARACION_TUBOS_MIN_M)
-    s = min(max(SEPARACION_TUBOS_FRACCION_DE_D * D, s_min),
-            SEPARACION_TUBOS_MAX_M)
-    procedencia = (
-        f"separacion entre superficies externas s = min(max(D/2, {s_min:.2f}),"
-        f" {SEPARACION_TUBOS_MAX_M:.2f}) = {s:.2f} m: la mitad del diametro "
-        + ("y nunca menos de 0.60 m (EG-2013 num. 506.08, tuberia de concreto "
-           "reforzado), con el maximo de 1.0 m del Manual de Hidrologia "
-           "(num. 4.1.1.3.4 a))" if concreto else
-           "entre 0.4 m y 1.0 m (Manual de Hidrologia num. 4.1.1.3.4 a))")
-        + ", para compactar el relleno entre tubos")
+    mitad = SEPARACION_TUBOS_FRACCION_DE_D * D
+    if material.tipo is TipoMaterial.CONCRETO_REFORZADO:
+        s = max(mitad, SEPARACION_TUBOS_MIN_CONCRETO_M)
+        procedencia = (
+            f"separacion entre superficies externas s = max(D/2, "
+            f"{SEPARACION_TUBOS_MIN_CONCRETO_M:.2f}) = {s:.2f} m: la mitad "
+            f"del diametro y nunca menos de "
+            f"{SEPARACION_TUBOS_MIN_CONCRETO_M:.2f} m (EG-2013 num. 506.08, "
+            "tuberia de concreto reforzado), para compactar el relleno entre "
+            "tubos")
+    else:
+        s = min(max(mitad, SEPARACION_TUBOS_MIN_M), SEPARACION_TUBOS_MAX_M)
+        procedencia = (
+            f"separacion entre superficies externas s = min(max(D/2, "
+            f"{SEPARACION_TUBOS_MIN_M:.2f}), {SEPARACION_TUBOS_MAX_M:.2f}) = "
+            f"{s:.2f} m: la mitad del diametro entre "
+            f"{SEPARACION_TUBOS_MIN_M:.2f} y {SEPARACION_TUBOS_MAX_M:.2f} m "
+            "(Manual de Hidrologia num. 4.1.1.3.4 a)), para compactar el "
+            "relleno entre tubos")
     return s, procedencia
 
 
