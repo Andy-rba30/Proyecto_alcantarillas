@@ -1195,15 +1195,17 @@ _EXTERNOS: Dict[str, _Externo] = {
              "la consume, y por eso la fase se declara",
     ),
 
-    # --- cierre-tesis-20261203 --- los datos por punto del cierre del diseno
-    # de la Via de Evitamiento de La Union.
+    # --- generalizar-opciones-obra --- las opciones de la obra: datos que
+    # el proyectista declara de UNA obra y que viajan con el punto
+    # (`PuntoCritico.opciones`, `OpcionesDeObra`); los llena
+    # `servicio.opciones_de_la_obra` al entrar a `correr_punto`.
     "borde_libre_canal_del_punto_m": _Externo(
         concepto="Resguardo que el canal tiene HOY en el cruce, m: altura "
                  "total de su seccion medida menos el tirante normal y la "
                  "carga de velocidad con su Q. VC1 lo usa en lugar del "
-                 "criterio 'borde_libre_canal_m' mientras corre ese punto: "
-                 "la obra no puede pedirle al canal un resguardo que hoy no "
-                 "tiene. Familia C",
+                 "criterio 'borde_libre_canal_m' en esa obra: la obra no "
+                 "puede pedirle al canal un resguardo que hoy no tiene. "
+                 "Familia C",
         unidad="m",
         resolucion=Libre(
             que_lo_fija="la seccion medida del canal y su caudal (proyectista "
@@ -1213,45 +1215,50 @@ _EXTERNOS: Dict[str, _Externo] = {
         ),
         criterio_destino="borde_libre_canal_m",
         fase_declarada=_FASE_DE_MODULO["M5_verificaciones"],
-        nota="La lee `servicio._correr_punto_marco_y_canal` y la aplica con "
-             "`M5.borde_libre_canal_del_punto` mientras corre el punto",
+        nota="Campo `OpcionesDeObra.borde_libre_canal_m` del punto; lo lee "
+             "`M5.vc1_borde_libre_canal`",
     ),
     "carga_velocidad_canal_m": _Externo(
-        concepto="Carga de velocidad v^2/2g del canal aguas abajo con su Q "
-                 "en la seccion medida, m. VC3 la suma a la lamina de aguas "
-                 "abajo y compara energias: la obra no levanta la linea de "
-                 "energia del canal (USBR 1978, num. 2-6). Familia C",
+        concepto="Carga de velocidad v^2/2g del canal aguas abajo, m, "
+                 "DECLARADA a mano. VC3 la suma a la lamina de aguas abajo y "
+                 "compara energias: la obra no levanta la linea de energia "
+                 "del canal (USBR 1978, num. 2-6). Sin declararla, VC3 la "
+                 "calcula con el caudal del canal y su seccion medida "
+                 "(`seccion_receptor_medida`); el valor declarado solo la "
+                 "reemplaza. Familia C",
         unidad="m",
         resolucion=Libre(
-            que_lo_fija="la seccion medida del canal y su caudal; dato por "
-                        "punto, opcional y sin valor por defecto (sin el, "
-                        "VC3 compara laminas)",
+            que_lo_fija="el proyectista, solo para reemplazar la que la app "
+                        "calcula con la seccion medida del canal y su Q; dato "
+                        "por punto, opcional y sin valor por defecto (sin el "
+                        "ni seccion medida, VC3 compara laminas)",
             dominio="m >= 0, finito",
         ),
         fase_declarada=_FASE_DE_MODULO["M5_verificaciones"],
-        nota="La lee `servicio._correr_punto_marco_y_canal` y la aplica con "
-             "`M5.carga_velocidad_canal_del_punto` mientras corre el punto",
+        nota="Campo `OpcionesDeObra.carga_velocidad_canal_m` del punto; lo "
+             "lee `M5.carga_velocidad_del_canal_del_punto` antes de "
+             "calcularla con `M5.carga_velocidad_canal`",
     ),
     "conducto_marco_del_punto": _Externo(
-        concepto="Si el punto de las Familias A o B prueba el marco de "
+        concepto="Si la obra de las Familias A o B prueba el marco de "
                  "concreto reforzado (la serie 'secciones_cajon_normalizadas') "
                  "en lugar de los tubos: el marco que el num. 4.1.1.3.4 a) del "
                  "Manual de Hidrologia recomienda con suelo de fundacion "
-                 "deficiente, o cuando ningun tubo cierra. Booleano, opcional",
+                 "deficiente, o cuando ningun tubo cierra. true, el marco; "
+                 "false, solo tubos. Booleano, opcional",
         unidad="booleano",
         resolucion=Libre(
             que_lo_fija="el proyectista, punto a punto",
             opciones=("true", "false"),
         ),
         fase_declarada=_FASE_DE_MODULO["M2_material"],
-        nota="La lee `servicio._correr_punto_marco_y_canal` y la aplica con "
-             "`M2.conducto_marco_del_punto` mientras corre el punto",
+        nota="Campo `OpcionesDeObra.conducto_marco` del punto; lo lee "
+             "`M2._prueba_marco`",
     ),
     "espesor_pared_cajon_del_punto_m": _Externo(
-        concepto="Canto del marco de ESE punto, m: pisa en caliente el "
-                 "criterio 'espesor_pared_cajon' mientras corre el punto, "
-                 "para que el marco grande que pide mas canto (A2) no "
-                 "engrose los chicos",
+        concepto="Canto del marco de ESA obra, m: gana sobre el criterio "
+                 "'espesor_pared_cajon' en esa obra, para que el marco grande "
+                 "que pide mas canto (A2) no engrose los chicos",
         unidad="m",
         resolucion=Libre(
             que_lo_fija="el proyectista, punto a punto, con el canto que "
@@ -1260,8 +1267,9 @@ _EXTERNOS: Dict[str, _Externo] = {
         ),
         criterio_destino="espesor_pared_cajon",
         fase_declarada=_FASE_DE_MODULO["M8_estructural"],
-        nota="La lee `servicio.correr_punto` y la fija como valor dinamico "
-             "del criterio mientras corre el punto",
+        nota="Campo `OpcionesDeObra.espesor_pared_cajon_m` del punto, "
+             "validado en la carga contra la banda del criterio; el marco lo "
+             "lleva en `Material.espesor_marco_m` y lo lee `M2.espesor_pared`",
     ),
 
     # --- VE-5 (lote m45, item 18; fichas EXT-2-01 y T3-05) --- el dato por

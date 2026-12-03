@@ -349,6 +349,71 @@ class RegimenEntrada(str, Enum):
 # Datos de entrada
 # ===========================================================================
 
+# Las embocaduras que una obra puede declarar o que la busqueda prueba, en el
+# orden de la busqueda (de la mas simple a la mas compleja). Cada una se
+# traduce a su fila de la Tabla A.1 y de la Tabla C.2 del HDS-5 segun el
+# conducto (`M2.EMBOCADURAS_DEL_TUBO` y `M2.EMBOCADURAS_DEL_MARCO`): en el tubo
+# la segunda es el bisel y la tercera el extremo biselado al talud (mitered);
+# en el marco, las aletas y el cabezal con bisel.
+EMBOCADURA_ESCUADRA = "escuadra"
+EMBOCADURA_BISEL = "bisel"
+EMBOCADURA_ALETAS = "aletas"
+EMBOCADURA_MITERED = "mitered"
+EMBOCADURAS_DE_OBRA: Tuple[str, ...] = (
+    EMBOCADURA_ESCUADRA, EMBOCADURA_BISEL, EMBOCADURA_ALETAS,
+    EMBOCADURA_MITERED)
+
+
+@dataclass(frozen=True)
+class OpcionesDeObra:
+    """
+    Lo que el proyectista declara de UNA obra en --datos-externos
+    (`puntos.<id>`) y que el calculo lee como dato del punto, no como
+    criterio del proyecto.
+
+    POR QUE ES UN CAMPO DEL PUNTO Y NO UNA VARIABLE DE CONTEXTO. Hasta la rama
+    `generalizar-opciones-obra` cuatro de estos datos llegaban como variables
+    de contexto o declaraciones en caliente que `servicio.correr_punto` fijaba
+    mientras corria el punto: el valor existia solo durante la llamada y un
+    consumidor que leyera fuera de ella (el anticipo, un test, el barrido)
+    veia otro. Un dato de la obra viaja con la obra: `M0` deja el campo vacio
+    y `servicio.opciones_de_la_obra` lo llena desde el JSON, validado en la
+    puerta (`servicio._dato_externo`), igual que las demas entradas.
+
+    Todos son opcionales; `None` dice «no declarado» y quien lo consume
+    decide que rige entonces (el criterio del proyecto, la familia o la
+    busqueda de alternativas). No hay valores por defecto escondidos aqui.
+
+    - `conducto_marco`: True prueba el marco de concreto en una obra de las
+      Familias A o B; False, solo tubos; None, lo que diga la familia (A y B
+      tubos, C marco) o, con la busqueda activa, tubos y al final el marco.
+    - `n_barriles`: celdas del marco o tubos en paralelo (1 a 3). None, el
+      criterio 'n_celdas_cajon' en el marco y un tubo, o la busqueda.
+    - `embocadura`: una de `EMBOCADURAS_DE_OBRA`. None, la de los criterios
+      del proyecto, o la busqueda.
+    - `espesor_pared_cajon_m`: canto del marco de la obra; None,
+      'espesor_pared_cajon'. Pasa por la banda de ese criterio en la puerta.
+    - `borde_libre_canal_m`: resguardo que el canal tiene hoy en el cruce
+      (VC1, Familia C); None, 'borde_libre_canal_m'.
+    - `carga_velocidad_canal_m`: v^2/2g del canal declarado a mano (VC3,
+      Familia C). None: VC3 la calcula con el caudal y la seccion medida del
+      canal (`seccion_receptor_medida`); el valor declarado solo la reemplaza.
+    """
+
+    conducto_marco: Optional[bool] = None
+    n_barriles: Optional[int] = None
+    embocadura: Optional[str] = None
+    espesor_pared_cajon_m: Optional[float] = None
+    borde_libre_canal_m: Optional[float] = None
+    carga_velocidad_canal_m: Optional[float] = None
+
+    @property
+    def declaradas(self) -> Tuple[str, ...]:
+        """Los nombres de los campos declarados, en orden."""
+        return tuple(f.name for f in fields(self)
+                     if getattr(self, f.name) is not None)
+
+
 @dataclass(frozen=True)
 class PuntoCritico:
     """
@@ -454,6 +519,10 @@ class PuntoCritico:
     # invalida; significa fila cargada y marcada. Quien decide si el punto se
     # puede calcular con lo que falta es el modulo que necesite el dato, no M0.
     pendientes_externos: Tuple[str, ...] = ()
+    # Derivado por el servicio, no es columna del CSV: lo que el proyectista
+    # declara de la obra en --datos-externos (`OpcionesDeObra`). M0 lo deja
+    # vacio; `servicio.opciones_de_la_obra` lo llena antes de calcular.
+    opciones: OpcionesDeObra = OpcionesDeObra()
 
     @property
     def pendiente_dato_externo(self) -> bool:

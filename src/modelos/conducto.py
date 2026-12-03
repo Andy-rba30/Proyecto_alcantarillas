@@ -222,6 +222,33 @@ class Material:
     # si no, la que la Fase 8 eligio y MD devolvio al material
     # (`M2.material_con_plancha_tmc`), y entonces `espesor_pared` ya la lleva.
     plancha_tmc: str = ""
+    # --- generalizar-opciones-obra --- EL CANTO DEL MARCO DE ESTA OBRA, si
+    # el proyectista lo declaro (`OpcionesDeObra.espesor_pared_cajon_m`,
+    # validado en la puerta contra la banda de 'espesor_pared_cajon'). None:
+    # rige el criterio. Lo lee `M2.espesor_pared`, que es la unica lectura del
+    # canto, de modo que la geometria (M7), V7, el portico (M8) y el cabezal
+    # (M9) lo siguen sin preguntarselo a nadie mas.
+    espesor_marco_m: Optional[float] = None
+    # --- generalizar-opciones-obra --- LA ALTERNATIVA que este material
+    # representa, cuando la obra la declara o la busqueda la prueba
+    # (`M2.alternativas_de_la_obra`). Vacios (None, "") son el material del
+    # catalogo tal cual: los barriles del criterio del marco ('n_celdas_cajon')
+    # o un tubo, y la embocadura de los criterios del proyecto.
+    #
+    #   n_barriles   celdas del marco o tubos en paralelo; el caudal se
+    #                reparte Q/N (HDS-5 num. 5.4.3). Lo leen
+    #                `M2.numero_de_barriles` y `M2.numero_de_celdas`.
+    #   embocadura   una de `modelos.EMBOCADURAS_DE_OBRA`.
+    #   carta_hds5   la fila de la Tabla A.1 de esa embocadura; sus
+    #                constantes ya estan en `hds5`.
+    #   ke_fila_c2   la fila de la Tabla C.2 de esa embocadura: el ke del
+    #                control de salida sale de ella y no del criterio.
+    #   alternativa  rotulo para la memoria y la traza de MD.
+    n_barriles: Optional[int] = None
+    embocadura: str = ""
+    carta_hds5: str = ""
+    ke_fila_c2: str = ""
+    alternativa: str = ""
 
     def __post_init__(self) -> None:
         # EL PAR ES UN PAR (PC-01): n_min <= n_max, o la regla de doble n se

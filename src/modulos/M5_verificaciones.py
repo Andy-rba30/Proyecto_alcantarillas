@@ -256,10 +256,10 @@ from __future__ import annotations
 
 import math
 from contextlib import contextmanager
-from contextvars import ContextVar
 from typing import Iterator, Optional, Tuple
 
 from src import criterios_adoptados as ca
+from src.constantes_fisicas import G
 from src.constantes_normativas import (BORDE_LIBRE_BADEN_RANGO_M,
                                    RESGUARDO_NAPA_SUBRASANTE,
                                    UMBRALES_POR_CODIGO, V_MIN,
@@ -284,7 +284,7 @@ from src.modelos import (CIFRAS_FACTOR, CIFRAS_FINA, CIFRAS_MAGNITUD,
                      Magnitud, Material, MetodoNoEvaluableError,
                      PuntoCritico, ReferenciaNormativa, RegimenBarril,
                      ResultadoHidraulico,
-                     Seccion, SeccionRectangular,
+                     Seccion, SeccionRectangular, SeccionReceptor,
                      TipoMaterial, TipoDeVeredicto, Umbral, Veredicto,
                      Verificacion, eleccion,
                      exigir_seccion_coherente, paso)
@@ -1060,9 +1060,8 @@ def v1_borde_libre(*, D: float, material: Material, punto: PuntoCritico,
                + ("alcanza el conjugado del tirante normal "
                   + (f"({resultado.y_conjugado_m:.3f} m)"
                      if resultado.y_conjugado_m is not None else
-                     # CIERRE-TESIS (2026-12-03): M3 da None cuando el
-                     # conjugado no cabe en la seccion; el texto no puede
-                     # formatearlo como numero.
+                     # M3 da None cuando el conjugado no cabe en la
+                     # seccion; el texto no puede formatearlo como numero.
                      "(no cabe en la seccion: el resalto la llena)")
                   + " y el resalto se forma "
                   "DENTRO del conducto (HDS-5 num. 3.1.3), aguas abajo del "
@@ -3219,34 +3218,17 @@ def _v5_perfil_de_remanso(*, punto: PuntoCritico,
 # VC1 - Cruce de canal: borde libre del canal (Sec. 2.3)
 # ---------------------------------------------------------------------------
 
-# --- CIERRE-TESIS (2026-12-03) --- EL BORDE LIBRE DEL CANAL DECLARADO POR
-# PUNTO (`borde_libre_canal_del_punto_m` de --datos-externos). Lo fija
-# `servicio.correr_punto` solo mientras corre ese punto de la Familia C y VC1
-# lo usa en lugar del criterio 'borde_libre_canal_m' [A]. Es el resguardo que
-# el canal tiene HOY en el cruce, medido sobre su propia seccion: un dato del
-# cruce, no una eleccion dentro de la banda del baden, y por eso no pasa por
-# la sensibilidad del criterio. Sin declarar, VC1 sigue con el criterio.
-_BORDE_LIBRE_CANAL_DEL_PUNTO: ContextVar[Optional[float]] = ContextVar(
-    "borde_libre_canal_del_punto", default=None)
+# EL BORDE LIBRE DEL CANAL QUE LA OBRA DECLARA
+# (`OpcionesDeObra.borde_libre_canal_m`, dato `borde_libre_canal_del_punto_m`
+# de --datos-externos). VC1 lo usa en lugar del criterio 'borde_libre_canal_m'
+# [A]. Es el resguardo que el canal tiene HOY en el cruce, medido sobre su
+# propia seccion: un dato del cruce, no una eleccion dentro de la banda del
+# baden, y por eso no pasa por la sensibilidad del criterio. Sin declarar,
+# VC1 sigue con el criterio.
 ORIGEN_BORDE_LIBRE_DEL_PUNTO = (
     "dato externo del punto `borde_libre_canal_del_punto_m`: el resguardo que "
     "el canal tiene hoy en el cruce, medido sobre su propia seccion (la obra "
     "no puede invadir mas borde libre que el que el canal ya tiene, Sec. 2.3)")
-
-
-@contextmanager
-def borde_libre_canal_del_punto(valor: float) -> Iterator[None]:
-    """VC1 usa `valor` como borde libre del canal mientras dura el bloque."""
-    if isinstance(valor, bool) or not isinstance(valor, (int, float))             or not (valor >= 0 and math.isfinite(valor)):
-        raise DatoInvalidoError(
-            "borde_libre_canal_del_punto_m", valor=valor,
-            motivo="el borde libre del canal es una altura en metros, finita "
-                   "y no negativa")
-    token = _BORDE_LIBRE_CANAL_DEL_PUNTO.set(float(valor))
-    try:
-        yield
-    finally:
-        _BORDE_LIBRE_CANAL_DEL_PUNTO.reset(token)
 
 
 def vc1_borde_libre_canal(*, punto: PuntoCritico,
@@ -3305,7 +3287,7 @@ def vc1_borde_libre_canal(*, punto: PuntoCritico,
     - Columna vacia         -> `DatoFaltanteError`. El revisor tiene que
       CONSEGUIR la cota, no decidirla: no hay regla que la sustituya.
     """
-    del_punto = _BORDE_LIBRE_CANAL_DEL_PUNTO.get()
+    del_punto = punto.opciones.borde_libre_canal_m
     borde_libre = (del_punto if del_punto is not None
                    else ca.valor(CRITERIO_BORDE_LIBRE_CANAL))
     coronacion = punto.cota_coronacion_canal
@@ -4723,37 +4705,58 @@ DETALLE_FALTA_DESNIVEL_CANAL = (
     "el expediente no verifica que la obra no altere la rasante hidraulica")
 
 
-# --- CIERRE-TESIS (2026-12-03) --- LA CARGA DE VELOCIDAD DEL CANAL DECLARADA
-# POR PUNTO (`carga_velocidad_canal_m` de --datos-externos): v^2/2g del canal
-# en el cruce con su caudal, sobre su seccion medida. VC3 la suma a la lamina
-# aguas abajo y compara ENERGIAS: el HW de HDS-5 es una carga total con
-# velocidad de llegada nula, y en un canal rapido (Froude > 1) compararlo con
-# la lamina sin su carga de velocidad cuenta como perdida de la obra la
-# energia cinetica que el canal ya trae. El USBR (num. 2-6) suma perdidas de
-# energia. Sin declarar, VC3 sigue comparando laminas.
-_CARGA_VELOCIDAD_CANAL_DEL_PUNTO: ContextVar[Optional[float]] = ContextVar(
-    "carga_velocidad_canal_del_punto", default=None)
+# LA CARGA DE VELOCIDAD DEL CANAL (VC3): v^2/2g del canal en el cruce con su
+# caudal, sobre su seccion medida. VC3 la suma a la lamina aguas abajo y
+# compara ENERGIAS: el HW de HDS-5 es una carga total con velocidad de llegada
+# nula, y en un canal rapido (Froude > 1) compararlo con la lamina sin su
+# carga de velocidad cuenta como perdida de la obra la energia cinetica que el
+# canal ya trae. El USBR (num. 2-6) suma perdidas de energia. La calcula
+# `carga_velocidad_canal` con la seccion medida del canal
+# (`DatosDeExpediente.seccion_canal`); la obra puede reemplazarla declarando
+# `carga_velocidad_canal_m` (`OpcionesDeObra.carga_velocidad_canal_m`). Sin
+# seccion medida ni valor declarado, VC3 compara laminas.
+ORIGEN_CARGA_VELOCIDAD_DECLARADA = (
+    "dato externo del punto `carga_velocidad_canal_m`: v^2/2g del canal en el "
+    "cruce con su caudal; se suma aguas abajo y la comparacion es de energias")
 
 
-@contextmanager
-def carga_velocidad_canal_del_punto(valor: float) -> Iterator[None]:
-    """VC3 suma `valor` (v^2/2g del canal) aguas abajo mientras dura el bloque."""
-    if isinstance(valor, bool) or not isinstance(valor, (int, float)) \
-            or not (valor >= 0 and math.isfinite(valor)):
+def carga_velocidad_canal(*, Q: float, seccion: SeccionReceptor
+                          ) -> Tuple[float, float, float, float]:
+    """
+    La carga de velocidad del canal en el cruce, m: hv = v^2/(2 g), con v = Q/A
+    y A el area mojada del tirante NORMAL del canal (Manning en su seccion
+    medida, `M3.tirante_normal_trapecial`, la misma lectura que
+    `M7.remanso_canal`). Devuelve (hv, y_n, A, v).
+
+    Es la carga de velocidad del flujo uniforme del canal: con el TW igual al
+    tirante normal aguas abajo (Sec. 1.3), la energia del canal en ese punto
+    es su lamina mas hv (USBR 1978, num. 2-6, perdidas de energia).
+    """
+    from src.modulos.M3_hidraulica import (area_trapecial,
+                                           tirante_normal_trapecial)
+    if not (Q >= 0 and math.isfinite(Q)):
         raise DatoInvalidoError(
-            "carga_velocidad_canal_m", valor=valor,
-            motivo="la carga de velocidad del canal es una altura en metros, "
-                   "finita y no negativa")
-    token = _CARGA_VELOCIDAD_CANAL_DEL_PUNTO.set(float(valor))
-    try:
-        yield
-    finally:
-        _CARGA_VELOCIDAD_CANAL_DEL_PUNTO.reset(token)
+            "Q_m3s", valor=Q,
+            motivo="la carga de velocidad del canal necesita su caudal como "
+                   "un numero finito no negativo")
+    if not Q > 0:
+        return 0.0, 0.0, 0.0, 0.0
+    y_n = tirante_normal_trapecial(Q=Q, seccion=seccion)
+    A = area_trapecial(b=seccion.b_m, z=seccion.z_HV, y=y_n)
+    if not A > 0:
+        raise LimiteNumericoError(
+            "area mojada del canal", valor=A,
+            motivo="el tirante normal del canal da un area nula: la "
+                   "velocidad Q/A no se puede calcular")
+    v = Q / A
+    return v * v / (2 * G), y_n, A, v                 # literal-ok: carga de velocidad V^2/(2g)
 
 
 def vc3_rasante_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
                       HW: float, TW: float,
-                      desnivel_perfil_m: Optional[float]
+                      desnivel_perfil_m: Optional[float],
+                      hv_canal: Optional[float] = None,
+                      origen_hv: str = ""
                       ) -> Verificacion:
     """
     VC3: las perdidas de un paso de canal frente al desnivel que el perfil
@@ -4784,7 +4787,18 @@ def vc3_rasante_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
 
     Un F negativo o no finito es `DatoInvalidoError`; la carga de la clave
     externa ya lo rechaza, y esta es la segunda linea.
+
+    `hv_canal` es la carga de velocidad del canal aguas abajo, con su origen
+    (`origen_hv`): la calculada por `carga_velocidad_canal` o la que la obra
+    declara. Con ella la lamina aguas abajo lleva su v^2/2g y la diferencia es
+    de energias; con None, VC3 compara laminas.
     """
+    if hv_canal is not None and not (hv_canal >= 0
+                                     and math.isfinite(hv_canal)):
+        raise DatoInvalidoError(
+            "carga_velocidad_canal_m", valor=hv_canal, id_punto=punto.id,
+            motivo="la carga de velocidad del canal es una altura en metros, "
+                   "finita y no negativa")
     if desnivel_perfil_m is None:
         raise DatoFaltanteError(CLAVE_DESNIVEL_PERFIL_CANAL, id_punto=punto.id,
                                 detalle=DETALLE_FALTA_DESNIVEL_CANAL)
@@ -4795,7 +4809,6 @@ def vc3_rasante_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
             motivo="el desnivel que el perfil del canal provee en el cruce "
                    "es un numero finito no negativo (0 si no provee ninguno)")
     fondo = punto.cota_fondo_receptor
-    hv_canal = _CARGA_VELOCIDAD_CANAL_DEL_PUNTO.get()
     lamina_arriba = cota_entrada_msnm + HW
     lamina_abajo = fondo + TW + (hv_canal or 0.0)
     perdida = lamina_arriba - lamina_abajo
@@ -4834,9 +4847,7 @@ def vc3_rasante_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
                 Magnitud("F", desnivel_perfil_m, "m", origen_F,
                          cifras=CIFRAS_MAGNITUD))
             + ((Magnitud("hv_canal", hv_canal, "m",
-                         "dato externo del punto `carga_velocidad_canal_m`: "
-                         "v^2/2g del canal en el cruce con su caudal; se suma "
-                         "aguas abajo y la comparacion es de energias",
+                         origen_hv or ORIGEN_CARGA_VELOCIDAD_DECLARADA,
                          cifras=CIFRAS_MAGNITUD),) if hv_canal is not None
                else ()),
             resultado=Magnitud(
@@ -4873,9 +4884,14 @@ def vc3_rasante_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
                 "lamina entre la entrada (cota de fondo + HW de M4) y aguas "
                 "abajo (fondo del canal + TW), sin la carga de velocidad de "
                 "aproximacion."
-                + (" Con la carga de velocidad del canal declarada por punto, "
-                   "la lamina aguas abajo lleva su v^2/2g y la diferencia es "
-                   "de energias." if hv_canal is not None else "")),
+                + ((" Con la carga de velocidad del canal declarada por "
+                    "punto, la lamina aguas abajo lleva su v^2/2g y la "
+                    "diferencia es de energias."
+                    if origen_hv in ("", ORIGEN_CARGA_VELOCIDAD_DECLARADA)
+                    else " Con la carga de velocidad del canal calculada con "
+                    "su caudal y su seccion medida, la lamina aguas abajo "
+                    "lleva su v^2/2g y la diferencia es de energias.")
+                   if hv_canal is not None else "")),
         ),
     )
 
@@ -4893,12 +4909,40 @@ def pieza_vc3(*, punto: PuntoCritico, resultado: ResultadoHidraulico,
     """
     if punto.familia is not Familia.C:
         return None
+    hv_canal, origen_hv = carga_velocidad_del_canal_del_punto(
+        punto=punto, Q=resultado.Q,
+        seccion=None if expediente is None else expediente.seccion_canal)
     return vc3_rasante_canal(
         punto=punto, cota_entrada_msnm=cota_de_entrada(punto).valor,
         HW=resultado.HW,
         TW=resultado.TW_m if resultado.TW_m is not None else 0.0,
         desnivel_perfil_m=(None if expediente is None
-                           else expediente.desnivel_perfil_canal_m))
+                           else expediente.desnivel_perfil_canal_m),
+        hv_canal=hv_canal, origen_hv=origen_hv)
+
+
+def carga_velocidad_del_canal_del_punto(
+        *, punto: PuntoCritico, Q: float,
+        seccion: Optional[SeccionReceptor]) -> Tuple[Optional[float], str]:
+    """
+    La carga de velocidad del canal que VC3 usa en ESE punto, con su origen:
+    la que la obra declara (`OpcionesDeObra.carga_velocidad_canal_m`), que
+    reemplaza a la calculada; si no, la calculada con el caudal del canal y su
+    seccion medida (`carga_velocidad_canal`); y si tampoco hay seccion
+    medida, None (VC3 compara laminas).
+    """
+    declarada = punto.opciones.carga_velocidad_canal_m
+    if declarada is not None:
+        return declarada, ORIGEN_CARGA_VELOCIDAD_DECLARADA
+    if seccion is None:
+        return None, ""
+    hv, y_n, A, v = carga_velocidad_canal(Q=Q, seccion=seccion)
+    return hv, (f"v^2/2g del canal calculada con su caudal Q = {Q:.3f} m3/s "
+                f"en su seccion medida (`seccion_receptor_medida`): tirante "
+                f"normal y_n = {y_n:.3f} m (Manning), A = {A:.3f} m2, "
+                f"v = {v:.3f} m/s; se suma aguas abajo y la comparacion es de "
+                "energias (la obra puede reemplazarla con "
+                "`carga_velocidad_canal_m`)")
 
 
 

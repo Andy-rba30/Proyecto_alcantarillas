@@ -272,9 +272,7 @@ from __future__ import annotations
 import dataclasses
 import math
 import numbers
-from contextlib import contextmanager
-from contextvars import ContextVar
-from typing import Any, Iterator, Optional, Tuple, Union
+from typing import Any, Optional, Tuple, Union
 
 from src import criterios_adoptados as ca
 from src import datos_sitio as ds
@@ -852,6 +850,14 @@ def espesor_pared(material: Material, D: float) -> float:
     series -- 900 + 150k mm -- sigue siendo la trampa.
     """
     if material.forma is FormaSeccion.RECTANGULAR:
+        # El canto que la OBRA declara gana sobre el del proyecto (ver
+        # `con_canto_de_la_obra`): es la misma magnitud, con su banda ya
+        # comprobada en la puerta, y sin el no se lee el criterio.
+        if material.espesor_marco_m is not None:
+            return _espesor_valido(
+                DATO_ESPESOR_PARED_CAJON_DE_LA_OBRA, material.espesor_marco_m,
+                que_es="el canto del marco que la obra declara es UN escalar "
+                       "en metros")
         # `ca.valor` levanta CriterioPendienteError mientras siga sin valor, y
         # ese es el camino normal hoy. Si se declara, devuelve el espesor
         # adoptado: un escalar en metros, no una tabla por diametro -- un
@@ -979,6 +985,12 @@ def procedencia_del_espesor(material: Material) -> Tuple[str, str, str]:
     revisor buscandolo en la ficha de un criterio que es un dict de dicts.
     """
     if material.forma is FormaSeccion.RECTANGULAR:
+        if material.espesor_marco_m is not None:
+            return ("espesor de pared del marco que la obra declara "
+                    f"(`{DATO_ESPESOR_PARED_CAJON_DE_LA_OBRA}` de "
+                    "--datos-externos, dentro de la banda del criterio "
+                    f"'{CRITERIO_ESPESOR_PARED_CAJON}')", "",
+                    DATO_ESPESOR_PARED_CAJON_DE_LA_OBRA)
         return ("espesor de pared del marco, escalar declarado por el "
                 "proyectista", "", CRITERIO_ESPESOR_PARED_CAJON)
     declarados = _valor_si_declarado(CRITERIO_ESPESOR_PARED) or {}
@@ -2474,36 +2486,19 @@ def _fila_manning(tipo: TipoMaterial, forma: FormaSeccion) -> str:
 # Filtro de candidatos
 # ---------------------------------------------------------------------------
 
-# --- CIERRE-TESIS (2026-12-03) --- EL MARCO DECLARADO POR PUNTO EN LAS
-# FAMILIAS A Y B (`conducto_marco_del_punto` de --datos-externos). Lo fija
-# `servicio.correr_punto` solo mientras corre ese punto: el catalogo es
-# entonces el marco de concreto reforzado de la Familia C (la grilla
-# 'secciones_cajon_normalizadas'), y el resto del calculo -- V5 del remanso,
-# V7, V8, la estructura del marco y el cabezal -- corre igual. Es la
-# alternativa que el Manual nombra para el suelo de fundacion deficiente y la
-# que da una carga menor que el tubo con el mismo area cuando la altura
-# disponible bajo la subrasante es poca. Sin declarar, A y B prueban tubos.
-_MARCO_DEL_PUNTO: ContextVar[bool] = ContextVar("conducto_marco_del_punto",
-                                                default=False)
-
-
-@contextmanager
-def conducto_marco_del_punto(activo: bool) -> Iterator[None]:
-    """El punto prueba el marco de concreto mientras dura el bloque."""
-    if not isinstance(activo, bool):
-        raise DatoInvalidoError(
-            "conducto_marco_del_punto", valor=activo,
-            motivo="se espera true o false: si el punto prueba el marco de "
-                   "concreto en lugar de los tubos")
-    token = _MARCO_DEL_PUNTO.set(activo)
-    try:
-        yield
-    finally:
-        _MARCO_DEL_PUNTO.reset(token)
-
-
 def _prueba_marco(punto: PuntoCritico) -> bool:
-    return punto.familia is Familia.C or _MARCO_DEL_PUNTO.get()
+    """
+    Si el punto prueba el marco de concreto en lugar de los tubos: siempre en
+    la Familia C (Sec. 2.3), y en las Familias A y B cuando la obra lo
+    declara (`OpcionesDeObra.conducto_marco`, dato `conducto_marco_del_punto`
+    de --datos-externos). Con el marco declarado el catalogo es la grilla
+    'secciones_cajon_normalizadas', y el resto del calculo -- V5 del remanso,
+    V7, V8, la estructura del marco y el cabezal -- corre igual. Es la
+    alternativa que el Manual nombra para el suelo de fundacion deficiente
+    (num. 4.1.1.3.4 a)) y la que da una carga menor que el tubo con la misma
+    area cuando la altura bajo la subrasante es poca.
+    """
+    return punto.familia is Familia.C or punto.opciones.conducto_marco is True
 
 
 def tipos_candidatos(punto: PuntoCritico) -> Tuple[TipoMaterial, ...]:
@@ -2555,9 +2550,41 @@ def materiales_candidatos(
     excluidos = () if durabilidad is None else durabilidad.excluidos
     forma = (FormaSeccion.RECTANGULAR if _prueba_marco(punto)
              else FormaSeccion.CIRCULAR)
-    return tuple(catalogo(tipo, forma=forma)
+    return tuple(con_canto_de_la_obra(catalogo(tipo, forma=forma), punto)
                  for tipo in tipos_candidatos(punto)
                  if tipo not in excluidos)
+
+
+def con_canto_de_la_obra(material: Material, punto: PuntoCritico) -> Material:
+    """
+    El marco con el canto que la obra declara
+    (`OpcionesDeObra.espesor_pared_cajon_m`), o el material tal cual: un tubo
+    no lee ese dato y una obra que no lo declara sigue con el criterio
+    'espesor_pared_cajon'. El valor ya paso la banda del criterio en la puerta
+    (`servicio._dato_externo`); `espesor_pared` lo vuelve a exigir finito y
+    positivo.
+    """
+    canto = punto.opciones.espesor_pared_cajon_m
+    if canto is None or material.forma is not FormaSeccion.RECTANGULAR:
+        return material
+    return dataclasses.replace(material, espesor_marco_m=canto)
+
+
+# El nombre del dato de la obra que fija el canto del marco, para los
+# mensajes que dicen que declarar (M7, M8).
+DATO_ESPESOR_PARED_CAJON_DE_LA_OBRA = "espesor_pared_cajon_del_punto_m"
+
+
+def clave_del_canto(material: Material) -> str:
+    """
+    Donde se corrige el canto de ESE marco: el dato de la obra si lo declara,
+    o el criterio 'espesor_pared_cajon'. Lo usan los mensajes que piden otro
+    canto (el portico que no cierra, la geometria), para que no manden a
+    declarar el criterio del proyecto cuando el canto es el de la obra.
+    """
+    return (DATO_ESPESOR_PARED_CAJON_DE_LA_OBRA
+            if material.espesor_marco_m is not None
+            else CRITERIO_ESPESOR_PARED_CAJON)
 
 
 # ---------------------------------------------------------------------------

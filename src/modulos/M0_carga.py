@@ -60,9 +60,11 @@ from src.tolerancias import TOL_UMBRAL_NORMATIVO
 # Encabezado de Sec. 1.2
 # ---------------------------------------------------------------------------
 # Se deriva de PuntoCritico en vez de reescribirse, para que columna y campo no
-# puedan divergir. Los campos derivados no son columnas: M0 los construye.
+# puedan divergir. Los campos derivados no son columnas: M0 los construye, y
+# `opciones` (lo que el proyectista declara de la obra en --datos-externos)
+# lo llena el servicio; M0 lo deja vacio.
 
-CAMPOS_DERIVADOS = ("progresiva_display", "pendientes_externos")
+CAMPOS_DERIVADOS = ("progresiva_display", "pendientes_externos", "opciones")
 
 COLUMNAS: Tuple[str, ...] = tuple(
     f.name for f in fields(PuntoCritico) if f.name not in CAMPOS_DERIVADOS

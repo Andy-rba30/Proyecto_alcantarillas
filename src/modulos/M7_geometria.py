@@ -312,7 +312,8 @@ from src.modelos import (CIFRAS_FINA, CIFRAS_MAGNITUD,
                      exigir_seccion_coherente,
                      PuntoCritico, ResultadoHidraulico, TamizadoRasante,
                      TipoDeVeredicto, Umbral, Veredicto, Verificacion, paso)
-from src.modulos.M2_material import espesor_pared, numero_de_celdas
+from src.modulos.M2_material import (clave_del_canto, espesor_pared,
+                                     numero_de_celdas)
 from src.modulos.M5_verificaciones import (CRITERIO_PENDIENTE_MAXIMA,
                                        CRITERIO_PENDIENTE_MINIMA,
                                        CRITERIO_REGIMEN_V2B,
@@ -2484,7 +2485,10 @@ def geometria_marco(*, punto: PuntoCritico, material: Material,
                                 seccion=seccion)
     base = entrada.valor - t
     relleno = punto.cota_subrasante - clave_exterior
-    procedencia_t = "criterio 'espesor_pared_cajon' [A]"
+    procedencia_t = ("criterio 'espesor_pared_cajon' [A]"
+                     if material.espesor_marco_m is None else
+                     f"dato de la obra '{clave_del_canto(material)}', dentro "
+                     "de la banda del criterio 'espesor_pared_cajon' [A]")
     paso_marco = paso(
         "F7.MARCO",
         codigo="7.B.M",

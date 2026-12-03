@@ -101,14 +101,16 @@ diferencia importa porque se corrigen en sitios distintos:
       inspeccion del cauce: si arrastra palizada, troncos o material de
       cauce), que lee V6 con mas de una celda: con `false` acepta la
       multicelda (Manual, num. 4.1.1.3.4 a)).
-      Y, desde el cierre de la tesis (2026-12-03), cuatro por punto,
-      opcionales y solo por el JSON: `borde_libre_canal_del_punto_m` (m; el
-      borde libre que el canal tiene hoy, que gana sobre el del criterio en
-      VC1), `carga_velocidad_canal_m` (m; v^2/2g del canal, que VC3 suma
-      para comparar energias), `conducto_marco_del_punto` (booleano: la
-      seccion del punto es un marco aunque la familia vaya con tubos) y
-      `espesor_pared_cajon_del_punto_m` (m; el canto del marco del punto,
-      que gana sobre el criterio 'espesor_pared_cajon').
+      Y las OPCIONES DE LA OBRA, por punto, opcionales y solo por el JSON
+      (viajan con el punto: `PuntoCritico.opciones`):
+      `borde_libre_canal_del_punto_m` (m; el borde libre que el canal tiene
+      hoy, que gana sobre el del criterio en VC1), `carga_velocidad_canal_m`
+      (m; v^2/2g del canal declarado a mano: sin el, VC3 lo calcula con el
+      caudal y la `seccion_receptor_medida` del canal),
+      `conducto_marco_del_punto` (booleano: la seccion de la obra es un marco
+      aunque la familia vaya con tubos) y `espesor_pared_cajon_del_punto_m`
+      (m; el canto del marco de la obra, que gana sobre el criterio
+      'espesor_pared_cajon').
   (b) COLUMNAS QUE UNA FAMILIA DEJA VACIAS POR TABLERO. `Q_m3s` y `S_cauce`.
       La columna existe y para la Familia C va vacia a proposito
       (`M0_carga._VACIAS_FAMILIA_C`): su valor no lo tiene quien escribe el

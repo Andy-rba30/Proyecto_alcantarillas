@@ -285,7 +285,8 @@ from src.modelos import (CIFRAS_FACTOR, CIFRAS_FINA, CIFRAS_MAGNITUD,
                          ResultadoEstructural, Seccion, SeccionCircular,
                          SeccionRectangular, TipoDeVeredicto,
                          TipoMaterial, Umbral, Verificacion, Veredicto, paso)
-from src.modulos.M2_material import espesor_pared, numero_de_celdas
+from src.modulos.M2_material import (clave_del_canto, espesor_pared,
+                                     numero_de_celdas)
 from src.tolerancias import ITERACIONES_MAX_CANTO_PORTICO   # dictamen Fable
 from src.tolerancias import (DIVISIONES_MIEMBRO_PORTICO,
                              POSICIONES_CARGA_VIVA_POR_CELDA, TOL_BRENT,
@@ -4904,7 +4905,7 @@ def _con_el_canto_que_cierra(d: DisenoPortico, *, punto: PuntoCritico,
         formula_cita_id="AASHTO_LRFD_9.12.11.5.1",
         citas_textuales=("AASHTO_LRFD_9.12.11.5.1",),
         sustitucion=(
-            Magnitud("t_0", t0, "m", f"'{CRITERIO_ESPESOR_CAJON}' [A], el "
+            Magnitud("t_0", t0, "m", f"'{clave_del_canto(material)}', el "
                      "canto de la geometria del programa", cifras=CIFRAS_MAGNITUD),
             Magnitud("paso", paso_m, "m", "'dimensionamiento_zapata_cabezal' "
                      "[A], el paso del cabezal", cifras=CIFRAS_MAGNITUD),
@@ -4923,7 +4924,7 @@ def _con_el_canto_que_cierra(d: DisenoPortico, *, punto: PuntoCritico,
             explicacion="busqueda, no verificacion: el canto no se adopta"),
         nota_del_proyecto=(
             f"Con {t0:.2f} m el portico incumple {', '.join(incumplidas)}. "
-            + (f"Declarar '{CRITERIO_ESPESOR_CAJON}' = {cierra:.2f} m (el "
+            + (f"Declarar '{clave_del_canto(material)}' = {cierra:.2f} m (el "
                "menor de la grilla que cierra) y repetir la corrida: el "
                "canto mueve la clave fisica, V4, V7 "
                "y G1, que se verifican con la geometria del programa."
@@ -4958,13 +4959,18 @@ def exigir_distribucion_del_portico(portico: DisenoPortico,
 
 
 def exigir_canto_del_portico(portico: DisenoPortico,
-                             id_punto: Optional[str] = None) -> None:
+                             id_punto: Optional[str] = None,
+                             clave_canto: str = CRITERIO_ESPESOR_CAJON
+                             ) -> None:
     """
     --- VE-7 lote B, B5 --- El BLOQUEO del portico que no cumple: dice que
     canto declarar ('espesor_pared_cajon' >= X y repetir) o que ninguno de
     la grilla cierra. `DatoInvalidoError` sobre el criterio: el valor
     declarado no cierra el portico y lo que hay que hacer es corregirlo. Con
     el portico que cumple, no hace nada.
+
+    `clave_canto` es donde se corrige el canto de ese marco: el criterio, o
+    el dato de la obra si la obra declara su canto (`M2.clave_del_canto`).
     """
     if portico.cumple:
         return
@@ -4973,7 +4979,7 @@ def exigir_canto_del_portico(portico: DisenoPortico,
     t0 = portico.geometria.t_losa_superior_m
     if portico.canto_que_cierra_m is not None:
         motivo = (f"el portico del marco no cumple {', '.join(incumplidas)} "
-                  f"con {t0:.2f} m: declarar '{CRITERIO_ESPESOR_CAJON}' = "
+                  f"con {t0:.2f} m: declarar '{clave_canto}' = "
                   f"{portico.canto_que_cierra_m:.2f} m (el menor de la "
                   "grilla que cierra) y repetir (el canto mueve la clave, "
                   "V4, V7 y G1: no se adopta solo)")
@@ -4983,7 +4989,7 @@ def exigir_canto_del_portico(portico: DisenoPortico,
                   f"con {t0:.2f} m y ningun canto uniforme de la grilla lo "
                   "cierra" + (f" (buscado hasta {hasta:.2f} m)"
                               if hasta is not None else ""))
-    raise DatoInvalidoError(campo=CRITERIO_ESPESOR_CAJON, valor=t0,
+    raise DatoInvalidoError(campo=clave_canto, valor=t0,
                             id_punto=id_punto, motivo=motivo)
 
 

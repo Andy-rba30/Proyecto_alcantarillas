@@ -68,6 +68,8 @@ from src.modelos.base import (
     RegimenBarril, TipoDePerfil, CondicionRasante, CondicionAnalisis,
     GobiernaEspaciamiento, RegimenEntrada, PuntoCritico, CotaDeEntrada,
     REGLA_FONDO_IGUAL_AL_TERRENO, AVISO_FONDO_ENTRADA_ADOPTADO,
+    OpcionesDeObra, EMBOCADURA_ESCUADRA, EMBOCADURA_BISEL, EMBOCADURA_ALETAS,
+    EMBOCADURA_MITERED, EMBOCADURAS_DE_OBRA,
 )
 from src.modelos.memoria import (
     EstadoDeVerificacion, Verificacion, CIFRAS_MAGNITUD, CIFRAS_FINA,

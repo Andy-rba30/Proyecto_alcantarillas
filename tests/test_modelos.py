@@ -35,9 +35,10 @@ DIRECTORIO_TESTS = Path(__file__).resolve().parent
 CSV_VALIDO = DIRECTORIO_TESTS / "ejemplo_puntos.csv"
 CSV_INVALIDO = DIRECTORIO_TESTS / "ejemplo_puntos_invalido.csv"
 
-# Campos de PuntoCritico que M0 deriva y que no son columnas del CSV (Sec. 1.2):
-# la notacion vial de la progresiva y la marca de datos pendientes de terceros.
-DERIVADOS = {"progresiva_display", "pendientes_externos"}
+# Campos de PuntoCritico que no son columnas del CSV (Sec. 1.2): la notacion
+# vial de la progresiva y la marca de datos pendientes de terceros, que deriva
+# M0, y las opciones de la obra, que llena el servicio desde --datos-externos.
+DERIVADOS = {"progresiva_display", "pendientes_externos", "opciones"}
 
 
 def _encabezado(ruta: Path):

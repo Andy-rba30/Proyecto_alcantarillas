@@ -375,3 +375,9 @@ class DatosDeExpediente:
     # la inspeccion del cauce), con su origen. None si no se declaro.
     arrastre_de_solidos: Optional[bool] = None
     origen_arrastre: str = ""
+    # --- generalizar-opciones-obra --- VC3 (Familia C): la seccion MEDIDA
+    # del canal (`seccion_receptor_medida` de --datos-externos, que en un paso
+    # de canal es la del mismo canal), para que VC3 calcule la carga de
+    # velocidad del canal con su caudal. None si no se declaro: VC3 compara
+    # laminas, salvo que la obra declare `carga_velocidad_canal_m`.
+    seccion_canal: Optional["SeccionReceptor"] = None
