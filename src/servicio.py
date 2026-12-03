@@ -64,6 +64,7 @@ programa se propaga con su traza.
 
 from __future__ import annotations
 
+from contextlib import ExitStack
 import copy
 import json
 import math
@@ -191,6 +192,11 @@ from src.modulos.M7_geometria import (aviso_de_pendiente,
 # `cota_clave` (MAT-D4), que por eso tambien vive en M5.
 from src.modulos.M5_verificaciones import altura_relleno_sobre_clave
 from src.modulos.M5_verificaciones import cota_de_entrada   # --- T-6 ---
+from src.modulos.M2_material import (                  # --- CIERRE-TESIS ---
+    conducto_marco_del_punto)
+from src.modulos.M5_verificaciones import (            # --- CIERRE-TESIS ---
+    CRITERIO_BORDE_LIBRE_CANAL, borde_libre_canal_del_punto,
+    carga_velocidad_canal_del_punto)
 from src.modulos.M8_estructural import (CODIGOS_FASE_8,
                                         DIFERIDOS_QUE_EL_PORTICO_CIERRA,
                                         cama_apoyo_relleno_lateral,
@@ -581,6 +587,13 @@ EXTERNOS_CON_VIA_ALTERNA += ("ancho_tributario_m", "S_cuneta")
 # tramo del lado de progresivas mayores no es falta nunca: sin el, el tramo
 # de ese lado se avisa como hoy y nada se detiene.
 EXTERNOS_CON_VIA_ALTERNA += ("Sx_bordillo", "fin_tramo_cuneta_km")
+# --- Cierre de la tesis (2026-12-03) --- Las cuatro claves por punto son
+# OPCIONALES y ninguna falta detiene nada: sin el borde libre del canal VC1
+# toma el del criterio 'borde_libre_canal_m'; sin la carga de velocidad VC3
+# compara tirantes como antes; sin la bandera de marco rige el tipo de
+# conducto de la familia; y sin el canto del punto rige 'espesor_pared_cajon'.
+EXTERNOS_CON_VIA_ALTERNA += ("borde_libre_canal_del_punto_m", "carga_velocidad_canal_m",
+                             "conducto_marco_del_punto", "espesor_pared_cajon_del_punto_m")
 # --- T-9 (correcciones, H2) --- `inicio_tramo_cuneta_km` SALE de esta lista:
 # un alivio sin extremo deja VB1 sin evaluar y eso es un `Bloqueo` que espera
 # ese dato, de modo que el pre-vuelo tiene regla propia para el
@@ -979,6 +992,40 @@ CLAVE_DESNIVEL_PERFIL_CANAL = "desnivel_perfil_canal_m"
 CLAVES_EXTERNAS += (CLAVE_DESNIVEL_PERFIL_CANAL,)
 CLAVES_QUE_ADMITEN_CERO += (CLAVE_DESNIVEL_PERFIL_CANAL,)
 FAMILIAS_QUE_USAN[CLAVE_DESNIVEL_PERFIL_CANAL] = (Familia.C,)
+# --- CIERRE-TESIS (2026-12-03) --- VC1 (Familia C): el borde libre del canal
+# DECLARADO POR PUNTO. Mientras corre ESTE punto (`correr_punto`) VC1 lo usa
+# en lugar del criterio 'borde_libre_canal_m' [A] (M5,
+# `borde_libre_canal_del_punto`): el resguardo que el canal tiene hoy en el
+# cruce, medido sobre su propia seccion (`seccion_receptor_medida`), en vez
+# del 0.30-0.50 m del baden, que en canales de 0.30 a 0.60 m de alto no deja
+# ninguna carga. No pasa por la banda del criterio: es un dato del cruce, no
+# una eleccion dentro de ella. Opcional; admite el cero (resguardo nulo).
+CLAVE_BORDE_LIBRE_CANAL_DEL_PUNTO = "borde_libre_canal_del_punto_m"
+CLAVES_EXTERNAS += (CLAVE_BORDE_LIBRE_CANAL_DEL_PUNTO,)
+CLAVES_QUE_ADMITEN_CERO += (CLAVE_BORDE_LIBRE_CANAL_DEL_PUNTO,)
+FAMILIAS_QUE_USAN[CLAVE_BORDE_LIBRE_CANAL_DEL_PUNTO] = (Familia.C,)
+# --- CIERRE-TESIS (2026-12-03) --- VC3 (Familia C): la carga de velocidad del
+# canal en el cruce, v^2/2g con su caudal sobre su seccion medida. VC3 la suma
+# a la lamina aguas abajo y compara energias (M5,
+# `carga_velocidad_canal_del_punto`). Opcional; admite el cero.
+CLAVE_CARGA_VELOCIDAD_CANAL = "carga_velocidad_canal_m"
+CLAVES_EXTERNAS += (CLAVE_CARGA_VELOCIDAD_CANAL,)
+CLAVES_QUE_ADMITEN_CERO += (CLAVE_CARGA_VELOCIDAD_CANAL,)
+FAMILIAS_QUE_USAN[CLAVE_CARGA_VELOCIDAD_CANAL] = (Familia.C,)
+# --- CIERRE-TESIS (2026-12-03) --- Familias A y B: el punto prueba el MARCO
+# de concreto (grilla 'secciones_cajon_normalizadas') en lugar de los tubos
+# (M2, `conducto_marco_del_punto`). true o false; sin declarar, tubos.
+CLAVE_CONDUCTO_MARCO = "conducto_marco_del_punto"
+CLAVES_EXTERNAS += (CLAVE_CONDUCTO_MARCO,)
+FAMILIAS_QUE_USAN[CLAVE_CONDUCTO_MARCO] = (Familia.A, Familia.B)
+CLAVES_BOOLEANAS += (CLAVE_CONDUCTO_MARCO,)
+# --- CIERRE-TESIS (2026-12-03) --- El espesor de pared del marco POR PUNTO:
+# mientras corre ese punto pisa en caliente 'espesor_pared_cajon' [A] (la
+# misma guardia que la embocadura del marco), de modo que el marco grande que
+# pide mas canto (A2) no engrosa los chicos. Pasa por la banda del criterio.
+CLAVE_ESPESOR_PARED_DEL_PUNTO = "espesor_pared_cajon_del_punto_m"
+CRITERIO_ESPESOR_PARED_CAJON = "espesor_pared_cajon"
+CLAVES_EXTERNAS += (CLAVE_ESPESOR_PARED_DEL_PUNTO,)
 # --- VE-5 (lote m45, item 18; fichas EXT-2-01 y T3-05) --- V6: SI EL CAUCE
 # DEL PUNTO ARRASTRA palizada, troncos o material de cauce. El Manual (num.
 # 4.1.1.3.4 a), pag. impresa 72, PDF 75; cita MC_HHD.4.1.1.3.4a#MULTIPLES)
@@ -5262,7 +5309,81 @@ def correr_punto(punto: PuntoCritico, externos: DatosExternos,
     al salir -- tambien con excepcion -- el proceso vuelve a lo que habia: la
     declaracion en caliente previa, o el archivo (`try/finally`). En otra
     familia no se aplica (el tubo no lee esas filas) y se avisa.
+
+    --- CIERRE-TESIS (2026-12-03) --- `borde_libre_canal_del_punto_m`
+    reemplaza en VC1 a 'borde_libre_canal_m' mientras corre ESTE punto de la
+    Familia C (variable de contexto de M5, que se restaura al salir), y deja
+    un aviso de expediente que lo dice.
     """
+    espesor = externos.valor(punto.id, CLAVE_ESPESOR_PARED_DEL_PUNTO)
+    if espesor is not None:
+        previos = ca.valores_dinamicos()
+        try:
+            ca.establecer_valor_dinamico(CRITERIO_ESPESOR_PARED_CAJON,
+                                         float(espesor))
+            informe = _correr_punto_marco_y_canal(punto, externos, alcance,
+                                                  hidrologia, tramo)
+        finally:
+            if CRITERIO_ESPESOR_PARED_CAJON in previos:
+                ca.establecer_valor_dinamico(
+                    CRITERIO_ESPESOR_PARED_CAJON,
+                    previos[CRITERIO_ESPESOR_PARED_CAJON])
+            else:
+                ca.quitar_valor_dinamico(CRITERIO_ESPESOR_PARED_CAJON)
+        informe.avisos_de_expediente.append(
+            f"{punto.id}: espesor de pared del marco declarado por punto "
+            f"('{CLAVE_ESPESOR_PARED_DEL_PUNTO}' = {float(espesor):.2f} m)")
+        return informe
+    return _correr_punto_marco_y_canal(punto, externos, alcance, hidrologia,
+                                       tramo)
+
+
+def _correr_punto_marco_y_canal(punto: PuntoCritico, externos: DatosExternos,
+                                alcance: str = ALCANCE_EXPEDIENTE,
+                                hidrologia: Optional[EntradaHidrologica] = None,
+                                tramo: Optional[Any] = None) -> InformePunto:
+    """El marco en A y B y el canal de la Familia C, declarados por punto."""
+    marco = externos.valor(punto.id, CLAVE_CONDUCTO_MARCO)
+    if marco is not None and punto.familia is not Familia.C:
+        with conducto_marco_del_punto(bool(marco)):
+            informe = _correr_punto_con_embocadura(punto, externos, alcance,
+                                                   hidrologia, tramo)
+        if marco:
+            informe.avisos_de_expediente.append(
+                f"{punto.id}: prueba el marco de concreto en lugar de los "
+                f"tubos ('{CLAVE_CONDUCTO_MARCO}' = true)")
+        return informe
+    borde_libre = externos.valor(punto.id, CLAVE_BORDE_LIBRE_CANAL_DEL_PUNTO)
+    hv_canal = externos.valor(punto.id, CLAVE_CARGA_VELOCIDAD_CANAL)
+    if punto.familia is not Familia.C or (borde_libre is None
+                                           and hv_canal is None):
+        return _correr_punto_con_embocadura(punto, externos, alcance,
+                                            hidrologia, tramo)
+    with ExitStack() as pila:
+        if borde_libre is not None:
+            pila.enter_context(borde_libre_canal_del_punto(float(borde_libre)))
+        if hv_canal is not None:
+            pila.enter_context(carga_velocidad_canal_del_punto(float(hv_canal)))
+        informe = _correr_punto_con_embocadura(punto, externos, alcance,
+                                               hidrologia, tramo)
+    if borde_libre is not None:
+        informe.avisos_de_expediente.append(
+            f"{punto.id}: VC1 con el borde libre del canal declarado por punto "
+            f"('{CLAVE_BORDE_LIBRE_CANAL_DEL_PUNTO}' = {float(borde_libre):.3f}"
+            f" m), en lugar del criterio '{CRITERIO_BORDE_LIBRE_CANAL}'")
+    if hv_canal is not None:
+        informe.avisos_de_expediente.append(
+            f"{punto.id}: VC3 compara energias: suma aguas abajo la carga de "
+            f"velocidad del canal ('{CLAVE_CARGA_VELOCIDAD_CANAL}' = "
+            f"{float(hv_canal):.3f} m)")
+    return informe
+
+
+def _correr_punto_con_embocadura(punto: PuntoCritico, externos: DatosExternos,
+                                 alcance: str = ALCANCE_EXPEDIENTE,
+                                 hidrologia: Optional[EntradaHidrologica] = None,
+                                 tramo: Optional[Any] = None) -> InformePunto:
+    """La parte de `correr_punto` que aplica la embocadura del marco."""
     declarada = externos.valor(punto.id, CLAVE_EMBOCADURA_CAJON_DEL_PUNTO)
     if declarada is None:
         return _correr_punto(punto, externos, alcance, hidrologia, tramo)

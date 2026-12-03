@@ -160,6 +160,10 @@ si no se declara:
 | `seccion_cauce_aproximacion` | no | objeto | — | A, B | nada a nivel de perfil; a expediente, con `remanso_derecho_via` declarado, V5 se detiene |
 | `longitud_cresta_desborde_m` | no | número | — | las tres | nada a nivel de perfil; a expediente, con `umbral_no_colapso_evento_extremo` declarado, V8 se detiene |
 | `desnivel_perfil_canal_m` | no | número | — | C | el pre-vuelo la lista como falta |
+| `borde_libre_canal_del_punto_m` | no | número | — | C | el programa la resuelve por otra vía |
+| `carga_velocidad_canal_m` | no | número | — | C | el programa la resuelve por otra vía |
+| `conducto_marco_del_punto` | no | booleano | — | A, B | es opcional: sin ella no se afirma nada |
+| `espesor_pared_cajon_del_punto_m` | no | número | — | las tres | el programa la resuelve por otra vía |
 | `arrastre_de_solidos` | no | booleano | — | las tres | es opcional: sin ella no se afirma nada |
 <!-- fin: externos -->
 

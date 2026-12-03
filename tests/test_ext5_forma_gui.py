@@ -116,7 +116,11 @@ SEIS_EXTERNAS = ("luz_m", "TW_m", "longitud_m", "S_conducto",
                  # Fase 10 con bordillo (2026-12-02): la pendiente transversal
                  # junto al bordillo y el fin del tramo del lado de
                  # progresivas mayores.
-                 "Sx_bordillo", "fin_tramo_cuneta_km")
+                 "Sx_bordillo", "fin_tramo_cuneta_km",
+                 # Cierre de la tesis (2026-12-03): las cuatro por punto de
+                 # VC1, VC3, el tipo de conducto y el canto del marco.
+                 "borde_libre_canal_del_punto_m", "carga_velocidad_canal_m",
+                 "conducto_marco_del_punto", "espesor_pared_cajon_del_punto_m")
 
 
 def _formas_de(clave):

@@ -272,7 +272,9 @@ from __future__ import annotations
 import dataclasses
 import math
 import numbers
-from typing import Any, Optional, Tuple, Union
+from contextlib import contextmanager
+from contextvars import ContextVar
+from typing import Any, Iterator, Optional, Tuple, Union
 
 from src import criterios_adoptados as ca
 from src import datos_sitio as ds
@@ -2472,6 +2474,38 @@ def _fila_manning(tipo: TipoMaterial, forma: FormaSeccion) -> str:
 # Filtro de candidatos
 # ---------------------------------------------------------------------------
 
+# --- CIERRE-TESIS (2026-12-03) --- EL MARCO DECLARADO POR PUNTO EN LAS
+# FAMILIAS A Y B (`conducto_marco_del_punto` de --datos-externos). Lo fija
+# `servicio.correr_punto` solo mientras corre ese punto: el catalogo es
+# entonces el marco de concreto reforzado de la Familia C (la grilla
+# 'secciones_cajon_normalizadas'), y el resto del calculo -- V5 del remanso,
+# V7, V8, la estructura del marco y el cabezal -- corre igual. Es la
+# alternativa que el Manual nombra para el suelo de fundacion deficiente y la
+# que da una carga menor que el tubo con el mismo area cuando la altura
+# disponible bajo la subrasante es poca. Sin declarar, A y B prueban tubos.
+_MARCO_DEL_PUNTO: ContextVar[bool] = ContextVar("conducto_marco_del_punto",
+                                                default=False)
+
+
+@contextmanager
+def conducto_marco_del_punto(activo: bool) -> Iterator[None]:
+    """El punto prueba el marco de concreto mientras dura el bloque."""
+    if not isinstance(activo, bool):
+        raise DatoInvalidoError(
+            "conducto_marco_del_punto", valor=activo,
+            motivo="se espera true o false: si el punto prueba el marco de "
+                   "concreto en lugar de los tubos")
+    token = _MARCO_DEL_PUNTO.set(activo)
+    try:
+        yield
+    finally:
+        _MARCO_DEL_PUNTO.reset(token)
+
+
+def _prueba_marco(punto: PuntoCritico) -> bool:
+    return punto.familia is Familia.C or _MARCO_DEL_PUNTO.get()
+
+
 def tipos_candidatos(punto: PuntoCritico) -> Tuple[TipoMaterial, ...]:
     """
     Los TIPOS de material que la familia del punto admite (Sec. 2.3 y 3.4),
@@ -2480,7 +2514,7 @@ def tipos_candidatos(punto: PuntoCritico) -> Tuple[TipoMaterial, ...]:
     `matriz_durabilidad`, que necesita saber a que materiales les aplica una
     regla sin exigir antes los criterios del cajon.
     """
-    if punto.familia is Familia.C:
+    if _prueba_marco(punto):
         return (TipoMaterial.CONCRETO_REFORZADO,)
     return tuple(TipoMaterial)
 
@@ -2519,7 +2553,7 @@ def materiales_candidatos(
     docstring del modulo.
     """
     excluidos = () if durabilidad is None else durabilidad.excluidos
-    forma = (FormaSeccion.RECTANGULAR if punto.familia is Familia.C
+    forma = (FormaSeccion.RECTANGULAR if _prueba_marco(punto)
              else FormaSeccion.CIRCULAR)
     return tuple(catalogo(tipo, forma=forma)
                  for tipo in tipos_candidatos(punto)

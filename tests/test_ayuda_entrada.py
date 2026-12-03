@@ -319,7 +319,12 @@ def test_las_ocho_claves_del_json_tienen_ficha_y_sale_del_censo():
                     # --- Fase 10 con bordillo (2026-12-02) --- la pendiente
                     # transversal junto al bordillo y el fin del tramo del
                     # lado de progresivas mayores: veintisiete.
-                    "Sx_bordillo", "fin_tramo_cuneta_km"}
+                    "Sx_bordillo", "fin_tramo_cuneta_km",
+                    # --- cierre de la tesis (2026-12-03) --- las cuatro por
+                    # punto de VC1, VC3, el conducto y el canto: treinta y una.
+                    "borde_libre_canal_del_punto_m", "carga_velocidad_canal_m",
+                    "conducto_marco_del_punto",
+                    "espesor_pared_cajon_del_punto_m"}
     for clave in seis:
         assert ve.variable(clave).poblacion is Poblacion.DATO_EXTERNO
 

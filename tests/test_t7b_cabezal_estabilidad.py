@@ -799,7 +799,9 @@ def test_las_tres_claves_de_V5_y_V8_son_datos_externos_por_punto():
         assert clave in servicio.CLAVES_EXTERNAS
     # VE-5 (lote m45, item 18): 29, con `arrastre_de_solidos` (V6). Fase 10
     # con bordillo (2026-12-02): 31, con `Sx_bordillo` y `fin_tramo_cuneta_km`.
-    assert len(servicio.CLAVES_EXTERNAS) == 31
+    # Cierre de la tesis (2026-12-03): 35, con las cuatro por punto (borde
+    # libre y carga de velocidad del canal, conducto marco y canto del marco).
+    assert len(servicio.CLAVES_EXTERNAS) == 35
     assert "desnivel_perfil_canal_m" in servicio.CLAVES_EXTERNAS
     cota = "cota_afectacion_aguas_arriba_msnm"
     assert {f.value for f in servicio.FAMILIAS_QUE_USAN[cota]} == {"A", "B"}
