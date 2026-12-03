@@ -1858,7 +1858,7 @@ derivado del censo (valor efectivo y ventana legible por máquina; correcciones 
 
 ## 5. Los criterios que no se barren, por nombre
 
-97 barridos sobre 95 criterios; estos 74 no se barren, y la razón:
+97 barridos sobre 95 criterios; estos 77 no se barren, y la razón:
 
 | Criterio | Etiqueta | Por qué no se barre |
 |---|---|---|
@@ -1910,6 +1910,9 @@ derivado del censo (valor efectivo y ventana legible por máquina; correcciones 
 | `clases_producto_por_relleno` | [C] | su valor es una fila o un conjunto de filas de una tabla (forma estructurada) y la ventana, si la hay, va por fila o en prosa: no es legible por máquina |
 | `parametros_diseno_hdpe` | [A] | ventana POR CAMPO de un dict: barrerlo exige elegir una esquina por campo, y no se hizo (NO SE MIDIÓ) |
 | `perfil_hdpe_fabricante` | [A] | [A] OPCIONAL sin valor: sin declararlo rige la regla escrita en su ficha; el juego no lo declara |
+| `tipo_drenaje_longitudinal` | [A] | [A] OPCIONAL sin valor: sin declararlo rige la regla escrita en su ficha; el juego no lo declara |
+| `uso_max_capacidad_bordillo` | [A] | [A] OPCIONAL sin valor: sin declararlo rige la regla escrita en su ficha; el juego no lo declara |
+| `seccion_bordillo` | [A] | sin valor de archivo y el juego no lo declara: no hay valor efectivo desde el que barrer; y sólo la lee la Fase 10 con 'tipo_drenaje_longitudinal' = «bordillo», que el juego no declara |
 | `angulo_aletas` | [A] | ventana POR CAMPO de un dict: barrerlo exige elegir una esquina por campo, y no se hizo (NO SE MIDIÓ) |
 | `factores_carga_aashto` | [A] | su valor es una fila o un conjunto de filas de una tabla (forma estructurada) y la ventana, si la hay, va por fila o en prosa: no es legible por máquina |
 | `peso_especifico_concreto_kn_m3` | [C] | valor de una fuente ([N→] o [C]) sin ventana: no hay rango que barrer |
