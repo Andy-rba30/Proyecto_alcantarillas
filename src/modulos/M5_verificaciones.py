@@ -292,9 +292,12 @@ from src.modulos.M2_material import (CRITERIO_CALIBRE_TMC,
                                  CRITERIO_D_MAX_NORMA,
                                  CRITERIO_N_CELDAS_CAJON,
                                  CRITERIO_SECCIONES_CAJON, CRITERIO_V_MAX,
+                                 ancho_exterior_de_tubos,
                                  diametro_designado,
                                  espesor_pared,
+                                 numero_de_barriles,
                                  numero_de_celdas,
+                                 separacion_entre_tubos,
                                  procedencia_del_espesor,
                                  fila_de_pared_leida)
 from src.modulos.M8_estructural import (CRITERIO_FACTORES_CARGA,
@@ -3454,8 +3457,20 @@ def v6_material_solido_arrastre(*, material: Material,
     tubo es una celda por construccion de su
     catalogo, y leer alli 'n_celdas_cajon' registraria como usado un criterio
     del marco en una corrida que no tiene ninguno.
+
+    --- generalizar-opciones-obra --- LOS BARRILES DE LA ALTERNATIVA DE LA
+    OBRA (`Material.n_barriles`: celdas del marco o TUBOS EN PARALELO,
+    declarados por la obra o probados por la busqueda) se cuentan igual, y la
+    regla del arrastre vale tambien para varios tubos: la oracion del Manual
+    habla de «alcantarillas multiples», no de celdas. Con tubos, la fila
+    publica ademas su separacion (`M2.separacion_entre_tubos`).
     """
-    if material.forma is FormaSeccion.RECTANGULAR:
+    criterio = None
+    if material.n_barriles is not None:
+        celdas = numero_de_barriles(material)
+        procedencia = (f"de la alternativa de la obra "
+                       f"({material.alternativa})")
+    elif material.forma is FormaSeccion.RECTANGULAR:
         # Por `MD.numero_de_celdas` y no por `ca.valor` a secas: el numero que
         # V6 verifica tiene que ser EL MISMO que reparte el caudal, con la
         # misma guardia. Dos lecturas con dos guardias distintas es como
@@ -3468,7 +3483,6 @@ def v6_material_solido_arrastre(*, material: Material,
         celdas = 1
         procedencia = ("por construccion del catalogo circular de la Sec. "
                        "3.2: un tubo es un solo barril")
-        criterio = None
     obtenido = f"{celdas} celda(s) -- {procedencia}"
     if celdas > 1 and isinstance(seccion, SeccionRectangular):
         t = espesor_pared(material, seccion.altura)
@@ -3481,6 +3495,16 @@ def v6_material_solido_arrastre(*, material: Material,
             f"4.1.1.3.4 a) -- D/2 entre 0.40 y 1.00 m, entre superficies "
             f"externas -- es de TUBERIAS con relleno entre ellas); ancho "
             f"exterior total {ancho:.2f} m")
+    elif celdas > 1 and seccion is not None:
+        D = seccion.altura
+        s, procedencia_s = separacion_entre_tubos(material, D)
+        t = espesor_pared(material, D)
+        ancho = ancho_exterior_de_tubos(celdas, seccion.ancho_exterior(t), s)
+        reparto = ("" if Q is None else
+                   f"; Q/N = {Q / celdas:.3f} m3/s por tubo (HDS-5 num. "
+                   "5.4.3)")
+        obtenido += (f"{reparto}; {procedencia_s}; ancho exterior total "
+                     f"{ancho:.2f} m")
     arrastre = None if expediente is None else expediente.arrastre_de_solidos
     origen_arrastre = ("" if expediente is None
                        else expediente.origen_arrastre)

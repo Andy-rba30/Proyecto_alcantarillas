@@ -266,6 +266,11 @@ class ResultadoPunto:
     # SOLO por el TW bajo «no_cumple»): el diametro que bastaria por la
     # hidraulica sola y la alternativa de cota. None en los demas puntos.
     gobierno_por_receptor: Optional["GobiernoPorReceptor"] = None
+    # --- generalizar-opciones-obra --- Con la busqueda de alternativas (o
+    # con alternativas declaradas por la obra): por que se descarto cada
+    # alternativa anterior a la adoptada, en el orden en que se probaron
+    # (`MD.disenar_punto`). Vacio sin busqueda.
+    alternativas_descartadas: Tuple[str, ...] = ()
 
     @property
     def y_sobre_D(self) -> Optional[float]:

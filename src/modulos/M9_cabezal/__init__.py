@@ -885,6 +885,7 @@ from src.modulos.M9_cabezal.estabilidad_cargas import (
 )
 from src.modulos.M9_cabezal import geometria as _mod_geometria
 from src.modulos.M9_cabezal.geometria import (
+    EMBOCADURA_CORTADA_AL_TALUD,
     CRITERIO_EMBOCADURA_CABEZAL,
     CRITERIO_ANGULO_ALETAS,
     CRITERIO_MARGEN_SOCAVACION,
@@ -914,6 +915,12 @@ from src.modulos.M9_cabezal.geometria import (
     _en_banda,
     embocadura_del_punto,
     _embocadura_paralela,
+    _angulo_de_los_aleros,
+    _embocadura_de_la_alternativa,
+    ancho_exterior_de_tubos,
+    separacion_entre_tubos,
+    EMBOCADURA_A_BISEL,
+    SeccionRectangular,
     factor_cara_del_muro,
     filas_hds5_del_cajon,
     _describir_embocadura,

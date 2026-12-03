@@ -117,10 +117,12 @@ SEIS_EXTERNAS = ("luz_m", "TW_m", "longitud_m", "S_conducto",
                  # junto al bordillo y el fin del tramo del lado de
                  # progresivas mayores.
                  "Sx_bordillo", "fin_tramo_cuneta_km",
-                 # Cierre de la tesis (2026-12-03): las cuatro por punto de
-                 # VC1, VC3, el tipo de conducto y el canto del marco.
+                 # Opciones de la obra (generalizar-opciones-obra): VC1, VC3,
+                 # el tipo de conducto, el canto del marco, los barriles y la
+                 # embocadura.
                  "borde_libre_canal_del_punto_m", "carga_velocidad_canal_m",
-                 "conducto_marco_del_punto", "espesor_pared_cajon_del_punto_m")
+                 "conducto_marco_del_punto", "espesor_pared_cajon_del_punto_m",
+                 "n_barriles_del_punto", "embocadura_conducto_del_punto")
 
 
 def _formas_de(clave):

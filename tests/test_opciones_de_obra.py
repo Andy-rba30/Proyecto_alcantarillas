@@ -29,7 +29,8 @@ from src.modelos import (DatoInvalidoError, Familia, FormaSeccion,
 from src.modulos import M2_material as M2
 from src.modulos import M5_verificaciones as M5
 from src.modulos.M0_carga import COLUMNAS
-from tests.apoyo.aproximacion import REL_TRANSPORTE
+from src.tolerancias import TOL_REL_CONTINUIDAD_MANNING
+from tests.apoyo.aproximacion import ABS_CERO, REL_TRANSPORTE
 from tests.test_M2_material import punto_a, puntos  # noqa: F401 (fixtures)
 from tests.test_M5_verificaciones import _punto_de_canal, _resultado
 
@@ -135,7 +136,7 @@ def test_la_puerta_rechaza_alturas_sin_sentido(clave, malo):
 @pytest.mark.parametrize("clave", ["borde_libre_canal_del_punto_m",
                                    "carga_velocidad_canal_m"])
 def test_la_puerta_admite_el_cero_del_canal(clave):
-    assert servicio._dato_externo(clave, 0, "prueba").valor == 0.0
+    assert servicio._dato_externo(clave, 0, "prueba").valor ==         pytest.approx(0.0, abs=ABS_CERO)
 
 
 # --------------------------------------------------------------------------
@@ -197,21 +198,22 @@ def test_la_carga_de_velocidad_del_canal_sale_de_su_seccion_y_su_caudal():
     hv, y_n, A, v = M5.carga_velocidad_canal(Q=Q, seccion=_CANAL)
     y_mano = _tirante_normal_a_mano(Q, 1.0, 1.0, 0.002, 0.015)
     A_mano = (1.0 + y_mano) * y_mano
-    assert y_n == pytest.approx(y_mano, rel=1e-4)
-    assert A == pytest.approx(A_mano, rel=1e-4)
-    assert v == pytest.approx(Q / A_mano, rel=1e-4)
-    assert hv == pytest.approx((Q / A_mano) ** 2 / (2 * 9.81), rel=1e-4)
+    rel = TOL_REL_CONTINUIDAD_MANNING
+    assert y_n == pytest.approx(y_mano, rel=rel)
+    assert A == pytest.approx(A_mano, rel=rel)
+    assert v == pytest.approx(Q / A_mano, rel=rel)
+    assert hv == pytest.approx((Q / A_mano) ** 2 / (2 * 9.81), rel=rel)
 
 
 def test_la_carga_de_velocidad_con_caudal_nulo_es_cero():
-    assert M5.carga_velocidad_canal(Q=0.0, seccion=_CANAL)[0] == 0.0
+    assert M5.carga_velocidad_canal(Q=0.0, seccion=_CANAL)[0] ==         pytest.approx(0.0, abs=ABS_CERO)
 
 
 def test_vc3_calcula_la_carga_de_velocidad_si_la_obra_no_la_declara():
     hv, origen = M5.carga_velocidad_del_canal_del_punto(
         punto=_punto_vc3(), Q=0.80, seccion=_CANAL)
     assert hv == pytest.approx(M5.carga_velocidad_canal(
-        Q=0.80, seccion=_CANAL)[0], rel=1e-12)
+        Q=0.80, seccion=_CANAL)[0], rel=REL_TRANSPORTE)
     assert "seccion medida" in origen
     assert "carga_velocidad_canal_m" in origen   # dice como reemplazarla
 
@@ -220,7 +222,7 @@ def test_la_carga_de_velocidad_declarada_reemplaza_a_la_calculada():
     hv, origen = M5.carga_velocidad_del_canal_del_punto(
         punto=_punto_vc3(carga_velocidad_canal_m=0.043), Q=0.80,
         seccion=_CANAL)
-    assert hv == 0.043
+    assert hv == pytest.approx(0.043, rel=REL_TRANSPORTE)
     assert origen == M5.ORIGEN_CARGA_VELOCIDAD_DECLARADA
 
 
@@ -238,7 +240,8 @@ def test_pieza_vc3_lleva_la_carga_de_velocidad_calculada():
                      expediente=expediente)
     (hv,) = [m for m in v.paso.sustitucion if m.simbolo == "hv_canal"]
     assert hv.valor == pytest.approx(
-        M5.carga_velocidad_canal(Q=0.80, seccion=_CANAL)[0], rel=1e-12)
+        M5.carga_velocidad_canal(Q=0.80, seccion=_CANAL)[0],
+        rel=REL_TRANSPORTE)
     assert "calculada" in v.paso.nota_del_proyecto
 
 
@@ -271,8 +274,9 @@ def test_el_canto_de_la_obra_viaja_en_el_marco_y_no_declara_el_criterio(
         punto_a):
     obra = _con(punto_a, conducto_marco=True, espesor_pared_cajon_m=0.35)
     (marco,) = M2.materiales_candidatos(obra)
-    assert marco.espesor_marco_m == 0.35
-    assert M2.espesor_pared(marco, 0.60) == 0.35
+    assert marco.espesor_marco_m == pytest.approx(0.35, rel=REL_TRANSPORTE)
+    assert M2.espesor_pared(marco, 0.60) == pytest.approx(
+        0.35, rel=REL_TRANSPORTE)
     assert M2.clave_del_canto(marco) == "espesor_pared_cajon_del_punto_m"
     texto, _, clave = M2.procedencia_del_espesor(marco)
     assert clave == "espesor_pared_cajon_del_punto_m"
@@ -282,13 +286,16 @@ def test_el_canto_de_la_obra_viaja_en_el_marco_y_no_declara_el_criterio(
     (sin_canto,) = M2.materiales_candidatos(_con(punto_a, conducto_marco=True))
     assert sin_canto.espesor_marco_m is None
     assert M2.clave_del_canto(sin_canto) == "espesor_pared_cajon"
-    assert M2.espesor_pared(sin_canto, 0.60) == ca.valor("espesor_pared_cajon")
+    assert M2.espesor_pared(sin_canto, 0.60) == pytest.approx(
+        ca.valor("espesor_pared_cajon"), rel=REL_TRANSPORTE)
 
 
 def test_el_canto_de_la_obra_no_toca_a_los_tubos(punto_a):
     obra = _con(punto_a, espesor_pared_cajon_m=0.35)
     assert all(m.espesor_marco_m is None
                for m in M2.materiales_candidatos(obra))
+    (tubo, *_) = M2.materiales_candidatos(punto_a)
+    assert M2.con_canto_de_la_obra(tubo, obra) is tubo
 
 
 @pytest.mark.parametrize("malo", [-0.3, 0.0, float("nan"), True, "x"])
@@ -300,7 +307,8 @@ def test_la_puerta_rechaza_un_canto_sin_sentido(malo):
 
 def test_la_puerta_somete_el_canto_a_la_guardia_del_criterio(monkeypatch):
     assert servicio._dato_externo("espesor_pared_cajon_del_punto_m", 0.35,
-                                  "prueba").valor == 0.35
+                                  "prueba").valor == pytest.approx(
+        0.35, rel=REL_TRANSPORTE)
     vistos = []
 
     def guardia(clave, valor):
@@ -311,7 +319,9 @@ def test_la_puerta_somete_el_canto_a_la_guardia_del_criterio(monkeypatch):
     with pytest.raises(DatoInvalidoError) as exc:
         servicio._dato_externo("espesor_pared_cajon_del_punto_m", 0.35,
                                "prueba")
-    assert vistos == [("espesor_pared_cajon", 0.35)]
+    ((clave, valor),) = vistos
+    assert clave == "espesor_pared_cajon"
+    assert valor == pytest.approx(0.35, rel=REL_TRANSPORTE)
     assert "fuera de la banda" in str(exc.value)
 
 

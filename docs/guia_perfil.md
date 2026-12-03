@@ -164,6 +164,8 @@ si no se declara:
 | `carga_velocidad_canal_m` | no | número | — | C | el programa la resuelve por otra vía |
 | `conducto_marco_del_punto` | no | booleano | — | A, B | es opcional: sin ella no se afirma nada |
 | `espesor_pared_cajon_del_punto_m` | no | número | — | las tres | el programa la resuelve por otra vía |
+| `n_barriles_del_punto` | no | número | — | las tres | el programa la resuelve por otra vía |
+| `embocadura_conducto_del_punto` | no | texto | — | las tres | el programa la resuelve por otra vía |
 | `arrastre_de_solidos` | no | booleano | — | las tres | es opcional: sin ella no se afirma nada |
 <!-- fin: externos -->
 

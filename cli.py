@@ -108,9 +108,12 @@ diferencia importa porque se corrigen en sitios distintos:
       (m; v^2/2g del canal declarado a mano: sin el, VC3 lo calcula con el
       caudal y la `seccion_receptor_medida` del canal),
       `conducto_marco_del_punto` (booleano: la seccion de la obra es un marco
-      aunque la familia vaya con tubos) y `espesor_pared_cajon_del_punto_m`
+      aunque la familia vaya con tubos), `espesor_pared_cajon_del_punto_m`
       (m; el canto del marco de la obra, que gana sobre el criterio
-      'espesor_pared_cajon').
+      'espesor_pared_cajon'), `n_barriles_del_punto` (entero: tubos en
+      paralelo o celdas del marco, cada uno con Q/N) y
+      `embocadura_conducto_del_punto` (texto: escuadra, bisel, aletas o
+      mitered; el cabezal y la proteccion de entrada la siguen).
   (b) COLUMNAS QUE UNA FAMILIA DEJA VACIAS POR TABLERO. `Q_m3s` y `S_cauce`.
       La columna existe y para la Familia C va vacia a proposito
       (`M0_carga._VACIAS_FAMILIA_C`): su valor no lo tiene quien escribe el
@@ -530,6 +533,26 @@ CLAVES_DISENO_JSON = (
     # como si fuera la ecuacion y el comparador no distinguia los dos casos.
     "hw_entrada_piso", "hw_entrada_HW_sobre_D_formula", "hw_entrada_S_limite_m_m",
 )
+
+
+def _diseno_con_alternativa_json(resultado: ResultadoPunto) -> Dict[str, Any]:
+    diseno = _diseno_json(resultado)
+    material = resultado.material
+    # --- generalizar-opciones-obra --- La alternativa de la obra que se
+    # adopto y por que se descartaron las anteriores. Solo cuando la hay: sin
+    # busqueda ni opciones declaradas el JSON es el de siempre.
+    if material.alternativa:
+        diseno["alternativa"] = {
+            "rotulo": material.alternativa,
+            "n_barriles": material.n_barriles,
+            "embocadura": material.embocadura or None,
+            "carta_hds5": material.carta_hds5 or None,
+            "ke_fila_c2": material.ke_fila_c2 or None,
+        }
+    if resultado.alternativas_descartadas:
+        diseno["alternativas_descartadas"] = list(
+            resultado.alternativas_descartadas)
+    return diseno
 
 
 def _diseno_json(resultado: ResultadoPunto) -> Dict[str, Any]:
@@ -1282,7 +1305,7 @@ def _punto_json(informe: InformePunto) -> Dict[str, Any]:
         "licuefaccion": _licuefaccion_json(informe.licuefaccion),
         "durabilidad": _durabilidad_json(informe.durabilidad),
         "diseno": (None if not informe.dimensionado
-                   else _diseno_json(informe.resultado)),
+                   else _diseno_con_alternativa_json(informe.resultado)),
         "proteccion_salida": (None if informe.proteccion is None
                               else _proteccion_json(informe.proteccion)),
         # --- T-8 --- las otras dos piezas de la Fase 6.

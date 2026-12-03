@@ -18,6 +18,7 @@ from src.criterios._base import (
     FORMA_CATEGORIA,
     FORMA_DICT_CON_CAMPOS,
     FORMA_FLOAT,
+    FORMA_INT,
     FORMA_PAR_ORDENADO,
     FORMA_STR,
     NIVEL_PERFIL,
@@ -2043,6 +2044,94 @@ CRITERIOS: Dict[str, Criterio] = {
         resolucion=Libre(
             que_lo_fija="el proyectista del drenaje longitudinal",
             dominio="0.50 <= uso <= 1.00",
+        ),
+    ),
+
+    # --- generalizar-opciones-obra --- LA BUSQUEDA DE ALTERNATIVAS DE LA
+    # OBRA: con ella activa, en la obra que no declara su conducto, sus
+    # barriles o su embocadura, MD prueba en orden un barril con escuadra,
+    # las embocaduras mejoradas, mas barriles o tubos y al final el marco
+    # (`M2.alternativas_de_la_obra`).
+    "busqueda_alternativas_obra": Criterio(
+        valor="desactivada",
+        nivel=NIVEL_PERFIL,
+        etiqueta="A",
+        forma=FORMA_CATEGORIA,
+        concepto="Si la app prueba alternativas en la obra que no las "
+                 "declara: un barril con embocadura a escuadra, luego las "
+                 "embocaduras mejoradas, luego mas barriles o tubos y al "
+                 "final el marco",
+        justificacion="Decide si el dimensionamiento de una obra recorre una "
+                      "sola configuracion -- la del catalogo con los "
+                      "criterios del proyecto: un tubo, o el marco con "
+                      "'n_celdas_cajon' y 'embocadura_cajon' -- o una serie "
+                      "de alternativas en orden de lo mas simple y barato a "
+                      "lo mas complejo, y gana la primera que cumple toda la "
+                      "Fase 5. Lo que la fuente dice: el HDS-5 (num. 5.4.3, "
+                      "«Multiple Barrels», pag. impresa 5.14) describe los "
+                      "barriles multiples como solucion cuando la rasante es "
+                      "baja (cita HDS5_3ED.5.4.3#REPARTO para el reparto Q/N) "
+                      "y su Tabla A.1 da las cartas de las embocaduras "
+                      "mejoradas (bisel, aletas); el Manual de Hidrologia "
+                      "(num. 4.1.1.3.4 a), cita MC_HHD.4.1.1.3.4a#MULTIPLES) "
+                      "admite las alcantarillas multiples cuando la rasante "
+                      "no permite una de dimension considerable, con la "
+                      "condicion del arrastre que V6 verifica. Lo que no "
+                      "resuelve es el ORDEN en que se prueban: es una "
+                      "adopcion del proyecto, por costo y sencillez "
+                      "constructiva. El valor de archivo es «desactivada»: "
+                      "la corrida dimensiona como antes y la obra solo cambia "
+                      "si declara sus opciones; «activa» prueba las "
+                      "alternativas y la memoria dice por que se descarto "
+                      "cada una",
+        fuente="HDS-5 (FHWA-HIF-12-026), num. 5.4.3 y Tabla A.1; Manual de "
+               "Hidrologia, Hidraulica y Drenaje (MTC 2011), num. 4.1.1.3.4 "
+               "a). El orden de la busqueda es una adopcion del proyecto",
+        reemplazado_por="La comparacion de costo de las alternativas de cada "
+                        "obra con su metrado",
+        sensibilidad=("desactivada", "activa"),
+        resolucion=Libre(
+            que_lo_fija="el proyectista: si quiere que la app busque la "
+                        "alternativa o dimensionar solo la que declara",
+            dominio="desactivada o activa",
+        ),
+    ),
+
+    # --- generalizar-opciones-obra --- EL TOPE DE BARRILES de una obra:
+    # cuantos tubos en paralelo o celdas del marco prueba la busqueda, y el
+    # maximo que una obra puede declarar (`n_barriles_del_punto`).
+    "n_barriles_max_obra": Criterio(
+        valor=3,
+        nivel=NIVEL_PERFIL,
+        etiqueta="A",
+        forma=FORMA_INT,
+        concepto="Numero maximo de barriles de una obra (tubos en paralelo o "
+                 "celdas del marco) que la busqueda prueba o la obra declara",
+        justificacion="Decide hasta cuantos barriles llega la busqueda de "
+                      "alternativas y cuantos puede declarar una obra. La "
+                      "fuente no fija un tope: el HDS-5 (num. 5.4.3) admite "
+                      "barriles multiples y advierte que el sedimento y la "
+                      "palizada se acumulan en los que no llevan el caudal "
+                      "bajo, y el Manual (num. 4.1.1.3.4 a)) recomienda la "
+                      "seccion libre sin subdivisiones ante arrastre. Se "
+                      "adopta 3: con mas barriles la obra crece en ancho "
+                      "(n·Bc + (n - 1)·s) y la ganancia de velocidad y de "
+                      "carga disminuye (HEC-14, Cap. 3, pag. impresa 3-9: "
+                      "con cuatro tubos en vez de tres la velocidad de "
+                      "salida baja solo un 5 % mas)",
+        fuente="Adopcion del proyecto; HDS-5 num. 5.4.3, Manual de "
+               "Hidrologia num. 4.1.1.3.4 a) y HEC-14 pag. impresa 3-9 como "
+               "contexto",
+        reemplazado_por="El ancho disponible en el cruce y la comparacion de "
+                        "costos de cada obra",
+        sensibilidad=(
+            "1: la obra no se subdivide; la busqueda solo prueba "
+            "embocaduras y, al final, el marco de una celda",
+            "3: hasta tres tubos o tres celdas, cada uno con Q/N",
+        ),
+        resolucion=Libre(
+            que_lo_fija="el proyectista, con el ancho disponible en el cruce",
+            dominio="entero >= 1",
         ),
     ),
 }

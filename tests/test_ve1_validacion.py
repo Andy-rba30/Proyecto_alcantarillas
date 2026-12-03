@@ -710,7 +710,9 @@ def test_h2_guardia_el_valor_de_archivo_de_todos_los_criterios_sigue_pasando():
     # 169 desde VE-6-m9: 'cuantia_minima_muro_e060' [N→] (ficha T7C-10).
     # 172 desde la Fase 10 con bordillo (2026-12-02): 'tipo_drenaje_
     # longitudinal', 'seccion_bordillo' y 'uso_max_capacidad_bordillo'.
-    assert len(ca.CRITERIOS) == 172 and barridos > 100, (len(ca.CRITERIOS),
+    # 174 desde generalizar-opciones-obra (2026-12-03):
+    # 'busqueda_alternativas_obra' y 'n_barriles_max_obra'.
+    assert len(ca.CRITERIOS) == 174 and barridos > 100, (len(ca.CRITERIOS),
                                                           barridos)
 
 

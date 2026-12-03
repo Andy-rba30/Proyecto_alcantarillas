@@ -301,7 +301,7 @@ from typing import Optional, Tuple
 from src import criterios_adoptados as ca
 from src.dominios import ESVIAJE_MAX, S_CAUCE_MAX
 from src.modelos import (CIFRAS_FINA, CIFRAS_MAGNITUD,
-                     CompatibilidadGeometrica,
+                     CompatibilidadGeometrica, PasoDeMemoria,
                      CondicionRasante,
                      DatoInvalidoError, EleccionDeProyecto,
                      EstadoDeVerificacion, FormaSeccion,
@@ -312,8 +312,10 @@ from src.modelos import (CIFRAS_FINA, CIFRAS_MAGNITUD,
                      exigir_seccion_coherente,
                      PuntoCritico, ResultadoHidraulico, TamizadoRasante,
                      TipoDeVeredicto, Umbral, Veredicto, Verificacion, paso)
-from src.modulos.M2_material import (clave_del_canto, espesor_pared,
-                                     numero_de_celdas)
+from src.modulos.M2_material import (ancho_exterior_de_tubos,
+                                     clave_del_canto, espesor_pared,
+                                     numero_de_barriles, numero_de_celdas,
+                                     separacion_entre_tubos)
 from src.modulos.M5_verificaciones import (CRITERIO_PENDIENTE_MAXIMA,
                                        CRITERIO_PENDIENTE_MINIMA,
                                        CRITERIO_REGIMEN_V2B,
@@ -2441,6 +2443,57 @@ AVISO_REMANSO_SIN_SECCION = (
     "nivel contra la coronacion en el cruce")
 
 
+def geometria_tubos_en_paralelo(*, material: Material,
+                                seccion: Seccion) -> PasoDeMemoria:
+    """
+    --- generalizar-opciones-obra --- La geometria de los n tubos en paralelo
+    de una alternativa de la obra (`Material.n_barriles`), con su
+    `PasoDeMemoria` (F7.TUBOS_PARALELOS):
+
+        s        = min(max(D/2, s_min), s_max)        (M2.separacion_entre_tubos)
+        ancho    = n·Bc + (n - 1)·s
+
+    s es la distancia libre entre superficies externas que el EG-2013 exige
+    al colocar la tuberia (num. 506.08) y el Manual recomienda para compactar
+    el relleno entre tubos (num. 4.1.1.3.4 a)). Bc es el diametro exterior de
+    un tubo (D + 2t). El ancho es el del cabezal (M9) y el de la zanja (M12).
+    """
+    n = numero_de_barriles(material)
+    D = seccion.altura
+    t = espesor_pared(material, D)
+    Bc = seccion.ancho_exterior(t)
+    s, procedencia_s = separacion_entre_tubos(material, D)
+    ancho = ancho_exterior_de_tubos(n, Bc, s)
+    return paso(
+        "F7.TUBOS_PARALELOS",
+        codigo="7.B.T",
+        que="Geometria de los tubos en paralelo",
+        formula=("s = min(max(D/2, s_min), s_max) ; ancho = n·Bc + "
+                 "(n - 1)·s"),
+        citas_textuales=("EG2013.506.08#MULTIPLES",
+                         "MC_HHD.4.1.1.3.4a#SEPARACION"),
+        sustitucion=(
+            Magnitud("n", n, "tubos", "de la alternativa de la obra "
+                     f"({material.alternativa})"),
+            Magnitud("D", D, "m", "diametro interior adoptado en la Fase 4",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("Bc", Bc, "m", "diametro exterior de un tubo (D + 2t)",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("s", s, "m", procedencia_s, cifras=CIFRAS_MAGNITUD)),
+        resultado=Magnitud(
+            "ancho", ancho, "m", "ancho exterior de los tubos en paralelo, "
+            "el que ocupan el cabezal y la zanja", cifras=CIFRAS_MAGNITUD),
+        veredicto=Veredicto(tipo=TipoDeVeredicto.SIN_VEREDICTO,
+                            explicacion="geometria: no se contrasta"),
+        nota_del_proyecto=(
+            "El EG-2013 exige la separacion «si los planos no indican otra "
+            "cosa» y el Manual la recomienda con un maximo de 1.0 m: el "
+            "proyecto toma la mitad del diametro acotada entre los dos "
+            "(0.60 m de minimo en el concreto, 0.40 m en el TMC y el "
+            "HDPE)."),
+    )
+
+
 def geometria_marco(*, punto: PuntoCritico, material: Material,
                     seccion: Seccion) -> GeometriaMarco:
     """
@@ -2508,7 +2561,10 @@ def geometria_marco(*, punto: PuntoCritico, material: Material,
                      "(ancho interior de UNA celda)", cifras=CIFRAS_MAGNITUD),
             Magnitud("H", seccion.H, "m", "seccion adoptada en la Fase 4 "
                      "(altura interior)", cifras=CIFRAS_MAGNITUD),
-            Magnitud("N", celdas, "-", "criterio 'n_celdas_cajon' [A]"),
+            Magnitud("N", celdas, "-",
+                     "criterio 'n_celdas_cajon' [A]"
+                     if material.n_barriles is None else
+                     f"de la alternativa de la obra ({material.alternativa})"),
             Magnitud("t", t, "m", procedencia_t + ": piso de la E.060 num. "
                      "14.5.3.2 para muros exteriores enterrados, por "
                      "analogia", cifras=CIFRAS_MAGNITUD),
@@ -3023,6 +3079,11 @@ def compatibilidad_geometrica(*, punto: PuntoCritico, material: Material,
         marco = geometria_marco(punto=punto, material=material,
                                 seccion=seccion)
         pasos.append(marco.paso)
+    elif numero_de_barriles(material) > 1:
+        # --- generalizar-opciones-obra --- los tubos en paralelo de la
+        # alternativa de la obra: su separacion y el ancho del conjunto.
+        pasos.append(geometria_tubos_en_paralelo(material=material,
+                                                 seccion=seccion))
     es_canal = punto.familia is Familia.C
     empalme: Tuple[Verificacion, ...] = (
         (vc2_empalme_canal(punto=punto, cota_salida_m=salida,

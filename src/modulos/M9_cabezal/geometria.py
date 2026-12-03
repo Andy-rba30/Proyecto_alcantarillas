@@ -143,9 +143,12 @@ from src.modelos import (ORIGEN_DIMENSION_DECLARADA,  # noqa: E402
                          ExtremoDelConducto, LosaDeEntrega, CIFRAS_MAGNITUD,
                          cifras_de_dimension,
                          FormaSeccion, MetodoLongitud)
-from src.modulos.M2_material import espesor_pared  # noqa: E402
-from src.modulos.M6_proteccion import (EMBOCADURA_CABEZAL_CON_ALEROS,  # noqa: E402
+from src.modulos.M2_material import (ancho_exterior_de_tubos,  # noqa: E402
+                                     espesor_pared, separacion_entre_tubos)
+from src.modulos.M6_proteccion import (EMBOCADURA_A_BISEL,  # noqa: E402
+                                       EMBOCADURA_CABEZAL_CON_ALEROS,
                                        EMBOCADURA_CABEZAL_RECTO)
+from src.modelos import SeccionRectangular  # noqa: E402
 
 CRITERIO_EMBOCADURA_CABEZAL = "embocadura_cabezal"
 
@@ -275,7 +278,10 @@ def _en_banda(angulo: float, banda: Tuple[float, float]) -> bool:
 
 def embocadura_del_punto(*, esviaje_grados: float,
                          familia: Optional[Familia] = None,
-                         id_punto: Optional[str] = None
+                         id_punto: Optional[str] = None,
+                         tipo: Optional[str] = None,
+                         criterio_tipo: Optional[str] = None,
+                         origen_tipo: str = ""
                          ) -> EmbocaduraDelPunto:
     """
     La embocadura de un punto: cabezal con aleros o recto
@@ -299,12 +305,25 @@ def embocadura_del_punto(*, esviaje_grados: float,
     El esviaje se valida aqui en segunda linea (M0 ya lo valida contra
     `dominios.ESVIAJE_MAX`): un NaN es falso frente a `>` igual que frente a
     `<=`, y caeria en la rama del angulo por defecto sin decir nada.
+
+    --- generalizar-opciones-obra --- `tipo` es el cabezal que pide la
+    embocadura de la ALTERNATIVA adoptada (`M2.cabezal_de_la_embocadura`):
+    gana sobre 'embocadura_cabezal', y `criterio_tipo` dice de donde salio
+    (el dato de la obra o la busqueda de alternativas), con `origen_tipo`
+    para la regla. Admite ademas el extremo cortado al talud
+    (`EMBOCADURA_CORTADA_AL_TALUD`, «a_bisel» de M6), que no lleva muro de
+    cabecera: la Fase 9 no lo dimensiona y lo dice.
     """
     if not (_finito(esviaje_grados) and esviaje_grados >= 0):
         raise DatoInvalidoError(
             "esviaje_grados", valor=esviaje_grados, id_punto=id_punto,
             motivo="el angulo de los aleros se elige con el esviaje del "
                    "cruce, y este no es un angulo finito y no negativo")
+    if tipo is not None:
+        return _embocadura_de_la_alternativa(
+            tipo=tipo, criterio_tipo=criterio_tipo or "", origen=origen_tipo,
+            esviaje_grados=float(esviaje_grados), familia=familia,
+            id_punto=id_punto)
     tipo = ca.valor(CRITERIO_EMBOCADURA_CABEZAL)
     if tipo not in EMBOCADURAS_DEL_CABEZAL:
         raise DatoInvalidoError(
@@ -341,6 +360,21 @@ def embocadura_del_punto(*, esviaje_grados: float,
             esviaje_grados=float(esviaje_grados),
             criterio_tipo=CRITERIO_EMBOCADURA_CABEZAL,
             criterio_angulo="", avisos=avisos)
+    angulo, rama = _angulo_de_los_aleros(esviaje_grados, id_punto)
+    return EmbocaduraDelPunto(
+        tipo=tipo, angulo_aletas=angulo,
+        regla=rama, esviaje_grados=float(esviaje_grados),
+        criterio_tipo=CRITERIO_EMBOCADURA_CABEZAL,
+        criterio_angulo=CRITERIO_ANGULO_ALETAS, avisos=avisos)
+
+
+def _angulo_de_los_aleros(esviaje_grados: float,
+                          id_punto: Optional[str]) -> Tuple[float, str]:
+    """
+    El angulo de los aleros con la pared del barril por la regla de
+    'angulo_aletas' [A] (el de por defecto, salvo esviaje mayor que el
+    umbral), con el texto de la rama que se aplico.
+    """
     regla = ca.valor(CRITERIO_ANGULO_ALETAS)
     por_defecto = _exigir_positivo(
         CRITERIO_ANGULO_ALETAS, regla.get("por_defecto_grados"),
@@ -352,18 +386,54 @@ def embocadura_del_punto(*, esviaje_grados: float,
         CRITERIO_ANGULO_ALETAS, regla.get("con_esviaje_mayor_grados"),
         "angulo de los aleros con esviaje mayor que el umbral", id_punto)
     if esviaje_grados > umbral:
-        angulo = con_esviaje
-        rama = (f"esviaje {esviaje_grados:g} grados > umbral {umbral:g}: "
-                f"{con_esviaje:g} grados")
-    else:
-        angulo = por_defecto
-        rama = (f"esviaje {esviaje_grados:g} grados <= umbral {umbral:g}: "
-                f"{por_defecto:g} grados (por defecto)")
+        return con_esviaje, (f"esviaje {esviaje_grados:g} grados > umbral "
+                             f"{umbral:g}: {con_esviaje:g} grados")
+    return por_defecto, (f"esviaje {esviaje_grados:g} grados <= umbral "
+                         f"{umbral:g}: {por_defecto:g} grados (por defecto)")
+
+
+# --- generalizar-opciones-obra --- El extremo del tubo cortado al talud
+# (mitered): no lleva muro de cabecera. Es la «a_bisel» de `M6.EMBOCADURAS`,
+# cuya proteccion de entrada reviste el talud alrededor de la boca.
+EMBOCADURA_CORTADA_AL_TALUD = EMBOCADURA_A_BISEL
+
+
+def _embocadura_de_la_alternativa(*, tipo: str, criterio_tipo: str,
+                                  origen: str, esviaje_grados: float,
+                                  familia: Optional[Familia],
+                                  id_punto: Optional[str]
+                                  ) -> EmbocaduraDelPunto:
+    """
+    --- generalizar-opciones-obra --- La embocadura del cabezal que pide la
+    alternativa adoptada: cabezal recto, con aleros (con el angulo de la
+    regla de 'angulo_aletas') o el extremo cortado al talud, sin muro.
+    """
+    if tipo not in EMBOCADURAS_DEL_CABEZAL + (EMBOCADURA_CORTADA_AL_TALUD,):
+        raise DatoInvalidoError(
+            "embocadura del cabezal", valor=tipo, id_punto=id_punto,
+            motivo="se espera una de " + ", ".join(
+                EMBOCADURAS_DEL_CABEZAL + (EMBOCADURA_CORTADA_AL_TALUD,)))
+    avisos: Tuple[str, ...] = ()
+    if familia is Familia.B:
+        avisos = (
+            f"Embocadura de {id_punto}: la entrada de un alivio de cuneta "
+            "(Familia B) suele ser una CAJA RECEPTORA (Lamina Nº 02-A del "
+            f"Manual, sin aleros), que el programa NO modela: el punto recibe "
+            f"«{tipo}» ({origen}) (ficha T7A-02)",)
+    if tipo == EMBOCADURA_CABEZAL_CON_ALEROS:
+        angulo, rama = _angulo_de_los_aleros(esviaje_grados, id_punto)
+        return EmbocaduraDelPunto(
+            tipo=tipo, angulo_aletas=angulo,
+            regla=f"{rama}; lo pide la embocadura de la obra ({origen})",
+            esviaje_grados=esviaje_grados, criterio_tipo=criterio_tipo,
+            criterio_angulo=CRITERIO_ANGULO_ALETAS, avisos=avisos)
+    regla = ("cabezal recto: sin aleros" if tipo == EMBOCADURA_CABEZAL_RECTO
+             else "extremo cortado al talud: sin muro de cabecera")
     return EmbocaduraDelPunto(
-        tipo=tipo, angulo_aletas=angulo,
-        regla=rama, esviaje_grados=float(esviaje_grados),
-        criterio_tipo=CRITERIO_EMBOCADURA_CABEZAL,
-        criterio_angulo=CRITERIO_ANGULO_ALETAS, avisos=avisos)
+        tipo=tipo, angulo_aletas=None,
+        regla=f"{regla}; lo pide la embocadura de la obra ({origen})",
+        esviaje_grados=esviaje_grados, criterio_tipo=criterio_tipo,
+        criterio_angulo="", avisos=avisos)
 
 
 def _embocadura_paralela(*, fila: str, tipo_criterio: str,
@@ -659,7 +729,14 @@ def extremos_del_conducto(*, punto, resultado, geometria,
     altura = seccion.altura
     t = espesor_pared(material, altura)
     n = h.numero_celdas
-    ancho = n * seccion.ancho_exterior(t) - (n - 1) * t
+    if n > 1 and not isinstance(seccion, SeccionRectangular):
+        # --- generalizar-opciones-obra --- n TUBOS EN PARALELO: cada uno con
+        # su diametro exterior y separados lo que pide la compactacion del
+        # relleno entre ellos (`M2.separacion_entre_tubos`).
+        s_tubos, _ = separacion_entre_tubos(material, altura)
+        ancho = ancho_exterior_de_tubos(n, seccion.ancho_exterior(t), s_tubos)
+    else:
+        ancho = n * seccion.ancho_exterior(t) - (n - 1) * t
     c = altura + t
     solera_e = geometria.cota_entrada.valor
     solera_s = geometria.cota_salida
@@ -2087,7 +2164,11 @@ def _paso_embocadura(embocadura: EmbocaduraDelPunto,
                  "'embocadura_cabezal'"),
         sustitucion=(
             Magnitud("tipo", embocadura.tipo, "",
-                     f"criterio '{embocadura.criterio_tipo}' [A]"),
+                     (f"criterio '{embocadura.criterio_tipo}' [A]"
+                      if embocadura.criterio_tipo
+                      == CRITERIO_EMBOCADURA_CABEZAL else
+                      f"'{embocadura.criterio_tipo}': el cabezal que pide la "
+                      "embocadura de la alternativa de la obra")),
             Magnitud("esviaje", embocadura.esviaje_grados, "grados",
                      "columna esviaje_grados del CSV",
                      cifras=CIFRAS_MAGNITUD)),

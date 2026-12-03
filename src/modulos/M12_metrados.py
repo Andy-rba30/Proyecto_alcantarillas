@@ -68,8 +68,10 @@ from collections import OrderedDict
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from src import criterios_adoptados as ca
+from src.modulos.M2_material import separacion_entre_tubos
 from src.constantes_normativas import (
     ANCHO_ZANJA_EG2013, CITA_LONGITUD_TUBERIA_EG2013, CITA_PESO_BARRA_EG2013,
+    CITA_SEPARACION_TUBOS_EG2013,
     CLASE_CONCRETO_CICLOPEO_EG2013, CLASES_CONCRETO_EG2013_MPA,
     CLASES_CONCRETO_REFORZADO_EG2013, ESPESOR_MIN_CAMA_EG2013_M,
     HEC14_APRON_ABOCINADO_POR_LONGITUD, HEC14_APRON_ANCHO_EN_LA_BOCA_EN_D,
@@ -455,6 +457,7 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
 
     # --- zanja del conducto ------------------------------------------------
     tipo = material.tipo.value
+    citas_de_tubos: Tuple[str, ...] = ()
     if material.forma is FormaSeccion.RECTANGULAR:
         W = _ancho_exterior(seccion, espesor, celdas) + 2 * s
         regla_ancho = (f"Bc + 2s = {_ancho_exterior(seccion, espesor, celdas):.3f}"
@@ -462,13 +465,6 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
         cama, cita_ancho, cita_cama = 0.0, "EG2013.501.04#CARAS", ""
     else:
         regla, valor, cita_ancho = ANCHO_ZANJA_EG2013[tipo]
-        if celdas > 1:
-            raise MetodoNoEvaluableError(
-                "ancho de la zanja", id_punto=punto.id,
-                procedimiento="el ancho de la zanja de varios tubos en los "
-                              "planos del expediente",
-                motivo="las Secciones 506 a 508 dan el ancho de la zanja de "
-                       "UN tubo", rotulo=MOTIVO_METODO_NO_EVALUABLE_METRADO)
         if regla == REGLA_ZANJA_EXTERIOR_MAS:
             W = seccion.ancho_exterior(espesor) + valor
             regla_ancho = (f"Bc + {valor:.2f} = "
@@ -477,6 +473,23 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
         else:
             W = valor * seccion.D
             regla_ancho = f"{valor:g}·D = {valor:g}·{seccion.D:.3f}"
+        if celdas > 1:
+            # --- generalizar-opciones-obra --- LA ZANJA DE n TUBOS EN
+            # PARALELO: la de un tubo mas (n - 1) tubos y sus separaciones,
+            # W_n = W_1 + (n - 1)·(Bc + s). En el concreto es la regla de
+            # 506.06 leida con todos los tubos («el diametro exterior de los
+            # tubos mas 60 cm»: n·Bc + (n - 1)·s + 0.60); en el TMC y el
+            # HDPE, el ancho de un tubo de 507.05 / 508.04 ensanchado por
+            # los demas. s es la separacion de 506.08 y del Manual
+            # (`M2.separacion_entre_tubos`).
+            Bc = seccion.ancho_exterior(espesor)
+            s_tubos, procedencia_s = separacion_entre_tubos(material,
+                                                            seccion.D)
+            W = W + (celdas - 1) * (Bc + s_tubos)
+            regla_ancho = (f"{regla_ancho} + ({celdas} - 1)·(Bc + s) = "
+                           f"{W:.3f}, con {celdas} tubos en paralelo y "
+                           f"{procedencia_s}")
+            citas_de_tubos = (CITA_SEPARACION_TUBOS_EG2013,)
         cama, cita_cama = ESPESOR_MIN_CAMA_EG2013_M[tipo]
     fondo_e = cota_solera_entrada - espesor - cama
     fondo_s = cota_solera_salida - espesor - cama
@@ -492,7 +505,8 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
     d_b = _en(x_b, pie_e, pie_s) - _en(x_b, fondo_e, fondo_s)
     V_zanja = W * integral_positiva(d_a, d_b, L_zanja)
     V_zanja_agua = W * integral_positiva(d_a - NF, d_b - NF, L_zanja)
-    citas_zanja = tuple(c for c in ("EG2013.501.09", cita_ancho, cita_cama,
+    citas_zanja = tuple(c for c in ("EG2013.501.09", cita_ancho,
+                                    *citas_de_tubos, cita_cama,
                                     "EG2013.501.01#CLASES") if c)
     p = paso(
         "F11.EXCAVACION", codigo=CODIGO_ZANJA,

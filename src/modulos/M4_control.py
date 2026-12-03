@@ -416,7 +416,8 @@ from src.modelos import (CriterioPendienteError, PisoDeCargaEntrada,
                      TipoDeVeredicto,
                      TiranteNormal, TransicionEntrada, Umbral, Veredicto,
                      eleccion, paso)
-from src.modulos.M2_material import CRITERIO_N_CELDAS_CAJON, numero_de_celdas
+from src.modulos.M2_material import (CRITERIO_N_CELDAS_CAJON,
+                                     numero_de_barriles, numero_de_celdas)
 from src.modulos.M3_hidraulica import (_MomentoDelBarril,
                                        exigir_dominio_del_resalto, geometria,
                                        resalto_hidraulico, resolver_manning,
@@ -1233,6 +1234,22 @@ def ke_declarado(criterio_ke: str = CRITERIO_KE
     return fila["fila"], fila["agrupacion"], fila["bloque"], fila["ke"]
 
 
+def ke_de_fila(fila_id: str) -> Tuple[str, str, str, float]:
+    """
+    --- generalizar-opciones-obra --- (fila, agrupacion, bloque, ke) de una
+    fila de la Tabla C.2 del HDS-5 (`KE_HDS5_C2`), la de la embocadura de una
+    alternativa de la obra. Una clave que la tabla no tiene es
+    `DatoInvalidoError`.
+    """
+    fila = KE_HDS5_C2.get(fila_id)
+    if fila is None:
+        raise DatoInvalidoError(
+            "ke_fila_c2", valor=fila_id,
+            motivo="no es una fila de la Tabla C.2 del HDS-5 transcrita al "
+                   "registro (`KE_HDS5_C2`)")
+    return fila["fila"], fila["agrupacion"], fila["bloque"], fila["ke"]
+
+
 def perdida_carga(V: float, R: float, n: float, L: float,
                   ke: Optional[float] = None,
                   criterio_ke: str = CRITERIO_KE) -> float:
@@ -1297,7 +1314,9 @@ def _geometria_de_referencia(Q: float, seccion: Seccion) -> Tuple[float, float]:
 def control_salida(Q: float, seccion: Seccion, S: float, L: float, TW: float,
                    n: float, ke: Optional[float] = None,
                    critico: Optional[TiranteCritico] = None,
-                   criterio_ke: str = CRITERIO_KE) -> ControlSalida:
+                   criterio_ke: str = CRITERIO_KE,
+                   ke_fila_c2: str = "",
+                   embocadura: str = "") -> ControlSalida:
     """
     Carga a la entrada bajo control de salida (Sec. 4.3):
 
@@ -1321,6 +1340,12 @@ def control_salida(Q: float, seccion: Seccion, S: float, L: float, TW: float,
     S*L supera a H + h_o. No es un error: significa que el control de salida
     no impone carga alguna a la entrada, y por eso siempre pierde frente al
     control de entrada en `hw_gobernante()`.
+
+    --- generalizar-opciones-obra --- `ke_fila_c2` es la fila de la Tabla
+    C.2 de la embocadura de una ALTERNATIVA de la obra (`Material.
+    ke_fila_c2`), con su rotulo en `embocadura`: el ke sale de esa fila y no
+    del criterio, porque la embocadura la eligio la obra o la busqueda. Vacia,
+    el ke es el del criterio de siempre.
     """
     _validar_Q_D(Q, seccion)
     _validar_pendiente(S)       # S = 0 se admite: S*L = 0 (T-2, HDS-5 3.3.4)
@@ -1338,7 +1363,12 @@ def control_salida(Q: float, seccion: Seccion, S: float, L: float, TW: float,
     V, R = _geometria_de_referencia(Q, seccion)
     # Se resuelve UNA vez y se guarda: el numero que entra en H y el que la
     # memoria imprime tienen que ser el mismo objeto, no dos lecturas.
-    ke_fila, ke_agrupacion, ke_bloque, ke_valor = ke_declarado(criterio_ke)
+    if ke_fila_c2:
+        ke_fila, ke_agrupacion, ke_bloque, ke_valor = ke_de_fila(ke_fila_c2)
+        criterio_ke = ""
+    else:
+        ke_fila, ke_agrupacion, ke_bloque, ke_valor = ke_declarado(
+            criterio_ke)
     if ke is not None:
         # `ke` explicito es la via de los tests de la pieza aislada y de CP-8:
         # gana sobre el criterio y se declara como lo que es, sin procedencia
@@ -1387,6 +1417,7 @@ def control_salida(Q: float, seccion: Seccion, S: float, L: float, TW: float,
         critico=critico,
         ke=ke_valor,
         ke_criterio="" if ke is not None else criterio_ke,
+        ke_embocadura="" if ke is not None or not ke_fila_c2 else embocadura,
         ke_fila=ke_fila,
         ke_agrupacion=ke_agrupacion,
         ke_bloque=ke_bloque,
@@ -1410,7 +1441,17 @@ def _procedencia_ke(salida: ControlSalida) -> str:
     argumento (los casos patron y los tests de la pieza suelta). Confundir el
     tercero con el segundo pondria en la memoria una cita de criterio que la
     corrida no leyo.
+
+    --- generalizar-opciones-obra --- Y UNA CUARTA: el ke de la fila de la
+    Tabla C.2 que corresponde a la embocadura de la alternativa de la obra
+    (`ke_embocadura`), que no es la de ningun criterio.
     """
+    if salida.ke_embocadura:
+        return (f"fila «{salida.ke_fila}» bajo el rotulo de agrupacion "
+                f"«{salida.ke_agrupacion}» del bloque «{salida.ke_bloque}» de "
+                f"la Tabla C.2 del HDS-5 (pag. impresa C.6): la de la "
+                f"embocadura de la alternativa de la obra "
+                f"({salida.ke_embocadura}), no la de un criterio")
     if not salida.ke_criterio:
         return ("coeficiente pasado explicito a `control_salida`: esta "
                 "corrida NO lo leyo de ningun criterio")
@@ -2470,12 +2511,20 @@ def _pasos_hidraulicos(*, seccion, Q, S, L, TW, material, normal, critico, entra
     # adopta N, este dice con que caudal quedo cada barril. Hasta EXT-2 la
     # memoria adoptaba N y nunca lo decia: imprimia Q = 9.0 junto a un y_n que
     # solo transporta 3.0.
+    # --- generalizar-opciones-obra --- Y TAMBIEN EN LOS TUBOS EN PARALELO de
+    # una alternativa de la obra (`Material.n_barriles` > 1): ahi si hay
+    # reparto que contar, y lo decidio la obra o la busqueda.
     de_reparto = ()
-    if material.forma is FormaSeccion.RECTANGULAR:
+    tubos_en_paralelo = (material.forma is not FormaSeccion.RECTANGULAR
+                         and material.n_barriles is not None
+                         and material.n_barriles > 1)
+    if material.forma is FormaSeccion.RECTANGULAR or tubos_en_paralelo:
         de_reparto = (paso(
             "F3.CELDAS",
             codigo="3.3",
-            que="Caudal que entra a cada celda del marco",
+            que=("Caudal que entra a cada tubo en paralelo"
+                 if tubos_en_paralelo else
+                 "Caudal que entra a cada celda del marco"),
             formula="Q_celda = Q / N, con N celdas hidraulicamente iguales: los "
                     "coeficientes de HDS-5, el radio hidraulico y los dos "
                     "controles se resuelven POR BARRIL",
@@ -2487,9 +2536,15 @@ def _pasos_hidraulicos(*, seccion, Q, S, L, TW, material, normal, critico, entra
                          "en la Familia A, y el caudal declarado del drenaje "
                          "longitudinal o del canal en las B y C",
                          cifras=CIFRAS_MAGNITUD),
-                Magnitud("N", celdas, "celdas",
-                         f"adoptado en el criterio '{CRITERIO_N_CELDAS_CAJON}'; "
-                         "es el mismo numero que V6 verifica", cifras=None)),
+                Magnitud("N", celdas,
+                         "tubos" if tubos_en_paralelo else "celdas",
+                         (f"de la alternativa de la obra "
+                          f"({material.alternativa})"
+                          if material.n_barriles is not None else
+                          f"adoptado en el criterio "
+                          f"'{CRITERIO_N_CELDAS_CAJON}'")
+                         + "; es el mismo numero que V6 verifica",
+                         cifras=None)),
             resultado=Magnitud("Q_celda", Q_celda, "m3/s",
                                "caudal de UNA celda: es el Q con que se "
                                "resuelven los pasos 4.1 a 4.4 de abajo",
@@ -3507,9 +3562,17 @@ def caudal_por_celda(Q: float, material: Material) -> Tuple[float, int]:
     EL MARCO SI LO INVOCA, por `M2.numero_de_celdas`, que es la MISMA lectura
     con la MISMA guardia que usa V6: dos lecturas con dos guardias es como
     divergen los numeros.
+
+    --- generalizar-opciones-obra --- Y LOS TUBOS EN PARALELO de una
+    alternativa de la obra (`Material.n_barriles`) se reparten igual: HDS-5
+    num. 5.4.3, «the total discharge is assumed to be divided equally among
+    the barrels» (cita HDS5_3ED.5.4.3#REPARTO). La lectura es
+    `M2.numero_de_barriles`, que en el tubo del catalogo sigue valiendo 1
+    sin invocar ningun criterio.
     """
     if material.forma is not FormaSeccion.RECTANGULAR:
-        return Q, 1
+        barriles = numero_de_barriles(material)
+        return Q / barriles, barriles
     celdas = numero_de_celdas(material)
     return Q / celdas, celdas
 
@@ -3574,7 +3637,9 @@ def hidraulica_a_presion(seccion: Seccion, Q: float, S: float, L: float,
                                   hds5=material.hds5, critico=critico)
         salida = control_salida(Q=Q_celda, seccion=seccion, S=S, L=L, TW=TW,
                                 n=material.n_para_capacidad, critico=critico,
-                                criterio_ke=criterio_ke_de(material))
+                                criterio_ke=criterio_ke_de(material),
+                                ke_fila_c2=material.ke_fila_c2,
+                                embocadura=material.alternativa)
         perfil = perfil_lamina(Q_celda=Q_celda, seccion=seccion, S=S, L=L,
                                TW=TW, n=material.n_para_capacidad,
                                ke=salida.ke, critico=critico,
@@ -3937,7 +4002,9 @@ def resolver_control(seccion: Seccion, Q: float, S: float, L: float, TW: float,
                               hds5=material.hds5, critico=critico)
     salida = control_salida(Q=Q_celda, seccion=seccion, S=S, L=L, TW=TW,
                             n=material.n_para_capacidad, critico=critico,
-                            criterio_ke=criterio_ke_de(material))
+                            criterio_ke=criterio_ke_de(material),
+                            ke_fila_c2=material.ke_fila_c2,
+                            embocadura=material.alternativa)
     # LA PIEZA 6 (E-A): el perfil de la lamina, con el mismo n_max y el mismo
     # ke con que `control_salida` formo H. Decide, con `hw_gobernante`, cual
     # es el HW efectivo del control de salida y si ese control impone carga.

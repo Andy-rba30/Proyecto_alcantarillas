@@ -1255,6 +1255,41 @@ _EXTERNOS: Dict[str, _Externo] = {
         nota="Campo `OpcionesDeObra.conducto_marco` del punto; lo lee "
              "`M2._prueba_marco`",
     ),
+    "n_barriles_del_punto": _Externo(
+        concepto="Barriles de la obra: tubos en paralelo (Familias A y B) o "
+                 "celdas del marco, de 1 al tope 'n_barriles_max_obra'; cada "
+                 "uno con Q/N (HDS-5 num. 5.4.3). Gana sobre 'n_celdas_cajon' "
+                 "en el marco. V6 sigue decidiendo si se admite mas de uno "
+                 "(arrastre de solidos del cauce)",
+        unidad="barriles",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, punto a punto; sin declarar, el "
+                        "catalogo (un tubo, o 'n_celdas_cajon') o la "
+                        "busqueda de alternativas",
+            dominio="entero de 1 a 'n_barriles_max_obra'",
+        ),
+        criterio_destino="n_celdas_cajon",
+        fase_declarada=_FASE_DE_MODULO["M2_material"],
+        nota="Campo `OpcionesDeObra.n_barriles` del punto; lo lee "
+             "`M2.alternativas_de_la_obra` y viaja en `Material.n_barriles`",
+    ),
+    "embocadura_conducto_del_punto": _Externo(
+        concepto="Embocadura de la obra: escuadra, bisel, aletas o mitered "
+                 "(extremo cortado al talud). M2 la traduce a su carta de la "
+                 "Tabla A.1 y a su fila de la Tabla C.2 del HDS-5 segun el "
+                 "conducto; el cabezal (M9) y la proteccion de entrada (M6) "
+                 "la siguen",
+        unidad="-",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, punto a punto; sin declarar, la de "
+                        "los criterios del proyecto o la busqueda de "
+                        "alternativas",
+            opciones=("escuadra", "bisel", "aletas", "mitered"),
+        ),
+        fase_declarada=_FASE_DE_MODULO["M2_material"],
+        nota="Campo `OpcionesDeObra.embocadura` del punto; la traducen "
+             "`M2.EMBOCADURAS_DEL_TUBO` y `M2.EMBOCADURAS_DEL_MARCO`",
+    ),
     "espesor_pared_cajon_del_punto_m": _Externo(
         concepto="Canto del marco de ESA obra, m: gana sobre el criterio "
                  "'espesor_pared_cajon' en esa obra, para que el marco grande "
@@ -1967,6 +2002,21 @@ _META_CRITERIOS: Dict[str, _Meta] = {
     "h_eq_bajo_altura_tabulada": _Meta(unidad="-"),
     "h_eq_banda_intermedia_borde": _Meta(unidad="-"),
     "hds5_embocadura_hdpe": _Meta(unidad="-"),
+    # --- generalizar-opciones-obra --- la busqueda de alternativas de la
+    # obra y el tope de sus barriles (`M2.alternativas_de_la_obra`).
+    "busqueda_alternativas_obra": _Meta(
+        unidad="-",
+        nota="«desactivada» (archivo): una sola configuracion por obra, la "
+             "del catalogo con los criterios del proyecto, salvo lo que la "
+             "obra declare. «activa»: en la obra que no declara su conducto, "
+             "sus barriles o su embocadura, MD prueba en orden un barril con "
+             "escuadra, las embocaduras mejoradas, mas barriles o tubos y al "
+             "final el marco; gana la primera que cumple la Fase 5."),
+    "n_barriles_max_obra": _Meta(
+        unidad="barriles",
+        nota="Entero >= 1. Tope de tubos en paralelo o de celdas del marco "
+             "que la busqueda prueba y que una obra puede declarar en "
+             "`n_barriles_del_punto`; cada barril lleva Q/N."),
     # T-1: desde que `MH_hidrologia` lo invoca, la fase se DEDUCE del
     # consumidor y ya no se declara aqui (decia «ningun modulo lo invoca»).
     "homogeneidad_serie_fen": _Meta(unidad="-"),

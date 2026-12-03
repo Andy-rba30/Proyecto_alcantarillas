@@ -398,6 +398,9 @@ class OpcionesDeObra:
     - `carga_velocidad_canal_m`: v^2/2g del canal declarado a mano (VC3,
       Familia C). None: VC3 la calcula con el caudal y la seccion medida del
       canal (`seccion_receptor_medida`); el valor declarado solo la reemplaza.
+    - `carta_cajon_declarada`: la obra declara la carta y el ke de su marco
+      (`embocadura_cajon_del_punto`, VE-7). Es la declaracion mas especifica
+      y gana en el marco: ni `embocadura` ni la busqueda la cambian.
     """
 
     conducto_marco: Optional[bool] = None
@@ -406,12 +409,13 @@ class OpcionesDeObra:
     espesor_pared_cajon_m: Optional[float] = None
     borde_libre_canal_m: Optional[float] = None
     carga_velocidad_canal_m: Optional[float] = None
+    carta_cajon_declarada: bool = False
 
     @property
     def declaradas(self) -> Tuple[str, ...]:
         """Los nombres de los campos declarados, en orden."""
         return tuple(f.name for f in fields(self)
-                     if getattr(self, f.name) is not None)
+                     if getattr(self, f.name) not in (None, False))
 
 
 @dataclass(frozen=True)

@@ -3,7 +3,7 @@
     "csv": "<SALIDA>/puntos_c.csv",
     "generado_utc": "<UTC>",
     "csv_sha1": "b715b1694f4a17566bcbb365c439af196c47e185",
-    "criterios_sha1": "bab6dbb5567ccb634297d5f8c9474635d3698b14",
+    "criterios_sha1": "321b21d2e71ba38c0d4ffe00f25f7673c91e5b55",
     "corredor_del_proyecto": {
       "valor": "terraplen de ~5 km de la Fase 0-bis de la hoja de ruta, num. 150",
       "origen": "src/datos_sitio.py"
@@ -2830,6 +2830,13 @@
         "valor": 0.75,
         "declarado_en_caliente": false,
         "concepto": "Relacion de llenado maxima y/D (o y/H) que el proyecto aplica como umbral duro en V1: el complemento del borde libre minimo adoptado"
+      },
+      {
+        "clave": "busqueda_alternativas_obra",
+        "etiqueta": "A",
+        "valor": "desactivada",
+        "declarado_en_caliente": false,
+        "concepto": "Si la app prueba alternativas en la obra que no las declara: un barril con embocadura a escuadra, luego las embocaduras mejoradas, luego mas barriles o tubos y al final el marco"
       },
       {
         "clave": "carga_viva_bajo_relleno_alto",

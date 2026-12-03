@@ -338,6 +338,10 @@ class ControlSalida:
     # tubo salen vacios: alli el criterio es un numero declarado.
     ke: float = 0.0               # adimensional - coef. de perdida de entrada
     ke_criterio: str = ""         # clave en criterios_adoptados.py
+    # --- generalizar-opciones-obra --- el rotulo de la alternativa de la
+    # obra cuya embocadura dio la fila del ke (`Material.ke_fila_c2`); vacio
+    # si el ke salio de un criterio o se paso explicito.
+    ke_embocadura: str = ""
     ke_fila: str = ""             # rotulo LITERAL de la fila de la Tabla C.2
     ke_agrupacion: str = ""       # rotulo de agrupacion de esa fila
     ke_bloque: str = ""           # familia de la tabla: «Box, Reinforced

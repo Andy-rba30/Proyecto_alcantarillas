@@ -299,9 +299,16 @@ from src.constantes_normativas import (DIAMETROS_DESIGNADOS_MM,
                                    EQUIVALENTE_INGLES_M170M)
 # --- VE-5 (catlic, T4-06) --- la recomendacion de selva alta.
 from src.constantes_normativas import DIAMETRO_MIN_TMC_SELVA_ALTA_RECOMENDADO
+from src.constantes_normativas import (SEPARACION_TUBOS_FRACCION_DE_D,
+                                       SEPARACION_TUBOS_MAX_M,
+                                       SEPARACION_TUBOS_MIN_CONCRETO_M,
+                                       SEPARACION_TUBOS_MIN_M)
 from src.constantes_fisicas import PULGADA_EN_MM
 from src.modelos import (CIFRAS_FACTOR, CIFRAS_FINA, ConstantesHDS5,
                      DatoFaltanteError, DatoInvalidoError,
+                     EMBOCADURA_ALETAS, EMBOCADURA_BISEL,
+                     EMBOCADURA_ESCUADRA, EMBOCADURA_MITERED,
+                     EMBOCADURAS_DE_OBRA,
                      DictamenDurabilidad, EfectoDeDurabilidad,
                      EleccionDeProyecto, EnsayosDurabilidad,
                      Familia, FormaSeccion, Magnitud,
@@ -1668,7 +1675,13 @@ def numero_de_celdas(material: Material) -> int:
     `M5.v6_material_solido_arrastre`, que compara el numero contra la Sec.
     3.1. Ponerlo en MD obligaba a M5 a importar al modulo que lo orquesta.
     Leerlo dos veces con dos guardias distintas es como divergen los numeros.
+
+    --- generalizar-opciones-obra --- Si el material es una ALTERNATIVA de
+    la obra con sus barriles (`Material.n_barriles`, declarados por la obra o
+    probados por la busqueda), N es ese: el criterio no se lee.
     """
+    if material.n_barriles is not None:
+        return _barriles_validos(material.n_barriles)
     celdas = ca.valor(CRITERIO_N_CELDAS_CAJON)
     entero = isinstance(celdas, int) and not isinstance(celdas, bool)
     if not entero or not celdas >= 1:
@@ -1679,6 +1692,39 @@ def numero_de_celdas(material: Material) -> int:
                    "y el caudal de diseño se reparte entre ellos. Un valor "
                    "fraccionario no es un numero de barriles")
     return celdas
+
+
+def _barriles_validos(n: Any) -> int:
+    """
+    El numero de barriles de una alternativa: un ENTERO entre 1 y el tope
+    'n_barriles_max_obra' [A]. La puerta de --datos-externos ya lo exige;
+    esta es la segunda linea (forma MAT-D13, en positivo y negada).
+    """
+    tope = ca.valor(CRITERIO_N_BARRILES_MAX)
+    entero = isinstance(n, int) and not isinstance(n, bool)
+    if not (entero and 1 <= n <= tope):
+        raise DatoInvalidoError(
+            CRITERIO_N_BARRILES_MAX, valor=n,
+            motivo=f"el numero de barriles de la obra es un ENTERO de 1 a "
+                   f"{tope} ('{CRITERIO_N_BARRILES_MAX}'): tubos en paralelo "
+                   "o celdas del marco, cada uno con Q/N")
+    return n
+
+
+def numero_de_barriles(material: Material) -> int:
+    """
+    --- generalizar-opciones-obra --- N, los barriles entre los que se
+    reparte el caudal (HDS-5 num. 5.4.3, Q/N): en el marco, sus celdas
+    (`numero_de_celdas`); en el tubo, los tubos en paralelo de la alternativa
+    (`Material.n_barriles`), o uno si el material es el del catalogo -- un
+    tubo es un solo barril por construccion del catalogo circular de la Sec.
+    3.2, y no lee ningun criterio --.
+    """
+    if material.forma is FormaSeccion.RECTANGULAR:
+        return numero_de_celdas(material)
+    if material.n_barriles is None:
+        return 1
+    return _barriles_validos(material.n_barriles)
 
 
 def progresion_de_cajon() -> tuple:
@@ -2105,7 +2151,9 @@ def _pasos_del_tubo_de_concreto(n_min: float,
     ),)
 
 
-def _pasos_del_marco() -> Tuple[PasoDeMemoria, ...]:
+def _pasos_del_marco(*, celdas: Optional[int] = None,
+                     carta: Optional[str] = None,
+                     alternativa: str = "") -> Tuple[PasoDeMemoria, ...]:
     """
     La traza de Fase 3 del marco: las CINCO decisiones que lo definen, cada
     una con su fundamento, su cita y la eleccion que la resolvio.
@@ -2124,6 +2172,11 @@ def _pasos_del_marco() -> Tuple[PasoDeMemoria, ...]:
     tiene cuatro criterios declarados por el proyectista y uno mas -- el ke --
     que se mueve con ellos: una memoria que no los desarrolle no los puede
     defender.
+
+    --- generalizar-opciones-obra --- `celdas` y `carta` son las de la
+    ALTERNATIVA de la obra (`variante`), cuando la obra las declara o la
+    busqueda las prueba; `alternativa` es su rotulo. Sin ellas, las de los
+    criterios 'n_celdas_cajon' y 'embocadura_cajon'.
     """
     # TUPLA Y NO LISTA (T-3): la progresion viaja en una
     # `EleccionDeProyecto`, que es un dataclass congelado y se hashea cuando
@@ -2132,9 +2185,12 @@ def _pasos_del_marco() -> Tuple[PasoDeMemoria, ...]:
     # caliente -- el de los valores de archivo de T-3 -- tumbaba ese hash.
     progresion = tuple((float(B), float(H))
                        for B, H in ca.valor(CRITERIO_SECCIONES_CAJON))
-    celdas = ca.valor(CRITERIO_N_CELDAS_CAJON)
+    celdas_de_la_obra = celdas is not None
+    if celdas is None:
+        celdas = ca.valor(CRITERIO_N_CELDAS_CAJON)
     fila = _fila_manning_de_cajon()
-    carta = ca.valor(CRITERIO_EMBOCADURA_CAJON)
+    if carta is None:
+        carta = ca.valor(CRITERIO_EMBOCADURA_CAJON)
     n_min, n_max = _par_manning_de_cajon(fila)
     menor = min(progresion, key=lambda par: par[0] * par[1])
 
@@ -2244,7 +2300,9 @@ def _pasos_del_marco() -> Tuple[PasoDeMemoria, ...]:
         citas_textuales=("MC_HHD.4.1.1.3.4a#MULTIPLES",),
         sustitucion=(
             Magnitud("N", celdas, "celdas",
-                     f"adoptado en el criterio '{CRITERIO_N_CELDAS_CAJON}'",
+                     (f"de la alternativa de la obra ({alternativa})"
+                      if celdas_de_la_obra else
+                      f"adoptado en el criterio '{CRITERIO_N_CELDAS_CAJON}'"),
                      cifras=None),),
         resultado=Magnitud("Q por barril", f"Q / {celdas}", "m3/s",
                            "el caudal de diseno se reparte entre las celdas: "
@@ -2253,7 +2311,7 @@ def _pasos_del_marco() -> Tuple[PasoDeMemoria, ...]:
                            cifras=None),
         veredicto=Veredicto(tipo=TipoDeVeredicto.SIN_VEREDICTO,
                             explicacion="adopcion, no verificacion"),
-        elecciones=(EleccionDeProyecto(
+        elecciones=() if celdas_de_la_obra else (EleccionDeProyecto(
             que_se_adopto="el numero de celdas del marco",
             valor=celdas,
             entre=("una celda -- lo que el numeral recomienda ante arrastre "
@@ -2585,6 +2643,348 @@ def clave_del_canto(material: Material) -> str:
     return (DATO_ESPESOR_PARED_CAJON_DE_LA_OBRA
             if material.espesor_marco_m is not None
             else CRITERIO_ESPESOR_PARED_CAJON)
+
+
+# ---------------------------------------------------------------------------
+# --- generalizar-opciones-obra --- Las alternativas de la obra
+# ---------------------------------------------------------------------------
+# Una ALTERNATIVA es una configuracion de la obra: el conducto (tubo o marco),
+# cuantos barriles (tubos en paralelo o celdas, con Q/N cada uno; HDS-5 num.
+# 5.4.3) y que embocadura. Cada una se dimensiona como un material mas del
+# bucle de MD: `materiales_de_la_alternativa` devuelve los materiales del
+# catalogo con esa configuracion aplicada (`variante`), de modo que M4, M5,
+# M7, M8, M9 y M12 la siguen sin canales nuevos.
+#
+# SIN BUSQUEDA Y SIN NADA DECLARADO HAY UNA SOLA ALTERNATIVA, la del
+# catalogo: los mismos materiales que `materiales_candidatos`, sin tocar.
+# Con la busqueda activa ('busqueda_alternativas_obra' = «activa»), la obra
+# que no declara su conducto, sus barriles o su embocadura prueba, en orden:
+# un barril con escuadra, las embocaduras mejoradas, mas barriles o tubos, y
+# al final el marco. Gana la primera que cumple toda la Fase 5 (MD).
+
+CRITERIO_BUSQUEDA_ALTERNATIVAS = "busqueda_alternativas_obra"
+CRITERIO_N_BARRILES_MAX = "n_barriles_max_obra"
+BUSQUEDA_DESACTIVADA = "desactivada"
+BUSQUEDA_ACTIVA = "activa"
+
+# La fila de la Tabla A.1 (carta y constantes del control de entrada) y la de
+# la Tabla C.2 (ke del control de salida) de cada embocadura, por conducto y
+# material. Son filas ya transcritas al registro (`HDS5_INLET`, `KE_HDS5_C2`):
+# aqui solo se dice cual corresponde a cada embocadura. Un None en la A.1 es
+# que la tabla no trae esa embocadura para ese material: la alternativa no se
+# prueba (sin constantes no hay control de entrada que evaluar). El HDPE no
+# tiene filas propias en ninguna de las dos tablas: solo se prueba con la
+# escuadra, que es la carta que el criterio 'hds5_embocadura_hdpe' le adopta.
+_TUBO_ESCUADRA = {
+    TipoMaterial.CONCRETO_REFORZADO: ("circular_concreto_square_edge_headwall",
+                                      "concreto_headwall_square_edge"),
+    TipoMaterial.TMC: ("circular_cmp_headwall", "cm_headwall_square_edge"),
+}
+EMBOCADURAS_DEL_TUBO = {
+    EMBOCADURA_ESCUADRA: _TUBO_ESCUADRA,
+    # La Tabla C.2 agrupa «Headwall or headwall and wingwalls»: con aleros el
+    # tubo tiene la misma carta y el mismo ke que a escuadra.
+    EMBOCADURA_ALETAS: _TUBO_ESCUADRA,
+    EMBOCADURA_BISEL: {
+        TipoMaterial.CONCRETO_REFORZADO: ("circular_anillo_biselado_45",
+                                          "concreto_beveled"),
+        TipoMaterial.TMC: ("circular_anillo_biselado_45", "cm_beveled"),
+    },
+    EMBOCADURA_MITERED: {
+        TipoMaterial.CONCRETO_REFORZADO: (None, "concreto_mitered"),
+        TipoMaterial.TMC: ("circular_cmp_mitered", "cm_mitered"),
+    },
+}
+EMBOCADURAS_DEL_MARCO = {
+    EMBOCADURA_ESCUADRA: ("cajon_concreto_aletas_90_15",
+                          "cajon_sin_aletas_escuadra_3"),
+    EMBOCADURA_ALETAS: ("cajon_concreto_aletas_30_75",
+                        "cajon_aletas_30_75_escuadra"),
+    EMBOCADURA_BISEL: ("cajon_concreto_cabezal_90_bisel_45",
+                       "cajon_sin_aletas_redondeado_3"),
+}
+# El orden en que la busqueda las prueba: escuadra, luego la mejorada (el
+# bisel en el tubo, las aletas en el marco) y al final la tercera (el extremo
+# cortado al talud en el tubo, el cabezal con bisel en el marco).
+ORDEN_DE_EMBOCADURAS = {
+    FormaSeccion.CIRCULAR: (EMBOCADURA_ESCUADRA, EMBOCADURA_BISEL,
+                            EMBOCADURA_MITERED),
+    FormaSeccion.RECTANGULAR: (EMBOCADURA_ESCUADRA, EMBOCADURA_ALETAS,
+                               EMBOCADURA_BISEL),
+}
+_ROTULO_DE_EMBOCADURA = {
+    (FormaSeccion.CIRCULAR, EMBOCADURA_ESCUADRA):
+        "embocadura a escuadra con cabezal",
+    (FormaSeccion.CIRCULAR, EMBOCADURA_ALETAS):
+        "embocadura a escuadra con cabezal y aleros",
+    (FormaSeccion.CIRCULAR, EMBOCADURA_BISEL): "borde biselado a 45 grados",
+    (FormaSeccion.CIRCULAR, EMBOCADURA_MITERED):
+        "extremo cortado al talud (mitered)",
+    (FormaSeccion.RECTANGULAR, EMBOCADURA_ESCUADRA):
+        "cabezal recto a escuadra, sin aleros",
+    (FormaSeccion.RECTANGULAR, EMBOCADURA_ALETAS): "aleros de 30 a 75 grados",
+    (FormaSeccion.RECTANGULAR, EMBOCADURA_BISEL):
+        "cabezal recto con bisel de 45 grados",
+}
+# El cabezal que cada embocadura pide (M9 y la proteccion de entrada de M6 lo
+# siguen). None: el del criterio 'embocadura_cabezal', porque la carta del
+# tubo vale con cabezal o con cabezal y aleros. «a_bisel» es el extremo
+# cortado al talud de `M6.EMBOCADURAS`: no lleva muro de cabecera.
+CABEZAL_DE_LA_EMBOCADURA = {
+    (FormaSeccion.CIRCULAR, EMBOCADURA_ESCUADRA): None,
+    (FormaSeccion.CIRCULAR, EMBOCADURA_BISEL): None,
+    (FormaSeccion.CIRCULAR, EMBOCADURA_ALETAS): "cabezal_con_aleros",
+    (FormaSeccion.CIRCULAR, EMBOCADURA_MITERED): "a_bisel",
+    (FormaSeccion.RECTANGULAR, EMBOCADURA_ESCUADRA): "cabezal_recto",
+    (FormaSeccion.RECTANGULAR, EMBOCADURA_ALETAS): "cabezal_con_aleros",
+    (FormaSeccion.RECTANGULAR, EMBOCADURA_BISEL): "cabezal_recto",
+}
+
+
+@dataclasses.dataclass(frozen=True)
+class Alternativa:
+    """
+    Una configuracion de la obra que MD dimensiona: el conducto (`forma`),
+    los barriles y la embocadura. None en `n_barriles` o en `embocadura` es
+    «lo del catalogo»: un tubo o las celdas de 'n_celdas_cajon', y la
+    embocadura de los criterios del proyecto.
+    """
+
+    forma: FormaSeccion
+    n_barriles: Optional[int] = None
+    embocadura: Optional[str] = None
+
+    @property
+    def es_la_del_catalogo(self) -> bool:
+        return self.n_barriles is None and self.embocadura is None
+
+    @property
+    def rotulo(self) -> str:
+        return rotulo_de_alternativa(self.forma, self.n_barriles,
+                                     self.embocadura)
+
+
+def rotulo_de_alternativa(forma: FormaSeccion, n_barriles: Optional[int],
+                          embocadura: Optional[str]) -> str:
+    """El rotulo corto de una alternativa, para la memoria y la traza."""
+    partes = []
+    if n_barriles is not None:
+        if forma is FormaSeccion.RECTANGULAR:
+            partes.append(f"{n_barriles} celda" + ("s" if n_barriles > 1
+                                                    else ""))
+        else:
+            partes.append(f"{n_barriles} tubo" + ("s" if n_barriles > 1
+                                                   else ""))
+    if embocadura is not None:
+        partes.append(_ROTULO_DE_EMBOCADURA.get((forma, embocadura),
+                                                embocadura))
+    return ", ".join(partes)
+
+
+def busqueda_activa() -> bool:
+    """
+    Si la busqueda de alternativas esta activa
+    ('busqueda_alternativas_obra' [A]). Un valor fuera de las dos categorias
+    es `DatoInvalidoError` (la puerta del criterio ya lo rechaza; esta es la
+    segunda linea).
+    """
+    valor = ca.valor(CRITERIO_BUSQUEDA_ALTERNATIVAS)
+    if valor not in (BUSQUEDA_DESACTIVADA, BUSQUEDA_ACTIVA):
+        raise DatoInvalidoError(
+            CRITERIO_BUSQUEDA_ALTERNATIVAS, valor=valor,
+            motivo=f"se espera «{BUSQUEDA_DESACTIVADA}» o «{BUSQUEDA_ACTIVA}»")
+    return valor == BUSQUEDA_ACTIVA
+
+
+def alternativas_de_la_obra(punto: PuntoCritico) -> Tuple[Alternativa, ...]:
+    """
+    Las alternativas que MD dimensiona para la obra, EN ORDEN: gana la
+    primera que cumple toda la Fase 5.
+
+    - El conducto: el marco en la Familia C o si la obra lo declara
+      (`conducto_marco` true); solo tubos si declara false o si no hay
+      busqueda; con la busqueda y sin declarar, tubos y al final el marco.
+    - Los barriles: los que la obra declara; con la busqueda, 1, 2, ... hasta
+      'n_barriles_max_obra'; sin ella, los del catalogo (None).
+    - La embocadura: la que la obra declara; con la busqueda,
+      `ORDEN_DE_EMBOCADURAS` del conducto; sin ella, la de los criterios. En
+      el marco, la carta y el ke que la obra declara
+      (`embocadura_cajon_del_punto`) ganan sobre las dos.
+
+    Por conducto, el orden es barriles por fuera y embocadura por dentro: un
+    barril con escuadra, con la embocadura mejorada, con la tercera, luego
+    dos barriles... Es el orden de lo mas simple y barato a lo mas complejo
+    que el proyecto adopta en el criterio.
+    """
+    opciones = punto.opciones
+    buscar = busqueda_activa()
+    if _prueba_marco(punto):
+        formas = (FormaSeccion.RECTANGULAR,)
+    elif opciones.conducto_marco is False or not buscar:
+        formas = (FormaSeccion.CIRCULAR,)
+    else:
+        formas = (FormaSeccion.CIRCULAR, FormaSeccion.RECTANGULAR)
+    if opciones.n_barriles is not None:
+        barriles: Tuple[Optional[int], ...] = (opciones.n_barriles,)
+    elif buscar:
+        tope = ca.valor(CRITERIO_N_BARRILES_MAX)
+        barriles = tuple(range(1, _barriles_validos(tope) + 1))
+    else:
+        barriles = (None,)
+    alternativas = []
+    for forma in formas:
+        embocaduras: Tuple[Optional[str], ...] = (
+            # La carta y el ke del marco declarados por la obra
+            # (`embocadura_cajon_del_punto`) ganan en el marco.
+            (None,) if (forma is FormaSeccion.RECTANGULAR
+                        and opciones.carta_cajon_declarada)
+            else (opciones.embocadura,) if opciones.embocadura is not None
+            else ORDEN_DE_EMBOCADURAS[forma] if buscar else (None,))
+        for n in barriles:
+            for embocadura in embocaduras:
+                alternativas.append(Alternativa(forma, n, embocadura))
+    return tuple(alternativas)
+
+
+def variante(material: Material, *, n_barriles: Optional[int] = None,
+             embocadura: Optional[str] = None
+             ) -> Tuple[Optional[Material], str]:
+    """
+    El material del catalogo con la configuracion de una alternativa: sus
+    barriles y su embocadura (carta de la Tabla A.1 en `hds5`, fila de la
+    Tabla C.2 para el ke). Devuelve (material, "") o (None, por que no
+    aplica): una embocadura que las tablas no traen para ese material no se
+    prueba. Sin barriles ni embocadura devuelve el material tal cual.
+    """
+    if n_barriles is None and embocadura is None:
+        return material, ""
+    cambios: dict = {}
+    carta: Optional[str] = None
+    if embocadura is not None:
+        if embocadura not in EMBOCADURAS_DE_OBRA:
+            raise DatoInvalidoError(
+                "embocadura_conducto_del_punto", valor=embocadura,
+                motivo="se espera una de " + ", ".join(EMBOCADURAS_DE_OBRA))
+        if material.forma is FormaSeccion.RECTANGULAR:
+            filas = EMBOCADURAS_DEL_MARCO.get(embocadura)
+            if filas is None:
+                return None, (f"la embocadura «{embocadura}» no es de un "
+                              "marco: la Tabla A.1 del HDS-5 no la trae para "
+                              "el cajon")
+        elif material.tipo is TipoMaterial.HDPE:
+            if embocadura not in (EMBOCADURA_ESCUADRA, EMBOCADURA_ALETAS):
+                return None, (f"la embocadura «{embocadura}» no tiene fila "
+                              "para el HDPE en las Tablas A.1 y C.2 del "
+                              "HDS-5; el HDPE solo se prueba con la carta "
+                              "que le adopta 'hds5_embocadura_hdpe'")
+            filas = None
+        else:
+            filas = EMBOCADURAS_DEL_TUBO[embocadura].get(material.tipo)
+            if filas is None or filas[0] is None:
+                return None, (f"la Tabla A.1 del HDS-5 no trae la carta de "
+                              f"la embocadura «{embocadura}» para "
+                              f"{material.nombre.lower()}: sin sus "
+                              "constantes no hay control de entrada que "
+                              "evaluar")
+        cambios["embocadura"] = embocadura
+        if filas is not None:
+            carta, fila_ke = filas
+            cambios.update(hds5=ConstantesHDS5.desde_dict(HDS5_INLET[carta]),
+                           carta_hds5=carta, ke_fila_c2=fila_ke)
+    if n_barriles is not None:
+        cambios["n_barriles"] = _barriles_validos(n_barriles)
+    rotulo = rotulo_de_alternativa(material.forma, n_barriles, embocadura)
+    cambios.update(alternativa=rotulo, nombre=f"{material.nombre} ({rotulo})")
+    if material.forma is FormaSeccion.RECTANGULAR:
+        cambios["pasos"] = _pasos_del_marco(celdas=n_barriles, carta=carta,
+                                            alternativa=rotulo)
+    return dataclasses.replace(material, **cambios), ""
+
+
+def materiales_de_la_alternativa(
+        punto: PuntoCritico, alternativa: Alternativa,
+        durabilidad: Optional[DictamenDurabilidad] = None,
+) -> Tuple[Union[Material, str], ...]:
+    """
+    Los materiales que MD dimensiona en una alternativa, en el orden de la
+    Sec. 3.4 y sin los que la durabilidad excluye, con la configuracion de la
+    alternativa aplicada (`variante`). Un material al que la alternativa no
+    aplica va EN SU LUGAR del orden como texto: el porque, para la memoria.
+    En la alternativa del catalogo son exactamente los de
+    `materiales_candidatos`.
+    """
+    excluidos = () if durabilidad is None else durabilidad.excluidos
+    tipos = ((TipoMaterial.CONCRETO_REFORZADO,)
+             if alternativa.forma is FormaSeccion.RECTANGULAR
+             else tuple(TipoMaterial))
+    candidatos: list = []
+    for tipo in tipos:
+        if tipo in excluidos:
+            continue
+        base = con_canto_de_la_obra(catalogo(tipo, forma=alternativa.forma),
+                                    punto)
+        material, por_que = variante(base, n_barriles=alternativa.n_barriles,
+                                     embocadura=alternativa.embocadura)
+        candidatos.append(f"{base.nombre}: {por_que}" if material is None
+                          else material)
+    return tuple(candidatos)
+
+
+def separacion_entre_tubos(material: Material, D: float) -> Tuple[float, str]:
+    """
+    --- generalizar-opciones-obra --- La separacion entre tubos en paralelo,
+    medida entre sus superficies externas, m, y su procedencia: la mitad del
+    diametro, acotada entre el minimo y el maximo de las fuentes, para que se
+    pueda compactar el relleno entre tubos.
+
+        s = min(max(D/2, s_min), s_max)
+
+    s_min es 0.60 m en el concreto reforzado (EG-2013 num. 506.08, que lo
+    EXIGE «si los planos no indican otra cosa») y 0.40 m en el TMC y el HDPE
+    (Manual de Hidrologia num. 4.1.1.3.4 a), que lo RECOMIENDA para toda
+    tuberia); s_max es el 1.00 m del Manual, que es lo que los planos indican
+    por encima de la mitad del diametro. D es el diametro interior del tubo,
+    el que las dos fuentes nombran.
+    """
+    if not (D > 0 and math.isfinite(D)):
+        raise DatoInvalidoError(
+            "D", valor=D,
+            motivo="la separacion entre tubos se mide con el diametro del "
+                   "tubo, que tiene que ser finito y positivo")
+    concreto = material.tipo is TipoMaterial.CONCRETO_REFORZADO
+    s_min = (SEPARACION_TUBOS_MIN_CONCRETO_M if concreto
+             else SEPARACION_TUBOS_MIN_M)
+    s = min(max(SEPARACION_TUBOS_FRACCION_DE_D * D, s_min),
+            SEPARACION_TUBOS_MAX_M)
+    procedencia = (
+        f"separacion entre superficies externas s = min(max(D/2, {s_min:.2f}),"
+        f" {SEPARACION_TUBOS_MAX_M:.2f}) = {s:.2f} m: la mitad del diametro "
+        + ("y nunca menos de 0.60 m (EG-2013 num. 506.08, tuberia de concreto "
+           "reforzado), con el maximo de 1.0 m del Manual de Hidrologia "
+           "(num. 4.1.1.3.4 a))" if concreto else
+           "entre 0.4 m y 1.0 m (Manual de Hidrologia num. 4.1.1.3.4 a))")
+        + ", para compactar el relleno entre tubos")
+    return s, procedencia
+
+
+def ancho_exterior_de_tubos(n: int, Bc: float, s: float) -> float:
+    """
+    --- generalizar-opciones-obra --- El ancho exterior de n tubos en
+    paralelo de diametro exterior Bc separados s: n·Bc + (n - 1)·s.
+    """
+    return n * Bc + (n - 1) * s
+
+
+def cabezal_de_la_embocadura(material: Material) -> Optional[str]:
+    """
+    El tipo de cabezal que la embocadura de la alternativa pide (M9 y la
+    proteccion de entrada de M6 lo siguen), o None: el del criterio
+    'embocadura_cabezal' (el material del catalogo, o una embocadura del tubo
+    cuya carta vale con o sin aleros).
+    """
+    if not material.embocadura:
+        return None
+    return CABEZAL_DE_LA_EMBOCADURA.get((material.forma, material.embocadura))
 
 
 # ---------------------------------------------------------------------------

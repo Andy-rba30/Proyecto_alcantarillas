@@ -3441,6 +3441,29 @@ MARCO = _fundamento(
         "cuanto relleno lleva encima."),
 )
 
+# --- generalizar-opciones-obra --- LOS TUBOS EN PARALELO de una alternativa
+# de la obra: su separacion y el ancho exterior del conjunto.
+TUBOS_PARALELOS = _fundamento(
+    id="F7.TUBOS_PARALELOS",
+    fase=F7,
+    que_paso=("Geometria de los tubos en paralelo: separacion entre sus "
+              "superficies externas y ancho exterior del conjunto"),
+    por_que=(
+        "Varios tubos en paralelo no se describen con el diametro de uno: el "
+        "ancho de la obra -- el que ocupa el cabezal y la zanja -- es el de "
+        "los n tubos mas las separaciones entre ellos, y la separacion no es "
+        "libre: el EG-2013 la exige al colocar la tuberia (la mitad del "
+        "diametro, nunca menos de 60 cm, si los planos no indican otra "
+        "cosa) y el Manual la recomienda para que se pueda compactar el "
+        "relleno entre tubos (la mitad del diametro, entre 0.4 m y 1.0 m)."),
+    verbo=Verbo.OBLIGA,
+    citas=("EG2013.506.08#MULTIPLES", "MC_HHD.4.1.1.3.4a#SEPARACION"),
+    que_pasa_si_no_se_hace=(
+        "Los tubos se dibujarian juntos, sin el espacio que el relleno "
+        "necesita para compactarse entre ellos, y el cabezal y la zanja "
+        "saldrian mas angostos que la obra que se construye."),
+)
+
 EMPALME_CANAL = _fundamento(
     id="F7.EMPALME_CANAL",
     fase=F7,

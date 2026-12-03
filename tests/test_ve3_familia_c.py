@@ -107,6 +107,13 @@ FONDO_EN_EL_CANAL = ("celda", "C-01", "cota_fondo_entrada", "36.30")
 # dimensiona`). 0.30 m es del orden de la caida propia del canal de C-01 en
 # el cruce (S 0.006 x ~21 m = 0.13 m) mas una holgura de estructura.
 F_DE_PRUEBA = 0.30
+# --- generalizar-opciones-obra --- Desde esta rama VC3 CALCULA la carga de
+# velocidad del canal con su caudal y su seccion medida, y la suma aguas
+# abajo (comparacion de energias). Los tres tests de abajo miden la
+# progresion de VC3 COMPARANDO LAMINAS, con sus cifras de siempre: la obra
+# declara `carga_velocidad_canal_m` = 0, que reemplaza a la calculada. El
+# efecto de la calculada lo mide `test_la_carga_de_velocidad_calculada_...`.
+HV_CERO = ("externo", "C-01", "carga_velocidad_canal_m", 0.0)
 
 
 def test_VC3_va_en_la_tabla_de_la_fase_5_y_DIMENSIONA():
@@ -115,12 +122,14 @@ def test_VC3_va_en_la_tabla_de_la_fase_5_y_DIMENSIONA():
     1.20 x 0.90 m pierde 0.313 m y no cumple; la progresion pasa al de
     1.50 x 1.20 m, que pierde 0.227 m. Con F = 0.40 m basta el primero.
     """
-    c01 = _c01((FONDO_EN_EL_CANAL, ("externo", "C-01", CLAVE, F_DE_PRUEBA)))
+    c01 = _c01((FONDO_EN_EL_CANAL, HV_CERO,
+                ("externo", "C-01", CLAVE, F_DE_PRUEBA)))
     assert c01.dimensionado
     assert c01.resultado.seccion.etiqueta() == "marco 1.50 × 1.20 m"
     vc3 = [v for v in c01.resultado.verificaciones if v.codigo == "VC3"]
     assert len(vc3) == 1 and vc3[0].cumple
-    holgado = _c01((FONDO_EN_EL_CANAL, ("externo", "C-01", CLAVE, 0.40)))
+    holgado = _c01((FONDO_EN_EL_CANAL, HV_CERO,
+                    ("externo", "C-01", CLAVE, 0.40)))
     assert holgado.resultado.seccion.etiqueta() == "marco 1.20 × 0.90 m"
 
 
@@ -152,16 +161,37 @@ def test_un_desnivel_que_ninguna_seccion_alcanza_deja_el_punto_no_factible():
     # concreto). Con DC en V7 (VE-3.11, H4) F = 0.15 m dimensiona el marco
     # 2.00 x 1.50 m (VC3 0.137 <= 0.15, test de abajo). Ninguna seccion
     # alcanza con F = 0.10 m.
-    c01 = _c01((FONDO_EN_EL_CANAL, ("externo", "C-01", CLAVE, 0.10)))
+    c01 = _c01((FONDO_EN_EL_CANAL, HV_CERO, ("externo", "C-01", CLAVE, 0.10)))
     assert not c01.dimensionado
 
 
 def test_un_desnivel_pequeno_exige_un_marco_mayor():
-    c01 = _c01((FONDO_EN_EL_CANAL, ("externo", "C-01", CLAVE, 0.15)))
+    c01 = _c01((FONDO_EN_EL_CANAL, HV_CERO,
+                ("externo", "C-01", CLAVE, 0.15)))
     assert c01.dimensionado
     assert c01.resultado.seccion.etiqueta() == "marco 2.00 × 1.50 m"
     vc3 = next(v for v in c01.resultado.verificaciones if v.codigo == "VC3")
     assert vc3.cumple
+
+
+def test_la_carga_de_velocidad_calculada_va_en_vc3_y_no_agranda_el_marco():
+    """
+    --- generalizar-opciones-obra --- Sin `carga_velocidad_canal_m`, VC3
+    calcula la del canal con su caudal y su seccion medida y la suma aguas
+    abajo: la perdida que mide es la de laminas menos esa carga, y el marco
+    que dimensiona no es mayor que el de la comparacion de laminas.
+    """
+    con_hv = _c01((FONDO_EN_EL_CANAL, ("externo", "C-01", CLAVE, 0.15)))
+    sin_hv = _c01((FONDO_EN_EL_CANAL, HV_CERO,
+                   ("externo", "C-01", CLAVE, 0.15)))
+    assert con_hv.dimensionado and sin_hv.dimensionado
+    vc3 = next(v for v in con_hv.resultado.verificaciones
+               if v.codigo == "VC3")
+    (hv,) = [m for m in vc3.paso.sustitucion if m.simbolo == "hv_canal"]
+    assert hv.valor > 0
+    assert "seccion medida" in hv.procedencia
+    assert (con_hv.resultado.seccion.altura
+            <= sin_hv.resultado.seccion.altura)
 
 
 def test_sin_el_desnivel_C01_ya_no_avisa_se_detiene():

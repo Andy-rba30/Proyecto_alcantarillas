@@ -54,10 +54,12 @@ EXTERNOS_POR_PUNTO = {"C-01": {"Q_m3s": 0.65, "S_conducto": 0.004}}
 # El valor con el que se prueba cada dato declarado. No tiene que ser realista
 # --- lo que se mide es si CAMBIA algo, no si es correcto ---, solo valido.
 VALOR_DE_PRUEBA = {
-    # --- cierre-tesis-20261203 --- los datos por punto del cierre del diseno.
+    # --- generalizar-opciones-obra --- las opciones de la obra.
     "borde_libre_canal_del_punto_m": 0.20,
     "carga_velocidad_canal_m": 0.05,
     "conducto_marco_del_punto": True,
+    "n_barriles_del_punto": 2,
+    "embocadura_conducto_del_punto": "bisel",
     "L_hidraulico_m": 120.0,
     "categoria_tr": "quebrada_menor",
     # --- T-9 --- las tres entradas de la cuneta de la Fase 10 (Familia B).

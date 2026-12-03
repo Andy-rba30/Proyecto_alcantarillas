@@ -95,6 +95,8 @@ from src.modelos import (Bloqueo, CaudalDeDiseno, Clasificacion,
                          DictamenDurabilidad,
                          DisenoNoFactibleError, ENSAYOS_DE_DURABILIDAD,
                          EnsayosDurabilidad, ErrorProyecto, Espaciamiento,
+                         EMBOCADURAS_DE_OBRA,
+                         MOTIVO_METODO_NO_EVALUABLE_CABEZAL,
                          Familia, MetodoNoEvaluableError, OpcionesDeObra,
                          PasoDiseno,
                          ProteccionSalida, PuntoCritico, ResultadoPunto,
@@ -171,7 +173,11 @@ M12: Any = _ModuloPerezoso(_cargar_m12)             # --- VE-5 met ---
 # --- VE-5 (lote catlic) --- la Fase 0-bis: licuefaccion declarada del EMS.
 from src.modulos import ML_licuefaccion as ML
 from src.modulos.M1_clasificacion import clasificar, exigir_alcance
-from src.modulos.M2_material import clave_del_canto, matriz_durabilidad
+from src.modulos.M2_material import (CRITERIO_BUSQUEDA_ALTERNATIVAS,
+                                     CRITERIO_N_BARRILES_MAX,
+                                     cabezal_de_la_embocadura,
+                                     clave_del_canto, matriz_durabilidad,
+                                     numero_de_barriles)
 from src.modulos.M6_proteccion import (avisos_de_transcripcion,
                                        proteccion_entrada, proteccion_salida,
                                        socavacion_salida)
@@ -217,8 +223,10 @@ from src.modulos.M9_cabezal import (  # --- VE-7 (lote A, A2) ---
     NOTA_EMBOCADURA_DECLARADA_POR_PUNTO, validar_embocadura_cajon_del_punto,
     DATO_EMPUJE_SISMICO, validar_empuje_sismico_declarado,
     DATO_TALUD_DELANTE_DEL_PUNTO, validar_talud_delante_del_punto)
-from src.modulos.M9_cabezal import (cabezal_del_punto,
+from src.modulos.M9_cabezal import (EMBOCADURA_CORTADA_AL_TALUD,
+                                    cabezal_del_punto,
                                     embocadura_del_punto,
+                                    filas_hds5_del_cajon,
                                     validar_cabezal_declarado,
                                     verificar_coherencia_embocadura_cajon)
 # --- T-7b --- el ensamble de estabilidad del cabezal y la puerta del suelo.
@@ -1027,6 +1035,22 @@ CLAVES_BOOLEANAS += (CLAVE_CONDUCTO_MARCO,)
 CLAVE_ESPESOR_PARED_DEL_PUNTO = "espesor_pared_cajon_del_punto_m"
 CRITERIO_ESPESOR_PARED_CAJON = "espesor_pared_cajon"
 CLAVES_EXTERNAS += (CLAVE_ESPESOR_PARED_DEL_PUNTO,)
+# Los barriles de la obra: tubos en paralelo o celdas del marco, de 1 al tope
+# 'n_barriles_max_obra' [A], cada uno con Q/N (HDS-5 num. 5.4.3). Gana sobre
+# 'n_celdas_cajon' en el marco y fija los tubos en paralelo en las Familias A
+# y B; con la busqueda activa, la obra que no lo declara prueba de 1 al tope.
+CLAVE_N_BARRILES_DEL_PUNTO = "n_barriles_del_punto"
+CLAVES_EXTERNAS += (CLAVE_N_BARRILES_DEL_PUNTO,)
+# La embocadura de la obra: escuadra, bisel, aletas o mitered, que M2 traduce
+# a su fila de la Tabla A.1 y de la Tabla C.2 del HDS-5 segun el conducto
+# (`M2.EMBOCADURAS_DEL_TUBO`, `M2.EMBOCADURAS_DEL_MARCO`); el cabezal (M9) y
+# la proteccion de entrada (M6) la siguen. Con la busqueda activa, la obra
+# que no la declara las prueba en orden.
+CLAVE_EMBOCADURA_DEL_PUNTO = "embocadura_conducto_del_punto"
+CLAVES_EXTERNAS += (CLAVE_EMBOCADURA_DEL_PUNTO,)
+CLAVES_TEXTO += (CLAVE_EMBOCADURA_DEL_PUNTO,)
+EXTERNOS_CON_VIA_ALTERNA += (CLAVE_N_BARRILES_DEL_PUNTO,
+                             CLAVE_EMBOCADURA_DEL_PUNTO)
 # --- VE-5 (lote m45, item 18; fichas EXT-2-01 y T3-05) --- V6: SI EL CAUCE
 # DEL PUNTO ARRASTRA palizada, troncos o material de cauce. El Manual (num.
 # 4.1.1.3.4 a), pag. impresa 72, PDF 75; cita MC_HHD.4.1.1.3.4a#MULTIPLES)
@@ -1329,6 +1353,10 @@ def _dato_externo(clave: str, bruto: Any, origen: str) -> DatoDeclarado:
         # --- generalizar-opciones-obra --- el canto de la obra pasa por la
         # banda del criterio que reemplaza, en la puerta.
         return _canto_de_la_obra_externo(bruto, origen)
+    if clave == CLAVE_N_BARRILES_DEL_PUNTO:
+        return _barriles_de_la_obra_externo(bruto, origen)
+    if clave == CLAVE_EMBOCADURA_DEL_PUNTO:
+        return _embocadura_de_la_obra_externo(bruto, origen)
     if clave == CLAVE_ESTABILIDAD_GLOBAL_DECLARADA:
         # --- VE-4a --- el FS declarado de E4 y E5, validado en la puerta.
         return DatoDeclarado(
@@ -1373,6 +1401,39 @@ def _canto_de_la_obra_externo(bruto: Any, origen: str) -> DatoDeclarado:
                    f"banda del criterio '{CRITERIO_ESPESOR_PARED_CAJON}': "
                    f"{exc}; origen: {origen}") from exc
     return dato
+
+
+def _barriles_de_la_obra_externo(bruto: Any, origen: str) -> DatoDeclarado:
+    """
+    --- generalizar-opciones-obra --- Los barriles de la obra: un ENTERO del
+    JSON entre 1 y el tope 'n_barriles_max_obra' [A]. Ni un booleano ni un
+    fraccionario: un barril y medio no se construye.
+    """
+    tope = ca.valor(CRITERIO_N_BARRILES_MAX)
+    entero = isinstance(bruto, int) and not isinstance(bruto, bool)
+    if not (entero and 1 <= bruto <= tope):
+        raise DatoInvalidoError(
+            CLAVE_N_BARRILES_DEL_PUNTO, valor=bruto,
+            motivo=f"tiene que ser un entero de 1 a {tope} "
+                   f"('{CRITERIO_N_BARRILES_MAX}'): tubos en paralelo o "
+                   f"celdas del marco; origen: {origen}")
+    return DatoDeclarado(nombre=CLAVE_N_BARRILES_DEL_PUNTO, valor=bruto,
+                         origen=origen)
+
+
+def _embocadura_de_la_obra_externo(bruto: Any,
+                                   origen: str) -> DatoDeclarado:
+    """
+    --- generalizar-opciones-obra --- La embocadura de la obra: una de
+    `EMBOCADURAS_DE_OBRA` (escuadra, bisel, aletas, mitered).
+    """
+    if not isinstance(bruto, str) or bruto.strip() not in EMBOCADURAS_DE_OBRA:
+        raise DatoInvalidoError(
+            CLAVE_EMBOCADURA_DEL_PUNTO, valor=bruto,
+            motivo="tiene que ser una de " + ", ".join(EMBOCADURAS_DE_OBRA)
+                   + f"; origen: {origen}")
+    return DatoDeclarado(nombre=CLAVE_EMBOCADURA_DEL_PUNTO,
+                         valor=bruto.strip(), origen=origen)
 
 
 def _de_catalogo_externo(clave: str, bruto: Any, origen: str) -> DatoDeclarado:
@@ -3767,6 +3828,98 @@ def _fase_diseno(informe: InformePunto, externos: DatosExternos,
             fase=FASE_DISENO, etapa="material y diametro (bucle de MD)",
             tipo=TipoDeBloqueo.DISENO_NO_FACTIBLE,
             mensaje=informe.resultado.motivo_rechazo or "sin motivo declarado"))
+    _seguir_la_alternativa(informe)
+
+
+ETAPA_EMBOCADURA_DE_LA_ALTERNATIVA = (
+    "embocadura del cabezal de la alternativa adoptada")
+
+
+def _seguir_la_alternativa(informe: InformePunto) -> None:
+    """
+    --- generalizar-opciones-obra --- Lo que sigue a la ALTERNATIVA que MD
+    adopto (`M2.alternativas_de_la_obra`), cuando no es la del catalogo:
+
+    - El cabezal (M9) y la proteccion de entrada (M6) siguen a su embocadura:
+      `informe.embocadura` pasa a ser la que la embocadura pide
+      (`M2.cabezal_de_la_embocadura`: cabezal recto, con aleros o el extremo
+      cortado al talud), con el angulo de 'angulo_aletas' si lleva aleros.
+    - En el marco, su carta (Tabla A.1) y su ke (Tabla C.2) tienen que ser de
+      las filas de ese cabezal (`M9.filas_hds5_del_cajon`); la nota de
+      coherencia lo dice.
+    - Con mas de un barril y esviaje, el aviso del HDS-5 (num. 5.4.2: evitar
+      el esviaje de la embocadura en los barriles multiples).
+    - Con la busqueda, el aviso de la alternativa adoptada y de cuantas se
+      descartaron antes (el porque de cada una va en
+      `ResultadoPunto.alternativas_descartadas` y en la traza de MD).
+    """
+    resultado = informe.resultado
+    if resultado is None or not resultado.aceptado:
+        return
+    material = resultado.material
+    punto = informe.punto_de_calculo
+    tipo = cabezal_de_la_embocadura(material)
+    if (tipo is not None and informe.embocadura is not None
+            and tipo != informe.embocadura.tipo):
+        criterio_tipo = (CLAVE_EMBOCADURA_DEL_PUNTO
+                         if punto.opciones.embocadura is not None
+                         else CRITERIO_BUSQUEDA_ALTERNATIVAS)
+        nueva = _etapa(
+            informe.bloqueos, FASE_DISENO,
+            ETAPA_EMBOCADURA_DE_LA_ALTERNATIVA,
+            lambda: embocadura_del_punto(
+                esviaje_grados=punto.esviaje_grados, familia=punto.familia,
+                id_punto=punto.id, tipo=tipo, criterio_tipo=criterio_tipo,
+                origen_tipo=material.alternativa))
+        if nueva is not None:
+            informe.embocadura = nueva
+    if (material.carta_hds5 and material.forma is FormaSeccion.RECTANGULAR
+            and informe.embocadura is not None):
+        nota = _etapa(
+            informe.bloqueos, FASE_DISENO,
+            ETAPA_EMBOCADURA_DE_LA_ALTERNATIVA,
+            lambda: _coherencia_de_la_alternativa(informe.embocadura,
+                                                  material, punto.id))
+        if nota is not None:
+            informe.coherencia_embocadura = nota
+    if numero_de_barriles(material) > 1 and punto.esviaje_grados > 0:
+        informe.avisos_de_expediente.append(
+            f"{punto.id}: {numero_de_barriles(material)} barriles con "
+            f"esviaje de {punto.esviaje_grados:g} grados: el HDS-5 recomienda "
+            "evitar el esviaje de la embocadura en los barriles multiples "
+            "(num. 5.4.2, pag. impresa 5.14: «Inlet skew should be avoided "
+            "... for multiple barrel culverts»); con el terraplen alabeado "
+            "la embocadura queda normal al barril")
+    if material.alternativa and resultado.alternativas_descartadas:
+        informe.avisos_de_expediente.append(
+            f"{punto.id}: busqueda de alternativas: adoptada "
+            f"«{material.nombre}» tras descartar "
+            f"{len(resultado.alternativas_descartadas)} anterior(es), en el "
+            "orden de la busqueda: "
+            + " | ".join(resultado.alternativas_descartadas))
+
+
+def _coherencia_de_la_alternativa(embocadura, material, id_punto) -> str:
+    """
+    La carta y el ke de la embocadura del marco de la alternativa son de las
+    filas del cabezal que pide (`M9.filas_hds5_del_cajon`), o
+    `DatoInvalidoError`.
+    """
+    a1_ok, c2_ok = filas_hds5_del_cajon(embocadura)
+    if material.carta_hds5 not in a1_ok or material.ke_fila_c2 not in c2_ok:
+        raise DatoInvalidoError(
+            "embocadura de la alternativa",
+            valor=(material.carta_hds5, material.ke_fila_c2),
+            id_punto=id_punto,
+            motivo=("la carta o el ke de la embocadura de la alternativa "
+                    f"({material.alternativa}) no son de las filas del "
+                    f"cabezal que pide ({embocadura.tipo}): Tabla A.1 "
+                    + ", ".join(sorted(a1_ok)) + "; Tabla C.2 "
+                    + ", ".join(sorted(c2_ok))))
+    return (f"carta «{material.carta_hds5}» (Tabla A.1) y ke "
+            f"«{material.ke_fila_c2}» (Tabla C.2) de la embocadura de la "
+            f"alternativa ({material.alternativa}): son de las filas de su "
+            f"cabezal ({embocadura.tipo})")
 
 
 def _fase_embocadura(informe: InformePunto) -> bool:
@@ -3870,6 +4023,19 @@ def etapa_de_global_declarada(extremo: str, codigo: str,
             f"{extremo}, condicion {condicion} (VE-4a)")
 
 
+def _sin_cabezal_cortado_al_talud(id_punto: str) -> None:
+    """--- generalizar-opciones-obra --- Ver `_fase_9`."""
+    raise MetodoNoEvaluableError(
+        "cabezal del extremo cortado al talud", id_punto=id_punto,
+        procedimiento="el revestimiento del talud alrededor de la boca "
+                      "biselada (HDS-5, Figura 5.20, «Slope paving around a "
+                      "mitered inlet»), en los planos del expediente",
+        motivo="la embocadura de la alternativa es el extremo cortado al "
+               "talud (mitered): no lleva muro de cabecera, que es lo que la "
+               "Fase 9 dimensiona",
+        rotulo=MOTIVO_METODO_NO_EVALUABLE_CABEZAL)
+
+
 def _fase_9(informe: InformePunto,
             externos: Optional[DatosExternos] = None) -> None:
     """
@@ -3889,6 +4055,15 @@ def _fase_9(informe: InformePunto,
     gravedad.
     """
     if informe.geometria is None or informe.embocadura is None:
+        return
+    if informe.embocadura.tipo == EMBOCADURA_CORTADA_AL_TALUD:
+        # --- generalizar-opciones-obra --- el extremo del tubo cortado al
+        # talud (mitered) no lleva muro de cabecera: no hay cabezal que
+        # dimensionar, y el revestimiento del talud alrededor de la boca no
+        # lo dimensiona este programa.
+        _etapa(informe.bloqueos, FASE_CABEZAL,
+               "cabezal del extremo cortado al talud",
+               lambda: _sin_cabezal_cortado_al_talud(informe.punto.id))
         return
     declarados = (None if externos is None else
                   externos.valor(informe.punto.id, CLAVE_CABEZAL_DECLARADO))
@@ -5382,15 +5557,22 @@ def opciones_de_la_obra(punto: PuntoCritico,
         return externos.valor(punto.id, clave)
 
     marco = de_la_familia(CLAVE_CONDUCTO_MARCO)
+    barriles = de_la_familia(CLAVE_N_BARRILES_DEL_PUNTO)
+    embocadura = de_la_familia(CLAVE_EMBOCADURA_DEL_PUNTO)
     espesor = de_la_familia(CLAVE_ESPESOR_PARED_DEL_PUNTO)
     borde_libre = de_la_familia(CLAVE_BORDE_LIBRE_CANAL_DEL_PUNTO)
     hv_canal = de_la_familia(CLAVE_CARGA_VELOCIDAD_CANAL)
     return OpcionesDeObra(
         conducto_marco=None if marco is None else bool(marco),
+        n_barriles=None if barriles is None else int(barriles),
+        embocadura=None if embocadura is None else str(embocadura),
         espesor_pared_cajon_m=None if espesor is None else float(espesor),
         borde_libre_canal_m=(None if borde_libre is None
                              else float(borde_libre)),
         carga_velocidad_canal_m=None if hv_canal is None else float(hv_canal),
+        carta_cajon_declarada=(
+            externos.valor(punto.id, CLAVE_EMBOCADURA_CAJON_DEL_PUNTO)
+            is not None),
     )
 
 
@@ -5424,6 +5606,16 @@ def _avisar_opciones_de_la_obra(informe: InformePunto,
             f"{punto.id}: espesor de pared del marco declarado por punto "
             f"('{CLAVE_ESPESOR_PARED_DEL_PUNTO}' = "
             f"{opciones.espesor_pared_cajon_m:.2f} m)")
+    if opciones.n_barriles is not None:
+        avisos.append(
+            f"{punto.id}: la obra declara sus barriles "
+            f"('{CLAVE_N_BARRILES_DEL_PUNTO}' = {opciones.n_barriles}): tubos "
+            "en paralelo o celdas del marco, cada uno con Q/N")
+    if opciones.embocadura is not None:
+        avisos.append(
+            f"{punto.id}: la obra declara su embocadura "
+            f"('{CLAVE_EMBOCADURA_DEL_PUNTO}' = {opciones.embocadura}); el "
+            "cabezal y la proteccion de entrada la siguen")
 
 
 def _correr_punto_con_embocadura(punto: PuntoCritico, externos: DatosExternos,

@@ -19322,4 +19322,42 @@ HEC22_5_1_1_T5_1 = _cita(
           "cita para que se vea de que tipo de decision es."),
 )
 
+# --- generalizar-opciones-obra --- (2026-12-03) · LOS TUBOS EN PARALELO de
+# una alcantarilla multiple: la separacion entre lineas de tuberia que el
+# EG-2013 exige al colocarlas. La lee `M2.separacion_entre_tubos` junto con
+# la recomendacion del Manual (`MC_HHD.4.1.1.3.4a#SEPARACION`), y la citan la
+# geometria de los tubos (F7.TUBOS_PARALELOS) y la zanja de M12.
+FECHA_OPCIONES_OBRA = "2026-12-03"
+POR_OPCIONES_OBRA = ("generalizar-opciones-obra · lectura directa de la pagina "
+                     "por la sesion")
+OPCIONES_OBRA = (FECHA_OPCIONES_OBRA, POR_OPCIONES_OBRA)
+
+EG2013_506_08_MULTIPLES = _cita(
+    id="EG2013.506.08#MULTIPLES",
+    fuente_id="EG2013",
+    numeral="506.08",
+    titulo_numeral="506.08 Colocación de la tubería",
+    pagina_impresa="960",
+    pagina_pdf=968,
+    texto_literal=Verbatim(
+        texto=("En instalaciones múltiples de tubería, la línea central de "
+               "cada una deberá ser paralela a las demás. Si los planos no "
+               "indican otra cosa, la distancia libre entre 2 líneas de "
+               "tubería deberá ser igual a 1/2 diámetro, y nunca inferior a "
+               "60 cm."),
+        pagina_pdf=968),
+    caracter=Caracter.EXIGENCIA,
+    sesion=OPCIONES_OBRA,
+    nota=("EXIGENCIA de la Seccion 506 (tuberia de concreto reforzado), con "
+          "la salvedad «si los planos no indican otra cosa». El Manual de "
+          "Hidrologia (num. 4.1.1.3.4 a), cita MC_HHD.4.1.1.3.4a#SEPARACION) "
+          "RECOMIENDA la misma mitad del diametro para toda tuberia, con un "
+          "minimo de 0.4 m y un maximo de 1.0 m. El proyecto toma s = D/2 "
+          "acotada entre 0.60 m (este numeral, en el concreto; 0.40 m en el "
+          "TMC y el HDPE, por el Manual) y 1.00 m (el maximo del Manual, que "
+          "es lo que los planos indican por encima de D/2): "
+          "`M2.separacion_entre_tubos`. La distancia libre es entre las "
+          "superficies externas, la misma medida del Manual."),
+)
+
 CITAS: Dict[str, Cita] = {c.id: c for c in _TODAS}

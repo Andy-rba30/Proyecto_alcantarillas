@@ -1030,6 +1030,7 @@ línea que se pueda romper.
 | `EG2013.506.06#ZANJA` | 506.06 | «506.06 Preparación del terreno base» | pág. impresa **960** · PDF 968 | exigencia | 2026-11-20 · texto |
 | `EG2013.506.07` | 506.07 | «Solado» | pág. impresa **960** · PDF 968 | exigencia | 2026-11-12 · texto |
 | `EG2013.506.07#ESPESOR` | 506.07 | «506.07 Solado» | pág. impresa **960** · PDF 968 | exigencia | 2026-11-20 · texto |
+| `EG2013.506.08#MULTIPLES` | 506.08 | «506.08 Colocación de la tubería» | pág. impresa **960** · PDF 968 | exigencia | 2026-12-03 · texto |
 | `EG2013.506.10` | 506.10 | «Sujeción» | pág. impresa **961** · PDF 969 | exigencia | 2026-11-12 · texto |
 | `EG2013.506.14#LONGITUD` | 506.14 | «Medición» | pág. impresa **964** · PDF 972 | exigencia | 2026-11-20 · texto |
 | `EG2013.507.02#EMPERNADA` | 507.02 a) | «Tubos conformados estructuralmente de planchas o láminas corrugadas de acero galvanizado en caliente» | pág. impresa **969** · PDF 977 | exigencia | 2026-11-12 · texto |
@@ -1092,6 +1093,8 @@ línea que se pueda romper.
 > **`EG2013.506.07`** — El solado: «una capa o solado de material granular, que cumplan con las características de material para subbase, de por lo menos 15 cm de espesor compactado», compactado como la corona del terraplen (205.12(c)(1): 95 % del Proctor Modificado). La sujecion (506.10) sube con el mismo material y la misma densidad hasta un sexto del diametro exterior; el relleno (506.11) es el de la Seccion 502.
 
 > **`EG2013.506.07#ESPESOR`** — El solado granular bajo el tubo de concreto reforzado; 507.06 manda construir el del TMC «de acuerdo con el procedimiento descrito en la Subsección 506.07». El metrado toma el minimo como linea del Proyecto: el fondo de la zanja queda a 15 cm bajo el fondo exterior del tubo.
+
+> **`EG2013.506.08#MULTIPLES`** — EXIGENCIA de la Seccion 506 (tuberia de concreto reforzado), con la salvedad «si los planos no indican otra cosa». El Manual de Hidrologia (num. 4.1.1.3.4 a), cita MC_HHD.4.1.1.3.4a#SEPARACION) RECOMIENDA la misma mitad del diametro para toda tuberia, con un minimo de 0.4 m y un maximo de 1.0 m. El proyecto toma s = D/2 acotada entre 0.60 m (este numeral, en el concreto; 0.40 m en el TMC y el HDPE, por el Manual) y 1.00 m (el maximo del Manual, que es lo que los planos indican por encima de D/2): `M2.separacion_entre_tubos`. La distancia libre es entre las superficies externas, la misma medida del Manual.
 
 > **`EG2013.506.10`** — Por encima de 1/6 del diametro exterior el relleno es el de la Seccion 502 (506.11), que remite a la densidad de 205.12(c)(1): 90 % del Proctor Modificado en base y cuerpo. Con esas dos exigencias el EG-2013 no garantiza el 95 % de Categoria I en toda la zona de riñones que pide el Tipo 1 de AASHTO, y si excluye el Tipo 4, que no exige compactacion: es la lectura con que 'instalacion_estandar_concreto' fija su ventana.
 
@@ -3745,6 +3748,7 @@ recomienda.
 | `F7.PENDIENTE` | Fase 7 - Compatibilidad geometrica | Pendiente adoptada del conducto, con su origen | **obliga** | `MC_HHD.4.1.1.3.3`, `HDS5_3ED.5.3.3#ALINEADO` |
 | `F7.RELLENO` | Fase 7 - Compatibilidad geometrica | Altura minima de relleno sobre la clave del conducto | **obliga** | `AASHTO_LRFD_9.12.6.6.3#COBERTURA`, `EG2013.508.07#RELLENO_MIN` |
 | `F7.REMANSO_CANAL` | Fase 7 - Compatibilidad geometrica | Sobreelevacion de la lamina del canal en el cruce y longitud minima del remanso aguas arriba (aviso) | **define** | `MC_HHD.4.1.1.3.6`, `HDS5_3ED.3.5#PERFIL` |
+| `F7.TUBOS_PARALELOS` | Fase 7 - Compatibilidad geometrica | Geometria de los tubos en paralelo: separacion entre sus superficies externas y ancho exterior del conjunto | **obliga** | `EG2013.506.08#MULTIPLES`, `MC_HHD.4.1.1.3.4a#SEPARACION` |
 | `F7.VC3` | Fase 7 - Compatibilidad geometrica | VC3: perdidas de la obra frente al desnivel que el perfil del canal provee en el cruce | **recomienda** | `USBR_DSCS.2-6#CHECK`, `USBR_DSCS.2-6#F` |
 | `F8.CARGA_TIERRA` | Fase 8 - Verificacion estructural del conducto | Carga de tierra sobre el conducto: prisma de relleno y paquete estructural, con la interaccion suelo-estructura de su tipo | **obliga** | `AASHTO_LRFD_9.12.10.2.1#VAF`, `AASHTO_LRFD_9.12.10.2.1#PESO_MIN`, `AASHTO_LRFD_9.12.10.2.2`, `AASHTO_LRFD_9.C12.7.2.2`, `AASHTO_LRFD_9.12.11.2.2.1`, `MP.2.4.2.1#PESOS` |
 | `F8.CARGA_VIVA` | Fase 8 - Verificacion estructural del conducto | Carga viva HL-93 a la profundidad de la clave: presion vertical por la rueda distribuida a traves del relleno | **obliga** | `AASHTO_LRFD_9.3.6.1.2.6a#RELLENO`, `AASHTO_LRFD_9.3.6.1.2.6a#EJES`, `AASHTO_LRFD_9.3.6.1.2.6a#UN_CARRIL`, `AASHTO_LRFD_9.3.6.1.2.6a#DESPRECIABLE`, `AASHTO_LRFD_9.3.6.1.2.6a#VARIOS_VANOS`, `AASHTO_LRFD_9.3.6.1.2.6a#CONCRETO_SOMERO`, `AASHTO_LRFD_9.3.6.1.2.6a#UN_PIE`, `AASHTO_LRFD_9.3.6.1.2.6a#MENOS_DE_UN_PIE`, `AASHTO_LRFD_9.4.6.2.10.1`, `AASHTO_LRFD_9.4.6.2.10.2#UN_CARRIL`, `AASHTO_LRFD_9.4.6.2.10.2#FRANJA`, `AASHTO_LRFD_9.C4.6.2.10.2#E_SPAN`, `AASHTO_LRFD_9.12.11.2.1#SOMERO`, `AASHTO_LRFD_9.T3.6.1.2.6a-1`, `AASHTO_LRFD_9.3.6.1.2.6b#PL`, `AASHTO_LRFD_9.C3.6.1.2.6b`, `MP.2.4.3.2.2.2`, `MP.2.4.3.2.2.3`, `MP.2.4.3.2.2.5`, `MP.2.4.3.2.2.6`, `MP.2.4.3.3.2`, `AASHTO_LRFD_9.12.11.2.1#LL` |
@@ -3977,7 +3981,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 695.
+Citas sin firma de verificación: **26** de 696.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`

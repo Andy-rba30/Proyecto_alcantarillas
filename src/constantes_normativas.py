@@ -2216,6 +2216,28 @@ ANCHO_ZANJA_EG2013 = {
     "hdpe": (REGLA_ZANJA_VECES_DIAMETRO, 2.0, "EG2013.508.04#ZANJA"),
 }
 
+# --- generalizar-opciones-obra --- LA SEPARACION ENTRE TUBOS de una
+# alcantarilla multiple, medida entre sus superficies externas (la «distancia
+# libre entre 2 lineas de tuberia»). Dos fuentes, y no dicen lo mismo:
+#   EG-2013 num. 506.08 (pag. impresa 960), tuberia de concreto reforzado,
+#     EXIGENCIA: «Si los planos no indican otra cosa, la distancia libre
+#     entre 2 lineas de tuberia debera ser igual a 1/2 diametro, y nunca
+#     inferior a 60 cm» (cita EG2013.506.08#MULTIPLES).
+#   Manual de Hidrologia num. 4.1.1.3.4 a) (pag. impresa 72), RECOMENDACION
+#     para toda tuberia: la mitad del diametro, «con un maximo de 1.0 m y 0.4
+#     m como minimo», para que se pueda compactar el relleno entre tubos
+#     (cita MC_HHD.4.1.1.3.4a#SEPARACION).
+# La lectura del proyecto, en `M2.separacion_entre_tubos`: s = D/2 acotada
+# entre el minimo (0.60 m en el concreto, por el EG-2013; 0.40 m en el TMC y
+# el HDPE, por el Manual) y el maximo de 1.00 m del Manual, que es la otra
+# cosa que los planos indican y el EG-2013 admite.
+SEPARACION_TUBOS_FRACCION_DE_D = 0.5         # «1/2 diametro» / «la mitad del diametro»
+SEPARACION_TUBOS_MIN_CONCRETO_M = 0.60       # EG-2013 506.08: «nunca inferior a 60 cm»
+SEPARACION_TUBOS_MIN_M = 0.40                # MC-HHD 4.1.1.3.4 a): «0.4 m como minimo»
+SEPARACION_TUBOS_MAX_M = 1.00                # MC-HHD 4.1.1.3.4 a): «un maximo de 1.0 m»
+CITA_SEPARACION_TUBOS_EG2013 = "EG2013.506.08#MULTIPLES"
+CITA_SEPARACION_TUBOS_MC_HHD = "MC_HHD.4.1.1.3.4a#SEPARACION"
+
 # El espesor MINIMO del solado o de la cama bajo el fondo exterior del tubo:
 # 15 cm en los tres (506.07; el TMC por remision de 507.06 a 506.07; el HDPE,
 # 508.05, «no se admitirá espesores menores a 0,15 m»). Es el fondo de la

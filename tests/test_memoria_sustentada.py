@@ -719,6 +719,12 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # fundamento lo mide `tests/test_t3_familia_c.py` sobre la corrida
         # de la guia de perfil.
         "F7.MARCO", "F7.EMPALME_CANAL", "F7.REMANSO_CANAL",
+        # --- generalizar-opciones-obra --- los tubos en paralelo solo salen
+        # con una obra que declare mas de un barril (o con la busqueda de
+        # alternativas activa y un tubo que no cierre solo), y esta corrida
+        # no tiene ninguna. Que el paso existe y lleva su fundamento lo mide
+        # `tests/test_alternativas_de_obra.py`.
+        "F7.TUBOS_PARALELOS",
         # LOS DE T-9, por la misma razon: esta corrida declara
         # `L_hidraulico_m` = None y no trae los datos de la cuneta, de modo
         # que la Fase 10 de B-01 se detiene antes de la capacidad, y VB2 (el

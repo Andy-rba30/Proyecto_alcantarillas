@@ -213,7 +213,10 @@ from src.modulos.M2_material import (CRITERIO_CALIBRE_TMC,
                                  CRITERIO_D_MAX_CATALOGO,
                                  CRITERIO_D_MAX_NORMA,
                                  CRITERIO_SECCIONES_CAJON, espesor_pared,
-                                 materiales_candidatos, siguiente_seccion)
+                                 alternativas_de_la_obra,
+                                 materiales_candidatos,
+                                 materiales_de_la_alternativa,
+                                 siguiente_seccion)
 from src.modulos.M2_material import material_con_plancha_tmc
 from src.modulos.M3_hidraulica import resolver_manning
 from src.modulos.M8_estructural import CODIGO_AREA as CODIGO_AREA_FASE_8
@@ -1268,6 +1271,51 @@ def _exigir_progreso(material: Material, seccion: Seccion,
     )
 
 
+@dataclasses.dataclass(frozen=True)
+class _AlternativaOmitida:
+    """Una alternativa que no se prueba en un material, con su porque."""
+
+    texto: str
+
+
+@dataclasses.dataclass(frozen=True)
+class _AlternativaFallida:
+    """
+    Una alternativa cuyo catalogo no se pudo construir (un criterio del marco
+    sin declarar, uno mal declarado): viaja como un candidato mas para que el
+    bucle de `disenar_punto` la clasifique con las mismas reglas que a un
+    material que se detuvo. `nombre` es su rotulo en la memoria.
+    """
+
+    nombre: str
+    error: ErrorProyecto
+
+
+def _candidatos_de_las_alternativas(punto, alternativas, durabilidad):
+    """
+    --- generalizar-opciones-obra --- Los candidatos de MD con la busqueda de
+    alternativas: los materiales de cada alternativa en orden
+    (`M2.materiales_de_la_alternativa`), las alternativas que no aplican a un
+    material (`_AlternativaOmitida`) y las que no se pudieron construir
+    (`_AlternativaFallida`).
+    """
+    for alternativa in alternativas:
+        try:
+            candidatos = materiales_de_la_alternativa(punto, alternativa,
+                                                      durabilidad)
+        except ErrorProyecto as exc:
+            yield _AlternativaFallida(
+                nombre=(("Marco de concreto" if alternativa.forma is
+                         FormaSeccion.RECTANGULAR else "Tubos")
+                        + f" ({alternativa.rotulo})"),
+                error=exc)
+            continue
+        for candidato in candidatos:
+            yield (_AlternativaOmitida(
+                f"{candidato} ({alternativa.rotulo}: no se prueba)")
+                if isinstance(candidato, str) else candidato)
+
+
 def _caudal_por_barril(Q: float, material: Material) -> float:
     """
     El caudal que entra a UNA celda: Q/N (regla vinculante #3).
@@ -1390,11 +1438,37 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
     Q = punto.exigir("Q_m3s") if Q is None else Q
     S = punto.exigir("S_cauce") if S is None else S
 
-    candidatos = materiales_candidatos(punto, durabilidad)
-    if not candidatos:
-        raise DisenoNoFactibleError(
-            motivo=_motivo_sin_candidatos(punto, durabilidad),
-            id_punto=punto.id)
+    # --- generalizar-opciones-obra --- LAS ALTERNATIVAS DE LA OBRA
+    # (`M2.alternativas_de_la_obra`). Sin busqueda ni nada declarado hay una
+    # sola, la del catalogo, y el bucle es el de siempre: los materiales de
+    # `materiales_candidatos`, construidos ANTES del bucle (un criterio del
+    # marco sin declarar detiene el punto alli, como antes). Con varias, se
+    # recorren EN ORDEN y cada una aporta sus materiales: la primera que
+    # cierra gana, y la memoria dice por que se descartaron las anteriores
+    # (`ResultadoPunto.alternativas_descartadas`). Una alternativa que no se
+    # puede ni construir --un criterio del marco sin declarar-- se trata como
+    # un material que se detuvo: «no se evaluo» no es «no cumple», y las
+    # mismas reglas de abajo deciden.
+    alternativas = alternativas_de_la_obra(punto)
+    busca = not (len(alternativas) == 1
+                 and alternativas[0].es_la_del_catalogo)
+    if busca:
+        candidatos = tuple(_candidatos_de_las_alternativas(
+            punto, alternativas, durabilidad))
+        # Una alternativa que no se pudo construir cuenta como candidato: el
+        # bucle la clasifica (un criterio pendiente sale como tal, no como
+        # «no factible»). Solo sin ninguno de los dos no hay material.
+        if not any(isinstance(c, (Material, _AlternativaFallida))
+                   for c in candidatos):
+            raise DisenoNoFactibleError(
+                motivo=_motivo_sin_candidatos(punto, durabilidad),
+                id_punto=punto.id)
+    else:
+        candidatos = materiales_candidatos(punto, durabilidad)
+        if not candidatos:
+            raise DisenoNoFactibleError(
+                motivo=_motivo_sin_candidatos(punto, durabilidad),
+                id_punto=punto.id)
 
     fallos: List[str] = []
     pendientes: List[CriterioPendienteError] = []
@@ -1423,10 +1497,22 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
         if registrar is not None:
             registrar(paso_diseno)
 
-    for material in candidatos:
+    probados = 0
+    for candidato in candidatos:
+        if isinstance(candidato, _AlternativaOmitida):
+            # Una alternativa que las tablas no traen para ese material: no
+            # se prueba, y la memoria dice por que.
+            fallos.append(candidato.texto)
+            continue
+        probados += 1
         del escalones[:]
+        fallida = isinstance(candidato, _AlternativaFallida)
+        material = None if fallida else candidato
+        nombre = candidato.nombre
         material_en_curso.append(material)
         try:
+            if fallida:
+                raise candidato.error
             resultado, motivo = disenar_material(
                 punto, material, Q=Q, S=S, L=L, TW=TW, verificar=verificar,
                 registrar=_anota)
@@ -1434,7 +1520,7 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
             # Bloqueo, no descarte: este material no se evaluo, y "no se
             # evaluo" no es "no cumple". Se anota aparte de `fallos` porque
             # decide que excepcion sale del punto (ver mas abajo).
-            fallos.append(f"{material.nombre}: {_motivo_material_fallido(exc)}")
+            fallos.append(f"{nombre}: {_motivo_material_fallido(exc)}")
             pendientes.append(exc)
             continue
         except DatoFaltanteError as exc:
@@ -1443,15 +1529,16 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
             # candidatos les falta uno, el punto no es «no factible», esta
             # incompleto, y lo que sale es el primer DatoFaltanteError con su
             # `campo`, que es la columna que el tablero tiene que mostrar.
-            fallos.append(f"{material.nombre}: "
-                          f"{_motivo_escalones_sin_evaluar(material, escalones, exc)}")
+            fallos.append(f"{nombre}: " + (
+                _motivo_material_fallido(exc) if fallida else
+                _motivo_escalones_sin_evaluar(material, escalones, exc)))
             faltantes.append(exc)
             continue
         except MetodoNoEvaluableError as exc:
             # Tampoco es un descarte (EXT-3): el metodo disponible no alcanza
             # a evaluar la verificacion en este material, y eso vale igual
             # para los que siguen. Se acumula y decide la excepcion que sale.
-            fallos.append(f"{material.nombre}: {_motivo_material_fallido(exc)}")
+            fallos.append(f"{nombre}: {_motivo_material_fallido(exc)}")
             no_evaluables.append(exc)
             continue
         except DatoInvalidoError as exc:
@@ -1465,7 +1552,7 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
                 # con `criterio: None`; lo que corresponde es el bloqueo
                 # DATO_INVALIDO con la clave del criterio, como en la Fase 2
                 # con 'riesgo_admisible_propietario'.
-                fallos.append(f"{material.nombre}: {_motivo_material_fallido(exc)}")
+                fallos.append(f"{nombre}: {_motivo_material_fallido(exc)}")
                 invalidos_de_criterio.append(exc)
                 continue
             # Un dato invalido DEL PUNTO no se traga (T11-03, el «hermano», y
@@ -1478,7 +1565,7 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
             # al que hay que CORREGIRLE un dato. El escalon que no cabe bajo
             # la subrasante ya no llega aqui: `disenar_material` lo devuelve
             # como descarte por rasante.
-            fallos.append(f"{material.nombre}: {_motivo_material_fallido(exc)}")
+            fallos.append(f"{nombre}: {_motivo_material_fallido(exc)}")
             invalidos_del_punto.append(exc)
             continue
         except ErrorProyecto as exc:
@@ -1488,7 +1575,7 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
             # PRIMER candidato dejaba a los otros dos sin intentarse siquiera:
             # el punto salia "no evaluable" cuando podia tener diseño con otro
             # material. El motivo queda citado entero, con su tipo.
-            fallos.append(f"{material.nombre}: {_motivo_material_fallido(exc)}")
+            fallos.append(f"{nombre}: {_motivo_material_fallido(exc)}")
             continue
 
         if resultado is not None:
@@ -1509,9 +1596,14 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
             if gobierno is not None:
                 resultado = dataclasses.replace(
                     resultado, gobierno_por_receptor=gobierno)
+            if busca:
+                # --- generalizar-opciones-obra --- por que se descartaron
+                # las alternativas anteriores, en el orden en que se probaron.
+                resultado = dataclasses.replace(
+                    resultado, alternativas_descartadas=tuple(fallos))
             return resultado
 
-        fallos.append(f"{material.nombre}: {motivo}")
+        fallos.append(f"{nombre}: {motivo}")
         # --- dictamen Fable (iii) --- ALGUN escalon sin cabida, no solo el
         # ultimo: el de menor delta.
         con_cabida = [(e.seccion, e) for e in escalones
@@ -1526,7 +1618,7 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
     _exigir_criterios_declarados(pendientes)
     _exigir_criterios_validos(invalidos_de_criterio)
     _exigir_metodo_evaluable(no_evaluables)
-    _exigir_datos_validos(invalidos_del_punto, len(candidatos))
+    _exigir_datos_validos(invalidos_del_punto, probados)
 
     # --- T-5 (cierre) --- UN PUNTO AL QUE SOLO LE FALTA UN DATO NO ES «NO
     # FACTIBLE». Desde T-5 la Fase 8 puede detener con `DatoFaltanteError` un
@@ -1566,7 +1658,7 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
     if decisivos:
         raise decisivos[0]
 
-    if faltantes and len(faltantes) == len(candidatos):
+    if faltantes and len(faltantes) == probados:
         # A TODOS les falto un dato (PC-28): degradarlo a DisenoNoFactibleError
         # con `campo=None` hacia que el tablero perdiera la columna que falta y
         # que la GUI pintara «no factible» donde lo que hay es «incompleto».
@@ -1574,7 +1666,7 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
         # traza de `registrar` y en `fallos`.
         raise faltantes[0]
 
-    delta, por_que = _resumen_por_rasante(por_rasante, len(candidatos))
+    delta, por_que = _resumen_por_rasante(por_rasante, probados)
     raise DisenoNoFactibleError(
         motivo=("ningun material candidato cumple la Fase 5. " + por_que
                 + " | ".join(fallos)),
