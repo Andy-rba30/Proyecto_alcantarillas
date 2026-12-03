@@ -2974,3 +2974,20 @@ El recogido sube de `9313` a `9314` por el test de ancla de la ficha `SUITE-01`.
 El paso aislado falló en su primer intento por segunda vez seguida, y las dos veces corrió justo después de la corrida paralela (`0.328 s` con siete corridas; `0.312 s` con veinticinco). Al repetirlo, con la máquina en reposo, pasó. Si vuelve a pasar, conviene correr el paso aislado tras unos minutos de reposo antes de leerlo como regresión.
 
 Duración (`--durations=40`): la pared baja de `6879.12 s` a `3087.78 s`. Las preparaciones más largas son las de `tests/test_t11_sensibilidad.py` (`2116.65 s`, antes `6180.32 s`), `tests/test_ui4_recorrido_ventana.py` (`1220.19 s`) y las dos de `tests/test_t11_validacion_integral.py` (`1044.99 s` y `844.72 s`, antes `2141.71 s` y `2075.39 s`).
+## Fase 10 con bordillo y tramos de los dos lados (2026-12-02): el par MEDIDO, sellado en `e11d7f4`
+
+Árbol del código sellado: `feat/fase10-bordillo-dos-tramos` en `1a0272c` = `b1b296c` (`main`) + `81260c1` (Fase 10 con bordillo, HEC-22 4.ª ed. Ec. (5.2) [C], tramo del lado de progresivas mayores) + `d10d72b` (sello PROVISIONAL) + `9089a94` (censos, quinta corrida con bordillo, línea base de la Familia C) + `1c0178d` (`validacion_integral.md`) + `5b58fc7` (sello PROVISIONAL) + `ac47a19` (`proceso/PENDIENTE_fase10_bordillo.md`) + `1a0272c` (`validacion_sensibilidad.md` regenerado: entran sólo las tres filas no barribles `tipo_drenaje_longitudinal`, `uso_max_capacidad_bordillo` y `seccion_bordillo`; 74 → 77; `23 min 50 s`). Sellado en `e11d7f4` sin cambiar cálculo ni código. Repositorio de normas: worktree de `hec22-a-normas` en `7f6b3c0` (`normas/hif24006.pdf` presente), sin unir aún a `main` de `Andy-rba30/Normas`.
+
+Entorno medido: Windows 11 Home (`10.0.26300`), `16` hilos lógicos (i7-11800H), Python `3.13.2`, PyMuPDF sí, ventana Tk sí, `NORMAS_DIR` = worktree de normas en `7f6b3c0`, Git Bash al frente del `PATH`, worktree limpio (`D:\alc_f10`), `status_lineas: 0` al final de los dos pasos. Corrida paralela `21:39:05` a `22:26:03` (`2815.49 s`, `46 min 55 s`).
+
+| Suite y árbol | `NORMAS_DIR` | Ventana Tk | `passed` | `skipped` | `collected` |
+|---|---|---|---|---|---|
+| entregable, `1a0272c`, worktree limpio Windows, `-n auto` (16) `--dist loadfile` | sí (`7f6b3c0`) | sí | 9324 + los 2 de sello (PROVISIONAL antes de sellar; verdes tras `e11d7f4`) | 26 | 9352 (+1 `aislado` deseleccionado) |
+| entregable, `1a0272c`, paso `-m aislado` sin `-n`, intento 1 (35.12 s) | sí | sí | 1 | 0 | 1 (9352 deseleccionados) |
+| **entregable, `1a0272c`, par del sello (`e11d7f4`)** | sí | sí | **9327** | **26** | **9353** |
+| entregable, `e11d7f4`, tras sellar: sello y sincronía (`test_trazabilidad_csv`, `test_indice_formulas`, `test_ext9_paquete_servicio`, `test_manifiesto_citas`, 267.71 s) | sí | sí | 73 | 0 | 73 |
+| proceso (`python -m pytest proceso/tests`), `e11d7f4` | sí | — | 146 | 0 | 146 |
+
+Frente al sello de `75c814e` en esta misma máquina: `+37` pasados y `+2` saltos, `0` fallos fuera de los dos de sello. Los `26` saltos son `15` de diseño de `tests/test_familias_del_csv.py` (los `13` de antes más `2` por las claves nuevas) y los mismos `11` de plataforma (`tests/test_ve5_gui.py` 4, `tests/test_ui5_decisiones.py` 5, `tests/test_ui2_pestana4.py` 1, `tests/test_ui4_recorrido_ventana.py` 1 sin ImageMagick), con `0 errors`: ningún test que antes pasaba se salta. La nota de la rama esperaba «≈ +34»; los tres de más son parametrizados que crecen con la fuente HEC-22 y sus citas al correr con el PDF presente.
+
+Duración (`--durations=10`): las preparaciones más largas son `tests/test_t11_sensibilidad.py` (`1958.86 s`), las dos de `tests/test_t11_validacion_integral.py` (`936.79 s` y `865.80 s`) y `tests/test_ui4_recorrido_ventana.py` (`700.62 s`).
