@@ -2473,7 +2473,7 @@ def geometria_tubos_en_paralelo(*, material: Material,
         citas_textuales=("EG2013.506.08#MULTIPLES",
                          "MC_HHD.4.1.1.3.4a#SEPARACION"),
         sustitucion=(
-            Magnitud("n", n, "tubos", "de la alternativa de la obra "
+            Magnitud("n", n, "-", "tubos de la alternativa de la obra "
                      f"({material.alternativa})"),
             Magnitud("D", D, "m", "diametro interior adoptado en la Fase 4",
                      cifras=CIFRAS_MAGNITUD),
