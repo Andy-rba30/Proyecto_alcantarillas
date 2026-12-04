@@ -4471,6 +4471,17 @@ DISTRIBUCIONES_CON_ESTIMADOR_IMPRESO = ("normal", "lognormal_2p", "gumbel")
 DISTRIBUCIONES_CON_ESTIMADOR_C = ("log_pearson_3",)
 DISTRIBUCIONES_EVALUABLES = (DISTRIBUCIONES_CON_ESTIMADOR_IMPRESO
                              + DISTRIBUCIONES_CON_ESTIMADOR_C)
+# [C] Lo que Chow, Maidment y Mays imprimen y el programa NO implementa
+# todavia (revision Fable de la LP3, ficha T1-01): los estimadores por
+# momentos de su Tabla 11.5.1 (pags. impresas 383 y 384; cita
+# CHOW_HA.T11.5.1). Lo lee el mensaje de «metodo no evaluable» de MH para no
+# decir que ninguna fuente los da.
+ESTIMADOR_EN_CHOW_SIN_IMPLEMENTAR = {
+    "gamma_2p": ("la Gamma, Tabla 11.5.1, pag. impresa 383: λ = x̄/s², "
+                 "β = x̄²/s²"),
+    "gamma_3p": ("la «Pearson tipo III (gamma de tres parámetros)», Tabla "
+                 "11.5.1 (cont.), pag. impresa 384"),
+}
 NUMERAL_LOG_PEARSON_3 = _reg.cita("CHOW_HA.12.3#LP3").como_texto()
 NUMERAL_TABLA_12_3_1 = _reg.cita("CHOW_HA.T12.3.1").como_texto()
 # «Usualmente se utilizan logaritmos con base 10». El cuantil no depende de la

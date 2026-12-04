@@ -7,7 +7,7 @@
 > Si difieren, lo que hay que corregir es el cálculo o el registro, no
 > este archivo.
 >
-> **Sello.** Fecha de generación: 2026-12-04 · Commit del árbol de origen: `06345bf+cambios-sin-commit` · Suite: PROVISIONAL: 9427 passed, 30 skipped del sello anterior (06345bf); se re-sella con el par MEDIDO de la Log Pearson III
+> **Sello.** Fecha de generación: 2026-12-04 · Commit del árbol de origen: `6f3109e+cambios-sin-commit` · Suite: PROVISIONAL: 9427 passed, 30 skipped del sello anterior (06345bf); se re-sella con el par MEDIDO de la Log Pearson III
 >
 > **Qué es una fila.** Una fórmula distinta que la corrida evaluó:
 > fase, módulo emisor (derivado del AST de `src/modulos/`, no de una

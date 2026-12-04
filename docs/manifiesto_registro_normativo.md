@@ -818,6 +818,7 @@ línea que se pueda romper.
 | `CHOW_HA.12.3#KT` | 12.3, «Distribución log-Pearson tipo III» | «12.3 ANÁLISIS DE FRECUENCIA UTILIZANDO FACTORES DE FRECUENCIA» | pág. impresa **403** · PDF 208 | definicion | 2026-12-03 · imagen renderizada |
 | `CHOW_HA.12.3#LP3` | 12.3, «Distribución log-Pearson tipo III» | «12.3 ANÁLISIS DE FRECUENCIA UTILIZANDO FACTORES DE FRECUENCIA» | pág. impresa **403** · PDF 208 | definicion | 2026-12-03 · imagen renderizada |
 | `CHOW_HA.12.3#YT` | 12.3, ec. (12.3.4) | «12.3 ANÁLISIS DE FRECUENCIA UTILIZANDO FACTORES DE FRECUENCIA» | pág. impresa **400** · PDF 207 | definicion | 2026-12-03 · imagen renderizada |
+| `CHOW_HA.T11.5.1` | Tabla 11.5.1 (cont.) | «TABLA 11.5.1 (cont.) Distribuciones de probabilidad para el ajuste de información hidrológica» | pág. impresa **384** · PDF 199 | definicion | 2026-12-03 · imagen renderizada |
 | `CHOW_HA.T12.3.1` | Tabla 12.3.1 | «TABLA 12.3.1» | pág. impresa **404** · PDF 209 | definicion | 2026-12-03 · imagen renderizada |
 | `CHOW_HA.T12.3.1#NEGATIVA` | Tabla 12.3.1 (cont.) | «TABLA 12.3.1 (cont.)» | pág. impresa **405** · PDF 209 | definicion | 2026-12-03 · imagen renderizada |
 
@@ -825,13 +826,15 @@ línea que se pueda romper.
 
 > **`CHOW_HA.11.3#S`** — RASTER: leida sobre la hoja 193 renderizada (mitad izquierda, pag. impresa 372). La ecuacion (11.3.4), justo antes: s² = (1/(n − 1))·Σ(xi − x̄)². La Tabla 11.3.1 (pag. impresa 371, hoja 192) la resume con la misma expresion. El encabezado 11.3 abre en la pag. impresa 370 (hoja 192, mitad izquierda).
 
-> **`CHOW_HA.12.3#KITE`** — RASTER: hoja 208, mitad derecha. La ecuacion (12.3.10): K_T = z + (z² − 1)k + (1/3)(z³ − 6z)k² − (z² − 1)k³ + z·k⁴ + (1/3)k⁵, «donde k = Cs/6». En la edicion en ingles es la (12.3.8). La fuente no le escribe rango de validez.
+> **`CHOW_HA.12.3#KITE`** — RASTER: hoja 208, mitad derecha. La ecuacion (12.3.10): K_T = z + (z² − 1)k + (1/3)(z³ − 6z)k² − (z² − 1)k³ + z·k⁴ + (1/3)k⁵, «donde k = Cs/6». La fuente no le escribe rango de validez.
 
 > **`CHOW_HA.12.3#KT`** — RASTER: hoja 208, mitad derecha. Mas abajo, en la misma pagina: «La tabla 12.3.1 da los valores del factor de frecuencia para la distribución Pearson Tipo III (y log-Pearson tipo III) para diferentes valores del periodo de retorno y del coeficiente de asimetría.»
 
 > **`CHOW_HA.12.3#LP3`** — RASTER: hoja 208 renderizada (mitad derecha, pag. impresa 403), parrafo que abre «DISTRIBUCIÓN LOG-PEARSON TIPO III.». Es el estimador que el Manual no imprime: momentos de los logaritmos. El encabezado 12.3 abre en la pag. impresa 400 (hoja 207).
 
 > **`CHOW_HA.12.3#YT`** — RASTER: hoja 207 renderizada (mitad izquierda, pag. impresa 400). La ecuacion (12.3.4): y_T = ȳ + K_T·s_y, «y el valor requerido de x_T se encuentra tomando el antilogaritmo de y_T». Antes, (12.3.3): x_T = x̄ + K_T·s.
+
+> **`CHOW_HA.T11.5.1`** — RASTER: hoja 199, mitad izquierda, girada (la tabla se imprime apaisada). Fila «Log Pearson tipo III»: λ = s_y/√β, β = [2/Cs(y)]², ε = ȳ − s_y·√β, y debajo la reserva citada. La misma tabla (pag. impresa 383, hoja 198, y esta) da por momentos los parametros de la Gamma (λ = x̄/s², β = x̄²/s²) y de la «Pearson tipo III (gamma de tres parámetros)»: estimadores que el programa no implementa todavia (ficha T1-01). La cita entra por la reserva de Cs positivo, que es argumento en contra de la lectura de MC_HHD.3.7.1.6 con Cs < 0 (revision Fable de la LP3).
 
 > **`CHOW_HA.T12.3.1`** — RASTER: hoja 209 renderizada (mitad izquierda, pag. impresa 404) a 150 y 300 ppp. Columnas: periodo de retorno 2, 5, 10, 25, 50, 100 y 200 años (probabilidad de excedencia 0.50 a 0.005); filas: «Coeficiente de asimetría Cs o Cw» de 3.0 a 0.0. Transcrita en `CHOW_TABLA_12_3_1_KT` con su parte negativa (CHOW_HA.T12.3.1#NEGATIVA).
 
@@ -3833,7 +3836,7 @@ recomienda.
 | `F9.REFINAMIENTO_LONGITUD` | Fase 9 - Cabezal y aletas | Control de salida de la seccion adoptada rehecho con la longitud entre cabezales | **recomienda** | `HDS5_3ED.3.3.5#ENCAJE`, `HDS5_3ED.3.1.4#LONGITUD` |
 | `F9.SISMO` | Fase 9 - Cabezal y aletas | Demanda sismica del cabezal: empuje sismico (cuña de tanteo pseudoestatica, o Mononobe-Okabe), su punto de aplicacion, la inercia del muro y los dos casos de combinacion | **obliga** | `AASHTO_LRFD_9.11.6.5.3#VALIDEZ`, `AASHTO_LRFD_9.C11.6.5.3#CUNA`, `AASHTO_LRFD_9.C11.6.5.4#CEDENTE`, `AASHTO_LRFD_9.C11.6.5.4#K0`, `AASHTO_LRFD_9.3.11.5.2#K0`, `AASHTO_LRFD_9.11.6.5.3#DISTRIBUCION`, `AASHTO_LRFD_9.C11.6.5.3#RESULTANTE`, `AASHTO_LRFD_9.11.6.5.4#NO_CEDENTE`, `AASHTO_LRFD_9.11.6.5.2.2#REDUCCION`, `AASHTO_LRFD_9.A11.3.1#KAE`, `MP.2.8.1.1.14.1#EXC`, `AASHTO_LRFD_9.C11.6.5.3#AGUA_TOTAL`, `AASHTO_LRFD_9.C11.6.5.3#AGUA_ABIERTO` |
 | `F9.SOBRECARGA` | Fase 9 - Cabezal y aletas | Sobrecarga viva de trafico sobre el relleno: altura equivalente, empuje y peso sobre el talon | **obliga** | `MP.2.4.2.2#SOBRECARGA`, `AASHTO_LRFD_9.3.11.6.4`, `AASHTO_LRFD_9.3.11.6.4#ALTURA`, `AASHTO_LRFD_9.C11.5.6#SOBRECARGA` |
-| `FH.AJUSTE` | Fase 1-bis - Hidrologia: caudal de diseño | Precipitacion maxima en 24 horas para el periodo de retorno, por ajuste de una distribucion de probabilidad a la serie | **recomienda** | `MC_HHD.3.7.1`, `MC_HHD.3.7.1.1`, `MC_HHD.3.7.1.2`, `MC_HHD.3.7.1.7`, `MC_HHD.3.7.2b`, `MC_HHD.3.7.1.6`, `CHOW_HA.12.3#LP3`, `CHOW_HA.11.3#S`, `CHOW_HA.11.3#CS`, `CHOW_HA.12.3#YT`, `CHOW_HA.12.3#KT`, `CHOW_HA.12.3#KITE`, `CHOW_HA.T12.3.1`, `CHOW_HA.T12.3.1#NEGATIVA` |
+| `FH.AJUSTE` | Fase 1-bis - Hidrologia: caudal de diseño | Precipitacion maxima en 24 horas para el periodo de retorno, por ajuste de una distribucion de probabilidad a la serie | **recomienda** | `MC_HHD.3.7.1`, `MC_HHD.3.7.1.1`, `MC_HHD.3.7.1.2`, `MC_HHD.3.7.1.7`, `MC_HHD.3.7.2b`, `MC_HHD.3.7.1.6`, `CHOW_HA.12.3#LP3`, `CHOW_HA.11.3#S`, `CHOW_HA.11.3#CS`, `CHOW_HA.12.3#YT`, `CHOW_HA.12.3#KT`, `CHOW_HA.12.3#KITE`, `CHOW_HA.T12.3.1`, `CHOW_HA.T12.3.1#NEGATIVA`, `CHOW_HA.T11.5.1` |
 | `FH.C` | Fase 1-bis - Hidrologia: caudal de diseño | Coeficiente de escorrentia C de la Tabla Nº 08, por cobertura vegetal, tipo de suelo y pendiente del terreno | **obliga** | `MC_HHD.3.12.2#T08`, `WSDOT_HM.2-6.2#T2-2`, `WSDOT_HM.2-6.2#FRECUENCIA` |
 | `FH.CONSISTENCIA` | Fase 1-bis - Hidrologia: caudal de diseño | Consistencia de la serie de la estacion: lo que el Manual manda evaluar y el programa no evalua | **obliga** | `MC_HHD.3.3#CONSISTENCIA`, `MC_HHD.3.4#CONSISTENCIA` |
 | `FH.C_SUBAREAS` | Fase 1-bis - Hidrologia: caudal de diseño | Coeficiente de escorrentia de una cuenca con subareas de distinto coeficiente, ponderado por area | **define** | `MC_HHD.3.12.2`, `MC_HHD.3.12.2#T08` |
@@ -4014,7 +4017,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 705.
+Citas sin firma de verificación: **26** de 706.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`

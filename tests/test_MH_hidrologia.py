@@ -242,8 +242,10 @@ def test_la_aceptacion_es_estricta_D_menor_que_d(monkeypatch):
                                           "log_gumbel"])
 def test_las_cuatro_sin_estimador_no_se_evaluan(distribucion):
     """
-    El Manual imprime su densidad y no como se estiman sus parametros, y
-    ninguna fuente del repositorio de normas lo da. Eran cinco: desde el
+    El Manual imprime su densidad y no como se estiman sus parametros. De
+    la log normal de 3 parametros y de la log Gumbel el registro no tiene
+    estimador; el de la Gamma de 2 y de 3 parametros lo imprime Chow (Tabla
+    11.5.1) y el programa no lo implementa todavia. Eran cinco: desde el
     2026-12-03 la Log Pearson III se ajusta con el estimador de Chow [C]
     (`tests/test_lp3_hidrologia.py`).
     """

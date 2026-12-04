@@ -369,9 +369,14 @@ CRITERIOS: Dict[str, Criterio] = {
                                "logaritmos en base 10 y factor de frecuencia "
                                "de la Pearson tipo III). Declarar cualquiera "
                                "de las otras cuatro detiene el calculo con "
-                               "«metodo no evaluable»: falta una fuente que "
-                               "fije su estimador. 'mejor_ajuste_ks' elige "
-                               "entre las cuatro evaluadas, no entre las ocho",
+                               "«metodo no evaluable»: de la log normal de 3 "
+                               "parametros y de la log Gumbel el registro no "
+                               "tiene estimador, y el de la Gamma de 2 y de 3 "
+                               "parametros lo imprime Chow (Tabla 11.5.1, "
+                               "pags. impresas 383 y 384) pero el programa no "
+                               "lo implementa todavia (ficha T1-01). "
+                               "'mejor_ajuste_ks' elige entre las cuatro "
+                               "evaluadas, no entre las ocho",
         resolucion=Libre(
             que_lo_fija="el proyectista: el Manual recomienda ocho "
                         "distribuciones y permite elegir por la prueba de "

@@ -19410,7 +19410,14 @@ MC_HHD_3_7_1_6 = _cita(
             "imprime sino su reflejo, acotada por arriba en ln x = x0.",
             "El Manual imprime «x0 ≤ x» y no «x0 ≤ ln x»: que el dominio se "
             "lea sobre el logaritmo es lectura del proyecto, por la forma de "
-            "la densidad."),
+            "la densidad.",
+            "El propio texto de Chow, en la Tabla 11.5.1 (pag. impresa 384; "
+            "cita CHOW_HA.T11.5.1), da los parametros de la Log Pearson III "
+            "«(Suponiendo que Cs(y) es positivo)»: su tabla de parametros no "
+            "cubre el caso Cs < 0 que el programa evalua. Por eso, con Cs < "
+            "0 y la cota superior por debajo del maximo observado, el "
+            "programa NO la evalua (le daria probabilidad nula a una lluvia "
+            "que la serie ya registro)."),
         a_favor=(
             "La Tabla 12.3.1 de Chow, que sale del U. S. Water Resources "
             "Council (1981), tabula el factor de frecuencia de la Pearson "
@@ -19577,8 +19584,7 @@ CHOW_HA_12_3_KITE = _cita(
     sesion=LP3,
     nota=("RASTER: hoja 208, mitad derecha. La ecuacion (12.3.10): K_T = z + "
           "(z² − 1)k + (1/3)(z³ − 6z)k² − (z² − 1)k³ + z·k⁴ + (1/3)k⁵, "
-          "«donde k = Cs/6». En la edicion en ingles es la (12.3.8). La "
-          "fuente no le escribe rango de validez."),
+          "«donde k = Cs/6». La fuente no le escribe rango de validez."),
 )
 
 CHOW_HA_T12_3_1 = _cita(
@@ -19625,6 +19631,31 @@ CHOW_HA_T12_3_1_NEGATIVA = _cita(
           "(exacto 0.660). Las dos ultimas se apartan del exacto 0.005 y "
           "0.006, diez veces mas que el redondeo a tres decimales: se leen "
           "como erratas de la impresion. Se transcriben como estan."),
+)
+
+CHOW_HA_T11_5_1 = _cita(
+    id="CHOW_HA.T11.5.1",
+    fuente_id="CHOW_HA",
+    numeral="Tabla 11.5.1 (cont.)",
+    titulo_numeral=("TABLA 11.5.1 (cont.) Distribuciones de probabilidad "
+                    "para el ajuste de información hidrológica"),
+    pagina_impresa="384",
+    pagina_pdf=199,
+    texto_literal=Verbatim(
+        texto="(Suponiendo que Cs(y) es positivo)",
+        pagina_pdf=199),
+    caracter=Caracter.DEFINICION,
+    metodo=IMAGEN,
+    sesion=LP3,
+    nota=("RASTER: hoja 199, mitad izquierda, girada (la tabla se imprime "
+          "apaisada). Fila «Log Pearson tipo III»: λ = s_y/√β, β = "
+          "[2/Cs(y)]², ε = ȳ − s_y·√β, y debajo la reserva citada. La misma "
+          "tabla (pag. impresa 383, hoja 198, y esta) da por momentos los "
+          "parametros de la Gamma (λ = x̄/s², β = x̄²/s²) y de la «Pearson "
+          "tipo III (gamma de tres parámetros)»: estimadores que el programa "
+          "no implementa todavia (ficha T1-01). La cita entra por la reserva "
+          "de Cs positivo, que es argumento en contra de la lectura de "
+          "MC_HHD.3.7.1.6 con Cs < 0 (revision Fable de la LP3)."),
 )
 
 CITAS: Dict[str, Cita] = {c.id: c for c in _TODAS}

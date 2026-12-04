@@ -1552,8 +1552,10 @@ H_AJUSTE = _fundamento(
         "imprime, y la Log Pearson tipo III con el procedimiento de Chow, "
         "Maidment y Mays [C] (momentos de los logaritmos en base 10 y el "
         "factor de frecuencia de la Pearson tipo III, que depende de la "
-        "asimetria). No evalua las otras cuatro, porque elegirles un "
-        "estimador seria adoptar un procedimiento sin fuente. Una "
+        "asimetria). No evalua las otras cuatro: de la Log Normal de 3 "
+        "parametros y de la Log Gumbel el registro no tiene estimador, y de "
+        "la Gamma de 2 y 3 parametros Chow lo imprime (Tabla 11.5.1) pero el "
+        "programa no lo implementa todavia. Una "
         "distribucion puede "
         "pasar la prueba de bondad y aun asi dejar la lluvia de diseño por "
         "debajo de un valor que la serie ya registro con un periodo de "
@@ -1570,7 +1572,7 @@ H_AJUSTE = _fundamento(
            "MC_HHD.3.7.1.6", "CHOW_HA.12.3#LP3", "CHOW_HA.11.3#S",
            "CHOW_HA.11.3#CS", "CHOW_HA.12.3#YT", "CHOW_HA.12.3#KT",
            "CHOW_HA.12.3#KITE", "CHOW_HA.T12.3.1",
-           "CHOW_HA.T12.3.1#NEGATIVA"),
+           "CHOW_HA.T12.3.1#NEGATIVA", "CHOW_HA.T11.5.1"),
     que_pasa_si_no_se_hace=(
         "La precipitacion de diseño seria el maximo observado, o un numero "
         "traido de otro estudio: en los dos casos sin periodo de retorno "

@@ -80,6 +80,8 @@ ABS_RAZON = 5e-4
 # superior en mm con dos decimales.
 ABS_DOS_DECIMALES = 5e-3
 ABS_CENTESIMA_MM = 0.01
+# Un caudal transcrito con tres decimales (m3/s).
+ABS_Q_TRES_DECIMALES = 5e-4
 # Una probabilidad que tiene que ser exactamente 0 o 1 salvo el redondeo de
 # la coma flotante.
 ABS_PROBABILIDAD = 1e-12
@@ -107,6 +109,12 @@ CELDAS_QUE_NO_SON_EL_EXACTO = {
 SERIE_ASIMETRIA_NEGATIVA = (120, 115, 110, 112, 108, 105, 100, 95, 90, 80,
                             70, 118, 117, 114, 111, 109, 106, 103, 98, 92,
                             119, 113, 107, 102, 85)
+# --- Revision Fable de la LP3 (A1) --- Una serie con asimetria negativa
+# (Cs = −1.909) cuya Log Pearson III queda acotada en 97.54 mm, por DEBAJO de
+# los 98 mm que la serie registro. Con D = 0.055 la regla la habria elegido.
+SERIE_COTA_BAJO_EL_MAXIMO = (92, 59, 98, 56, 68, 95, 95, 67, 76, 78, 85, 69,
+                             78, 88, 80, 87, 92, 68, 93, 37, 82, 83, 90, 90,
+                             78)
 
 
 @pytest.fixture()
@@ -309,7 +317,7 @@ def test_el_aviso_de_1983_sigue_y_explica_el_nuevo_resultado(bernal):
     Con la Log Pearson III la lluvia de TR 35 sube (93.8 mm con 1.13) pero
     sigue por debajo de 1983 × 1.13 = 109.0 mm, el segundo mayor de la serie,
     con periodo de retorno empirico 53/2 = 26.5 años. El aviso NO desaparece:
-    se explica. La distribucion adoptada le da a esa lluvia 45 años, mayor
+    se explica. La distribucion adoptada le da a esa lluvia 44.9 años, mayor
     que los 35 de diseño. En TR 71 y 100 la lluvia de diseño cubre el mayor
     registro (1998 × 1.13 = 139.2 mm) y no hay aviso.
     """
@@ -319,7 +327,7 @@ def test_el_aviso_de_1983_sigue_y_explica_el_nuevo_resultado(bernal):
         assert ajuste.distribucion == LP3
         assert "«log_pearson_3»" in aviso and "1983" in aviso
         assert "109.0 mm" in aviso and "26.5 años" in aviso
-        assert "periodo de retorno de 45 años" in aviso
+        assert "periodo de retorno de 44.9 años" in aviso
         assert pasos[1].veredicto.tipo is modelos.TipoDeVeredicto.INDICADOR
         assert pasos[1].veredicto.margen == pytest.approx(93.82 - 109.05,
                                                           abs=ABS_REDONDEO_HTS_MM)
@@ -420,3 +428,87 @@ def test_la_distribucion_de_la_Log_Pearson_III_es_la_del_cuantil(bernal):
             assert F(cuantil(T)) == pytest.approx(1 - 1 / T, rel=REL)
         assert F(0.0) == pytest.approx(0.0, abs=ABS_PROBABILIDAD)
         assert math.isfinite(cuantil(1000))
+
+
+# ===========================================================================
+# Revision Fable de la LP3 (2026-12-04)
+# ===========================================================================
+
+def test_con_la_cota_bajo_el_maximo_observado_la_LP3_no_se_evalua():
+    """
+    A1: con Cs < 0 la LP3 esta acotada por arriba; si la cota no supera el
+    maximo de la serie, el modelo le da probabilidad nula a una lluvia ya
+    registrada y ningun TR la alcanza. No se evalua, y `mejor_ajuste_ks` la
+    excluye diciendolo (antes la elegia: D = 0.055).
+    """
+    serie = _serie(SERIE_COTA_BAJO_EL_MAXIMO)
+    with declarados({FEN: "serie_completa"}):
+        adoptado, evaluados, _, pasos, avisos = MH.precipitacion_de_diseno(
+            serie, 100)
+        assert adoptado.distribucion != LP3
+        assert LP3 not in [a.distribucion for a in evaluados]
+        assert any("«log_pearson_3»" in a and "97.5 mm" in a
+                   and "98.0 mm" in a for a in avisos)
+        assert any(e.startswith(LP3) and "no evaluable" in e
+                   for e in pasos[1].elecciones[0].entre)
+        with declarados({DISTRIBUCION: LP3}):
+            with pytest.raises(modelos.MetodoNoEvaluableError) as exc:
+                MH.precipitacion_de_diseno(serie, 100)
+    assert "acotada por arriba" in str(exc.value)
+    assert "CHOW_HA" in str(exc.value) or "384" in str(exc.value)
+    # La serie de asimetria negativa cuya cota SI supera el maximo (125.44
+    # contra 120) sigue evaluandose.
+    parametros, _, _ = MH._modelo(LP3, SERIE_ASIMETRIA_NEGATIVA)
+    assert dict(parametros)["Cs"] < 0
+
+
+def test_el_periodo_del_modelo_va_con_una_decimal_y_dice_cuando_no_lo_hay():
+    """
+    B1 y B2: con cero decimales un T del modelo de 35.3 años se leia «35
+    años» frente a 35 de diseño; y F(x) = 1 en la precision de la maquina no
+    es «por encima de la cota superior» en una distribucion sin cota.
+    """
+    assert MH.periodo_de_retorno_del_modelo(1 - 1 / 35.3) == "35.3 años"
+    assert MH.periodo_de_retorno_del_modelo(0.5) == "2.0 años"
+    sin_periodo = MH.periodo_de_retorno_del_modelo(1.0)
+    assert sin_periodo.startswith("infinito")
+    assert "cota superior" not in sin_periodo
+
+
+@pytest.mark.parametrize("distribucion,dice", [
+    ("gamma_2p", "Tabla 11.5.1"), ("gamma_3p", "Tabla 11.5.1"),
+    ("lognormal_3p", "no tiene ninguna fuente"),
+    ("log_gumbel", "no tiene ninguna fuente")])
+def test_el_mensaje_de_las_no_evaluables_dice_si_Chow_imprime_el_estimador(
+        distribucion, dice):
+    """
+    M1: con Chow en el registro, «ninguna fuente da el estimador» es falso
+    para la Gamma de 2 y de 3 parametros: su Tabla 11.5.1 lo imprime, y el
+    programa no lo implementa todavia. Para las otras dos sigue siendo cierto.
+    """
+    with pytest.raises(modelos.MetodoNoEvaluableError) as exc:
+        MH._modelo(distribucion, (10.0, 20.0, 30.0, 40.0))
+    assert dice in str(exc.value)
+    assert "ninguna fuente del repositorio de normas da" not in str(exc.value)
+
+
+def test_por_el_servicio_la_regla_por_defecto_adopta_la_LP3():
+    """
+    M3: de punta a punta, sin declarar la distribucion. El juego de la
+    validacion integral con el caudal CALCULADO (la variante
+    `caudal_calculado` sin la `lognormal_2p` que declara para no mover sus
+    mediciones): la regla elige la Log Pearson III en la serie sintetica,
+    B-01 pasa de 1.791 a 2.513 m3/s, y el paso del ajuste que llega a la
+    memoria imprime K_T y cita a Chow.
+    """
+    from src.modulos.M11_reporte.pasos import bloque_pasos
+    from tests.apoyo import validacion_integral as V
+    from tests.fixtures import juego_validacion_integral as J
+    cambios = [c for c in J.VARIANTES["caudal_calculado"][1]
+               if not (c[0] == "declarar" and c[1] == DISTRIBUCION)]
+    informe = V.correr_juego(V.aplicar(V.juego_completo(), cambios))
+    b01 = next(p for p in informe.puntos if p.punto.id == "B-01")
+    assert b01.caudal.distribucion == LP3
+    assert b01.caudal.Q_m3s == pytest.approx(2.513, abs=ABS_Q_TRES_DECIMALES)
+    html = bloque_pasos(b01.caudal.pasos, "Hidrologia")
+    assert "K_T" in html and "Chow" in html and "LOG PEARSON TIPO III" in html

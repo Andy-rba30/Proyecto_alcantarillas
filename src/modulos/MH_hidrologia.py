@@ -113,6 +113,7 @@ from src.constantes_normativas import (COEFICIENTE_RACIONAL_MODIFICADO,
                                        DISTRIBUCIONES_CON_ESTIMADOR_C,
                                        DISTRIBUCIONES_CON_ESTIMADOR_IMPRESO,
                                        DISTRIBUCIONES_EVALUABLES,
+                                       ESTIMADOR_EN_CHOW_SIN_IMPLEMENTAR,
                                        FACTOR_REDUCTOR_AREA_SI,
                                        GUMBEL_MOMENTOS,
                                        INTENSIDAD_RACIONAL_MODIFICADO_SI,
@@ -1118,14 +1119,18 @@ def _modelo_log_pearson_3(valores: Sequence[float]):
     normal-- con un año de 0 mm (sin logaritmo) ni con |Cs| mayor que el que
     la Tabla 12.3.1 alcanza (`LP3_ASIMETRIA_MAX_TABULADA`). Con Cs < 0 se
     evalua: es la Pearson tipo III reflejada, acotada por arriba en
-    10^(ȳ − 2·Sy/Cs) (la `Interpretacion` de MC_HHD.3.7.1.6 dice por que).
+    10^(ȳ − 2·Sy/Cs) (la `Interpretacion` de MC_HHD.3.7.1.6 dice por que),
+    SALVO que esa cota no supere el maximo de la serie: el modelo le daria
+    probabilidad nula a una lluvia ya registrada y ningun periodo de retorno
+    la alcanzaria (revision Fable de la LP3; Chow da sus parametros
+    «suponiendo que Cs(y) es positivo», cita CHOW_HA.T11.5.1).
     """
     if not min(valores) > 0:
         raise _no_evaluable(
             "P24(TR)",
-            "la serie trae al menos un año con 0 mm y la Log Pearson III se "
-            "ajusta sobre los logaritmos (Chow, pag. impresa 403), que no "
-            "existen en 0",
+            "la serie trae al menos un año con 0 mm (o un valor que no es "
+            "positivo) y la Log Pearson III se ajusta sobre los logaritmos "
+            "(Chow, pag. impresa 403), que no existen en 0",
             f"declarar en '{CRITERIO_DISTRIBUCION}' la normal, la Gumbel o "
             f"'{MEJOR_AJUSTE_KS}', que la excluye diciendolo")
     logs = [math.log(v, LP3_BASE_LOGARITMO) for v in valores]
@@ -1141,6 +1146,21 @@ def _modelo_log_pearson_3(valores: Sequence[float]):
             "da",
             f"declarar en '{CRITERIO_DISTRIBUCION}' otra distribucion o "
             f"'{MEJOR_AJUSTE_KS}', que la excluye diciendolo")
+    if Cs < 0:
+        cota = LP3_BASE_LOGARITMO ** (media - 2 * s / Cs)
+        if not cota > max(valores):
+            raise _no_evaluable(
+                "P24(TR)",
+                f"con asimetria negativa (Cs = {Cs:.3f}) la Log Pearson III "
+                f"ajustada esta acotada por arriba en {cota:.1f} mm "
+                f"(10^(ȳ − 2·Sy/Cs)), y la serie ya registro "
+                f"{max(valores):.1f} mm: el modelo le daria probabilidad nula "
+                "a una lluvia observada y ningun periodo de retorno la "
+                "alcanzaria. Chow da los parametros de la Log Pearson III "
+                "suponiendo Cs positivo ("
+                + _REG.cita("CHOW_HA.T11.5.1").como_texto() + ")",
+                f"declarar en '{CRITERIO_DISTRIBUCION}' otra distribucion o "
+                f"'{MEJOR_AJUSTE_KS}', que la excluye diciendolo")
     from scipy.stats import pearson3   # perezoso: solo si se ajusta la LP3
 
     def F(x: float) -> float:
@@ -1195,13 +1215,23 @@ def _modelo(distribucion: str, valores: Sequence[float]):
     if distribucion == "log_pearson_3":
         return _modelo_log_pearson_3(valores)
     if distribucion in DISTRIBUCIONES_3_7_1:
+        if distribucion in ESTIMADOR_EN_CHOW_SIN_IMPLEMENTAR:
+            fuente = (
+                "Chow, Maidment y Mays si lo imprimen por momentos ("
+                + ESTIMADOR_EN_CHOW_SIN_IMPLEMENTAR[distribucion] + ", "
+                + _REG.cita("CHOW_HA.T11.5.1").como_texto()
+                + "), pero el programa no lo implementa todavia (ficha "
+                "T1-01 de docs/decisiones_diferidas.md)")
+        else:
+            fuente = ("el registro normativo no tiene ninguna fuente que "
+                      "de su estimador")
         raise _no_evaluable(
             "P24(TR)",
             f"el Manual lista la «{DISTRIBUCIONES_3_7_1[distribucion]}» en su "
             "num. 3.7.1 e imprime su funcion, pero no como se estiman sus "
-            "parametros, y ninguna fuente del repositorio de normas da el "
-            "estimador; el programa ajusta las que lo traen impreso en el "
-            "Manual (" + ", ".join(DISTRIBUCIONES_CON_ESTIMADOR_IMPRESO)
+            "parametros, y " + fuente + "; el programa ajusta las que traen "
+            "su estimador impreso en el Manual ("
+            + ", ".join(DISTRIBUCIONES_CON_ESTIMADOR_IMPRESO)
             + ") y la Log Pearson III con el de Chow [C]",
             f"declarar en '{CRITERIO_DISTRIBUCION}' una de las "
             f"{len(DISTRIBUCIONES_EVALUABLES)} evaluables ("
@@ -1544,6 +1574,23 @@ def _nota_log_pearson_3(parametros: Sequence[Tuple[str, float]], *, TR: float,
             + _lectura_del_proyecto("MC_HHD.3.7.1.6"))
         nota += " " + aviso
     return nota, aviso, K_T
+
+
+def periodo_de_retorno_del_modelo(F_x: float) -> str:
+    """
+    El periodo de retorno que la distribucion adoptada le da a una lluvia,
+    1/(1 − F(x)) (num. 3.7.2 b del Manual, ec. 13, la misma definicion que
+    el empirico), con una decimal: con cero decimales un T del modelo de
+    35.3 años se leeria «35 años» frente a 35 de diseño. Si F(x) es 1 en la
+    precision de la maquina no hay periodo que dar, y se dice asi: una
+    distribucion sin cota (normal, Gumbel, LP3 con Cs > 0) llega a 1 solo
+    por redondeo, y la LP3 con Cs < 0 cuya cota no supera el maximo de la
+    serie no se evalua (`_modelo_log_pearson_3`).
+    """
+    if F_x < 1:
+        return f"{1 / (1 - F_x):.1f} años"
+    return ("infinito: la distribucion le da probabilidad de excedencia nula "
+            "en la precision de la maquina")
 
 
 def _cubre_lo_observado(registros: Sequence[RegistroDeLluvia], TR: float,
@@ -1891,10 +1938,8 @@ def precipitacion_de_diseno(serie: SerieDeEstacion, TR: float, *,
             # mayor que el de diseño (por eso no la cubre) y explica cuanto
             # se aparta el modelo de lo observado.
             _, F_adoptada, _ = _modelo(adoptado.distribucion, valores)
-            F_obs = F_adoptada(registro.p24_mm)
-            T_modelo = (f"{1 / (1 - F_obs):.0f} años" if F_obs < 1 else
-                        "infinito: queda por encima de la cota superior de "
-                        "la distribucion")
+            T_modelo = periodo_de_retorno_del_modelo(
+                F_adoptada(registro.p24_mm))
             aviso = (
                 f"La precipitacion de diseño P24({TR:g} años) = "
                 f"{adoptado.P_TR_mm:.1f} mm queda POR DEBAJO de "

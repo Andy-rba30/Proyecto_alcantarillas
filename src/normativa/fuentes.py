@@ -1603,9 +1603,9 @@ HEC22 = Fuente(
 #
 #   1. ES LA TRADUCCION AL ESPAÑOL (McGraw-Hill Interamericana, Santafe de
 #      Bogota, (c) 1994) de la PRIMERA edicion en ingles («Applied
-#      Hydrology», 1988), impresion de enero de 2000. Su numeracion de
-#      ecuaciones NO es la del original: la aproximacion de Kite es aqui la
-#      (12.3.10), la que en ingles se numera (12.3.8).
+#      Hydrology», 1988), impresion de enero de 2000. Toda ecuacion, tabla y
+#      pagina se cita por la traduccion (la aproximacion de Kite es aqui la
+#      ec. 12.3.10); el original en ingles no esta en normas/.
 #   2. ESCANEO A DOBLE PAGINA, SIN CAPA DE TEXTO: `get_text()` devuelve cadena
 #      vacia en las 299 hojas, y cada hoja lleva dos paginas impresas (la par
 #      a la izquierda, la impar a la derecha). Todo se lee renderizando.
@@ -1636,8 +1636,8 @@ CHOW_HA = Fuente(
     sha1="266ce915431d4b175efdfea2d0eb2a20ad0f37a1",
     paginas_pdf=299,
     paginacion=Irregular(
-        tabla={"371": 192, "372": 193, "400": 207, "403": 208, "404": 209,
-               "405": 209},
+        tabla={"371": 192, "372": 193, "383": 198, "384": 199, "400": 207,
+               "403": 208, "404": 209, "405": 209},
         por_que=("escaneo a doble pagina sin capa de texto: cada hoja del PDF "
                  "lleva dos paginas impresas, la par a la izquierda y la "
                  "impar a la derecha. Se leyo el folio renderizando las hojas "
