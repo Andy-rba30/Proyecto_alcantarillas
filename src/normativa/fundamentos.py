@@ -1549,8 +1549,12 @@ H_AJUSTE = _fundamento(
         "distribuciones y solo de tres escribe como se estiman los "
         "parametros (Normal, Log Normal de 2 parametros y Gumbel); el "
         "programa ajusta esas tres con las expresiones que el Manual "
-        "imprime y no evalua las otras cinco, porque elegirles un estimador "
-        "seria adoptar un procedimiento sin fuente. Una distribucion puede "
+        "imprime, y la Log Pearson tipo III con el procedimiento de Chow, "
+        "Maidment y Mays [C] (momentos de los logaritmos en base 10 y el "
+        "factor de frecuencia de la Pearson tipo III, que depende de la "
+        "asimetria). No evalua las otras cuatro, porque elegirles un "
+        "estimador seria adoptar un procedimiento sin fuente. Una "
+        "distribucion puede "
         "pasar la prueba de bondad y aun asi dejar la lluvia de diseño por "
         "debajo de un valor que la serie ya registro con un periodo de "
         "retorno menor que el de diseño: ocurre cuando el ajuste describe "
@@ -1560,7 +1564,13 @@ H_AJUSTE = _fundamento(
     verbo=Verbo.RECOMIENDA,
     citas=("MC_HHD.3.7.1",              # RECOMENDACION -> sostiene RECOMIENDA
            "MC_HHD.3.7.1.1", "MC_HHD.3.7.1.2", "MC_HHD.3.7.1.7",
-           "MC_HHD.3.7.2b"),            # la ec. (13), del periodo empirico
+           "MC_HHD.3.7.2b",             # la ec. (13), del periodo empirico
+           # La Log Pearson III: la densidad del Manual y el estimador de
+           # Chow [C] (logaritmos, s, Cs, y_T y el factor de frecuencia).
+           "MC_HHD.3.7.1.6", "CHOW_HA.12.3#LP3", "CHOW_HA.11.3#S",
+           "CHOW_HA.11.3#CS", "CHOW_HA.12.3#YT", "CHOW_HA.12.3#KT",
+           "CHOW_HA.12.3#KITE", "CHOW_HA.T12.3.1",
+           "CHOW_HA.T12.3.1#NEGATIVA"),
     que_pasa_si_no_se_hace=(
         "La precipitacion de diseño seria el maximo observado, o un numero "
         "traido de otro estudio: en los dos casos sin periodo de retorno "

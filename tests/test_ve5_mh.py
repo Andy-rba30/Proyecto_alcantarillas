@@ -452,13 +452,14 @@ def test_el_criterio_de_los_intervalos_es_un_A_de_perfil_con_ventana():
 
 
 @pytest.mark.parametrize("distribucion", [
-    "lognormal_3p", "gamma_2p", "gamma_3p", "log_pearson_3", "log_gumbel"])
-def test_las_cinco_sin_estimador_impreso_siguen_sin_evaluarse(serie,
-                                                              distribucion):
+    "lognormal_3p", "gamma_2p", "gamma_3p", "log_gumbel"])
+def test_las_cuatro_sin_estimador_siguen_sin_evaluarse(serie, distribucion):
     """
     Decision del dueño (VE-5): solo con un estimador que una fuente del
-    repositorio de normas imprima. Ninguna lo imprime (ficha T1-01), y
-    declararlas detiene el calculo con el rotulo de la hidrologia.
+    repositorio de normas imprima. Para estas cuatro ninguna lo imprime
+    (ficha T1-01), y declararlas detiene el calculo con el rotulo de la
+    hidrologia. La quinta, la Log Pearson III, lo tiene desde el 2026-12-03:
+    Chow, Maidment y Mays [C] (`tests/test_lp3_hidrologia.py`).
     """
     from src.constantes_normativas import DISTRIBUCIONES_3_7_1
     assert distribucion in DISTRIBUCIONES_3_7_1

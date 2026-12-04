@@ -15,7 +15,7 @@
 
 ## 1. Fuentes
 
-Las 26 presentes, con el SHA-1 exacto contra el que se
+Las 27 presentes, con el SHA-1 exacto contra el que se
 verificó cada cita y la regla de paginación MEDIDA, no supuesta. **Desde
 T-12 su PDF vive SOLO en el repositorio de normas**, enlazado por
 `NORMAS_DIR` (`fuentes.directorios_de_normas`): los dieciséis que hasta
@@ -32,6 +32,7 @@ de la §1-bis, son los PDF de ese repositorio.
 | `AASHTO_M36` | AASHTO M 36 «Corrugated Steel Pipe, Metallic-Coated, for Sewers and Drains» | M 36-03 (2007) | por capítulo: M 36=1 | 24 | `f85b5658385ae6779dde4e5fd340ac3122b62636` | **no** | **posterior detectada** 2026-09-14: AASHTO M 36M/M 36-24 (2024) |
 | `ASTM_A760` | ASTM A760/A760M-10 «Especificacion Estandar para Tuberia de Acero Corrugado, con Recubrimiento Metalico, para Alcantarillas y Drenajes» | A760/A760M-10 | corrida, +0 | 15 | `47d0d447143ca158615dff7dec79f2f7a8975732` | **no** | **posterior detectada** 2026-09-14: ASTM A760/A760M-25 |
 | `ASTM_A796` | ASTM A796/A796M-13 «Structural Design of Corrugated Steel Pipe, Pipe-Arches, and Arches» (practica de diseño estructural de tuberia de acero corrugado, arcos-tubo y arcos) | A796/A796M-13 | corrida, +0 | 21 | `df7858f04caf61bc1c3a4ea3d664e38cacddee25` | **no** | **posterior detectada** 2026-09-14: ASTM A796/A796M-21 |
+| `CHOW_HA` | «Hidrologia aplicada» (Chow, Maidment y Mays; traduccion de «Applied Hydrology») | traduccion de la 1.a edicion en ingles (1988), McGraw-Hill Interamericana, Santafe de Bogota, (c) 1994, ISBN 958-600-171-7 | irregular | 299 | `266ce915431d4b175efdfea2d0eb2a20ad0f37a1` | **no** | **posterior detectada** 2026-12-03: «Applied Hydrology», 2.a edicion en ingles (McGraw-Hill, 2013); no se encontro traduccion al español de ella |
 | `DG2018` | Manual de Carreteras: Diseño Geométrico DG-2018 (MTC, «Revisada y Corregida a Enero de 2018») | DG-2018 | corrida, +1 | 285 | `96ea04423a7e0e7fc44b5cd5d8824d6166a8e816` | sí | confirmada 2026-09-20; aprobada por RD 03-2018-MTC/14 |
 | `E030` | Norma Tecnica E.030 «Diseño Sismorresistente» | Edicion 2026, publicada en el diario oficial El Peruano | corrida, +0 | 68 | `fe0a58e4be4b8709324e65ed6ad0c25b8e0b6899` | sí | confirmada 2026-09-14; aprobada por RM 183-2026-VIVIENDA |
 | `E050` | Norma Tecnica E.050 «Suelos y Cimentaciones» | Edicion 2018 | corrida, +0 | 82 | `5fac1ecd997a6d6e80bcbf0967f89f9ddcc8106c` | sí | confirmada 2026-09-14; aprobada por RM 406-2018-VIVIENDA |
@@ -66,7 +67,7 @@ el archivo cambia.
 | `MDCTA_2016` | Manual de Dispositivos de Control del Transito Automotor para Calles y Carreteras | 532 | `58b948b70ca1fd28e133559471b2a4dba28afb1c` | es la norma de señalizacion vial (señales, marcas, semaforos); ninguna fase de la v8 ni ninguna verificacion de M1 a M10 cita un numeral suyo. La demarcacion del derecho de via que el DG-2018 §304.07.03 remite a la RM 404-2011-MTC/02 tampoco pasa por este manual |
 | `MSV_2017` | Manual de Seguridad Vial (2017) | 461 | `cc47c736c38503005a85966002a3ed267524b240` | ninguna fase de la hoja de ruta v8 cita un numeral suyo: trata la seguridad vial de la plataforma (barreras, zonas despejadas, señalizacion), no el drenaje transversal. Lo unico que roza al proyecto es la zona despejada junto a cabezales y aletas, y la v8 no la evalua |
 
-**Estado final (T-12):** 26 fuentes presentes y 3 PDF censados, todos en el repositorio de normas y ninguno en este; 12 fuentes citadas sin PDF (§2).
+**Estado final (T-12):** 27 fuentes presentes y 3 PDF censados, todos en el repositorio de normas y ninguno en este; 12 fuentes citadas sin PDF (§2).
 
 ## 2. Fuentes que se citan y NO están en el repositorio de normas
 
@@ -806,6 +807,35 @@ línea que se pueda romper.
 > **`ASTM_A796.T7`** — Gemela SI de la Table 6 (3 by 1 in.). ERRATA DE LA FUENTE, transcrita tal cual: el encabezado del momento de inercia imprime «I, mm4/m» donde las otras seis tablas imprimen «mm4/mm»; los valores (112.94 a 411.04) son del orden de mm4/mm, como en la Table 9 de la corrugacion vecina.
 
 > **`ASTM_A796.T9`** — Gemela SI de la Table 8 (5 by 1 in.), que esta al pie de la PDF 9; la Table 9 abre la PDF 10 con su propia «NOTE 1».
+
+### «Hidrologia aplicada» (Chow, Maidment y Mays; traduccion de «Applied Hydrology»)  (`CHOW_HA`)
+
+| id de la cita | Numeral | Título literal del numeral | Página | Carácter | Verificada |
+|---|---|---|---|---|---|
+| `CHOW_HA.11.3#CS` | 11.3, ec. (11.3.7) | «11.3 PARÁMETROS ESTADÍSTICOS» | pág. impresa **372** · PDF 193 | definicion | 2026-12-03 · imagen renderizada |
+| `CHOW_HA.11.3#S` | 11.3, ec. (11.3.4) | «11.3 PARÁMETROS ESTADÍSTICOS» | pág. impresa **372** · PDF 193 | definicion | 2026-12-03 · imagen renderizada |
+| `CHOW_HA.12.3#KITE` | 12.3, ec. (12.3.10) | «12.3 ANÁLISIS DE FRECUENCIA UTILIZANDO FACTORES DE FRECUENCIA» | pág. impresa **403** · PDF 208 | aproximacion | 2026-12-03 · imagen renderizada |
+| `CHOW_HA.12.3#KT` | 12.3, «Distribución log-Pearson tipo III» | «12.3 ANÁLISIS DE FRECUENCIA UTILIZANDO FACTORES DE FRECUENCIA» | pág. impresa **403** · PDF 208 | definicion | 2026-12-03 · imagen renderizada |
+| `CHOW_HA.12.3#LP3` | 12.3, «Distribución log-Pearson tipo III» | «12.3 ANÁLISIS DE FRECUENCIA UTILIZANDO FACTORES DE FRECUENCIA» | pág. impresa **403** · PDF 208 | definicion | 2026-12-03 · imagen renderizada |
+| `CHOW_HA.12.3#YT` | 12.3, ec. (12.3.4) | «12.3 ANÁLISIS DE FRECUENCIA UTILIZANDO FACTORES DE FRECUENCIA» | pág. impresa **400** · PDF 207 | definicion | 2026-12-03 · imagen renderizada |
+| `CHOW_HA.T12.3.1` | Tabla 12.3.1 | «TABLA 12.3.1» | pág. impresa **404** · PDF 209 | definicion | 2026-12-03 · imagen renderizada |
+| `CHOW_HA.T12.3.1#NEGATIVA` | Tabla 12.3.1 (cont.) | «TABLA 12.3.1 (cont.)» | pág. impresa **405** · PDF 209 | definicion | 2026-12-03 · imagen renderizada |
+
+> **`CHOW_HA.11.3#CS`** — RASTER: hoja 193 renderizada. La ecuacion (11.3.7) que sigue: Cs = n·Σ(xi − x̄)³ / ((n − 1)(n − 2)·s³), con s la de (11.3.4). La Tabla 11.3.1 (pag. impresa 371) la repite como «Coeficiente de asimetría (oblicuidad)». Es el estimador corregido por tamaño de muestra: igual a √(n(n − 1))/(n − 2) veces el sesgado m3/m2^1.5.
+
+> **`CHOW_HA.11.3#S`** — RASTER: leida sobre la hoja 193 renderizada (mitad izquierda, pag. impresa 372). La ecuacion (11.3.4), justo antes: s² = (1/(n − 1))·Σ(xi − x̄)². La Tabla 11.3.1 (pag. impresa 371, hoja 192) la resume con la misma expresion. El encabezado 11.3 abre en la pag. impresa 370 (hoja 192, mitad izquierda).
+
+> **`CHOW_HA.12.3#KITE`** — RASTER: hoja 208, mitad derecha. La ecuacion (12.3.10): K_T = z + (z² − 1)k + (1/3)(z³ − 6z)k² − (z² − 1)k³ + z·k⁴ + (1/3)k⁵, «donde k = Cs/6». En la edicion en ingles es la (12.3.8). La fuente no le escribe rango de validez.
+
+> **`CHOW_HA.12.3#KT`** — RASTER: hoja 208, mitad derecha. Mas abajo, en la misma pagina: «La tabla 12.3.1 da los valores del factor de frecuencia para la distribución Pearson Tipo III (y log-Pearson tipo III) para diferentes valores del periodo de retorno y del coeficiente de asimetría.»
+
+> **`CHOW_HA.12.3#LP3`** — RASTER: hoja 208 renderizada (mitad derecha, pag. impresa 403), parrafo que abre «DISTRIBUCIÓN LOG-PEARSON TIPO III.». Es el estimador que el Manual no imprime: momentos de los logaritmos. El encabezado 12.3 abre en la pag. impresa 400 (hoja 207).
+
+> **`CHOW_HA.12.3#YT`** — RASTER: hoja 207 renderizada (mitad izquierda, pag. impresa 400). La ecuacion (12.3.4): y_T = ȳ + K_T·s_y, «y el valor requerido de x_T se encuentra tomando el antilogaritmo de y_T». Antes, (12.3.3): x_T = x̄ + K_T·s.
+
+> **`CHOW_HA.T12.3.1`** — RASTER: hoja 209 renderizada (mitad izquierda, pag. impresa 404) a 150 y 300 ppp. Columnas: periodo de retorno 2, 5, 10, 25, 50, 100 y 200 años (probabilidad de excedencia 0.50 a 0.005); filas: «Coeficiente de asimetría Cs o Cw» de 3.0 a 0.0. Transcrita en `CHOW_TABLA_12_3_1_KT` con su parte negativa (CHOW_HA.T12.3.1#NEGATIVA).
+
+> **`CHOW_HA.T12.3.1#NEGATIVA`** — RASTER: hoja 209, mitad derecha (pag. impresa 405), a 150 y 300 ppp. Filas de −0.1 a −3.0. Al pie: «Fuente: U. S. Water Resources Council (1981).» Tres celdas no son el cuantil exacto: Cs = −1.9 y T = 25 imprime 0.996 (exacto 0.9967, redondeo); Cs = −2.9 y T = 25 imprime 0.683 (exacto 0.688), y Cs = −3.0 y T = 10 imprime 0.666 (exacto 0.660). Las dos ultimas se apartan del exacto 0.005 y 0.006, diez veces mas que el redondeo a tres decimales: se leen como erratas de la impresion. Se transcriben como estan.
 
 ### Manual de Carreteras: Diseño Geométrico DG-2018 (MTC, «Revisada y Corregida a Enero de 2018»)  (`DG2018`)
 
@@ -1668,6 +1698,7 @@ línea que se pueda romper.
 | `MC_HHD.3.7.1` | 3.7.1 | ANALISIS ESTADISTICO DE DATOS HIDROLOGICOS › «Modelos de distribución» | pág. impresa **25** · PDF 28 | recomendacion | 2026-11-11 · texto |
 | `MC_HHD.3.7.1.1` | 3.7.1.1 | «Distribución Normal» | pág. impresa **26** · PDF 29 | definicion | 2026-11-11 · ambos |
 | `MC_HHD.3.7.1.2` | 3.7.1.2 | «Distribución  Log  Normal  2  Parámetros» | pág. impresa **27** · PDF 30 | definicion | 2026-11-11 · ambos |
+| `MC_HHD.3.7.1.6` | 3.7.1.6 | «Distribución Log Pearson Tipo III» | pág. impresa **29** · PDF 32 | definicion | 2026-12-03 · ambos |
 | `MC_HHD.3.7.1.7` | 3.7.1.7 | «Distribución Gumbel» | pág. impresa **29** · PDF 32 | definicion | 2026-11-11 · ambos |
 | `MC_HHD.3.7.2a` | 3.7.2 a) | 3.7.2 Pruebas de bondad de ajuste › «a) Prueba» | pág. impresa **31** · PDF 34 | exigencia | 2026-11-20 · ambos |
 | `MC_HHD.3.7.2a#ALCANCE` | 3.7.2 a) | 3.7.2 Pruebas de bondad de ajuste › «a) Prueba» | pág. impresa **31** · PDF 34 | definicion | 2026-11-20 · ambos |
@@ -1798,6 +1829,8 @@ línea que se pueda romper.
 > **`MC_HHD.3.7.1.1`** — Ecuacion (2), la densidad normal. El renglon siguiente dice lo mismo del otro parametro: «S = parámetro de escala, igual a la desviación estándar de x.»
 
 > **`MC_HHD.3.7.1.2`** — La pagina imprime, vistas en imagen, Y = Σ log xi / n y Sy = raiz( Σ (yi − Y)² / (n − 1) ): la desviacion es la MUESTRAL, con n − 1. El numeral escribe «y=log(x)» sin decir la base; el cuantil no depende de ella mientras se use la misma para ajustar y para invertir, y el proyecto usa el logaritmo natural.
+
+> **`MC_HHD.3.7.1.6`** — La ecuacion (8), vista en imagen: f(x) = (ln x − x0)^(γ−1) · e^(−(ln x − x0)/β) / (x · β^γ · Γ(γ)). «Válido para: x0 ≤ x < ∞, -∞ < x0 < ∞, 0 < β < ∞, 0 < γ < ∞». Es la Pearson tipo III del LOGARITMO NATURAL, con escala positiva. La pagina no dice como se estiman x0, β y γ: lo da Chow (CHOW_HA.12.3#LP3), con los momentos de los logaritmos y la relacion γ = 4/Cs², β = s·Cs/2, x0 = ȳ − 2·s/Cs que sale de igualar media, varianza y asimetria.
 
 > **`MC_HHD.3.7.1.7`** — Ecuacion (9): F(x) = exp(−exp(−α(x − β))). Las dos relaciones, vistas en imagen: α = 1.2825 / σ y β = µ − 0.45 σ. Los dos numeros son los que la pagina imprime (los exactos son π/√6 = 1.28255 y 0.5772·√6/π = 0.45005). La pagina NO dice para que tamaño de muestra valen ni menciona correccion alguna por n.
 
@@ -3800,7 +3833,7 @@ recomienda.
 | `F9.REFINAMIENTO_LONGITUD` | Fase 9 - Cabezal y aletas | Control de salida de la seccion adoptada rehecho con la longitud entre cabezales | **recomienda** | `HDS5_3ED.3.3.5#ENCAJE`, `HDS5_3ED.3.1.4#LONGITUD` |
 | `F9.SISMO` | Fase 9 - Cabezal y aletas | Demanda sismica del cabezal: empuje sismico (cuña de tanteo pseudoestatica, o Mononobe-Okabe), su punto de aplicacion, la inercia del muro y los dos casos de combinacion | **obliga** | `AASHTO_LRFD_9.11.6.5.3#VALIDEZ`, `AASHTO_LRFD_9.C11.6.5.3#CUNA`, `AASHTO_LRFD_9.C11.6.5.4#CEDENTE`, `AASHTO_LRFD_9.C11.6.5.4#K0`, `AASHTO_LRFD_9.3.11.5.2#K0`, `AASHTO_LRFD_9.11.6.5.3#DISTRIBUCION`, `AASHTO_LRFD_9.C11.6.5.3#RESULTANTE`, `AASHTO_LRFD_9.11.6.5.4#NO_CEDENTE`, `AASHTO_LRFD_9.11.6.5.2.2#REDUCCION`, `AASHTO_LRFD_9.A11.3.1#KAE`, `MP.2.8.1.1.14.1#EXC`, `AASHTO_LRFD_9.C11.6.5.3#AGUA_TOTAL`, `AASHTO_LRFD_9.C11.6.5.3#AGUA_ABIERTO` |
 | `F9.SOBRECARGA` | Fase 9 - Cabezal y aletas | Sobrecarga viva de trafico sobre el relleno: altura equivalente, empuje y peso sobre el talon | **obliga** | `MP.2.4.2.2#SOBRECARGA`, `AASHTO_LRFD_9.3.11.6.4`, `AASHTO_LRFD_9.3.11.6.4#ALTURA`, `AASHTO_LRFD_9.C11.5.6#SOBRECARGA` |
-| `FH.AJUSTE` | Fase 1-bis - Hidrologia: caudal de diseño | Precipitacion maxima en 24 horas para el periodo de retorno, por ajuste de una distribucion de probabilidad a la serie | **recomienda** | `MC_HHD.3.7.1`, `MC_HHD.3.7.1.1`, `MC_HHD.3.7.1.2`, `MC_HHD.3.7.1.7`, `MC_HHD.3.7.2b` |
+| `FH.AJUSTE` | Fase 1-bis - Hidrologia: caudal de diseño | Precipitacion maxima en 24 horas para el periodo de retorno, por ajuste de una distribucion de probabilidad a la serie | **recomienda** | `MC_HHD.3.7.1`, `MC_HHD.3.7.1.1`, `MC_HHD.3.7.1.2`, `MC_HHD.3.7.1.7`, `MC_HHD.3.7.2b`, `MC_HHD.3.7.1.6`, `CHOW_HA.12.3#LP3`, `CHOW_HA.11.3#S`, `CHOW_HA.11.3#CS`, `CHOW_HA.12.3#YT`, `CHOW_HA.12.3#KT`, `CHOW_HA.12.3#KITE`, `CHOW_HA.T12.3.1`, `CHOW_HA.T12.3.1#NEGATIVA` |
 | `FH.C` | Fase 1-bis - Hidrologia: caudal de diseño | Coeficiente de escorrentia C de la Tabla Nº 08, por cobertura vegetal, tipo de suelo y pendiente del terreno | **obliga** | `MC_HHD.3.12.2#T08`, `WSDOT_HM.2-6.2#T2-2`, `WSDOT_HM.2-6.2#FRECUENCIA` |
 | `FH.CONSISTENCIA` | Fase 1-bis - Hidrologia: caudal de diseño | Consistencia de la serie de la estacion: lo que el Manual manda evaluar y el programa no evalua | **obliga** | `MC_HHD.3.3#CONSISTENCIA`, `MC_HHD.3.4#CONSISTENCIA` |
 | `FH.C_SUBAREAS` | Fase 1-bis - Hidrologia: caudal de diseño | Coeficiente de escorrentia de una cuenca con subareas de distinto coeficiente, ponderado por area | **define** | `MC_HHD.3.12.2`, `MC_HHD.3.12.2#T08` |
@@ -3981,7 +4014,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 696.
+Citas sin firma de verificación: **26** de 705.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`

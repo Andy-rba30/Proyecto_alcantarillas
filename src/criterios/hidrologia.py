@@ -348,24 +348,30 @@ CRITERIOS: Dict[str, Criterio] = {
                       "Sensibilidad: la memoria imprime la precipitacion de "
                       "diseno de cada distribucion evaluada, con su D, de "
                       "modo que el efecto de elegir otra se lee en el mismo "
-                      "paso; entre las tres la lluvia de diseno puede diferir "
-                      "mas de un 20 %, y la de menor D no es por fuerza la "
-                      "mayor",
+                      "paso; entre las evaluadas la lluvia de diseno puede "
+                      "diferir mas de un 20 %, y la de menor D no es por "
+                      "fuerza la mayor",
         fuente="Manual de Hidrologia, Hidraulica y Drenaje (MTC), num. 3.7.1 "
                "'Modelos de distribución', pag. impresa 25 (PDF 28), y num. "
                "3.7.2 b) 'Prueba Kolmogorov – Smirnov', pag. impresa 32 "
                "(PDF 35): citas MC_HHD.3.7.1 (RECOMENDACION) y "
-               "MC_HHD.3.7.2b#ELIGE (PERMISO)",
+               "MC_HHD.3.7.2b#ELIGE (PERMISO). El estimador de la Log "
+               "Pearson III: Chow, Maidment y Mays, «Hidrologia aplicada», "
+               "num. 12.3, pag. impresa 403 [C] (cita CHOW_HA.12.3#LP3)",
         verificacion_pendiente="De las ocho distribuciones del num. 3.7.1 el "
-                               "programa evalua tres: normal, log normal de "
-                               "2 parametros y Gumbel, que son las unicas de "
-                               "las que el Manual imprime como se estiman "
+                               "programa evalua cuatro: normal, log normal "
+                               "de 2 parametros y Gumbel, que son las unicas "
+                               "de las que el Manual imprime como se estiman "
                                "los parametros (num. 3.7.1.1, 3.7.1.2 y "
-                               "3.7.1.7). Declarar cualquiera de las otras "
-                               "cinco detiene el calculo con «metodo no "
-                               "evaluable»: falta una fuente que fije su "
-                               "estimador. 'mejor_ajuste_ks' elige entre las "
-                               "tres evaluadas, no entre las ocho",
+                               "3.7.1.7), y desde el 2026-12-03 la Log "
+                               "Pearson III, con el estimador de Chow, "
+                               "Maidment y Mays [C] (momentos de los "
+                               "logaritmos en base 10 y factor de frecuencia "
+                               "de la Pearson tipo III). Declarar cualquiera "
+                               "de las otras cuatro detiene el calculo con "
+                               "«metodo no evaluable»: falta una fuente que "
+                               "fije su estimador. 'mejor_ajuste_ks' elige "
+                               "entre las cuatro evaluadas, no entre las ocho",
         resolucion=Libre(
             que_lo_fija="el proyectista: el Manual recomienda ocho "
                         "distribuciones y permite elegir por la prueba de "

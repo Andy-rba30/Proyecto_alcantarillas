@@ -19359,4 +19359,272 @@ EG2013_506_08_MULTIPLES = _cita(
           "superficies externas, la misma medida del Manual."),
 )
 
+
+# ===========================================================================
+# Log Pearson tipo III (2026-12-03): el num. 3.7.1.6 del Manual y el
+# estimador de Chow, Maidment y Mays, «Hidrologia aplicada» [C]
+# ===========================================================================
+# El Manual imprime la densidad de la Log Pearson III y no como se estiman sus
+# parametros (ficha T1-01); Chow lo da. Su PDF es un ESCANEO A DOBLE PAGINA
+# SIN CAPA DE TEXTO (`fuentes.CHOW_HA`): cada pagina se leyo renderizando la
+# hoja a 130-300 ppp. La del Manual, por su capa de texto y, la ecuacion (8),
+# por imagen.
+FECHA_LP3 = "2026-12-03"
+POR_LP3 = "log-pearson-3 · lectura directa de la pagina por la sesion"
+LP3 = (FECHA_LP3, POR_LP3)
+_SHA["CHOW_HA"] = "266ce915431d4b175efdfea2d0eb2a20ad0f37a1"
+
+MC_HHD_3_7_1_6 = _cita(
+    id="MC_HHD.3.7.1.6",
+    fuente_id="MC_HHD",
+    numeral="3.7.1.6",
+    titulo_numeral="Distribución Log Pearson Tipo III",
+    pagina_impresa="29",
+    pagina_pdf=32,
+    texto_literal=Verbatim(
+        texto=("x0: parámetro de posición γ : parámetro de forma β : "
+               "parámetro de escala"),
+        pagina_pdf=32),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=LP3,
+    nota=("La ecuacion (8), vista en imagen: f(x) = (ln x − x0)^(γ−1) · "
+          "e^(−(ln x − x0)/β) / (x · β^γ · Γ(γ)). «Válido para: x0 ≤ x < ∞, "
+          "-∞ < x0 < ∞, 0 < β < ∞, 0 < γ < ∞». Es la Pearson tipo III del "
+          "LOGARITMO NATURAL, con escala positiva. La pagina no dice como se "
+          "estiman x0, β y γ: lo da Chow (CHOW_HA.12.3#LP3), con los momentos "
+          "de los logaritmos y la relacion γ = 4/Cs², β = s·Cs/2, x0 = ȳ − "
+          "2·s/Cs que sale de igualar media, varianza y asimetria."),
+    interpretacion=Interpretacion(
+        texto=("El proyecto ajusta esta distribucion con el procedimiento de "
+               "Chow en base 10. La base no cambia el cuantil: la media y la "
+               "desviacion de log10 x son las de ln x divididas por ln 10 y "
+               "el coeficiente de asimetria es el mismo, de modo que y_T = ȳ "
+               "+ K_T·s_y da el mismo x_T en las dos bases. Con asimetria "
+               "negativa de los logaritmos (Cs < 0) usa la Pearson tipo III "
+               "reflejada, β < 0, que la Tabla 12.3.1 de Chow tabula en su "
+               "parte «asimetría negativa»."),
+        en_contra=(
+            "El Manual escribe la densidad solo para 0 < β < ∞: con Cs < 0 "
+            "la distribucion ajustada no es la funcion (8) tal como se "
+            "imprime sino su reflejo, acotada por arriba en ln x = x0.",
+            "El Manual imprime «x0 ≤ x» y no «x0 ≤ ln x»: que el dominio se "
+            "lea sobre el logaritmo es lectura del proyecto, por la forma de "
+            "la densidad."),
+        a_favor=(
+            "La Tabla 12.3.1 de Chow, que sale del U. S. Water Resources "
+            "Council (1981), tabula el factor de frecuencia de la Pearson "
+            "tipo III con asimetria de −3.0 a 3.0, y su Ejemplo 12.3.3 "
+            "ajusta una Log Pearson III con Cs = −0.0696.",
+            "El paso del ajuste dice cuando Cs < 0 y escribe la cota superior "
+            "de la distribucion ajustada, de modo que la lectura queda a la "
+            "vista donde pesa.")),
+)
+
+CHOW_HA_11_3_S = _cita(
+    id="CHOW_HA.11.3#S",
+    fuente_id="CHOW_HA",
+    numeral="11.3, ec. (11.3.4)",
+    titulo_numeral="11.3 PARÁMETROS ESTADÍSTICOS",
+    pagina_impresa="372",
+    pagina_pdf=193,
+    pagina_pdf_titulo=192,
+    texto_literal=Verbatim(
+        texto=("en la cual el divisor es n − 1 en lugar de n para asegurar "
+               "que la estadística de la muestra no sea sesgada"),
+        pagina_pdf=193),
+    caracter=Caracter.DEFINICION,
+    metodo=IMAGEN,
+    sesion=LP3,
+    nota=("RASTER: leida sobre la hoja 193 renderizada (mitad izquierda, pag. "
+          "impresa 372). La ecuacion (11.3.4), justo antes: s² = (1/(n − 1))"
+          "·Σ(xi − x̄)². La Tabla 11.3.1 (pag. impresa 371, hoja 192) la "
+          "resume con la misma expresion. El encabezado 11.3 abre en la pag. "
+          "impresa 370 (hoja 192, mitad izquierda)."),
+)
+
+CHOW_HA_11_3_CS = _cita(
+    id="CHOW_HA.11.3#CS",
+    fuente_id="CHOW_HA",
+    numeral="11.3, ec. (11.3.7)",
+    titulo_numeral="11.3 PARÁMETROS ESTADÍSTICOS",
+    pagina_impresa="372",
+    pagina_pdf=193,
+    pagina_pdf_titulo=192,
+    texto_literal=Verbatim(
+        texto="Un estimativo de la muestra de γ está dado por:",
+        pagina_pdf=193),
+    caracter=Caracter.DEFINICION,
+    metodo=IMAGEN,
+    sesion=LP3,
+    nota=("RASTER: hoja 193 renderizada. La ecuacion (11.3.7) que sigue: Cs = "
+          "n·Σ(xi − x̄)³ / ((n − 1)(n − 2)·s³), con s la de (11.3.4). La "
+          "Tabla 11.3.1 (pag. impresa 371) la repite como «Coeficiente de "
+          "asimetría (oblicuidad)». Es el estimador corregido por tamaño de "
+          "muestra: igual a √(n(n − 1))/(n − 2) veces el sesgado "
+          "m3/m2^1.5."),
+)
+
+CHOW_HA_12_3_YT = _cita(
+    id="CHOW_HA.12.3#YT",
+    fuente_id="CHOW_HA",
+    numeral="12.3, ec. (12.3.4)",
+    titulo_numeral="12.3 ANÁLISIS DE FRECUENCIA UTILIZANDO FACTORES DE "
+                   "FRECUENCIA",
+    pagina_impresa="400",
+    pagina_pdf=207,
+    texto_literal=Verbatim(
+        texto=("En el evento de que la variable analizada sea y = log x, "
+               "entonces se aplica el mismo método a las estadísticas para "
+               "los logaritmos de los datos, utilizando"),
+        pagina_pdf=207),
+    caracter=Caracter.DEFINICION,
+    metodo=IMAGEN,
+    sesion=LP3,
+    nota=("RASTER: hoja 207 renderizada (mitad izquierda, pag. impresa 400). "
+          "La ecuacion (12.3.4): y_T = ȳ + K_T·s_y, «y el valor requerido de "
+          "x_T se encuentra tomando el antilogaritmo de y_T». Antes, (12.3.3): "
+          "x_T = x̄ + K_T·s."),
+)
+
+CHOW_HA_12_3_LP3 = _cita(
+    id="CHOW_HA.12.3#LP3",
+    fuente_id="CHOW_HA",
+    numeral="12.3, «Distribución log-Pearson tipo III»",
+    titulo_numeral="12.3 ANÁLISIS DE FRECUENCIA UTILIZANDO FACTORES DE "
+                   "FRECUENCIA",
+    pagina_impresa="403",
+    pagina_pdf=208,
+    pagina_pdf_titulo=207,
+    texto_literal=Verbatim(
+        texto=("Para esta distribución, el primer paso es tomar los "
+               "logaritmos de la información hidrológica, y = log x. "
+               "Usualmente se utilizan logaritmos con base 10. Se calculan "
+               "la media ȳ, la desviación estándar sy y el coeficiente de "
+               "asimetría Cs para los logaritmos de los datos."),
+        pagina_pdf=208),
+    caracter=Caracter.DEFINICION,
+    metodo=IMAGEN,
+    sesion=LP3,
+    nota=("RASTER: hoja 208 renderizada (mitad derecha, pag. impresa 403), "
+          "parrafo que abre «DISTRIBUCIÓN LOG-PEARSON TIPO III.». Es el "
+          "estimador que el Manual no imprime: momentos de los logaritmos. "
+          "El encabezado 12.3 abre en la pag. impresa 400 (hoja 207)."),
+)
+
+CHOW_HA_12_3_KT = _cita(
+    id="CHOW_HA.12.3#KT",
+    fuente_id="CHOW_HA",
+    numeral="12.3, «Distribución log-Pearson tipo III»",
+    titulo_numeral="12.3 ANÁLISIS DE FRECUENCIA UTILIZANDO FACTORES DE "
+                   "FRECUENCIA",
+    pagina_impresa="403",
+    pagina_pdf=208,
+    pagina_pdf_titulo=207,
+    texto_literal=Verbatim(
+        texto=("El factor de frecuencia depende del periodo de retorno T y "
+               "del coeficiente de asimetría Cs. Cuando Cs = 0 el factor de "
+               "frecuencia es igual a la variable normal estándar z."),
+        pagina_pdf=208),
+    caracter=Caracter.DEFINICION,
+    metodo=IMAGEN,
+    sesion=LP3,
+    nota=("RASTER: hoja 208, mitad derecha. Mas abajo, en la misma pagina: "
+          "«La tabla 12.3.1 da los valores del factor de frecuencia para la "
+          "distribución Pearson Tipo III (y log-Pearson tipo III) para "
+          "diferentes valores del periodo de retorno y del coeficiente de "
+          "asimetría.»"),
+    interpretacion=Interpretacion(
+        texto=("El programa calcula K_T como el cuantil EXACTO de la Pearson "
+               "tipo III estandarizada (media 0, desviacion 1, asimetria Cs) "
+               "para la probabilidad de no excedencia 1 − 1/T, que es lo que "
+               "la Tabla 12.3.1 tabula: reproduce 424 de sus 427 celdas con "
+               "una diferencia de 0.0006 o menos (las tres restantes, en "
+               "`tests/test_lp3_hidrologia.py`). Asi tiene K_T en cualquier "
+               "T, no solo en los siete de la tabla."),
+        en_contra=(
+            "La fuente da dos caminos y ninguno es el que el programa usa: "
+            "interpolar en la Tabla 12.3.1 o la aproximacion de Kite (ec. "
+            "12.3.10). El cuantil exacto es la funcion que la tabla tabula, "
+            "no un procedimiento impreso.",
+            "Con la aproximacion de Kite el K_T difiere: para la serie de "
+            "Bernal (Cs = 0.30) y T = 71 años la lluvia sale 0.08 % mayor."),
+        a_favor=(
+            "La tabla solo trae siete periodos de retorno (2 a 200 años) y "
+            "el proyecto usa 35, 71 y 100: interpolar en T no es lineal y la "
+            "fuente no dice como hacerlo.",
+            "Es como el proyecto cerro la Tabla Nº 03 de Kolmogorov-Smirnov "
+            "(`valor_critico_ks`): el calculo exacto de la misma funcion, "
+            "contrastado celda por celda con lo impreso.",
+            "El paso del ajuste imprime tambien el K_T de Kite, de modo que "
+            "la diferencia queda a la vista.")),
+)
+
+CHOW_HA_12_3_KITE = _cita(
+    id="CHOW_HA.12.3#KITE",
+    fuente_id="CHOW_HA",
+    numeral="12.3, ec. (12.3.10)",
+    titulo_numeral="12.3 ANÁLISIS DE FRECUENCIA UTILIZANDO FACTORES DE "
+                   "FRECUENCIA",
+    pagina_impresa="403",
+    pagina_pdf=208,
+    pagina_pdf_titulo=207,
+    texto_literal=Verbatim(
+        texto="Cuando Cs ≠ 0, KT se aproxima por Kite (1977) como",
+        pagina_pdf=208),
+    caracter=Caracter.APROXIMACION,
+    metodo=IMAGEN,
+    sesion=LP3,
+    nota=("RASTER: hoja 208, mitad derecha. La ecuacion (12.3.10): K_T = z + "
+          "(z² − 1)k + (1/3)(z³ − 6z)k² − (z² − 1)k³ + z·k⁴ + (1/3)k⁵, "
+          "«donde k = Cs/6». En la edicion en ingles es la (12.3.8). La "
+          "fuente no le escribe rango de validez."),
+)
+
+CHOW_HA_T12_3_1 = _cita(
+    id="CHOW_HA.T12.3.1",
+    fuente_id="CHOW_HA",
+    numeral="Tabla 12.3.1",
+    titulo_numeral="TABLA 12.3.1",
+    pagina_impresa="404",
+    pagina_pdf=209,
+    texto_literal=Verbatim(
+        texto=("Valores de KT para la distribución Pearson Tipo III "
+               "(asimetría positiva)"),
+        pagina_pdf=209),
+    caracter=Caracter.DEFINICION,
+    metodo=IMAGEN,
+    sesion=LP3,
+    nota=("RASTER: hoja 209 renderizada (mitad izquierda, pag. impresa 404) "
+          "a 150 y 300 ppp. Columnas: periodo de retorno 2, 5, 10, 25, 50, "
+          "100 y 200 años (probabilidad de excedencia 0.50 a 0.005); filas: "
+          "«Coeficiente de asimetría Cs o Cw» de 3.0 a 0.0. Transcrita en "
+          "`CHOW_TABLA_12_3_1_KT` con su parte negativa "
+          "(CHOW_HA.T12.3.1#NEGATIVA)."),
+)
+
+CHOW_HA_T12_3_1_NEGATIVA = _cita(
+    id="CHOW_HA.T12.3.1#NEGATIVA",
+    fuente_id="CHOW_HA",
+    numeral="Tabla 12.3.1 (cont.)",
+    titulo_numeral="TABLA 12.3.1 (cont.)",
+    pagina_impresa="405",
+    pagina_pdf=209,
+    texto_literal=Verbatim(
+        texto=("Valores de KT para la distribución Pearson Tipo III "
+               "(asimetría negativa)"),
+        pagina_pdf=209),
+    caracter=Caracter.DEFINICION,
+    metodo=IMAGEN,
+    sesion=LP3,
+    nota=("RASTER: hoja 209, mitad derecha (pag. impresa 405), a 150 y 300 "
+          "ppp. Filas de −0.1 a −3.0. Al pie: «Fuente: U. S. Water Resources "
+          "Council (1981).» Tres celdas no son el cuantil exacto: Cs = −1.9 y "
+          "T = 25 imprime 0.996 (exacto 0.9967, redondeo); Cs = −2.9 y T = 25 "
+          "imprime 0.683 (exacto 0.688), y Cs = −3.0 y T = 10 imprime 0.666 "
+          "(exacto 0.660). Las dos ultimas se apartan del exacto 0.005 y "
+          "0.006, diez veces mas que el redondeo a tres decimales: se leen "
+          "como erratas de la impresion. Se transcriben como estan."),
+)
+
 CITAS: Dict[str, Cita] = {c.id: c for c in _TODAS}

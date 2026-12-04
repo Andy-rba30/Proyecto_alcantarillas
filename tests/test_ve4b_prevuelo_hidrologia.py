@@ -305,8 +305,10 @@ CONFIGURACIONES = [
      {"A_01": {"area_ha": "80000"}}, {"A_01": {"area_km2": "800"}},
      CUENCAS_RM, ESTACION, {}),
     ("ks_no_pasa", {FEN: "serie_completa"}, {}, {}, CUENCAS, None, {}),
+    # Hasta el 2026-12-03 era la Log Pearson III, que desde entonces se
+    # ajusta con el estimador de Chow [C]: la Gamma 3P sigue sin estimador.
     ("distribucion_sin_estimador", {FEN: "serie_completa",
-                                    DISTRIBUCION: "log_pearson_3"},
+                                    DISTRIBUCION: "gamma_3p"},
      {}, {}, CUENCAS, ESTACION, {}),
 ]
 

@@ -42,6 +42,10 @@ CENSO_EDICION_POSTERIOR = (
     # --- N3 (plan 12) --- HEC-11 (SI): la FHWA la archiva y la da por
     # sustituida por HEC-23, que es otro documento (`fuentes.HEC11.vigencia`).
     "HEC11",
+    # --- Log Pearson III (2026-12-03) --- la «Hidrologia aplicada» de Chow:
+    # la citada es la traduccion de 1994 de la 1a ed.; la 2a ed. en ingles es
+    # de 2013 (`fuentes.CHOW_HA.vigencia`).
+    "CHOW_HA",
 )
 
 # Ninguna quedo indeterminable en linea. Si una sesion futura marca alguna
@@ -67,6 +71,7 @@ DESIGNADOR_EN_LA_FICHA = {
     "ASTM_A796": "A796",
     "AASHTO_M294_TRAD": "M 294",
     "HEC11": "HEC-11",
+    "CHOW_HA": "Hidrologia aplicada",
 }
 
 
@@ -87,8 +92,9 @@ def test_toda_fuente_presente_declara_su_vigencia():
         # Y una cuarta desde VE-3.6 (el USBR de la Familia C), una quinta
         # desde N3 del plan 12 (HEC-11), una sexta desde N2 del plan 12 (el
         # marco legal: Ley 29338, su Reglamento y el RNGIV), una septima
-        # desde N1 (el Manual de Puentes 2018) y una octava desde la Fase 10
-        # con bordillo (HEC-22, 4a ed.).
+        # desde N1 (el Manual de Puentes 2018), una octava desde la Fase 10
+        # con bordillo (HEC-22, 4a ed.) y una novena desde la Log Pearson III
+        # (Chow).
         assert f.vigencia.fecha in (fu.VIGENCIA_VERIFICADA_EL,
                                     fu.VIGENCIA_VERIFICADA_EL_EXT6,
                                     fu.VIGENCIA_VERIFICADA_EL_T0,
@@ -96,7 +102,8 @@ def test_toda_fuente_presente_declara_su_vigencia():
                                     fu.VIGENCIA_VERIFICADA_EL_N3,
                                     fu.VIGENCIA_VERIFICADA_EL_MARCO_LEGAL,
                                     fu.VIGENCIA_VERIFICADA_EL_N1MP,
-                                    fu.VIGENCIA_VERIFICADA_EL_BORDILLO), f.id
+                                    fu.VIGENCIA_VERIFICADA_EL_BORDILLO,
+                                    fu.VIGENCIA_VERIFICADA_EL_LP3), f.id
         assert f.vigencia.como.strip(), f.id
 
 
@@ -297,7 +304,7 @@ def test_la_ficha_del_criterio_nombra_a_cada_fuente_pendiente_y_solo_a_ellas():
     assert "HDS-5 (citada" not in c.justificacion and "HDS5_SI_1985" not in c.justificacion
     # Y el Manual de Puentes ya no esta en esta ventana: tiene la suya.
     assert "Manual de Puentes (el ejemplar" not in c.justificacion
-    assert "para las siete" in c.justificacion
+    assert "para las ocho" in c.justificacion
 
 
 def test_la_ficha_legal_nombra_al_manual_de_puentes_y_exige_fecha_y_acto():

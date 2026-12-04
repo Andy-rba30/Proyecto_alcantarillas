@@ -470,9 +470,15 @@ def test_f_sin_numero_de_curva_desde_10_km2_falta_un_dato(MH, serie):
 
 
 def test_f_un_umbral_de_escorrentia_mayor_que_la_lluvia_no_se_rellena(MH, serie):
-    """CN = 30: Po = 116.7 mm > Pd ≈ 99.8 mm, y la (35) da C <= 0."""
+    """
+    CN = 30: Po = 116.7 mm > Pd ≈ 99.8 mm, y la (35) da C <= 0. Pd es la
+    log normal de 2 parametros, que se declara: desde el 2026-12-03
+    'mejor_ajuste_ks' elige en esta serie la Log Pearson III (D = 0.041,
+    Pd = 169.6 mm), y lo que se prueba aqui es el umbral, no la eleccion.
+    """
     from src.modelos import MetodoNoEvaluableError
-    with _declarados({FEN: "serie_completa"}):
+    with _declarados({FEN: "serie_completa",
+                      "distribucion_precipitacion_maxima": "lognormal_2p"}):
         with pytest.raises(MetodoNoEvaluableError) as exc:
             MH.caudal_de_diseno(_cuenca_rm(MH, CN=30.0), serie, 71)
     assert "umbral de escorrentia" in str(exc.value)
@@ -636,19 +642,21 @@ def test_d_fuera_de_la_ventana_no_se_declara(fuera):
 
 
 @pytest.mark.parametrize("distribucion", ["normal", "lognormal_2p", "gumbel",
-                                          "mejor_ajuste_ks"])
+                                          "log_pearson_3", "mejor_ajuste_ks"])
 def test_d_con_1_13_la_lluvia_de_diseno_sube_un_13_por_ciento_exacto(
         MH, serie, distribucion):
     """
-    Las tres distribuciones que el programa ajusta son de escala: multiplicar
-    cada dato por f multiplica el cuantil por f y deja D de Kolmogorov-
-    Smirnov igual. Por eso aplicar el factor A LA SERIE, antes del ajuste, da
-    EXACTAMENTE f veces la lluvia de diseño (y la misma distribucion
-    elegida), y ademas corrige lo observado con que se contrasta.
+    Las cuatro distribuciones que el programa ajusta son de escala:
+    multiplicar cada dato por f multiplica el cuantil por f y deja D de
+    Kolmogorov-Smirnov igual (en la Log Pearson III, desde el 2026-12-03, el
+    factor solo desplaza la media de los logaritmos). Por eso aplicar el
+    factor A LA SERIE, antes del ajuste, da EXACTAMENTE f veces la lluvia de
+    diseño (y la misma distribucion elegida), y ademas corrige lo observado
+    con que se contrasta.
 
     Sobre la serie SIN los tres años FEN: con ellos la Normal y la Gumbel no
     pasan la prueba de bondad (D = 0.26 > 0.21) y no hay cuantil que medir;
-    sin ellos pasan las tres.
+    sin ellos pasan las tres del Manual.
     """
     serie = replace(serie, registros=tuple(r for r in serie.registros
                                            if not r.fen))

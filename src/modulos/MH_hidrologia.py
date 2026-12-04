@@ -54,7 +54,11 @@ LO QUE EL MANUAL NO TRAE, y por eso este modulo no hace
 --------------------------------------------------------
 * Estimador de parametros para cinco de las ocho distribuciones del num.
   3.7.1 (Log Normal 3P, Gamma 2P y 3P, Log Pearson III, Log Gumbel): imprime
-  su densidad y nada mas. Se ajustan las tres que si lo traen.
+  su densidad y nada mas. Se ajustan las tres que si lo traen y, desde el
+  2026-12-03 (ficha T1-01), la Log Pearson III con el estimador de Chow,
+  Maidment y Mays [C] (`fuentes.CHOW_HA`): momentos de los logaritmos en
+  base 10 y el factor de frecuencia de la Pearson tipo III. Las otras cuatro
+  siguen sin evaluarse.
 * Procedimiento de poblacion mixta (el tratamiento 'dos_poblaciones' de los
   años FEN).
 * Fila de pavimento en la Tabla N 08 (lo cubre una fuente tecnica [C]), ni
@@ -106,11 +110,16 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 from src import criterios_adoptados as ca
 from src.constantes_normativas import (COEFICIENTE_RACIONAL_MODIFICADO,
                                        DICK_PESCHKE, DISTRIBUCIONES_3_7_1,
+                                       DISTRIBUCIONES_CON_ESTIMADOR_C,
                                        DISTRIBUCIONES_CON_ESTIMADOR_IMPRESO,
+                                       DISTRIBUCIONES_EVALUABLES,
                                        FACTOR_REDUCTOR_AREA_SI,
                                        GUMBEL_MOMENTOS,
                                        INTENSIDAD_RACIONAL_MODIFICADO_SI,
+                                       KITE_DIVISOR_ASIMETRIA,
                                        KS_N_MINIMO_TABULADO,
+                                       LP3_ASIMETRIA_MAX_TABULADA,
+                                       LP3_BASE_LOGARITMO,
                                        NUMERAL_HEC_HMS,
                                        NUMERAL_HIDROGRAMA_SCS,
                                        NUMERAL_HIDROGRAMA_SNYDER,
@@ -1045,11 +1054,114 @@ def cuantil_gumbel(*, media: float, desviacion: float, TR: float) -> float:
     return beta - math.log(-math.log(1 - 1 / TR)) / alfa
 
 
+def coeficiente_de_asimetria(valores: Sequence[float], *, media: float,
+                             desviacion: float) -> float:
+    """
+    Cs = n·Σ(y − ȳ)³ / ((n − 1)(n − 2)·s³), ecuacion (11.3.7) de Chow,
+    Maidment y Mays, pag. impresa 372 (cita CHOW_HA.11.3#CS) [C], con s la
+    desviacion n − 1 de la ec. (11.3.4). Es el estimador corregido por
+    tamaño de muestra.
+    """
+    n = len(valores)
+    if n < 3:    # literal-ok: (n − 2) del denominador de la ec. (11.3.7)
+        raise DatoInvalidoError(
+            "p24_mm", valor=n,
+            motivo="el coeficiente de asimetria de la ec. (11.3.7) divide por "
+                   "(n − 1)(n − 2): pide al menos 3 años")
+    suma = sum((v - media) ** 3 for v in valores)  # literal-ok: tercer momento
+    return n * suma / ((n - 1) * (n - 2) * desviacion ** 3)  # literal-ok: s³
+
+
+def factor_frecuencia_pearson3(*, Cs: float, TR: float) -> float:
+    """
+    El factor de frecuencia K_T de la Pearson tipo III con coeficiente de
+    asimetria Cs (Chow, num. 12.3, pag. impresa 403; cita CHOW_HA.12.3#KT):
+    el cuantil EXACTO de la Pearson tipo III estandarizada --media 0,
+    desviacion 1, asimetria Cs-- para la probabilidad de no excedencia
+    1 − 1/TR, que es lo que tabula la Tabla 12.3.1 (pags. impresas 404 y
+    405). Reproduce 424 de sus 427 celdas a 0.0006 (la `Interpretacion` de
+    la cita y `tests/test_lp3_hidrologia.py`). Con Cs = 0 es la variable
+    normal estandar z, como la fuente dice; con Cs < 0, la Pearson tipo III
+    reflejada, que la tabla tabula en su parte de asimetria negativa.
+    """
+    from scipy.stats import pearson3   # perezoso: solo si se ajusta la LP3
+    return float(pearson3.ppf(1 - 1 / TR, Cs))
+
+
+def factor_frecuencia_kite(*, Cs: float, TR: float) -> float:
+    """
+    La aproximacion de Kite (1977) al mismo K_T, ecuacion (12.3.10) de Chow,
+    pag. impresa 403 (cita CHOW_HA.12.3#KITE):
+    K_T = z + (z² − 1)k + (1/3)(z³ − 6z)k² − (z² − 1)k³ + z·k⁴ + (1/3)k⁵,
+    k = Cs/6. El programa no la usa para el cuantil: la imprime como
+    contraste del exacto.
+    """
+    z = NormalDist().inv_cdf(1 - 1 / TR)
+    k = Cs / KITE_DIVISOR_ASIMETRIA
+    return (z + (z ** 2 - 1) * k
+            + (z ** 3 - KITE_DIVISOR_ASIMETRIA * z) * k ** 2 / 3  # literal-ok: ec. (12.3.10)
+            - (z ** 2 - 1) * k ** 3  # literal-ok: potencia de k de la ec. (12.3.10)
+            + z * k ** 4  # literal-ok: potencia de k de la ec. (12.3.10)
+            + k ** 5 / 3)  # literal-ok: potencia y fraccion de la ec. (12.3.10)
+
+
+def _modelo_log_pearson_3(valores: Sequence[float]):
+    """
+    La Log Pearson tipo III con el estimador de Chow [C] (num. 12.3, pag.
+    impresa 403; cita CHOW_HA.12.3#LP3): y = log10 x; ȳ, la desviacion Sy
+    con n − 1 (ec. 11.3.4) y Cs (ec. 11.3.7) de los logaritmos; y_T = ȳ +
+    K_T·Sy (ec. 12.3.4) con K_T el de `factor_frecuencia_pearson3`; x_T =
+    10^y_T. F(x) es la funcion de distribucion de la Pearson tipo III de
+    log10 x con esos tres momentos, la que entra a Kolmogorov-Smirnov.
+
+    No se evalua --y `mejor_ajuste_ks` la excluye diciendolo, como a la log
+    normal-- con un año de 0 mm (sin logaritmo) ni con |Cs| mayor que el que
+    la Tabla 12.3.1 alcanza (`LP3_ASIMETRIA_MAX_TABULADA`). Con Cs < 0 se
+    evalua: es la Pearson tipo III reflejada, acotada por arriba en
+    10^(ȳ − 2·Sy/Cs) (la `Interpretacion` de MC_HHD.3.7.1.6 dice por que).
+    """
+    if not min(valores) > 0:
+        raise _no_evaluable(
+            "P24(TR)",
+            "la serie trae al menos un año con 0 mm y la Log Pearson III se "
+            "ajusta sobre los logaritmos (Chow, pag. impresa 403), que no "
+            "existen en 0",
+            f"declarar en '{CRITERIO_DISTRIBUCION}' la normal, la Gumbel o "
+            f"'{MEJOR_AJUSTE_KS}', que la excluye diciendolo")
+    logs = [math.log(v, LP3_BASE_LOGARITMO) for v in valores]
+    media, s = _estadisticos(logs, "Log Pearson III")
+    Cs = coeficiente_de_asimetria(logs, media=media, desviacion=s)
+    if not abs(Cs) <= LP3_ASIMETRIA_MAX_TABULADA:
+        raise _no_evaluable(
+            "P24(TR)",
+            f"el coeficiente de asimetria de los logaritmos de la serie es "
+            f"Cs = {Cs:.3f} y la Tabla 12.3.1 de Chow tabula el factor de "
+            f"frecuencia de la Pearson tipo III solo hasta |Cs| = "
+            f"{LP3_ASIMETRIA_MAX_TABULADA:g}: fuera de ella la fuente no lo "
+            "da",
+            f"declarar en '{CRITERIO_DISTRIBUCION}' otra distribucion o "
+            f"'{MEJOR_AJUSTE_KS}', que la excluye diciendolo")
+    from scipy.stats import pearson3   # perezoso: solo si se ajusta la LP3
+
+    def F(x: float) -> float:
+        if not x > 0:
+            return 0.0
+        return float(pearson3.cdf((math.log(x, LP3_BASE_LOGARITMO) - media)
+                                  / s, Cs))
+
+    def cuantil(TR: float) -> float:
+        return LP3_BASE_LOGARITMO ** (
+            media + factor_frecuencia_pearson3(Cs=Cs, TR=TR) * s)
+
+    return (("ȳ", media), ("Sy", s), ("Cs", Cs)), F, cuantil
+
+
 def _modelo(distribucion: str, valores: Sequence[float]):
     """
-    (parametros, F, cuantil) de una distribucion ajustada a `valores` con el
-    estimador que el Manual imprime. Solo las tres de
-    `DISTRIBUCIONES_CON_ESTIMADOR_IMPRESO`.
+    (parametros, F, cuantil) de una distribucion ajustada a `valores`: las
+    tres de `DISTRIBUCIONES_CON_ESTIMADOR_IMPRESO` con el estimador que el
+    Manual imprime, y la Log Pearson III con el de Chow [C]
+    (`DISTRIBUCIONES_CON_ESTIMADOR_C`).
     """
     if distribucion == "normal":
         # num. 3.7.1.1: mu = media aritmetica, S = desviacion estandar.
@@ -1080,16 +1192,21 @@ def _modelo(distribucion: str, valores: Sequence[float]):
         return ((("alfa", alfa), ("beta", beta)),
                 lambda x: math.exp(-math.exp(-alfa * (x - beta))),
                 lambda TR: cuantil_gumbel(media=media, desviacion=s, TR=TR))
+    if distribucion == "log_pearson_3":
+        return _modelo_log_pearson_3(valores)
     if distribucion in DISTRIBUCIONES_3_7_1:
         raise _no_evaluable(
             "P24(TR)",
             f"el Manual lista la «{DISTRIBUCIONES_3_7_1[distribucion]}» en su "
             "num. 3.7.1 e imprime su funcion, pero no como se estiman sus "
-            "parametros; el programa ajusta solo las que traen el estimador "
-            "impreso (" + ", ".join(DISTRIBUCIONES_CON_ESTIMADOR_IMPRESO) + ")",
-            f"declarar en '{CRITERIO_DISTRIBUCION}' una de las tres "
-            f"evaluables o '{MEJOR_AJUSTE_KS}', o una fuente que fije el "
-            "estimador de esa distribucion")
+            "parametros, y ninguna fuente del repositorio de normas da el "
+            "estimador; el programa ajusta las que lo traen impreso en el "
+            "Manual (" + ", ".join(DISTRIBUCIONES_CON_ESTIMADOR_IMPRESO)
+            + ") y la Log Pearson III con el de Chow [C]",
+            f"declarar en '{CRITERIO_DISTRIBUCION}' una de las "
+            f"{len(DISTRIBUCIONES_EVALUABLES)} evaluables ("
+            + ", ".join(DISTRIBUCIONES_EVALUABLES) + f") o '{MEJOR_AJUSTE_KS}'"
+            ", o una fuente que fije el estimador de esa distribucion")
     raise DatoInvalidoError(
         CRITERIO_DISTRIBUCION, valor=distribucion,
         motivo="no es una distribucion del num. 3.7.1 del Manual")
@@ -1313,12 +1430,14 @@ def _elegir_con(valores: Sequence[float], declarada: str, evaluar):
             "debajo no hay prueba de bondad que hacer ni ajuste que defender",
             "una serie mas larga u otra estacion, o el caudal de un estudio "
             "hidrologico en la columna Q_m3s")
-    if declarada not in DISTRIBUCIONES_CON_ESTIMADOR_IMPRESO \
+    if declarada not in DISTRIBUCIONES_EVALUABLES \
             and declarada != MEJOR_AJUSTE_KS:
         _modelo(declarada, valores)          # lanza: no evaluable o invalida
     evaluados: List[Any] = []
     excluidas: List[Tuple[str, str]] = []
-    for distribucion in DISTRIBUCIONES_CON_ESTIMADOR_IMPRESO:
+    # Las tres del Manual y, desde el 2026-12-03, la Log Pearson III de Chow
+    # [C]: `mejor_ajuste_ks` elige entre las cuatro.
+    for distribucion in DISTRIBUCIONES_EVALUABLES:
         try:
             evaluados.append(evaluar(distribucion))
         except MetodoNoEvaluableError as error:
@@ -1387,6 +1506,44 @@ def _registros_por_tratamiento(serie: SerieDeEstacion, tratamiento: str,
     if tratamiento == FEN_SERIE_SIN_FEN:
         return tuple(r for r in serie.registros if not r.fen)
     return serie.registros
+
+
+def _nota_log_pearson_3(parametros: Sequence[Tuple[str, float]], *, TR: float,
+                        P_TR_mm: float) -> Tuple[str, Optional[str], float]:
+    """
+    (nota, aviso o None, K_T) del paso del ajuste cuando la distribucion es
+    la Log Pearson III: el K_T exacto, el de Kite (ec. 12.3.10) con la lluvia
+    que daria, la asimetria de la estacion y, con Cs < 0, el aviso de la
+    Pearson tipo III reflejada y su cota superior 10^(ȳ − 2·Sy/Cs).
+    """
+    p = dict(parametros)
+    media, s, Cs = p["ȳ"], p["Sy"], p["Cs"]
+    K_T = factor_frecuencia_pearson3(Cs=Cs, TR=TR)
+    K_kite = factor_frecuencia_kite(Cs=Cs, TR=TR)
+    P_kite = LP3_BASE_LOGARITMO ** (media + K_kite * s)
+    nota = (
+        "LOG PEARSON TIPO III con el estimador de Chow, Maidment y Mays [C] "
+        f"({_REG.cita('CHOW_HA.12.3#LP3').como_texto()}): ȳ, Sy y Cs son la "
+        "media, la desviacion (n − 1) y el coeficiente de asimetria de los "
+        "logaritmos en base 10 de la serie (ec. 11.3.4 y 11.3.7). "
+        + _lectura_del_proyecto("CHOW_HA.12.3#KT")
+        + f" Con Cs = {Cs:.4f} y T = {TR:g} años, K_T = {K_T:.4f}; la "
+        f"aproximacion de Kite (ec. 12.3.10) da K_T = {K_kite:.4f} y "
+        f"P24(TR) = {P_kite:.1f} mm ({P_kite / P_TR_mm - 1:+.2%}). La "
+        "asimetria es la de la estacion: el metodo del Water Resources "
+        "Council (num. 12.5 de Chow) la pondera con un mapa de asimetria "
+        "generalizada de EE. UU., que para esta region no existe.")
+    aviso: Optional[str] = None
+    if Cs < 0:
+        cota = LP3_BASE_LOGARITMO ** (media - 2 * s / Cs)
+        aviso = (
+            f"La serie tiene asimetria NEGATIVA en sus logaritmos (Cs = "
+            f"{Cs:.3f}): la Log Pearson III ajustada es la Pearson tipo III "
+            f"reflejada, acotada por arriba en {cota:.1f} mm (10^(ȳ − "
+            "2·Sy/Cs)), y el Manual escribe su ecuacion (8) solo con 0 < β. "
+            + _lectura_del_proyecto("MC_HHD.3.7.1.6"))
+        nota += " " + aviso
+    return nota, aviso, K_T
 
 
 def _cubre_lo_observado(registros: Sequence[RegistroDeLluvia], TR: float,
@@ -1511,8 +1668,9 @@ def precipitacion_de_diseno(serie: SerieDeEstacion, TR: float, *,
     # --- VE-2 (d) --- EL FACTOR DE INTERVALO FIJO, a la SERIE y antes del
     # ajuste (ficha VE2-D): corrige cada lectura, de modo que el contraste
     # con lo observado (1b.2) y el de los años FEN (1b.3b) comparan lo mismo;
-    # y como las tres distribuciones que se ajustan son de escala, el cuantil
-    # sale EXACTAMENTE multiplicado por el factor. Con el valor de archivo
+    # y como las cuatro distribuciones que se ajustan son de escala (en la Log
+    # Pearson III el factor solo desplaza ȳ en log10 f y deja Sy y Cs), el
+    # cuantil sale EXACTAMENTE multiplicado por el factor. Con el valor de archivo
     # (1.00, el Manual) cada dato se multiplica por 1.0 y no cambia en ningun
     # bit. El aviso de consistencia (1b.3c) sigue hablando de la serie
     # REGISTRADA, que es `serie_registrada`.
@@ -1658,15 +1816,43 @@ def precipitacion_de_diseno(serie: SerieDeEstacion, TR: float, *,
                        "alfa = 1.2825/sigma ; beta = mu − 0.45·sigma",
              "normal": "x_T = mu + z_T · S ; z_T = cuantil normal de 1 − 1/T",
              "lognormal_2p": "x_T = exp(Y + z_T · Sy) ; Y, Sy = media y "
-                             "desviacion (n − 1) de ln x"}[adoptado.distribucion]
+                             "desviacion (n − 1) de ln x",
+             "log_pearson_3": "x_T = 10^(ȳ + K_T · Sy) ; ȳ, Sy, Cs = media, "
+                              "desviacion (n − 1) y coeficiente de asimetria "
+                              "de log10 x ; K_T = factor de frecuencia de la "
+                              "Pearson tipo III para Cs y 1 − 1/T"
+             }[adoptado.distribucion]
     cita_dist = {"gumbel": "MC_HHD.3.7.1.7", "normal": "MC_HHD.3.7.1.1",
-                 "lognormal_2p": "MC_HHD.3.7.1.2"}[adoptado.distribucion]
+                 "lognormal_2p": "MC_HHD.3.7.1.2",
+                 "log_pearson_3": "CHOW_HA.12.3#LP3"}[adoptado.distribucion]
     cita_ks = "MC_HHD.3.7.2b"
     observado = _cubre_lo_observado(registros, TR)
     umbral_obs: Optional[Umbral] = None
     notas_ajuste: List[str] = []
+    citas_ajuste: Tuple[str, ...] = ("MC_HHD.3.7.1", cita_dist)
+    magnitudes_ajuste: Tuple[Magnitud, ...] = ()
+    origen_parametros = ("estimado de la serie con la expresion que el "
+                         "Manual imprime")
     if adoptado.distribucion == "gumbel":
         notas_ajuste.append(_lectura_del_proyecto(cita_dist))
+    if adoptado.distribucion in DISTRIBUCIONES_CON_ESTIMADOR_C:
+        # --- 2026-12-03 --- La Log Pearson III: la densidad del Manual y el
+        # estimador de Chow [C], con su K_T, el de Kite y, si Cs < 0, la
+        # cota superior de la distribucion ajustada.
+        citas_ajuste = ("MC_HHD.3.7.1", "MC_HHD.3.7.1.6", cita_dist,
+                        "CHOW_HA.12.3#YT", "CHOW_HA.12.3#KT",
+                        "CHOW_HA.T12.3.1")
+        origen_parametros = ("estimado de los logaritmos en base 10 de la "
+                             "serie, ec. (11.3.4) y (11.3.7) de Chow [C]")
+        nota_lp3, aviso_lp3, K_T = _nota_log_pearson_3(
+            adoptado.parametros, TR=TR, P_TR_mm=adoptado.P_TR_mm)
+        notas_ajuste.append(nota_lp3)
+        if aviso_lp3:
+            avisos.append(aviso_lp3)
+        magnitudes_ajuste = (Magnitud(
+            "K_T", K_T, "", "factor de frecuencia exacto de la Pearson tipo "
+            "III para Cs y 1 − 1/T, el que tabula la Tabla 12.3.1 de Chow",
+            cifras=CIFRAS_FINA),)
     if observado is None:
         veredicto_ajuste = Veredicto(
             tipo=TipoDeVeredicto.SIN_VEREDICTO,
@@ -1700,13 +1886,26 @@ def precipitacion_de_diseno(serie: SerieDeEstacion, TR: float, *,
                          "retorno empirico no supera el de diseño"))
         if not cubre:
             piura = _REG.cita("MC_HHD.3.12.5#PIURA")
+            # --- 2026-12-03 --- Lo que la distribucion adoptada dice de ESA
+            # lluvia: su periodo de retorno segun el modelo, 1/(1 − F(x)). Es
+            # mayor que el de diseño (por eso no la cubre) y explica cuanto
+            # se aparta el modelo de lo observado.
+            _, F_adoptada, _ = _modelo(adoptado.distribucion, valores)
+            F_obs = F_adoptada(registro.p24_mm)
+            T_modelo = (f"{1 / (1 - F_obs):.0f} años" if F_obs < 1 else
+                        "infinito: queda por encima de la cota superior de "
+                        "la distribucion")
             aviso = (
                 f"La precipitacion de diseño P24({TR:g} años) = "
                 f"{adoptado.P_TR_mm:.1f} mm queda POR DEBAJO de "
                 f"{registro.p24_mm:.1f} mm, que la estacion "
                 f"«{serie.estacion}» registro en {registro.anio} y cuyo "
                 f"periodo de retorno empirico es {T_empirico:.1f} años "
-                f"(ecuacion 13: (n + 1)/m con n = {n} y m = {m}). La "
+                f"(ecuacion 13: (n + 1)/m con n = {n} y m = {m}). Segun la "
+                f"distribucion adoptada esa lluvia tiene un periodo de "
+                f"retorno de {T_modelo} (1/(1 − F(x))), mayor que los "
+                f"{TR:g} de diseño: la serie la registro antes de lo que el "
+                f"modelo espera. La "
                 f"distribucion «{adoptado.distribucion}» pasa la prueba de "
                 f"Kolmogorov-Smirnov y aun asi no cubre lo observado: la "
                 "prueba mide el ajuste del conjunto de la serie, no el de "
@@ -1720,7 +1919,7 @@ def precipitacion_de_diseno(serie: SerieDeEstacion, TR: float, *,
         que=(f"Precipitacion maxima en 24 h para TR = {TR:g} años, "
              f"distribucion «{adoptado.distribucion}»"),
         formula=z_o_y, formula_cita_id=cita_dist,
-        citas_textuales=("MC_HHD.3.7.1", cita_dist),
+        citas_textuales=citas_ajuste,
         sustitucion=(
             Magnitud("T", TR, "años",
                      "periodo de retorno de la Fase 2 (Tabla N 02)"),
@@ -1729,9 +1928,10 @@ def precipitacion_de_diseno(serie: SerieDeEstacion, TR: float, *,
                      "multiplica cada maximo anual de la serie ANTES del "
                      "ajuste (1.00: la serie tal cual, como el Manual)",
                      cifras=CIFRAS_FINA),
-            *(Magnitud(nombre, valor, "", "estimado de la serie con la "
-                       "expresion que el Manual imprime", cifras=CIFRAS_FINA)
-              for nombre, valor in adoptado.parametros)),
+            *(Magnitud(nombre, valor, "", origen_parametros,
+                       cifras=CIFRAS_FINA)
+              for nombre, valor in adoptado.parametros),
+            *magnitudes_ajuste),
         resultado=Magnitud("P24(TR)", adoptado.P_TR_mm, "mm",
                            "precipitacion maxima en 24 horas de diseño",
                            cifras=CIFRAS_MAGNITUD),
@@ -1747,8 +1947,9 @@ def precipitacion_de_diseno(serie: SerieDeEstacion, TR: float, *,
             por_que="el Manual recomienda ocho distribuciones sin preferir "
                     "ninguna y permite elegir por la prueba de "
                     "Kolmogorov-Smirnov; se ajustan las tres cuyo estimador "
-                    "imprime, y la tabla de alternativas muestra cuanto "
-                    "cambia la lluvia de diseño con cada una",
+                    "imprime y la Log Pearson III con el de Chow [C], y la "
+                    "tabla de alternativas muestra cuanto cambia la lluvia "
+                    "de diseño con cada una",
             cita_id="MC_HHD.3.7.2b#ELIGE",
             clave_criterio=CRITERIO_DISTRIBUCION),
             eleccion(

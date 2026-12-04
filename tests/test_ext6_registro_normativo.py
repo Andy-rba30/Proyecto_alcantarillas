@@ -540,7 +540,9 @@ def test_toda_fuente_presente_lleva_vigencia_como_campo_y_no_como_marca():
                  # N1 del plan de normas 2: el Manual de Puentes 2018.
                  "MP2018": fu.VIGENCIA_VERIFICADA_EL_N1MP,
                  # Fase 10 con bordillo (2026-12-02): HEC-22, 4a ed.
-                 "HEC22": fu.VIGENCIA_VERIFICADA_EL_BORDILLO}.get(
+                 "HEC22": fu.VIGENCIA_VERIFICADA_EL_BORDILLO,
+                 # Log Pearson III (2026-12-03): la «Hidrologia aplicada».
+                 "CHOW_HA": fu.VIGENCIA_VERIFICADA_EL_LP3}.get(
                      f.id, fu.VIGENCIA_VERIFICADA_EL)
         assert f.vigencia.fecha == fecha, f.id
         assert "VIGENCIA CONFIRMADA" not in f.nota and "EDICION POSTERIOR DETECTADA" not in f.nota, f.id
@@ -561,7 +563,7 @@ def test_el_manual_de_puentes_lleva_su_acto_aprobatorio_y_el_que_lo_derogo():
     assert v.edicion_posterior
     # Las tecnicas de EE.UU. no se derogan por acto: nadie las «deja sin efecto».
     for id_ in ("AASHTO_LRFD_9", "AASHTO_M170M", "AASHTO_M36", "ASTM_A760",
-                "ASTM_A796", "AASHTO_M294_TRAD", "HEC11"):
+                "ASTM_A796", "AASHTO_M294_TRAD", "HEC11", "CHOW_HA"):
         assert fu.FUENTES[id_].vigencia.derogado_por == "", id_
 
 
@@ -569,9 +571,11 @@ def test_la_eleccion_pendiente_se_parte_en_legal_y_tecnica():
     assert fu.fuentes_con_eleccion_de_edicion_pendiente_legal() == ("MP",)
     # --- N3 (plan 12) --- HEC-11 suma la septima tecnica: la FHWA la
     # archiva y la da por sustituida por HEC-23 (`fuentes.HEC11.vigencia`).
+    # --- Log Pearson III (2026-12-03) --- Chow suma la octava: el original
+    # en ingles tiene 2a ed. (2013) (`fuentes.CHOW_HA.vigencia`).
     assert set(fu.fuentes_con_eleccion_de_edicion_pendiente_tecnica()) == {
         "AASHTO_LRFD_9", "AASHTO_M170M", "AASHTO_M36", "ASTM_A760",
-        "ASTM_A796", "AASHTO_M294_TRAD", "HEC11"}
+        "ASTM_A796", "AASHTO_M294_TRAD", "HEC11", "CHOW_HA"}
     assert set(fu.fuentes_con_eleccion_de_edicion_pendiente()) == (
         set(fu.fuentes_con_eleccion_de_edicion_pendiente_legal())
         | set(fu.fuentes_con_eleccion_de_edicion_pendiente_tecnica()))
@@ -625,9 +629,12 @@ def test_el_criterio_tecnico_ya_no_dice_que_la_edicion_no_la_manda_nadie():
     # propio criterio legal). N3 (plan 12) sumo HEC-11, archivada por la FHWA
     # y sustituida por HEC-23: vuelven a ser siete, y el Manual de Puentes
     # sigue fuera (lo comprueba «Manual de Puentes» fuera del concepto, arriba,
-    # y `test_vigencia_fuentes`).
-    assert "siete" in c.justificacion and "HEC-11" in c.justificacion
-    assert "para las seis" not in c.justificacion and "para las seis" not in c.reemplazado_por
+    # y `test_vigencia_fuentes`). La Log Pearson III (2026-12-03) sumo la
+    # «Hidrologia aplicada» de Chow: son ocho.
+    assert "ocho" in c.justificacion and "HEC-11" in c.justificacion
+    assert "Hidrologia aplicada" in c.justificacion
+    for viejo in ("para las seis", "para las siete"):
+        assert viejo not in c.justificacion and viejo not in c.reemplazado_por
 
 
 def test_la_introduccion_del_manual_de_puentes_ancla_la_lrfd_de_2014(reg):

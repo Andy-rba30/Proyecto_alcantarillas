@@ -1461,8 +1461,9 @@ CRITERIOS: Dict[str, Criterio] = {
         forma=FORMA_STR,
         # LA VENTANA ES SIMBOLICA Y CERRADA, como la de
         # 'homogeneidad_serie_fen': dos opciones y no hay tercera, y vale
-        # para las siete fuentes TECNICAS a la vez (seis hasta N3, que sumo
-        # HEC-11, archivada por la FHWA). El Manual de Puentes SALIO
+        # para las ocho fuentes TECNICAS a la vez (seis hasta N3, que sumo
+        # HEC-11, archivada por la FHWA; siete hasta la Log Pearson III, que
+        # sumo la «Hidrologia aplicada» de Chow). El Manual de Puentes SALIO
         # de esta ventana en EXT-6 (EXT-N-01, PC-26): es una norma LEGAL,
         # aprobada y derogada por resolucion del MTC, y elegir su edicion
         # citada no es una preferencia tecnica sino una cuestion de regimen
@@ -1479,11 +1480,12 @@ CRITERIOS: Dict[str, Criterio] = {
             "conseguirla, incorporarla al registro como Fuente y reverificar "
             "contra ella cada cita que hoy se apoya en la citada"),
         concepto="Edicion que rige el expediente en las fuentes tecnicas "
-                 "(AASHTO, ASTM, FHWA) cuyo emisor publica una edicion "
+                 "(AASHTO, ASTM, FHWA y el texto de hidrologia de Chow) "
+                 "cuyo emisor publica una edicion "
                  "posterior a la citada en el registro, o la da por "
                  "sustituida",
         justificacion=(
-            "La verificacion de vigencia del registro encontro que nueve de "
+            "La verificacion de vigencia del registro encontro que diez de "
             "las fuentes presentes tienen edicion posterior publicada por su "
             "emisor, o un documento que las sustituye. En una el registro ya "
             "dice cual gobierna (las dos "
@@ -1491,7 +1493,7 @@ CRITERIOS: Dict[str, Criterio] = {
             "resuelta lo fija); otra es una norma legal peruana derogada por "
             "resolucion y tiene su propio criterio, porque elegir su edicion "
             "citada depende del regimen transitorio y no de una preferencia "
-            "tecnica; y en las siete restantes, todas fuentes tecnicas de "
+            "tecnica; y en las ocho restantes, todas fuentes tecnicas de "
             "EE.UU., hay una eleccion tecnica pendiente: AASHTO LRFD (citada "
             "la 9a ed. (2020); publicada la 10a ed. (2024)), AASHTO M 170M "
             "(citada M 170M-04; vigente M 170M-23), AASHTO M 36 (citada "
@@ -1499,9 +1501,12 @@ CRITERIOS: Dict[str, Criterio] = {
             "vigente -25), ASTM A796/A796M (citada -13; vigente -21), AASHTO "
             "M 294 (traduccion de la -11; vigente -25) y la guia HEC-11 de la "
             "FHWA (citada su version metrica; la FHWA la archiva y la da por "
-            "sustituida por HEC-23, 3a ed., que es otro documento). "
+            "sustituida por HEC-23, 3a ed., que es otro documento), y la "
+            "«Hidrologia aplicada» de Chow, Maidment y Mays (citada la "
+            "traduccion de 1994 de la 1a ed. en ingles; publicada la 2a ed. "
+            "en ingles (2013), sin traduccion al español encontrada). "
             "La edicion de estas "
-            "siete no la fija una resolucion peruana, pero tampoco es cierto "
+            "ocho no la fija una resolucion peruana, pero tampoco es cierto "
             "que nadie la mande: el Manual de Puentes adapta la AASHTO LRFD "
             "en su 7a ed. (2014) y permite considerar sus actualizaciones "
             "(registro MP.INTRODUCCION#LRFD_2014), de modo que citar una "
@@ -1514,13 +1519,17 @@ CRITERIOS: Dict[str, Criterio] = {
             "sigue nombrando para el filtro del apron. Para HEC-11 la opcion "
             "vigente no es reverificar citas: es cambiar de documento y de "
             "metodo (HEC-23 tiene sus propios criterios de filtro), y el "
-            "filtro granular habria que volver a escribirlo. Se "
+            "filtro granular habria que volver a escribirlo. A Chow no la "
+            "nombra ninguna fuente peruana: el Manual de Hidrologia no "
+            "imprime el estimador de la Log Pearson III y el programa lo "
+            "toma de ella [C]; elegir la vigente es conseguir la 2a ed. y "
+            "reverificar sus citas del cap. 11 y 12. Se "
             "declara vacia: elegir la citada mantiene valido el registro tal "
             "como esta; elegir la vigente obliga a conseguir cada documento, "
             "incorporarlo como Fuente y reverificar contra el cada cita, y "
             "hasta entonces el expediente citaria una edicion que no tiene. "
             "La ventana es simbolica y cerrada: la eleccion vale para las "
-            "siete fuentes a la vez, y una eleccion distinta por fuente no "
+            "ocho fuentes a la vez, y una eleccion distinta por fuente no "
             "cabe en ella --- exigiria un criterio por fuente, y se abriria "
             "entonces, no aqui ---. Lo que no cambia con la eleccion: ninguna "
             "cita y ningun valor de calculo; la vigencia es un metadato de "
@@ -1529,20 +1538,21 @@ CRITERIOS: Dict[str, Criterio] = {
         fuente=("Registro normativo: el campo `vigencia` de cada Fuente "
                 "presente (`fuentes.estado_de_vigencia`) y "
                 "`fuentes.fuentes_con_eleccion_de_edicion_pendiente_tecnica`, "
-                "que deriva de el las siete fuentes de arriba; un test exige "
+                "que deriva de el las ocho fuentes de arriba; un test exige "
                 "que esta ficha las nombre todas y solo a ellas. El ancla del "
                 "Manual de Puentes a la AASHTO LRFD 2014 (7a ed.) y su permiso "
                 "de considerar actualizaciones: MP Introduccion, pag. impresa "
                 "43 (PDF 44), registro MP.INTRODUCCION#LRFD_2014 y "
                 "DIS-MP-LRFD-EDICION. Emisores consultados por busqueda web: "
                 "AASHTO (AASHTO Journal, tienda y lista HM-44), ASTM "
-                "(store.astm.org), FHWA (biblioteca de hidraulica)"),
+                "(store.astm.org), FHWA (biblioteca de hidraulica), y para "
+                "Chow, librerias tecnicas (la ficha de la 2a ed.)"),
         # LO QUE CIERRA EL VACIO, que es la columna «Que lo resuelve» de la
         # memoria: no un ensayo ni un dato, sino una declaracion del
         # proyectista con lo que ella arrastra si elige la vigente.
         reemplazado_por=("Declaracion del proyectista sobre el marco normativo "
                          "tecnico del expediente (edicion citada o vigente, "
-                         "para las siete fuentes tecnicas a la vez); si elige "
+                         "para las ocho fuentes tecnicas a la vez); si elige "
                          "la vigente, ademas la incorporacion de cada "
                          "documento al registro y la reverificacion de sus "
                          "citas"),

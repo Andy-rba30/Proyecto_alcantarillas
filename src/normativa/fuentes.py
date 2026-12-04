@@ -1590,6 +1590,100 @@ HEC22 = Fuente(
 )
 
 # ===========================================================================
+# Log Pearson III (2026-12-03) - Chow, Maidment y Mays, «Hidrologia aplicada»
+# ===========================================================================
+# EL ESTIMADOR QUE EL MANUAL NO IMPRIME. El num. 3.7.1.6 del Manual de
+# Hidrologia escribe la densidad de la Log Pearson tipo III y no dice como se
+# estiman sus parametros (ficha T1-01 de docs/decisiones_diferidas.md, que
+# pedia exactamente esto: «el texto de Chow o de Aparicio que el Manual cita,
+# en normas/»). Lo da el cap. 12 de Chow: momentos de los logaritmos en base
+# 10 (media, desviacion n − 1 y coeficiente de asimetria, ec. 11.3.4 y
+# 11.3.7) y el factor de frecuencia K_T de la Pearson tipo III (ec. 12.3.4,
+# Tabla 12.3.1 y la aproximacion de Kite, ec. 12.3.10).
+#
+#   1. ES LA TRADUCCION AL ESPAÑOL (McGraw-Hill Interamericana, Santafe de
+#      Bogota, (c) 1994) de la PRIMERA edicion en ingles («Applied
+#      Hydrology», 1988), impresion de enero de 2000. Su numeracion de
+#      ecuaciones NO es la del original: la aproximacion de Kite es aqui la
+#      (12.3.10), la que en ingles se numera (12.3.8).
+#   2. ESCANEO A DOBLE PAGINA, SIN CAPA DE TEXTO: `get_text()` devuelve cadena
+#      vacia en las 299 hojas, y cada hoja lleva dos paginas impresas (la par
+#      a la izquierda, la impar a la derecha). Todo se lee renderizando.
+#   3. PAGINACION MEDIDA HOJA A HOJA, NO BARRIDA: se leyo el folio de las
+#      hojas 192, 193, 201, 206, 207, 208 y 209 (impresas 370 a 405); en las
+#      siete vale hoja = (impresa + 14) // 2. Sin texto no hay barrido barato
+#      del libro entero, y por eso se declara `Irregular` con las paginas que
+#      se citan, no una regla que nadie comprobo fuera de ellas.
+#   4. ES [C]: texto tecnico de referencia, no norma peruana.
+VIGENCIA_VERIFICADA_EL_LP3 = "2026-12-03"
+
+CHOW_HA = Fuente(
+    id="CHOW_HA",
+    titulo=("«Hidrologia aplicada» (Chow, Maidment y Mays; traduccion de "
+            "«Applied Hydrology»)"),
+    emisor="McGraw-Hill Interamericana",
+    # LO QUE LA PORTADA Y SU REVERSO IMPRIMEN (PDF 2): «HIDROLOGÍA APLICADA /
+    # VEN TE CHOW / DAVID R. MAIDMENT / LARRY W. MAYS»; «Copyright (C) 1994,
+    # por McGRAW-HILL INTERAMERICANA, S.A.»; «Traducido de la primera edición
+    # en inglés de Applied Hydrology / Copyright (C) MCMLXXXVIII»; «ISBN:
+    # 958-600-171-7»; «Se imprimieron 1.000 ejemplares en el mes de Enero del
+    # 2000».
+    edicion=("traduccion de la 1.a edicion en ingles (1988), McGraw-Hill "
+             "Interamericana, Santafe de Bogota, (c) 1994, ISBN "
+             "958-600-171-7"),
+    anio=1994,
+    archivo_pdf="normas/Hidrologia Aplicada (Ven Te Chow).pdf",
+    sha1="266ce915431d4b175efdfea2d0eb2a20ad0f37a1",
+    paginas_pdf=299,
+    paginacion=Irregular(
+        tabla={"371": 192, "372": 193, "400": 207, "403": 208, "404": 209,
+               "405": 209},
+        por_que=("escaneo a doble pagina sin capa de texto: cada hoja del PDF "
+                 "lleva dos paginas impresas, la par a la izquierda y la "
+                 "impar a la derecha. Se leyo el folio renderizando las hojas "
+                 "192, 193, 201, 206, 207, 208 y 209 (impresas 370 a 405) y "
+                 "en las siete vale hoja = (impresa + 14) // 2; el libro "
+                 "entero no se barrio (sin texto no hay barrido barato), y por "
+                 "eso se declaran solo las paginas que se citan")),
+    texto_extraible=False,
+    vigencia=Vigencia(
+        estado=VIGENCIA_POSTERIOR, fecha=VIGENCIA_VERIFICADA_EL_LP3,
+        como=("busqueda web (WebSearch) desde la sesion de la Log Pearson III "
+              "sobre resultados de librerias tecnicas: una ficha de "
+              "schweitzer-online.de lista la 2.a edicion en ingles de "
+              "«Applied Hydrology» (McGraw-Hill Professional, 16-03-2013, "
+              "ISBN 978-0-07-174391-4) como la primera revision del texto en "
+              "mas de veinte años. Una sola fuente, no la pagina del editor: "
+              "la confirmacion es por lo que el resultado transcribe"),
+        edicion_posterior=("«Applied Hydrology», 2.a edicion en ingles "
+                           "(McGraw-Hill, 2013); no se encontro traduccion "
+                           "al español de ella"),
+        pendiente_gabinete=("leer la ficha del editor de la 2.a edicion y "
+                            "confirmar si el cap. 12 (factores de frecuencia "
+                            "y Log Pearson III) cambio")),
+    nota=(
+        "ENTRA CON LA LOG PEARSON III (2026-12-03). Lo que el proyecto le "
+        "pide, y solo eso: el estimador de la Log Pearson tipo III que el "
+        "Manual de Hidrologia no imprime (num. 3.7.1.6): (1) tomar los "
+        "logaritmos en base 10 de la serie (pag. impresa 403); (2) su media, "
+        "su desviacion estandar con n − 1 (ec. 11.3.4) y su coeficiente de "
+        "asimetria Cs (ec. 11.3.7), pag. impresa 372; (3) y_T = ȳ + K_T·s_y "
+        "(ec. 12.3.4, pag. impresa 400) con el factor de frecuencia K_T de la "
+        "Pearson tipo III, que depende de T y de Cs: la Tabla 12.3.1 (pags. "
+        "impresas 404 y 405, asimetria positiva y negativa, Cs de −3.0 a 3.0; "
+        "«Fuente: U. S. Water Resources Council (1981)», el Bulletin 17B) y "
+        "la aproximacion de Kite, ec. (12.3.10). Es [C]. El metodo completo "
+        "del Water Resources Council (num. 12.5, pag. impresa 410: asimetria "
+        "ponderada con un mapa de asimetria generalizada de EE. UU. y prueba "
+        "de datos dudosos) NO se toma: el mapa es de EE. UU. y la estacion se "
+        "ajusta con su propia asimetria. VIGENCIA (2026-12-03): el original "
+        "en ingles tiene 2.a edicion (2013), sin traduccion al español "
+        "encontrada; decidir cual rige el expediente es de "
+        "'edicion_que_rige_el_expediente', como en las demas fuentes "
+        "tecnicas con edicion posterior."),
+)
+
+# ===========================================================================
 # N2 del plan 12 (2026-11-24) - EL MARCO LEGAL: Ley 29338, su Reglamento y
 # el RNGIV
 # ===========================================================================
@@ -1844,7 +1938,7 @@ FUENTES: Dict[str, Fuente] = {
         HDS5_3ED, HDS5_SI_1985, AASHTO_LRFD_9,
         AASHTO_M170M, AASHTO_M36, ASTM_A760, ASTM_A796, AASHTO_M294_TRAD,
         DG2018, HEC14, WSDOT_HM, USBR_DSCS, USACE_EM_1110_2_2902, HEC11,
-        LEY_29338, REG_LEY_29338, RNGIV, HEC22,
+        LEY_29338, REG_LEY_29338, RNGIV, HEC22, CHOW_HA,
     )
 }
 

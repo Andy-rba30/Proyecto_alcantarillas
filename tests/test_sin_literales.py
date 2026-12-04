@@ -1079,6 +1079,13 @@ CENSO_DE_MARCAS = {
     # a porcentaje en el TEXTO del paso 4.3c. 8 -> 9 en VE-4d: el exponente
     # 1.5 de la Ec. 3.9 del HDS-5 (`caudal_sobre_la_plataforma`).
     "src/modulos/M4_control.py": 9,
+    # 0 -> 9 con la Log Pearson III (2026-12-03): el 3 del tercer momento y
+    # del s³ y el n < 3 del (n − 2) del coeficiente de asimetria, ec.
+    # (11.3.7) de Chow (tres); y las potencias 3, 4 y 5 de k y las dos
+    # fracciones 1/3 de la aproximacion de Kite, ec. (12.3.10) (seis). Son
+    # la forma de las dos ecuaciones; el 6 de k = Cs/6 y la base 10 estan en
+    # constantes_normativas (KITE_DIVISOR_ASIMETRIA, LP3_BASE_LOGARITMO).
+    "src/modulos/MH_hidrologia.py": 9,
     # --- T-5 --- 0 -> 27 con la Fase 8 real (INF-3.3.5). Todos son
     # coeficientes de las ecuaciones TRANSCRITAS de AASHTO LRFD que M8
     # escribe en la forma de la fuente: el 0.06 D_i y el 100 de (1 + IM/100)

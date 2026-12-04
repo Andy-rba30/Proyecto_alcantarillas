@@ -239,9 +239,14 @@ def test_la_aceptacion_es_estricta_D_menor_que_d(monkeypatch):
 
 
 @pytest.mark.parametrize("distribucion", ["lognormal_3p", "gamma_2p", "gamma_3p",
-                                          "log_pearson_3", "log_gumbel"])
-def test_las_cinco_sin_estimador_impreso_no_se_evaluan(distribucion):
-    """El Manual imprime su densidad y no como se estiman sus parametros."""
+                                          "log_gumbel"])
+def test_las_cuatro_sin_estimador_no_se_evaluan(distribucion):
+    """
+    El Manual imprime su densidad y no como se estiman sus parametros, y
+    ninguna fuente del repositorio de normas lo da. Eran cinco: desde el
+    2026-12-03 la Log Pearson III se ajusta con el estimador de Chow [C]
+    (`tests/test_lp3_hidrologia.py`).
+    """
     c = CP13["serie"]
     with pytest.raises(modelos.MetodoNoEvaluableError) as exc:
         MH._ajustar(c["valores"], distribucion, TR=c["TR"], alfa=c["alfa"])

@@ -676,12 +676,14 @@ def test_la_precipitacion_de_diseno_contra_un_segundo_calculo(MH, serie):
 def test_mejor_ajuste_ks_elige_la_de_menor_D_entre_las_evaluadas(MH, serie):
     with _declarados({FEN: "serie_completa"}):
         adoptado, evaluados, _, pasos, _ = MH.precipitacion_de_diseno(serie, 71)
-    assert [a.distribucion for a in evaluados] == ["normal", "lognormal_2p", "gumbel"]
+    # Las tres del Manual y, desde el 2026-12-03, la Log Pearson III [C].
+    assert [a.distribucion for a in evaluados] == ["normal", "lognormal_2p",
+                                                   "gumbel", "log_pearson_3"]
     assert adoptado.D == min(a.D for a in evaluados) and adoptado.acepta
-    # El paso del ajuste imprime la lluvia de las tres, para que se vea
+    # El paso del ajuste imprime la lluvia de las cuatro, para que se vea
     # cuanto pesa la eleccion.
     entre = pasos[1].elecciones[0].entre
-    assert len(entre) == 3 and all("D = " in e for e in entre)
+    assert len(entre) == 4 and all("D = " in e for e in entre)
     assert pasos[2].codigo == "1b.3" and pasos[2].umbral.cita_id == "MC_HHD.3.7.2b#T03"
     assert pasos[2].veredicto.tipo.value == "cumple"
 

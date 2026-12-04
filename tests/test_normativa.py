@@ -923,11 +923,13 @@ def test_las_fuentes_sin_texto_extraible_estan_declaradas(reg):
     las dieciseis no entregan texto utilizable y sus citas se verifican por
     imagen o no se verifican. La cuarta es ASTM A796/A796M-13 (N1): su capa
     de texto existe pero llega duplicada e intercalada a mitad de palabra,
-    y una frase entera no se encuentra por texto.
+    y una frase entera no se encuentra por texto. La quinta es la
+    «Hidrologia aplicada» de Chow (Log Pearson III, 2026-12-03): un escaneo a
+    doble pagina sin capa de texto.
     """
     sin_texto = {f.id for f in reg.fuentes if not f.texto_extraible}
     assert sin_texto == {"AASHTO_M36", "AASHTO_M170M", "ASTM_A760",
-                         "ASTM_A796"}
+                         "ASTM_A796", "CHOW_HA"}
 
 
 def test_la_cita_falsa_de_NOR_PUE_01_sigue_declarada(reg):

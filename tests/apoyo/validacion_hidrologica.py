@@ -147,7 +147,8 @@ CASOS_REALES: Tuple[Caso, ...] = (
          "momentos (siete TR). Segundo oráculo completo de estimadores y K-S, "
          "independiente del de Piura",
          "el caudal: IDF ajustada a la Tabla N.º 04 y evaluada a 14 min, y "
-         "elige Log Pearson III, que MH no ajusta"),
+         "elige Log Pearson III, que MH no ajustaba cuando se selló el "
+         "dossier (su P24 no se contrasta aquí)"),
     Caso(UPEU, "upeu_colpahuayco",
          "Huamán Guerra y Marrujo Carpio, UPeU, 2023, carretera "
          "Colpahuayco–Langui (`doc.pdf`; impresa = PDF). Estación Sicuani "
@@ -304,7 +305,8 @@ def _cuencas(carpeta: str):
 
 
 def _ajustes(serie, TR: float) -> Dict[str, object]:
-    """Los tres ajustes que MH evalua, por la puerta publica."""
+    """Los ajustes que MH evalua (cuatro desde la Log Pearson III), por la
+    puerta publica."""
     with declarados({FEN: COMPLETA, DIST: MH.MEJOR_AJUSTE_KS}):
         _, evaluados, *_ = MH.precipitacion_de_diseno(serie, TR)
     return {a.distribucion: a for a in evaluados}
@@ -818,6 +820,16 @@ def _caudal(carpeta, estacion, archivo_estacion, id_, TR, valores=None):
 
 # El calculo a mano del verificador: `salida_esperada.json` de cada caso del
 # dossier (sellado con sha1 antes de correr el programa).
+#
+# --- Log Pearson III (2026-12-03) --- Los calculos a mano se sellaron cuando
+# MH evaluaba tres distribuciones, y la regla 'mejor_ajuste_ks' eligio la log
+# normal en Cañaveral (UNTumbes) y la Gumbel en Chachapoyas-B (UPAO). Con la
+# Log Pearson III evaluable la regla elige ahora la LP3 en esas dos series:
+# el caudal cambia por la lluvia, no por la cadena tc → I → Q que este
+# contraste valida. Para no reabrir un calculo sellado, cada caso declara la
+# distribucion con la que se sello. En UPeU la regla sigue eligiendo la log
+# normal y no se declara nada.
+DIST_DEL_CALCULO_A_MANO = {"UNTumbes": LN, "UPAO": GUMBEL}
 A_MANO = {
     ("UNTumbes", "C-1", 35): {"tc_min": 27.665677053246043,
                               "I_mm_h": 580.8167236384426,
@@ -867,21 +879,26 @@ def caudales() -> Tuple[Caudal, ...]:
                      "extrapolada a minutos, con el factor 1.13; tc promedio "
                      "de Témez y Bransby-Williams; sobre 10 km² hidrograma "
                      "triangular. MH: Dick-Peschke bajo 1 h, Témez solo, "
-                     "racional modificado desde 10 km²"),
+                     "racional modificado desde 10 km² (`lognormal_2p` "
+                     "declarada: la que la regla elegía entre tres cuando se "
+                     "selló el cálculo a mano; hoy elige la Log Pearson III)"),
         "UNSAAC": ("tc promedio de Témez y Bransby-Williams e IDF de "
                    "regresión sobre Dick-Peschke; MH: Témez solo, "
                    "Dick-Peschke en tc y K (`gumbel` declarada como en la "
                    "tesis)"),
         "UPAO": ("IDF ajustada a la Tabla N.º 04 y evaluada a 14 min; MH: "
                  "Dick-Peschke, que el núm. 3.8.1 manda bajo 1 h (Kirpich "
-                 "fuera de su población, con `indicador_con_aviso`)"),
+                 "fuera de su población, con `indicador_con_aviso`; `gumbel` "
+                 "declarada: la que la regla elegía entre tres cuando se "
+                 "selló el cálculo a mano; hoy elige la Log Pearson III)"),
         "UPeU": ("P24 de Pearson III, I de la ec. (34) y C de un CN no "
                  "publicado; MH: racional (ec. 28) con Dick-Peschke y el C "
                  "del vehículo (0.30)"),
     }
     for (caso, id_, TR), valores in A_MANO.items():
         if caso == "UNTumbes":
-            q = _caudal("untumbes_tu107", "Cañaveral", tumbes_est, id_, TR)
+            q = _caudal("untumbes_tu107", "Cañaveral", tumbes_est, id_, TR,
+                        {DIST: DIST_DEL_CALCULO_A_MANO[caso]})
             documento = {k: doc_tumbes.get((id_, TR, k)) for k in valores}
         elif caso == "UNSAAC":
             q = _caudal("unsaac_42tmc", "Colquepata", "estacion.csv", id_, TR,
@@ -891,7 +908,8 @@ def caudales() -> Tuple[Caudal, ...]:
                          "Q_m3s": (5.20, "Tabla 6.13, PDF 111 (imp. 99)")}
         elif caso == "UPAO":
             q = _caudal("upao_la_jalca", "Chachapoyas-B", "estacion.csv", id_,
-                        TR, {MH.CRITERIO_POBLACION_TC: "indicador_con_aviso"})
+                        TR, {MH.CRITERIO_POBLACION_TC: "indicador_con_aviso",
+                             DIST: DIST_DEL_CALCULO_A_MANO[caso]})
             documento = {"tc_min": (14.27, "PDF 139 (imp. 119)"),
                          "I_mm_h": (32.72327, "PDF 139 (imp. 119)"),
                          "Q_m3s": (3.99, "PDF 140 (imp. 120)")}
@@ -968,7 +986,8 @@ def medidas() -> Medidas:
         r for r in piura["con"].registros if r.anio != min(
             x.anio for x in piura["con"].registros)))
     c6 = _caudal("untumbes_tu107", "Cañaveral",
-                 "estacion_fen_declarado_por_el_verificador.csv", "C-6", 70)
+                 "estacion_fen_declarado_por_el_verificador.csv", "C-6", 70,
+                 {DIST: DIST_DEL_CALCULO_A_MANO["UNTumbes"]})
     with declarados({FEN: COMPLETA}):
         *_, pasos, _ = MH.precipitacion_de_diseno(_tumbes(), 70)
     (consistencia,) = [p for p in pasos if p.codigo == MH.CODIGO_CONSISTENCIA]
@@ -1190,8 +1209,11 @@ def generar() -> str:
     A("Tampoco se validan: el C (ningún documento publica `cobertura`, "
       "`suelo` ni `S_terreno`; en los CSV son VEHÍCULO DEL VERIFICADOR que "
       "lleva a la Tabla N.º 08 al C declarado), el CN del racional "
-      "modificado (ninguno lo publica con su caudal), la Log Pearson III y "
-      "las demás distribuciones sin estimador impreso (MH no las ajusta), y "
+      "modificado (ninguno lo publica con su caudal), la Log Pearson III "
+      "(MH la ajusta desde el 2026-12-03 con el estimador de Chow [C]; se "
+      "valida en `tests/test_lp3_hidrologia.py` contra la Tabla 12.3.1 y "
+      "Hydrognomon, no contra estos casos), las demás distribuciones sin "
+      "estimador (MH no las ajusta), y "
       "el pipeline completo por la CLI (no hay CSV de puntos publicable sin "
       "inventar columnas).")
     A("")

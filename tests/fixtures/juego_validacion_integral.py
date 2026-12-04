@@ -554,11 +554,21 @@ VARIANTES: Dict[str, Tuple[str, Tuple[Tuple[Any, ...], ...]]] = {
     # rasante porque `MD.disenar_punto` no trataba como decisivo el dato que
     # falta en la Fase 5; hoy sale el bloqueo del dato
     # (`tests/test_ve2_correcciones.py`).
+    # --- Log Pearson III (2026-12-03) --- La variante DECLARA la log normal
+    # de 2 parametros: es la que 'mejor_ajuste_ks' elegia entre tres sobre la
+    # serie sintetica cuando se midieron la validacion integral, la de
+    # sensibilidad y los casos de B-01 (1.791 m3/s). Con la Log Pearson III
+    # evaluable la regla elige ahora la LP3 en esa serie (B-01 pasa a 2.513
+    # m3/s) y moveria esas mediciones por la lluvia, que no es lo que la
+    # variante ejercita. La eleccion de la distribucion se prueba en
+    # tests/test_lp3_hidrologia.py.
     "caudal_calculado": (
         "A-01, A-02 y B-01 con `Q_m3s` vacio: el caudal lo calcula la Fase "
-        "1-bis con las cuencas y la serie sinteticas de T-1, y sin el caudal "
-        "del evento extremo del juego, que es el de su Q declarado",
+        "1-bis con las cuencas y la serie sinteticas de T-1 (con "
+        "`lognormal_2p` declarada), y sin el caudal del evento extremo del "
+        "juego, que es el de su Q declarado",
         (("csv_caudal_vacio", ("A-01", "A-02", "B-01")),
+         ("declarar", "distribucion_precipitacion_maxima", "lognormal_2p"),
          *(("externo", i, "Q_evento_extremo_m3s", None)
            for i in ("A-01", "A-02", "B-01")))),
     # La condicional que el juego completo no dispara (contrato §7): el
@@ -594,6 +604,7 @@ VARIANTES: Dict[str, Tuple[str, Tuple[Tuple[Any, ...], ...]]] = {
         "La variante `caudal_calculado` sin declarar `homogeneidad_serie_fen`"
         " (el tratamiento de los años FEN que solo el caudal calculado lee)",
         (("csv_caudal_vacio", ("A-01", "A-02", "B-01")),
+         ("declarar", "distribucion_precipitacion_maxima", "lognormal_2p"),
          *(("externo", i, "Q_evento_extremo_m3s", None)
            for i in ("A-01", "A-02", "B-01")),
          ("declarar", "homogeneidad_serie_fen", None))),
