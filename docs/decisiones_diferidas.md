@@ -4443,37 +4443,11 @@ tres más (`T1-07` a `T1-09`) las dejó la auditoría adversarial de la misma se
 ## T1-01 · De las ocho distribuciones del núm. 3.7.1 el programa ajusta tres, y la prueba χ² no se implementa
 
 - **En parte el 2026-12-03 (rama `generalizar-opciones-obra`): la Log Pearson III se
-  ajusta; quedan cuatro sin evaluarse.** Lo que la ficha pedía: «el texto de Chow … en
-  `normas/`, su cita en el registro y el caso patrón». Fuente [C] `CHOW_HA` (Chow,
-  Maidment y Mays, «Hidrología aplicada», McGraw-Hill Interamericana 1994, traducción
-  de la 1.ª ed. en inglés; escaneo a doble página sin texto, paginación `Irregular`
-  medida por imagen). Estimador: logaritmos en base 10, media, desviación n − 1 (ec.
-  11.3.4) y Cs (ec. 11.3.7), pág. impresa 372; y_T = ȳ + K_T·s_y (ec. 12.3.4, pág.
-  400); K_T = cuantil exacto de la Pearson tipo III, que reproduce 424 de las 427
-  celdas de la Tabla 12.3.1 (págs. 404-405; las otras tres —un redondeo y dos
-  erratas— dichas en la nota de `CHOW_HA.T12.3.1#NEGATIVA`); la aproximación de Kite
-  (ec. 12.3.10) se imprime como contraste. Cita nueva del Manual `MC_HHD.3.7.1.6`
-  (pág. 29) con su `Interpretacion`: el Manual escribe la densidad solo con 0 < β, y
-  con Cs < 0 el programa usa la Pearson III reflejada que Chow tabula, y lo avisa con
-  la cota superior. No se evalúa con un año de 0 mm, con |Cs| > 3.0 (fuera de la
-  tabla) ni con Cs < 0 y la cota superior bajo el máximo de la serie (el modelo daría
-  probabilidad nula a una lluvia registrada; Chow da los parámetros de la LP3
-  «suponiendo que Cs(y) es positivo», Tabla 11.5.1, pág. 384, cita `CHOW_HA.T11.5.1`):
-  `mejor_ajuste_ks` la excluye diciéndolo. **Lo que queda abierto con Chow en el
-  registro:** su Tabla 11.5.1 (págs. 383-384) imprime por momentos los estimadores de
-  la Gamma y de la Pearson tipo III (gamma de 3 parámetros), de modo que `gamma_2p` y
-  `gamma_3p` ya tienen fuente y solo falta implementarlas (y su caso patrón); la log
-  normal de 3 parámetros y la log Gumbel siguen sin estimador en el registro.
-  Nota de método (revisión Fable): elegir por el menor D de Kolmogorov-Smirnov
-  favorece por construcción a la de tres parámetros frente a las de dos; el Manual
-  permite elegir así (núm. 3.7.2 b) y no corrige por número de parámetros, y el
-  programa tampoco. No se toma el método completo del
-  Water Resources Council (asimetría ponderada con el mapa de EE. UU., datos dudosos,
-  núm. 12.5 de Chow). `mejor_ajuste_ks` elige entre cuatro; en la serie de Bernal de
-  la tesis elige la Log Pearson III (D = 0.0648) y reproduce el Hydrognomon del
-  informe de precipitaciones (`tests/test_lp3_hidrologia.py`). **Requiere** el PDF en
-  `normas/` del repositorio de normas: hoy está en `normas_2/`; sin moverlo, los
-  tests `-m pdf` de `CHOW_HA` se saltan diciéndolo.
+  ajusta; quedan cuatro sin evaluarse.** Estimador de Chow [C] (`CHOW_HA`): citas y
+  exclusiones en `MH_hidrologia._modelo_log_pearson_3`; nota de método en
+  `MH_hidrologia._elegir_con`. Gamma 2p y 3p: estimador en Chow sin implementar
+  (`ESTIMADOR_EN_CHOW_SIN_IMPLEMENTAR`); log normal 3p y log Gumbel, sin fuente.
+  **Requiere** pasar el PDF de `normas_2/` a `normas/` en el repositorio de normas.
 
 - **En parte en VE-5 (lote mh, 2026-11-20): la χ² se calcula; las cinco siguen sin
   evaluarse.** La prueba χ² (núm. 3.7.2 a, ecuación 12; citas `MC_HHD.3.7.2a`,

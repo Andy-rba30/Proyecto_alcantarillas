@@ -326,6 +326,18 @@ DECLARACIONES: Dict[str, Any] = {
     # Tratamiento FEN de la serie sintetica: la serie completa (lo mas
     # conservador por construccion). Solo rige el caudal CALCULADO.
     "homogeneidad_serie_fen": "serie_completa",
+    # --- Log Pearson III (2026-12-03) --- La distribucion de la Fase 1-bis:
+    # la log normal de 2 parametros, la que 'mejor_ajuste_ks' elegia entre
+    # tres sobre la serie sintetica cuando se midieron esta validacion, la de
+    # sensibilidad y los casos de B-01 (1.791 m3/s). Con la LP3 evaluable la
+    # regla de archivo elige ahora la LP3 en esa serie, que lleva años FEN
+    # extremos a proposito: B-01 pasaria a 2.513 m3/s y, sin el Q del evento
+    # extremo declarado, A-01 lo calcularia al TR 500 con 488 mm (161.5 con
+    # la log normal) y 126 m3/s, que HDS-5 no evalua a presion. El juego mide
+    # el contrato de entradas, no la eleccion de la distribucion (la prueban
+    # tests/test_lp3_hidrologia.py). Pisa un valor de archivo: ver
+    # `PISA_EL_ARCHIVO_PORQUE` y `LA_TITULAR_CONSERVA`.
+    "distribucion_precipitacion_maxima": "lognormal_2p",
     # --- VE-3.5 / VE-3.9 --- El paso y el tope del dimensionamiento de la
     # zapata del cabezal ('dimensionamiento_zapata_cabezal') los DECLARABA
     # este juego como datos de prueba (0.10 m y 1.5·H_c) mientras el
@@ -393,6 +405,13 @@ PISA_EL_ARCHIVO_PORQUE: Dict[str, str] = {
         "'espesor_pared_cajon' = 0.30 m (el menor de la grilla que cierra) "
         "y repetir»; el juego declara ese valor y el marco no cambia "
         "(1.20 x 0.90 m)"),
+    "distribucion_precipitacion_maxima": (
+        "conserva la log normal con que se midio la validacion: con la regla "
+        "de archivo ('mejor_ajuste_ks') la serie sintetica, con años FEN "
+        "extremos a proposito, elige la Log Pearson III, y su extrapolacion "
+        "al TR 500 del evento extremo da en A-01 126 m3/s, que HDS-5 no "
+        "evalua a presion; la eleccion de la LP3 la prueba "
+        "tests/test_lp3_hidrologia.py"),
 }
 
 # Las declaraciones que PISAN el archivo y que la corrida TITULAR CONSERVA
@@ -403,8 +422,12 @@ PISA_EL_ARCHIVO_PORQUE: Dict[str, str] = {
 # (VE7B-11), de modo que «volver al archivo» no daria el resultado de una
 # decision sino una corrida que la app manda repetir. Que el 0.20 m
 # detiene, y que lo que se declara es un criterio, lo mide §4 (quitar la
-# declaracion de cualquiera de las dos bases).
-LA_TITULAR_CONSERVA: Tuple[str, ...] = ("espesor_pared_cajon",)
+# declaracion de cualquiera de las dos bases). Tampoco la distribucion de la
+# Fase 1-bis (Log Pearson III, 2026-12-03): no es una rama que el juego
+# ejercite, y con la de archivo la titular mediria la lluvia de la LP3 y no
+# las decisiones de archivo.
+LA_TITULAR_CONSERVA: Tuple[str, ...] = ("espesor_pared_cajon",
+                                         "distribucion_precipitacion_maxima")
 
 # ---------------------------------------------------------------------------
 # 6. Lo que el juego deja fuera A PROPOSITO, con su razon
@@ -554,21 +577,11 @@ VARIANTES: Dict[str, Tuple[str, Tuple[Tuple[Any, ...], ...]]] = {
     # rasante porque `MD.disenar_punto` no trataba como decisivo el dato que
     # falta en la Fase 5; hoy sale el bloqueo del dato
     # (`tests/test_ve2_correcciones.py`).
-    # --- Log Pearson III (2026-12-03) --- La variante DECLARA la log normal
-    # de 2 parametros: es la que 'mejor_ajuste_ks' elegia entre tres sobre la
-    # serie sintetica cuando se midieron la validacion integral, la de
-    # sensibilidad y los casos de B-01 (1.791 m3/s). Con la Log Pearson III
-    # evaluable la regla elige ahora la LP3 en esa serie (B-01 pasa a 2.513
-    # m3/s) y moveria esas mediciones por la lluvia, que no es lo que la
-    # variante ejercita. La eleccion de la distribucion se prueba en
-    # tests/test_lp3_hidrologia.py.
     "caudal_calculado": (
         "A-01, A-02 y B-01 con `Q_m3s` vacio: el caudal lo calcula la Fase "
-        "1-bis con las cuencas y la serie sinteticas de T-1 (con "
-        "`lognormal_2p` declarada), y sin el caudal del evento extremo del "
-        "juego, que es el de su Q declarado",
+        "1-bis con las cuencas y la serie sinteticas de T-1, y sin el caudal "
+        "del evento extremo del juego, que es el de su Q declarado",
         (("csv_caudal_vacio", ("A-01", "A-02", "B-01")),
-         ("declarar", "distribucion_precipitacion_maxima", "lognormal_2p"),
          *(("externo", i, "Q_evento_extremo_m3s", None)
            for i in ("A-01", "A-02", "B-01")))),
     # La condicional que el juego completo no dispara (contrato §7): el
@@ -604,7 +617,6 @@ VARIANTES: Dict[str, Tuple[str, Tuple[Tuple[Any, ...], ...]]] = {
         "La variante `caudal_calculado` sin declarar `homogeneidad_serie_fen`"
         " (el tratamiento de los años FEN que solo el caudal calculado lee)",
         (("csv_caudal_vacio", ("A-01", "A-02", "B-01")),
-         ("declarar", "distribucion_precipitacion_maxima", "lognormal_2p"),
          *(("externo", i, "Q_evento_extremo_m3s", None)
            for i in ("A-01", "A-02", "B-01")),
          ("declarar", "homogeneidad_serie_fen", None))),

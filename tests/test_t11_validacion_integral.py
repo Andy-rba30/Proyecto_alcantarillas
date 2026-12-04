@@ -599,10 +599,15 @@ def test_la_corrida_titular_es_la_de_las_decisiones_de_archivo(titular):
     # del marco con el valor que la app pide (VE7B-11), y la titular lo
     # CONSERVA (`J.LA_TITULAR_CONSERVA`): con el de archivo la app detiene
     # el portico y manda repetir con 0.30 m.
+    # Log Pearson III (CAMBIADO DECLARANDOLO): el juego pisa la regla de
+    # archivo de la distribucion con la log normal con que se midio, y la
+    # titular la conserva (la LP3 en la serie sintetica da al TR 500 un Q
+    # del evento extremo que HDS-5 no evalua; ver el juego).
     assert pisadas == set(J.PISA_EL_ARCHIVO_PORQUE) == {
         "factor_muro_eleccion", "regimen_resistencia_elementos_cabezal",
-        "espesor_pared_cajon"}
-    assert set(J.LA_TITULAR_CONSERVA) == {"espesor_pared_cajon"}
+        "espesor_pared_cajon", "distribucion_precipitacion_maxima"}
+    assert set(J.LA_TITULAR_CONSERVA) == {
+        "espesor_pared_cajon", "distribucion_precipitacion_maxima"}
     assert "drenaje_trasdos" not in J.DECLARACIONES
     assert [c for c, *_ in V.pisa_el_archivo()] == sorted(
         pisadas, key=list(J.DECLARACIONES).index)

@@ -52,7 +52,7 @@
 | cabezal | `punto_aplicacion_incremento_sismico` | [C] | 0.333–0.6 | 0.6, 0.333 | juego | LEÍDO, SIN EFECTO MEDIBLE | — |
 | hidrología | `homogeneidad_serie_fen` | [A] | serie_completa / serie_sin_fen / dos_poblaciones | 'serie_completa', 'serie_sin_fen', 'dos_poblaciones' | juego | NO LO LEE LA CORRIDA | sólo lo lee el caudal CALCULADO; en el juego el caudal es el declarado del CSV (lo mide la variante `caudal_calculado_sin_fen` de `docs/validacion_integral.md`) |
 | sin consumidor | `umbral_area_quebrada_importante_ha` | [A] | 50.0–200.0 | 100.0, 50.0, 200.0 | juego | LEÍDO, SIN EFECTO MEDIBLE | — |
-| hidrología | `distribucion_precipitacion_maxima` | [A] | mejor_ajuste_ks / normal / lognormal_2p / gumbel / lognormal_3p / gamma_2p / gamma_3p / log_pearson_3 / log_gumbel | 'mejor_ajuste_ks', 'normal', 'lognormal_2p', 'gumbel', 'lognormal_3p', 'gamma_2p', 'gamma_3p', 'log_pearson_3', 'log_gumbel' | juego | NO LO LEE LA CORRIDA | hidrología: sólo la lee el caudal calculado, y en el juego el caudal es el declarado |
+| hidrología | `distribucion_precipitacion_maxima` | [A] | mejor_ajuste_ks / normal / lognormal_2p / gumbel / lognormal_3p / gamma_2p / gamma_3p / log_pearson_3 / log_gumbel | 'lognormal_2p', 'mejor_ajuste_ks', 'normal', 'gumbel', 'lognormal_3p', 'gamma_2p', 'gamma_3p', 'log_pearson_3', 'log_gumbel' | juego | NO LO LEE LA CORRIDA | hidrología: sólo la lee el caudal calculado, y en el juego el caudal es el declarado |
 | hidrología | `nivel_significancia_ks` | [A] | 0.01–0.1 | 0.05, 0.01, 0.1 | juego | NO LO LEE LA CORRIDA | hidrología: sólo lo lee el caudal calculado |
 | hidrología | `intervalos_de_clase_chi_cuadrado` | [A] | sturges / raiz_de_n | 'sturges', 'raiz_de_n' | juego | NO LO LEE LA CORRIDA | hidrología: sólo lo lee la prueba chi-cuadrado del caudal calculado, y en el juego el caudal es el declarado |
 | hidrología | `relacion_intensidad_duracion` | [A] | dick_peschke / tabla_04_coeficientes_de_duracion / idf_regional_ec17 | 'dick_peschke', 'tabla_04_coeficientes_de_duracion', 'idf_regional_ec17' | juego | NO LO LEE LA CORRIDA | hidrología: sólo la lee el caudal calculado |
@@ -801,6 +801,10 @@ derivado del censo (valor efectivo y ventana legible por máquina; correcciones 
 
 | Valor | Punto | Material y sección | HW (m) | Control | Verificaciones que cambian frente al primer valor | Incumplidas o bloqueo si no dimensiona | Comparable |
 |---|---|---|---|---|---|---|---|
+| 'lognormal_2p' | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
+| 'lognormal_2p' | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
+| 'lognormal_2p' | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
+| 'lognormal_2p' | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
 | 'mejor_ajuste_ks' | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
 | 'mejor_ajuste_ks' | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
 | 'mejor_ajuste_ks' | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
@@ -809,10 +813,6 @@ derivado del censo (valor efectivo y ventana legible por máquina; correcciones 
 | 'normal' | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
 | 'normal' | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
 | 'normal' | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
-| 'lognormal_2p' | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
-| 'lognormal_2p' | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
-| 'lognormal_2p' | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
-| 'lognormal_2p' | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
 | 'gumbel' | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
 | 'gumbel' | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
 | 'gumbel' | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |

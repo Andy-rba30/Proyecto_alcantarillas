@@ -496,16 +496,16 @@ def test_por_el_servicio_la_regla_por_defecto_adopta_la_LP3():
     """
     M3: de punta a punta, sin declarar la distribucion. El juego de la
     validacion integral con el caudal CALCULADO (la variante
-    `caudal_calculado` sin la `lognormal_2p` que declara para no mover sus
-    mediciones): la regla elige la Log Pearson III en la serie sintetica,
-    B-01 pasa de 1.791 a 2.513 m3/s, y el paso del ajuste que llega a la
-    memoria imprime K_T y cita a Chow.
+    `caudal_calculado`, quitandole la `lognormal_2p` que el juego declara
+    para no mover sus mediciones): la regla elige la Log Pearson III en la
+    serie sintetica, B-01 pasa de 1.791 a 2.513 m3/s, y el paso del ajuste
+    que llega a la memoria imprime K_T y cita a Chow.
     """
     from src.modulos.M11_reporte.pasos import bloque_pasos
     from tests.apoyo import validacion_integral as V
     from tests.fixtures import juego_validacion_integral as J
-    cambios = [c for c in J.VARIANTES["caudal_calculado"][1]
-               if not (c[0] == "declarar" and c[1] == DISTRIBUCION)]
+    assert J.DECLARACIONES[DISTRIBUCION] == "lognormal_2p"
+    cambios = [*J.VARIANTES["caudal_calculado"][1], ("declarar", DISTRIBUCION, None)]
     informe = V.correr_juego(V.aplicar(V.juego_completo(), cambios))
     b01 = next(p for p in informe.puntos if p.punto.id == "B-01")
     assert b01.caudal.distribucion == LP3

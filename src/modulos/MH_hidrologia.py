@@ -1466,7 +1466,13 @@ def _elegir_con(valores: Sequence[float], declarada: str, evaluar):
     evaluados: List[Any] = []
     excluidas: List[Tuple[str, str]] = []
     # Las tres del Manual y, desde el 2026-12-03, la Log Pearson III de Chow
-    # [C]: `mejor_ajuste_ks` elige entre las cuatro.
+    # [C]: `mejor_ajuste_ks` elige entre las cuatro. Nota de metodo (revision
+    # Fable): el menor D de Kolmogorov-Smirnov favorece por construccion a la
+    # de tres parametros frente a las de dos; el Manual permite elegir asi
+    # (num. 3.7.2 b) sin corregir por el numero de parametros, y el programa
+    # tampoco corrige. No se toma el metodo completo del Water Resources
+    # Council (asimetria ponderada con el mapa de EE. UU., datos dudosos;
+    # num. 12.5 de Chow).
     for distribucion in DISTRIBUCIONES_EVALUABLES:
         try:
             evaluados.append(evaluar(distribucion))

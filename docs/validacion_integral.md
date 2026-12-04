@@ -21,12 +21,13 @@ python cli.py <tmp>/puntos.csv --alcance expediente \
 
 ## 2. Corrida titular: el juego con las decisiones de archivo (`--alcance expediente`)
 
-El juego declara, sobre criterios que **tienen valor de archivo**, lo que esta tabla dice. La corrida titular los deja en su valor de archivo (variante `decisiones_de_archivo`), **salvo** `espesor_pared_cajon`: con su valor de archivo la propia app detiene la etapa y nombra el valor que hay que declarar (ficha VE7B-11), y la titular conserva el que la app pide (`LA_TITULAR_CONSERVA` del juego). El trasdós es **drenado** de archivo desde VE-3.16 (AASHTO 11.6.6, «shall be drained»; compromete filtro y lloraderos en los planos), y con el freático del juego bajo las zapatas la titular no lee el peso específico saturado del relleno.
+El juego declara, sobre criterios que **tienen valor de archivo**, lo que esta tabla dice. La corrida titular los deja en su valor de archivo (variante `decisiones_de_archivo`), **salvo** `espesor_pared_cajon`, `distribucion_precipitacion_maxima` (`LA_TITULAR_CONSERVA` del juego): con el canto de archivo la propia app detiene la etapa y nombra el valor que hay que declarar (ficha VE7B-11), y la titular conserva el que la app pide; la distribución de la lluvia no es una rama que el juego ejercite, y la titular conserva la log normal con que se midió (la tabla dice por qué). El trasdós es **drenado** de archivo desde VE-3.16 (AASHTO 11.6.6, «shall be drained»; compromete filtro y lloraderos en los planos), y con el freático del juego bajo las zapatas la titular no lee el peso específico saturado del relleno.
 
 | Criterio | Valor de archivo | Valor del juego | Por qué el juego lo cambia |
 |---|---|---|---|
 | `factor_muro_eleccion` | 'sin_reduccion' | 'reduccion_por_desplazamiento' | 'reduccion_por_desplazamiento' (k_h = 0.5·k_h0) es la otra rama de la eleccion del Propietario: con el relleno drenado ejercita el empuje sismico reducido |
 | `regimen_resistencia_elementos_cabezal` | 'no_cedente_k0' | 'cedente' | 'cedente' acompaña a la reduccion de k_h: desde VE-3.15 (decision 12 del dueño) la reduccion solo se acepta con el armado del muro que cede, un solo regimen |
+| `distribucion_precipitacion_maxima` | 'mejor_ajuste_ks' | 'lognormal_2p' | conserva la log normal con que se midio la validacion: con la regla de archivo ('mejor_ajuste_ks') la serie sintetica, con años FEN extremos a proposito, elige la Log Pearson III, y su extrapolacion al TR 500 del evento extremo da en A-01 126 m3/s, que HDS-5 no evalua a presion; la eleccion de la LP3 la prueba tests/test_lp3_hidrologia.py |
 | `espesor_pared_cajon` | 0.2 | 0.3 | lo PIDE la app (ficha VE7B-11): con 0.20 m el portico del marco de C-01 no cumple A2 y la etapa se detiene con «declarar 'espesor_pared_cajon' = 0.30 m (el menor de la grilla que cierra) y repetir»; el juego declara ese valor y el marco no cambia (1.20 x 0.90 m) |
 
 | Punto | Familia | Dimensiona | Material | Sección | Fase 11 (memoria / resumen) | Bloqueos |
@@ -160,6 +161,7 @@ Cada fila es una corrida: la base sin esa entrada. **DETIENE** = aparece un bloq
 | categoria_refuerzo_aashto | --declarar | DETIENE | proyecto: criterio que el Propietario o el proyectista debe declarar — categoria_refuerzo_aashto · 18 avisos nuevos |
 | clase_concreto_losa_entrega | --declarar | DETIENE | A-01: criterio que el Propietario o el proyectista debe declarar — clase_concreto_losa_entrega; A-02: criterio que el Propietario o el proyectista debe declarar — clase_concreto_losa_entrega; B-01: criterio que el Propietario o el proyectista debe declarar — clase_concreto_losa_entrega; C-01: criterio que el Propietario o el proyectista debe declarar — clase_concreto_losa_entrega |
 | clase_exposicion_fisuracion_cabezal | --declarar | SIN EFECTO MEDIBLE | — |
+| distribucion_precipitacion_maxima | --declarar | SIN EFECTO MEDIBLE | — |
 | espesor_pared_cajon | --declarar | DETIENE | C-01: criterio que el Propietario o el proyectista debe declarar — espesor_pared_cajon; C-01: metodo diferido con ficha — VE5-MET-01 · 24 veredictos · 38 avisos nuevos |
 | exposicion_quimica_ems | --declarar | DETIENE | proyecto: entrada del proyecto que falta — exposicion_quimica_ems · 8 veredictos · 26 avisos nuevos |
 | factor_muro_eleccion + regimen_resistencia_elementos_cabezal | --declarar | CAMBIA VEREDICTOS | 100 veredictos · 120 avisos nuevos |
@@ -173,7 +175,7 @@ Cada fila es una corrida: la base sin esa entrada. **DETIENE** = aparece un bloq
 
 ### 4.2 Sobre el juego con las decisiones de archivo (la titular)
 
-Se corrieron 71 entradas; las 71 que no salen aquí tienen el mismo efecto que en §4.1. Las que cambian de efecto:
+Se corrieron 72 entradas; las 72 que no salen aquí tienen el mismo efecto que en §4.1. Las que cambian de efecto:
 
 | Entrada quitada | Puerta | Efecto | Detalle |
 |---|---|---|---|
@@ -292,7 +294,7 @@ Ningún criterio se rellenó en `criterios_adoptados.py`: los que el juego neces
 | `fila_phi_estabilidad_global` | [A] | expediente | — | decision | sí | no | AASHTO LRFD 9a ed., 11.6.3.7 y C11.6.3.7, pag. |
 | `caudal_unitario_admisible_desborde_m2s` | [A] | expediente | — | decision | sí | no | PENDIENTE - diseño de la proteccion del talud de aguas abajo del terraplen (HDS-5 num. |
 | `clase_exposicion_fisuracion_cabezal` | [A] | expediente | — | decision | sí | sí | AASHTO LRFD 9a ed., 5.6.7 y C5.6.7, pags. |
-| `edicion_que_rige_el_expediente` | [A] | expediente | — | decision | no (censado) | no | Registro normativo: el campo `vigencia` de cada Fuente presente (`fuentes.estado_de_vigencia`) y `fuentes.fuentes_con_eleccion_de_edicion_pendiente_tecnica`, que deriva de el las siete fuentes de arriba; un test exige que esta ficha las nom |
+| `edicion_que_rige_el_expediente` | [A] | expediente | — | decision | no (censado) | no | Registro normativo: el campo `vigencia` de cada Fuente presente (`fuentes.estado_de_vigencia`) y `fuentes.fuentes_con_eleccion_de_edicion_pendiente_tecnica`, que deriva de el las ocho fuentes de arriba; un test exige que esta ficha las nomb |
 | `edicion_legal_que_rige_el_expediente` | [A] | expediente | — | decision | no (censado) | no | Registro normativo: `fuentes.MP.vigencia` (acto aprobatorio RD 041-2016-MTC/14, impreso en las PDF 2 y 3 del ejemplar; derogado por RD 19-2018-MTC/14, El Peruano dispositivo 1730970-1, vigente desde el 15-01-2019, verificado por busqueda we |
 | `nivel_agua_relleno_sin_drenaje_bajo_sismo` | [A] | expediente | — | decision | sí | no | AASHTO LRFD 9a ed., C11.6.5.3, pag. |
 | `sobreancho_excavacion_estructuras_m` | [A] | expediente | opcional | decision | sí | no | EG-2013 501.04, pag. |
