@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **421** fichas del documento (`87` cerradas, `157` abiertas/parciales, `177` diferidas/declaradas).
+> Tabla derivada automáticamente de las **423** fichas del documento (`87` cerradas, `157` abiertas/parciales, `179` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -485,6 +485,8 @@ registro.
 | WIN-04 | Ronda 4 de Windows: geometría escalada en tests UI-4/VE-5, ruta nativa en c5, tope de ext5 y PDFs binarios en Normas | cerrada |
 | WIN-05 | Observaciones de la auditoría de v2.0.0: codificación en `proceso/`, medida de `import cli` sin compilación y oráculo de ppp | cerrada |
 | SUITE-01 | Los dos anexos más lentos reparten sus corridas en procesos | cerrada |
+| VE-EST-01 | El cortante del pórtico suma el \|V\| de cada caso: exceso de conservadurismo en las paredes | diferida / declarada |
+| VE-EST-02 | La reacción lineal del suelo bajo el marco frente al pórtico sobre resortes (Winkler) | diferida / declarada |
 
 ---
 
@@ -10864,3 +10866,55 @@ impreso que no es de cálculo: la huella de los criterios.
 - **Qué haría falta:** nada. La pared la fija ahora `medidas`: bajarla más pide más
   núcleos. Si la memoria no alcanza para dos repartos, bajar la variable de entorno.
 - **Dónde vive:** `tests/apoyo/procesos.py::repartir`
+
+# Parte LXVII — Lo que la validación estructural externa (SAP2000 y GEO5) dejó escrito
+
+La validación del marco contra SAP2000 24.2 (`docs/validacion_estructural.md`,
+generador `tests/apoyo/validacion_estructural.py`) reprodujo el análisis del
+pórtico sin diferencia en los momentos (modelo igual a la app) y encontró dos
+cosas que no son defectos del análisis pero sí del lado del criterio. Ninguna
+cambia el cálculo todavía: quedan aquí para que el dueño decida.
+
+## VE-EST-01 · El cortante del pórtico suma el |V| de cada caso: exceso de conservadurismo en las paredes
+
+- **Qué se difirió:** en cada combinación, `_envolvente_de_la_combinacion`
+  suma `factor · |V|` de cada caso permanente (el `_esfuerzos` de cada caso
+  ya devuelve |V|) y le añade `f_LL · |V|` de la envolvente de la carga viva.
+  SAP2000, con las mismas cargas, combina con signo. En el modelo igual a la
+  app los momentos coinciden al 0.0 % y el V_u de la app queda por encima del
+  de SAP2000 en 14 de las 24 secciones de 1+100 y D1: hasta 46 % en el centro
+  de las paredes, 14 a 25 % en sus extremos superiores, 9 % en el pie de las
+  de 1+100 y 1 a 2 % en los bordes
+  de las losas inferiores (en los de las superiores, 0 %). Donde el cortante
+  decide (los bordes de las losas) la diferencia es pequeña; en las paredes
+  V_u queda muy por debajo de phi V_c y no cambia nada.
+- **Por qué:** es del lado seguro y no mueve ninguna verificación ni ningún
+  metrado de la iteración 16 (el marco no lleva estribos y A3/A4 cumplen con
+  holgura). Corregirlo cambia el cálculo sellado y pide su propia ronda.
+- **Qué haría falta:** combinar el cortante con signo (V del caso con su
+  signo, la carga viva con el signo de su posición más desfavorable) y tomar
+  el valor absoluto de la suma; repetir la línea base y comprobar que
+  `docs/validacion_estructural.md` pasa a «coincide» en V_u. Decisión del
+  dueño.
+- **Dónde vive:** `src/modulos/M8_estructural.py::_envolvente_de_la_combinacion`
+
+## VE-EST-02 · La reacción lineal del suelo bajo el marco frente al pórtico sobre resortes (Winkler)
+
+- **Qué se difirió:** la app reparte la reacción del suelo LINEAL bajo la losa
+  inferior (`_reaccion_del_suelo`, como el ejemplo de MnDOT §12.5): el suelo
+  rígido frente al marco. SAP2000 sobre resortes de Winkler, con ks = 10, 30 y
+  100 MN/m³ (Bowles, Tabla 9-1), concentra la reacción bajo las paredes. Con
+  ks = 30: en 1+100 los M_u quedan dentro del 3 %; en D1 la losa inferior baja 7 a 8 %
+  y el pie de las paredes 5 % (la app, del lado seguro), y suben la esquina
+  superior 1.7 % y el positivo del centro de las paredes 4.7 %. Con ks = 100
+  la losa inferior baja hasta 24 % y el centro de las paredes sube 13 %. En
+  las caras que suben manda el mínimo de flexión, con holgura (D1: 817 y 480
+  mm²/m adoptados frente a 611 y 172 por resistencia).
+- **Por qué:** el proyecto no tiene un módulo de reacción medido (el EMS no lo
+  da), y la reacción lineal es la hipótesis del ejemplo resuelto que la app
+  sigue. Las diferencias del lado inseguro no mueven ningún acero adoptado.
+- **Qué haría falta:** si el EMS da un módulo de reacción (placa de carga o
+  correlación declarada) y el dueño quiere cerrarlo: un criterio `[A]` con su
+  sensibilidad, o la envolvente de las dos hipótesis en el armado. Mientras
+  tanto, el barrido de ks de `docs/validacion_estructural.md` es la medida.
+- **Dónde vive:** `src/modulos/M8_estructural.py::_reaccion_del_suelo`

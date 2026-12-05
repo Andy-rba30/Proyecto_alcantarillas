@@ -1,0 +1,49 @@
+{
+ "programa": "GEO5 2026",
+ "modulo": "Muro en voladizo",
+ "version": null,
+ "fecha": null,
+ "configuracion": null,
+ "obras": {
+  "1+100": {
+   "cabezal": {
+    "FS_vuelco": null,
+    "FS_deslizamiento": null,
+    "tension_base_kPa": null,
+    "empuje_activo_horizontal_kN_m": null,
+    "B_minimo_m": null,
+    "archivo": null,
+    "notas": ""
+   },
+   "alero": {
+    "FS_vuelco": null,
+    "FS_deslizamiento": null,
+    "tension_base_kPa": null,
+    "empuje_activo_horizontal_kN_m": null,
+    "B_minimo_m": null,
+    "archivo": null,
+    "notas": ""
+   }
+  },
+  "D1": {
+   "cabezal": {
+    "FS_vuelco": null,
+    "FS_deslizamiento": null,
+    "tension_base_kPa": null,
+    "empuje_activo_horizontal_kN_m": null,
+    "B_minimo_m": null,
+    "archivo": null,
+    "notas": ""
+   },
+   "alero": {
+    "FS_vuelco": null,
+    "FS_deslizamiento": null,
+    "tension_base_kPa": null,
+    "empuje_activo_horizontal_kN_m": null,
+    "B_minimo_m": null,
+    "archivo": null,
+    "notas": ""
+   }
+  }
+ }
+}
