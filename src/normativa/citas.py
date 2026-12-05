@@ -2613,6 +2613,47 @@ HDS5_3_5_1_TIPO7 = _cita(
           "no una lectura, y de los rotulos M1/M2 de `modelos.TipoDePerfil`."),
 )
 
+# --- perfil-hy8 (fichas EA-03 y T11-04, 2026-12-05) --- La sesion abrio la
+# pag. impresa 3.39 (PDF 121) por su capa de texto. Es la cita del criterio
+# 'metodo_control_salida' [A]: las dos opciones de HY-8 para el control de
+# salida, que son la ventana del criterio.
+FECHA_PERFIL_HY8 = "2026-12-05"
+POR_PERFIL_HY8 = "perfil-hy8 · lectura directa de la pagina por la sesion"
+PERFIL_HY8 = (FECHA_PERFIL_HY8, POR_PERFIL_HY8)
+
+HDS5_3_5_3_OPCIONES = _cita(
+    id="HDS5_3ED.3.5.3#OPCIONES",
+    fuente_id="HDS5_3ED",
+    numeral="3.5.3",
+    titulo_numeral="Outlet Control",
+    pagina_impresa="3.39",
+    pagina_pdf=121,
+    pagina_pdf_titulo=121,
+    texto_literal=Verbatim(
+        texto=("HY-8 can duplicate the outlet control nomograph solution "
+               "(USGS flow types 4 and 6) by assuming full flow in the "
+               "barrel. The nomograph or full flow solution will also apply "
+               "the approximate hydraulic gradeline if the tailwater is "
+               "below critical depth (USGS flow type 7). If water surface "
+               "profile option is used, normal depth is compared to critical "
+               "depth to determine if supercritical (inlet control) or "
+               "subcritical (outlet control) profiles should be computed."),
+        pagina_pdf=121),
+    caracter=Caracter.DEFINICION,
+    sesion=PERFIL_HY8,
+    nota=("Dos parrafos seguidos del num. 3.5.3. El primero es la "
+          "aproximacion de la Sec. 4.3 --barril lleno y, con el TW bajo el "
+          "critico, la «approximate hydraulic gradeline», h_o = (d_c + "
+          "D)/2--; el segundo, la opcion de perfiles. Son los dos valores del "
+          "criterio 'metodo_control_salida' [A], y la fuente no elige entre "
+          "ellos. El segundo dice ademas que con perfiles el barril "
+          "supercritico se calcula en control de entrada: por eso, con "
+          "«perfil_hy8», el remanso que no remonta hasta la entrada no da "
+          "carga de salida por si mismo y el programa usa H + y_salida - S·L, "
+          "que es la cifra que HY-8 imprime en esos puntos "
+          "(`docs/validacion_hy8.md`)."),
+)
+
 
 # ---------------------------------------------------------------------------
 # 3.1.6 Outlet Velocity -- con QUE AREA se mide la velocidad a la salida

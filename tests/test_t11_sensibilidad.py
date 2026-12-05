@@ -247,7 +247,13 @@ def test_los_juicios_del_anexo(medidas):
             # diseño, veredictos ni HW en el juego.
             "demanda_sismica_licuefaccion",
             "clase_concreto_losa_entrega",
-            "relacion_co_poza_enrocado_hec14"},
+            "relacion_co_poza_enrocado_hec14",
+            # --- perfil-hy8 (2026-12-05) --- `metodo_control_salida`,
+            # derivado del censo: con `perfil_hy8` cambian las cargas de
+            # salida de A-01, A-02 y B-01 (`docs/validacion_hy8.md` §8),
+            # pero a las tres las gobierna la entrada y la de C-01 ya era el
+            # remanso: ningun diseño, veredicto ni HW gobernante se mueve.
+            "metodo_control_salida"},
         "NO LO LEE LA CORRIDA": {
             # VE-3.14 (H-3): el juego no tiene agua en el plano de
             # empuje bajo sismo.

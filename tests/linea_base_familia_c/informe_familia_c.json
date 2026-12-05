@@ -3,7 +3,7 @@
     "csv": "<SALIDA>/puntos_c.csv",
     "generado_utc": "<UTC>",
     "csv_sha1": "b715b1694f4a17566bcbb365c439af196c47e185",
-    "criterios_sha1": "1b41004b1b3676b44851228aaf89557fc1565d7d",
+    "criterios_sha1": "393e3a71fc4afad3724f33a82a02b0ebbdbe5f5e",
     "corredor_del_proyecto": {
       "valor": "terraplen de ~5 km de la Fase 0-bis de la hoja de ruta, num. 150",
       "origen": "src/datos_sitio.py"
@@ -3127,6 +3127,13 @@
         "valor": 5.0,
         "declarado_en_caliente": false,
         "concepto": "Longitud de la proteccion aguas abajo de la salida"
+      },
+      {
+        "clave": "metodo_control_salida",
+        "etiqueta": "A",
+        "valor": "aproximacion_hds5",
+        "declarado_en_caliente": false,
+        "concepto": "Metodo con que se calcula la carga a la entrada bajo control de salida: la aproximacion h_o del HDS-5 (num. 3.3.3) con el remanso como comprobacion, o el perfil de la lamina en el barril, como la opcion de perfiles de HY-8 (num. 3.5.3)"
       },
       {
         "clave": "metodo_longitud_conducto",

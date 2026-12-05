@@ -1799,6 +1799,10 @@ _META_CRITERIOS: Dict[str, _Meta] = {
     # primera condicion de uso de h_o sobre la fraccion llena que el perfil
     # de la lamina mide. La consume M4 (`CRITERIO_FRACCION_LLENA`).
     "fraccion_llena_mayor_parte": _Meta(unidad="-"),
+    # perfil-hy8 (fichas EA-03 y T11-04): que carga de control de salida
+    # compite, la aproximacion h_o o el perfil de la lamina. La consume M4
+    # (`CRITERIO_METODO_SALIDA`).
+    "metodo_control_salida": _Meta(unidad="-"),
     "Mw_licuefaccion": _Meta(unidad="-"),   # VE-5: la consume ML_licuefaccion
     "N_cq_N_gammaq_meyerhof": _Meta(unidad="-"),
     "PERFIL_SUELO_PRESUNTO": _Meta(unidad="-"),   # VE-5: la consume ML_licuefaccion

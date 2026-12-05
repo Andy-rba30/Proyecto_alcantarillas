@@ -1217,6 +1217,7 @@ línea que se pueda romper.
 | `HDS5_3ED.3.5.1#H2` | 3.5.1 | «USGS Flow Types and Water Surface Profiles» | pág. impresa **3.37** · PDF 119 | definicion | 2026-11-11 · texto |
 | `HDS5_3ED.3.5.1#S1` | 3.5.1 | «USGS Flow Types and Water Surface Profiles» | pág. impresa **3.37** · PDF 119 | definicion | 2026-09-21 · texto |
 | `HDS5_3ED.3.5.1#TIPO7` | 3.5.1 | «USGS Flow Types and Water Surface Profiles» | pág. impresa **3.38** · PDF 120 | definicion | 2026-09-21 · texto |
+| `HDS5_3ED.3.5.3#OPCIONES` | 3.5.3 | «Outlet Control» | pág. impresa **3.39** · PDF 121 | definicion | 2026-12-05 · texto |
 | `HDS5_3ED.5.3.1#ENTRADA` | 5.3.1 | «5.3.1  Scour at Inlets» | pág. impresa **5.9** · PDF 145 | definicion | 2026-11-12 · texto |
 | `HDS5_3ED.5.3.2#APRON` | 5.3.2 | «5.3.2  Scour at Outlets» | pág. impresa **5.11** · PDF 147 | definicion | 2026-11-12 · texto |
 | `HDS5_3ED.5.3.2#PRACTICA` | 5.3.2 | «5.3.2  Scour at Outlets» | pág. impresa **5.11** · PDF 147 | definicion | 2026-11-12 · texto |
@@ -1327,6 +1328,8 @@ línea que se pueda romper.
 > **`HDS5_3ED.3.5.1#S1`** — Parrafo «USGS Flow Type 1 (Inlet Control)». Es lo que sostiene `PerfilLamina.alcanza_entrada`: en pendiente pronunciada la S1 que arranca en el TW (o en y_c, con longitud cero) solo gobierna el HW si llega a la cara de entrada; si corta y_c antes, el control es de entrada y aguas arriba del resalto el flujo es supercritico. La fuente sigue con la localizacion del resalto por la profundidad secuente (JFt, JFf) y, en HY-8 7.3, por momentum: el proyecto NO situa el resalto --le basta saber que la S1 no llega-- y lo deja escrito en decisiones_diferidas.md.
 
 > **`HDS5_3ED.3.5.1#TIPO7`** — Parrafo «USGS Flow Type 7 (Outlet Control)»; el de los tipos 4 y 6, en la misma pagina, dice lo mismo para el barril lleno «for most of its length» (FFt/FFc) y que con «tailwater … higher than the culvert crown at the exit … the barrel flows full (FFf)». Es la fuente de que la fraccion llena sea un RESULTADO del perfil y no una lectura, y de los rotulos M1/M2 de `modelos.TipoDePerfil`.
+
+> **`HDS5_3ED.3.5.3#OPCIONES`** — Dos parrafos seguidos del num. 3.5.3. El primero es la aproximacion de la Sec. 4.3 --barril lleno y, con el TW bajo el critico, la «approximate hydraulic gradeline», h_o = (d_c + D)/2--; el segundo, la opcion de perfiles. Son los dos valores del criterio 'metodo_control_salida' [A], y la fuente no elige entre ellos. El segundo dice ademas que con perfiles el barril supercritico se calcula en control de entrada: por eso, con «perfil_hy8», el remanso que no remonta hasta la entrada no da carga de salida por si mismo y el programa usa H + y_salida - S·L, que es la cifra que HY-8 imprime en esos puntos (`docs/validacion_hy8.md`).
 
 > **`HDS5_3ED.5.3.1#ENTRADA`** — El parrafo anterior describe el mecanismo: al contraerse el flujo hacia el barril, vortices y zonas de alta velocidad atacan los taludes del terraplen junto a la boca, y a menudo se forma una hoya aguas arriba del piso del conducto. La fuente ENUMERA las medidas y no las dimensiona ni dice cual corresponde a que embocadura: la asignacion por tipo de embocadura es lectura del proyecto.
 
@@ -3732,7 +3735,7 @@ recomienda.
 | `F4.N_CAJON_IN_SITU` | Fase 4 - Dimensionamiento hidraulico | Coeficiente de rugosidad de Manning del cajon de concreto vaciado in situ, por el par de la especificacion del encofrado | **define** | `HDS5_3ED.B.3#CAJON_IN_SITU` |
 | `F4.N_CAJON_TB1` | Fase 4 - Dimensionamiento hidraulico | Coeficiente de rugosidad de Manning del cajon de concreto, por la fila del cajon de la Tabla B.1 del HDS-5 | **define** | `HDS5_3ED.TB.1`, `HDS5_3ED.B.3#CAJON_IN_SITU` |
 | `F4.N_CONCRETO` | Fase 4 - Dimensionamiento hidraulico | Coeficiente de rugosidad de Manning del tubo de concreto: de que columna de la Tabla N 09 sale el n de capacidad y el de velocidad | **define** | `MC_HHD.4.1.1.3.6`, `MC_HHD.4.1.1.3.6#T09`, `HDS5_3ED.3.1.4#N_TIPICO`, `HDS5_3ED.B.2#CONCRETO_CAMPO` |
-| `F4.PERFIL` | Fase 4 - Dimensionamiento hidraulico | Perfil de la lamina de agua por paso directo desde la salida hacia la entrada: longitud a seccion llena y carga a la entrada por remanso (HDS-5 pag. 3.12 y Section 3.5) | **define** | `HDS5_3ED.3.1.4#REMANSO`, `HDS5_3ED.3.1.4#EMPALME`, `HDS5_3ED.3.1.4#HW_REMANSO`, `HDS5_3ED.3.1.4#0_75D`, `HDS5_3ED.3.5#PERFIL`, `HDS5_3ED.3.5.1#S1`, `HDS5_3ED.3.5.1#TIPO7`, `HDS5_3ED.3.3.3#HO` |
+| `F4.PERFIL` | Fase 4 - Dimensionamiento hidraulico | Perfil de la lamina de agua por paso directo desde la salida hacia la entrada: longitud a seccion llena y carga a la entrada por remanso (HDS-5 pag. 3.12 y Section 3.5) | **define** | `HDS5_3ED.3.1.4#REMANSO`, `HDS5_3ED.3.1.4#EMPALME`, `HDS5_3ED.3.1.4#HW_REMANSO`, `HDS5_3ED.3.1.4#0_75D`, `HDS5_3ED.3.5#PERFIL`, `HDS5_3ED.3.5.1#S1`, `HDS5_3ED.3.5.1#TIPO7`, `HDS5_3ED.3.3.3#HO`, `HDS5_3ED.3.5.3#OPCIONES` |
 | `F4.PISO_HW` | Fase 4 - Dimensionamiento hidraulico | Carga de control de entrada cuando la correccion por pendiente Ks·S la deja nula o negativa: el piso adoptado (`hw_entrada_fuera_de_rango`) | **define** | `HDS5_3ED.A.2.1#FORMA_1`, `HDS5_3ED.A.2.1#KS`, `HDS5_3ED.A.3#PENDIENTE_2` |
 | `F4.REGIMEN` | Fase 4 - Dimensionamiento hidraulico | Regimen del barril y velocidad a la salida, con el area que HDS-5 3.1.6 asigna a cada caso | **define** | `HDS5_3ED.3.1.6#V_SALIDA`, `HDS5_3ED.3.1.6#V_SALIDA_TW`, `HDS5_3ED.3.3.2#V_SALIDA_ENTRADA`, `HDS5_3ED.3.1.3#SUMERGENCIA`, `HEC14.3.1.3#BORDE`, `HEC14.3.1.3#FIGURAS`, `HEC14.3.1.3#OTRAS_FORMAS` |
 | `F4.RESALTO` | Fase 4 - Dimensionamiento hidraulico | Resalto hidraulico dentro del barril bajo control de entrada, situado por cantidad de movimiento (HEC-14 Cap. 6) | **define** | `HEC14.6.2#MOMENTUM`, `HEC14.6.2.2#LLENO`, `HEC14.6.2.2#FROUDE`, `HEC14.6#V_TRAS_RESALTO`, `HDS5_3ED.3.1.3#SUMERGENCIA` |
@@ -4017,7 +4020,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 706.
+Citas sin firma de verificación: **26** de 707.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`

@@ -628,7 +628,83 @@ def velocidad_hy8(d: Dict[str, Any]) -> Tuple[str, str]:
             "HY-8 da en la salida", "sí")
 
 
-def generar_hy8(informe: Any) -> str:
+def juego_con_perfil():
+    """
+    --- perfil-hy8 (fichas EA-03 y T11-04) --- El juego de la validacion
+    integral con el criterio 'metodo_control_salida' declarado en
+    `perfil_hy8`: la misma corrida de §3 con el perfil de la lamina como
+    metodo del control de salida, que es la que §8 compara con HY-8.
+    """
+    from tests.apoyo import validacion_integral as V
+    j = V.juego_completo()
+    j.declaraciones[CRITERIO_METODO_SALIDA] = METODO_PERFIL
+    return j
+
+
+CRITERIO_METODO_SALIDA = "metodo_control_salida"
+METODO_PERFIL = "perfil_hy8"
+
+
+def comparacion_salida_con_perfil(informe: Any, informe_perfil: Any
+                                  ) -> List[Dict[str, str]]:
+    """
+    --- perfil-hy8 --- Las filas de §8: por punto, la carga de control de
+    salida del programa con la aproximacion (`informe`, el valor de archivo
+    del criterio) y con el perfil (`informe_perfil`), la de HY-8, la
+    diferencia hy8 / perfil - 1 y el juicio de `juicio_hy8`, y lo que
+    gobierna con cada metodo. Las cifras salen de los dos informes y del
+    fixture, no se escriben.
+    """
+    def _por_id(inf):
+        return {p.punto.id: p for p in inf.puntos
+                if p.resultado is not None and p.dimensionado}
+    base, con_perfil = _por_id(informe), _por_id(informe_perfil)
+    filas: List[Dict[str, str]] = []
+    for id_punto, p in con_perfil.items():
+        rh = p.resultado.resultado_hidraulico
+        pf = rh.perfil
+        rb = base[id_punto].resultado.resultado_hidraulico
+        h = CORRIDA_HY8.FILAS_DE_DISENO[id_punto]
+        hy8 = h["carga_control_salida_ft"] * M_POR_FT
+        hw_base = None if rb.perfil.salida_no_se_forma else rb.HW_salida
+        hw = pf.HW_efectivo_m
+        cp = rh.control_gobernante.value
+        if hw is None:
+            juicio, dif = NO_COMPARABLE, "—"
+        else:
+            juicio = juicio_hy8(hw, hy8, control_programa=cp,
+                                control_hy8=h["control"])
+            dif = f"{100 * (hy8 / hw - 1):+.2f}"
+        como = ("remanso, perfil " + pf.tipo.value if pf.alcanza_entrada
+                else f"H + y_salida − S·L (el perfil {pf.tipo.value} no "
+                     "alcanza la entrada)")
+        gob = (rh.HW_entrada if rh.control_gobernante.value == "entrada"
+               else rh.HW_salida)
+        gob_base = (rb.HW_entrada if rb.control_gobernante.value == "entrada"
+                    else rb.HW_salida)
+        filas.append({
+            "id": id_punto,
+            "base": "no se forma" if hw_base is None else f"{hw_base:.3f}",
+            "perfil": "no se forma" if hw is None else f"{hw:.3f}",
+            "hy8": f"{hy8:.3f}", "diferencia": dif, "juicio": juicio,
+            "como": como,
+            "gobierna": f"{gob:.3f} ({cp})",
+            "gobierna_base": f"{gob_base:.3f} ({rb.control_gobernante.value})",
+            "cambia": ("no" if (abs(gob - gob_base) <= TOL_GOBIERNA_M
+                                and cp == rb.control_gobernante.value)
+                       else "sí"),
+            "seccion": p.resultado.seccion.etiqueta(),
+            "seccion_base": base[id_punto].resultado.seccion.etiqueta(),
+        })
+    return filas
+
+
+# Lo que §8 da por «la carga que gobierna no cambia»: el milimetro con que
+# §4 y §6 imprimen las cargas. Precision de presentacion, no de proyecto.
+TOL_GOBIERNA_M = 0.0005   # literal-ok: medio milimetro, la mitad de la cifra impresa
+
+
+def generar_hy8(informe: Any, informe_perfil: Any = None) -> str:
     from tests.apoyo import validacion_integral as V
     volcado = {p["id"]: p for p in V.volcado(informe)["puntos"]}
     explicar = f"{TOLERANCIA_HY8_EXPLICAR:.0%}"
@@ -646,7 +722,10 @@ def generar_hy8(informe: Any) -> str:
       f"{CORRIDA_HY8.FECHA_CORRIDA}**: las cifras de HY-8 son las que HY-8 "
       "imprimió (`tests/fixtures/corrida_hy8.py`), y la diferencia y el "
       "juicio los calcula este generador contra las cifras del programa del "
-      "commit que lo regenera. Las entradas son las de la corrida del juego "
+      "commit que lo regenera. §8 repite la comparación de la carga de "
+      "control de salida con el criterio `metodo_control_salida` = "
+      "`perfil_hy8` (fichas EA-03 y T11-04). Las entradas son las de la "
+      "corrida del juego "
       "de la validación integral, que son **DATOS DE PRUEBA, NO DEL "
       "PROYECTO** (`tests/fixtures/juego_validacion_integral.py`).")
     A("")
@@ -843,7 +922,52 @@ def generar_hy8(informe: Any) -> str:
       "no saca del mismo modo que HY-8 (§5, regla 4) y la carga de control "
       "de salida donde el programa no la forma (§4).")
     A("")
+    if informe_perfil is not None:
+        L.extend(_seccion_perfil(informe, informe_perfil))
     return "\n".join(L) + "\n"
+
+
+def _seccion_perfil(informe: Any, informe_perfil: Any) -> List[str]:
+    """§8: la carga de control de salida con el perfil como metodo."""
+    filas = comparacion_salida_con_perfil(informe, informe_perfil)
+    L: List[str] = []
+    A = L.append
+    A("## 8. Con el perfil en el barril (`metodo_control_salida` = "
+      "`perfil_hy8`)")
+    A("")
+    A("La misma corrida de §3 con el criterio `metodo_control_salida` [A] "
+      "declarado en `perfil_hy8` (el valor de archivo es "
+      "`aproximacion_hds5`, el de §4 a §7). Con el perfil, la carga de "
+      "control de salida es la del remanso por paso directo cuando alcanza la "
+      "entrada (HDS-5 3.ª ed., pág. impresa 3.12) y, cuando no la alcanza "
+      "—barril supercrítico, que la opción de perfiles de HY-8 calcula en "
+      "control de entrada (núm. 3.5.3, pág. impresa 3.39)—, H + y_salida − "
+      "S·L: la ecuación del paso 4.3 con el tirante de la frontera del "
+      "perfil, max(TW, d_c), en lugar de h_o = max(TW, (d_c + D)/2). La "
+      "diferencia y el juicio son los de §5, contra la carga con el perfil.")
+    A("")
+    A("| Punto | HW control de salida con la aproximación (m) | Con el perfil "
+      "(m) | HY-8 (m) | Diferencia (%) | Juicio (§5) | Cómo sale con el "
+      "perfil | HW que gobierna con la aproximación | Con el perfil | "
+      "¿Cambia lo que gobierna? | Sección con la aproximación / con el "
+      "perfil |")
+    A("|---|---|---|---|---|---|---|---|---|---|---|")
+    for f in filas:
+        A("| " + " | ".join(_celda(c) for c in (
+            f["id"], f["base"], f["perfil"], f["hy8"], f["diferencia"],
+            f["juicio"], f["como"], f["gobierna_base"], f["gobierna"],
+            f["cambia"], f"{f['seccion_base']} / {f['seccion']}")) + " |")
+    A("")
+    coinciden = sum(1 for f in filas if f["juicio"] == JUICIO_COINCIDE)
+    cambian = [f["id"] for f in filas if f["cambia"] != "no"]
+    A(f"- **Carga de control de salida con el perfil**: coinciden "
+      f"{coinciden} de {len(filas)} con HY-8 (§5, regla 1).")
+    A("- **Lo que gobierna**: "
+      + ("no cambia en ningún punto: la carga que gobierna y el control son "
+         "los de §6." if not cambian else
+         "cambia en " + ", ".join(cambian) + "."))
+    A("")
+    return L
 
 
 # ===========================================================================
@@ -878,7 +1002,9 @@ def _causa_ho(d: Dict[str, Any], D: float, hw_hy8: float) -> str:
         "3.3.3, pág. impresa 3.24, PDF 106; hoja de ruta §4.3, "
         "`NOR-HDS-05`). HY-8 hace ese cálculo. El programa queda del lado "
         "seguro (carga mayor) y esta carga no gobierna el punto: el control "
-        "y la carga que gobierna coinciden.")
+        "y la carga que gobierna coinciden. Con el criterio "
+        "`metodo_control_salida` = `perfil_hy8` el programa usa el tirante "
+        "del perfil y la carga coincide con la de HY-8 (§8).")
 
 
 def comparacion_hy8(informe: Any) -> Dict[str, List[Dict[str, str]]]:
@@ -965,8 +1091,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         # mismos bytes que en Linux (`.gitattributes`: eol=lf; ficha WIN-05).
         DOCUMENTO.write_text(texto, encoding="utf-8", newline="\n")
         print(f"escrito {DOCUMENTO}")
-        DOCUMENTO_HY8.write_text(generar_hy8(V.correr_juego()),
-                                 encoding="utf-8", newline="\n")
+        DOCUMENTO_HY8.write_text(
+            generar_hy8(V.correr_juego(),
+                        V.correr_juego(juego_con_perfil())),
+            encoding="utf-8", newline="\n")
         print(f"escrito {DOCUMENTO_HY8}")
     else:
         sys.stdout.write(texto)

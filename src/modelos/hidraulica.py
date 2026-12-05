@@ -353,6 +353,16 @@ class ControlSalida:
     numeral: str = "Sec. 4.3"
 
 
+# --- perfil-hy8 (fichas EA-03 y T11-04) --- Los dos valores del criterio
+# 'metodo_control_salida' [A]: las dos opciones que HY-8 ofrece para el
+# control de salida (HDS-5 3.a ed., num. 3.5.3, pag. impresa 3.39): repetir
+# la solucion del nomograma --la aproximacion h_o de la Sec. 4.3, con las
+# reglas de E-A-- o calcular el perfil de la lamina en el barril.
+METODO_SALIDA_APROXIMACION = "aproximacion_hds5"
+METODO_SALIDA_PERFIL = "perfil_hy8"
+METODOS_CONTROL_SALIDA = (METODO_SALIDA_APROXIMACION, METODO_SALIDA_PERFIL)
+
+
 @dataclass(frozen=True)
 class PerfilLamina:
     """
@@ -434,6 +444,30 @@ class PerfilLamina:
     `rungs` es el numero de escalones de la escalera en el parametro propio
     de la seccion (`tolerancias.PASOS_PERFIL_LAMINA`): precision numerica,
     no un valor de proyecto.
+
+    --- perfil-hy8 (fichas EA-03 y T11-04) --- `metodo` es el valor del
+    criterio 'metodo_control_salida' [A] con que se resolvio el punto, y
+    decide que carga de salida es la EFECTIVA:
+
+        `METODO_SALIDA_APROXIMACION` (el valor de archivo, la linea base)
+            las reglas de E-A de arriba: la aproximacion es el metodo desde
+            HW_aprox/D = 0.75, con el remanso como comprobacion que manda en
+            la banda de cautela si pide mas carga.
+        `METODO_SALIDA_PERFIL`
+            el perfil SUSTITUYE a la aproximacion en todo el rango, que es la
+            opcion de perfiles de HY-8 (HDS-5 3.a ed., num. 3.5.3, pag.
+            impresa 3.39): el HW de salida es el remanso cuando alcanza la
+            entrada y, cuando no la alcanza --barril supercritico, donde la
+            fuente calcula perfiles de control de entrada--,
+            `HW_tirante_salida_m` = H + y_salida - S·L: la ecuacion de la
+            Sec. 4.3 con el tirante de la frontera del perfil en lugar de
+            h_o = max(TW, (y_c + D)/2). Es la carga de salida que HY-8
+            imprime en esos puntos (corrida del autor, A-01, A-02 y B-01:
+            `docs/validacion_hy8.md`); no impone carga si no es positiva.
+
+    `HW_tirante_salida_m` viaja siempre que se calcula (la memoria la
+    imprime con los dos metodos); solo la lee `HW_efectivo_m` con el del
+    perfil.
     """
 
     tipo: TipoDePerfil
@@ -455,9 +489,23 @@ class PerfilLamina:
     cautela_aproximacion: bool        # HW_aproximado/D < 1.2: la banda de cautela
     rungs: int                        # escalones de la escalera
     estaciones: Tuple[Tuple[float, float], ...] = ()
+    # --- perfil-hy8 --- el criterio 'metodo_control_salida' con que se
+    # resolvio, y la carga H + y_salida - S·L (ver el docstring). Con default:
+    # los constructores de antes de esta rama siguen siendo validos y dan la
+    # conducta de la linea base.
+    metodo: str = METODO_SALIDA_APROXIMACION
+    HW_tirante_salida_m: Optional[float] = None   # m - H + y_salida - S·L
 
     def __post_init__(self) -> None:
         # Guardias de coherencia interna, forma MAT-D13: en positivo y negadas.
+        if self.metodo not in METODOS_CONTROL_SALIDA:
+            raise ValueError(
+                f"PerfilLamina: metodo de control de salida desconocido "
+                f"({self.metodo!r}); se espera uno de {METODOS_CONTROL_SALIDA}")
+        if self.usa_perfil and self.HW_tirante_salida_m is None:
+            raise ValueError(
+                "PerfilLamina: con el metodo del perfil hace falta la carga "
+                "H + y_salida - S·L del barril que el remanso no remonta")
         if not 0 <= self.fraccion_llena <= 1:
             raise ValueError(
                 f"PerfilLamina: la fraccion llena ({self.fraccion_llena!r}) no "
@@ -473,6 +521,28 @@ class PerfilLamina:
                 "PerfilLamina: bajo 0.75 la aproximacion esta tambien bajo 1.2")
 
     @property
+    def usa_perfil(self) -> bool:
+        """
+        --- perfil-hy8 --- True con el criterio 'metodo_control_salida' en
+        `METODO_SALIDA_PERFIL`: el perfil es el METODO del control de salida
+        en todo el rango de HW/D y la aproximacion de la Sec. 4.3 se imprime
+        sin competir (HDS-5 num. 3.5.3, la opcion de perfiles de HY-8).
+        """
+        return self.metodo == METODO_SALIDA_PERFIL
+
+    @property
+    def aproximacion_descartada(self) -> bool:
+        """
+        --- perfil-hy8 --- True cuando la aproximacion h_o NO es la carga de
+        salida del punto por ninguna de las dos razones que la retiran: el
+        metodo declarado es el perfil (`usa_perfil`) o, con la aproximacion
+        como metodo, HW_aprox/D < 0.75 (`sustituye_aproximacion`, pag. 3.24).
+        Es lo que leen las banderas de h_o y el paso 4.3c, que juzgan la
+        aproximacion solo cuando se usa.
+        """
+        return self.usa_perfil or self.sustituye_aproximacion
+
+    @property
     def comprobacion_manda(self) -> bool:
         """
         True cuando, en la banda de cautela (0.75 <= HW_aprox/D < 1.2), el
@@ -483,8 +553,12 @@ class PerfilLamina:
         adversarial), en 165 de 228 combinaciones de la banda el remanso
         superaba a la aproximacion, hasta +34 mm (+5 %). Por eso en la banda
         el HW efectivo es el MAYOR de los dos (v8 §4.3, nota de E-A).
+
+        Con el metodo del perfil (`usa_perfil`) es siempre False: el remanso
+        no comprueba a la aproximacion, la sustituye.
         """
-        return (self.cautela_aproximacion and not self.sustituye_aproximacion
+        return (not self.usa_perfil
+                and self.cautela_aproximacion and not self.sustituye_aproximacion
                 and self.HW_remanso_m is not None
                 and self.HW_remanso_m > self.HW_aproximado_m)
 
@@ -497,7 +571,18 @@ class PerfilLamina:
         resto; `None` si la aproximacion no se usa y el remanso no alcanza la
         entrada --el control de salida no impone carga alguna y gobierna la
         entrada--.
+
+        --- perfil-hy8 --- Con el metodo del perfil (`usa_perfil`): el
+        remanso si alcanza la entrada; si no, `HW_tirante_salida_m` (H +
+        y_salida - S·L, la carga que HY-8 imprime en el barril supercritico)
+        cuando es positiva, y `None` si no lo es.
         """
+        if self.usa_perfil:
+            if self.HW_remanso_m is not None:
+                return self.HW_remanso_m
+            if self.HW_tirante_salida_m > 0:
+                return self.HW_tirante_salida_m
+            return None
         if self.sustituye_aproximacion:
             return self.HW_remanso_m
         if self.comprobacion_manda:
@@ -516,7 +601,12 @@ class PerfilLamina:
         «Control») y la memoria (fila «Control gobernante» de las dos vistas)
         la lean de un solo sitio; hasta T-12 vivia en `cli.salida_no_se_forma`
         y la memoria imprimia la aproximacion descartada como «salida».
+
+        --- perfil-hy8 --- Con el metodo del perfil, cuando ni el remanso
+        alcanza la entrada ni H + y_salida - S·L es positiva.
         """
+        if self.usa_perfil:
+            return self.HW_efectivo_m is None
         return self.sustituye_aproximacion and self.HW_remanso_m is None
 
 
