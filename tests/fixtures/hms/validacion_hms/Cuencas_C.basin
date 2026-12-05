@@ -1,0 +1,637 @@
+Basin: Cuencas_C
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Version: 4.12
+     Filepath Separator: \
+     Unit System: Metric
+     Missing Flow To Zero: No
+     Enable Flow Ratio: No
+     Compute Local Flow At Junctions: No
+     Unregulated Output Required: No
+
+     Enable Sediment Routing: No
+End:
+
+Subbasin: 0+200
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 0.0
+     Canvas Y: 1000.0
+     Area: 0.011156
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 30.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 5.1122
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Subbasin: 0+320
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 1000.0
+     Canvas Y: 1000.0
+     Area: 0.022031
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 25.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 12.2754
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Subbasin: E-03
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 2000.0
+     Canvas Y: 1000.0
+     Area: 0.020469
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 25.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 10.3498
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Subbasin: 0+776
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 3000.0
+     Canvas Y: 1000.0
+     Area: 0.019978
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 30.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 11.3586
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Subbasin: 1+100
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 4000.0
+     Canvas Y: 1000.0
+     Area: 0.322969
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 30.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 30.7200
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Subbasin: 1+490
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 5000.0
+     Canvas Y: 1000.0
+     Area: 0.047969
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 45.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 9.1459
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Subbasin: 1+552
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 6000.0
+     Canvas Y: 1000.0
+     Area: 0.023900
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 50.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 10.4126
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Subbasin: 1+680
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 7000.0
+     Canvas Y: 1000.0
+     Area: 0.031719
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 50.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 3.2428
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Subbasin: 1+822
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 8000.0
+     Canvas Y: 1000.0
+     Area: 0.014507
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 50.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 10.1532
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Subbasin: 1+979
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 9000.0
+     Canvas Y: 1000.0
+     Area: 0.028520
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 50.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 24.0174
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Subbasin: 2+055
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 10000.0
+     Canvas Y: 1000.0
+     Area: 0.032279
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 60.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 23.9951
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Subbasin: E-10
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 11000.0
+     Canvas Y: 1000.0
+     Area: 0.372656
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 55.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 53.0052
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Subbasin: 2+576
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 12000.0
+     Canvas Y: 1000.0
+     Area: 0.024139
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 60.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 22.2418
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Subbasin: 2+820
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 13000.0
+     Canvas Y: 1000.0
+     Area: 0.041228
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 50.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 34.8058
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Subbasin: E-15
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 14000.0
+     Canvas Y: 1000.0
+     Area: 0.120000
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 45.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 22.8243
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Subbasin: 3+480
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 15000.0
+     Canvas Y: 1000.0
+     Area: 0.063336
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 50.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 24.0577
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Subbasin: 3+660
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 16000.0
+     Canvas Y: 1000.0
+     Area: 0.199375
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 50.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 36.9564
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Subbasin: 3+920
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 17000.0
+     Canvas Y: 1000.0
+     Area: 0.096875
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 25.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 19.1018
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Subbasin: 4+080
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 18000.0
+     Canvas Y: 1000.0
+     Area: 0.021562
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 30.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 2.1124
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Subbasin: 4+205
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 19000.0
+     Canvas Y: 1000.0
+     Area: 0.005572
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 75.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 1.4422
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Subbasin: 4+396
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Canvas X: 20000.0
+     Canvas Y: 1000.0
+     Area: 0.013993
+
+     Discretization: None
+     File: Cuencas_C.sqlite
+
+     Canopy: None
+     Allow Simultaneous Precip Et: No
+     Plant Uptake Method: None
+
+     Surface: None
+
+     LossRate: Initial+Constant
+     Percent Impervious Area: 75.0000
+     Initial Loss: 1000.0
+     Constant Loss Rate: 0.0
+
+     Transform: SCS
+     Lag: 2.7295
+     Unitgraph Type: STANDARD
+
+     Baseflow: None
+End:
+
+Basin Layer Properties:
+     Element Layer:
+          Name: Icons
+          Layer shown: Yes
+     End Layer:
+End:
+
+Basin Spatial Properties:
+End:
+
+Basin Schematic Properties:
+     Last View N: NaN
+     Last View S: NaN
+     Last View W: NaN
+     Last View E: NaN
+     Maximum View N: NaN
+     Maximum View S: NaN
+     Maximum View W: NaN
+     Maximum View E: NaN
+     Extent Method: Elements
+     Buffer: 0
+     Draw Icons: Yes
+     Draw Icon Labels: Name
+     Draw Map Objects: No
+     Draw Gridlines: No
+     Draw Flow Direction: No
+     Draw HillShade Layer: Yes
+     Draw Elevation Layer: Yes
+     Elevation Layer Color Palette: Gray Scale
+     Ignore Elevation Color Ramp Scale: No
+     Use Interpolated Color Ramp for Elevation Layer: Yes
+     Color Ramp Opacity Level for Elevation Layer: 33.0
+     Fix Element Locations: No
+     Fix Hydrologic Order: No
+End:

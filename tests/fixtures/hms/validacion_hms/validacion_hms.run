@@ -1,0 +1,72 @@
+Run: Run_Cuencas_CN
+     Default Description: Yes
+     Log File: Run_Cuencas_CN.log
+     DSS File: Run_Cuencas_CN.dss
+     Is Save Spatial Results: No
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Last Execution Date: 5 December 2026
+     Last Execution Time: 18:31:51
+     Basin: Cuencas_CN
+     Precip: Lluvia_TR35
+     Control: Control_48h
+     Save State Type: None
+     Time-Series Output: Save All
+     Time Series Results Manager Start:
+     Time Series Results Manager End:
+End:
+
+Run: Run_Cuencas_C
+     Default Description: Yes
+     Log File: Run_Cuencas_C.log
+     DSS File: Run_Cuencas_C.dss
+     Is Save Spatial Results: No
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Last Execution Date: 5 December 2026
+     Last Execution Time: 18:33:13
+     Basin: Cuencas_C
+     Precip: Lluvia_TR35
+     Control: Control_48h
+     Save State Type: None
+     Time-Series Output: Save All
+     Time Series Results Manager Start:
+     Time Series Results Manager End:
+End:
+
+Run: Run_Embalses_CN
+     Default Description: Yes
+     Log File: Run_Embalses_CN.log
+     DSS File: Run_Embalses_CN.dss
+     Is Save Spatial Results: No
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Last Execution Date: 5 December 2026
+     Last Execution Time: 18:33:23
+     Basin: Embalses_CN
+     Precip: Lluvia_TR35
+     Control: Control_48h
+     Save State Type: None
+     Time-Series Output: Save All
+     Time Series Results Manager Start:
+     Time Series Results Manager End:
+End:
+
+Run: Run_Embalses_C
+     Default Description: Yes
+     Log File: Run_Embalses_C.log
+     DSS File: Run_Embalses_C.dss
+     Is Save Spatial Results: No
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Last Execution Date: 5 December 2026
+     Last Execution Time: 18:53:15
+     Basin: Embalses_C
+     Precip: Lluvia_TR35
+     Control: Control_48h
+     Save State Type: None
+     Time-Series Output: Save All
+     Time Series Results Manager Start:
+     Time Series Results Manager End:
+End:
+

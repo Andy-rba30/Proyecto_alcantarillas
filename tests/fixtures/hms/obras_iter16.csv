@@ -1,0 +1,23 @@
+# Obras A de la iteracion 16 (diseño vigente), escritas por construir_proyecto.py obras desde tabla_final.md, puntos_criticos_unificado.csv, datos_externos_proyecto.json (iter16/entradas) y entradas_salidas_obras.csv (lado de entrada). n_max: el de la regla de doble n.
+id,pk_m,Q_app_m3s,seccion,forma,ancho_m,alto_m,material,n_max,L_m,fondo_entrada,fondo_salida,HW_app_m,cota_TW,cota_rasante,cota_afectacion,entra_por,pie_entrada_o,como_queda
+0+200,200.0,0.17,"Ø 0,90",circular,0.9,0.9,Concreto reforzado (borde biselado a 45 grados),0.013,31.92,11.99,11.899,0.34,12.182,14.0,12.336,este,17.0,dimensionada por la app
+0+320,320.0,0.148,"Ø 0,90",circular,0.9,0.9,Concreto reforzado (borde biselado a 45 grados),0.013,24.23,11.824,11.779,0.32,12.069,15.479,12.223,oeste,-12.9,dimensionada por la app
+E-03,586.0,0.156,"Ø 0,90",circular,0.9,0.9,Concreto reforzado (borde biselado a 45 grados),0.013,21.21,12.334,12.065,0.3,12.444,14.87,13.234,este,10.6,dimensionada por la app
+0+776,776.0,0.171,"Ø 0,90",circular,0.9,0.9,Concreto reforzado (borde biselado a 45 grados),0.013,19.09,11.881,11.866,0.35,12.023,13.838,12.359,este,10.7,dimensionada por la app
+1+100,1100.0,1.357,"marco 2,00 × 0,90",cajon,2.0,0.9,Concreto reforzado,0.015,20.5,11.3,11.233,0.61,11.728,13.7,12.1,este,10.8,dimensionada por la app con la sección fijada (banco e20)
+1+490,1490.0,0.72,"marco 1,50 × 0,90",cajon,1.5,0.9,Concreto reforzado,0.015,21.17,11.55,11.236,0.45,11.578,14.05,12.055,este,11.2,dimensionada por la app
+1+552,1552.0,0.362,"marco 1,20 × 0,60",cajon,1.2,0.6,Concreto reforzado,0.015,19.09,11.8,11.75,0.38,12.086,13.74,12.194,este,10.4,dimensionada por la app con la sección fijada (banco e20)
+1+680,1680.0,1.137,"cajón 2,00 × 0,80 (losa 0,25)",cajon,2.0,0.8,Concreto reforzado,0.015,60.0,11.63,11.45,0.55,12.014,13.6,13.944,este,29.0,"solución propia (propuesta § 6.1), comprobada en la app; Q de la app"
+1+822,1822.0,0.224,"Ø 0,90",circular,0.9,0.9,Concreto reforzado (borde biselado a 45 grados),0.013,21.3,11.45,11.4,0.39,11.627,14.125,12.161,este,11.2,dimensionada por la app
+1+979,1979.0,0.237,"Ø 0,90",circular,0.9,0.9,Concreto reforzado (borde biselado a 45 grados),0.013,19.82,11.45,11.255,0.38,11.518,13.558,12.0,este,10.4,dimensionada por la app
+2+055,2055.0,0.322,"Ø 0,90",circular,0.9,0.9,Concreto reforzado (borde biselado a 45 grados),0.013,19.38,11.746,11.685,0.48,12.119,13.775,13.105,este,10.5,dimensionada por la app
+E-10,2153.0,1.994,"marco 5,50 × 0,80",cajon,5.5,0.8,Concreto reforzado,0.015,20.52,12.0,11.517,0.37,12.011,14.199,12.388,este,10.9,dimensionada por la app
+2+576,2576.0,0.254,"Ø 0,90",circular,0.9,0.9,Concreto reforzado (borde biselado a 45 grados),0.013,22.61,12.142,12.142,0.47,12.525,15.279,12.8,este,12.2,dimensionada por la app
+2+820,2820.0,0.265,"marco 1,20 × 0,60",cajon,1.2,0.6,Concreto reforzado,0.015,19.09,12.75,12.737,0.31,12.961,14.706,13.184,oeste,-10.1,dimensionada por la app con la sección fijada (banco e20)
+E-15,2972.0,0.93,"marco 4,00 × 0,90",cajon,4.0,0.9,Concreto reforzado,0.015,20.23,12.85,12.786,0.43,13.251,15.16,13.295,este,10.9,dimensionada por la app
+3+480,3480.0,0.526,"marco 1,50 × 0,80",cajon,1.5,0.8,Concreto reforzado,0.015,19.11,13.156,13.119,0.45,13.533,15.106,13.7,oeste,-10.6,dimensionada por la app con la sección fijada (banco e20)
+3+660,3660.0,1.231,"marco 4,00 × 0,80",cajon,4.0,0.8,Concreto reforzado,0.015,19.8,13.551,13.45,0.33,13.764,15.7,13.902,oeste,-10.7,dimensionada por la app con la sección fijada (banco e20)
+3+920,3920.0,0.473,"marco 1,50 × 0,90",cajon,1.5,0.9,Concreto reforzado,0.015,21.42,13.57,13.55,0.38,13.801,16.3,14.012,oeste,-12.8,dimensionada por la app con la sección fijada (banco e20)
+4+080,4080.0,0.491,"Ø 0,90",circular,0.9,0.9,Concreto reforzado (borde biselado a 45 grados),0.013,20.36,13.497,13.328,0.57,13.71,15.8,14.5,este,10.8,dimensionada por la app
+4+205,4205.0,0.317,"TMC Ø 0,90 con caja de entrada de 1,3 m",otra,,,TMC galvanizada,0.015,44.0,15.2,13.4,,13.71,16.4,17.535,,,solución propia (propuesta § 6.2); Q de la app
+4+396,4396.0,0.797,"cajón 1,50 × 0,60 (losa 0,20)",cajon,1.5,0.6,Concreto reforzado,0.015,21.7,13.64,13.53,,13.71,15.1,18.417,este,14.7,solución propia (propuesta § 6.3); Q de la app
