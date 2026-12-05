@@ -1,6 +1,6 @@
 # Validación estructural externa: el marco contra SAP2000 y el cabezal contra GEO5
 
-> **DOCUMENTO GENERADO — no se edita a mano.** Lo escribe `python -m tests.apoyo.validacion_estructural --escribir` y `tests/test_validacion_estructural.py` lo regenera y lo compara. Las cifras de la app salen de la corrida en proceso de cada obra con sus entradas en `tests/fixtures/validacion_estructural/obra_*`; las de SAP2000, de `corrida_sap2000.json`, que escribe el conductor por la OAPI; las de GEO5, de `corrida_geo5.json`, que llena el autor con la hoja de la sección 5. La diferencia y el juicio los calcula este generador.
+> **DOCUMENTO GENERADO — no se edita a mano.** Lo escribe `python -m tests.apoyo.validacion_estructural --escribir` y `tests/test_validacion_estructural.py` lo regenera y lo compara. Las cifras de la app salen de la corrida en proceso de cada obra con sus entradas en `tests/fixtures/validacion_estructural/obra_*`; las de SAP2000, de `corrida_sap2000.json`, que escribe el conductor por la OAPI; las de GEO5, de `corrida_geo5.json`, que se llena a mano con lo que GEO5 imprime al correr la hoja de la sección 5 (GEO5 no tiene interfaz programable). La diferencia y el juicio los calcula este generador.
 
 ## 1. Qué se valida y qué no
 
@@ -172,7 +172,7 @@ SAP2000 pide estribos (A_v/s = 1187 mm²/m por metro) en las secciones de borde 
 
 ## 5. GEO5: hoja de entrada paso a paso
 
-GEO5 no tiene interfaz programable: la corrida la hace el autor con esta hoja, y registra lo que GEO5 imprime en `tests/fixtures/validacion_estructural/corrida_geo5.json` (versión, fecha y, por obra y muro, los campos de la sección 6). Los archivos de GEO5 se guardan en `tests/fixtures/validacion_estructural/geo5/` con el nombre indicado. Todo es por metro de muro.
+GEO5 no tiene interfaz programable: la corrida se hace en pantalla con esta hoja, y lo que GEO5 imprime se registra en `tests/fixtures/validacion_estructural/corrida_geo5.json` (versión, fecha y, por obra y muro, los campos de la sección 6). Los archivos de GEO5 se guardan en `tests/fixtures/validacion_estructural/geo5/` con el nombre indicado. Todo es por metro de muro.
 
 **Lo común a las cuatro corridas** (programa «Muro en voladizo» de GEO5 2026):
 
@@ -255,30 +255,45 @@ La app, con el mismo muro: K_A = 0.2542 por la cuña de Culmann sobre la superfi
 
 ## 6. GEO5: comparación
 
-**La corrida de GEO5 no está registrada todavía** (`corrida_geo5.json` en blanco). Las cifras de la app quedan abajo; la diferencia y el juicio salen solos al registrar la corrida y regenerar este documento.
+Corrida de GEO5 2026 (Muro en voladizo), versión 2026.77 (64 bit, licencia Educational), del 2026-12-05; configuración: Estandar - Factores de seguridad (ASD); presion activa Coulomb, pasiva Caquot-Kerisel (sin resistencia frontal); cuna de tierra siempre vertical; excentricidad permitida 0.333; SF vuelco, deslizamiento y portante 1.50; sobrecarga superficial, variable; tension en la base por rectangulo (Meyerhof); R = la admisible de la app (GEO5 la divide ademas por 1.50, que no se usa para juzgar).
 
 | Obra | Muro | Magnitud | App | GEO5 | Dif. | Juicio | Causa |
 |---|---|---|---|---|---|---|---|
-| 1+100 | cabezal | FS al vuelco | 2.955 | — | — | pendiente de la corrida |  |
-| 1+100 | cabezal | FS al deslizamiento | 1.828 | — | — | pendiente de la corrida |  |
-| 1+100 | cabezal | Tension en la base (sigma = N/(B - 2e)) (kPa) | 56.49 | — | — | pendiente de la corrida |  |
-| 1+100 | cabezal | Empuje activo horizontal del suelo (sin la sobrecarga ni el agua; bajo el freatico, con el peso sumergido) (kN/m) | 21.90 | — | — | pendiente de la corrida |  |
-| 1+100 | cabezal | B minima que cumple en GEO5 (FS >= 1.5), en pasos de 0.10 m de talon (m) | 2.152 | — | — | pendiente de la corrida |  |
-| 1+100 | alero | FS al vuelco | 4.896 | — | — | pendiente de la corrida |  |
-| 1+100 | alero | FS al deslizamiento | 2.987 | — | — | pendiente de la corrida |  |
-| 1+100 | alero | Tension en la base (sigma = N/(B - 2e)) (kPa) | 77.97 | — | — | pendiente de la corrida |  |
-| 1+100 | alero | Empuje activo horizontal del suelo (sin la sobrecarga ni el agua; bajo el freatico, con el peso sumergido) (kN/m) | 21.96 | — | — | pendiente de la corrida |  |
-| 1+100 | alero | B minima que cumple en GEO5 (FS >= 1.5), en pasos de 0.10 m de talon (m) | 2.652 | — | — | pendiente de la corrida |  |
-| D1 | cabezal | FS al vuelco | 3.058 | — | — | pendiente de la corrida |  |
-| D1 | cabezal | FS al deslizamiento | 2.083 | — | — | pendiente de la corrida |  |
-| D1 | cabezal | Tension en la base (sigma = N/(B - 2e)) (kPa) | 91.57 | — | — | pendiente de la corrida |  |
-| D1 | cabezal | Empuje activo horizontal del suelo (sin la sobrecarga ni el agua; bajo el freatico, con el peso sumergido) (kN/m) | 86.77 | — | — | pendiente de la corrida |  |
-| D1 | cabezal | B minima que cumple en GEO5 (FS >= 1.5), en pasos de 0.10 m de talon (m) | 4.730 | — | — | pendiente de la corrida |  |
-| D1 | alero | FS al vuelco | 4.462 | — | — | pendiente de la corrida |  |
-| D1 | alero | FS al deslizamiento | 3.770 | — | — | pendiente de la corrida |  |
-| D1 | alero | Tension en la base (sigma = N/(B - 2e)) (kPa) | 116.04 | — | — | pendiente de la corrida |  |
-| D1 | alero | Empuje activo horizontal del suelo (sin la sobrecarga ni el agua; bajo el freatico, con el peso sumergido) (kN/m) | 86.77 | — | — | pendiente de la corrida |  |
-| D1 | alero | B minima que cumple en GEO5 (FS >= 1.5), en pasos de 0.10 m de talon (m) | 6.330 | — | — | pendiente de la corrida |  |
+| 1+100 | cabezal | FS al vuelco | 2.955 | 4.750 | +60.8 % | DISCREPANCIA | GEO5 cuenta como estabilizante el peso de la sobrecarga sobre el talon (19.4 kN/m) y la app no (LS_v = 0 en volteo y deslizamiento); sin el, GEO5 da 3.99; el resto: GEO5 inclina el empuje 31.6° sobre el plano virtual y la app 22.78° (mas componente vertical, que estabiliza, y menos horizontal), y la sobrecarga empuja 10.6 kN/m en GEO5, inclinada, y 13.3 en la app, horizontal. La app queda del lado seguro (ficha VE-EST-03) |
+| 1+100 | cabezal | FS al deslizamiento | 1.828 | 2.720 | +48.8 % | DISCREPANCIA | GEO5 cuenta como estabilizante el peso de la sobrecarga sobre el talon (19.4 kN/m) y la app no (LS_v = 0 en volteo y deslizamiento); sin el, GEO5 da 2.30; el resto: GEO5 inclina el empuje 31.6° sobre el plano virtual y la app 22.78° (mas componente vertical, que estabiliza, y menos horizontal), y la sobrecarga empuja 10.6 kN/m en GEO5, inclinada, y 13.3 en la app, horizontal. La app queda del lado seguro (ficha VE-EST-03) |
+| 1+100 | cabezal | Tension en la base (sigma = N/(B - 2e)) (kPa) | 56.49 | 57.96 | +2.6 % | coincide |  |
+| 1+100 | cabezal | Empuje activo horizontal del suelo (sin la sobrecarga ni el agua; bajo el freatico, con el peso sumergido) (kN/m) | 21.90 | 20.27 | -7.4 % | difiere, se explica | el empuje TOTAL coincide (23.80 kN/m en GEO5 y 23.75 en la app, +0.2 %); GEO5 lo inclina 31.6° sobre el plano virtual vertical y la app delta = 22.78°, y eso cambia la componente horizontal |
+| 1+100 | cabezal | B minima que cumple en GEO5 (FS >= 1.5), en pasos de 0.10 m de talon (m) | 2.152 | 1.352 | -37.2 % | coincide | la B de la app cumple en GEO5; en la app la B anterior de la grilla (2.05 m) no cumplia E3-LRFD.est.s: la B la fija el marco LRFD (o el sismo), que GEO5 en factores de seguridad no repite |
+| 1+100 | alero | FS al vuelco | 4.896 | 7.520 | +53.6 % | DISCREPANCIA | GEO5 cuenta como estabilizante el peso de la sobrecarga sobre el talon (35.4 kN/m) y la app no (LS_v = 0 en volteo y deslizamiento); sin el, GEO5 da 6.22; el resto: GEO5 inclina el empuje 31.6° sobre el plano virtual y la app 22.78° (mas componente vertical, que estabiliza, y menos horizontal), y la sobrecarga empuja 10.8 kN/m en GEO5, inclinada, y 12.7 en la app, horizontal. La app queda del lado seguro (ficha VE-EST-03) |
+| 1+100 | alero | FS al deslizamiento | 2.987 | 4.290 | +43.6 % | DISCREPANCIA | GEO5 cuenta como estabilizante el peso de la sobrecarga sobre el talon (35.4 kN/m) y la app no (LS_v = 0 en volteo y deslizamiento); sin el, GEO5 da 3.53; el resto: GEO5 inclina el empuje 31.6° sobre el plano virtual y la app 22.78° (mas componente vertical, que estabiliza, y menos horizontal), y la sobrecarga empuja 10.8 kN/m en GEO5, inclinada, y 12.7 en la app, horizontal. La app queda del lado seguro (ficha VE-EST-03) |
+| 1+100 | alero | Tension en la base (sigma = N/(B - 2e)) (kPa) | 77.97 | 75.86 | -2.7 % | coincide |  |
+| 1+100 | alero | Empuje activo horizontal del suelo (sin la sobrecarga ni el agua; bajo el freatico, con el peso sumergido) (kN/m) | 21.96 | 20.49 | -6.7 % | difiere, se explica | el empuje TOTAL coincide (24.06 kN/m en GEO5 y 23.82 en la app, +1.0 %); GEO5 lo inclina 31.6° sobre el plano virtual vertical y la app delta = 22.78°, y eso cambia la componente horizontal |
+| 1+100 | alero | B minima que cumple en GEO5 (FS >= 1.5), en pasos de 0.10 m de talon (m) | 2.652 | 1.052 | -60.3 % | coincide | la B de la app cumple en GEO5; en la app la B anterior de la grilla (2.55 m) no cumplia E3-LRFD.est.s.alero.100: la B la fija el marco LRFD (o el sismo), que GEO5 en factores de seguridad no repite |
+| D1 | cabezal | FS al vuelco | 3.058 | 6.170 | +101.8 % | DISCREPANCIA | GEO5 cuenta como estabilizante el peso de la sobrecarga sobre el talon (34.2 kN/m) y la app no (LS_v = 0 en volteo y deslizamiento); sin el, GEO5 da 5.71; el resto: GEO5 inclina el empuje 32.5° sobre el plano virtual y la app 22.78° (mas componente vertical, que estabiliza, y menos horizontal), y la sobrecarga empuja 14.9 kN/m en GEO5, inclinada, y 17.5 en la app, horizontal; la app suma el agua del trasdos (13.5 kN/m) sin el agua de delante, que GEO5 equilibra con el mismo nivel a los dos lados. La app queda del lado seguro (ficha VE-EST-03) |
+| D1 | cabezal | FS al deslizamiento | 2.083 | 3.090 | +48.4 % | DISCREPANCIA | GEO5 cuenta como estabilizante el peso de la sobrecarga sobre el talon (34.2 kN/m) y la app no (LS_v = 0 en volteo y deslizamiento); sin el, GEO5 da 2.85; el resto: GEO5 inclina el empuje 32.5° sobre el plano virtual y la app 22.78° (mas componente vertical, que estabiliza, y menos horizontal), y la sobrecarga empuja 14.9 kN/m en GEO5, inclinada, y 17.5 en la app, horizontal; la app suma el agua del trasdos (13.5 kN/m) sin el agua de delante, que GEO5 equilibra con el mismo nivel a los dos lados. La app queda del lado seguro (ficha VE-EST-03) |
+| D1 | cabezal | Tension en la base (sigma = N/(B - 2e)) (kPa) | 91.57 | 92.54 | +1.1 % | coincide |  |
+| D1 | cabezal | Empuje activo horizontal del suelo (sin la sobrecarga ni el agua; bajo el freatico, con el peso sumergido) (kN/m) | 86.77 | 80.59 | -7.1 % | difiere, se explica | el empuje TOTAL coincide (95.56 kN/m en GEO5 y 94.11 en la app, +1.5 %); GEO5 lo inclina 32.5° sobre el plano virtual vertical y la app delta = 22.78°, y eso cambia la componente horizontal |
+| D1 | cabezal | B minima que cumple en GEO5 (FS >= 1.5), en pasos de 0.10 m de talon (m) | 4.730 | 2.630 | -44.4 % | coincide | la B de la app cumple en GEO5; en la app la B anterior de la grilla (4.63 m) no cumplia E1-LRFD.sis.s: la B la fija el marco LRFD (o el sismo), que GEO5 en factores de seguridad no repite |
+| D1 | alero | FS al vuelco | 4.462 | 11.690 | +162.0 % | DISCREPANCIA | GEO5 cuenta como estabilizante el peso de la sobrecarga sobre el talon (62.5 kN/m) y la app no (LS_v = 0 en volteo y deslizamiento); sin el, GEO5 da 10.78; el resto: GEO5 inclina el empuje 32.5° sobre el plano virtual y la app 22.78° (mas componente vertical, que estabiliza, y menos horizontal), y la sobrecarga empuja 14.9 kN/m en GEO5, inclinada, y 17.5 en la app, horizontal; la app suma el agua del trasdos (13.5 kN/m) sin el agua de delante, que GEO5 equilibra con el mismo nivel a los dos lados. La app queda del lado seguro (ficha VE-EST-03) |
+| D1 | alero | FS al deslizamiento | 3.770 | 5.290 | +40.3 % | DISCREPANCIA | GEO5 cuenta como estabilizante el peso de la sobrecarga sobre el talon (62.5 kN/m) y la app no (LS_v = 0 en volteo y deslizamiento); sin el, GEO5 da 4.85; el resto: GEO5 inclina el empuje 32.5° sobre el plano virtual y la app 22.78° (mas componente vertical, que estabiliza, y menos horizontal), y la sobrecarga empuja 14.9 kN/m en GEO5, inclinada, y 17.5 en la app, horizontal; la app suma el agua del trasdos (13.5 kN/m) sin el agua de delante, que GEO5 equilibra con el mismo nivel a los dos lados. La app queda del lado seguro (ficha VE-EST-03) |
+| D1 | alero | Tension en la base (sigma = N/(B - 2e)) (kPa) | 116.04 | 118.33 | +2.0 % | coincide |  |
+| D1 | alero | Empuje activo horizontal del suelo (sin la sobrecarga ni el agua; bajo el freatico, con el peso sumergido) (kN/m) | 86.77 | 80.59 | -7.1 % | difiere, se explica | el empuje TOTAL coincide (95.56 kN/m en GEO5 y 94.11 en la app, +1.5 %); GEO5 lo inclina 32.5° sobre el plano virtual vertical y la app delta = 22.78°, y eso cambia la componente horizontal |
+| D1 | alero | B minima que cumple en GEO5 (FS >= 1.5), en pasos de 0.10 m de talon (m) | 6.330 | 2.030 | -67.9 % | coincide | la B de la app cumple en GEO5; en la app la B anterior de la grilla (6.23 m) no cumplia E3-LRFD.sis.s.alero.100: la B la fija el marco LRFD (o el sismo), que GEO5 en factores de seguridad no repite |
+
+**Los FS, desarmados.** GEO5 lista las fuerzas que entran en su verificación; con ellas se separa lo que cambia el FS. El análisis [2] de cada archivo es el mismo muro con la sobrecarga sobre el talón con coeficiente 0, que es lo que la app hace en volteo y deslizamiento (`LS_v = 0`).
+
+| Obra | Muro | FS vuelco app | GEO5 | GEO5 sin LS sobre el talón | FS desliz. app | GEO5 | GEO5 sin LS sobre el talón | Empuje total app / GEO5 (kN/m) | Inclinación app / GEO5 | Sobrecarga, empuje H app / GEO5 (kN/m) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1+100 | cabezal | 2.95 | 4.75 | 3.99 | 1.83 | 2.72 | 2.30 | 23.75 / 23.80 | 22.78° / 31.6° | 13.33 / 10.59 |
+| 1+100 | alero | 4.90 | 7.52 | 6.22 | 2.99 | 4.29 | 3.53 | 23.82 / 24.06 | 22.78° / 31.6° | 12.73 / 10.84 |
+| D1 | cabezal | 3.06 | 6.17 | 5.71 | 2.08 | 3.09 | 2.85 | 94.11 / 95.56 | 22.78° / 32.5° | 17.54 / 14.89 |
+| D1 | alero | 4.46 | 11.69 | 10.78 | 3.77 | 5.29 | 4.85 | 94.11 / 95.56 | 22.78° / 32.5° | 17.54 / 14.89 |
+
+Lo que se lee en la tabla:
+
+- **La tensión en la base coincide** en los cuatro muros (±3 %) y el **empuje total también** (≤ 2 %): el suelo, la geometría y la cuña de la app son los de GEO5.
+- **Los FS de GEO5 son mayores, y ninguno es menor que el de la app.** La mayor parte viene de tres decisiones de la app, todas del lado seguro: (1) no cuenta el peso de la sobrecarga sobre el talón en volteo y deslizamiento (AASHTO C11.5.6: la sobrecarga viva sobre el talón no estabiliza); (2) aplica el empuje sobre el plano virtual con delta = 22.78° (el de la cara del muro), donde GEO5 usa unos 32°, más componente vertical que estabiliza; y (3) lleva la sobrecarga como empuje horizontal uniforme K_A·q·h en toda la altura del plano, sin componente vertical. En D1 se suma (4): la app empuja con el agua del trasdós sin restar la de delante, que GEO5 anula con el mismo nivel a los dos lados.
+- **La B mínima de GEO5 es menor que la de la app en los cuatro muros**: la B de la app cumple en GEO5. La diferencia es la esperada: GEO5 juzga el estado estático en ASD y la app fija B con LRFD y con sismo (lista de abajo). Ninguna corrida obliga a cambiar el cálculo; las decisiones (1) a (4) quedan en la ficha VE-EST-03.
 
 **Lo que fija la zapata B en la app** (la B anterior de su grilla, rechazada):
 
@@ -293,6 +308,7 @@ GEO5 en factores de seguridad juzga el estado estático en ASD; la app decide co
 
 - **VE-EST-01**: el cortante del pórtico suma |V| por caso.
 - **VE-EST-02**: la reacción lineal del suelo frente a Winkler.
+- **VE-EST-03**: la estabilidad del cabezal en ASD queda por debajo de GEO5 (sobrecarga sobre el talón, inclinación del empuje, empuje de la sobrecarga y agua de delante).
 
 ## 8. Cómo se regenera
 

@@ -702,11 +702,73 @@ def filas_geo5(obra: str, geo5: dict) -> List[dict]:
                          "GEO5 pide una zapata MAYOR que la de la app")
             else:
                 j = juicio(dif)
-                causa = leido.get("notas", "")
+                causa = ("" if j == JUICIO_COINCIDE
+                         else _causa_geo5(campo, muro, leido))
+                if leido.get("notas"):
+                    causa = "; ".join(x for x in (causa, leido["notas"]) if x)
             filas.append({"muro": m, "campo": rotulo, "unidad": unidad,
                           "app": app, "geo5": ext, "dif": dif, "juicio": j,
                           "causa": causa})
     return filas
+
+
+def _inclinacion_geo5(leido: dict) -> float:
+    """Angulo (grados) con que GEO5 aplica el empuje activo sobre el plano
+    virtual vertical por el extremo del talon (sus dos componentes)."""
+    f = leido["fuerzas"]
+    return math.degrees(math.atan2(f["empuje_activo_V"],
+                                   f["empuje_activo_H"]))
+
+
+def _empuje_total(muro: dict, leido: dict) -> Tuple[float, float]:
+    """El empuje activo TOTAL (sin descomponer) de la app y de GEO5."""
+    f = leido["fuerzas"]
+    app = muro["cargas"]["EH.h"]["H"] / math.cos(
+        math.radians(muro["empuje"]["delta"]))
+    return app, math.hypot(f["empuje_activo_H"], f["empuje_activo_V"])
+
+
+def _causa_geo5(campo: str, muro: dict, leido: dict) -> str:
+    """Por que GEO5 y la app difieren en `campo`, con las cifras de los dos
+    (las fuerzas que GEO5 lista en «Verif. de Equilibrio» y las cargas de la
+    combinacion ASD de la app)."""
+    if "fuerzas" not in leido:
+        return ""
+    f = leido["fuerzas"]
+    cargas = muro["cargas"]
+    delta = muro["empuje"]["delta"]
+    ang = _inclinacion_geo5(leido)
+    if campo == "empuje_activo_horizontal_kN_m":
+        p_app, p_geo5 = _empuje_total(muro, leido)
+        return (f"el empuje TOTAL coincide ({p_geo5:.2f} kN/m en GEO5 y "
+                f"{p_app:.2f} en la app, {_pct(diferencia(p_app, p_geo5))}); "
+                f"GEO5 lo inclina {ang:.1f}° sobre el plano virtual vertical "
+                f"y la app delta = {delta:.2f}°, y eso cambia la componente "
+                "horizontal")
+    if campo in ("FS_vuelco", "FS_deslizamiento"):
+        sin = leido["sin_sobrecarga_sobre_el_talon"][campo]
+        partes = [
+            f"GEO5 cuenta como estabilizante el peso de la sobrecarga sobre "
+            f"el talon ({f['sobrecarga_sobre_el_talon_V']:.1f} kN/m) y la app "
+            "no (LS_v = 0 en volteo y deslizamiento); sin el, GEO5 da "
+            f"{sin:.2f}",
+            f"el resto: GEO5 inclina el empuje {ang:.1f}° sobre el plano "
+            f"virtual y la app {delta:.2f}° (mas componente vertical, que "
+            "estabiliza, y menos horizontal), y la sobrecarga empuja "
+            f"{f['sobrecarga_empuje_H']:.1f} kN/m en GEO5, inclinada, y "
+            f"{cargas['LS.h']['H']:.1f} en la app, horizontal"]
+        if "WA.h" in cargas and not f.get("presion_de_agua_H"):
+            partes.append(
+                f"la app suma el agua del trasdos ({cargas['WA.h']['H']:.1f} "
+                "kN/m) sin el agua de delante, que GEO5 equilibra con el "
+                "mismo nivel a los dos lados")
+        return "; ".join(partes) + ". La app queda del lado seguro (ficha VE-EST-03)"
+    if campo == "tension_base_kPa":
+        p = leido.get("portante", {})
+        if p.get("M_centro", 0.0) < 0 and p.get("e") == 0.0:
+            return ("GEO5 toma e = 0 cuando la resultante cae hacia el talon "
+                    f"(M = {p['M_centro']:.2f} kN·m/m) y reparte N/B")
+    return ""
 
 
 def _gobierna_b(muro: dict) -> str:
@@ -751,8 +813,9 @@ def generar() -> str:
       "cifras de la app salen de la corrida en proceso de cada obra con sus "
       "entradas en `tests/fixtures/validacion_estructural/obra_*`; las de "
       "SAP2000, de `corrida_sap2000.json`, que escribe el conductor por la "
-      "OAPI; las de GEO5, de `corrida_geo5.json`, que llena el autor con la "
-      "hoja de la sección 5. La diferencia y el juicio los calcula este "
+      "OAPI; las de GEO5, de `corrida_geo5.json`, que se llena a mano con lo "
+      "que GEO5 imprime al correr la hoja de la sección 5 (GEO5 no tiene "
+      "interfaz programable). La diferencia y el juicio los calcula este "
       "generador.")
     A("")
     A("## 1. Qué se valida y qué no")
@@ -969,8 +1032,8 @@ def generar() -> str:
     # --- 5. GEO5 -----------------------------------------------------------
     A("## 5. GEO5: hoja de entrada paso a paso")
     A("")
-    A("GEO5 no tiene interfaz programable: la corrida la hace el autor con "
-      "esta hoja, y registra lo que GEO5 imprime en "
+    A("GEO5 no tiene interfaz programable: la corrida se hace en pantalla con "
+      "esta hoja, y lo que GEO5 imprime se registra en "
       "`tests/fixtures/validacion_estructural/corrida_geo5.json` (versión, "
       "fecha y, por obra y muro, los campos de la sección 6). Los archivos "
       "de GEO5 se guardan en `tests/fixtures/validacion_estructural/geo5/` "
@@ -1086,6 +1149,56 @@ def generar() -> str:
               + f" | {_n(f['app'], cif)} | {_n(f['geo5'], cif)} | "
               f"{_pct(f['dif'])} | {f['juicio']} | {f['causa']} |")
     A("")
+    if registrada:
+        A("**Los FS, desarmados.** GEO5 lista las fuerzas que entran en su "
+          "verificación; con ellas se separa lo que cambia el FS. El análisis "
+          "[2] de cada archivo es el mismo muro con la sobrecarga sobre el "
+          "talón con coeficiente 0, que es lo que la app hace en volteo y "
+          "deslizamiento (`LS_v = 0`).")
+        A("")
+        A("| Obra | Muro | FS vuelco app | GEO5 | GEO5 sin LS sobre el talón "
+          "| FS desliz. app | GEO5 | GEO5 sin LS sobre el talón "
+          "| Empuje total app / GEO5 (kN/m) | Inclinación app / GEO5 "
+          "| Sobrecarga, empuje H app / GEO5 (kN/m) |")
+        A("|---|---|---|---|---|---|---|---|---|---|---|")
+        for obra in OBRAS:
+            datos = correr_obra(obra).cabezal
+            for m in MUROS_GEO5:
+                muro, leido = datos[m], geo5["obras"][obra][m]
+                sin = leido["sin_sobrecarga_sobre_el_talon"]
+                p_app, p_geo5 = _empuje_total(muro, leido)
+                A(f"| {obra} | {m} | {muro['E2_ASD'][0]:.2f} | "
+                  f"{leido['FS_vuelco']:.2f} | {sin['FS_vuelco']:.2f} | "
+                  f"{muro['E3_ASD'][0]:.2f} | {leido['FS_deslizamiento']:.2f} "
+                  f"| {sin['FS_deslizamiento']:.2f} | {p_app:.2f} / "
+                  f"{p_geo5:.2f} | {muro['empuje']['delta']:.2f}° / "
+                  f"{_inclinacion_geo5(leido):.1f}° | "
+                  f"{muro['cargas']['LS.h']['H']:.2f} / "
+                  f"{leido['fuerzas']['sobrecarga_empuje_H']:.2f} |")
+        A("")
+        A("Lo que se lee en la tabla:")
+        A("")
+        A("- **La tensión en la base coincide** en los cuatro muros (±3 %) y "
+          "el **empuje total también** (≤ 2 %): el suelo, la geometría y la "
+          "cuña de la app son los de GEO5.")
+        A("- **Los FS de GEO5 son mayores, y ninguno es menor que el de la "
+          "app.** La mayor parte viene de tres decisiones de la app, todas "
+          "del lado seguro: (1) no cuenta el peso de la sobrecarga sobre el "
+          "talón en volteo y deslizamiento (AASHTO C11.5.6: la sobrecarga "
+          "viva sobre el talón no estabiliza); (2) aplica el empuje sobre el "
+          "plano virtual con delta = 22.78° (el de la cara del muro), donde "
+          "GEO5 usa unos 32°, más componente vertical que estabiliza; y (3) "
+          "lleva la sobrecarga como empuje horizontal uniforme K_A·q·h en "
+          "toda la altura del plano, sin componente vertical. En D1 se suma "
+          "(4): la app empuja con el agua del trasdós sin restar la de "
+          "delante, que GEO5 anula con el mismo nivel a los dos lados.")
+        A("- **La B mínima de GEO5 es menor que la de la app en los cuatro "
+          "muros**: la B de la app cumple en GEO5. La diferencia es la "
+          "esperada: GEO5 juzga el estado estático en ASD y la app fija B "
+          "con LRFD y con sismo (lista de abajo). Ninguna corrida obliga a "
+          "cambiar el cálculo; las decisiones (1) a (4) quedan en la ficha "
+          "VE-EST-03.")
+        A("")
     A("**Lo que fija la zapata B en la app** (la B anterior de su grilla, "
       "rechazada):")
     A("")
@@ -1103,6 +1216,9 @@ def generar() -> str:
     A("")
     A("- **VE-EST-01**: el cortante del pórtico suma |V| por caso.")
     A("- **VE-EST-02**: la reacción lineal del suelo frente a Winkler.")
+    A("- **VE-EST-03**: la estabilidad del cabezal en ASD queda por debajo de "
+      "GEO5 (sobrecarga sobre el talón, inclinación del empuje, empuje de la "
+      "sobrecarga y agua de delante).")
     A("")
     A("## 8. Cómo se regenera")
     A("")

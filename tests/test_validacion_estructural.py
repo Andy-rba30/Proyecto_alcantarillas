@@ -14,7 +14,10 @@ Lo que se comprueba:
   4. donde manda la resistencia, el acero de SAP2000 coincide con el de la
      app; y toda fila fuera de la banda lleva su causa;
   5. la plantilla de GEO5 tiene las dos obras y los dos muros, y sin la
-     corrida registrada el documento no juzga.
+     corrida registrada el documento no juzga;
+  6. con la corrida de GEO5 registrada: la tension en la base coincide, la B
+     de la app cumple en GEO5, ningun FS de la app pasa al de GEO5 (VE-EST-03)
+     y toda diferencia lleva su causa.
 
 Las corridas de la app (dos obras, en proceso) tardan del orden de un
 minuto: los tests que las piden son `lento`.
@@ -163,6 +166,53 @@ def test_sin_la_corrida_de_geo5_no_hay_juicio():
     for obra in VE.OBRAS:
         for f in VE.filas_geo5(obra, geo5):
             assert f["juicio"] == VE.JUICIO_PENDIENTE and f["geo5"] is None
+
+
+def test_la_corrida_de_geo5_trae_version_fecha_y_sus_archivos():
+    geo5 = VE.leer_geo5()
+    assert geo5["version"] and geo5["fecha"] and geo5["configuracion"]
+    for obra in VE.OBRAS:
+        for m in VE.MUROS_GEO5:
+            leido = geo5["obras"][obra][m]
+            for campo, *_ in VE.CAMPOS_GEO5:
+                assert leido[campo] is not None, (obra, m, campo)
+            assert (VE.FIXTURES / leido["archivo"]).is_file(), leido["archivo"]
+
+
+@lento
+def test_geo5_y_la_app_dan_la_misma_tension_en_la_base():
+    geo5 = VE.leer_geo5()
+    for obra in VE.OBRAS:
+        for f in VE.filas_geo5(obra, geo5):
+            if f["campo"].startswith("Tension"):
+                assert f["juicio"] == VE.JUICIO_COINCIDE, (obra, f)
+
+
+@lento
+def test_ningun_fs_de_la_app_es_mayor_que_el_de_geo5():
+    """VE-EST-03: la app es mas conservadora; si un dia da MAS que GEO5,
+    con o sin la sobrecarga sobre el talon, algo cambio y hay que mirarlo."""
+    geo5 = VE.leer_geo5()
+    for obra in VE.OBRAS:
+        datos = VE.correr_obra(obra).cabezal
+        for m in VE.MUROS_GEO5:
+            leido = geo5["obras"][obra][m]
+            sin = leido["sin_sobrecarga_sobre_el_talon"]
+            for campo, cod in (("FS_vuelco", "E2_ASD"),
+                               ("FS_deslizamiento", "E3_ASD")):
+                app = datos[m][cod][0]
+                assert app <= sin[campo] <= leido[campo], (obra, m, campo)
+
+
+@lento
+def test_la_b_de_la_app_cumple_en_geo5_y_toda_diferencia_lleva_causa():
+    geo5 = VE.leer_geo5()
+    for obra in VE.OBRAS:
+        for f in VE.filas_geo5(obra, geo5):
+            if f["campo"].startswith("B minima"):
+                assert f["geo5"] <= f["app"], (obra, f)
+            if f["juicio"] != VE.JUICIO_COINCIDE:
+                assert f["causa"], (obra, f)
 
 
 @lento

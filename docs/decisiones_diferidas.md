@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **423** fichas del documento (`87` cerradas, `157` abiertas/parciales, `179` diferidas/declaradas).
+> Tabla derivada automáticamente de las **424** fichas del documento (`87` cerradas, `157` abiertas/parciales, `180` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -487,6 +487,7 @@ registro.
 | SUITE-01 | Los dos anexos más lentos reparten sus corridas en procesos | cerrada |
 | VE-EST-01 | El cortante del pórtico suma el \|V\| de cada caso: exceso de conservadurismo en las paredes | diferida / declarada |
 | VE-EST-02 | La reacción lineal del suelo bajo el marco frente al pórtico sobre resortes (Winkler) | diferida / declarada |
+| VE-EST-03 | La estabilidad del cabezal en ASD queda por debajo de GEO5: cuatro decisiones del lado seguro | diferida / declarada |
 
 ---
 
@@ -10872,8 +10873,10 @@ impreso que no es de cálculo: la huella de los criterios.
 La validación del marco contra SAP2000 24.2 (`docs/validacion_estructural.md`,
 generador `tests/apoyo/validacion_estructural.py`) reprodujo el análisis del
 pórtico sin diferencia en los momentos (modelo igual a la app) y encontró dos
-cosas que no son defectos del análisis pero sí del lado del criterio. Ninguna
-cambia el cálculo todavía: quedan aquí para que el dueño decida.
+cosas que no son defectos del análisis pero sí del lado del criterio; la del
+cabezal contra GEO5 2026 reprodujo la tensión en la base y el empuje total y
+dejó una tercera. Ninguna cambia el cálculo todavía: quedan aquí para que el
+dueño decida.
 
 ## VE-EST-01 · El cortante del pórtico suma el |V| de cada caso: exceso de conservadurismo en las paredes
 
@@ -10918,3 +10921,35 @@ cambia el cálculo todavía: quedan aquí para que el dueño decida.
   sensibilidad, o la envolvente de las dos hipótesis en el armado. Mientras
   tanto, el barrido de ks de `docs/validacion_estructural.md` es la medida.
 - **Dónde vive:** `src/modulos/M8_estructural.py::_reaccion_del_suelo`
+
+## VE-EST-03 · La estabilidad del cabezal en ASD queda por debajo de GEO5: cuatro decisiones del lado seguro
+
+- **Qué se difirió:** GEO5 2026 (Muro en voladizo, factores de seguridad) con
+  el mismo muro, el mismo suelo y la misma sobrecarga da, en el cabezal de
+  salida y la franja del arranque del alero de 1+100 y D1, la MISMA tensión
+  en la base (±3 %) y el mismo empuje total (≤ 2 %), pero FS al vuelco y al
+  deslizamiento entre 1.4 y 2.6 veces los de la app (1+100 cabezal: 4.75 y
+  2.72 frente a 2.95 y 1.83; D1 alero: 11.69 y 5.29 frente a 4.46 y 3.77).
+  La diferencia sale de cuatro decisiones de `cargas_del_cabezal` y
+  `combinaciones_de_estabilidad`, todas del lado seguro: (1) en volteo y
+  deslizamiento la sobrecarga viva sobre el talón no estabiliza (`LS_v = 0`;
+  GEO5 la cuenta: sin ella sus FS bajan a 3.99 y 2.30 en 1+100); (2) el
+  empuje sobre el plano virtual vertical va con delta = 22.78°, el de la cara
+  del muro, donde GEO5 usa unos 32°; (3) la sobrecarga empuja como K_A·q·h
+  horizontal en toda la altura del plano (13.3 kN/m en 1+100 frente a 10.6
+  inclinados en GEO5); (4) con el freático sobre la base (D1) la app empuja
+  con el agua del trasdós (13.5 kN/m) sin restar la de delante, que con el
+  mismo nivel a los dos lados la anula. La B mínima de GEO5 es menor que la
+  de la app en los cuatro muros (1.35, 1.05, 2.63 y 2.03 m frente a 2.15,
+  2.65, 4.73 y 6.33): la B de la app cumple en GEO5 y la fija LRFD o el sismo.
+- **Por qué:** (1) es la práctica de AASHTO (C11.5.6, figura de las cargas
+  de un muro en voladizo: la sobrecarga viva sobre el talón no se cuenta como
+  resistente); (2) a (4) son simplificaciones conservadoras. Ninguna mueve la
+  B de la iteración 16, que decide el marco LRFD o el sismo, no el ASD.
+- **Qué haría falta:** si el dueño quiere el ASD menos conservador: (2) la
+  inclinación del empuje sobre el plano virtual como la de la cuña de Culmann
+  (o beta, AASHTO C3.11.5.3); (3) la sobrecarga con su componente vertical;
+  (4) el agua de delante como empuje favorable cuando el nivel de delante es
+  el de diseño (no en el desembalse rápido). (1) se queda. Repetir la línea
+  base y `docs/validacion_estructural.md`. Decisión del dueño.
+- **Dónde vive:** `src/modulos/M9_cabezal/estabilidad_cargas.py::combinaciones_de_estabilidad`
