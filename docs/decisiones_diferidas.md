@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **421** fichas del documento (`87` cerradas, `157` abiertas/parciales, `177` diferidas/declaradas).
+> Tabla derivada automáticamente de las **422** fichas del documento (`87` cerradas, `157` abiertas/parciales, `178` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -485,6 +485,7 @@ registro.
 | WIN-04 | Ronda 4 de Windows: geometría escalada en tests UI-4/VE-5, ruta nativa en c5, tope de ext5 y PDFs binarios en Normas | cerrada |
 | WIN-05 | Observaciones de la auditoría de v2.0.0: codificación en `proceso/`, medida de `import cli` sin compilación y oráculo de ppp | cerrada |
 | SUITE-01 | Los dos anexos más lentos reparten sus corridas en procesos | cerrada |
+| HMS-01 | Almacenamiento aguas arriba del terraplén: criterio declarable para reducir el caudal que pasa por la obra (propuesto, sin implementar) | diferida / declarada |
 
 ---
 
@@ -10864,3 +10865,27 @@ impreso que no es de cálculo: la huella de los criterios.
 - **Qué haría falta:** nada. La pared la fija ahora `medidas`: bajarla más pide más
   núcleos. Si la memoria no alcanza para dos repartos, bajar la variable de entorno.
 - **Dónde vive:** `tests/apoyo/procesos.py::repartir`
+
+## HMS-01 · Almacenamiento aguas arriba del terraplén: criterio declarable para reducir el caudal que pasa por la obra (propuesto, sin implementar)
+
+- **Qué se difirió:** la app dimensiona cada obra A con el pico de la cuenca, como si el
+  agua pasara por la alcantarilla en cuanto llega al terraplén. La validación con HEC-HMS
+  4.12 (`docs/validacion_hms.md`, §6) transita el hidrograma por un embalse con la curva
+  cota-volumen que el terraplén crea aguas arriba (MDT del dron) y la alcantarilla vigente
+  como salida, y mide cuánto baja el pico. Se propone, SIN implementarlo, un criterio
+  `almacenamiento_aguas_arriba` (`[A]`, expediente): `no_considerar` (hoy, por omisión) o
+  `transito_por_embalse` (el caudal de la obra es el pico de salida del tránsito de nivel
+  del hidrograma del racional por la curva declarada, con la propia obra como salida).
+- **Por qué:** con el hidrograma de la app la reducción pasa del 10 % en 17 de 18 obras
+  con embalse (13 % en E-10 a 97 % en 0+200, §6.2) y no considerarla sobredimensiona.
+  Pero aprovecharla es decisión de diseño, no corrección: el agua almacenada sube aguas
+  arriba (con el CN, E-10 pasa 0,12 m su cota de afectación). Condiciones que la app comprobaría: (1) la cota máxima
+  del embalse no pasa `cota_afectacion_aguas_arriba_msnm`; (2) la curva es la que CREA el
+  terraplén, con origen `[S]` declarado; (3) el evento extremo sigue con el pico de la
+  cuenca (el embalse de una tormenta larga puede llegar lleno).
+- **Qué haría falta para cerrarlo:** que el dueño acepte el criterio y su forma; la curva
+  cota-volumen por obra como dato externo con su trazabilidad; el tránsito (Puls) en
+  `MH_hidrologia`, que vuelve iterativa la búsqueda de sección porque la descarga depende
+  de ella; y contrastarlo con HMS en las obras de §6.2 con la tolerancia de §4. Mientras
+  no se declare, el diseño vigente no cambia.
+- **Dónde vive:** `tests/apoyo/validacion_hms.py::reduccion_por_almacenamiento`

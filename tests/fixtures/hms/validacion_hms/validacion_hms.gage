@@ -1,0 +1,26 @@
+Gage Manager: validacion_hms
+     Version: 4.12
+     Filepath Separator: \
+End:
+
+Gage: DP_TR35
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Reference Height Units: Meters
+     Reference Height: 10.0
+     Gage Type: Precipitation
+     Precipitation Type: Incremental
+     Units: MM
+     Data Type: PER-CUM
+     Data Source Type: External DSS
+     Variant: Variant-1
+       Last Variant Modified Date: 5 December 2026
+       Last Variant Modified Time: 12:00:00
+       Default Variant: Yes
+       DSS File Name: lluvia.dss
+       DSS Pathname: //DP_TR35/PRECIP-INC//1MIN/APP/
+       Start Time: 1 January 2000, 00:01
+       End Time: 3 January 2000, 00:00
+     End Variant: Variant-1
+End:
+

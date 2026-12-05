@@ -1,0 +1,4 @@
+# Los DSS los vuelve a escribir correr_hms.py (entradas) o HMS (resultados).
+*.dss
+*.out
+*.sqlite
