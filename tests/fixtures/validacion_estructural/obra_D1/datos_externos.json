@@ -1,0 +1,43 @@
+{
+ "_advertencia": "Datos externos del proyecto para --datos-externos, vigentes desde la iteración 16 (05/12/2026). Los escribe la cadena de DISEÑO ALCANTARILLAS/CORRIDAS_CIERRE_FINAL/cadena_entradas.py; la historia de cada dato está en DISEÑO ALCANTARILLAS/INFORME_ITERACIONES_CIERRE_DISEÑO_ALCANTARILLAS.md. Familia C: seccion_receptor_medida de 2 Esviaje/datos_externos_familia_C.json (sección medida del canal; C8-L2 y C9-L2 con la sección y el caudal de la mediana de los canales vecinos medidos). Su pendiente S es la adoptada de 2 Esviaje/pendientes_canales_adoptadas.csv (MDT y Manning; la del cuadro de campo era una estimación local) y con ella van desnivel_perfil_canal_m = S × L de la corrida y S_conducto. El sentido del agua de los ocho cruces C es el declarado por la red de riego y drenaje (2 Esviaje/sentido_declarado_canales.csv, D-58): fija el lado de la entrada y no cambia ninguno de estos datos. luz_m: ancho del marco en D1 (4,00), 1+680 (2,00), 4+396 (1,50), E-15 y 3+660 (4,00) y E-10 (5,50), diámetro en 4+205 (0,90); en el resto, 3,00 m como cota superior del ancho del cruce (separa alcantarilla de puente, MC-HHD 4.1.1.3.1). licuefaccion_ems: presunción del lado seguro de la propuesta de drenaje integral (ver su contraste con la norma). ancho_derecho_via_m (21 obras A): DG-2018 304.07.02 y Tabla 304.09 (Primera Clase, 25 m mínimo + 5 m desde el pie del terraplén o el borde de la obra), de ESTUDIOS BASE/HIDROLOGÍA/04 DRENAJE INTEGRAL/resultados/derecho_via_obras.csv (derecho_via_obras.py); en 4+396 son 53,0 m. cota_afectacion_aguas_arriba_msnm: en 18 obras A, máx(terreno del MDT del dron en el límite del derecho de vía del lado de entrada, crecida natural sin vía W0) + 0,30 m; en 1+680, 4+205 y 4+396 (obras con cotas propias), el terreno en ese límite (18,417 en 4+396). TW_evento_extremo_m (21 A) y Q_evento_extremo_m3s/TW_evento_extremo_m (8 C): V8 con TR_evento_extremo = 100 años; las A y el dren D1 con Q100 = Q35 × 1,8345 (razón P24(100)/P24(35) = 1,8345 de la Log Pearson III × 1,13 de Bernal, declarada en la sesión desde la Iteración 14) y la crecida del bajo; los canales de riego, a sección llena (ESTUDIOS BASE/HIDROLOGÍA/04 DRENAJE INTEGRAL/tw_obras.py). Cierre del diseño y Cierre final (03/12/2026 en adelante, tw_obras.py --escribir-externos): S_conducto, borde libre y carga de velocidad de los canales, suelo_fundacion, conducto_marco_del_punto y espesor_pared_cajon_del_punto_m.",
+ "globales": {
+  "luz_m": 3.0,
+  "licuefaccion_ems": {
+   "resultado": "licua",
+   "Mw": 8.0,
+   "periodo_retorno_anios": 1000,
+   "mitigacion": "Reemplazo del suelo de fundación bajo cada alcantarilla: 0,60 m de afirmado de la cantera Sojo (GW) compactado al 95 % del Proctor modificado, 0,50 m más ancho que la obra a cada lado, sobre geotextil no tejido; losa de fondo continua en los cajones y juntas flexibles en los tubos.",
+   "documento": "INFORME_PROPUESTA_DRENAJE_INTEGRAL, sección Contraste con la norma",
+   "fecha": "2026-12-02",
+   "metodo": "Presunción del lado seguro sin ensayos SPT/CPT: zona sísmica 4 (E.030), nivel freático de 1,3 a 2,3 m (calicatas C-1 a C-5) y suelos SP, SM y SP-SM saturados; CL y ML-CL con humedad natural mayor que el límite líquido (IP 7 a 14), susceptibles según Bray y Sancio (2006). AASHTO LRFD 10.5.4.2."
+  }
+ },
+ "puntos": {
+  "D1": {
+   "desnivel_perfil_canal_m": 0.008,
+   "seccion_receptor_medida": {
+    "b_m": 1.8,
+    "z_HV": 0.7,
+    "S": 0.00022,
+    "n": 0.027,
+    "altura_total_m": 3.0
+   },
+   "luz_m": 4.0,
+   "Q_evento_extremo_m3s": 9.172,
+   "TW_evento_extremo_m": 3.0,
+   "suelo_fundacion": {
+    "cohesivo": false,
+    "c_kpa": 0.0,
+    "phi_grados": 34.0,
+    "gamma_kn_m3": 21.0
+   },
+   "S_conducto": 0.000229,
+   "espesor_pared_cajon_del_punto_m": 0.4,
+   "carga_velocidad_canal_m": 0.018,
+   "embocadura_cajon_del_punto": {
+    "carta": "cajon_concreto_aleta_45_d043",
+    "ke": "cajon_aletas_30_75_redondeado"
+   }
+  }
+ }
+}

@@ -1,0 +1,9 @@
+# SAP2000 escribe junto a cada modelo su bitacora y sus resultados: se
+# versionan solo el modelo (.sdb) y su exportacion de texto (.$2k).
+*.LOG
+*.OUT
+*.ico
+*.Y*
+*.K_*
+*.msh
+*.lock
