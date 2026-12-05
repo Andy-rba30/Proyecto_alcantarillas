@@ -1,6 +1,6 @@
 # Validación con HY-8: procedimiento y corrida del autor (T-11)
 
-> **DOCUMENTO GENERADO — no se edita a mano.** Lo escribe `python -m tests.apoyo.validacion_externa --escribir` y `tests/test_t11_validacion_externa.py` lo regenera y lo compara. §1 a §5 dicen qué entradas de cada punto hay que cargar en HY-8, qué salida comparar y con qué tolerancia. §6 y §7 traen **la corrida que el autor hizo con HY-8 8.0.1.2 (build del 18 de febrero de 2025) el 2026-11-28**: las cifras de HY-8 son las que HY-8 imprimió (`tests/fixtures/corrida_hy8.py`), y la diferencia y el juicio los calcula este generador contra las cifras del programa del commit que lo regenera. Las entradas son las de la corrida del juego de la validación integral, que son **DATOS DE PRUEBA, NO DEL PROYECTO** (`tests/fixtures/juego_validacion_integral.py`).
+> **DOCUMENTO GENERADO — no se edita a mano.** Lo escribe `python -m tests.apoyo.validacion_externa --escribir` y `tests/test_t11_validacion_externa.py` lo regenera y lo compara. §1 a §5 dicen qué entradas de cada punto hay que cargar en HY-8, qué salida comparar y con qué tolerancia. §6 y §7 traen **la corrida que el autor hizo con HY-8 8.0.1.2 (build del 18 de febrero de 2025) el 2026-11-28**: las cifras de HY-8 son las que HY-8 imprimió (`tests/fixtures/corrida_hy8.py`), y la diferencia y el juicio los calcula este generador contra las cifras del programa del commit que lo regenera. §8 repite la comparación de la carga de control de salida con el criterio `metodo_control_salida` = `perfil_hy8` (fichas EA-03 y T11-04). Las entradas son las de la corrida del juego de la validación integral, que son **DATOS DE PRUEBA, NO DEL PROYECTO** (`tests/fixtures/juego_validacion_integral.py`).
 
 ## 1. Qué se valida y qué no
 
@@ -61,7 +61,7 @@ Una tabla por punto. La columna HY-8 es la lectura de su «Culvert Summary Table
 | Tirante normal, n máx. (m) | 0.627 | 0.625 | -0.36 | informativo |
 | Tirante crítico (m) | 0.640 | 0.640 | +0.02 | informativo |
 
-**A-01, HW control de salida (m).** Causa identificada: el tirante de salida h_o de HW = H + h_o − S·L. El programa usa la aproximación del HDS-5, h_o = max(TW, (d_c + D)/2) = (0.640 + 0.900)/2 = 0.770 m; HY-8 calcula el perfil del barril y su tirante de salida es el crítico, d_c = 0.640 m. La diferencia entre las dos, (D − d_c)/2 = 0.130 m, es la de las cargas, 0.131 m. Con HW/D = 1.10, entre 0.75 y 1.2, la fuente admite la aproximación con cautela: «If a more accurate headwater is necessary, backwater calculations (Section 3.5) should be used to check the result from the approximate method» (HDS-5 3.ª ed., núm. 3.3.3, pág. impresa 3.24, PDF 106; hoja de ruta §4.3, `NOR-HDS-05`). HY-8 hace ese cálculo. El programa queda del lado seguro (carga mayor) y esta carga no gobierna el punto: el control y la carga que gobierna coinciden.
+**A-01, HW control de salida (m).** Causa identificada: el tirante de salida h_o de HW = H + h_o − S·L. El programa usa la aproximación del HDS-5, h_o = max(TW, (d_c + D)/2) = (0.640 + 0.900)/2 = 0.770 m; HY-8 calcula el perfil del barril y su tirante de salida es el crítico, d_c = 0.640 m. La diferencia entre las dos, (D − d_c)/2 = 0.130 m, es la de las cargas, 0.131 m. Con HW/D = 1.10, entre 0.75 y 1.2, la fuente admite la aproximación con cautela: «If a more accurate headwater is necessary, backwater calculations (Section 3.5) should be used to check the result from the approximate method» (HDS-5 3.ª ed., núm. 3.3.3, pág. impresa 3.24, PDF 106; hoja de ruta §4.3, `NOR-HDS-05`). HY-8 hace ese cálculo. El programa queda del lado seguro (carga mayor) y esta carga no gobierna el punto: el control y la carga que gobierna coinciden. Con el criterio `metodo_control_salida` = `perfil_hy8` el programa usa el tirante del perfil y la carga coincide con la de HY-8 (§8).
 
 ### A-02 — versión de HY-8: 8.0.1.2 (build del 18 de febrero de 2025) · fecha de la corrida: 2026-11-28 (obligatorios) · tipo de flujo: 1-S2n
 
@@ -107,4 +107,18 @@ Una tabla por punto. La columna HY-8 es la lectura de su «Culvert Summary Table
 - **La carga que gobierna, su HW/D y el tipo de control**: 12 de 12 comparaciones coinciden.
 - **Todas las magnitudes con veredicto**: coinciden 18; para explicar, 0; discrepancias, 1. Cada fila que no coincide lleva su causa debajo de su tabla.
 - **Sin veredicto o no comparables**: las velocidades que el programa no saca del mismo modo que HY-8 (§5, regla 4) y la carga de control de salida donde el programa no la forma (§4).
+
+## 8. Con el perfil en el barril (`metodo_control_salida` = `perfil_hy8`)
+
+La misma corrida de §3 con el criterio `metodo_control_salida` [A] declarado en `perfil_hy8` (el valor de archivo es `aproximacion_hds5`, el de §4 a §7). Con el perfil, la carga de control de salida es la del remanso por paso directo cuando alcanza la entrada (HDS-5 3.ª ed., pág. impresa 3.12) y, cuando no la alcanza —barril supercrítico, que la opción de perfiles de HY-8 calcula en control de entrada (núm. 3.5.3, pág. impresa 3.39)—, H + y_salida − S·L: la ecuación del paso 4.3 con el tirante de la frontera del perfil, max(TW, d_c), en lugar de h_o = max(TW, (d_c + D)/2). La diferencia y el juicio son los de §5, contra la carga con el perfil.
+
+| Punto | HW control de salida con la aproximación (m) | Con el perfil (m) | HY-8 (m) | Diferencia (%) | Juicio (§5) | Cómo sale con el perfil | HW que gobierna con la aproximación | Con el perfil | ¿Cambia lo que gobierna? | Sección con la aproximación / con el perfil |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A-01 | 0.993 | 0.863 | 0.863 | -0.07 | coincide | H + y_salida − S·L (el perfil S1 no alcanza la entrada) | 1.042 (entrada) | 1.042 (entrada) | no | Ø 0.90 m / Ø 0.90 m |
+| A-02 | no se forma | 0.314 | 0.314 | -0.03 | coincide | H + y_salida − S·L (el perfil S1 no alcanza la entrada) | 0.572 (entrada) | 0.572 (entrada) | no | Ø 0.90 m / Ø 0.90 m |
+| B-01 | no se forma | 0.118 | 0.119 | +0.42 | coincide | H + y_salida − S·L (el perfil S1 no alcanza la entrada) | 0.232 (entrada) | 0.232 (entrada) | no | Ø 0.90 m / Ø 0.90 m |
+| C-01 | 0.623 | 0.623 | 0.622 | -0.20 | coincide | remanso, perfil M2 | 0.623 (salida) | 0.623 (salida) | no | marco 1.20 × 0.90 m / marco 1.20 × 0.90 m |
+
+- **Carga de control de salida con el perfil**: coinciden 4 de 4 con HY-8 (§5, regla 1).
+- **Lo que gobierna**: no cambia en ningún punto: la carga que gobierna y el control son los de §6.
 

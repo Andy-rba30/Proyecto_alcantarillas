@@ -7,7 +7,7 @@
 > Si difieren, lo que hay que corregir es el cálculo o el registro, no
 > este archivo.
 >
-> **Sello.** Fecha de generación: 2026-12-04 · Commit del árbol de origen: `764882a` · Suite: 9450 passed, 30 skipped
+> **Sello.** Fecha de generación: 2026-12-05 · Commit del árbol de origen: `df036ce+cambios-sin-commit` · Suite: PROVISIONAL: 9450 passed, 30 skipped del sello anterior (df036ce); se re-sella con el par MEDIDO de perfil-hy8
 >
 > **Qué es una fila.** Una fórmula distinta que la corrida evaluó:
 > fase, módulo emisor (derivado del AST de `src/modulos/`, no de una
