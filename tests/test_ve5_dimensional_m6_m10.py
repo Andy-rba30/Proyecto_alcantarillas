@@ -60,6 +60,9 @@ UNIDADES_DE_M6_A_M10: Dict[str, Dim] = {
     # --- VE-7 (dictamen Fable, (i-c)) --- la quinta corrida: el s_xe del
     # cortante del armado (AASHTO 5.7.3.4.2) se imprime en pulgadas.
     "in": L,
+    # --- paso 5 --- el modulo de reaccion k_s de los resortes de Winkler
+    # del portico: presion por metro de asiento (fuerza por volumen).
+    "MN/m3": M / (L ** 2 * T ** 2),
 }
 
 
