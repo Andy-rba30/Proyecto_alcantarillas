@@ -5578,6 +5578,45 @@ DISTRIBUCION_COEF_PARALELO_SI = (DISTRIBUCION_COEF_PARALELO_PCT_PIE
                                  * PIE_EN_METROS ** 0.5)   # percent·m^0.5
 DISTRIBUCION_TOPE_PARALELO_PCT = 50.0
 
+# ---- [C] Paso 5: el portico sobre resortes de Winkler -----------------------
+# 5.4.2.5 «Poisson's Ratio» (pag. impresa 5-20, PDF 379; cita
+# AASHTO_LRFD_9.5.4.2.5): «Unless determined by physical tests, Poisson's
+# ratio may be assumed as 0.2 [...] for normal weight concrete with design
+# compressive strengths up to 15.0 ksi». Da el modulo de corte G = E/(2(1 +
+# nu)) de la deformacion por cortante del portico sobre resortes
+# (`M8._ModeloPortico` con `ApoyoWinkler`).
+POISSON_CONCRETO_AASHTO = 0.2
+NUMERAL_POISSON_CONCRETO = _reg.cita("AASHTO_LRFD_9.5.4.2.5").como_texto()
+
+# ---- [N] Paso 5: el modulo de reaccion k en funcion del CBR -----------------
+# Manual de Suelos (MTC), num. 14.1.1, «El suelo y el efecto de las capas de
+# apoyo (Kc)», pag. impresa 216 (PDF 217; cita MS.14.1.1#FIGURA_14_1): «para
+# el presente Manual se utilizará la alternativa que da AASHTO de utilizar
+# correlaciones directas que permiten obtener el coeficiente de reacción k en
+# función de la clasificación de suelos y el CBR; para el efecto se presenta
+# la siguiente figura». La Figura 14.1 («Correlación CBR y Módulo de Reacción
+# de la Sub rasante», de la PCA, 1971) es un abaco de escalas alineadas: el
+# CBR abajo y el k en MPa/m (y en kg/cm³) en la misma vertical.
+#
+# ES UNA LECTURA DE LA FIGURA, que el texto no transcribe. Como se leyo (paso
+# 5, 2026-12-06): la figura es una imagen (PDF 217, xref 1236, 933 x 796 px).
+# Las lineas verticales de la rejilla del CBR (2, 3, ..., 10, 15, 20, 25, 30,
+# 40, ..., 100) y las marcas de la escala de k en MPa/m se ubicaron por
+# columna de pixeles oscuros; cada fila de abajo es una marca de k con el CBR
+# de su vertical, interpolado en log CBR entre las dos lineas de rejilla que
+# la rodean. Tres marcas caen sobre una linea de la rejilla (40 en CBR 5, 50
+# en CBR 8 y 70 en CBR 20) y se leen exactas. La resolucion es de ~1 px: ~0.3
+# MPa/m en k y ~1 % en el CBR. Entre dos filas, `M8.modulo_de_reaccion_del_cbr`
+# interpola k lineal en log CBR, como esta trazada la escala del CBR.
+# (CBR %, k MPa/m), creciente en las dos columnas.
+FIGURA_14_1_MS_CBR_K_MPA_M = (
+    (2.18, 20.0), (3.27, 30.0), (5.00, 40.0), (8.00, 50.0), (12.5, 60.0),
+    (20.0, 70.0), (22.9, 80.0), (27.7, 90.0), (31.7, 100.0), (35.4, 110.0),
+    (44.8, 130.0), (54.7, 150.0), (71.6, 180.0), (84.7, 200.0),
+    (97.6, 220.0),
+)
+NUMERAL_FIGURA_14_1_MS = _reg.cita("MS.14.1.1#FIGURA_14_1").como_texto()
+
 # ---- [C] El perfil MINIMO del PE corrugado por diametro designado ---------
 # DERIVADO de la Table A12-11 de AASHTO LRFD (pag. 12-108, tabla
 # AASHTO_LRFD_9.TA12-11) y de la serie de M 294 (AASHTO_M294_TRAD.T7.2.2,
@@ -6941,8 +6980,9 @@ ES_REFUERZO_AASHTO_MPA = 29000.0 * KSI_EN_MPA                 # 29 000 ksi = 199
 # la ec. 5.4.2.4-1 con K1 = 1.0 («to be taken as 1.0 unless determined by
 # physical test») y el peso de la Tabla 3.5.1-1 para f'c <= 5.0 ksi, y la
 # fuente la da redondeada. En SI: Ec [MPa] = 2500·6.894757^0.67·f'c^0.33 =
-# 9115·f'c^0.33. Solo entra en la relacion modular n = Es/Ec de la tension
-# del acero en servicio (5.6.7).
+# 9115·f'c^0.33. Entra en la relacion modular n = Es/Ec de la tension del
+# acero en servicio (5.6.7) y, desde el paso 5, en la rigidez del portico
+# frente a los resortes de Winkler (`M8.apoyos_del_portico`).
 EC_EXPONENTE_AASHTO = 0.33
 EC_COEFICIENTE_AASHTO_SI = 2500.0 * KSI_EN_MPA ** (1 - EC_EXPONENTE_AASHTO)   # 2 500 ksi^0.67
 
