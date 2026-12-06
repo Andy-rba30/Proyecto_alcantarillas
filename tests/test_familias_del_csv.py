@@ -86,6 +86,13 @@ VALOR_DE_PRUEBA = {
     # VE-4c (KeyError en la C); la del caso patron del USBR.
     "seccion_cauce_aproximacion": {"b_m": 1.0, "z_HV": 1.5, "S": 0.006,
                                    "n": 0.035, "altura_total_m": 2.5},
+    # --- paso 4 --- la caja de entrada (Familias A y B: en la C no se
+    # aplica). Faltaba desde el paso 4 (KeyError en la C); la `_BUENA` de
+    # tests/test_caja_entrada.py.
+    "caja_entrada_del_punto": {"cota_borde_msnm": 14.5,
+                               "ancho_interior_m": 1.5,
+                               "largo_interior_m": 1.5,
+                               "alimentacion": "terreno", "espesor_m": 0.2},
 }
 
 
