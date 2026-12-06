@@ -322,6 +322,7 @@ from src.modulos.M5_verificaciones import (CRITERIO_PENDIENTE_MAXIMA,
                                        CRITERIO_RESGUARDO, cota_clave,
                                        cota_de_entrada,
                                        excepcion_losa_portante,
+                                       hw_del_resguardo,
                                        limites_de_pendiente,
                                        losa_portante_declarada,
                                        perfil_de_cobertura,
@@ -3155,7 +3156,9 @@ def compatibilidad_geometrica(*, punto: PuntoCritico, material: Material,
     proyeccion = longitud_calculada.proyeccion_taludes
 
     tamizado = tamizado_rasante(punto=punto, material=material,
-                                seccion=seccion, HW=resultado.HW)
+                                seccion=seccion,
+                                HW=hw_del_resguardo(punto=punto,
+                                                    resultado=resultado))
 
     entrada = cota_de_entrada(punto)
     caida = S * longitud

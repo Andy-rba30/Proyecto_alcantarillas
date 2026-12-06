@@ -699,6 +699,27 @@ def validar_embocadura_cajon_del_punto(valor: Any, *,
 # Lo que el cabezal necesita del conducto, en cada extremo
 # ---------------------------------------------------------------------------
 
+def ancho_exterior_del_conducto(resultado) -> float:
+    """
+    El ancho exterior del conducto en planta, m, el que el cabezal y la caja
+    de entrada (paso 4) reciben: el de la seccion con su pared; con n TUBOS
+    EN PARALELO, n diametros exteriores separados lo que pide la
+    compactacion del relleno entre ellos (`M2.separacion_entre_tubos`); con
+    n CELDAS del marco, n anchos exteriores con las paredes interiores
+    compartidas (n·(B + 2t) - (n - 1)·t).
+    """
+    seccion = resultado.seccion
+    material = resultado.material
+    altura = seccion.altura
+    t = espesor_pared(material, altura)
+    n = resultado.resultado_hidraulico.numero_celdas
+    if n > 1 and not isinstance(seccion, SeccionRectangular):
+        # --- generalizar-opciones-obra --- n TUBOS EN PARALELO.
+        s_tubos, _ = separacion_entre_tubos(material, altura)
+        return ancho_exterior_de_tubos(n, seccion.ancho_exterior(t), s_tubos)
+    return n * seccion.ancho_exterior(t) - (n - 1) * t
+
+
 def extremos_del_conducto(*, punto, resultado, geometria,
                           socavacion=None
                           ) -> Tuple[ExtremoDelConducto, ExtremoDelConducto]:
@@ -734,15 +755,7 @@ def extremos_del_conducto(*, punto, resultado, geometria,
     h = resultado.resultado_hidraulico
     altura = seccion.altura
     t = espesor_pared(material, altura)
-    n = h.numero_celdas
-    if n > 1 and not isinstance(seccion, SeccionRectangular):
-        # --- generalizar-opciones-obra --- n TUBOS EN PARALELO: cada uno con
-        # su diametro exterior y separados lo que pide la compactacion del
-        # relleno entre ellos (`M2.separacion_entre_tubos`).
-        s_tubos, _ = separacion_entre_tubos(material, altura)
-        ancho = ancho_exterior_de_tubos(n, seccion.ancho_exterior(t), s_tubos)
-    else:
-        ancho = n * seccion.ancho_exterior(t) - (n - 1) * t
+    ancho = ancho_exterior_del_conducto(resultado)
     c = altura + t
     solera_e = geometria.cota_entrada.valor
     solera_s = geometria.cota_salida
@@ -1932,7 +1945,7 @@ def longitud_entre_cabezales(*, longitud, ancho_plataforma: float,
     extremo: con el terraplen simetrico la referencia es el terreno y no el
     conducto, y una longitud declarada no se recalcula.
     """
-    if longitud is None:
+    if longitud is None or longitud.metodo is MetodoLongitud.DECLARADA:
         return None, ("la longitud del conducto se declaro (`longitud_m`): "
                       "no se recalcula")
     if longitud.metodo is not MetodoLongitud.POR_EXTREMO:
@@ -2277,6 +2290,30 @@ def cabezal_del_punto(*, punto, resultado, geometria, embocadura,
         cota_relleno_entrada=geometrias[0].cota_coronacion - bordillo,
         cota_relleno_salida=geometrias[1].cota_coronacion - bordillo)
     L_metrado = None
+    if L is None and calculada is not None             and calculada.metodo is MetodoLongitud.DECLARADA:
+        # --- paso 4 --- LA LONGITUD DECLARADA ES LA DEL BARRIL ENTERO, de
+        # boca a boca (la que corrio el diseño hidraulico: friccion y cota de
+        # salida), y por eso es la de metrado. La longitud entre cabezales no
+        # se calcula: el talud no se recalcula y el refinamiento del control
+        # de salida no corre (`_fase_9_refinamiento`).
+        L_metrado = calculada.longitud
+        pasos.append(paso(
+            "F9.LONGITUD", codigo="9.0.5",
+            que="Longitud de metrado del barril (longitud declarada)",
+            formula="L_metrado = L declarada (barril de boca a boca)",
+            sustitucion=(Magnitud(
+                "L", calculada.longitud, "m", "longitud declarada "
+                "(`longitud_m`), la del diseño hidraulico",
+                cifras=CIFRAS_MAGNITUD),),
+            resultado=Magnitud("L_metrado", L_metrado, "m",
+                               "barril completo", cifras=CIFRAS_MAGNITUD),
+            nota_del_proyecto=(
+                "La longitud declarada es la del barril de boca a boca, la "
+                "misma con que corrio el diseño hidraulico: se mide entera, "
+                "a lo largo del eje y con la pendiente (M12). La longitud "
+                "entre cabezales no se calcula porque el talud no se "
+                "recalcula con una longitud declarada. " +
+                NOTA_FORMULA_DEL_PROYECTO)))
     if L is not None:
         L_metrado = (L + geometrias[0].espesor_base_muro
                      + geometrias[1].espesor_base_muro)

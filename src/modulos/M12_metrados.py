@@ -293,8 +293,17 @@ def _ancho_exterior(seccion, espesor: float, celdas: int) -> float:
 
 
 def _extremos(cabezal):
-    return ((cabezal.entrada.extremo or "entrada", cabezal.entrada),
-            (cabezal.salida.extremo or "salida", cabezal.salida))
+    """
+    Los cabezales que se miden, con su nombre. --- paso 4 --- Con la caja de
+    entrada (`CabezalDelPunto.caja_entrada`) el de entrada NO se mide: la
+    caja lo reemplaza (`renglones_caja_entrada` y la excavacion de la caja
+    en `renglones_excavacion`).
+    """
+    todos = ((cabezal.entrada.extremo or "entrada", cabezal.entrada),
+             (cabezal.salida.extremo or "salida", cabezal.salida))
+    if getattr(cabezal, "caja_entrada", None) is not None:
+        return todos[1:]
+    return todos
 
 
 # ===========================================================================
@@ -594,6 +603,46 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
             elemento=f"cimientos del cabezal de {extremo}",
             V=V, V_agua=V_agua, paso_=p,
             desglose=tuple((parte, v) for parte, v, _a in partes)))
+    # --- paso 4 --- la excavacion de la caja de entrada, que reemplaza a
+    # los cimientos del cabezal de entrada (`_extremos`).
+    caja = getattr(cabezal, "caja_entrada", None)
+    if caja is not None:
+        a, l, e = (caja.caja.ancho_interior_m, caja.caja.largo_interior_m,
+                   caja.espesor_m)
+        A = (a + 2 * e + 2 * s) * (l + 2 * e + 2 * s)
+        D = caja.altura_libre_m + e
+        V, V_agua = A * D, A * max(0.0, D - NF)
+        p = paso(
+            "F11.EXCAVACION", codigo=f"{CODIGO_CIMIENTOS}.c",
+            que="Metrado de la excavacion de la caja de entrada",
+            formula="V = (a + 2e + 2s)(l + 2e + 2s)·(borde - fondo + e)",
+            formula_cita_id="EG2013.501.09",
+            sustitucion=(
+                _m("a / l / e", f"{a:.3f} / {l:.3f} / {e:.3f}", "m",
+                   "caja declarada (`caja_entrada_del_punto`)"),
+                _m("borde - fondo", caja.altura_libre_m, "m",
+                   "altura libre de la caja (Fase 9)"),
+                _m("s", s, "m", s_origen),
+                _m("NF", NF, "m", "profundidad del nivel freatico del "
+                   "punto, medida desde el terreno; se aplica desde el "
+                   "borde de la caja (lectura del proyecto)")),
+            resultado=_m("V", V, "m3", f"de ellos {V_agua:.3f} m3 bajo el "
+                         "nivel freatico"),
+            veredicto=_sin_veredicto("metrado: no se contrasta"),
+            citas_textuales=("EG2013.501.09", "EG2013.501.04#CARAS",
+                             "EG2013.501.04#ENCOFRADO",
+                             "EG2013.501.01#CLASES"),
+            nota_del_proyecto=(
+                "Desde el borde de la caja, al nivel del terreno o de la "
+                "cuneta que recibe, hasta el fondo de su losa, con caras "
+                "verticales. En su posicion original: sin esponjamiento. "
+                "El nivel freatico es una profundidad bajo el terreno (EMS) "
+                "y se cuenta desde el borde: con la caja bajo una cuneta "
+                "mas baja que el terreno, el reparto bajo agua queda del "
+                "lado mayor."))
+        renglones.extend(_renglones_por_agua(
+            punto=punto, en_roca=en_roca, elemento="caja de entrada",
+            V=V, V_agua=V_agua, paso_=p))
     return tuple(renglones)
 
 
@@ -868,6 +917,162 @@ def renglones_acero_cabezales(*, cabezal) -> Tuple[RenglonDeMetrado, ...]:
             if armado.fy_mpa else texto,
             unidad=UNIDAD_KG, cantidad=P, paso=p,
             desglose=tuple((k, (1 + i) * v) for k, v in por_barra.items())))
+    return tuple(renglones)
+
+
+# --- paso 4 --- la etapa del servicio para el concreto y el acero de la caja.
+ETAPA_METRADO_CAJA = ("metrado del concreto y del acero de la caja de "
+                      "entrada (EG-2013 503 y 504)")
+
+
+def caras_de_la_caja(caja) -> dict:
+    """
+    El area de cada cara armada de la caja de entrada, m2, por clave de
+    seccion y cara (`M9.disenar_caja_entrada`): la pared por fuera llega al
+    fondo de la losa; por dentro, del borde a la losa; la losa, su planta
+    exterior abajo y la interior arriba.
+    """
+    a, l, e = (caja.caja.ancho_interior_m, caja.caja.largo_interior_m,
+               caja.espesor_m)
+    H = caja.altura_libre_m
+    return {
+        "caja_entrada.pared.exterior": 2 * (a + l + 4 * e) * (H + e),  # literal-ok: cuatro paredes, perimetro exterior
+        "caja_entrada.pared.interior": 2 * (a + l) * H,  # literal-ok: cuatro paredes, perimetro interior
+        "caja_entrada.losa_fondo.exterior": (a + 2 * e) * (l + 2 * e),
+        "caja_entrada.losa_fondo.interior": a * l,
+    }
+
+
+def volumen_caja_entrada(caja, area_vano: float
+                         ) -> Tuple[Tuple[str, float], ...]:
+    """
+    Las partes del concreto de la caja de entrada, m3 (503.12):
+
+        losa de fondo   (a + 2e)(l + 2e)·e
+        paredes         [(a + 2e)(l + 2e) - a·l]·(borde - fondo)
+        vano            - N·A_int·e (la abertura del conducto en la pared)
+
+    El vano es el AREA INTERIOR del conducto, el paso del agua por la pared,
+    y no la exterior que descuenta el cabezal: el barril de longitud
+    declarada llega a la cara de la caja y no la atraviesa, y un marco puede
+    ser mas ancho por fuera que la caja (sus paredes topan contra la de la
+    caja). Se acota a la cara de la pared: no se descuenta mas concreto del
+    que hay.
+    """
+    a, l, e = (caja.caja.ancho_interior_m, caja.caja.largo_interior_m,
+               caja.espesor_m)
+    planta = (a + 2 * e) * (l + 2 * e)
+    area_vano = min(area_vano, (a + 2 * e) * caja.altura_libre_m)
+    return (("losa de fondo", planta * e),
+            ("paredes", (planta - a * l) * caja.altura_libre_m),
+            ("vano del conducto (se descuenta)", -area_vano * e))
+
+
+def renglones_caja_entrada(*, cabezal, seccion, celdas: int
+                           ) -> Tuple[RenglonDeMetrado, ...]:
+    """
+    --- paso 4 --- El concreto (503.12) y el acero (504.10) de la caja de
+    entrada, que reemplaza al cabezal de entrada en el metrado. El acero:
+
+        P = (1 + i) · Σ caras · 2 · (A_cara / s) · w
+
+    con la barra y el espaciamiento que el armado de la Fase 9 propone para
+    cada seccion y cara, en las dos direcciones de cada cara (la horizontal
+    de la pared y la segunda direccion de la losa llevan la misma barra que
+    la principal: lado conservador, porque esa cubre el minimo de
+    retraccion y temperatura), el peso w de la Tabla 504-01 y el incremento
+    i de 'incremento_acero_por_despiece' [A].
+    """
+    caja = getattr(cabezal, "caja_entrada", None)
+    if caja is None:
+        return ()
+    area_vano = celdas * seccion.area_llena
+    partes = volumen_caja_entrada(caja, area_vano)
+    V = sum(v for _p, v in partes)
+    clase = clase_de_concreto(caja.fc_mpa, None)
+    avisos = () if clase is not None else (
+        "caja de entrada: la clase de concreto no se determina (su f'c "
+        "supera la Clase C de la Tabla 503-07); el volumen vale igual",)
+    codigo_c, plantilla = PARTIDA_CONCRETO_EG2013
+    p_c = paso(
+        "F11.CONCRETO", codigo=f"{CODIGO_CONCRETO}.c",
+        que="Metrado del concreto de la caja de entrada",
+        formula="V = (a + 2e)(l + 2e)·e + [(a + 2e)(l + 2e) - a·l]·H - N·A_int·e",
+        formula_cita_id="EG2013.503.12",
+        sustitucion=(
+            _m("a / l / e / H", f"{caja.caja.ancho_interior_m:.3f} / "
+               f"{caja.caja.largo_interior_m:.3f} / {caja.espesor_m:.3f} / "
+               f"{caja.altura_libre_m:.3f}", "m", "caja declarada y su "
+               "altura libre (Fase 9)"),
+            _m("N·A_int", area_vano, "m2", "area interior del conducto: la "
+               "abertura en la pared de la caja (vano)"),
+            _m("f'c", caja.fc_mpa, "MPa", "con el que se armo la caja (Fase "
+               "9)")) + tuple(_m(parte, v, "m3", "parte de la caja")
+                             for parte, v in partes),
+        resultado=_m("V", V, "m3", f"Clase {clase or 'sin determinar'} de "
+                     "la Tabla 503-07"),
+        veredicto=_sin_veredicto("metrado: no se contrasta"),
+        citas_textuales=("EG2013.503.12", "EG2013.503.13#DESPERDICIOS",
+                         "EG2013.503.04#T503_07"),
+        nota_del_proyecto=("La clase es la de concreto reforzado de menor "
+                           "resistencia que alcanza el f'c del armado. " +
+                           NOTA_SIN_DESPERDICIO))
+    renglones = [RenglonDeMetrado(
+        rubro=RUBRO_CONCRETO, elemento="caja de entrada", partida=codigo_c,
+        descripcion=plantilla.format(clase=clase or "sin determinar"),
+        unidad=UNIDAD_M3, cantidad=V, paso=p_c, desglose=partes,
+        avisos=avisos)]
+    i = ca.valor(CRITERIO_INCREMENTO_ACERO)
+    codigo_a, texto = PARTIDA_ACERO_EG2013
+    caras = caras_de_la_caja(caja)
+    por_barra: Dict[str, float] = OrderedDict()
+    filas_sust = []
+    for a in caja.armados:
+        b = a.barra
+        if b is None:
+            raise DatoFaltanteError(
+                "barra del armado", id_punto=cabezal.id_punto,
+                detalle=f"el armado de la caja de entrada no propone barra "
+                        f"para «{a.clave}»: sin barra no hay peso que medir "
+                        "(504.10)")
+        if b.designacion not in PESO_BARRA_KG_M_EG2013:
+            raise DatoInvalidoError(
+                "barra del armado", valor=b.designacion,
+                id_punto=cabezal.id_punto,
+                motivo="la Tabla 504-01 del EG-2013 no tiene esa barra")
+        A_cara = caras[a.clave]
+        w = PESO_BARRA_KG_M_EG2013[b.designacion]
+        peso = 2 * (A_cara / b.espaciamiento) * w  # literal-ok: las dos direcciones de la cara
+        clave = f"Ø {b.designacion}\""
+        por_barra[clave] = por_barra.get(clave, 0.0) + peso
+        filas_sust.append(_m(a.clave, peso, "kg",
+                             f"{b.texto}: 2·({A_cara:.3f}/"
+                             f"{b.espaciamiento:.3f})·{w:.2f} kg/m"))
+    neto = sum(por_barra.values())
+    P = (1 + i) * neto
+    p_a = paso(
+        "F11.ACERO", codigo=f"{CODIGO_ACERO}.c",
+        que="Metrado del acero de refuerzo de la caja de entrada",
+        formula="P = (1 + i)·Σ 2·(A_cara/s)·w",
+        formula_cita_id="EG2013.504.10",
+        sustitucion=tuple(filas_sust) + (
+            _m("Σ", neto, "kg", "peso de las barras de las cuatro caras"),
+            _m("i", i, "", f"'{CRITERIO_INCREMENTO_ACERO}' [A]: anclajes, "
+               "ganchos y empalmes del despiece")),
+        resultado=_m("P", P, "kg", f"partida {codigo_a}"),
+        veredicto=_sin_veredicto("metrado: no se contrasta"),
+        citas_textuales=("EG2013.504.10", CITA_PESO_BARRA_EG2013),
+        nota_del_proyecto=(
+            "Cada cara lleva la barra de su armado en las dos direcciones: "
+            "la horizontal de la pared y la segunda direccion de la losa "
+            "repiten la principal, que cubre el minimo de retraccion y "
+            "temperatura (lado conservador). " + NOTA_SIN_DESPERDICIO))
+    renglones.append(RenglonDeMetrado(
+        rubro=RUBRO_ACERO, elemento="caja de entrada", partida=codigo_a,
+        descripcion=(f"{texto} (fy = {caja.fy_mpa:.0f} MPa)"
+                     if caja.fy_mpa else texto),
+        unidad=UNIDAD_KG, cantidad=P, paso=p_a,
+        desglose=tuple((k, (1 + i) * v) for k, v in por_barra.items())))
     return tuple(renglones)
 
 

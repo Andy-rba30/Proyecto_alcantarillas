@@ -761,6 +761,11 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # la columna `subareas` del CSV de cuencas, que esta corrida no
         # trae. Lo mide `tests/test_ve7_lote_b_subareas.py`.
         "FH.C_SUBAREAS",
+        # --- paso 4 --- los tres de la caja de entrada: solo salen con una
+        # obra que declare `caja_entrada_del_punto`, y el fixture no tiene
+        # ninguna. Los mide `tests/test_caja_entrada.py`, que lee el
+        # fundamento de cada paso.
+        "F5.CAJA_INGRESO", "F6.CAJA_CAIDA", "F9.CAJA_ENTRADA",
     }
     declarados = set(F.FUNDAMENTOS)
     huerfanos = declarados - emitidos - del_bloque_fijo - sin_alcanzar

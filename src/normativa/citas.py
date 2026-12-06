@@ -19270,6 +19270,106 @@ HEC22_5_3_1_KU = _cita(
           "unidades inglesas y no entra al calculo."),
 )
 
+# --- caja de entrada (paso 4) --- La boca en punto bajo: vertedero y orificio.
+FECHA_CAJA = "2026-12-06"
+POR_CAJA = "paso4-caja-entrada · lectura directa de la pagina por la sesion"
+CAJA = (FECHA_CAJA, POR_CAJA)
+
+HEC22_7_3_REGIMEN = _cita(
+    id="HEC22.7.3#REGIMEN",
+    fuente_id="HEC22",
+    numeral="7.3",
+    titulo_numeral="7.3 Interception Capacity of Inlets in Sag Locations",
+    pagina_impresa="105",
+    pagina_pdf=137,
+    texto_literal=Verbatim(
+        texto=("Inlets in sag locations operate as weirs under low depth "
+               "conditions and as orifices at greater depths."),
+        pagina_pdf=137),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=CAJA,
+    nota=("La caja de entrada abierta arriba es una boca en punto bajo: todo "
+          "el caudal que llega tiene que entrar por ella. El proyecto la lee "
+          "como una reja sin barras: el perimetro de la cresta y el area "
+          "libre de la boca."),
+)
+
+HEC22_7_3_TRANSICION = _cita(
+    id="HEC22.7.3#TRANSICION",
+    fuente_id="HEC22",
+    numeral="7.3",
+    titulo_numeral="7.3 Interception Capacity of Inlets in Sag Locations",
+    pagina_impresa="105",
+    pagina_pdf=137,
+    texto_literal=Verbatim(
+        texto=("In the transition stage, designers estimate conditions "
+               "assuming both weir and orifice control and design using the "
+               "more conservative result."),
+        pagina_pdf=137),
+    caracter=Caracter.RECOMENDACION,
+    metodo=AMBOS,
+    sesion=CAJA,
+    nota=("El proyecto toma SIEMPRE el tirante mayor de los dos, que es el "
+          "resultado mas conservador en la transicion y el que gobierna "
+          "fuera de ella."),
+)
+
+HEC22_7_3_1_CW = _cita(
+    id="HEC22.7.3.1#CW",
+    fuente_id="HEC22",
+    numeral="7.3.1, Ec. (7.14)",
+    titulo_numeral="7.3.1 Grate Inlets in Sags",
+    pagina_impresa="106",
+    pagina_pdf=138,
+    texto_literal=Verbatim(
+        texto="Weir coefficient (typically equal to 0.37)",
+        pagina_pdf=138),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=CAJA,
+    nota=("Ec. (7.14): Qi = Cw (2g)^0.5 P d^1.5, con P el perimetro de la "
+          "reja sin el lado contra el bordillo y d el tirante medio. Cw es "
+          "adimensional (la ecuacion lleva g): `HEC22_CW_PUNTO_BAJO`."),
+)
+
+HEC22_7_3_1_PERIMETRO = _cita(
+    id="HEC22.7.3.1#PERIMETRO",
+    fuente_id="HEC22",
+    numeral="7.3.1, Figura 7.15",
+    titulo_numeral="7.3.1 Grate Inlets in Sags",
+    pagina_impresa="106",
+    pagina_pdf=138,
+    texto_literal=Verbatim(
+        texto="The perimeter for estimating weir flow is L + 2W.",
+        pagina_pdf=138),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=CAJA,
+    nota=("En la caja, el lado que no vierte es la pared del conducto: el "
+          "perimetro es el ancho libre mas dos veces el largo libre, el "
+          "mismo largo de cresta de la caja de entrada de HEC-14 (Ec. "
+          "11.19, Lc = W2 + 2 L1)."),
+)
+
+HEC22_7_3_1_CO = _cita(
+    id="HEC22.7.3.1#CO",
+    fuente_id="HEC22",
+    numeral="7.3.1, Ec. (7.15)",
+    titulo_numeral="7.3.1 Grate Inlets in Sags",
+    pagina_impresa="106",
+    pagina_pdf=138,
+    texto_literal=Verbatim(
+        texto="Orifice coefficient usually taken as 0.67",
+        pagina_pdf=138),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=CAJA,
+    nota=("Ec. (7.15): Qi = Co Ag (2 g d)^0.5, con Ag el area libre de la "
+          "reja; en la caja, el area libre de su boca (ancho por largo). Co "
+          "es adimensional: `HEC22_CO_PUNTO_BAJO`."),
+)
+
 HEC22_5_3_1_T5_3 = _cita(
     id="HEC22.5.3.1#T5_3",
     fuente_id="HEC22",
