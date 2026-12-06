@@ -245,10 +245,12 @@ def test_el_momento_con_cartela_es_el_de_la_solucion_por_flexibilidad(
     esperado = {"losa_superior_1_centro": M0,
                 "losa_superior_1_izquierda": M0 - w * x_borde ** 2 / 2,
                 "pared_0_centro": M0 - w * L ** 2 / 8}
-    escala = max(abs(v) for v in esperado.values())
+    # la tolerancia absoluta es la relativa sobre el mayor momento del caso
+    # (el momento de la pared puede ser casi cero)
+    tol_abs = REL_FLEXIBILIDAD * max(abs(v) for v in esperado.values())
     for seccion, m in esperado.items():
         assert E[seccion][0] == pytest.approx(
-            m, rel=REL_FLEXIBILIDAD, abs=REL_FLEXIBILIDAD * escala), seccion
+            m, rel=REL_FLEXIBILIDAD, abs=tol_abs), seccion
 
 
 # ===========================================================================
