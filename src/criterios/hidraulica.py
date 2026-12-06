@@ -960,13 +960,13 @@ CRITERIOS: Dict[str, Criterio] = {
         ),
     ),
 
-    # --- perfil-hy8 (fichas EA-03 y T11-04) --- QUE CARGA DE SALIDA COMPITE.
-    # Hasta esta rama la decision vivia cableada en `PerfilLamina.HW_efectivo_m`
+    # --- perfil-hy8 (fichas EA-03 y T11-04) --- QUE CARGA DE SALIDA COMPITE, y
+    # --- velocidad-salida-perfil --- CON QUE TIRANTE SALE EL AGUA bajo control de entrada.
+    # Hasta perfil-hy8 la decision vivia cableada en `PerfilLamina.HW_efectivo_m`
     # (la lectura de la v8 §4.3 que hizo E-A). Las dos opciones son las dos que
-    # HY-8 ofrece para el control de salida, y ninguna norma elige entre ellas:
+    # HY-8 ofrece para el barril (nomograma o perfiles), y ninguna norma elige:
     # es una eleccion del proyectista con ventana cerrada. El VALOR DE ARCHIVO
-    # es la conducta de siempre, para que la linea base no se mueva sin que
-    # alguien lo declare (`--declarar metodo_control_salida=perfil_hy8`).
+    # es la conducta de siempre (`--declarar metodo_control_salida=perfil_hy8`).
     "metodo_control_salida": Criterio(
         valor="aproximacion_hds5",
         nivel=NIVEL_PERFIL,         # lo lee M4 (Fase 4) en toda corrida
@@ -978,44 +978,44 @@ CRITERIOS: Dict[str, Criterio] = {
         # D)/2), sustituida por el remanso bajo HW_aprox/D = 0.75 y
         # comprobada por el en la banda de cautela (manda el mayor).
         # «perfil_hy8»: el perfil de la lamina sustituye a la aproximacion en
-        # todo el rango.
+        # todo el rango, y da la velocidad de salida bajo control de entrada.
         sensibilidad=("aproximacion_hds5", "perfil_hy8"),
-        concepto="Metodo con que se calcula la carga a la entrada bajo "
-                 "control de salida: la aproximacion h_o del HDS-5 (num. "
-                 "3.3.3) con el remanso como comprobacion, o el perfil de la "
-                 "lamina en el barril, como la opcion de perfiles de HY-8 "
-                 "(num. 3.5.3)",
+        concepto="Metodo de calculo del barril: la aproximacion h_o del "
+                 "HDS-5 (num. 3.3.3) para la carga de control de salida, o el "
+                 "perfil de la lamina en el barril como la opcion de perfiles "
+                 "de HY-8 (num. 3.5.3), que da esa carga y, bajo control de "
+                 "entrada, el tirante y la velocidad a la salida",
         justificacion="Decide que carga de control de salida compite con la "
-                      "de entrada en `M4.hw_gobernante`. La fuente describe "
-                      "las dos opciones de HY-8 y no elige entre ellas (HDS-5 "
-                      "num. 3.5.3, pag. impresa 3.39, cita "
-                      "HDS5_3ED.3.5.3#OPCIONES): repetir la solucion del "
+                      "de entrada en `M4.hw_gobernante` y, desde "
+                      "velocidad-salida-perfil, con que tirante sale el agua "
+                      "bajo control de entrada. La fuente describe las dos "
+                      "opciones de HY-8 y no elige (HDS-5 num. 3.5.3, pag. "
+                      "impresa 3.39, cita HDS5_3ED.3.5.3#OPCIONES): repetir el "
                       "nomograma suponiendo el barril lleno --la aproximacion "
                       "h_o = max(TW, (d_c + D)/2) de la Sec. 4.3-- o calcular "
                       "el perfil de la lamina en el barril. "
                       "«aproximacion_hds5», el valor del archivo, es la "
-                      "lectura de la v8 §4.3 que E-A implemento: la "
-                      "aproximacion es el metodo desde HW/D = 0.75, donde la "
-                      "pag. 3.12 la avala (cita HDS5_3ED.3.1.4#0_75D), el "
-                      "remanso la sustituye por debajo y la comprueba en la "
-                      "banda 0.75-1.2, donde manda el mayor. Es la opcion "
-                      "conservadora: con el barril parcialmente lleno y TW "
-                      "bajo, h_o = (d_c + D)/2 supera al tirante real de la "
-                      "salida. «perfil_hy8» sustituye la aproximacion por el "
-                      "perfil siempre que exista (ficha EA-03): el remanso "
-                      "por paso directo cuando alcanza la entrada (cita "
-                      "HDS5_3ED.3.1.4#REMANSO) y, cuando no la alcanza "
-                      "--barril supercritico, que con perfiles se calcula en "
-                      "control de entrada--, H + y_salida - S·L, la ecuacion "
-                      "de la Sec. 4.3 con el tirante de la frontera aguas "
-                      "abajo del perfil, max(TW, d_c), en lugar de h_o. Con "
-                      "el perfil las cargas de salida coinciden con HY-8 en "
-                      "los cuatro puntos de la corrida del autor "
-                      "(`docs/validacion_hy8.md`), incluida la de A-01, que "
-                      "con la aproximacion discrepa un 13 %. Es [A] y no [C] "
-                      "porque la fuente ofrece las dos opciones sin "
-                      "prescribir ninguna: cambiar de una a otra mueve cargas "
-                      "y secciones, y esa decision es del proyectista",
+                      "lectura de la v8 §4.3 que E-A implemento (la "
+                      "aproximacion desde HW/D = 0.75, cita "
+                      "HDS5_3ED.3.1.4#0_75D; el remanso debajo, y en la banda "
+                      "0.75-1.2 manda el mayor), con la velocidad de salida "
+                      "bajo control de entrada a tirante normal de n minimo "
+                      "(pag. impresa 3.24). Es la opcion conservadora en carga "
+                      "y en velocidad. «perfil_hy8» sustituye la aproximacion "
+                      "por el perfil (ficha EA-03): el remanso cuando alcanza la "
+                      "entrada (cita HDS5_3ED.3.1.4#REMANSO) y, si no, H + "
+                      "y_salida - S·L con y_salida = max(TW, d_c); y bajo "
+                      "control de entrada la S2 desde el critico de la entrada "
+                      "hasta la salida (el normal si lo alcanza, el TW si el "
+                      "resalto queda dentro), con n minimo para la velocidad de "
+                      "diseño y n maximo para el tirante. Con el perfil las "
+                      "cargas de salida y, con n maximo, las velocidades de "
+                      "salida coinciden con HY-8 (`docs/validacion_hy8.md`); "
+                      "la carga de A-01 discrepa un 13 % con la aproximacion. "
+                      "Es [A] y no [C] porque la fuente ofrece las dos "
+                      "opciones sin prescribir ninguna: cambiar de una a otra "
+                      "mueve cargas, velocidades, la proteccion de salida y "
+                      "secciones, y esa decision es del proyectista",
         fuente="HDS-5 (FHWA) 3a ed., abril 2012: num. 3.5.3 «Outlet "
                "Control», pag. impresa 3.39 (PDF 121; cita "
                "HDS5_3ED.3.5.3#OPCIONES) --«HY-8 can duplicate the outlet "
@@ -1023,16 +1023,16 @@ CRITERIOS: Dict[str, Criterio] = {
                "assuming full flow in the barrel»; «If water surface profile "
                "option is used, normal depth is compared to critical depth "
                "to determine if supercritical (inlet control) or subcritical "
-               "(outlet control) profiles should be computed»--; num. 3.3.3, "
-               "pag. impresa 3.24 (citas HDS5_3ED.3.3.3#HO y "
+               "(outlet control) profiles should be computed»--; Section 3.5, pag. impresa 3.36 (cita HDS5_3ED.3.5#PERFIL); num. 3.1.3, pag. impresa 3.2 (cita HDS5_3ED.3.1.3#CRITICO_EN_LA_ENTRADA); num. 3.3.3, "
+               "pag. impresa 3.24 (citas HDS5_3ED.3.3.3#HO, HDS5_3ED.3.3.2#V_SALIDA_ENTRADA y "
                "HDS5_3ED.3.3.3#HO_1_2D), y pag. impresa 3.12 (citas "
                "HDS5_3ED.3.1.4#REMANSO y HDS5_3ED.3.1.4#0_75D). Validacion: "
                "corrida del autor con HY-8 8.0.1.2 "
                "(`tests/fixtures/corrida_hy8.py`)",
         resolucion=Libre(
             que_lo_fija="el proyectista: la fuente ofrece las dos opciones de "
-                        "HY-8 para el control de salida y no prescribe "
-                        "ninguna",
+                        "HY-8 para el barril (la carga de salida y, bajo "
+                        "control de entrada, la salida) y no prescribe ninguna",
             dominio="declaracion del metodo; el conjunto cerrado de valores "
                     "admisibles viaja en `sensibilidad`",
         ),

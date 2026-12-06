@@ -3070,6 +3070,8 @@ cada una lleva su argumento y su símbolo.
   (`PerfilLamina.HW_efectivo_m`); la aproximación se imprime y el paso 4.3 no
   la juzga. Las cuatro cargas de salida de la corrida HY-8 del autor
   coinciden (`docs/validacion_hy8.md` §8).
+- **Cerrado en parte (velocidad-salida-perfil, 2026-12-05):** con `perfil_hy8`
+  también la velocidad de salida bajo control de entrada (ficha T11-04).
 - **Abierto:** el valor de archivo sigue en `aproximacion_hds5` y la línea
   base no cambia; pasarlo a `perfil_hy8` es decisión del dueño.
 - **Qué haría falta:** esa decisión (y, si se toma, regenerar la línea base).
@@ -7430,6 +7432,12 @@ y un test regenera cada uno.
   criterio `metodo_control_salida` = `perfil_hy8`: con él A-01 deja de discrepar y las
   cuatro cargas de salida coinciden con HY-8 (§8 del documento). La línea base sigue con la
   aproximación (ficha EA-03).
+- **Cerrado (velocidad-salida-perfil, 2026-12-05):** las tres velocidades de salida bajo
+  control de entrada que §6 deja sin veredicto (el programa daba de 19 % a 72 % más que
+  HY-8, con el tirante normal de n mínimo) se comparan con veredicto en §8 con el perfil:
+  su rama de n máximo, el n de la corrida de HY-8, coincide en las tres (A-01 +0,27 %,
+  A-02 −0,13 %, B-01 +0,06 %; `comparacion_velocidad_con_perfil`). La rama de n mínimo
+  da la velocidad de diseño que reciben la Fase 6 y V3 (`M4.salida_por_el_perfil`).
 - **Dónde vive:** `tests/apoyo/validacion_externa.py::juicio_hy8`
 
 ## T11-05 · La sensibilidad se mide con el barrido de PF-3 sobre el juego, una clave a la vez, y la lista se deriva del censo

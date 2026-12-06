@@ -253,6 +253,9 @@ def test_los_juicios_del_anexo(medidas):
             # salida de A-01, A-02 y B-01 (`docs/validacion_hy8.md` §8),
             # pero a las tres las gobierna la entrada y la de C-01 ya era el
             # remanso: ningun diseño, veredicto ni HW gobernante se mueve.
+            # --- velocidad-salida-perfil --- cambian tambien sus
+            # velocidades de salida (§8), la V3 y la proteccion de salida,
+            # y siguen sin mover diseño, veredicto ni HW gobernante.
             "metodo_control_salida"},
         "NO LO LEE LA CORRIDA": {
             # VE-3.14 (H-3): el juego no tiene agua en el plano de
