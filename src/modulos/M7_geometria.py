@@ -321,7 +321,11 @@ from src.modulos.M5_verificaciones import (CRITERIO_PENDIENTE_MAXIMA,
                                        CRITERIO_REGIMEN_V2B,
                                        CRITERIO_RESGUARDO, cota_clave,
                                        cota_de_entrada,
+                                       excepcion_losa_portante,
+                                       hw_del_resguardo,
                                        limites_de_pendiente,
+                                       losa_portante_declarada,
+                                       perfil_de_cobertura,
                                        resguardo_por_cbr)
 from src.tolerancias import COS_ESVIAJE_MIN, TOL_UMBRAL_NORMATIVO
 from src.normativa import registro as _registro
@@ -764,8 +768,26 @@ def tamizado_rasante(*, punto: PuntoCritico, material: Material,
     ca.valor(CRITERIO_RESGUARDO)      # registra el uso; "segun_CBR" no es numerico
     resguardo = resguardo_por_cbr(punto.cbr_subrasante)
 
-    por_recubrimiento = clave + h_rec + e_paq
+    # --- cobertura a lo largo del conducto --- con el perfil de la via, las
+    # condiciones de cobertura valen en TODOS sus puntos con la clave a la
+    # pendiente del conducto; escritas en la rasante del cruce llevan el
+    # ajuste = rasante del cruce - min(z(s) + S s) (`M5.perfil_de_cobertura`).
+    # Sin perfil el ajuste es cero y todo es como siempre.
+    perfil = perfil_de_cobertura(punto)
+    ajuste = 0.0 if perfil is None else perfil.ajuste_m
+    por_recubrimiento = clave + h_rec + e_paq + ajuste
     por_resguardo = entrada + HW + resguardo + e_paq
+    # --- losa portante --- la losa superior del marco soporta el pavimento:
+    # la clave puede alcanzar la subrasante y entrar en el paquete (no
+    # asomar sobre la rasante), y con el agua bajo el techo interior el
+    # resguardo no entra en la rasante minima (`M5.excepcion_losa_portante`,
+    # la misma excepcion condicionada de V4).
+    losa_portante = losa_portante_declarada(punto, material)
+    resguardo_exceptuado = (
+        losa_portante
+        and por_resguardo > punto.cota_rasante + TOL_UMBRAL_NORMATIVO
+        and excepcion_losa_portante(punto=punto, material=material,
+                                    seccion=seccion, HW=HW))
 
     # --- T-3 (auditoria adversarial, H5) --- EN UN MARCO LA COBERTURA
     # ADOPTADA AVISA Y NO BLOQUEA: la fuente admite el marco sin relleno
@@ -774,10 +796,13 @@ def tamizado_rasante(*, punto: PuntoCritico, material: Material,
     # bloquea es la clave bajo la subrasante (cobertura cero) y el
     # resguardo. Ver `TamizadoRasante.cobertura_como_aviso`.
     cobertura_como_aviso = material.forma is FormaSeccion.RECTANGULAR
-    por_cobertura_exigible = (clave + e_paq if cobertura_como_aviso
-                              else por_recubrimiento)
-    cota_min = max(por_cobertura_exigible, por_resguardo)
-    if por_resguardo > por_cobertura_exigible + TOL_UMBRAL_NORMATIVO:
+    por_cobertura_exigible = (
+        clave + (0.0 if losa_portante else e_paq) + ajuste
+        if cobertura_como_aviso else por_recubrimiento)
+    cota_min = (por_cobertura_exigible if resguardo_exceptuado
+                else max(por_cobertura_exigible, por_resguardo))
+    if (not resguardo_exceptuado
+            and por_resguardo > por_cobertura_exigible + TOL_UMBRAL_NORMATIVO):
         condicion = CondicionRasante.RESGUARDO
     else:
         condicion = CondicionRasante.RECUBRIMIENTO
@@ -819,6 +844,10 @@ def tamizado_rasante(*, punto: PuntoCritico, material: Material,
         cota_por_cobertura_exigible=(por_cobertura_exigible
                                      if cobertura_como_aviso else None),
         alcanza_cobertura_adoptada=alcanza_cobertura,
+        perfil=perfil,
+        ajuste_perfil_m=ajuste,
+        losa_portante=losa_portante,
+        resguardo_exceptuado=resguardo_exceptuado,
     )
 
 
@@ -885,9 +914,10 @@ def g1_rasante_congelada(tamizado: TamizadoRasante) -> Verificacion:
             f"Manual deja la rasante a nivel de la losa (num. 4.1.1.3.4 a)) y "
             f"AASHTO LRFD 12.6.6.3 exige entonces diseñar la losa superior "
             f"para la carga vehicular directa --, de modo que el punto NO se "
-            f"detiene; con menos de 2.0 ft de relleno la Fase 8 del marco no "
-            f"es evaluable por el metodo de la carga viva a traves del "
-            f"relleno (AASHTO LRFD 3.6.1.2.6a)")
+            f"detiene; con menos de 2.0 ft de relleno hasta la rasante la "
+            f"Fase 8 del marco reparte la carga viva en la franja de AASHTO "
+            f"LRFD 4.6.2.10 y diseña el acero de distribucion de la losa "
+            f"superior (9.7.3.2)")
     else:
         tipo = TipoDeVeredicto.CUMPLE
         explicacion = "la rasante del expediente ya alcanza la minima"
@@ -927,6 +957,15 @@ def g1_rasante_congelada(tamizado: TamizadoRasante) -> Verificacion:
             "0.2 aplica al recubrimiento de concreto: los dos minimos "
             "regulan lo mismo desde dos corpus y ninguno deroga al otro. "
             "Cumplir el menor dejaria el otro incumplido.")
+    if tamizado.perfil is not None:
+        formula += ("; con el perfil de la via, cota_clave + ajuste, ajuste = "
+                    "cota_rasante - min(z(s) + S s)")
+    if tamizado.losa_portante:
+        formula += ("; losa portante: la cobertura exigible es cota_clave "
+                    "(+ ajuste) <= cota_rasante, sin e_paquete")
+    if tamizado.resguardo_exceptuado:
+        formula += ("; sin la condicion del resguardo (excepcion condicionada "
+                    "de la losa portante, V4)")
     return Verificacion(
         cumple=tamizado.factible,
         numeral=tamizado.numeral_g1,
@@ -954,7 +993,13 @@ def g1_rasante_congelada(tamizado: TamizadoRasante) -> Verificacion:
                          cifras=CIFRAS_MAGNITUD),
                 Magnitud("resguardo", tamizado.resguardo, "m",
                          "tabla de resguardo por CBR del Manual de Suelos, la "
-                         "misma que consume V4", cifras=CIFRAS_MAGNITUD)),
+                         "misma que consume V4"
+                         + ("; NO ENTRA en la rasante minima: rige la "
+                            "excepcion condicionada de la losa portante "
+                            "(agua bajo el techo interior, ver V4)"
+                            if tamizado.resguardo_exceptuado else ""),
+                         cifras=CIFRAS_MAGNITUD))
+            + _magnitudes_del_perfil(tamizado),
             resultado=Magnitud("cota_rasante_min", tamizado.cota_rasante_min,
                                "msnm",
                                f"gobierna la condicion "
@@ -988,15 +1033,74 @@ def g1_rasante_congelada(tamizado: TamizadoRasante) -> Verificacion:
                          "manda el RESGUARDO: la carga a la entrada exige mas "
                          "rasante que la cobertura del conducto"),
                 clave_criterio=tamizado.criterio_gobernante or ""),),
-            nota_del_proyecto=(
-                f"AVISO: {tamizado.aviso}. La cota de clave y la cota de "
-                "entrada de las dos condiciones salen de esa adopcion, de "
-                "modo que la rasante minima y el delta de rasante de este "
-                "paso son PROVISIONALES: con el fondo medido bajo el "
-                "terreno, las dos condiciones bajan lo mismo que el fondo."
-                if tamizado.provisional else ""),
+            nota_del_proyecto=" ".join(t for t in (
+                (f"AVISO: {tamizado.aviso}. La cota de clave y la cota de "
+                 "entrada de las dos condiciones salen de esa adopcion, de "
+                 "modo que la rasante minima y el delta de rasante de este "
+                 "paso son PROVISIONALES: con el fondo medido bajo el "
+                 "terreno, las dos condiciones bajan lo mismo que el fondo."
+                 if tamizado.provisional else ""),
+                _nota_del_perfil(tamizado)) if t),
         ),
     )
+
+
+def _magnitudes_del_perfil(tamizado: TamizadoRasante) -> Tuple[Magnitud, ...]:
+    """--- cobertura a lo largo del conducto --- Las magnitudes del perfil
+    de la via en el paso de G1: la rasante equivalente, el punto que
+    gobierna y el ajuste que lleva la condicion de cobertura."""
+    perfil = tamizado.perfil
+    if perfil is None:
+        return ()
+    return (
+        Magnitud("S", perfil.pendiente, "m/m", "pendiente del conducto con "
+                 "que la clave baja a lo largo del perfil",
+                 cifras=CIFRAS_MAGNITUD),
+        Magnitud("z(s)", perfil.z_gobierna, "msnm",
+                 f"cota de rasante del perfil de la via en el punto que "
+                 f"gobierna, a s = {perfil.s_gobierna:.2f} m de la boca de "
+                 f"entrada (de {len(perfil.puntos)} puntos bajo la calzada, "
+                 f"dato externo 'perfil_via_sobre_conducto')",
+                 cifras=CIFRAS_MAGNITUD),
+        Magnitud("R", perfil.rasante_equivalente, "msnm",
+                 "rasante equivalente sobre la clave de la entrada: min(z(s) "
+                 "+ S s) en todos los puntos del perfil",
+                 cifras=CIFRAS_MAGNITUD),
+        Magnitud("ajuste", tamizado.ajuste_perfil_m, "m",
+                 "rasante del cruce menos R: lo que la condicion de "
+                 "cobertura suma a la clave para expresarse en la rasante "
+                 "del cruce (negativo: el perfil da mas cobertura que el "
+                 "cruce con la clave de la entrada)", cifras=CIFRAS_MAGNITUD))
+
+
+def _nota_del_perfil(tamizado: TamizadoRasante) -> str:
+    """La nota del paso de G1 sobre el perfil de la via y la losa
+    portante, o la cadena vacia."""
+    nota = ""
+    perfil = tamizado.perfil
+    if perfil is not None:
+        nota += (
+            "COBERTURA A LO LARGO DEL CONDUCTO: la condicion de cobertura se "
+            f"cumple en los {len(perfil.puntos)} puntos del perfil de la via "
+            "bajo la calzada, con la clave a la pendiente del conducto "
+            "(cobertura(s) = z(s) - e_paquete - (cota_clave - S s)); el peor "
+            f"esta a s = {perfil.s_gobierna:.2f} m de la boca de entrada. "
+            "AASHTO LRFD 12.6.6.3 fija la cobertura, no el punto donde se "
+            "mide: en el cruce con el eje quedaban fuera el bombeo, el "
+            "sobreancho, otra calzada sobre el conducto y la pendiente de "
+            "la clave. ")
+    if tamizado.losa_portante:
+        nota += (
+            "LOSA PORTANTE ('losa_portante_del_punto' = true): la losa "
+            "superior del marco soporta el pavimento, de modo que la clave "
+            "puede alcanzar la subrasante y entrar en el paquete; lo que "
+            "bloquea es que asome sobre la rasante (cota_clave + ajuste <= "
+            "rasante). La losa se diseña para la carga vehicular directa "
+            "(AASHTO LRFD 12.6.6.3; Fase 8, franja de 4.6.2.10). "
+            + ("El resguardo no entra en la rasante minima: el agua queda "
+               "bajo el techo interior (excepcion condicionada, ver V4). "
+               if tamizado.resguardo_exceptuado else ""))
+    return nota.strip()
 
 
 # ---------------------------------------------------------------------------
@@ -3052,7 +3156,9 @@ def compatibilidad_geometrica(*, punto: PuntoCritico, material: Material,
     proyeccion = longitud_calculada.proyeccion_taludes
 
     tamizado = tamizado_rasante(punto=punto, material=material,
-                                seccion=seccion, HW=resultado.HW)
+                                seccion=seccion,
+                                HW=hw_del_resguardo(punto=punto,
+                                                    resultado=resultado))
 
     entrada = cota_de_entrada(punto)
     caida = S * longitud

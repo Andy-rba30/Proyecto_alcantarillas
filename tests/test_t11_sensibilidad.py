@@ -189,6 +189,10 @@ def test_los_juicios_del_anexo(medidas):
             "talud_terraplen"},
         "MUEVE EL HW": {"n_manning_cajon", "ke_entrada"},
         "LEÍDO, SIN EFECTO MEDIBLE": {
+            # --- paso 5 --- el apoyo de la losa inferior del portico: en el
+            # juego, rigida, envolvente y winkler no mueven ni el diseño ni
+            # ningun veredicto (medido).
+            "reaccion_suelo_portico",
             # --- CIERRE DE VE-3.15 / VE-7 --- de las diez de VE-3.15 y las
             # dos de VE-3.14, siguen aqui las dos que no mueven tampoco ningun
             # veredicto de los aleros (`punto_aplicacion_incremento_sismico` y
@@ -247,7 +251,22 @@ def test_los_juicios_del_anexo(medidas):
             # diseño, veredictos ni HW en el juego.
             "demanda_sismica_licuefaccion",
             "clase_concreto_losa_entrega",
-            "relacion_co_poza_enrocado_hec14"},
+            "relacion_co_poza_enrocado_hec14",
+            # --- perfil-hy8 (2026-12-05) --- `metodo_control_salida`,
+            # derivado del censo: con `perfil_hy8` cambian las cargas de
+            # salida de A-01, A-02 y B-01 (`docs/validacion_hy8.md` §8),
+            # pero a las tres las gobierna la entrada y la de C-01 ya era el
+            # remanso: ningun diseño, veredicto ni HW gobernante se mueve.
+            # --- velocidad-salida-perfil --- cambian tambien sus
+            # velocidades de salida (§8), la V3 y la proteccion de salida,
+            # y siguen sin mover diseño, veredicto ni HW gobernante.
+            "metodo_control_salida",
+            # --- almacenamiento-terraplen (TPE-01) --- derivado del censo:
+            # lo LEE la Fase 3-5 de cada obra de la Familia A con caudal, y
+            # con «transito_por_embalse» el juego no tiene tormenta que
+            # transitar (su caudal es declarado): el punto lo avisa y
+            # dimensiona con el caudal de siempre.
+            "almacenamiento_aguas_arriba"},
         "NO LO LEE LA CORRIDA": {
             # VE-3.14 (H-3): el juego no tiene agua en el plano de
             # empuje bajo sismo.

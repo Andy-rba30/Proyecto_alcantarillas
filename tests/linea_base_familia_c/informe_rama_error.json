@@ -3,7 +3,7 @@
     "csv": "tests/ejemplo_puntos.csv",
     "generado_utc": "<UTC>",
     "csv_sha1": "7ae59002159b228f3681ec0d34a4e8ae65052015",
-    "criterios_sha1": "1b41004b1b3676b44851228aaf89557fc1565d7d",
+    "criterios_sha1": "f8e8351af9a54f7017890d5da817d24c6169411f",
     "corredor_del_proyecto": {
       "valor": "terraplen de ~5 km de la Fase 0-bis de la hoja de ruta, num. 150",
       "origen": "src/datos_sitio.py"
@@ -932,6 +932,13 @@
         },
         "declarado_en_caliente": false,
         "concepto": "Diametro maximo de la serie que tabula la norma de producto de cada material, en metros: el tope del catalogo de diametros cuando no se declara uno de disponibilidad de mercado"
+      },
+      {
+        "clave": "almacenamiento_aguas_arriba",
+        "etiqueta": "A",
+        "valor": "sin_almacenamiento",
+        "declarado_en_caliente": false,
+        "concepto": "Almacenamiento aguas arriba del terraplen: el pico del racional entra entero al conducto, o se transita por el embalse que el terraplen forma al pie de la entrada (piscina nivelada, Puls modificado) y la seccion se elige con el caudal que sale"
       },
       {
         "clave": "angulo_aletas",

@@ -95,9 +95,10 @@ from src.modelos import (Bloqueo, CaudalDeDiseno, Clasificacion,
                          DictamenDurabilidad,
                          DisenoNoFactibleError, ENSAYOS_DE_DURABILIDAD,
                          EnsayosDurabilidad, ErrorProyecto, Espaciamiento,
-                         EMBOCADURAS_DE_OBRA,
+                         EMBOCADURAS_DE_OBRA, EMBOCADURA_MITERED,
                          MOTIVO_METODO_NO_EVALUABLE_CABEZAL,
-                         Familia, MetodoNoEvaluableError, OpcionesDeObra,
+                         Familia, MetodoNoEvaluableError, OpcionesDeObra, PerfilVia,
+                         CajaEntrada, ALIMENTACIONES_CAJA,
                          PasoDiseno,
                          ProteccionSalida, PuntoCritico, ResultadoPunto,
                          MaterialLecho, ProteccionEntrada, SocavacionSalida,
@@ -114,6 +115,8 @@ from src.modelos import (ORIGEN_CAUDAL_CALCULADO,               # --- T-9 ---
 from src.modelos import (AporteDelAlivio,             # --- T-9 (correcciones) ---
                          ExtremoDeTramo)
 from src.modelos import LADO_MAYOR, LADO_MENOR   # --- Fase 10 con bordillo ---
+from src.modelos import (ALMACENAMIENTO_TRANSITO,     # --- almacenamiento ---
+                         CLAVE_CURVA_COTA_VOLUMEN)
 from src.dominios import METROS_POR_KM           # --- Fase 10 con bordillo ---
 from src.modelos import ObstaculoAnticipado                    # --- VE-4b ---
 from src.modelos import (FilaCompatibilidadRasante,   # --- VE-5 met ---
@@ -196,8 +199,10 @@ from src.modulos.M7_geometria import (aviso_de_pendiente,
 # pesa ese relleno como EV -- y la Fase 8, que con el entra a la norma de
 # producto. La resta estaba escrita en los dos sitios y la copia de la CLI
 # iba SIN la guarda de cotas incoherentes (SIS-A-21). Es el mismo defecto de
-# `cota_clave` (MAT-D4), que por eso tambien vive en M5.
-from src.modulos.M5_verificaciones import altura_relleno_sobre_clave
+# `cota_clave` (MAT-D4), que por eso tambien vive en M5. --- paso 3 --- La
+# Fase 8 la pide por `alturas_relleno_del_perfil`, que con el perfil de la
+# via da el minimo y el maximo a lo largo del conducto.
+from src.modulos.M5_verificaciones import alturas_relleno_del_perfil
 from src.modulos.M5_verificaciones import cota_de_entrada   # --- T-6 ---
 from src.modulos.M5_verificaciones import CRITERIO_BORDE_LIBRE_CANAL
 from src.modulos.M8_estructural import (CODIGOS_FASE_8,
@@ -207,7 +212,9 @@ from src.modulos.M8_estructural import (CODIGOS_FASE_8,
                                         exigir_canto_del_portico,
                                         exigir_distribucion_del_portico,
                                         seleccionar_clase_calibre,
-                                        verificar_conducto)
+                                        verificar_conducto_en_el_perfil)
+from src.modulos.M9_cabezal import (ancho_del_conducto_en_la_caja,  # --- paso 4 ---
+                                    disenar_caja_entrada)
 from src.modulos.M9_cabezal import (aviso_ambiente_corrosivo,
                                     nota_excepcion_refuerzo_minimo,
                                     cadena_sismica,
@@ -1029,6 +1036,41 @@ CLAVE_CONDUCTO_MARCO = "conducto_marco_del_punto"
 CLAVES_EXTERNAS += (CLAVE_CONDUCTO_MARCO,)
 FAMILIAS_QUE_USAN[CLAVE_CONDUCTO_MARCO] = (Familia.A, Familia.B)
 CLAVES_BOOLEANAS += (CLAVE_CONDUCTO_MARCO,)
+# --- cobertura a lo largo del conducto --- El perfil de la via sobre el eje
+# del conducto: [[distancia_m, cota_rasante_m], ...], con la distancia en
+# planta desde la boca de entrada y solo bajo la calzada. Con el, G1 revisa
+# la cobertura en todos sus puntos con la clave a su pendiente y el relleno
+# de V7 y de la Fase 8 sale del perfil (`M5.perfil_de_cobertura`). Opcional:
+# sin el, la cobertura se mide en el cruce, como siempre.
+CLAVE_PERFIL_VIA = "perfil_via_sobre_conducto"
+CLAVES_EXTERNAS += (CLAVE_PERFIL_VIA,)
+EXTERNOS_CON_VIA_ALTERNA += (CLAVE_PERFIL_VIA,)
+# --- losa portante --- La losa superior del marco soporta directamente el
+# pavimento y la obra lleva losas de aproximacion: la condicion de la
+# excepcion de V4 (`M5.excepcion_losa_portante`). Opcional, booleano; solo
+# rige en un marco.
+CLAVE_LOSA_PORTANTE = "losa_portante_del_punto"
+CLAVES_EXTERNAS += (CLAVE_LOSA_PORTANTE,)
+CLAVES_BOOLEANAS += (CLAVE_LOSA_PORTANTE,)
+EXTERNOS_CON_VIA_ALTERNA += (CLAVE_LOSA_PORTANTE,)
+# --- caja de entrada (paso 4) --- La caja de entrada de la obra, que
+# reemplaza al cabezal de entrada: un objeto con la cota de su borde, su
+# ancho y su largo libres, por donde le llega el agua, el espesor de sus
+# paredes y losa y, opcionales, el largo de cresta y la fuente de las medidas
+# (`validar_caja_entrada`). Sin ella, cabezal con aleros, como siempre.
+CLAVE_CAJA_ENTRADA = "caja_entrada_del_punto"
+CLAVES_EXTERNAS += (CLAVE_CAJA_ENTRADA,)
+EXTERNOS_CON_VIA_ALTERNA += (CLAVE_CAJA_ENTRADA,)
+CLAVES_OBJETO += (CLAVE_CAJA_ENTRADA,)
+CAMPOS_CAJA_ENTRADA_OBLIGATORIOS: Tuple[str, ...] = (
+    "cota_borde_msnm", "ancho_interior_m", "largo_interior_m", "alimentacion",
+    "espesor_m")
+CAMPOS_CAJA_ENTRADA_OPCIONALES: Tuple[str, ...] = ("perimetro_vertedero_m",
+                                                   "fuente")
+# La caja es la boca de una alcantarilla de tubo o de marco de las Familias A
+# y B; el paso de canal de la Familia C no tiene embocadura que reemplazar
+# (el pre-vuelo avisa de un dato que la familia no usa).
+FAMILIAS_QUE_USAN[CLAVE_CAJA_ENTRADA] = (Familia.A, Familia.B)
 # El canto del marco de la obra: gana sobre 'espesor_pared_cajon' [A] en esa
 # obra (M2, `con_canto_de_la_obra`), de modo que el marco grande que pide mas
 # canto (A2) no engrosa los chicos. Pasa por la banda del criterio EN LA
@@ -1152,6 +1194,50 @@ def fundir_sobrecarga_del_punto(declarados: Optional[dict], *,
 # `ML.validar_licuefaccion_declarada` al CARGAR.
 CLAVE_LICUEFACCION_EMS = ML.CLAVE_LICUEFACCION_EMS
 CLAVES_DE_LICUEFACCION: Tuple[str, ...] = (CLAVE_LICUEFACCION_EMS,)
+# --- almacenamiento-terraplen (2026-12-06; ficha TPE-01) --- LA CURVA
+# COTA-VOLUMEN DEL EMBALSE AL PIE DEL TERRAPLEN, por punto: dato de sitio [S]
+# con su trazabilidad (`MH.validar_curva_cota_volumen` la valida al CARGAR).
+# FUERA de `CLAVES_EXTERNAS` por la misma razon que los datos del cabezal:
+# ninguna etapa la exige. Solo la lee el transito por embalse
+# ('almacenamiento_aguas_arriba' = «transito_por_embalse»), y una obra sin
+# curva no se transita: el pico del racional entra entero y el punto lo
+# avisa.
+CLAVES_DE_TRANSITO: Tuple[str, ...] = (CLAVE_CURVA_COTA_VOLUMEN,)
+# Sin fila en `FAMILIAS_QUE_USAN`: esa tabla anota los campos de
+# `CLAVES_EXTERNAS` en la ventana, y esta clave no es uno de ellos. Que solo
+# la Familia A se transita lo decide `_transito_del_punto`.
+# SOLO por punto: la curva es del embalse de UNA obra (su tramo, su fondo de
+# entrada). Una curva en `globales` le daria a cada obra el almacenamiento de
+# otra, y en terreno plano, con fondos parecidos, pasaria la comprobacion del
+# fondo de entrada sin que nada lo dijera.
+CLAVES_SOLO_POR_PUNTO += (CLAVE_CURVA_COTA_VOLUMEN,)
+ETAPA_TRANSITO = ("hidrograma de entrada y transito por embalse al pie del "
+                  "terraplen")
+DETALLE_TRANSITO_SIN_COTA = (
+    "el transito por embalse ('almacenamiento_aguas_arriba') esta declarado "
+    "y la obra trae su curva cota-volumen: no aprovecha una reduccion que "
+    "inunde por encima de la cota de afectacion aguas arriba, y sin ella el "
+    "punto se detiene antes del bucle de MD")
+
+
+def transito_exige_cota_de_afectacion(id_punto: str,
+                                      familia: Optional[Familia],
+                                      externos: "DatosExternos",
+                                      caudal_calculado: bool) -> bool:
+    """
+    --- almacenamiento-terraplen (auditoria en frio) --- Si el transito por
+    embalse va a pedir la cota de afectacion de este punto: obra de la
+    Familia A con caudal de la Fase 1-bis, curva cota-volumen declarada y el
+    criterio en «transito_por_embalse». Es la regla del anticipo (Pestaña 1)
+    para el `DatoFaltanteError` de `_transito_del_punto`; lee el criterio
+    sin registrar uso.
+    """
+    if familia is not Familia.A or not caudal_calculado:
+        return False
+    if externos.dato(id_punto, CLAVE_CURVA_COTA_VOLUMEN) is None:
+        return False
+    return (ca.criterio_efectivo(MH.CRITERIO_ALMACENAMIENTO).valor
+            == ALMACENAMIENTO_TRANSITO)
 FASE_LICUEFACCION = "Fase 0-bis - Licuefaccion (ML)"
 ETAPA_LICUEFACCION = ML.ETAPA_LICUEFACCION
 # --- VE-6 (dictamen Fable) --- LAS FASES CUYO BLOQUEO PUEDE DEJAR A UN
@@ -1330,6 +1416,11 @@ def _dato_externo(clave: str, bruto: Any, origen: str) -> DatoDeclarado:
         return DatoDeclarado(nombre=clave,
                              valor=validar_suelo_fundacion(bruto),
                              origen=origen)
+    if clave == CLAVE_CURVA_COTA_VOLUMEN:
+        # --- almacenamiento-terraplen --- la curva del embalse, en la puerta.
+        return DatoDeclarado(
+            nombre=clave, valor=MH.validar_curva_cota_volumen(bruto, origen),
+            origen=origen)
     if clave == CLAVE_LICUEFACCION_EMS:
         # --- VE-5 (catlic) --- el resultado del EMS, validado en la puerta.
         return DatoDeclarado(
@@ -1363,6 +1454,14 @@ def _dato_externo(clave: str, bruto: Any, origen: str) -> DatoDeclarado:
         return DatoDeclarado(
             nombre=clave, valor=validar_estabilidad_global_declarada(bruto),
             origen=origen)
+    if clave == CLAVE_PERFIL_VIA:
+        return DatoDeclarado(nombre=clave,
+                             valor=validar_perfil_via(bruto, origen),
+                             origen=origen)
+    if clave == CLAVE_CAJA_ENTRADA:
+        return DatoDeclarado(nombre=clave,
+                             valor=validar_caja_entrada(bruto, origen),
+                             origen=origen)
     if clave in CLAVES_TEXTO:
         if not isinstance(bruto, str) or not bruto.strip():
             raise DatoInvalidoError(
@@ -1582,6 +1681,110 @@ def _booleano_externo(clave: str, bruto: Any, origen: str) -> DatoDeclarado:
             motivo=f"tiene que ser un booleano del JSON (true o false), no "
                    f"{type(bruto).__name__}; origen: {origen}")
     return DatoDeclarado(nombre=clave, valor=bruto, origen=origen)
+
+
+def validar_perfil_via(bruto: Any, origen: str = "") -> PerfilVia:
+    """
+    --- cobertura a lo largo del conducto --- El perfil de la via sobre el
+    eje del conducto, validado en la puerta: una lista no vacia de pares
+    [distancia_m, cota_rasante_m] de numeros finitos (un booleano no es un
+    numero), con la distancia en planta desde la boca de entrada, no
+    negativa y ESTRICTAMENTE creciente (cada punto, una vez y en orden).
+    Viaja como `PerfilVia` sin pendiente: la fija el servicio cuando adopta
+    la del conducto.
+    """
+    def invalido(motivo: str) -> DatoInvalidoError:
+        return DatoInvalidoError(CLAVE_PERFIL_VIA, valor=bruto,
+                                 motivo=f"{motivo}; origen: {origen}")
+
+    if not isinstance(bruto, (list, tuple)) or not bruto:
+        raise invalido("tiene que ser una lista no vacia de pares "
+                       "[distancia_m, cota_rasante_m]")
+    puntos = []
+    for k, par in enumerate(bruto):
+        if (not isinstance(par, (list, tuple)) or len(par) != 2
+                or any(isinstance(v, bool) or not isinstance(v, (int, float))
+                       for v in par)):
+            raise invalido(f"el elemento {k} no es un par de numeros "
+                           "[distancia_m, cota_rasante_m]")
+        s, z = float(par[0]), float(par[1])
+        if not (math.isfinite(s) and math.isfinite(z)):
+            raise invalido(f"el elemento {k} no es finito")
+        if s < 0.0:
+            raise invalido(f"la distancia del elemento {k} ({s}) es negativa: "
+                           "se mide desde la boca de entrada")
+        if puntos and not s > puntos[-1][0]:
+            raise invalido(f"las distancias tienen que crecer: el elemento "
+                           f"{k} ({s}) no supera al anterior "
+                           f"({puntos[-1][0]})")
+        puntos.append((s, z))
+    return PerfilVia(puntos=tuple(puntos))
+
+
+def validar_caja_entrada(bruto: Any, origen: str = "") -> CajaEntrada:
+    """
+    --- caja de entrada (paso 4) --- La caja de entrada de la obra, validada
+    en la puerta: un objeto con
+
+    - `cota_borde_msnm`: cota de la cresta por donde entra el agua;
+    - `ancho_interior_m`, `largo_interior_m`: medidas libres de la caja
+      (ancho perpendicular al flujo, largo en su sentido), positivas;
+    - `alimentacion`: «terreno» o «canal_revestido» (`ALIMENTACIONES_CAJA`);
+    - `espesor_m`: espesor de las paredes y de la losa de fondo, positivo;
+    - opcionales `perimetro_vertedero_m` (positivo; sin el, ancho + 2 largo)
+      y `fuente` (texto: de donde salen las medidas).
+
+    Entra completa o no entra: un campo que falta, uno que sobra, un numero
+    no finito o no positivo (un booleano no es un numero) es
+    `DatoInvalidoError`. Que el borde quede sobre el fondo lo comprueba el
+    calculo (`M4.ingreso_a_la_caja`), que conoce el fondo.
+    """
+    def invalido(motivo: str) -> DatoInvalidoError:
+        return DatoInvalidoError(CLAVE_CAJA_ENTRADA, valor=bruto,
+                                 motivo=f"{motivo}; origen: {origen}")
+
+    if not isinstance(bruto, dict):
+        raise invalido("tiene que ser un objeto con "
+                       f"{', '.join(CAMPOS_CAJA_ENTRADA_OBLIGATORIOS)}")
+    faltan = [c for c in CAMPOS_CAJA_ENTRADA_OBLIGATORIOS if c not in bruto]
+    if faltan:
+        raise invalido(f"faltan los campos {faltan}")
+    sobran = [c for c in bruto if c not in CAMPOS_CAJA_ENTRADA_OBLIGATORIOS
+              + CAMPOS_CAJA_ENTRADA_OPCIONALES]
+    if sobran:
+        raise invalido(f"campos desconocidos {sobran}")
+
+    def numero(campo: str, positivo: bool) -> float:
+        v = bruto[campo]
+        if isinstance(v, bool) or not isinstance(v, (int, float)) \
+                or not math.isfinite(v):
+            raise invalido(f"'{campo}' no es un numero finito")
+        if positivo and not v > 0:
+            raise invalido(f"'{campo}' tiene que ser positivo")
+        return float(v)
+
+    alimentacion = bruto["alimentacion"]
+    if alimentacion not in ALIMENTACIONES_CAJA:
+        raise invalido(f"'alimentacion' tiene que ser una de "
+                       f"{ALIMENTACIONES_CAJA}")
+    fuente = bruto.get("fuente", "")
+    if not isinstance(fuente, str):
+        raise invalido("'fuente' tiene que ser texto")
+    perimetro = (None if bruto.get("perimetro_vertedero_m") is None
+                 else numero("perimetro_vertedero_m", True))
+    ancho = numero("ancho_interior_m", True)
+    largo = numero("largo_interior_m", True)
+    # La cresta es parte del borde de la caja: no puede pasar su contorno
+    # libre, 2 (ancho + largo).
+    if perimetro is not None and not perimetro <= 2 * (ancho + largo):
+        raise invalido(f"'perimetro_vertedero_m' ({perimetro:g} m) pasa el "
+                       f"contorno libre de la caja, 2 (ancho + largo) = "
+                       f"{2 * (ancho + largo):g} m")
+    return CajaEntrada(
+        cota_borde=numero("cota_borde_msnm", False),
+        ancho_interior_m=ancho, largo_interior_m=largo,
+        alimentacion=alimentacion, perimetro_vertedero_m=perimetro,
+        espesor_m=numero("espesor_m", True), fuente=fuente.strip())
 
 
 def _seccion_receptor_externa(bruto: Any, origen: str,
@@ -2053,7 +2256,8 @@ def cargar_datos_externos(ruta: Optional[Path],
 def _exige_clave(clave: str, donde: str) -> None:
     if (clave not in CLAVES_EXTERNAS and clave not in CLAVES_DE_DURABILIDAD
             and clave not in CLAVES_DE_CABEZAL
-            and clave not in CLAVES_DE_LICUEFACCION):
+            and clave not in CLAVES_DE_LICUEFACCION
+            and clave not in CLAVES_DE_TRANSITO):
         raise DatoInvalidoError(
             "datos_externos", valor=clave,
             motivo=f"clave no reconocida en {donde}. Las admitidas son: "
@@ -2064,7 +2268,9 @@ def _exige_clave(clave: str, donde: str) -> None:
                      "fundacion y FS declarado de E4/E5), opcionales: "
                    + ", ".join(CLAVES_DE_CABEZAL)
                    + "; y el resultado de licuefaccion del EMS: "
-                   + ", ".join(CLAVES_DE_LICUEFACCION),
+                   + ", ".join(CLAVES_DE_LICUEFACCION)
+                   + "; y la curva cota-volumen del transito por embalse: "
+                   + ", ".join(CLAVES_DE_TRANSITO),
         )
 
 
@@ -2220,6 +2426,10 @@ class InformePunto:
     # desplante del cabezal (la hoya de HEC-14 Cap. 5, o la declarada).
     proteccion_entrada: Optional[ProteccionEntrada] = None
     socavacion: Optional[SocavacionSalida] = None
+    # --- caja de entrada (paso 4) --- CAJA.CAIDA (la lamina cae dentro de
+    # la caja), evaluada en la Fase 6 sobre el diseño adoptado. None sin
+    # caja, o si su etapa se detuvo (hay entonces un `Bloqueo`).
+    caida_caja: Optional[Verificacion] = None
     # --- T-7a --- La EMBOCADURA del punto (cabezal con aleros o recto, y el
     # angulo de los aleros), resuelta antes de la Fase 4 en los dos alcances
     # -- entra a la coherencia de la embocadura del marco y a la proteccion
@@ -2233,6 +2443,12 @@ class InformePunto:
     # los datos de expediente de V5 y V8 (el ancho declarado por debajo del
     # piso del DG-2018, la semilongitud tomada como L/2). Sale por `avisos()`.
     avisos_de_expediente: List[str] = field(default_factory=list)
+    # --- almacenamiento-terraplen (ficha TPE-01) --- Lo que el transito por
+    # embalse tiene que decir del punto ANTES del bucle de MD (la obra sin
+    # curva cota-volumen, o con un caudal que no se puede transitar): el
+    # pico del racional entra entero. Los del transito de la seccion
+    # adoptada viajan en `resultado.transito.avisos`.
+    avisos_de_almacenamiento: List[str] = field(default_factory=list)
     # --- VE-5 (catlic) --- la Fase 0-bis del punto (`ML.evaluar_licuefaccion`):
     # no aplica, o el resultado del EMS contrastado. Lo que falta es Bloqueo.
     licuefaccion: Optional[Verificacion] = None
@@ -2315,6 +2531,8 @@ class InformePunto:
                           self.clasificacion.verificacion_luz))
         if self.resultado is not None:
             filas.extend((FASE_DISENO, v) for v in self.resultado.verificaciones)
+        if self.caida_caja is not None:
+            filas.append((FASE_PROTECCION, self.caida_caja))
         if self.geometria is not None:
             filas.extend((FASE_GEOMETRIA, v) for v in self.geometria.verificaciones)
         # --- T-7a --- la compatibilidad del cabezal con el conducto (CB1 a
@@ -2452,6 +2670,12 @@ class InformePunto:
         # extrapolado, duracion minima adoptada).
         if self.caudal is not None:
             avisos.extend(self.caudal.avisos)
+        # --- almacenamiento-terraplen --- y los del transito por embalse.
+        avisos.extend(self.avisos_de_almacenamiento)
+        transito = (None if self.resultado is None
+                    else self.resultado.transito)
+        if transito is not None:
+            avisos.extend(a for a in transito.avisos if a not in avisos)
         if self.tw_sec13 is not None:
             avisos.extend(self.tw_sec13.avisos)
         acceso = self.acceso_mantenimiento
@@ -2770,6 +2994,17 @@ def _resolver_longitud(informe: InformePunto,
         informe.pendiente = None
         informe.bloqueos.append(_bloqueo(FASE_GEOMETRIA, ETAPA_PENDIENTE, exc))
         return None
+    # --- cobertura a lo largo del conducto --- el perfil de la via se
+    # refiere a la clave con ESTA pendiente, la del conducto, que es la misma
+    # que despues usan MD y 7.B (`_S_del_diseno` devuelve este valor o el del
+    # cauce, que tambien es este). Sin pendiente el perfil queda sin usar y
+    # la cobertura se mide en el cruce (`M5.perfil_de_cobertura`).
+    perfil = punto.opciones.perfil_via
+    if perfil is not None and informe.pendiente is not None:
+        punto = replace(punto, opciones=replace(
+            punto.opciones,
+            perfil_via=perfil.con_pendiente(informe.pendiente.valor)))
+        informe.punto_completado = punto
     declarada = externos.dato(punto.id, "longitud_m")
     if declarada is None:
         bombeo, peralte = informe.transversales
@@ -3299,7 +3534,8 @@ def _verificador_perfil(informe: InformePunto,
                                          expediente=expediente),
             lambda: M5.v3_velocidad_maxima(material=material,
                                            resultado=resultado),
-            lambda: M5.v4_carga_entrada(punto=punto, resultado=resultado),
+            lambda: M5.v4_carga_entrada(punto=punto, resultado=resultado,
+                                        material=material, seccion=seccion),
             # V4b se cableo en S14 y entra aqui como OBLIGATORIA, igual que
             # en `M5.verificar`: su umbral es un criterio con valor y no
             # depende de ningun dato de expediente que el alcance de perfil
@@ -3308,6 +3544,13 @@ def _verificador_perfil(informe: InformePunto,
             # es lo que corresponde a un umbral sin declarar.
             lambda: M5.v4b_relacion_hw_d(D=D, resultado=resultado,
                                          punto=punto),
+        ) + ((
+            # --- caja de entrada (paso 4) --- CAJA.INGRESO, OBLIGATORIA y
+            # en el mismo sitio que en `M5.verificar`: detras de V4b. Solo
+            # necesita la caja declarada y el HW del candidato.
+            lambda: M5.verificar_ingreso_a_la_caja(punto=punto,
+                                                   resultado=resultado),
+        ) if punto.opciones.caja_entrada is not None else ()) + (
             # --- T-2 --- V10 (pendiente del conducto dentro de la banda
             # adoptada) entra como OBLIGATORIA y EN EL MISMO SITIO que en
             # `M5.verificar`: detras de V4b y antes del hueco de V5. Sus dos
@@ -3777,8 +4020,11 @@ def _fase_diseno(informe: InformePunto, externos: DatosExternos,
     alcance de perfil se inyecta `_verificador_perfil`, que difiere V5 y V8
     al expediente y deja las otras siete como obligatorias.
     """
-    punto = informe.punto_de_calculo
     informe.longitud = _resolver_longitud(informe, externos)
+    # --- paso 3 --- el punto se lee DESPUES de la longitud: `_resolver_longitud`
+    # le da al perfil de la via la pendiente del conducto, y sin ella el bucle
+    # de MD (la cabida de 7.A, V4) mediria la cobertura en el cruce.
+    punto = informe.punto_de_calculo
     # El TW se resuelve DESPUES de la longitud y con ella: la cota de fondo de
     # la salida que Sec. 1.3 necesita para convertir una cota de agua en un
     # tirante sale de 7.B, y 7.B necesita la longitud.
@@ -3813,6 +4059,14 @@ def _fase_diseno(informe: InformePunto, externos: DatosExternos,
             return M5.verificar(punto=punto, material=material,
                                 seccion=seccion, resultado=resultado,
                                 expediente=expediente)
+    # --- almacenamiento-terraplen (ficha TPE-01) --- el transito por el
+    # embalse al pie del terraplen, si el criterio lo declara: MD lo repite
+    # con cada escalon. Si no se puede armar (un dato que falta), el punto
+    # se bloquea aqui y el bucle no corre: el metodo declarado no se
+    # sustituye en silencio por el pico entero.
+    transitar = _transito_del_punto(informe, externos, Q)
+    if transitar is _SIN_DISENO:
+        return
     # `informe.traza.append` es el observador de MD: los escalones quedan
     # anotados aunque la etapa termine en DisenoNoFactibleError, que es cuando
     # la memoria mas necesita ver que se probo.
@@ -3822,7 +4076,8 @@ def _fase_diseno(informe: InformePunto, externos: DatosExternos,
                               TW=informe.tw.valor, Q=Q, S=S,
                               verificar=verificar,
                               registrar=informe.traza.append,
-                              durabilidad=informe.durabilidad))
+                              durabilidad=informe.durabilidad,
+                              transitar=transitar))
 
     if informe.resultado is not None and not informe.resultado.aceptado:
         informe.bloqueos.append(Bloqueo(
@@ -3830,6 +4085,116 @@ def _fase_diseno(informe: InformePunto, externos: DatosExternos,
             tipo=TipoDeBloqueo.DISENO_NO_FACTIBLE,
             mensaje=informe.resultado.motivo_rechazo or "sin motivo declarado"))
     _seguir_la_alternativa(informe)
+
+
+# --- almacenamiento-terraplen --- El centinela de `_transito_del_punto`
+# cuando el transito declarado no se pudo armar y el bloqueo ya esta anotado.
+_SIN_DISENO = object()
+
+
+def _transito_del_punto(informe: InformePunto, externos: DatosExternos,
+                        Q_declarado: Optional[float]) -> Any:
+    """
+    --- almacenamiento-terraplen (2026-12-06; ficha TPE-01) --- El transito
+    por el embalse al pie del terraplen de este punto, cerrado sobre su
+    hidrograma de entrada, su curva cota-volumen y sus dos cotas, listo para
+    que MD lo llame con cada escalon (`MD.Transitador`). Devuelve:
+
+      * None, sin transito: el criterio 'almacenamiento_aguas_arriba' dice
+        «sin_almacenamiento» (el de siempre), o el punto no tiene de donde
+        sacar la tormenta --no es de la Familia A, o su caudal no lo calculo
+        la Fase 1-bis--, o no trae `curva_cota_volumen`. En los dos ultimos
+        casos el punto lo AVISA: el pico del racional entra entero.
+      * `_SIN_DISENO`, con el bloqueo anotado: el transito esta declarado y
+        no se puede armar (falta la cota de afectacion, la cota de entrada
+        o el hidrograma no se puede calcular).
+    """
+    punto = informe.punto_de_calculo
+    caudal = informe.caudal
+    # El criterio se lee solo donde el transito puede caber: una obra de la
+    # Familia A con caudal de la Fase 1-bis. La B y la C no tienen embalse
+    # al pie de un terraplen que cruce su cauce (su caudal es el de una
+    # cuneta o el de un canal).
+    if punto.familia is not Familia.A or caudal is None:
+        return None
+    if MH.metodo_de_almacenamiento() != ALMACENAMIENTO_TRANSITO:
+        return None
+    if not caudal.calculado or Q_declarado is not None:
+        informe.avisos_de_almacenamiento.append(
+            f"Transito por embalse declarado ('{MH.CRITERIO_ALMACENAMIENTO}') "
+            "y no aplicado: el caudal de esta obra es DECLARADO, no lo "
+            "calculo la Fase 1-bis, y sin la tormenta no hay hidrograma que "
+            "transitar. Dimensiona con el caudal declarado.")
+        return None
+    if (caudal.area_km2 is not None
+            and MH.metodo_de_caudal(caudal.area_km2) != MH.METODO_RACIONAL):
+        # El hidrograma de entrada es el de la lluvia de diseño SIN reducir
+        # por area (C·P·A): el del racional. El racional modificado (num.
+        # 3.12.2.1) reduce la lluvia con KA y tiene su propia intensidad;
+        # transitar su caudal con la lluvia sin reducir no seria el mismo
+        # metodo, y la decision del autor es la del racional.
+        informe.avisos_de_almacenamiento.append(
+            f"Transito por embalse declarado ('{MH.CRITERIO_ALMACENAMIENTO}') "
+            "y no aplicado: el caudal de esta obra sale del racional "
+            "modificado (cuenca de 10 km2 o mas), y el hidrograma de entrada "
+            "es el del racional. Dimensiona con el caudal calculado.")
+        return None
+    curva = externos.valor(punto.id, CLAVE_CURVA_COTA_VOLUMEN)
+    if curva is None:
+        informe.avisos_de_almacenamiento.append(
+            f"Transito por embalse declarado ('{MH.CRITERIO_ALMACENAMIENTO}') "
+            f"y no aplicado: el punto no trae `{CLAVE_CURVA_COTA_VOLUMEN}` "
+            "(dato de sitio [S]). Sin volumen declarado no se supone ninguno: "
+            "el pico del racional entra entero al conducto.")
+        return None
+    if punto.opciones.caja_entrada is not None:
+        # --- integracion (paso 4 con la ficha TPE-01) --- Con caja de
+        # entrada el agua del embalse no sale por el conducto hasta llegar al
+        # borde de la caja, y entra por su cresta (vertedero u orificio,
+        # HEC-22 7.3): la curva de descarga es el nivel de `M4.ingreso_a_la_
+        # caja`, no la carga de M4 sobre la solera, y bajo el borde el
+        # volumen se llena sin salida. Ese transito no esta programado; sin
+        # el no se supone ninguno y manda el racional, del lado seguro.
+        informe.avisos_de_almacenamiento.append(
+            f"Transito por embalse declarado ('{MH.CRITERIO_ALMACENAMIENTO}') "
+            "y no aplicado: la obra lleva caja de entrada "
+            f"(`{CLAVE_CAJA_ENTRADA}`), y con ella el agua del embalse solo "
+            "sale al pasar el borde de la caja; esa curva de descarga no "
+            "esta programada. El pico del racional entra entero al conducto.")
+        return None
+
+    def armar():
+        cota_af = externos.valor(punto.id, CLAVE_COTA_AFECTACION)
+        if cota_af is None:
+            raise DatoFaltanteError(
+                CLAVE_COTA_AFECTACION, id_punto=punto.id,
+                detalle=(f"{DETALLE_TRANSITO_SIN_COTA}: declarar "
+                         f"`{CLAVE_COTA_AFECTACION}` (msnm) por --datos-externos"))
+        entrada = (informe.cota_entrada if informe.cota_entrada is not None
+                   else M5.cota_de_entrada(punto))
+        MH.exigir_curva_sobre_el_fondo(
+            curva, cota_entrada_msnm=entrada.valor,
+            origen_cota_entrada=entrada.procedencia, id_punto=punto.id)
+        hidrograma = MH.hidrograma_de_entrada(caudal, id_punto=punto.id)
+        origen_af = externos.dato(punto.id, CLAVE_COTA_AFECTACION).origen
+        return entrada, cota_af, origen_af, hidrograma
+
+    armado = _etapa(informe.bloqueos, FASE_HIDROLOGIA, ETAPA_TRANSITO, armar)
+    if armado is None:
+        return _SIN_DISENO
+    entrada, cota_af, origen_af, hidrograma = armado
+
+    def transitar(seccion, material, carga, carga_con_tw, Q_racional):
+        return MH.transitar_por_embalse(
+            hidrograma, curva=curva, cota_entrada_msnm=entrada.valor,
+            origen_cota_entrada=entrada.procedencia,
+            cota_afectacion_msnm=cota_af,
+            origen_cota_afectacion=origen_af,
+            Q_racional_m3s=Q_racional, carga=carga,
+            carga_con_tw=carga_con_tw, TW_m=informe.tw.valor,
+            seccion=f"{material.nombre} {seccion.etiqueta()}",
+            id_punto=punto.id)
+    return transitar
 
 
 ETAPA_EMBOCADURA_DE_LA_ALTERNATIVA = (
@@ -4050,6 +4415,68 @@ def _sin_cabezal_cortado_al_talud(id_punto: str) -> None:
 
 def _fase_9(informe: InformePunto,
             externos: Optional[DatosExternos] = None) -> None:
+    """
+    La Fase 9 del PUNTO: los dos cabezales (`_fase_9_cabezales`) y, desde
+    el paso 4, la caja de entrada si la obra la declara (`_fase_9_caja`),
+    que corre con el cabezal que haya quedado, sea cual sea la etapa en que
+    se detuvo la estabilidad o el armado.
+    """
+    _fase_9_cabezales(informe, externos)
+    _fase_9_caja(informe)
+
+
+ETAPA_CAJA_ENTRADA = "estructura de la caja de entrada (paso 4)"
+
+
+def _fase_9_caja(informe: InformePunto) -> None:
+    """
+    --- paso 4 --- La estructura de la caja de entrada
+    (`M9.disenar_caja_entrada`), con el fondo en la cota de entrada de 7.B.
+    Viaja dentro del cabezal (`CabezalDelPunto.caja_entrada`): sus
+    verificaciones, pasos y avisos se suman a los suyos, que es por donde la
+    memoria, el JSON y los conteos ya los leen. Sin caja, nada; con caja y
+    sin cabezal (la Fase 9 se detuvo antes: su bloqueo dice por que), la
+    caja no se diseña y lo dice su propio bloqueo.
+    """
+    caja = informe.punto_de_calculo.opciones.caja_entrada
+    if caja is None:
+        return
+    c, g = informe.cabezal, informe.geometria
+    if c is None or g is None:
+        _etapa(informe.bloqueos, FASE_CABEZAL, ETAPA_CAJA_ENTRADA,
+               lambda: _caja_sin_cabezal(informe.punto.id))
+        return
+    seccion = informe.resultado.seccion
+    diseno = _etapa(
+        informe.bloqueos, FASE_CABEZAL, ETAPA_CAJA_ENTRADA,
+        lambda: disenar_caja_entrada(
+            punto=informe.punto_de_calculo, caja=caja,
+            cota_fondo=g.cota_entrada.valor,
+            ancho_conducto_m=ancho_del_conducto_en_la_caja(informe.resultado),
+            alto_conducto_m=seccion.altura))
+    if diseno is None:
+        return
+    informe.cabezal = replace(
+        c, caja_entrada=diseno,
+        verificaciones=c.verificaciones + diseno.verificaciones,
+        pasos=c.pasos + diseno.pasos,
+        avisos=c.avisos + tuple(a for a in diseno.avisos
+                                if a not in c.avisos))
+
+
+def _caja_sin_cabezal(id_punto: str) -> None:
+    """--- paso 4 --- Ver `_fase_9_caja`."""
+    raise MetodoNoEvaluableError(
+        "estructura de la caja de entrada", id_punto=id_punto,
+        procedimiento="cerrar antes la Fase 9 del punto (su bloqueo dice que "
+                      "falta)",
+        motivo="la caja viaja con el cabezal del punto (sus verificaciones, "
+               "su memoria y su metrado), y la Fase 9 no dejo cabezal",
+        rotulo=MOTIVO_METODO_NO_EVALUABLE_CABEZAL)
+
+
+def _fase_9_cabezales(informe: InformePunto,
+                      externos: Optional[DatosExternos] = None) -> None:
     """
     --- T-7a --- La Fase 9 del PUNTO: los dos cabezales con sus aleros y su
     losa, las verificaciones de compatibilidad CB1-CB5 y la longitud entre
@@ -4485,16 +4912,25 @@ def _lo_que_no_se_cumpliria(informe: InformePunto,
     diseno = {v.codigo: v for v in resultado.verificaciones}
     frases: List[str] = []
     v4 = diseno.get("V4")
+    hidraulica = getattr(refinado, "resultado_cabezales", None)
     if v4 is not None and v4.cumple:
         margen = v4.valor_admisible - v4.valor_obtenido
         delta = refinado.HW_cabezales_m - refinado.HW_diseno_m
+        if hidraulica is not None and \
+                informe.punto_de_calculo.opciones.caja_entrada is not None:
+            # --- caja de entrada (paso 4) --- V4 mide la carga del
+            # resguardo (`M5.hw_del_resguardo`): con la caja libre la carga
+            # del conducto no la mueve, y con la ahogada la sube lo mismo.
+            punto = informe.punto_de_calculo
+            delta = (M5.hw_del_resguardo(punto=punto, resultado=hidraulica)
+                     - M5.hw_del_resguardo(
+                         punto=punto, resultado=resultado.resultado_hidraulico))
         if delta > margen + TOL_UMBRAL_NORMATIVO:
             frases.append(
                 f"V4 NO se cumpliria con la longitud entre cabezales: la "
                 f"carga sube {delta:.3f} m y el margen del diseño frente a "
                 f"la subrasante menos el resguardo es {margen:.3f} m")
     v1 = diseno.get("V1")
-    hidraulica = getattr(refinado, "resultado_cabezales", None)
     if v1 is not None and v1.cumple and hidraulica is not None:
         try:
             v1_cab = M5.v1_borde_libre(
@@ -4641,6 +5077,19 @@ def _fase_6(informe: InformePunto,
         lambda: proteccion_entrada(
             resultado=resultado, tipo_embocadura=informe.embocadura.tipo,
             tipo_terreno=dato(CLAVE_TERRENO_ENTRADA), regimen_flujo=regimen))
+    # --- caja de entrada (paso 4) --- CAJA.CAIDA, una vez y sobre el diseño
+    # adoptado, en los dos alcances: no acepta ni rechaza diametros (alargar
+    # la caja la resuelve sin cambiar el conducto), y fuera de los limites de
+    # HEC-14 detiene solo esta etapa.
+    if informe.punto_de_calculo.opciones.caja_entrada is not None:
+        informe.caida_caja = _etapa(
+            informe.bloqueos, FASE_PROTECCION, ETAPA_CAIDA_CAJA,
+            lambda: M5.verificar_caida_de_la_caja(
+                punto=informe.punto_de_calculo, resultado=resultado))
+
+
+# --- caja de entrada (paso 4) --- La etapa de CAJA.CAIDA (`_fase_6`).
+ETAPA_CAIDA_CAJA = "caida de la lamina dentro de la caja de entrada (paso 4)"
 
 
 # El nombre de la etapa de la socavacion a la salida: lo lee tambien
@@ -4747,13 +5196,19 @@ def _fase_8_conducto(informe: InformePunto) -> None:
     if not any(v.codigo in CODIGOS_FASE_8 for v in resultado.verificaciones):
         return
     punto = informe.punto_de_calculo
+
+    def _con_el_perfil():
+        # --- paso 3 --- lo elegido cumple entre el relleno minimo y el maximo
+        # del perfil de la via (sin perfil, los dos son el del cruce).
+        altura, altura_max = alturas_relleno_del_perfil(
+            punto=punto, material=resultado.material,
+            seccion=resultado.seccion)
+        return verificar_conducto_en_el_perfil(
+            punto=punto, material=resultado.material, seccion=resultado.seccion,
+            altura_relleno=altura, altura_relleno_max=altura_max)
     informe.estructural = _etapa(
         informe.bloqueos, FASE_ESTRUCTURAL, ETAPA_ESTRUCTURAL_CONDUCTO,
-        lambda: verificar_conducto(
-            punto=punto, material=resultado.material, seccion=resultado.seccion,
-            altura_relleno=altura_relleno_sobre_clave(
-                punto=punto, material=resultado.material,
-                seccion=resultado.seccion)))
+        _con_el_perfil)
 
 
 def _fase_8(informe: InformePunto) -> None:
@@ -4775,10 +5230,15 @@ def _fase_8(informe: InformePunto) -> None:
     if material.forma is FormaSeccion.RECTANGULAR:
         # Altura real de relleno sobre la clave FISICA (con espesor de pared),
         # la misma definicion que usa V7: subrasante menos clave (SIS-A-21).
-        altura = _etapa(informe.bloqueos, FASE_ESTRUCTURAL,
-                        "altura de relleno sobre la clave",
-                        lambda: altura_relleno_sobre_clave(
-                            punto=punto, material=material, seccion=seccion))
+        # --- paso 3 --- con el perfil de la via sobre el conducto, el
+        # relleno MINIMO (la demanda de referencia y la carga viva) y el
+        # MAXIMO (que el portico combina tambien); sin perfil, los dos son el
+        # del cruce.
+        alturas = _etapa(informe.bloqueos, FASE_ESTRUCTURAL,
+                         "altura de relleno sobre la clave",
+                         lambda: alturas_relleno_del_perfil(
+                             punto=punto, material=material, seccion=seccion))
+        altura, altura_max = alturas if alturas is not None else (None, None)
         if altura is not None:
             informe.estructural = _etapa(
                 informe.bloqueos, FASE_ESTRUCTURAL, ETAPA_DEMANDA_MARCO,
@@ -4793,7 +5253,10 @@ def _fase_8(informe: InformePunto) -> None:
                 informe.bloqueos, FASE_ESTRUCTURAL, ETAPA_PORTICO_MARCO,
                 lambda: disenar_portico(
                     punto=punto, material=material, seccion=seccion,
-                    altura_relleno=altura))
+                    altura_relleno=altura,
+                    altura_relleno_max=(
+                        None if punto.opciones.perfil_via is None
+                        else altura_max)))
             if portico is not None:
                 e = informe.estructural
                 informe.estructural = replace(
@@ -5585,7 +6048,30 @@ def opciones_de_la_obra(punto: PuntoCritico,
         carta_cajon_declarada=(
             externos.valor(punto.id, CLAVE_EMBOCADURA_CAJON_DEL_PUNTO)
             is not None),
+        perfil_via=externos.valor(punto.id, CLAVE_PERFIL_VIA),
+        losa_portante=externos.valor(punto.id, CLAVE_LOSA_PORTANTE),
+        caja_entrada=_caja_de_la_obra(punto, de_la_familia, embocadura),
     )
+
+
+def _caja_de_la_obra(punto: PuntoCritico, de_la_familia,
+                     embocadura: Optional[Any]) -> Optional[CajaEntrada]:
+    """
+    --- caja de entrada (paso 4) --- La caja de entrada de la obra, solo en
+    las Familias A y B (`FAMILIAS_QUE_USAN`). El conducto entra a la caja por
+    su pared, que hace de muro de cabecera: el extremo cortado al talud
+    (mitered) no tiene donde apoyarse, y declararlo junto a la caja es
+    `DatoInvalidoError` (la busqueda no lo prueba en una obra con caja:
+    `M2.alternativas_de_la_obra`).
+    """
+    caja = de_la_familia(CLAVE_CAJA_ENTRADA)
+    if caja is not None and str(embocadura) == EMBOCADURA_MITERED:
+        raise DatoInvalidoError(
+            CLAVE_EMBOCADURA_DEL_PUNTO, valor=embocadura, id_punto=punto.id,
+            motivo=f"la obra declara caja de entrada ('{CLAVE_CAJA_ENTRADA}'):"
+                   " el conducto entra por la pared de la caja, que hace de "
+                   "cabezal, y no puede ir cortado al talud")
+    return caja
 
 
 def _avisar_opciones_de_la_obra(informe: InformePunto,
@@ -5628,6 +6114,29 @@ def _avisar_opciones_de_la_obra(informe: InformePunto,
             f"{punto.id}: la obra declara su embocadura "
             f"('{CLAVE_EMBOCADURA_DEL_PUNTO}' = {opciones.embocadura}); el "
             "cabezal y la proteccion de entrada la siguen")
+    if opciones.perfil_via is not None:
+        s = [p[0] for p in opciones.perfil_via.puntos]
+        avisos.append(
+            f"{punto.id}: la cobertura se revisa en los "
+            f"{len(s)} puntos del perfil de la via sobre el conducto "
+            f"('{CLAVE_PERFIL_VIA}', de {s[0]:.2f} a {s[-1]:.2f} m desde la "
+            "boca de entrada), con la clave a la pendiente del conducto")
+    if opciones.losa_portante:
+        avisos.append(
+            f"{punto.id}: la losa superior del marco soporta el pavimento y "
+            f"la obra lleva losas de aproximacion ('{CLAVE_LOSA_PORTANTE}' = "
+            "true): V4 admite el agua bajo el techo interior en lugar del "
+            "resguardo bajo la subrasante (excepcion condicionada)")
+    if opciones.caja_entrada is not None:
+        c = opciones.caja_entrada
+        avisos.append(
+            f"{punto.id}: la entrada es una caja ('{CLAVE_CAJA_ENTRADA}': "
+            f"{c.ancho_interior_m:.2f} x {c.largo_interior_m:.2f} m libres, "
+            f"borde a {c.cota_borde:.3f} msnm, alimentada por "
+            f"{c.alimentacion.replace('_', ' ')}"
+            + (f"; {c.fuente}" if c.fuente else "") + "): reemplaza al "
+            "cabezal de entrada, y V4 y V5 juzgan el nivel aguas arriba de "
+            "la caja")
 
 
 def _correr_punto_con_embocadura(punto: PuntoCritico, externos: DatosExternos,
@@ -5865,6 +6374,10 @@ def _fase_11_metrados(informe: InformePunto) -> None:
         cabezal=c, seccion=seccion, celdas=celdas, espesor=t))
     _rubro(ETAPA_METRADO_ACERO,
            lambda: M12.renglones_acero_cabezales(cabezal=c))
+    # --- paso 4 --- la caja de entrada, en lugar del cabezal de entrada.
+    if c.caja_entrada is not None:
+        _rubro(M12.ETAPA_METRADO_CAJA, lambda: M12.renglones_caja_entrada(
+            cabezal=c, seccion=seccion, celdas=celdas))
     _rubro(ETAPA_METRADO_LOSA, lambda: M12.renglones_losa_entrega(cabezal=c))
     if informe.proteccion is not None:
         _rubro(ETAPA_METRADO_PROTECCION,
@@ -5886,8 +6399,10 @@ def _fase_11_metrados(informe: InformePunto) -> None:
         if elemento == M12.NO_MEDIDO_CAMA and \
                 material.forma is not FormaSeccion.RECTANGULAR:
             continue
+        # paso 3: la distribucion se mide con el portico que la diseña.
         if elemento == M12.NO_MEDIDO_DISTRIBUCION and not (
-                portico is not None and portico.distribucion_obligatoria):
+                portico is not None and portico.distribucion_obligatoria
+                and not portico.distribucion):
             continue
         _rubro(M12.etapa_no_medido(elemento),
                lambda e=elemento: M12.renglon_no_medido(

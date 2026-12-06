@@ -2991,3 +2991,17 @@ Entorno medido: Windows 11 Home (`10.0.26300`), `16` hilos lógicos (i7-11800H),
 Frente al sello de `75c814e` en esta misma máquina: `+37` pasados y `+2` saltos, `0` fallos fuera de los dos de sello. Los `26` saltos son `15` de diseño de `tests/test_familias_del_csv.py` (los `13` de antes más `2` por las claves nuevas) y los mismos `11` de plataforma (`tests/test_ve5_gui.py` 4, `tests/test_ui5_decisiones.py` 5, `tests/test_ui2_pestana4.py` 1, `tests/test_ui4_recorrido_ventana.py` 1 sin ImageMagick), con `0 errors`: ningún test que antes pasaba se salta. La nota de la rama esperaba «≈ +34»; los tres de más son parametrizados que crecen con la fuente HEC-22 y sus citas al correr con el PDF presente.
 
 Duración (`--durations=10`): las preparaciones más largas son `tests/test_t11_sensibilidad.py` (`1958.86 s`), las dos de `tests/test_t11_validacion_integral.py` (`936.79 s` y `865.80 s`) y `tests/test_ui4_recorrido_ventana.py` (`700.62 s`).
+
+## Integración de precisión de diseño (2026-12-06): el par MEDIDO, sellado sobre `8ee5b23`
+
+Árbol del código sellado: `claude/integracion-precision` en `8ee5b23` = `df036ce` (`main`) unida con `--no-ff` a la cadena hidráulica (#50 `feat/perfil-hy8-control-salida`, #51 `claude/velocidad-salida-perfil-b395db` en `b95b805`, #54 `claude/almacenamiento-terraplen` en `395f22c`) y a la estructural (#52 `claude/cortante-con-signo-778516`, #53 `claude/cobertura-losa-portante`, #55 `claude/caja-entrada` en `79dd6f2`, #56 `claude/winkler` en `50af927`), más los arreglos de la unión: `faef747` (con caja de entrada no se transita por el embalse), `a25486d` (178 criterios), el censo VE-7 C6 con `MAX_SIN_EJERCITAR = 7` (por encima del tope 5 del dictamen, declarado; lo decide el autor) y los documentos generados regenerados (línea base de la Familia C, anexo de sensibilidad, manifiestos, trazabilidad e índice). Repositorio de normas: clon de `Andy-rba30/Normas` en `18fc144`. Sin unir a `main`.
+
+Entorno medido: Windows 11 Home (`10.0.26300`), `16` hilos lógicos (i7-11800H), Python `3.13.2`, PyMuPDF sí, ventana Tk sí, `NORMAS_DIR` = clon en `18fc144`, Git Bash al frente del `PATH`, worktree limpio, corrida paralela `09:05:24` a `09:51:54` (`2788.19 s`, `46 min 28 s`); paso aislado a las `09:52:04` (`36.29 s`).
+
+| Suite y árbol | `NORMAS_DIR` | Ventana Tk | `passed` | `skipped` | `collected` |
+|---|---|---|---|---|---|
+| entregable, `8ee5b23`, worktree limpio Windows, `-n auto` (16) `--dist loadfile` | sí (`18fc144`) | sí | 9702 + los 2 de sello (PROVISIONAL antes de sellar) | 32 | 9736 (+1 `aislado` deseleccionado) |
+| entregable, `8ee5b23`, paso `-m aislado` sin `-n`, intento 1 (36.29 s) | sí | sí | 1 | 0 | 1 (9736 deseleccionados) |
+| **entregable, `8ee5b23`, par del sello** | sí | sí | **9705** | **32** | **9737** |
+
+Dos suites completas anteriores sobre la misma rama, antes de los arreglos: `90c699e` (sin Winkler) dio `17 failed, 9645 passed, 33 skipped`, y `825b571` (con Winkler `b86dc22`) dio `5 failed, 9699 passed, 32 skipped`. Las fallas se corrigieron en la rama de origen de cada una: doce del #54 (guardias de la suite, censos, estilo y reexportación) en `395f22c`, tres del #55 en `79dd6f2`, tres del #56 en `50af927`, y las de la unión aquí; los dos de sello quedan verdes al sellar.

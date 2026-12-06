@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **421** fichas del documento (`87` cerradas, `157` abiertas/parciales, `177` diferidas/declaradas).
+> Tabla derivada automáticamente de las **422** fichas del documento (`87` cerradas, `159` abiertas/parciales, `176` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -168,7 +168,7 @@ registro.
 | EXT-11-02 | Cuarenta y tres mutantes sobreviven a toda la suite, y cada uno tiene su razón escrita | diferida / declarada |
 | EA-01 | Los dorados del perfil son límites de la propia fórmula, no una corrida HY-8 | diferida / declarada |
 | EA-02 | El resalto no se sitúa por momentum: la S1 que no llega a la entrada se lee como control de entrada | cerrada |
-| EA-03 | En la banda 0.75 ≤ HW/D < 1.2 la aproximación es el método y la comprobación manda sólo si pide más carga; el paso 4.3c puede decir NO CUMPLE sin rechazar el punto | diferida / declarada |
+| EA-03 | En la banda 0.75 ≤ HW/D < 1.2 la aproximación es el método y la comprobación manda sólo si pide más carga; el paso 4.3c puede decir NO CUMPLE sin rechazar el punto | abierta / parcial |
 | EA-04 | La compuerta de h_o queda como guardia sin alcance en producción | diferida / declarada |
 | EA-05 | «Most of its length» es un [A] con ventana, y su lectura vive en el registro | diferida / declarada |
 | EA-06 | Veinticuatro mutantes del perfil sobreviven a toda la suite, y cada uno tiene su razón escrita | diferida / declarada |
@@ -485,6 +485,7 @@ registro.
 | WIN-04 | Ronda 4 de Windows: geometría escalada en tests UI-4/VE-5, ruta nativa en c5, tope de ext5 y PDFs binarios en Normas | cerrada |
 | WIN-05 | Observaciones de la auditoría de v2.0.0: codificación en `proceso/`, medida de `import cli` sin compilación y oráculo de ppp | cerrada |
 | SUITE-01 | Los dos anexos más lentos reparten sus corridas en procesos | cerrada |
+| TPE-01 | El tránsito por el embalse al pie del terraplén es un [A] de perfil sin declarar: con él, la sección se elige con el caudal que sale | abierta / parcial |
 
 ---
 
@@ -3063,10 +3064,20 @@ cada una lleva su argumento y su símbolo.
   es la condición ideal de un método cuya validez la propia fuente extiende,
   y `verificaciones_incumplidas` lee las `Verificacion`, no los pasos. V3
   tampoco cambia: sigue comparando `V_erosion` del uniforme (EXT-3).
-- **Qué haría falta:** que la v8 §4.3 decida que el remanso gobierna siempre
-  que exista; con ella `HW_efectivo_m` devuelve siempre el remanso y el paso
-  4.3 se vuelve informativo.
-- **Dónde vive:** `src/modelos/hidraulica.py::PerfilLamina`
+- **Cerrado en parte (perfil-hy8, 2026-12-05):** la sustitución existe como
+  criterio, `metodo_control_salida` [A] (HDS-5 núm. 3.5.3: HY-8 ofrece las dos
+  opciones). Con `perfil_hy8` el remanso es la carga de salida en todo el
+  rango y, si no alcanza la entrada, compite H + y_salida − S·L
+  (`PerfilLamina.HW_efectivo_m`); la aproximación se imprime y el paso 4.3 no
+  la juzga. Las cuatro cargas de salida de la corrida HY-8 del autor
+  coinciden (`docs/validacion_hy8.md` §8).
+- **Cerrado en parte (velocidad-salida-perfil, 2026-12-05):** con `perfil_hy8`
+  también la velocidad de salida bajo control de entrada (ficha T11-04).
+- **Abierto:** el valor de archivo sigue en `aproximacion_hds5` y la línea
+  base no cambia; pasarlo a `perfil_hy8` es decisión del dueño.
+- **Qué haría falta:** esa decisión (y, si se toma, regenerar la línea base).
+- **Dónde vive:** `src/modelos/hidraulica.py::PerfilLamina` y
+  `src/criterios/hidraulica.py::metodo_control_salida`
 
 ## EA-04 · La compuerta de h_o queda como guardia sin alcance en producción
 
@@ -7417,8 +7428,17 @@ y un test regenera cada uno.
   y el control. La única discrepancia (salida de A-01) no gobierna y lleva su causa.
 - **Por qué:** HY-8 no estaba en el entorno de la cadena T; el autor lo corrió con el
   procedimiento y la tolerancia que aceptó el 2026-11-13 (criterio del proyecto, no [N]).
-- **Qué haría falta:** nada. Afinar A-01 sería cambiar la aproximación h_o por el perfil
-  (`NOR-HDS-05`): cargas menos conservadoras y otra línea base.
+- **Qué haría falta:** nada para la validación. Lo que T-11 dejaba como afinar A-01
+  —cambiar la aproximación h_o por el perfil (`NOR-HDS-05`)— es desde perfil-hy8 el
+  criterio `metodo_control_salida` = `perfil_hy8`: con él A-01 deja de discrepar y las
+  cuatro cargas de salida coinciden con HY-8 (§8 del documento). La línea base sigue con la
+  aproximación (ficha EA-03).
+- **Cerrado (velocidad-salida-perfil, 2026-12-05):** las tres velocidades de salida bajo
+  control de entrada que §6 deja sin veredicto (el programa daba de 19 % a 72 % más que
+  HY-8, con el tirante normal de n mínimo) se comparan con veredicto en §8 con el perfil:
+  su rama de n máximo, el n de la corrida de HY-8, coincide en las tres (A-01 +0,27 %,
+  A-02 −0,13 %, B-01 +0,06 %; `comparacion_velocidad_con_perfil`). La rama de n mínimo
+  da la velocidad de diseño que reciben la Fase 6 y V3 (`M4.salida_por_el_perfil`).
 - **Dónde vive:** `tests/apoyo/validacion_externa.py::juicio_hy8`
 
 ## T11-05 · La sensibilidad se mide con el barrido de PF-3 sobre el juego, una clave a la vez, y la lista se deriva del censo
@@ -10864,3 +10884,36 @@ impreso que no es de cálculo: la huella de los criterios.
 - **Qué haría falta:** nada. La pared la fija ahora `medidas`: bajarla más pide más
   núcleos. Si la memoria no alcanza para dos repartos, bajar la variable de entorno.
 - **Dónde vive:** `tests/apoyo/procesos.py::repartir`
+
+## TPE-01 · El tránsito por el embalse al pie del terraplén es un [A] de perfil sin declarar: con él, la sección se elige con el caudal que sale
+
+- **Qué se difirió:** declarar `almacenamiento_aguas_arriba` =
+  «transito_por_embalse» en el diseño. Con el valor de archivo
+  («sin_almacenamiento») nada cambia: la corrida base reproduce
+  `iter16/informe.json` en las 29 obras. Con el tránsito, cada escalón de MD
+  se dimensiona con el caudal que sale del embalse con esa sección (pasos
+  1b.9 y 1b.10: bloques alternos e hidrograma triangular del SCS del MC-HHD;
+  Puls de HEC-22 Ec. 10.45 con la curva cota-volumen [S] y la carga de M4).
+  La reducción no vale si el embalse pasa la cota de afectación. Con caja
+  de entrada no se transita (el agua sale al pasar su borde; esa curva
+  no está programada) y el punto lo avisa.
+- **Por qué:** decisión del autor (2026-12-06): el pico sigue saliendo del
+  racional; tránsito con la cota de afectación como límite; volver a elegir
+  la sección con el caudal reducido; el CN (AMC III) solo como sensibilidad.
+  Los riesgos (predios fuera del derecho de vía, centímetros del MDT, tc < 5
+  min) van en cada paso 1b.10.
+- **Abierto:** iteración 16 en carpeta temporal: 15 de las 17 obras A
+  transitadas reducen (11 % a 78 %), E-03 y 1+680 quedan en el racional (como
+  en HEC-HMS). Bajan de sección 1+100 y 1+490 (marco 1.50 → 1.20 × 0.90) y
+  E-15 y 3+660 (4.00 → 1.20 × 0.90). La cota se juzga con el mayor HW entre
+  descarga libre y el TW del punto; E-15 queda a 1 cm de la suya. E-10 es la
+  única que topa con la cota de afectación (marcos de 1.20 a 4.00) y queda en
+  5.50 × 0.80 con 11 % menos. 0+200 y 0+320 dejan de dimensionar: su caudal
+  transitado (0.005 y 0.019 m³/s, como en HEC-HMS) no da los 0.25 m/s de V2
+  con ningún diámetro.
+- **Qué haría falta:** que el autor decida qué hacer con V2 en esas obras, si
+  la cota de afectación declarada es lo que de verdad se puede inundar en
+  cada predio, y si el tránsito pasa al diseño.
+- **Dónde vive:** `src/modulos/MH_hidrologia.py::transitar_por_embalse`
+  (con `hidrograma_de_entrada` y `_curva_de_descarga`), `MD.disenar_material`
+  y `servicio._transito_del_punto`; prueba `tests/test_transito_embalse.py`.
