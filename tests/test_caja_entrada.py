@@ -490,8 +490,8 @@ def test_el_ancho_del_conducto_en_la_caja():
         resultado_hidraulico=SimpleNamespace(numero_celdas=2))
     espesores = {id(marco): 0.25, id(tubo): 0.1}
     separaciones = {id(tubo): 0.6}
-    import src.modulos.M9_cabezal.caja as caja_mod
-    import src.modulos.M9_cabezal.geometria as geo_mod
+    from src.modulos.M9_cabezal import caja as caja_mod
+    from src.modulos.M9_cabezal import geometria as geo_mod
     with pytest.MonkeyPatch.context() as mp:
         for mod in (caja_mod, geo_mod):
             mp.setattr(mod, "espesor_pared",

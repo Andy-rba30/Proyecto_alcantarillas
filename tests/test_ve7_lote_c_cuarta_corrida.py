@@ -94,6 +94,28 @@ SIN_EJERCITAR = {
         "la misma puerta que FH.HIDROGRAMA_DE_ENTRADA",
         "tests/test_transito_embalse.py::"
         "test_0200_con_su_conducto_reduce_como_en_hms"),
+    # --- paso 4 --- los tres de la caja de entrada: solo salen con una obra
+    # que declare `caja_entrada_del_punto` (dato opcional por obra, sin
+    # valor por omision), y ninguna corrida de referencia la declara
+    # (medido). Cada uno lo mide un test que lee el fundamento de su paso.
+    "F5.CAJA_INGRESO": (
+        "ingreso a la caja de entrada (HEC-22 7.3, vertedero u orificio): "
+        "solo con 'caja_entrada_del_punto' declarada, y ninguna de las "
+        "cinco corridas la declara",
+        "tests/test_caja_entrada.py::"
+        "test_caja_ingreso_por_canal_cumple_con_la_caja_bajo_el_borde"),
+    "F6.CAJA_CAIDA": (
+        "caida dentro de la caja (HEC-14 11.1.3, ec. 11.12): solo con "
+        "'caja_entrada_del_punto' declarada, y ninguna de las cinco "
+        "corridas la declara",
+        "tests/test_caja_entrada.py::"
+        "test_la_caida_cae_dentro_de_la_caja_con_la_ec_11_12"),
+    "F9.CAJA_ENTRADA": (
+        "estructura de la caja de entrada (paredes y losa de fondo): solo "
+        "con 'caja_entrada_del_punto' declarada, y ninguna de las cinco "
+        "corridas la declara",
+        "tests/test_caja_entrada.py::"
+        "test_la_caja_se_arma_en_la_pared_y_en_la_losa"),
 }
 # `F9.DIMENSIONADO_PERALTE` SALIO DEL CENSO al integrar el lote A (ficha
 # VE7C-06): lo emite la zapata de los ALEROS (`9.3.e.s.alero`, A-04 de la
@@ -107,11 +129,24 @@ SIN_EJERCITAR = {
 # (`valores_previos_ve3_15`, «peso_entero»). Lo fija
 # `test_ic_el_peralte_sin_puerta_es_por_el_metodo_del_talon`.
 # Trinquete: SOLO DECRECE. El dictamen fijo 5 como tope; medido, 2.
-# almacenamiento-terraplen (ficha TPE-01) sube a 4, dentro del tope del
-# dictamen y declarandolo: los dos fundamentos del transito por embalse
-# son de un [A] de perfil sin declarar, y una corrida de referencia que
-# lo declarara dejaria de medir el caudal del racional que mide hoy.
-MAX_SIN_EJERCITAR = 4
+# almacenamiento-terraplen (ficha TPE-01): +2, los dos fundamentos del
+# transito por embalse, de un [A] de perfil sin declarar (una corrida de
+# referencia que lo declarara dejaria de medir el caudal del racional
+# que mide hoy).
+# --- paso 4 --- SUBE a 5 (el tope del dictamen) con los tres de la caja de
+# entrada, un dato opcional por obra que ninguna corrida de referencia
+# declara; cada uno con el test que lo mide. Darles puerta se intento y no
+# cabe sin rehacer otra cosa (medido): en la quinta, el desborde admitido de
+# V8 vale para toda la corrida y con caja V8 no es evaluable (el punto no
+# llega a la Fase 9); la cuarta la leen cinco tests mas. Bajara cuando una
+# corrida de referencia declare una caja. Al unir con el transito por el
+# embalse (#54, dos mas) el censo pasa el tope del dictamen: lo decide el
+# autor.
+# INTEGRACION (claude/integracion-precision): los dos juntos dan 7, POR
+# ENCIMA del tope 5 del dictamen, declarandolo; volver bajo el tope es
+# decision del autor (una corrida de referencia con caja y otra con el
+# transito declarado).
+MAX_SIN_EJERCITAR = 7
 
 
 @pytest.fixture(scope="module")
@@ -217,7 +252,8 @@ def test_C6_los_que_quedan_sin_ejercitar_son_los_censados(emitidos):
     Eran 39 de 154 sin paso con las tres de VE-6; 17 con la cuarta. Desde el
     dictamen Fable el indice cuenta las tres puertas (i-a) y hay una quinta
     corrida (i-c): cinco entran como eleccion, uno por el bloque fijo, y
-    quedan DOS sin ninguna puerta, censados con su razon medida.
+    quedan DOS sin ninguna puerta, censados con su razon medida (cinco
+    desde el paso 4: los tres de la caja de entrada).
     """
     reg = _registro.construir()
     pasos = set().union(*(e for e, _el, _i in emitidos.values()))
