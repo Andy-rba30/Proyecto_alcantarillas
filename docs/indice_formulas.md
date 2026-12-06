@@ -7,7 +7,7 @@
 > Si difieren, lo que hay que corregir es el cálculo o el registro, no
 > este archivo.
 >
-> **Sello.** Fecha de generación: 2026-12-06 · Commit del árbol de origen: `fcbaf79+cambios-sin-commit` · Suite: PROVISIONAL: integracion-precision, se re-sella con el par MEDIDO de la suite completa
+> **Sello.** Fecha de generación: 2026-12-06 · Commit del árbol de origen: `9e55a92` · Suite: PROVISIONAL: integracion-precision, se re-sella con el par MEDIDO de la suite completa
 >
 > **Qué es una fila.** Una fórmula distinta que la corrida evaluó:
 > fase, módulo emisor (derivado del AST de `src/modulos/`, no de una
