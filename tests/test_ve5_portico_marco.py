@@ -258,7 +258,11 @@ def test_el_portico_arma_sus_secciones_con_los_phi_del_cajon_in_situ(a01):
     d = _disenar(a01)
     assert d.armados and d.verificaciones
     codigos = [p.codigo for p in d.pasos]
-    assert codigos[:3] == [M8.CODIGO_PASO_PORTICO_CARGAS,
+    # --- paso 5 --- con la envolvente de la reaccion lineal y los resortes
+    # ('reaccion_suelo_portico', valor de archivo) el apoyo va entre las
+    # cargas y las combinaciones.
+    assert codigos[:4] == [M8.CODIGO_PASO_PORTICO_CARGAS,
+                           M8.CODIGO_PASO_PORTICO_SUELO,
                            M8.CODIGO_PASO_PORTICO_COMBINACIONES,
                            M8.CODIGO_PASO_PORTICO_ANALISIS]
     for a in d.armados:
@@ -285,7 +289,9 @@ def test_las_cargas_son_las_de_la_fuente(a01):
     assert sust["F_e"] <= CN.FE_CAJON_MAX_COMPACTADO
     assert sust["h_eq"] >= CN.SOBRECARGA_TRASDOS_PISO_MP_M
     assert sust["p_EH,inf"] > sust["p_EH,sup"] > 0
-    combos = {m.simbolo: m.valor for m in d.pasos[1].sustitucion}
+    (p_combos,) = [p for p in d.pasos
+                   if p.codigo == M8.CODIGO_PASO_PORTICO_COMBINACIONES]
+    combos = {m.simbolo: m.valor for m in p_combos.sustitucion}
     assert combos["gamma_EH"] == pytest.approx(
         CN.TABLA_GAMMA_P_FILAS["EH_en_reposo"]["max"], rel=REL_TRANSPORTE)
     assert combos["gamma_EV"] == pytest.approx(

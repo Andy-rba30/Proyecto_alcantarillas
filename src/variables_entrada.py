@@ -1843,6 +1843,13 @@ _META_SITIO: Dict[str, _Meta] = {
                        "perfil)",
         nota="Declarada en el triage de T2: `COND-PERFIL-SIN-INFO-SECUNDARIA` "
              "resolvia a esta clave y la clave no existia en ningun archivo."),
+    # --- paso 5 --- los dos CBR de los que sale el k de los resortes de
+    # Winkler del portico (Figura 14.1 del Manual de Suelos); los lee
+    # `M8.apoyos_del_portico`.
+    "cbr_fundacion_natural_min_pct": _Meta(
+        unidad="%", criterio_destino="reaccion_suelo_portico"),
+    "cbr_material_reemplazo_pct": _Meta(
+        unidad="%", criterio_destino="reaccion_suelo_portico"),
 }
 
 
@@ -2256,6 +2263,10 @@ _META_CRITERIOS: Dict[str, _Meta] = {
         nota="Solo con 'nivel_agua_diseno_v7' = 'nf_del_punto'. >= 0: lo "
              "que el freatico sube entre la lectura y su nivel mas alto"),
     "phi_relleno_trasdos": _Meta(unidad="grados"),
+    # --- paso 5 --- el apoyo de la losa inferior del portico (reaccion
+    # lineal, resortes de Winkler o la envolvente); lo lee
+    # `M8.apoyos_del_portico`.
+    "reaccion_suelo_portico": _Meta(unidad="-"),
     "predimensionamiento_cabezal": _Meta(unidad="m y adimensional (reglas)"),
     "relleno_max_contraste_acpa_m": _Meta(
         unidad="m",

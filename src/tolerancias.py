@@ -319,6 +319,13 @@ TRAMOS_BUSQUEDA_RELLENO_MAXIMO = 400
 # viva puede escaparse, del orden de (luz/posiciones)^2 en el momento.
 DIVISIONES_MIEMBRO_PORTICO = 24
 POSICIONES_CARGA_VIVA_POR_CELDA = 24
+# --- paso 5 --- La separacion de los resortes de Winkler bajo la losa
+# inferior (`M8.ApoyoWinkler`): un resorte por nudo, con su ancho tributario,
+# y la losa partida en tramos iguales de no mas de este largo. Es la misma
+# discretizacion que la del modelo de SAP2000 con que se contrasto (rama
+# validacion-estructural, `tests/apoyo/sap2000_portico.py`); el cortante leido
+# en un nudo con resorte depende de ella en lo que carga ese resorte.
+PASO_RESORTES_WINKLER_M = 0.10
 
 
 # ---------------------------------------------------------------------------

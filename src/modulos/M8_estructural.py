@@ -255,11 +255,12 @@ Uso
 from __future__ import annotations
 
 import math
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from typing import Callable, List, Optional, Tuple
 
 from src import constantes_normativas as _CN
 from src import criterios_adoptados as ca
+from src import datos_sitio as ds
 from src.constantes_fisicas import (GAMMA_AGUA_KN_M3, KPA_POR_MPA, KSI_EN_MPA,
                                     N_POR_KN, PIE_EN_METROS, PSI_EN_KPA,
                                     PULGADA_EN_MM)
@@ -289,6 +290,7 @@ from src.modulos.M2_material import (clave_del_canto, espesor_pared,
                                      numero_de_celdas)
 from src.tolerancias import ITERACIONES_MAX_CANTO_PORTICO   # dictamen Fable
 from src.tolerancias import (DIVISIONES_MIEMBRO_PORTICO,
+                             PASO_RESORTES_WINKLER_M,
                              POSICIONES_CARGA_VIVA_POR_CELDA, TOL_BRENT,
                              TOL_UMBRAL_NORMATIVO,
                              TRAMOS_BUSQUEDA_RELLENO_MAXIMO)
@@ -3801,14 +3803,21 @@ _GAUSS_3 = ((-math.sqrt(3 / 5), 5 / 9), (0.0, 8 / 9),     # literal-ok: puntos y
             (math.sqrt(3 / 5), 5 / 9))                     # literal-ok: puntos y pesos de Gauss-Legendre de 3 puntos
 
 
-def _rigidez_local(EA: float, EI: float, l: float):
+def _rigidez_local(EA: float, EI: float, l: float,
+                   GAs: Optional[float] = None):
     """Matriz de rigidez de un elemento de portico plano (Euler-Bernoulli,
-    con deformacion axial), ejes locales."""
+    con deformacion axial), ejes locales. Con `GAs` (el modulo de corte por
+    el area de cortante) es la de Timoshenko: la deformacion por cortante
+    entra por phi = 12 EI / (GAs l^2), y con GAs infinito vuelve a la de
+    Euler-Bernoulli (paso 5: el portico sobre resortes)."""
     import numpy as np
     k = np.zeros((_GDL_ELEMENTO, _GDL_ELEMENTO))
     a = EA / l
-    b, c, d, e = (12 * EI / l ** 3, 6 * EI / l ** 2,      # literal-ok: coeficientes de la viga de Euler-Bernoulli
-                  4 * EI / l, 2 * EI / l)                  # literal-ok: coeficientes de la viga de Euler-Bernoulli
+    phi = 0.0 if GAs is None else 12 * EI / (GAs * l ** 2)  # literal-ok: el 12 de la viga de Timoshenko
+    b, c, d, e = (12 * EI / l ** 3 / (1 + phi),             # literal-ok: coeficientes de la viga de Timoshenko
+                  6 * EI / l ** 2 / (1 + phi),              # literal-ok: coeficientes de la viga de Timoshenko
+                  (4 + phi) * EI / l / (1 + phi),           # literal-ok: coeficientes de la viga de Timoshenko
+                  (2 - phi) * EI / l / (1 + phi))           # literal-ok: coeficientes de la viga de Timoshenko
     k[_U1, _U1] = k[_U2, _U2] = a
     k[_U1, _U2] = k[_U2, _U1] = -a
     k[_V1, _V1] = k[_V2, _V2] = b
@@ -3918,6 +3927,37 @@ def _miembros_del_portico(g: GeometriaPortico) -> List[_Miembro]:
     return miembros
 
 
+@dataclass(frozen=True)
+class ApoyoWinkler:
+    """
+    --- paso 5 --- La losa inferior del portico sobre resortes de Winkler:
+    un resorte vertical en cada nudo de la losa, de rigidez k_s por su ancho
+    tributario (por metro de marco), con los nudos a no mas de
+    `PASO_RESORTES_WINKLER_M`. `rotulo` es el que lleva cada combinacion que
+    corre con el (« [Winkler, k bajo = 47.7 MN/m3]»), `cbr_pct` el CBR del que
+    sale el k (Figura 14.1 del Manual de Suelos), `E_kPa` el modulo del
+    concreto con que el portico se mide contra los resortes, y `poisson` el
+    de la deformacion por cortante (5.4.2.5); None la apaga (solo para
+    contrastar con la reaccion lineal, que no la lleva).
+    """
+    rotulo: str
+    cbr_pct: float
+    ks_kN_m3: float
+    E_kPa: float
+    poisson: Optional[float] = _CN.POISSON_CONCRETO_AASHTO
+    paso_m: float = PASO_RESORTES_WINKLER_M
+
+    @property
+    def ks_sobre_E(self) -> float:
+        """k_s / E, 1/m: el resorte en las unidades del modelo (E = 1)."""
+        return self.ks_kN_m3 / self.E_kPa
+
+
+# El area de cortante de la seccion rectangular, 5/6 de la bruta: la de la
+# viga de Timoshenko, y la que SAP2000 usa por omision para un rectangulo.
+_AREA_CORTANTE_RECTANGULO = 5 / 6                         # literal-ok: coeficiente de cortante de la seccion rectangular
+
+
 class _ModeloPortico:
     """
     El portico cerrado por rigidez directa, ensamblado y factorizado UNA vez
@@ -3931,13 +3971,29 @@ class _ModeloPortico:
     El modulo de elasticidad no entra: es el mismo en todos los miembros, y
     los esfuerzos de un portico hiperestatico dependen de las rigideces
     RELATIVAS. Se toma la unidad.
+
+    --- paso 5 --- Con `apoyo` (`ApoyoWinkler`) la losa inferior se apoya en
+    resortes y la reaccion del suelo deja de ser una carga: los casos se
+    resuelven SIN ella (`_casos_de_carga(winkler=True)`). Entonces E si
+    entra, como la razon k_s/E de los resortes; la losa inferior se parte en
+    tramos iguales de no mas de `apoyo.paso_m` (y en sus caras, su centro y
+    sus cartelas), hay un resorte por nudo con su ancho tributario, el unico
+    apoyo fijo es el horizontal del nudo inferior izquierdo, y todos los
+    elementos llevan la deformacion por cortante (Timoshenko, G = E/(2(1 +
+    nu)), area 5/6 de la bruta). Es el modelo con que se contrasto SAP2000
+    (rama validacion-estructural): ver tests/test_winkler_portico.py.
+    Hipotesis declarada, la misma de la reaccion lineal y de SAP2000: los
+    resortes cubren la luz entre los ejes de las paredes exteriores; el
+    suelo bajo la media pared de afuera de cada eje no se modela.
     """
 
-    def __init__(self, g: GeometriaPortico):
+    def __init__(self, g: GeometriaPortico,
+                 apoyo: Optional[ApoyoWinkler] = None):
         import numpy as np
         from scipy.sparse import coo_matrix          # perezoso (PC-10), como M4
         from scipy.sparse.linalg import splu
         self.g = g
+        self.apoyo = apoyo
         self.miembros = {m.nombre: m for m in _miembros_del_portico(g)}
         self._nudo = {}
         coords = []
@@ -3954,8 +4010,14 @@ class _ModeloPortico:
             nj = nudo(m.nodo_j, m.xj, m.yj)
             estaciones = {0.0, m.L, m.L / 2, m.cara_i, m.L - m.cara_j,
                           m.cara_i + m.cartela, m.L - m.cara_j - m.cartela}
-            estaciones |= {m.L * k / DIVISIONES_MIEMBRO_PORTICO
-                           for k in range(1, DIVISIONES_MIEMBRO_PORTICO)}
+            if apoyo is not None and m.tipo == MIEMBRO_LOSA_INFERIOR:
+                # Los nudos de los resortes: tramos iguales de no mas de
+                # `paso_m` (la discretizacion contrastada con SAP2000).
+                n_r = max(1, math.ceil(m.L / apoyo.paso_m))
+                estaciones |= {m.L * k / n_r for k in range(1, n_r)}
+            else:
+                estaciones |= {m.L * k / DIVISIONES_MIEMBRO_PORTICO
+                               for k in range(1, DIVISIONES_MIEMBRO_PORTICO)}
             # Con cartela, la seccion variable se parte mas fino (el canto
             # de cada elemento es el de su punto medio).
             if m.cartela > 0:
@@ -3983,14 +4045,26 @@ class _ModeloPortico:
                 previo = siguiente
         n = len(coords) * _GDL_POR_NUDO
         izq, der = self._nudo["B0"], self._nudo[f"B{g.n_celdas}"]
-        fijos = {_GDL_POR_NUDO * izq + _U1, _GDL_POR_NUDO * izq + _V1,
-                 _GDL_POR_NUDO * der + _V1}
+        if apoyo is None:
+            fijos = {_GDL_POR_NUDO * izq + _U1, _GDL_POR_NUDO * izq + _V1,
+                     _GDL_POR_NUDO * der + _V1}
+        else:
+            # Lo vertical y el giro los toman los resortes; las cargas
+            # horizontales son simetricas y el apoyo horizontal no trabaja.
+            fijos = {_GDL_POR_NUDO * izq + _U1}
         self.libres = [i for i in range(n) if i not in fijos]
         reducido = {gl: k for k, gl in enumerate(self.libres)}
+        G = (None if apoyo is None or apoyo.poisson is None
+             else 1 / (2 * (1 + apoyo.poisson)))           # literal-ok: G = E/(2(1 + nu)) con E = 1
+        self._rigideces = []
         filas, columnas, valores = [], [], []
         for (m, a, b, s0, s1, EA, EI) in self.elementos:
             t = _rotacion(m.c, m.s)
-            kg = t.T @ _rigidez_local(EA, EI, s1 - s0) @ t
+            k_l = _rigidez_local(EA, EI, s1 - s0,
+                                 None if G is None
+                                 else G * _AREA_CORTANTE_RECTANGULO * EA)
+            self._rigideces.append(k_l)
+            kg = t.T @ k_l @ t
             dofs = self._gl(a, b)
             for p_, gp in enumerate(dofs):
                 if gp not in reducido:
@@ -4000,6 +4074,26 @@ class _ModeloPortico:
                         filas.append(reducido[gp])
                         columnas.append(reducido[gq])
                         valores.append(kg[p_, q_])
+        # Los resortes: uno por nudo de la losa inferior, con la mitad de
+        # cada tramo vecino (por metro de marco).
+        self.resortes = {}
+        self._gl_de_resorte = {}
+        if apoyo is not None:
+            xs = {}
+            for (m, a, b, *_r) in self.elementos:
+                if m.tipo == MIEMBRO_LOSA_INFERIOR:
+                    for nd in (a, b):
+                        xs[coords[nd][0]] = nd
+            orden = sorted(xs)
+            for k, x in enumerate(orden):
+                ancho = ((x - orden[k - 1]) / 2 if k > 0 else 0.0) + (
+                    (orden[k + 1] - x) / 2 if k + 1 < len(orden) else 0.0)
+                gl = _GDL_POR_NUDO * xs[x] + _V1
+                self.resortes[x] = apoyo.ks_sobre_E * ancho
+                self._gl_de_resorte[x] = gl
+                filas.append(reducido[gl])
+                columnas.append(reducido[gl])
+                valores.append(self.resortes[x])
         m_ = len(self.libres)
         self.n = n
         # Matriz dispersa y factorizacion LU dispersa: la densa tardaba
@@ -4012,15 +4106,9 @@ class _ModeloPortico:
         return ([_GDL_POR_NUDO * a + k for k in (_U1, _V1, _G1)]
                 + [_GDL_POR_NUDO * b + k for k in (_U1, _V1, _G1)])
 
-    def resolver(self, cargas):
-        """
-        Los esfuerzos de un caso de carga: {miembro: {s: (N, V, M)}} en cada
-        estacion, con N positivo en traccion, V el cortante de viga y M
-        positivo traccionando la cara interior. `cargas` son tuplas
-        (miembro, s_a, s_b, qx_a, qx_b, qy_a, qy_b): carga repartida lineal
-        entre las abscisas locales s_a y s_b, en kN/m por metro de marco,
-        con sus componentes en ejes GLOBALES.
-        """
+    def _desplazamientos(self, cargas):
+        """Los desplazamientos globales de un caso (con E = 1) y el vector de
+        carga consistente de cada elemento, en ejes locales."""
         import numpy as np
         F = np.zeros(self.n)
         locales = []
@@ -4043,15 +4131,56 @@ class _ModeloPortico:
             locales.append(Fl)
         u = np.zeros(self.n)
         u[self.libres] = self._lu.solve(F[self.libres])
+        return u, locales
+
+    def reacciones_de_los_resortes(self, cargas) -> dict:
+        """
+        --- paso 5 --- La fuerza de cada resorte de la losa inferior, en kN
+        por metro de marco y positiva hacia arriba ({x: R}): k_s b_trib por
+        el descenso del nudo. Sumadas equilibran las cargas verticales del
+        caso (tests/test_winkler_portico.py). Sin resortes, vacio.
+        """
+        u, _locales = self._desplazamientos(cargas)
+        return {x: float(-k * u[self._gl_de_resorte[x]])
+                for x, k in self.resortes.items()}
+
+    def resolver(self, cargas, *, un_lado: bool = False):
+        """
+        Los esfuerzos de un caso de carga: {miembro: {s: (N, V, M)}} en cada
+        estacion, con N positivo en traccion, V el cortante de viga y M
+        positivo traccionando la cara interior. `cargas` son tuplas
+        (miembro, s_a, s_b, qx_a, qx_b, qy_a, qy_b): carga repartida lineal
+        entre las abscisas locales s_a y s_b, en kN/m por metro de marco,
+        con sus componentes en ejes GLOBALES.
+
+        --- paso 5 --- Sobre resortes, cada nudo interior de la losa
+        inferior lleva la fuerza de su resorte, que es un SALTO del cortante:
+        a un lado del nudo V no la incluye y al otro la incluye entera. El
+        suelo real la reparte en el ancho tributario, mitad a cada lado, y el
+        V del nudo se lee como el promedio de los dos lados (el de la
+        cimentacion continua; converge con la separacion de los resortes:
+        tests/test_winkler_portico.py). `un_lado` lee el del elemento de la
+        izquierda, como lo extrajo SAP2000: solo para ese contraste.
+        """
+        u, locales = self._desplazamientos(cargas)
         res = {}
-        for (m, a, b, s0, s1, EA, EI), Fl in zip(self.elementos, locales):
+        promediar = bool(self.resortes) and not un_lado
+        for (m, a, b, s0, s1, EA, EI), Fl, k_l in zip(self.elementos, locales,
+                                                      self._rigideces):
             ul = _rotacion(m.c, m.s) @ u[self._gl(a, b)]
-            f = _rigidez_local(EA, EI, s1 - s0) @ ul - Fl
+            f = k_l @ ul - Fl
             por_s = res.setdefault(m.nombre, {})
             # Los esfuerzos salen como `float` de Python, no `numpy.float64`:
             # el informe se embebe en la sesion (`serializacion_informe`) y
             # un `numpy.bool` derivado de ellos (la fisuracion) no se escribe.
-            por_s.setdefault(s0, (float(-f[_U1]), float(f[_V1]), float(-f[_G1])))
+            inicio = (float(-f[_U1]), float(f[_V1]), float(-f[_G1]))
+            if promediar and m.tipo == MIEMBRO_LOSA_INFERIOR and s0 in por_s:
+                # Nudo interior con resorte: N y M son continuos; V salta la
+                # fuerza del resorte, y se lee su promedio.
+                por_s[s0] = tuple((p + q) / 2 for p, q in   # literal-ok: el promedio de los dos lados del nudo
+                                  zip(por_s[s0], inicio))
+            else:
+                por_s.setdefault(s0, inicio)
             por_s[s1] = (float(f[_U2]), float(-f[_V2]), float(f[_G2]))
         return res
 
@@ -4279,7 +4408,8 @@ def _h_eq_portico(altura_m: float) -> Tuple[float, str]:
 
 def _casos_de_carga(*, punto: PuntoCritico, material: Material,
                     seccion: Seccion, g: GeometriaPortico, H_rel: float,
-                    cota_superficie: Optional[float] = None):
+                    cota_superficie: Optional[float] = None,
+                    winkler: bool = False):
     """
     Los casos de carga del portico, sin factorar, por metro de marco, y lo
     que el paso de cargas imprime. Devuelve (casos, candidatos de la carga
@@ -4294,6 +4424,14 @@ def _casos_de_carga(*, punto: PuntoCritico, material: Material,
       WA  el agua interior, con el conducto lleno: la presion hidrostatica
           sobre las paredes de cada celda y su peso sobre la losa inferior.
     Cada uno con la reaccion del suelo que lo equilibra.
+
+    --- paso 5 --- Con `winkler`, para el portico sobre resortes
+    (`ApoyoWinkler`): ningun caso lleva la reaccion del suelo --la dan los
+    resortes--, el DC suma el peso de la losa inferior (que ahora flexa el
+    portico: los resortes no lo devuelven uniforme) y el WA_ext la
+    subpresion gamma_w (z - z_NF) bajo la losa inferior, entre los ejes de
+    las paredes. El peso de la losa y el agua interior son los del modelo de
+    SAP2000 con que se contrasto; la subpresion no estaba en esas obras.
     """
     e_paq = espesor_del_paquete(punto)
     H_total = _finito_positivo("H_relleno_total", H_rel + e_paq, punto.id)
@@ -4311,6 +4449,11 @@ def _casos_de_carga(*, punto: PuntoCritico, material: Material,
     L, h, N = x[-1], g.altura_ejes_m, g.n_celdas
     t_sup, t_inf = g.t_losa_superior_m, g.t_losa_inferior_m
 
+    def reaccion(verticales, puntuales=()):
+        """La reaccion lineal del suelo, o ninguna sobre resortes."""
+        return [] if winkler else _reaccion_del_suelo(g, verticales,
+                                                      puntuales)
+
     # DC
     w_sup = gamma_c * t_sup
     casos = {}
@@ -4321,7 +4464,11 @@ def _casos_de_carga(*, punto: PuntoCritico, material: Material,
         w_p = gamma_c * g.espesor_de_pared(j)
         dc.append((f"{MIEMBRO_PARED}_{j}", 0.0, h, 0.0, 0.0, -w_p, -w_p))
         paredes.append((x[j], -w_p * h))
-    casos[CASO_DC] = dc + _reaccion_del_suelo(g, verticales, paredes)
+    if winkler:
+        w_losa_inf = gamma_c * t_inf
+        dc += _en_la_losa(g, MIEMBRO_LOSA_INFERIOR, 0.0, L, -w_losa_inf,
+                          -w_losa_inf)
+    casos[CASO_DC] = dc + reaccion(verticales, paredes)
 
     # EV
     B_c = seccion.ancho_exterior(g.t_pared_m)
@@ -4329,7 +4476,7 @@ def _casos_de_carga(*, punto: PuntoCritico, material: Material,
               _CN.FE_CAJON_MAX_COMPACTADO)
     w_ev = F_e * (gamma_s * H_suelo + gamma_p * e_sobre)
     casos[CASO_EV] = (_en_la_losa(g, MIEMBRO_LOSA_SUPERIOR, 0.0, L, -w_ev, -w_ev)
-                      + _reaccion_del_suelo(g, [(0.0, L, -w_ev, -w_ev)]))
+                      + reaccion([(0.0, L, -w_ev, -w_ev)]))
 
     # EH: sigma_v lineal bajo el paquete, en los ejes de las losas.
     def sigma_v(z: float) -> float:
@@ -4382,6 +4529,13 @@ def _casos_de_carga(*, punto: PuntoCritico, material: Material,
         w_top = GAMMA_AGUA_KN_M3 * max(z_inf - h - z_nf, 0.0)
         casos[CASO_WA_EXT] = (_en_la_pared(g, 0, 0.0, y_nf, w_inf, w_top)
                               + _en_la_pared(g, N, 0.0, y_nf, -w_inf, -w_top))
+        if winkler:
+            # Sobre resortes la subpresion SI flexa la losa inferior: la
+            # empuja uniforme y los resortes la devuelven bajo las paredes.
+            # Actua en la cara inferior de la losa, t_inf/2 bajo su eje.
+            w_sub = GAMMA_AGUA_KN_M3 * max(z_inf + t_inf / 2 - z_nf, 0.0)  # literal-ok: la cara inferior, a medio canto del eje
+            casos[CASO_WA_EXT] += _en_la_losa(g, MIEMBRO_LOSA_INFERIOR, 0.0,
+                                              L, w_sub, w_sub)
         # --- dictamen Fable (decision 3) --- con el nivel sobre la losa
         # superior, la losa carga F_e sigma'_v (12.11.2.2.1) con gamma_EV mas
         # el agua gamma_w d_w con gamma_WA (AASHTO 3.11.3; Manual de Puentes
@@ -4393,10 +4547,10 @@ def _casos_de_carga(*, punto: PuntoCritico, material: Material,
             w_wa = GAMMA_AGUA_KN_M3 * d_w
             casos[CASO_EV_SUM] = (
                 _en_la_losa(g, MIEMBRO_LOSA_SUPERIOR, 0.0, L, -w_sum, -w_sum)
-                + _reaccion_del_suelo(g, [(0.0, L, -w_sum, -w_sum)]))
+                + reaccion([(0.0, L, -w_sum, -w_sum)]))
             casos[CASO_WA_SUP] = (
                 _en_la_losa(g, MIEMBRO_LOSA_SUPERIOR, 0.0, L, -w_wa, -w_wa)
-                + _reaccion_del_suelo(g, [(0.0, L, -w_wa, -w_wa)]))
+                + reaccion([(0.0, L, -w_wa, -w_wa)]))
             mags_sumergido = (
                 Magnitud("d_w", d_w, "m", "agua sobre la losa superior: "
                          "H_total - z_NF", cifras=CIFRAS_MAGNITUD),
@@ -4428,7 +4582,7 @@ def _casos_de_carga(*, punto: PuntoCritico, material: Material,
         wa += _en_la_losa(g, MIEMBRO_LOSA_INFERIOR, x_a, x_b, -p_fondo,
                           -p_fondo)
         verticales.append((x_a, x_b, -p_fondo, -p_fondo))
-    casos[CASO_WA] = wa + _reaccion_del_suelo(g, verticales)
+    casos[CASO_WA] = wa + reaccion(verticales)
 
     # LL: la carga viva de 3.6.1.2.6 o, con menos de 2.0 ft, la franja de
     # 4.6.2.10 (`carga_viva_enterrada`). Cada vehiculo es un grupo de areas
@@ -4456,8 +4610,10 @@ def _casos_de_carga(*, punto: PuntoCritico, material: Material,
                  "tabiques: 'espesor_pared_cajon', el de la geometria del "
                  "programa (ficha T5-07)", cifras=CIFRAS_MAGNITUD),
         Magnitud("w_DC", w_sup, "kPa", "peso de la losa superior; las "
-                 "paredes cargan su peso y la losa inferior apoya en el "
-                 "suelo", cifras=CIFRAS_MAGNITUD),
+                 "paredes cargan su peso y "
+                 + ("la losa inferior el suyo, sobre los resortes"
+                    if winkler else "la losa inferior apoya en el suelo"),
+                 cifras=CIFRAS_MAGNITUD),
         Magnitud("F_e", F_e, "", "1 + 0.20 H/B_c <= 1.15 (12.11.2.2.1)",
                  cifras=CIFRAS_FACTOR),
         Magnitud("gamma_s", gamma_s, "kN/m3", proc_gamma, cifras=CIFRAS_FACTOR),
@@ -4575,9 +4731,9 @@ def _agua_exterior_del_portico(punto: PuntoCritico, *, z_sup: float,
 
 
 def _carga_viva_en(g: GeometriaPortico, P_L: float, l_w: float, ejes,
-                   x_centro: float):
+                   x_centro: float, winkler: bool = False):
     """Las areas de un vehiculo con el primer eje centrado en x_centro, con
-    la reaccion del suelo que las equilibra."""
+    la reaccion del suelo que las equilibra (sobre resortes, sin ella)."""
     L = g.ejes_x_m[-1]
     cargas, verticales = [], []
     for desfase in ejes:
@@ -4589,14 +4745,225 @@ def _carga_viva_en(g: GeometriaPortico, P_L: float, l_w: float, ejes,
         verticales.append((x_a, x_b, -P_L, -P_L))
     if not verticales:
         return []
-    return cargas + _reaccion_del_suelo(g, verticales)
+    return cargas + ([] if winkler else _reaccion_del_suelo(g, verticales))
+
+
+# ---------------------------------------------------------------------------
+# --- paso 5 --- El apoyo de la losa inferior: reaccion lineal o resortes
+# ---------------------------------------------------------------------------
+CRITERIO_REACCION_SUELO = "reaccion_suelo_portico"
+REACCION_RIGIDA = "rigida"
+REACCION_ENVOLVENTE = "envolvente"
+REACCION_WINKLER = "winkler"
+REACCIONES_DEL_PORTICO = (REACCION_RIGIDA, REACCION_ENVOLVENTE,
+                          REACCION_WINKLER)
+DATO_CBR_NATURAL_MIN = "cbr_fundacion_natural_min_pct"
+DATO_CBR_REEMPLAZO = "cbr_material_reemplazo_pct"
+CODIGO_PASO_PORTICO_SUELO = "F8.PORTICO_SUELO"
+K_BAJO = "k bajo"
+K_ALTO = "k alto"
+
+# Las lecturas del paso de cargas, segun sobre que apoyo estan los casos que
+# imprime: la reaccion lineal (rigida y envolvente) o los resortes (winkler).
+_LECTURAS_COMUNES = (
+    "el empuje se toma entre los ejes de las losas; la sobrecarga viva "
+    "lateral con la Tabla 3.11.6.4-1 de estribos, por analogia [N->]; y el "
+    "agua interior con el conducto lleno. El agua EXTERIOR entra con el "
+    "nivel freatico sobre el eje de la losa inferior (VE-7): triangular en "
+    "las paredes y el suelo bajo el nivel con su peso sumergido (AASHTO "
+    "3.11.3, Manual de Puentes 2.4.4.1.3); ")
+_LECTURAS_REACCION_LINEAL = (
+    "Lecturas del proyecto: la losa inferior apoya en el suelo y su peso no "
+    "flexa el portico (como el ejemplo resuelto de MnDOT §12.5); la reaccion "
+    "del suelo es LINEAL bajo la losa inferior; " + _LECTURAS_COMUNES
+    + "la subpresion no cambia la flexion, porque la reaccion lineal del "
+    "suelo la equilibra en la misma losa.")
+_LECTURAS_SOBRE_RESORTES = (
+    "Lecturas del proyecto: la losa inferior se apoya en los resortes de "
+    f"{CODIGO_PASO_PORTICO_SUELO} (paso 5) y la reaccion del suelo no es una "
+    "carga: la dan los resortes; la losa inferior lleva su peso en DC; "
+    + _LECTURAS_COMUNES
+    + "la subpresion, en la cara inferior de la losa inferior, va en WA_ext: "
+    "sobre resortes si flexa la losa.")
+
+
+def modulo_de_reaccion_del_cbr(cbr_pct: float, *, campo: str = "CBR",
+                               id_punto=None) -> float:
+    """
+    --- paso 5 --- El modulo de reaccion k, en kN/m3, de un CBR en %: la
+    Figura 14.1 del Manual de Suelos (num. 14.1.1, pag. impresa 216; cita
+    MS.14.1.1#FIGURA_14_1), «correlaciones directas que permiten obtener el
+    coeficiente de reacción k en función de la clasificación de suelos y el
+    CBR», leida en `FIGURA_14_1_MS_CBR_K_MPA_M` e interpolada lineal en log
+    CBR entre dos marcas. Es un k de placa (el ensayo de 14.1.1), sin la
+    correccion por el ancho de la losa. Fuera de la figura no hay k: CBR
+    menor que la primera marca o mayor que la ultima es metodo no evaluable.
+    """
+    if isinstance(cbr_pct, bool) or not isinstance(cbr_pct, (int, float)) \
+            or not math.isfinite(cbr_pct) or not cbr_pct > 0:
+        raise DatoInvalidoError(campo=campo, valor=cbr_pct, id_punto=id_punto,
+                                motivo="el CBR es un porcentaje positivo")
+    tabla = _CN.FIGURA_14_1_MS_CBR_K_MPA_M
+    if not tabla[0][0] <= cbr_pct <= tabla[-1][0]:
+        raise MetodoNoEvaluableError(
+            que=f"modulo de reaccion del suelo bajo el portico ({campo})",
+            procedimiento=("un ensayo de placa (ASTM D 1196 / AASHTO T 222) "
+                           "en el fondo de excavacion"),
+            motivo=(f"CBR {cbr_pct:g} % fuera de la Figura 14.1 del Manual de "
+                    f"Suelos ({tabla[0][0]:g} a {tabla[-1][0]:g} %)"),
+            id_punto=id_punto, rotulo=MOTIVO_METODO_NO_EVALUABLE_ESTRUCTURAL)
+    # El primer tramo que alcanza el CBR; el ultimo por defecto (ya se
+    # comprobo que el CBR no pasa de la ultima marca).
+    (c0, k0), (c1, k1) = next(
+        (par for par in zip(tabla, tabla[1:]) if cbr_pct <= par[1][0]),
+        (tabla[-2], tabla[-1]))
+    f = math.log(cbr_pct / c0) / math.log(c1 / c0)
+    return (k0 + (k1 - k0) * f) * KPA_POR_MPA              # MPa/m -> kN/m3
+
+
+def modulo_elastico_del_portico() -> Tuple[float, float]:
+    """
+    --- paso 5 --- (f'c en MPa, E_c en kPa) del concreto del portico: el
+    f'c del armado (`M9.materiales_del_armado`, 'fc_cabezal_mpa' [A]) y E_c
+    = 2500 f'c^0.33 (ksi), la ec. C5.4.2.4-1 de AASHTO (cita
+    AASHTO_LRFD_9.C5.4.2.4#EC), la misma de la relacion modular de 5.6.7.
+    Solo pesa sobre resortes: es la rigidez del portico frente a la del
+    suelo.
+    """
+    from src.modulos import M9_cabezal as M9      # perezoso: M9 importa de M2 y M6
+    fc = M9.materiales_del_armado()["fc"]
+    E_c = _CN.EC_COEFICIENTE_AASHTO_SI * fc ** _CN.EC_EXPONENTE_AASHTO
+    return fc, E_c * KPA_POR_MPA
+
+
+def apoyos_del_portico(*, id_punto=None
+                       ) -> Tuple[Tuple[Optional[ApoyoWinkler], ...],
+                                  Optional[PasoDeMemoria]]:
+    """
+    --- paso 5 --- Con que apoyos se corre el portico: el criterio
+    'reaccion_suelo_portico' [A]. Devuelve los apoyos (None es la reaccion
+    lineal de siempre; un `ApoyoWinkler`, los resortes) y el paso de
+    memoria que los declara (None con «rigida»: el portico es el de antes).
+
+      rigida      (None,)
+      envolvente  (None, k bajo, k alto)
+      winkler     (k bajo, k alto)
+
+    El k bajo sale del CBR del terreno natural mas debil
+    ('cbr_fundacion_natural_min_pct' [S]) y el alto del reemplazo de
+    cantera ('cbr_material_reemplazo_pct' [S]), los dos por la Figura 14.1
+    del Manual de Suelos aplicada por analogia [N->] al suelo bajo la losa.
+    Si los dos k coinciden, un solo modelo de resortes.
+
+    Por que la envolvente es lo que el proyecto adopta: C12.11.2.3 dice que
+    el analisis con la rigidez real del suelo baja el cortante y el momento
+    de la losa inferior, pero que pide las propiedades del suelo IN SITU
+    (citas AASHTO_LRFD_9.C12.11.2.3#REFINADO y #IN_SITU). Un k de
+    correlacion no lo es, y el real puede estar por debajo del bajo: la
+    reaccion lineal es el limite de los resortes con k -> 0 (sin la
+    deformacion por cortante, que no lleva) y cubre ese tramo. Los resortes,
+    a su vez, cubren las secciones que piden MAS que la reaccion uniforme
+    (el momento en el centro de las paredes y en las caras de la losa
+    superior, el cortante en la cabeza de las paredes).
+    """
+    eleccion = ca.valor(CRITERIO_REACCION_SUELO)
+    if eleccion not in REACCIONES_DEL_PORTICO:
+        raise DatoInvalidoError(
+            campo=CRITERIO_REACCION_SUELO, valor=eleccion, id_punto=id_punto,
+            motivo="se espera una de: " + ", ".join(REACCIONES_DEL_PORTICO))
+    if eleccion == REACCION_RIGIDA:
+        return (None,), None
+    lecturas = []
+    for clave in (DATO_CBR_NATURAL_MIN, DATO_CBR_REEMPLAZO):
+        cbr = ds.valor(clave)
+        lecturas.append((cbr, modulo_de_reaccion_del_cbr(
+            cbr, campo=clave, id_punto=id_punto), clave))
+    lecturas.sort()
+    fc, E = modulo_elastico_del_portico()
+    winkler = []
+    for rotulo, (cbr, ks, _clave) in ((K_BAJO, lecturas[0]),
+                                      (K_ALTO, lecturas[-1])):
+        if winkler and not ks > winkler[-1].ks_kN_m3 + TOL_UMBRAL_NORMATIVO:
+            continue
+        winkler.append(ApoyoWinkler(
+            rotulo=f"Winkler, {rotulo} = {ks / KPA_POR_MPA:.1f} MN/m3",
+            cbr_pct=cbr, ks_kN_m3=ks, E_kPa=E))
+    apoyos = ((None,) if eleccion == REACCION_ENVOLVENTE else ()) \
+        + tuple(winkler)
+    sust = []
+    for (cbr, ks, clave) in lecturas:
+        sust.append(Magnitud(f"CBR ({clave})", cbr, "%", f"'{clave}' [S], "
+                             "95 % de la MDS, 0.1 in (estudio de suelos)",
+                             cifras=CIFRAS_MAGNITUD))
+        sust.append(Magnitud(f"k_s ({clave})", ks / KPA_POR_MPA, "MN/m3",
+                             "Figura 14.1 del Manual de Suelos, lineal en log "
+                             "CBR entre dos marcas; k de placa, aplicado por "
+                             "analogia [N->] al suelo bajo la losa inferior",
+                             cifras=CIFRAS_MAGNITUD))
+    sust += [
+        Magnitud("f'c", fc, "MPa", "'fc_cabezal_mpa' [A], el del armado",
+                 cifras=CIFRAS_MAGNITUD),
+        Magnitud("E_c", E / KPA_POR_MPA, "MPa", "2500 f'c^0.33 (ksi), ec. "
+                 "C5.4.2.4-1", cifras=CIFRAS_MAGNITUD),
+        Magnitud("nu", _CN.POISSON_CONCRETO_AASHTO, "", "5.4.2.5: la "
+                 "deformacion por cortante, G = E_c/(2(1 + nu)), area 5/6 de "
+                 "la bruta", cifras=CIFRAS_FACTOR),
+        Magnitud("s_r", PASO_RESORTES_WINKLER_M, "m", "separacion maxima de "
+                 "los resortes bajo la losa inferior (uno por nudo, con su "
+                 "ancho tributario)", cifras=CIFRAS_MAGNITUD)]
+    con_rigida = eleccion == REACCION_ENVOLVENTE
+    p = paso(
+        "F8.PORTICO", codigo=CODIGO_PASO_PORTICO_SUELO,
+        que=("Portico del marco: apoyo de la losa inferior ("
+             + ("envolvente de la reaccion lineal y de los resortes de "
+                "Winkler" if con_rigida else "resortes de Winkler") + ")"),
+        formula=("k_s = k(CBR) de la Figura 14.1; resorte = k_s b_trib en "
+                 "cada nudo de la losa inferior; E_c = 2500 f'c^0.33 (ksi); "
+                 "G = E_c/(2(1 + nu))"),
+        formula_cita_id="MS.14.1.1#FIGURA_14_1",
+        citas_textuales=("AASHTO_LRFD_9.C12.11.2.3#REFINADO",
+                         "AASHTO_LRFD_9.C12.11.2.3#IN_SITU",
+                         "AASHTO_LRFD_9.5.4.2.5",
+                         "AASHTO_LRFD_9.C5.4.2.4#EC"),
+        sustitucion=tuple(sust),
+        resultado=Magnitud("k_s", winkler[0].ks_kN_m3 / KPA_POR_MPA, "MN/m3",
+                           "k bajo de los resortes", cifras=CIFRAS_MAGNITUD),
+        nota_del_proyecto=(
+            f"'{CRITERIO_REACCION_SUELO}' [A] = {eleccion}: cada combinacion "
+            "de C12.11.2.1 se corre "
+            + ("con la reaccion lineal del suelo y con los resortes"
+               if con_rigida else "solo con los resortes")
+            + ("" if len(winkler) == 1 else " del k bajo y del k alto")
+            + ", y el armado toma la envolvente (las combinaciones sobre "
+            "resortes llevan «[Winkler, ...]» en el nombre). AASHTO C12.11.2.3: "
+            "el analisis con la rigidez real del suelo baja el cortante y el "
+            "momento de la losa inferior, pero pide las propiedades del suelo "
+            "in situ. Aqui k sale de una correlacion con el CBR de "
+            "laboratorio al 95 % (la de pavimentos del Manual de Suelos, por "
+            "analogia), es un k de placa sin la correccion por el ancho de la "
+            "losa, y en C-3 y C-4 el suelo en sitio esta sobre su limite "
+            "liquido: el k real puede estar por debajo del bajo. "
+            + ("Por eso se mantiene la reaccion lineal, que es el limite de "
+               "los resortes con k -> 0 (sin la deformacion por cortante): "
+               "los resortes no bajan ningun armado, "
+               "solo lo suben donde concentran la reaccion bajo las paredes."
+               if con_rigida else
+               "Sin la reaccion lineal, el armado depende de ese k: solo vale "
+               "con un k medido (ensayo de placa).")
+            + " Sobre resortes la losa inferior lleva su peso y, con el "
+            "nivel freatico arriba, la subpresion; la reaccion del suelo ya "
+            "no es una carga. El modelo coincide con SAP2000 (rama "
+            "validacion-estructural, k = 10, 30 y 100 MN/m3) dentro del 0.5 "
+            "%: tests/test_winkler_portico.py."))
+    return apoyos, p
 
 
 # ---------------------------------------------------------------------------
 # Analisis, combinaciones y armado
 # ---------------------------------------------------------------------------
 
-def analizar_portico(g: GeometriaPortico, casos: dict, vehiculos=()
+def analizar_portico(g: GeometriaPortico, casos: dict, vehiculos=(),
+                     apoyo: Optional[ApoyoWinkler] = None
                      ) -> Tuple[dict, dict]:
     """
     Los esfuerzos sin factorar de cada seccion en cada caso permanente
@@ -4607,8 +4974,12 @@ def analizar_portico(g: GeometriaPortico, casos: dict, vehiculos=()
     12.11.2; la reaccion del suelo de cada posicion la equilibra). La
     envolvente arranca en cero: la carga viva tambien puede NO estar (el
     patron nulo), y entonces cada extremo es a lo sumo cero por su lado.
+
+    --- paso 5 --- Con `apoyo` el portico se apoya en resortes
+    (`ApoyoWinkler`): `casos` tienen que venir sin la reaccion del suelo
+    (`_casos_de_carga(winkler=True)`), y la carga viva se mueve sin ella.
     """
-    modelo = _ModeloPortico(g)
+    modelo = _ModeloPortico(g, apoyo)
     secciones = secciones_del_portico(g)
     por_caso = {caso: _esfuerzos_con_signo(modelo.resolver(cargas), secciones)
                 for caso, cargas in casos.items()}
@@ -4618,7 +4989,8 @@ def analizar_portico(g: GeometriaPortico, casos: dict, vehiculos=()
     for (_nombre, P_L, l_w, ejes) in vehiculos:
         for k in range(n_pos + 1):
             x_c = L * k / n_pos
-            cargas = _carga_viva_en(g, P_L, l_w, ejes, x_c)
+            cargas = _carga_viva_en(g, P_L, l_w, ejes, x_c,
+                                    winkler=apoyo is not None)
             if not cargas:
                 continue
             for sec, (M, V, _N) in _esfuerzos_con_signo(
@@ -4899,28 +5271,51 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
                or not H_rel_max > H_rel + TOL_UMBRAL_NORMATIVO
                else (H_rel, H_rel_max))
     combos, envolventes, cargas_max = [], {}, None
+    apoyos = p_suelo = None
     for i, H in enumerate(alturas):
-        casos_H, vehiculos_H, mags_H, cv_H, w_ev_H, avisos_H = _casos_de_carga(
-            punto=punto, material=material, seccion=seccion, g=g, H_rel=H,
-            cota_superficie=None if superficies is None else superficies[i])
-        por_caso_H, ll_H = analizar_portico(g, casos_H, vehiculos_H)
-        sufijo = ("" if len(alturas) == 1 else
-                  f" [relleno {'minimo' if i == 0 else 'maximo'} del perfil, "
-                  f"H_rel = {H:.3f} m]")
-        for c in combinaciones_del_portico(
-                f, sumergido=CASO_EV_SUM in casos_H):
-            c = (c[0] + sufijo,) + tuple(c[1:])
-            combos.append(c)
-            envolventes[c[0]] = _envolvente_de_la_combinacion(
-                c, por_caso_H, ll_H, secciones)
-        if i == 0:
-            casos, mags, cv, w_ev, avisos_agua = (casos_H, mags_H, cv_H,
-                                                  w_ev_H, avisos_H)
-            por_caso = por_caso_H
-        else:
-            cargas_max = (H, mags_H, w_ev_H, casos_H)
-            avisos_agua = avisos_agua + tuple(a for a in avisos_H
-                                              if a not in avisos_agua)
+        cota_i = None if superficies is None else superficies[i]
+        casos_rig, vehiculos_H, mags_rig, cv_H, w_ev_H, avisos_H = \
+            _casos_de_carga(punto=punto, material=material, seccion=seccion,
+                            g=g, H_rel=H, cota_superficie=cota_i)
+        if apoyos is None:
+            # --- paso 5 --- Despues del primer juego de casos: sin el
+            # angulo de friccion del relleno el portico se detiene ahi, antes
+            # de leer el suelo.
+            apoyos, p_suelo = apoyos_del_portico(id_punto=punto.id)
+        sufijo_H = ("" if len(alturas) == 1 else
+                    f" [relleno {'minimo' if i == 0 else 'maximo'} del "
+                    f"perfil, H_rel = {H:.3f} m]")
+        for j, apoyo in enumerate(apoyos):
+            if apoyo is None:
+                casos_H, mags_H = casos_rig, mags_rig
+            else:
+                casos_H, _veh, mags_H, *_resto = _casos_de_carga(
+                    punto=punto, material=material, seccion=seccion, g=g,
+                    H_rel=H, cota_superficie=cota_i, winkler=True)
+            por_caso_H, ll_H = analizar_portico(g, casos_H, vehiculos_H,
+                                                apoyo=apoyo)
+            sufijo = sufijo_H + ("" if apoyo is None
+                                 else f" [{apoyo.rotulo}]")
+            for c in combinaciones_del_portico(
+                    f, sumergido=CASO_EV_SUM in casos_H):
+                c = (c[0] + sufijo,) + tuple(c[1:])
+                combos.append(c)
+                envolventes[c[0]] = _envolvente_de_la_combinacion(
+                    c, por_caso_H, ll_H, secciones)
+            if j > 0:
+                continue
+            if i == 0:
+                casos, mags, cv, w_ev, avisos_agua = (casos_H, mags_H, cv_H,
+                                                      w_ev_H, avisos_H)
+                por_caso = por_caso_H
+            else:
+                cargas_max = (H, mags_H, w_ev_H, casos_H)
+                avisos_agua = avisos_agua + tuple(a for a in avisos_H
+                                                  if a not in avisos_agua)
+    con_resortes = any(a is not None for a in apoyos)
+    # Los casos que imprime el paso de cargas son los del primer apoyo: los
+    # de la reaccion lineal, salvo con «winkler» (los del k bajo).
+    impresos_sobre_resortes = apoyos[0] is not None
     combos = tuple(combos)
     def _paso_de_cargas(codigo, que, mags_, w_ev_, casos_, nota_extra=""):
         return paso(
@@ -4938,18 +5333,8 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
             resultado=Magnitud("w_EV", w_ev_, "kPa", "presion de tierra sobre "
                                "la losa superior", cifras=CIFRAS_MAGNITUD),
             nota_del_proyecto=(
-                "Lecturas del proyecto: la losa inferior apoya en el suelo y "
-                "su peso no flexa el portico (como el ejemplo resuelto de "
-                "MnDOT §12.5); la reaccion del suelo es LINEAL bajo la losa "
-                "inferior; el empuje se toma entre los ejes de las losas; la "
-                "sobrecarga viva lateral con la Tabla 3.11.6.4-1 de estribos, "
-                "por analogia [N->]; y el agua interior con el conducto "
-                "lleno. El agua EXTERIOR entra con el nivel freatico sobre el "
-                "eje de la losa inferior (VE-7): triangular en las paredes y "
-                "el suelo bajo el nivel con su peso sumergido (AASHTO 3.11.3, "
-                "Manual de Puentes 2.4.4.1.3); la subpresion no cambia la "
-                "flexion, porque la reaccion lineal del suelo la equilibra en "
-                "la misma losa." + nota_extra))
+                (_LECTURAS_SOBRE_RESORTES if impresos_sobre_resortes
+                 else _LECTURAS_REACCION_LINEAL) + nota_extra))
 
     nota_perfil = ("" if cargas_max is None else
                    f" Perfil de la via sobre el conducto (paso 3): este paso "
@@ -4958,6 +5343,21 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
                    f"({cargas_max[0]:.3f} m) va en "
                    f"{CODIGO_PASO_PORTICO_CARGAS_MAX}, y el armado toma la "
                    "envolvente de las combinaciones con los dos.")
+    if impresos_sobre_resortes:
+        # --- paso 5, solo resortes --- los casos impresos son los del k
+        # bajo; los del k alto son los mismos (cambia el apoyo, no la carga).
+        nota_perfil += (
+            f" Apoyo de la losa inferior: {CODIGO_PASO_PORTICO_SUELO}; los "
+            "casos son los mismos con cada k.")
+    elif con_resortes:
+        # --- paso 5, envolvente --- los casos de los resortes son estos
+        # mismos, sin la reaccion y con el peso de la losa inferior y la
+        # subpresion.
+        nota_perfil += (
+            f" Apoyo de la losa inferior: {CODIGO_PASO_PORTICO_SUELO}. Sobre "
+            "los resortes los casos son estos sin la reaccion del suelo, con "
+            "el peso de la losa inferior en DC y, con el nivel freatico "
+            "arriba, la subpresion en WA_ext.")
     p_cargas = _paso_de_cargas(
         CODIGO_PASO_PORTICO_CARGAS,
         "Portico del marco: cargas sin factorar por metro de marco",
@@ -5033,7 +5433,10 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
         que=("Portico del marco: esfuerzos factorados de las secciones "
              "(rigidez directa, envolvente de la carga viva)"),
         formula=("K u = F (portico cerrado de ejes; vector de carga "
-                 "consistente; reaccion del suelo lineal); V_u = max |Σ "
+                 "consistente; "
+                 + (f"apoyos de {CODIGO_PASO_PORTICO_SUELO}"
+                    if con_resortes else "reaccion del suelo lineal")
+                 + "); V_u = max |Σ "
                  "factor_i V_i + factor_LL V_LL(x)|, con signo, en cada "
                  "combinacion y en cada posicion x de cada vehiculo o sin "
                  "carga viva"),
@@ -5061,6 +5464,18 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
             "el cortante con SAP2000 (tests/test_cortante_con_signo.py)."))
     armados, verificaciones, pasos_armado = [], [], []
     avisos = list(avisos_agua)
+    if None not in apoyos:
+        # --- paso 5 --- C12.11.2.3 pide el suelo in situ para el analisis
+        # refinado; sin la reaccion lineal el armado depende de un k de
+        # correlacion.
+        avisos.append(
+            f"Portico de {punto.id}: '{CRITERIO_REACCION_SUELO}' = "
+            f"{REACCION_WINKLER}: el armado sale SOLO de los resortes, con k "
+            "de la Figura 14.1 del Manual de Suelos (correlacion con el CBR "
+            "de laboratorio). AASHTO C12.11.2.3 pide las propiedades del "
+            "suelo in situ para ese analisis: medir k con ensayo de placa "
+            "(ASTM D 1196 / AASHTO T 222) en el fondo de la excavacion, o "
+            f"volver a '{REACCION_ENVOLVENTE}'.")
     minimos = []
     # --- dictamen Fable (defecto 3) --- 5.10.6 con el ANCHO REAL del
     # elemento (decision 3 del dueño en O-2, `M9.acero_de_temperatura_aashto`:
@@ -5174,6 +5589,7 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
         armados=tuple(armados), verificaciones=tuple(verificaciones),
         pasos=(p_cargas,)
         + ((p_cargas_max,) if p_cargas_max is not None else ())
+        + ((p_suelo,) if p_suelo is not None else ())
         + (p_combos, p_analisis) + tuple(pasos_armado)
         + ((p_minimos,) if p_minimos is not None else ())
         + ((p_distribucion,) if p_distribucion is not None else ())

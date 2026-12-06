@@ -189,6 +189,10 @@ def test_los_juicios_del_anexo(medidas):
             "talud_terraplen"},
         "MUEVE EL HW": {"n_manning_cajon", "ke_entrada"},
         "LEÍDO, SIN EFECTO MEDIBLE": {
+            # --- paso 5 --- el apoyo de la losa inferior del portico: en el
+            # juego, rigida, envolvente y winkler no mueven ni el diseño ni
+            # ningun veredicto (medido).
+            "reaccion_suelo_portico",
             # --- CIERRE DE VE-3.15 / VE-7 --- de las diez de VE-3.15 y las
             # dos de VE-3.14, siguen aqui las dos que no mueven tampoco ningun
             # veredicto de los aleros (`punto_aplicacion_incremento_sismico` y

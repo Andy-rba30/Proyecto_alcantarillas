@@ -10722,7 +10722,113 @@ AASHTO_12_11_2_3 = _cita(
           "la reaccion del suelo bajo la losa inferior de forma LINEAL "
           "(uniforme con la carga centrada, trapecial con la carga "
           "excentrica), que es la que equilibra fuerza y momento sin un "
-          "modulo del suelo que el proyecto no tiene: lectura del proyecto."),
+          "modulo del suelo: lectura del proyecto. Desde el paso 5 el "
+          "portico tambien se apoya en resortes de Winkler, con el k de la "
+          "correlacion del Manual de Suelos, y se arma con la envolvente "
+          "('reaccion_suelo_portico'; ver AASHTO_LRFD_9.C12.11.2.3#REFINADO)."),
+)
+
+# --- portico sobre resortes de Winkler (paso 5) --- El comentario de
+# 12.11.2.3, el Poisson del concreto (5.4.2.5) y la correlacion k-CBR del
+# Manual de Suelos (Figura 14.1). Leidos en la capa de texto de las paginas.
+FECHA_WINKLER = "2026-12-06"
+POR_WINKLER = "paso5-winkler · lectura directa de la pagina por la sesion"
+WINKLER = (FECHA_WINKLER, POR_WINKLER)
+
+AASHTO_C12_11_2_3_REFINADO = _cita(
+    id="AASHTO_LRFD_9.C12.11.2.3#REFINADO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C12.11.2.3",
+    titulo_numeral="C12.11.2.3",
+    pagina_impresa="12-71",
+    pagina_pdf=1709,
+    texto_literal=Verbatim(
+        texto=("While typical designs assume a uniform pressure distribution "
+               "across the bottom slab, a refined analysis that considers the "
+               "actual soil stiffness under box sections will result in "
+               "pressure distributions that reduce bottom slab shear and "
+               "moment forces (McGrath et al., 2004)."),
+        pagina_pdf=1709),
+    caracter=Caracter.DEFINICION,
+    sesion=WINKLER,
+    nota=("Comentario. Sigue en la pagina 12-72 (cita "
+          "AASHTO_LRFD_9.C12.11.2.3#IN_SITU): el analisis refinado pide las "
+          "propiedades del suelo IN SITU. El proyecto no las tiene (el "
+          "estudio de suelos no trae ensayo de placa: k sale del CBR por la "
+          "Figura 14.1 del Manual de Suelos), y por eso el diseño por "
+          "omision es la ENVOLVENTE de la reaccion lineal y de los resortes "
+          "con el k bajo y el alto ('reaccion_suelo_portico'): los resortes "
+          "no pueden bajar lo que la reaccion uniforme pide."),
+)
+
+AASHTO_C12_11_2_3_IN_SITU = _cita(
+    id="AASHTO_LRFD_9.C12.11.2.3#IN_SITU",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C12.11.2.3",
+    titulo_numeral="C12.11.2.3",
+    pagina_impresa="12-72",
+    pagina_pdf=1710,
+    pagina_pdf_titulo=1709,
+    texto_literal=Verbatim(
+        texto=("Such an analysis requires knowledge of in-situ soil "
+               "properties to select the appropriate stiffness for the "
+               "supporting soil."),
+        pagina_pdf=1710),
+    caracter=Caracter.EXIGENCIA,
+    sesion=WINKLER,
+    nota=("La frase que sigue: «A refined analysis taking this into account "
+          "may be beneficial when analyzing existing culverts.» Es la que "
+          "decide que, sin un k medido en el sitio, el portico NO se arma "
+          "solo con los resortes."),
+)
+
+AASHTO_5_4_2_5 = _cita(
+    id="AASHTO_LRFD_9.5.4.2.5",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="5.4.2.5",
+    titulo_numeral="5.4.2.5—Poisson’s Ratio",
+    pagina_impresa="5-20",
+    pagina_pdf=379,
+    texto_literal=Verbatim(
+        texto=("Unless determined by physical tests, Poisson’s ratio may be "
+               "assumed as 0.2 for lightweight concrete with design "
+               "compressive strengths up to 10.0 ksi and for normal weight "
+               "concrete with design compressive strengths up to 15.0 ksi."),
+        pagina_pdf=379),
+    caracter=Caracter.PERMISO,
+    sesion=WINKLER,
+    nota=("Da G = E/(2(1 + nu)) de la deformacion por cortante del portico "
+          "sobre resortes (`POISSON_CONCRETO_AASHTO`). El f'c del armado "
+          "('fc_cabezal_mpa') no pasa de 10.0 ksi: dentro del limite."),
+)
+
+MS_14_1_1_FIGURA_14_1 = _cita(
+    id="MS.14.1.1#FIGURA_14_1",
+    fuente_id="MS",
+    numeral="14.1.1",
+    titulo_numeral="Correlación CBR y Módulo de Reacción de la Sub rasante",
+    pagina_impresa="216",
+    pagina_pdf=217,
+    texto_literal=Verbatim(
+        texto=("para el presente Manual se utilizará la alternativa que da "
+               "AASHTO de utilizar correlaciones directas que permiten "
+               "obtener el coeficiente de reacción k en función de la "
+               "clasificación de suelos y el CBR; para el efecto se presenta "
+               "la siguiente figura."),
+        pagina_pdf=217),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=WINKLER,
+    nota=("El numeral es el 14.1.1 «Metodología de diseño AASHTO 93» (abre en "
+          "la pag. impresa 211, PDF 212), apartado «El suelo y el efecto de "
+          "las capas de apoyo (Kc)»; el titulo de la cita es el de la Figura "
+          "14.1, impreso en esta pagina. La figura es una IMAGEN (abaco de "
+          "escalas alineadas, PCA 1971): `FIGURA_14_1_MS_CBR_K_MPA_M` es su "
+          "lectura. La correlacion es del Manual para la sub rasante de un "
+          "pavimento rigido; el proyecto la aplica al suelo bajo la losa "
+          "inferior del marco por analogia [N->]. Mas abajo, en la misma "
+          "pagina, la placa: «El ensayo esta normado en ASTM D – 1196 y "
+          "AASHTO T – 222», que es la resolucion de un k medido."),
 )
 
 AASHTO_12_11_4 = _cita(
@@ -15225,8 +15331,9 @@ AASHTO_C5_4_2_4_EC = _cita(
     nota=("Sigue la ec. C5.4.2.4-1, leida por imagen: E_c = 2,500·(f'c)^0.33 "
           "(ksi). Es la ec. 5.4.2.4-1 (E_c = 120,000·K1·w_c^2.0·f'c^0.33) "
           "con K1 = 1.0 y w_c = 0.145 kcf, redondeada. En SI, "
-          "`EC_COEFICIENTE_AASHTO_SI`·f'c^0.33 = 9115·f'c^0.33 MPa. Solo "
-          "entra en la relacion modular de la fisuracion (5.6.7)."),
+          "`EC_COEFICIENTE_AASHTO_SI`·f'c^0.33 = 9115·f'c^0.33 MPa. Entra en "
+          "la relacion modular de la fisuracion (5.6.7) y, desde el paso 5, "
+          "en la rigidez relativa del portico y de los resortes de Winkler."),
 )
 
 # ---- E.060, el contraste [N→] ---------------------------------------------

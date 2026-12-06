@@ -271,6 +271,13 @@ def _corrida(obra, tmp_path):
     ses = cli.cargar_sesion_serializada(ruta)
     cli.aplicar_sesion_serializada(ses)
     cli.aplicar_sitio_de_sesion(ses)
+    # --- paso 5 --- el modelo de SAP2000 «igual a la app» es el de la
+    # reaccion lineal del suelo: la envolvente con los resortes de Winkler
+    # (valor de archivo de 'reaccion_suelo_portico') se contrasta aparte, en
+    # tests/test_winkler_portico.py.
+    from src import criterios_adoptados as ca
+    ca.establecer_valor_dinamico(M8.CRITERIO_REACCION_SUELO,
+                                 M8.REACCION_RIGIDA)
     externos = servicio.cargar_datos_externos(ses.datos_externos, ses.banderas)
     hidro = servicio.cargar_hidrologia(ses.cuencas, ses.estacion)
     informe = servicio.correr(ses.csv, externos, alcance=ses.alcance,
