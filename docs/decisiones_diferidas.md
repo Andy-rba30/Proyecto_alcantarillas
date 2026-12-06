@@ -10894,7 +10894,9 @@ impreso que no es de cálculo: la huella de los criterios.
   se dimensiona con el caudal que sale del embalse con esa sección (pasos
   1b.9 y 1b.10: bloques alternos e hidrograma triangular del SCS del MC-HHD;
   Puls de HEC-22 Ec. 10.45 con la curva cota-volumen [S] y la carga de M4).
-  La reducción no vale si el embalse pasa la cota de afectación.
+  La reducción no vale si el embalse pasa la cota de afectación. Con caja
+  de entrada no se transita (el agua sale al pasar su borde; esa curva
+  no está programada) y el punto lo avisa.
 - **Por qué:** decisión del autor (2026-12-06): el pico sigue saliendo del
   racional; tránsito con la cota de afectación como límite; volver a elegir
   la sección con el caudal reducido; el CN (AMC III) solo como sensibilidad.

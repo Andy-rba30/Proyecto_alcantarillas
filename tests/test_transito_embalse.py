@@ -803,12 +803,13 @@ class _Externos:
                 else SimpleNamespace(valor=self._d[clave], origen="prueba"))
 
 
-def _informe(familia=None, caudal=None):
+def _informe(familia=None, caudal=None, caja=None):
     from types import SimpleNamespace
-    from src.modelos import Familia
+    from src.modelos import Familia, OpcionesDeObra
     return SimpleNamespace(
-        punto_de_calculo=SimpleNamespace(id="0+200",
-                                         familia=familia or Familia.A),
+        punto_de_calculo=SimpleNamespace(
+            id="0+200", familia=familia or Familia.A,
+            opciones=OpcionesDeObra(caja_entrada=caja)),
         caudal=caudal if caudal is not None else _caudal("0+200"),
         avisos_de_almacenamiento=[], bloqueos=[],
         cota_entrada=SimpleNamespace(valor=COTA_ENTRADA_0200,
@@ -842,9 +843,18 @@ def test_el_servicio_arma_el_transito_con_todo(transito_declarado):
     assert callable(transitar) and not informe.bloqueos
 
 
-@pytest.mark.parametrize("caso", ["sin_curva", "declarado", "modificado"])
+@pytest.mark.parametrize("caso", ["sin_curva", "declarado", "modificado",
+                                  "caja"])
 def test_el_servicio_avisa_y_no_transita(transito_declarado, caso):
+    """
+    Los casos en que el transito esta declarado y no se aplica: el pico del
+    racional entra entero y el punto lo avisa. «caja» viene de la
+    integracion con el paso 4: con caja de entrada el agua del embalse solo
+    sale al pasar el borde de la caja, y esa curva de descarga no esta
+    programada.
+    """
     from src import servicio
+    from src.modelos import ALIMENTACION_TERRENO, CajaEntrada
     externos = _Externos(curva_cota_volumen=CURVA_0200,
                          cota_afectacion_aguas_arriba_msnm=12.336)
     caudal, Q = None, None
@@ -852,16 +862,22 @@ def test_el_servicio_avisa_y_no_transita(transito_declarado, caso):
         externos = _Externos(cota_afectacion_aguas_arriba_msnm=12.336)
     elif caso == "declarado":
         Q = 0.170
-    else:
+    elif caso == "modificado":
         C, _, tc, Qr, _ = CUENCAS_ITER16["0+200"]
         caudal = CaudalDeDiseno(Q_m3s=Qr, origen=ORIGEN_CAUDAL_CALCULADO,
                                 leyenda="calculado", TR_anios=TR_ANIOS,
                                 area_km2=15.0, tc_min=tc, C=C,
                                 P24_TR_mm=P24_TR35_MM)
-    informe = _informe(caudal=caudal)
+    caja = (CajaEntrada(cota_borde=COTA_ENTRADA_0200 + 1.0,
+                        ancho_interior_m=1.5, largo_interior_m=1.5,
+                        alimentacion=ALIMENTACION_TERRENO, espesor_m=0.2)
+            if caso == "caja" else None)
+    informe = _informe(caudal=caudal, caja=caja)
     assert servicio._transito_del_punto(informe, externos, Q) is None
     assert len(informe.avisos_de_almacenamiento) == 1
     assert "no aplicado" in informe.avisos_de_almacenamiento[0]
+    if caso == "caja":
+        assert "caja de entrada" in informe.avisos_de_almacenamiento[0]
 
 
 def test_sin_el_criterio_ni_se_lee_en_la_familia_b():

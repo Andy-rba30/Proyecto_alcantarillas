@@ -4147,6 +4147,21 @@ def _transito_del_punto(informe: InformePunto, externos: DatosExternos,
             "(dato de sitio [S]). Sin volumen declarado no se supone ninguno: "
             "el pico del racional entra entero al conducto.")
         return None
+    if punto.opciones.caja_entrada is not None:
+        # --- integracion (paso 4 con la ficha TPE-01) --- Con caja de
+        # entrada el agua del embalse no sale por el conducto hasta llegar al
+        # borde de la caja, y entra por su cresta (vertedero u orificio,
+        # HEC-22 7.3): la curva de descarga es el nivel de `M4.ingreso_a_la_
+        # caja`, no la carga de M4 sobre la solera, y bajo el borde el
+        # volumen se llena sin salida. Ese transito no esta programado; sin
+        # el no se supone ninguno y manda el racional, del lado seguro.
+        informe.avisos_de_almacenamiento.append(
+            f"Transito por embalse declarado ('{MH.CRITERIO_ALMACENAMIENTO}') "
+            "y no aplicado: la obra lleva caja de entrada "
+            f"(`{CLAVE_CAJA_ENTRADA}`), y con ella el agua del embalse solo "
+            "sale al pasar el borde de la caja; esa curva de descarga no "
+            "esta programada. El pico del racional entra entero al conducto.")
+        return None
 
     def armar():
         cota_af = externos.valor(punto.id, CLAVE_COTA_AFECTACION)
