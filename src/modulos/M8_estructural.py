@@ -3615,6 +3615,11 @@ CODIGO_PASO_PORTICO_ANALISIS = "F8.PORTICO_ANALISIS"
 CODIGO_PASO_PORTICO_MINIMOS = "F8.PORTICO_MINIMOS"      # VE-7 lote B, B4
 CODIGO_PASO_PORTICO_CANTO = "F8.PORTICO_CANTO"          # VE-7 lote B, B5
 CODIGO_PASO_PORTICO_LONGITUDINAL = "F8.PORTICO_LONGITUDINAL"   # dictamen Fable
+# Donde esta la carga viva en el V_u de una combinacion (ficha VE-EST-01):
+# en el extremo de V max de su envolvente, en el de V min, o no esta.
+LL_DEL_CORTANTE_EN_V_MAX = "carga viva en su posicion de V max"
+LL_DEL_CORTANTE_EN_V_MIN = "carga viva en su posicion de V min"
+LL_DEL_CORTANTE_AUSENTE = "sin carga viva"
 CRITERIO_ESPESOR_CAJON = "espesor_pared_cajon"
 NUMERAL_F8_PORTICO = ("AASHTO LRFD 12.11 (12.11.2, 12.11.4, 12.11.5) y "
                       "Seccion 5; Tabla 3.4.1-1 del Manual de Puentes")
@@ -4041,12 +4046,16 @@ def _esfuerzos_con_signo(res, secciones) -> dict:
     return salida
 
 
+def _con_v_absoluto(esfuerzos: dict) -> dict:
+    """{seccion: (M, |V|, N)} de unos esfuerzos con V con signo: lo que
+    guarda `EsfuerzoDeSeccion` («V en valor absoluto») para un caso suelto.
+    Las combinaciones suman los de `_esfuerzos_con_signo`."""
+    return {sec: (M, abs(V), N) for sec, (M, V, N) in esfuerzos.items()}
+
+
 def _esfuerzos(res, secciones) -> dict:
-    """{seccion: (M, |V|, N de compresion)} de un resultado del modelo (el
-    de un caso suelto, como lo lee la memoria; las combinaciones suman los
-    de `_esfuerzos_con_signo`)."""
-    return {sec: (M, abs(V), N) for sec, (M, V, N)
-            in _esfuerzos_con_signo(res, secciones).items()}
+    """{seccion: (M, |V|, N de compresion)} de un resultado del modelo."""
+    return _con_v_absoluto(_esfuerzos_con_signo(res, secciones))
 
 
 # ---------------------------------------------------------------------------
@@ -4582,8 +4591,9 @@ def _envolvente_de_la_combinacion(combo, por_caso, ll, secciones):
     Los esfuerzos factorados de cada seccion en una combinacion (AASHTO LRFD
     1.3.2.1, Ec. 1.3.2.1-1: Q = Σ eta_i gamma_i Q_i, con los factores de la
     combinacion de C12.11.2.1), por SIGNO: {seccion: (M que tracciona la
-    cara interior, M que tracciona la exterior --negativo--, |V_u|, N)}, con
-    la carga viva en su posicion mas desfavorable para cada uno.
+    cara interior, M que tracciona la exterior --negativo--, |V_u|, N, V_u
+    con su signo, donde esta la carga viva para el cortante)}, con la carga
+    viva en su posicion mas desfavorable para cada uno.
 
     El cortante se suma CON SIGNO (ficha VE-EST-01): V = Σ factor·V_caso
     con el V de cada caso en los ejes locales del miembro, y la carga viva
@@ -4591,7 +4601,9 @@ def _envolvente_de_la_combinacion(combo, por_caso, ll, secciones):
     esas posiciones; como |V + f_LL·v| es convexa en v, el mayor esta en uno
     de los dos extremos de la envolvente (V max o V min, que ya cuentan la
     carga viva ausente). Asi lo suma SAP2000 (combinacion lineal con la
-    envolvente de la carga viva y el patron nulo).
+    envolvente de la carga viva y el patron nulo). La reduccion del empuje
+    de 3.11.7 es solo del momento positivo de la losa superior: el cortante
+    lleva el EH entero.
     """
     _nombre, _estado, factores, f_ll, reduce = combo
     salida = {}
@@ -4601,16 +4613,22 @@ def _envolvente_de_la_combinacion(combo, por_caso, ll, secciones):
             if caso not in por_caso:      # WA_ext, solo con el NF arriba
                 continue
             m, v, n = por_caso[caso][sec]
+            V_perm += factor * v
             if caso == CASO_EH and reduce:
                 factor = factor * (_CN.REDUCCION_EMPUJE_3_11_7 if centro_sup
                                    else 1.0)
             M += factor * m
-            V_perm += factor * v
             N += factor * n
         M_mas, M_menos, V_ll_mas, V_ll_menos = ll[sec]
-        V_u = max(abs(V_perm + f_ll * V_ll_mas), abs(V_perm + f_ll * V_ll_menos))
+        V_u, lectura = max(
+            (V_perm + f_ll * V_ll_mas, LL_DEL_CORTANTE_EN_V_MAX),
+            (V_perm + f_ll * V_ll_menos, LL_DEL_CORTANTE_EN_V_MIN),
+            key=lambda par: abs(par[0]))
+        if not abs(f_ll * (V_ll_mas if lectura == LL_DEL_CORTANTE_EN_V_MAX
+                           else V_ll_menos)) > TOL_UMBRAL_NORMATIVO:
+            lectura = LL_DEL_CORTANTE_AUSENTE
         salida[sec] = (M + f_ll * max(M_mas, 0.0), M + f_ll * min(M_menos, 0.0),
-                       V_u, N)
+                       abs(V_u), N, V_u, lectura)
     return salida
 
 
@@ -4749,11 +4767,15 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
     for (sec, _m, _s, _t, desc, _c, _su) in secciones:
         M_mas, M_menos = extremo(sec, 1, resistencia), extremo(sec, -1,
                                                                resistencia)
-        V_max = max(envolventes[c[0]][sec][2] for c in resistencia)
+        # El V_u que imprime la memoria, con la combinacion que lo da, su
+        # signo en los ejes del miembro y donde esta la carga viva.
+        rige_V = max(resistencia, key=lambda c: envolventes[c[0]][sec][2])
+        _Mi, _Me, V_max, _N, V_signo, lectura = envolventes[rige_V[0]][sec]
         sust_analisis.append(Magnitud(
             f"M {sec}", M_mas if M_mas >= M_menos else -M_menos, "kN·m/m",
             f"{desc}: Resistencia I, cara interior {M_mas:.2f}, exterior "
-            f"{M_menos:.2f} kN·m/m; V = {V_max:.2f} kN/m",
+            f"{M_menos:.2f} kN·m/m; V = {V_max:.2f} kN/m ({V_signo:+.2f} en "
+            f"los ejes del miembro; {rige_V[0]}, {lectura})",
             cifras=CIFRAS_MAGNITUD))
     centros = [s[0] for s in secciones if s[5]]
     M_centro = max(extremo(s, 1, resistencia) for s in centros)
@@ -4768,6 +4790,7 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
                  "carga viva"),
         formula_cita_id="AASHTO_LRFD_9.12.11.5.1",
         citas_textuales=("AASHTO_LRFD_9.12.11.2.3",
+                         "AASHTO_LRFD_9.1.3.2.1#ETA",
                          "AASHTO_LRFD_9.12.11.5.1#CORTANTE"),
         sustitucion=tuple(sust_analisis),
         resultado=Magnitud("M_u+", M_centro, "kN·m/m", "momento positivo "
@@ -4779,8 +4802,11 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
             "cara interior de la celda (en un tabique, la que mira a la "
             "celda de su derecha). V es el mayor |V_u| de las combinaciones "
             "de Resistencia I: el cortante de cada caso se suma CON SIGNO "
-            "(en los ejes locales del miembro), con la carga viva en cada "
-            "posicion de cada vehiculo o ausente, como el momento (ficha "
+            "(en los ejes locales del miembro; Ec. 1.3.2.1-1), con la carga "
+            "viva en cada posicion de cada vehiculo o ausente, como el "
+            "momento, y con el empuje entero (la reduccion de 3.11.7 es solo "
+            "del momento positivo); entre parentesis, ese V con su signo, la "
+            "combinacion que lo da y donde esta la carga viva (ficha "
             "VE-EST-01). Contrastado con MnDOT §12.5 y con la solucion "
             "cerrada del marco cerrado (tests/test_ve5_portico_marco.py), y "
             "el cortante con SAP2000 (tests/test_cortante_con_signo.py)."))
@@ -4865,10 +4891,10 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
         geometria=g,
         # Cada caso suelto con |V| (`EsfuerzoDeSeccion`); la combinacion ya
         # los sumo con signo en `_envolvente_de_la_combinacion`.
-        casos=tuple((caso, tuple(EsfuerzoDeSeccion(
-            s, m, por_caso[caso][s][0], abs(por_caso[caso][s][1]),
-            por_caso[caso][s][2]) for (s, m, *_r) in secciones))
-                    for caso in por_caso),
+        casos=tuple((caso, tuple(EsfuerzoDeSeccion(s, m, *sueltos[s])
+                                 for (s, m, *_r) in secciones))
+                    for caso, sueltos in ((caso, _con_v_absoluto(por_caso[caso]))
+                                          for caso in por_caso)),
         envolventes=tuple(
             (c[0], c[1], tuple(EsfuerzoDeSeccion(
                 s, m, envolventes[c[0]][s][0]
