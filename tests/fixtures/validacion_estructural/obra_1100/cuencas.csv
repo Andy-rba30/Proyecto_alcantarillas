@@ -1,0 +1,35 @@
+# CSV de cuencas para Proyecto_alcantarillas (--cuencas), generado por Exutorios Viales 1.1.0, corrida E2 (AMC III).
+# Delimitación D8 sobre el DEM de 12.5 m con la red de drenes grabada (hidro-refuerzo); umbral de cauce 2.00 ha. Escenario natural.
+# L_cauce_m: recorrido más largo hasta la salida. S_cauce_cuenca: (cota inicio − cota salida)/L. S_terreno: pendiente media (Horn).
+# H_desnivel_m: cota máxima de la cuenca − cota de la salida. CN: cultivos en hileras, surcos rectos, condición buena, AMC III.
+# suelo: Tabla Nº 08 según la calicata más cercana (KMZ); estacion: Bernal.
+# metodo_tc por cuenca: temez (ec. 30) donde da Tc >= 0.25 h; kirpich (Tabla Nº 05) donde Témez da menos y la pendiente del cauce está entre 3 y 10 %;
+# retardo_scs (usa S_terreno y CN) donde Témez da menos de 0.25 h y la pendiente del cauce es menor de 3 %.
+# 3+760 no va: obra eliminada en el drenaje integral del 02/12/2026 (sus comentarios se quitaron el 05/12/2026, iteración 16).
+# E-17 (3+307) no va: es el cruce del dren D1, familia C, con el Q de la Junta de Usuarios.
+# E-13 (2+761, 4.72 ha) no va: cae sobre el canal C1-L2 y se diseña como una sola obra C con Q = 0.15 (canal, cuadro de campo) + 0.701 (cuenca, TR 35, calculada por la app con la lluvia Log Pearson III × 1,13; CORRIDAS_CIERRE_FINAL/banco/e19_q_e13_lp3, D-27 y D-44) = 0.851 m³/s. El primer cierre usaba 1.96 (0.15 + 1.81, Tr 71).
+# 1+490 pasa de alivio (B) a cruce de cuenca (A): cae sobre un cauce de 4.80 ha (Exutorios, salida 1+493).
+# Drenaje integral (02/12/2026): las obras 0+200, 0+776, 1+552, 1+822, 1+979, 2+055, 2+576, 2+820 y 3+480 son igualaciones; su cuenca es el área que les entrega en el MDT del dron con la vía y las obras propuestas (04 DRENAJE INTEGRAL/cuencas_obras.py) más 1,8 veces la plataforma que les llega por bajantes.
+# 02/12/2026 (pre-vuelo): 0+200 pasa a retardo_scs (S 1,2 %) y 4+205 y 4+396 a kirpich (S 4,2 % y 3,3 %): con Témez daban Tc de 0,24, 0,10 y 0,18 h. De ese paso no quedó copia en disco.
+id,area_km2,L_cauce_m,S_cauce_cuenca,S_terreno,cobertura,suelo,estacion,metodo_tc,H_desnivel_m,ajuste_kirpich,CN,c_retardo_izzard,n_manning_superficial,subareas
+0+200,0.011156,253.5,0.01225,0.08860,cultivos,permeable,Bernal,retardo_scs,3,,82.4,,,
+0+320,0.022031,396.6,0.01261,0.0439,cultivos,permeable,Bernal,temez,6,,82.4,,,
+E-03,0.020469,275.9,0.00725,0.0403,cultivos,permeable,Bernal,temez,3,,82.4,,,
+0+776,0.019978,333.0,0.00943,0.08470,cultivos,permeable,Bernal,temez,3,,82.4,,,
+1+100,0.322969,1260.9,0.01031,0.05913,cultivos,permeable,Bernal,temez,14,,87.1,,,
+1+490,0.047969,301.8,0.01990,0.04860,cultivos,semipermeable,Bernal,temez,9,,89.1,,,
+1+552,0.023900,338.7,0.01595,0.08440,cultivos,semipermeable,Bernal,temez,5,,89.1,,,
+1+680,0.031719,281.1,0.03558,0.06694,cultivos,semipermeable,Bernal,kirpich,10,ninguno,89.1,,,
+1+822,0.014507,244.3,0.00493,0.05190,cultivos,semipermeable,Bernal,temez,1,,89.1,,,
+1+979,0.028520,638.1,0.00247,0.06030,cultivos,semipermeable,Bernal,temez,2,,89.1,,,
+2+055,0.032279,681.0,0.00322,0.07080,cultivos,impermeable,Bernal,temez,2,,94.9,,,
+E-10,0.372656,1848.9,0.0027,0.0439,cultivos,impermeable,Bernal,temez,12,,94.2,,,
+2+576,0.024139,488.4,0.00127,0.05820,cultivos,impermeable,Bernal,temez,1,,94.9,,,
+2+820,0.041228,968.5,0.00186,0.06190,cultivos,semipermeable,Bernal,temez,2,,89.1,,,
+E-15,0.12,728.6,0.00549,0.033,cultivos,semipermeable,Bernal,temez,4,,92.9,,,
+3+480,0.063336,689.1,0.00333,0.06670,cultivos,semipermeable,Bernal,temez,2,,89.1,,,
+3+660,0.199375,1142.8,0.00263,0.05063,cultivos,semipermeable,Bernal,temez,12,,83.2,,,
+3+920,0.096875,570.3,0.00526,0.04661,cultivos,permeable,Bernal,temez,12,,82.4,,,
+4+080,0.021562,206.1,0.05823,0.08857,cultivos,permeable,Bernal,kirpich,12,ninguno,82.4,,,
+4+205,0.005572,106.0,0.04151,0.25000,sin_vegetacion,impermeable,Bernal,kirpich,4,ninguno,94.9,,,
+4+396,0.013993,216.0,0.03287,0.22000,sin_vegetacion,impermeable,Bernal,kirpich,7,ninguno,94.9,,,
