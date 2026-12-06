@@ -7,7 +7,7 @@
 > Si difieren, lo que hay que corregir es el cálculo o el registro, no
 > este archivo.
 >
-> **Sello.** Fecha de generación: 2026-12-06 · Commit del árbol de origen: `79693f6` · Suite: PROVISIONAL: suite completa no corrida en claude/arreglos-fallas (base 9705 passed, 32 skipped); tests tocados y guardias en verde
+> **Sello.** Fecha de generación: 2026-12-06 · Commit del árbol de origen: `5114bad` · Suite: 9781 passed, 32 skipped
 >
 > **Qué es una fila.** Una fórmula distinta que la corrida evaluó:
 > fase, módulo emisor (derivado del AST de `src/modulos/`, no de una

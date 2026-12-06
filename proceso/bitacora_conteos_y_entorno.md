@@ -3005,3 +3005,25 @@ Entorno medido: Windows 11 Home (`10.0.26300`), `16` hilos lógicos (i7-11800H),
 | **entregable, `8ee5b23`, par del sello** | sí | sí | **9705** | **32** | **9737** |
 
 Dos suites completas anteriores sobre la misma rama, antes de los arreglos: `90c699e` (sin Winkler) dio `17 failed, 9645 passed, 33 skipped`, y `825b571` (con Winkler `b86dc22`) dio `5 failed, 9699 passed, 32 skipped`. Las fallas se corrigieron en la rama de origen de cada una: doce del #54 (guardias de la suite, censos, estilo y reexportación) en `395f22c`, tres del #55 en `79dd6f2`, tres del #56 en `50af927`, y las de la unión aquí; los dos de sello quedan verdes al sellar.
+
+## Arreglos de fallas del PR #58 (2026-12-06): el par MEDIDO, sellado sobre `5114bad`
+
+Árbol del código sellado: `claude/arreglos-fallas` en `5114bad` = `claude/integracion-precision` en `2f50930` (PR #57, sellado arriba) más los commits del PR #58: `00c235c` (V4 contra la subrasante de la calzada junto al embalse, con el perfil de la vía), `9ce3983` (cartelas del pórtico, regla del tránsito TPE-01, `h_eq_bajo_altura_tabulada` = `extrapolar_lineal` y sexta corrida de referencia `caja_y_transito`), `8959ac5` (hallazgos de la auditoría en frío de la fase A), `4050a94` y `f93e5cf` (documentos generados, línea base y validación integral), `8767d31` (aviso cuando el perfil de la vía es más largo que el conducto), `9153513` (el tránsito ya tiene paso en el índice), `79693f6` (las dos fallas de la primera suite completa) y `5114bad` (índice con el paso 9.C.1 en cuatro magnitudes). Repositorio de normas: clon de `Andy-rba30/Normas` en `18fc144`. Sin unir a `main`.
+
+Entorno medido: Windows 11 Home (`10.0.26300`), `16` hilos lógicos (i7-11800H), Python `3.13.2`, PyMuPDF sí, ventana Tk sí, `NORMAS_DIR` = clon en `18fc144`, Git Bash al frente del `PATH`, worktree limpio, corrida paralela `17:34:23` a `18:21:20` (`2815.29 s`, `46 min 55 s`); paso aislado a las `18:21:37` (`36.80 s`).
+
+| Suite y árbol | `NORMAS_DIR` | Ventana Tk | `passed` | `skipped` | `collected` |
+|---|---|---|---|---|---|
+| entregable, `9153513`, worktree limpio Windows, `-n auto` (16) `--dist loadfile` (53 min 17 s) | sí (`18fc144`) | sí | 9778 y 2 `failed` | 32 | 9812 (+1 `aislado` deseleccionado) |
+| entregable, `5114bad`, worktree limpio Windows, `-n auto` (16) `--dist loadfile` | sí (`18fc144`) | sí | 9780 (los 2 de sello ya pasan con el sello PROVISIONAL, que cita el par de la base) | 32 | 9812 (+1 `aislado` deseleccionado) |
+| entregable, `5114bad`, paso `-m aislado` sin `-n`, intento 1 (36.80 s) | sí | sí | 1 | 0 | 1 (9812 deseleccionados) |
+| **entregable, `5114bad`, par del sello** | sí | sí | **9781** | **32** | **9813** |
+
+La primera suite completa, sobre `9153513`, dio `2 failed, 9778 passed, 32 skipped`. Las dos fallas venían del #58 y las corrigió en su rama la sesión que hizo el trabajo, en `79693f6`:
+
+- `tests/test_guardias_de_la_suite.py::test_el_cupo_de_approx_con_tolerancia_escrita_a_mano_no_crece`: las tolerancias literales subían de 72 a 73 por un `abs=` escrito como expresión en `tests/test_cartelas_portico.py`. Ahora es un nombre (`tol_abs`) y el cupo sigue en 72.
+- `tests/test_ve5_dimensional_m6_m10.py::test_toda_unidad_de_M6_a_M10_tiene_dimension`: la sexta corrida de referencia ejercita por primera vez el paso 9.C.1 de la caja de entrada, que imprimía dos pares de magnitudes con las unidades «kPa / m» y «kN·m/m / kN/m». Ahora son cuatro magnitudes, cada una con su unidad; el cálculo no cambia.
+
+Frente al sello de la integración (`2f50930`): `+76` pasados, los mismos `32` saltos y `0` fallos. Un intento intermedio sobre `5114bad` se cortó al `70 %` cuando se cerró la sesión que lo había lanzado; los errores de su registro son del corte, no de la suite, y no cuenta.
+
+Duración (`--durations=10`): las preparaciones más largas son `tests/test_t11_sensibilidad.py` (`1798.68 s`), las dos de `tests/test_t11_validacion_integral.py` (`896.31 s` y `780.23 s`) y `tests/test_ui4_recorrido_ventana.py` (`779.17 s`).
