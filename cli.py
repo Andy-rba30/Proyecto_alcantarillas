@@ -1889,7 +1889,12 @@ def _lineas_punto(informe: InformePunto) -> List[str]:
             pf = h.perfil
             remanso = ("no alcanza la entrada" if not pf.alcanza_entrada
                        else f"{_fmt(pf.HW_remanso_m)} m")
-            papel = ("sustituye a la aproximacion (HW_aprox/D < 0.75)"
+            papel = (f"el perfil es el metodo (metodo_control_salida = "
+                     f"{pf.metodo}): carga de salida "
+                     + ("ninguna" if pf.HW_efectivo_m is None
+                        else f"{_fmt(pf.HW_efectivo_m)} m")
+                     if pf.usa_perfil
+                     else "sustituye a la aproximacion (HW_aprox/D < 0.75)"
                      if pf.sustituye_aproximacion
                      else "manda: la comprobacion pide mas carga que la aproximacion"
                      if pf.comprobacion_manda

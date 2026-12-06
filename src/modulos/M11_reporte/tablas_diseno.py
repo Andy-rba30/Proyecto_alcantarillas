@@ -410,7 +410,26 @@ def _tabla_diseno_con_perfil(hidraulica: Any, filas: List[str]) -> str:
         else:
             remanso = (f"HW por remanso = {_num(perfil.HW_remanso_m)} m "
                        f"(y<sub>entrada</sub> = {_num(perfil.y_entrada_m)} m)")
-        if perfil.sustituye_aproximacion and gobierna_salida:
+        if perfil.usa_perfil:
+            # --- perfil-hy8 --- el perfil es el METODO del control de salida
+            # (criterio 'metodo_control_salida'): la aproximacion se imprime
+            # y no compite, y sin remanso que alcance la entrada la carga de
+            # salida es H + y_salida - S·L (`PerfilLamina.HW_efectivo_m`).
+            efectiva = perfil.HW_efectivo_m
+            carga = (
+                "el control de salida no impone carga"
+                if efectiva is None else
+                f"la carga de salida es la del remanso, {_num(efectiva)} m"
+                if perfil.alcanza_entrada else
+                "la carga de salida es H + y<sub>salida</sub> &minus; S&middot;L"
+                f" = {_num(efectiva)} m")
+            papel = (" &mdash; <b>el perfil es el metodo</b> del control de "
+                     "salida (criterio <code>metodo_control_salida</code> = "
+                     f"{_esc(perfil.metodo)}, HDS-5 num. 3.5.3): {carga}; la "
+                     f"aproximacion (HW<sub>aprox</sub> = "
+                     f"{_num(perfil.HW_aproximado_m)} m) no compite"
+                     + ("" if gobierna_salida else "; gobierna la entrada"))
+        elif perfil.sustituye_aproximacion and gobierna_salida:
             papel = (" &mdash; <b>sustituye</b> a la aproximacion "
                      f"(HW<sub>aprox</sub> = {_num(perfil.HW_aproximado_m)} m, "
                      f"HW<sub>aprox</sub>/D &lt; {_num(H_O_HW_SOBRE_D_MIN, FMT_2)}: "

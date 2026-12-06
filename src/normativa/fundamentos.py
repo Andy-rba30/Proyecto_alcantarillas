@@ -473,7 +473,10 @@ PERFIL = _fundamento(
     citas=("HDS5_3ED.3.1.4#REMANSO", "HDS5_3ED.3.1.4#EMPALME",
            "HDS5_3ED.3.1.4#HW_REMANSO", "HDS5_3ED.3.1.4#0_75D",
            "HDS5_3ED.3.5#PERFIL", "HDS5_3ED.3.5.1#S1",
-           "HDS5_3ED.3.5.1#TIPO7", "HDS5_3ED.3.3.3#HO"),
+           "HDS5_3ED.3.5.1#TIPO7", "HDS5_3ED.3.3.3#HO",
+           # perfil-hy8: las dos opciones de HY-8 para el control de salida,
+           # la ventana del criterio 'metodo_control_salida' [A].
+           "HDS5_3ED.3.5.3#OPCIONES"),
     que_pasa_si_no_se_hace=(
         "Lo que pasaba hasta E-A: V1 y V2 quedaban PENDIENTES por «metodo no "
         "evaluable» bajo control de salida parcialmente lleno, la carga con "

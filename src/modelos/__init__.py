@@ -87,6 +87,7 @@ from src.modelos.conducto import (
 from src.modelos.hidraulica import (
     TiranteNormal, SinTiranteNormal, TiranteCritico, TransicionEntrada,
     ControlEntrada, PisoDeCargaEntrada, ControlSalida, PerfilLamina,
+    METODO_SALIDA_APROXIMACION, METODO_SALIDA_PERFIL, METODOS_CONTROL_SALIDA,
     ResaltoHidraulico, SeccionReceptor, SECCION_RECEPTOR_MEDIDA,
     SECCION_RECEPTOR_ADOPTADA, ORIGENES_SECCION_RECEPTOR,
     AVISO_SIN_ACCESO_DE_MANTENIMIENTO, AlcanceDeclarado, ALCANCE_DECLARADO,
