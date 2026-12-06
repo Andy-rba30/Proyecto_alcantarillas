@@ -1255,6 +1255,47 @@ _EXTERNOS: Dict[str, _Externo] = {
         nota="Campo `OpcionesDeObra.conducto_marco` del punto; lo lee "
              "`M2._prueba_marco`",
     ),
+    "perfil_via_sobre_conducto": _Externo(
+        concepto="Perfil de la via sobre el eje del conducto: una lista de "
+                 "pares [distancia horizontal desde la boca de entrada, cota "
+                 "de la rasante] bajo la calzada, del diseño geometrico. Con "
+                 "el, la cobertura de la G1 se juzga en todos los puntos con "
+                 "la clave en su pendiente (rasante equivalente min(z + S s)), "
+                 "y la Fase 8 toma el relleno minimo y el maximo del perfil. "
+                 "Lista, opcional",
+        unidad="lista de pares (m, msnm)",
+        resolucion=Libre(
+            que_lo_fija="el diseño geometrico de la via (el modelo del "
+                        "corredor), punto a punto; sin el, la cobertura se "
+                        "juzga en el cruce con la rasante del CSV",
+            dominio="pares finitos, distancias >= 0 y estrictamente "
+                    "crecientes",
+        ),
+        fase_declarada=_FASE_DE_MODULO["M7_geometria"],
+        nota="Campo `OpcionesDeObra.perfil_via` del punto (`PerfilVia`, con "
+             "la pendiente del conducto que fija la Fase 7.B); lo leen "
+             "`M5.perfil_de_cobertura`, `M5.altura_relleno_sobre_clave` y "
+             "`M5.alturas_relleno_del_perfil`",
+    ),
+    "losa_portante_del_punto": _Externo(
+        concepto="Si la losa superior del marco de la obra soporta "
+                 "directamente el pavimento y la obra lleva losas de "
+                 "aproximacion: la clave puede entrar en el paquete (la G1 "
+                 "exige solo clave <= rasante) y V4 admite su excepcion "
+                 "CONDICIONADA cuando ademas el agua a la entrada queda bajo "
+                 "el techo interior (HW <= altura interior). Solo en un "
+                 "marco. Booleano, opcional",
+        unidad="booleano",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, punto a punto, con la losa y las "
+                        "losas de aproximacion en sus planos",
+            opciones=("true", "false"),
+        ),
+        fase_declarada=_FASE_DE_MODULO["M5_verificaciones"],
+        nota="Campo `OpcionesDeObra.losa_portante` del punto; lo leen "
+             "`M5.losa_portante_declarada`, `M5.excepcion_losa_portante`, "
+             "la G1 de M7 y el portico de M8 (`losa_portante_del_punto`)",
+    ),
     "n_barriles_del_punto": _Externo(
         concepto="Barriles de la obra: tubos en paralelo (Familias A y B) o "
                  "celdas del marco, de 1 al tope 'n_barriles_max_obra'; cada "

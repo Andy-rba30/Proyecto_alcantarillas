@@ -1108,7 +1108,7 @@ CENSO_DE_MARCAS = {
     # forma de Hermite, el h^3/12 de la inercia, el centroide del trapecio y
     # el L^3/12 de la distribucion lineal, el 90 del angulo de friccion y el
     # 0.20 de F_e (12.11.2.2.1-2). Ninguno es un valor de proyecto.
-    "src/modulos/M8_estructural.py": 58,
+    "src/modulos/M8_estructural.py": 59,           # paso 3: % a fraccion de 9.7.3.2
     # 1 -> 0 en C7, y por eso desaparece del censo: el `pi/4` de la
     # subpresion se fue a `SeccionCircular.area_exterior`. M8 dejo de
     # saber que forma tiene el conducto, que es justo lo que se buscaba.

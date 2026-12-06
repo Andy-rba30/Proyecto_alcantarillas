@@ -607,7 +607,10 @@ def _delta_de_7A(punto: PuntoCritico, material: Material, seccion: Seccion,
     # Gobierna el recubrimiento: rasante minima = clave + exigible + paquete.
     # En un tubo el exigible es h_rec; en un marco, cero (T-3, H5: su
     # cobertura adoptada avisa y no bloquea).
-    exigible = t.cota_rasante_min - t.cota_clave - t.espesor_paquete
+    # --- paso 3 --- con el perfil de la via la rasante minima lleva ademas
+    # el ajuste del punto bajo (rasante del cruce - equivalente).
+    exigible = (t.cota_rasante_min - t.cota_clave - t.espesor_paquete
+                - t.ajuste_perfil_m)
     provisional = f". PROVISIONAL: {t.aviso}" if t.provisional else ""
     # --- VE-3.11 (H3 b) --- EL DELTA DE 7.A NO CONTIENE V7, y ese escalon no
     # la tiene evaluada (no cabia: no habia relleno que pesar). Si con la
@@ -621,7 +624,10 @@ def _delta_de_7A(punto: PuntoCritico, material: Material, seccion: Seccion,
         f"Delta de rasante de 7.A para ese escalon: {t.delta_rasante_m:.3f} m "
         f"(clave {t.cota_clave:.3f} msnm + recubrimiento exigible "
         f"{exigible:.4f} m + paquete "
-        f"{t.espesor_paquete:.3f} m = rasante minima {t.cota_rasante_min:.3f} "
+        f"{t.espesor_paquete:.3f} m"
+        + (f" + ajuste del perfil de la via {t.ajuste_perfil_m:+.3f} m"
+           if t.perfil is not None else "")
+        + f" = rasante minima {t.cota_rasante_min:.3f} "
         f"msnm; la actual es {t.cota_rasante_actual:.3f}). Es geometria -- no "
         "depende del HW -- y es COTA INFERIOR para ese escalon, no el remedio "
         "verificado del punto: con la rasante nueva la corrida se repite, "
@@ -746,10 +752,11 @@ def _escalon_sin_cobertura(punto: PuntoCritico, material: Material,
             "con la rasante actual, y mas relleno no empeora ninguna de ellas; "
             "con la rasante nueva la corrida se repite porque la longitud "
             f"cambia (VE-6){provisional}")
-    return EscalonSinCabida(cota_clave=t.cota_clave,
-                            cota_subrasante=punto.cota_subrasante,
-                            delta_rasante_m=t.delta_rasante_m, nota=nota,
-                            por_cobertura=True)
+    return EscalonSinCabida(
+        cota_clave=t.cota_clave,
+        cota_subrasante=import_module(
+            MODULO_VERIFICACIONES).subrasante_de_cobertura(punto),
+        delta_rasante_m=t.delta_rasante_m, nota=nota, por_cobertura=True)
 
 
 def _relleno_que_pide_v7(material: Material, seccion: Seccion
@@ -792,7 +799,7 @@ def _rotulo_v7_del_delta(punto: PuntoCritico, material: Material,
     if h_v7 is None:
         return (f". V7 no se pudo pesar para ese escalon ({por_que}): el "
                 "delta no la contiene")
-    delta_v7 = (t.cota_clave + h_v7 + t.espesor_paquete
+    delta_v7 = (t.cota_clave + h_v7 + t.espesor_paquete + t.ajuste_perfil_m
                 - t.cota_rasante_actual)
     if not delta_v7 > t.delta_rasante_m + TOL_UMBRAL_NORMATIVO:
         return ""
@@ -827,18 +834,21 @@ def _escalon_sin_cabida(punto: PuntoCritico, material: Material,
         return None
     if resultado is None:
         return None
+    m5 = import_module(MODULO_VERIFICACIONES)
     try:
-        clave = import_module(MODULO_VERIFICACIONES).cota_clave(
-            punto=punto, material=material, seccion=seccion)
+        clave = m5.cota_clave(punto=punto, material=material, seccion=seccion)
     except ErrorProyecto:
         return None
-    cabe = punto.cota_subrasante - clave > TOL_UMBRAL_NORMATIVO
+    # --- paso 3 --- con el perfil de la via, la subrasante del punto bajo
+    # (la equivalente con la clave en su pendiente), la misma con que V7 se
+    # detuvo: comparar con la del cruce dejaba la queja como dato invalido.
+    subrasante = m5.subrasante_de_cobertura(punto)
+    cabe = subrasante - clave > TOL_UMBRAL_NORMATIVO
     if cabe:
         return None
     delta, nota = _delta_de_7A(punto, material, seccion, completadas,
                                resultado)
-    return EscalonSinCabida(cota_clave=clave,
-                            cota_subrasante=punto.cota_subrasante,
+    return EscalonSinCabida(cota_clave=clave, cota_subrasante=subrasante,
                             delta_rasante_m=delta, nota=nota)
 
 
