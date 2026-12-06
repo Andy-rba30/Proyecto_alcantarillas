@@ -311,7 +311,8 @@ def _extremos(cabezal):
 # ===========================================================================
 
 def renglones_conducto(*, material, seccion, celdas: int, espesor: float,
-                       cabezal, S: float) -> Tuple[RenglonDeMetrado, ...]:
+                       cabezal, S: float, cartela_m: float = 0.0
+                       ) -> Tuple[RenglonDeMetrado, ...]:
     """
     El conducto (EG-2013 506.14, 507.12, 508.11; 503.12 para el marco).
 
@@ -324,7 +325,11 @@ def renglones_conducto(*, material, seccion, celdas: int, espesor: float,
     la pendiente», de ahi el factor. Un tubo se mide en m (partida 50x.A); un
     marco vaciado en sitio no es tuberia y se mide en m3 de concreto:
 
-        V = (Bc · B'c - N · B · H) · L_eje
+        V = (Bc · B'c - N · B · H + 4 · N · c^2/2) · L_eje
+
+    --- arreglos de fallas (punto 2) --- `cartela_m` es la cartela a 45
+    grados que el portico adopto (`DisenoPortico.geometria.cartela_m`): sus
+    cuatro triangulos por celda se suman al concreto. Sin cartela, cero.
     """
     L = cabezal.longitud_metrado
     if L is None:
@@ -343,17 +348,24 @@ def renglones_conducto(*, material, seccion, celdas: int, espesor: float,
     if material.forma is FormaSeccion.RECTANGULAR:
         A_ext = area_exterior_del_conducto(seccion, espesor, celdas)
         A_int = celdas * seccion.B * seccion.H
-        V = (A_ext - A_int) * L_eje
+        A_cart = 4 * celdas * cartela_m ** 2 / 2   # literal-ok: cuatro triangulos de c^2/2 por celda
+        V = (A_ext - A_int + A_cart) * L_eje
         clase = "sin determinar"
         p = paso(
             "F11.CONDUCTO", codigo=CODIGO_CONDUCTO,
             que="Metrado del marco vaciado en sitio: concreto estructural",
-            formula="V = (Bc·B'c - N·B·H)·L_metrado·sqrt(1 + S^2)",
+            formula=("V = (Bc·B'c - N·B·H"
+                     + (" + 4·N·c^2/2" if cartela_m > 0 else "")
+                     + ")·L_metrado·sqrt(1 + S^2)"),
             formula_cita_id="EG2013.503.12",
             sustitucion=sust + (
                 _m("Bc·B'c", A_ext, "m2", f"area exterior de {celdas} "
                    "celda(s) con el espesor de pared adoptado"),
-                _m("N·B·H", A_int, "m2", "area interior de las celdas")),
+                _m("N·B·H", A_int, "m2", "area interior de las celdas"))
+            + ((_m("c", cartela_m, "m", "cartela a 45 grados del portico "
+                   "(F8.PORTICO_CARTELA)"),
+                _m("4·N·c^2/2", A_cart, "m2", "las cuatro cartelas de cada "
+                   "celda")) if cartela_m > 0 else ()),
             resultado=_m("V", V, "m3", "concreto del marco, medido como "
                          "estructura (503.12)"),
             veredicto=_sin_veredicto("metrado: no se contrasta"),
@@ -373,7 +385,8 @@ def renglones_conducto(*, material, seccion, celdas: int, espesor: float,
                     "armado de la seccion del marco esta fuera del alcance "
                     "declarado (armado_seccion_marco); el volumen vale "
                     "igual",),
-            desglose=(("seccion de concreto por metro (m2)", A_ext - A_int),
+            desglose=(("seccion de concreto por metro (m2)",
+                       A_ext - A_int + A_cart),
                       ("longitud a lo largo del eje (m)", L_eje))),)
     tipo = material.tipo.value
     codigo, plantilla = PARTIDA_TUBERIA_EG2013[tipo]

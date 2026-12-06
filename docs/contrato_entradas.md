@@ -638,8 +638,6 @@ test exige que esta lista las nombre):
   se lee.
 - `h_eq_banda_intermedia_borde` [A] sin valor — sólo con el trasdós a menos de 1.0 ft
   (0.3048 m) del borde de la calzada, la banda intermedia de AASHTO 3.11.6.4.
-- `h_eq_bajo_altura_tabulada` [A] sin valor — sólo con un muro de menos de 5.0 ft
-  (1.524 m), bajo la primera fila de la tabla de h_eq de AASHTO 3.11.6.4.
 - `talud_delante_del_cabezal` [S] sin valor — sólo con `terreno_delante_del_cabezal` =
   `talud_descendente` (la RC_BC de AASHTO 10.6.3.1.2c; desde VE-5 sustituye a
   `N_cq_N_gammaq_meyerhof`, retirado).

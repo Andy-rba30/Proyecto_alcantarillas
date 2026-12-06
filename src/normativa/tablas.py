@@ -699,9 +699,12 @@ T_HEQ_ESTRIBO = _tabla(
                           "exige es «for intermediate wall heights», o sea "
                           "ENTRE filas. Por debajo de 5.0 no hay fila con que "
                           "interpolar y extrapolar no lo autoriza nadie"),
-            con_que_regla=("el proyecto adopta el h_eq de la primera fila "
-                           "(4.0 ft) para toda altura menor, que es el lado "
-                           "conservador porque h_eq DECRECE con la altura"),
+            con_que_regla=("el proyecto extrapola linealmente el primer "
+                           "tramo ('extrapolar_lineal', decision del autor "
+                           "del 2026-12-06): como h_eq DECRECE con la altura, "
+                           "da un h_eq mayor que la primera fila (4.0 ft), "
+                           "el lado conservador. Si la declaracion se "
+                           "retira, el calculo se detiene"),
             quien_lo_cierra="criterios_adoptados['h_eq_bajo_altura_tabulada']",
             si_nadie_lo_cierra=Efecto.BLOQUEA),
     ),
@@ -756,9 +759,11 @@ T_HEQ_MURO = _tabla(
             si_nadie_lo_cierra=Efecto.BLOQUEA),
         Laguna(
             que_no_cubre="los muros de menos de 5.0 ft (1.524 m)",
-            con_que_regla=("el h_eq de la primera fila para toda altura "
-                           "menor: h_eq decrece con la altura y por debajo de "
-                           "5.0 ft no hay fila con que interpolar"),
+            con_que_regla=("la extrapolacion lineal del primer tramo "
+                           "('extrapolar_lineal', decision del autor del "
+                           "2026-12-06): h_eq decrece con la altura y da un "
+                           "valor mayor que la primera fila; si la "
+                           "declaracion se retira, el calculo se detiene"),
             quien_lo_cierra="criterios_adoptados['h_eq_bajo_altura_tabulada']",
             si_nadie_lo_cierra=Efecto.BLOQUEA),
     ),

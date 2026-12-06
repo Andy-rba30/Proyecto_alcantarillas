@@ -2271,6 +2271,14 @@ _META_CRITERIOS: Dict[str, _Meta] = {
     # el perfil de la via; lo leen `M5.subrasante_de_v4` (V4 y el tamizado
     # de 7.A).
     "subrasante_referencia_v4": _Meta(unidad="-"),
+    # --- arreglos de fallas, punto 2 --- las cartelas del portico del
+    # marco; las lee `M8.disenar_portico` (solo si el cortante de los bordes
+    # no cierra).
+    "cartelas_portico": _Meta(unidad="-"),
+    "rango_cartelas_portico": _Meta(
+        unidad="m (minima, maxima y paso)",
+        nota="Solo se lee con 'cartelas_portico' = si_el_cortante_no_cierra "
+             "y un portico que no cierra el cortante junto a los nudos"),
     "predimensionamiento_cabezal": _Meta(unidad="m y adimensional (reglas)"),
     "relleno_max_contraste_acpa_m": _Meta(
         unidad="m",

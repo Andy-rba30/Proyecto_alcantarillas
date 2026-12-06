@@ -666,7 +666,9 @@ def simplificado_permitido(*, es_zapata: bool, espesor: float,
                       f"{PERALTE_MAX_SIMPLIFICADO_AASHTO_SI:.4f} m")
     return False, (f"peralte total {espesor:.3f} m >= 16.0 in = "
                    f"{PERALTE_MAX_SIMPLIFICADO_AASHTO_SI:.4f} m"
-                   + ("" if not es_zapata else
+                   # --- arreglos de fallas --- el portico arma como zapata
+                   # sin vuelo (None): no hay vuelo que imprimir.
+                   + ("" if not es_zapata or vuelo is None else
                       f" y vuelo {vuelo:.3f} m >= 3·d_v = "
                       f"{ZAPATA_SIMPLIFICADO_VECES_DV * d_v:.3f} m"))
 

@@ -1340,6 +1340,12 @@ def _punto_json(informe: InformePunto) -> Dict[str, Any]:
         "durabilidad": _durabilidad_json(informe.durabilidad),
         "diseno": (None if not informe.dimensionado
                    else _diseno_con_alternativa_json(informe.resultado)),
+        # --- arreglos de fallas (punto 3, regla TPE-01) --- el transito
+        # que se calculo y no se aplico; solo cuando lo hay.
+        **({"transito_no_aplicado": _transito_json(
+            informe.transito_no_aplicado)}
+           if getattr(informe, "transito_no_aplicado", None) is not None
+           else {}),
         "proteccion_salida": (None if informe.proteccion is None
                               else _proteccion_json(informe.proteccion)),
         # --- T-8 --- las otras dos piezas de la Fase 6.

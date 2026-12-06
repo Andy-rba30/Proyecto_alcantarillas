@@ -260,6 +260,14 @@ CORRIDAS_DE_REFERENCIA: Tuple[CorridaDeReferencia, ...] = (
                 "del marco por analogia, selva alta), mas tres puntos "
                 "dedicados: la caida recta de HEC-14, el relleno somero y el "
                 "piso de la carga de entrada. Ver su LEEME.md.")),
+    # --- arreglos de fallas (punto 5) --- La SEXTA: una obra con caja de
+    # entrada y otra con el transito por embalse declarado.
+    CorridaDeReferencia(
+        nombre="caja_y_transito", alcance="expediente",
+        rotulo=("DATOS DE PRUEBA, NO DEL PROYECTO, NO ES UN DISEÑO VÁLIDO: "
+                "la tercera corrida reducida a dos obras: A-09 con caja de "
+                "entrada declarada y A-08 con el transito por embalse "
+                "declarado, cuenca y vaso SINTETICOS. Ver su LEEME.md.")),
 )
 
 # El sello, en una linea que `leer_sello` reconoce. Los tres campos van

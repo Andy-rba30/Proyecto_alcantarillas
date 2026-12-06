@@ -350,6 +350,11 @@ NO_BARRIBLES: Dict[str, str] = {
     "dimensionamiento_zapata_cabezal": (
         "valor de archivo del dueño (paso 0.10 m, tope 1.5·H_c, VE-3.9); "
         + _R_POR_CAMPO),
+    # --- arreglos de fallas (punto 2) --- la grilla de las cartelas del
+    # portico: un dict con ventana por campo.
+    "rango_cartelas_portico": (
+        "valor de archivo del autor (0.15 a 0.30 m en pasos de 0.05 m, "
+        "2026-12-06); " + _R_POR_CAMPO),
     "TR_evento_extremo": ("el juego lo declara (500 años) pero la ficha no "
                           "tiene ventana: el TR del evento extremo lo fija el "
                           "Propietario con el estudio hidrológico"),
@@ -402,7 +407,9 @@ NO_BARRIBLES: Dict[str, str] = {
     "D_max_catalogo": _R_OPCIONAL,
     "cobertura_minima_aashto": _R_TABLA,
     "cobertura_minima_cajon": _R_PROSA,
-    "h_eq_bajo_altura_tabulada": (_R_SIN_VALOR + "; condicional que el juego "
+    # --- arreglos de fallas (punto 4) --- con valor de archivo
+    # ('extrapolar_lineal', decision del autor); su ventana es prosa.
+    "h_eq_bajo_altura_tabulada": (_R_PROSA + "; condicional que el juego "
                                   "no dispara (muro de menos de 1.524 m)"),
     "h_eq_banda_intermedia_borde": (_R_SIN_VALOR + "; condicional que el juego "
                                     "no dispara (trasdós a menos de 0.3048 m "

@@ -1,0 +1,83 @@
+{
+ "globales": {
+  "luz_m": 3.0,
+  "TW_m": 0.3,
+  "bombeo": 0.02,
+  "acceso_mantenimiento_previsto": true,
+  "regimen_flujo_descarga": "intermitente",
+  "ancho_derecho_via_m": 20.0,
+  "sulfatos_suelo_ppm": 500,
+  "sulfatos_agua_ppm": 100,
+  "cloruros_ppm": 50,
+  "pH": 7.5,
+  "resistividad_ohm_cm": 3500,
+  "abrasion": "poco_abrasivo",
+  "licuefaccion_ems": {
+   "resultado": "no_licua",
+   "Mw": 8.0,
+   "periodo_retorno_anios": 1000,
+   "documento": "EMS de DATOS DE PRUEBA, NO DEL PROYECTO (validacion integral, T-11)",
+   "fecha": "2026-11-20",
+   "metodo": "procedimiento simplificado de PRUEBA (ningun ensayo)"
+  }
+ },
+ "puntos": {
+  "A-09": {
+   "cota_afectacion_aguas_arriba_msnm": 44.0,
+   "TW_evento_extremo_m": 0.5,
+   "tipo_terreno_receptor": "graduado_grava_gruesa",
+   "tipo_terreno_entrada": "graduado_grava_gruesa",
+   "material_lecho_salida": {
+    "tipo": "no_cohesivo",
+    "D84_m": 0.03,
+    "D16_m": 0.002,
+    "pasa_200_pct": 8
+   },
+   "duracion_caudal_pico_min": 60,
+   "caja_entrada_del_punto": {
+    "cota_borde_msnm": 43.2,
+    "ancho_interior_m": 1.8,
+    "largo_interior_m": 1.8,
+    "alimentacion": "canal_revestido",
+    "espesor_m": 0.2,
+    "fuente": "DATOS DE PRUEBA, NO DEL PROYECTO: la caja de tests/test_caja_entrada.py (a01_con_caja)"
+   },
+   "Q_evento_extremo_m3s": 2.0
+  },
+  "A-08": {
+   "cota_afectacion_aguas_arriba_msnm": 41.75,
+   "TW_evento_extremo_m": 0.5,
+   "tipo_terreno_receptor": "graduado_grava_a_piedras_mayor_20cm",
+   "tipo_terreno_entrada": "graduado_grava_a_piedras_mayor_20cm",
+   "profundidad_socavacion_estimada_m": 0.8,
+   "curva_cota_volumen": {
+    "cotas_msnm": [
+     39.85,
+     40.1,
+     40.35,
+     40.6,
+     40.85,
+     41.1,
+     41.35,
+     41.6,
+     41.85,
+     42.1
+    ],
+    "volumenes_m3": [
+     0.0,
+     60.0,
+     240.0,
+     540.0,
+     960.0,
+     1500.0,
+     2160.0,
+     2940.0,
+     3840.0,
+     4860.0
+    ],
+    "trazabilidad": "DATOS DE PRUEBA, NO DEL PROYECTO: vaso prismatico sintetico (V = 960 (z - 39.85)^2 m3)",
+    "fecha": "2026-12-06"
+   }
+  }
+ }
+}

@@ -80,42 +80,6 @@ SIN_EJERCITAR = {
         "(medido); entro al censo al integrar el lote B",
         "tests/test_ve7_lote_b_subareas.py::"
         "test_cada_C_es_la_celda_de_la_tabla_08"),
-    "FH.HIDROGRAMA_DE_ENTRADA": (
-        "hidrograma de entrada al embalse del pie del terraplen (ficha "
-        "TPE-01): solo sale con 'almacenamiento_aguas_arriba' = "
-        "«transito_por_embalse», [A] de perfil cuyo valor de archivo es "
-        "«sin_almacenamiento», y una obra A con `curva_cota_volumen`; "
-        "ninguna corrida de referencia la declara (declararla cambiaria "
-        "sus caudales)",
-        "tests/test_transito_embalse.py::"
-        "test_el_hidrograma_de_entrada_tiene_el_volumen_del_racional_y_el_pico_de_hms"),
-    "FH.TRANSITO_POR_EMBALSE": (
-        "transito por el embalse del pie del terraplen (ficha TPE-01): "
-        "la misma puerta que FH.HIDROGRAMA_DE_ENTRADA",
-        "tests/test_transito_embalse.py::"
-        "test_0200_con_su_conducto_reduce_como_en_hms"),
-    # --- paso 4 --- los tres de la caja de entrada: solo salen con una obra
-    # que declare `caja_entrada_del_punto` (dato opcional por obra, sin
-    # valor por omision), y ninguna corrida de referencia la declara
-    # (medido). Cada uno lo mide un test que lee el fundamento de su paso.
-    "F5.CAJA_INGRESO": (
-        "ingreso a la caja de entrada (HEC-22 7.3, vertedero u orificio): "
-        "solo con 'caja_entrada_del_punto' declarada, y ninguna de las "
-        "cinco corridas la declara",
-        "tests/test_caja_entrada.py::"
-        "test_caja_ingreso_por_canal_cumple_con_la_caja_bajo_el_borde"),
-    "F6.CAJA_CAIDA": (
-        "caida dentro de la caja (HEC-14 11.1.3, ec. 11.12): solo con "
-        "'caja_entrada_del_punto' declarada, y ninguna de las cinco "
-        "corridas la declara",
-        "tests/test_caja_entrada.py::"
-        "test_la_caida_cae_dentro_de_la_caja_con_la_ec_11_12"),
-    "F9.CAJA_ENTRADA": (
-        "estructura de la caja de entrada (paredes y losa de fondo): solo "
-        "con 'caja_entrada_del_punto' declarada, y ninguna de las cinco "
-        "corridas la declara",
-        "tests/test_caja_entrada.py::"
-        "test_la_caja_se_arma_en_la_pared_y_en_la_losa"),
 }
 # `F9.DIMENSIONADO_PERALTE` SALIO DEL CENSO al integrar el lote A (ficha
 # VE7C-06): lo emite la zapata de los ALEROS (`9.3.e.s.alero`, A-04 de la
@@ -146,7 +110,10 @@ SIN_EJERCITAR = {
 # ENCIMA del tope 5 del dictamen, declarandolo; volver bajo el tope es
 # decision del autor (una corrida de referencia con caja y otra con el
 # transito declarado).
-MAX_SIN_EJERCITAR = 7
+# --- arreglos de fallas (punto 5) --- BAJA a 2, lo medido: la sexta corrida
+# (`caja_y_transito`) da puerta a los tres de la caja y a los dos del
+# transito (`EJERCITA_LA_SEXTA`).
+MAX_SIN_EJERCITAR = 2
 
 
 @pytest.fixture(scope="module")
@@ -165,7 +132,7 @@ def emitidos():
 def test_C6_hay_cinco_corridas_y_la_cuarta_es_de_prueba_rotulada():
     nombres = [c.nombre for c in ind.CORRIDAS_DE_REFERENCIA]
     assert nombres == ["perfil_guia", "expediente_cabezal",
-                       "hidrologia_calculada", NOMBRE, QUINTA]
+                       "hidrologia_calculada", NOMBRE, QUINTA, SEXTA]
     cuarta = ind.CORRIDAS_DE_REFERENCIA[3]
     assert cuarta.alcance == "expediente"
     assert cuarta.rotulo.startswith("DATOS DE PRUEBA, NO DEL PROYECTO")
@@ -179,11 +146,46 @@ def test_C6_hay_cinco_corridas_y_la_cuarta_es_de_prueba_rotulada():
 
 
 def test_C6_la_cuarta_ejercita_lo_que_las_tres_primeras_no(emitidos):
+    # Las TRES primeras: la quinta y la sexta (que parte de la tercera) son
+    # posteriores.
     otras = set().union(*(e for n, (e, _el, _i) in emitidos.items()
-                          if n not in (NOMBRE, QUINTA)))
+                          if n not in (NOMBRE, QUINTA, "caja_y_transito")))
     propios, _el, _i = emitidos[NOMBRE]
     assert EJERCITA_LA_CUARTA <= propios
     assert EJERCITA_LA_CUARTA & otras == TAMBIEN_LA_TERCERA
+
+
+# --- arreglos de fallas (punto 5) --- LA SEXTA (`caja_y_transito`): la caja
+# de entrada y el transito por embalse, que ninguna de las cinco declara.
+SEXTA = "caja_y_transito"
+EJERCITA_LA_SEXTA = frozenset({
+    "F5.CAJA_INGRESO", "F6.CAJA_CAIDA", "F9.CAJA_ENTRADA",
+    "FH.HIDROGRAMA_DE_ENTRADA", "FH.TRANSITO_POR_EMBALSE"})
+
+
+def test_la_sexta_es_de_prueba_y_ejercita_la_caja_y_el_transito(emitidos):
+    sexta = ind.CORRIDAS_DE_REFERENCIA[5]
+    assert sexta.nombre == SEXTA and sexta.alcance == "expediente"
+    assert sexta.rotulo.startswith(
+        "DATOS DE PRUEBA, NO DEL PROYECTO, NO ES UN DISEÑO VÁLIDO")
+    leeme = sexta.carpeta.joinpath("LEEME.md").read_text(encoding="utf-8")
+    assert leeme.startswith("# DATOS DE PRUEBA, NO DEL PROYECTO")
+    for f in EJERCITA_LA_SEXTA:
+        assert f in leeme, f
+    propios, _el, informe = emitidos[SEXTA]
+    assert EJERCITA_LA_SEXTA <= propios
+    otras = set().union(*(e for n, (e, _el, _i) in emitidos.items()
+                          if n != SEXTA))
+    assert not (EJERCITA_LA_SEXTA & otras)
+    por_id = {p.punto.id: p for p in informe.puntos}
+    # A-08: el transito no cambia la obra; la regla TPE-01 lo deja como
+    # calculado y no aplicado.
+    a08 = por_id["A-08"]
+    assert a08.dimensionado and a08.resultado.transito is None
+    assert a08.transito_no_aplicado is not None
+    assert any("NO aplicado" in a for a in a08.avisos_de_almacenamiento)
+    assert por_id["A-09"].dimensionado
+    assert por_id["A-09"].punto_de_calculo.opciones.caja_entrada is not None
 
 
 def test_ic_la_quinta_es_de_prueba_y_ejercita_lo_que_las_cuatro_no(emitidos):
