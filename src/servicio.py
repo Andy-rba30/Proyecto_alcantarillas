@@ -6234,6 +6234,20 @@ def _avisar_opciones_de_la_obra(informe: InformePunto,
             f"{len(s)} puntos del perfil de la via sobre el conducto "
             f"('{CLAVE_PERFIL_VIA}', de {s[0]:.2f} a {s[-1]:.2f} m desde la "
             "boca de entrada), con la clave a la pendiente del conducto")
+        # --- arreglos de fallas (auditoria de la fase B) --- un perfil mas
+        # largo que el conducto quiere decir que la longitud no es la de la
+        # obra (pasa bajo otra calzada, o la plataforma no es la del eje): la
+        # clave se extrapola mas alla de la salida y el cabezal de salida
+        # queda bajo la calzada.
+        L = (getattr(informe.geometria, "longitud_m", None)
+             if informe.geometria is not None else None)
+        if L is not None and max(s) > L + TOL_UMBRAL_NORMATIVO:
+            avisos.append(
+                f"{punto.id}: el perfil de la via llega a {max(s):.2f} m de "
+                f"la boca de entrada y el conducto mide {L:.2f} m: la "
+                "cobertura se revisa con la clave extrapolada mas alla de la "
+                "salida y el cabezal de salida quedaria bajo la calzada. "
+                "Declarar la longitud de la obra ('longitud_m').")
     if opciones.losa_portante:
         avisos.append(
             f"{punto.id}: la losa superior del marco soporta el pavimento y "

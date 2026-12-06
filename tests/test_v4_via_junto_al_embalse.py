@@ -19,11 +19,13 @@ pendiente).
   2. V4: sin declaracion no se relaja; con ella, el ramal con tope en el
      cruce; el borde bajo por bombeo endurece.
   3. El tamizado de 7.A con el MISMO limite que V4.
-  4. El dato de la obra entra por los datos externos.
+  4. El dato de la obra entra por los datos externos, y un perfil mas largo
+     que el conducto se avisa.
 """
 
 import json
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 
@@ -287,3 +289,19 @@ def test_la_declaracion_entra_por_los_datos_externos(tmp_path):
                                             externos)
     assert opciones.via_de_entrada_confina_embalse is True
     assert servicio.CLAVE_VIA_CONFINA_EMBALSE in servicio.CLAVES_BOOLEANAS
+
+
+@pytest.mark.parametrize("L, avisa", ((17.90, True), (44.0, False)))
+def test_un_perfil_mas_largo_que_el_conducto_se_avisa(L, avisa):
+    """Auditoria de la fase B: 4+205 corrio con 17.90 m (la longitud por la
+    plataforma del eje) y su perfil llega a 39.25 m: la clave se extrapola
+    mas alla de la salida. Con la longitud de la obra (44 m) no hay
+    aviso."""
+    informe = SimpleNamespace(geometria=SimpleNamespace(longitud_m=L),
+                              avisos_de_expediente=[])
+    servicio._avisar_opciones_de_la_obra(informe, _punto_4205())
+    largos = [a for a in informe.avisos_de_expediente
+              if "llega a 39.25 m" in a]
+    assert bool(largos) is avisa
+    if avisa:
+        assert "'longitud_m'" in largos[0] and f"{L:.2f} m" in largos[0]
