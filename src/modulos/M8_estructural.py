@@ -4023,15 +4023,30 @@ def miembros_de_las_secciones(g: GeometriaPortico) -> dict:
             for (nombre, miembro, *_r) in secciones_del_portico(g)}
 
 
-def _esfuerzos(res, secciones) -> dict:
-    """{seccion: (M, |V|, N de compresion)} de un resultado del modelo."""
+def _esfuerzos_con_signo(res, secciones) -> dict:
+    """
+    {seccion: (M, V, N de compresion)} de un resultado del modelo, con V
+    CON SU SIGNO: el cortante de viga en los ejes locales del miembro (de su
+    nudo i a su nudo j, `_ModeloPortico.resolver`), que es el mismo en todos
+    los casos de carga y en todas las posiciones de la carga viva. Por eso
+    los V de una combinacion se suman con signo (AASHTO LRFD 1.3.2.1, Ec.
+    1.3.2.1-1: la suma de los efectos factorados; ficha VE-EST-01).
+    """
     salida = {}
     for (nombre, miembro, s, *_r) in secciones:
         por_s = res[miembro]
         clave = min(por_s, key=lambda x: abs(x - s))
         N, V, M = por_s[clave]
-        salida[nombre] = (M, abs(V), -N)
+        salida[nombre] = (M, V, -N)
     return salida
+
+
+def _esfuerzos(res, secciones) -> dict:
+    """{seccion: (M, |V|, N de compresion)} de un resultado del modelo (el
+    de un caso suelto, como lo lee la memoria; las combinaciones suman los
+    de `_esfuerzos_con_signo`)."""
+    return {sec: (M, abs(V), N) for sec, (M, V, N)
+            in _esfuerzos_con_signo(res, secciones).items()}
 
 
 # ---------------------------------------------------------------------------
@@ -4441,17 +4456,19 @@ def analizar_portico(g: GeometriaPortico, casos: dict, vehiculos=()
                      ) -> Tuple[dict, dict]:
     """
     Los esfuerzos sin factorar de cada seccion en cada caso permanente
-    ({caso: {seccion: (M, |V|, N)}}), y la ENVOLVENTE de la carga viva
-    ({seccion: (M max, M min, |V| max)}) moviendo cada vehiculo a lo largo
-    de la losa superior en `POSICIONES_CARGA_VIVA_POR_CELDA` posiciones por
-    celda (AASHTO LRFD 12.11.2; la reaccion del suelo de cada posicion la
-    equilibra).
+    ({caso: {seccion: (M, V, N)}}, V CON SIGNO, `_esfuerzos_con_signo`), y la
+    ENVOLVENTE de la carga viva ({seccion: (M max, M min, V max, V min)}, V
+    con el mismo signo) moviendo cada vehiculo a lo largo de la losa superior
+    en `POSICIONES_CARGA_VIVA_POR_CELDA` posiciones por celda (AASHTO LRFD
+    12.11.2; la reaccion del suelo de cada posicion la equilibra). La
+    envolvente arranca en cero: la carga viva tambien puede NO estar (el
+    patron nulo), y entonces cada extremo es a lo sumo cero por su lado.
     """
     modelo = _ModeloPortico(g)
     secciones = secciones_del_portico(g)
-    por_caso = {caso: _esfuerzos(modelo.resolver(cargas), secciones)
+    por_caso = {caso: _esfuerzos_con_signo(modelo.resolver(cargas), secciones)
                 for caso, cargas in casos.items()}
-    envolvente = {s[0]: (0.0, 0.0, 0.0) for s in secciones}
+    envolvente = {s[0]: (0.0, 0.0, 0.0, 0.0) for s in secciones}
     L = g.ejes_x_m[-1]
     n_pos = POSICIONES_CARGA_VIVA_POR_CELDA * g.n_celdas
     for (_nombre, P_L, l_w, ejes) in vehiculos:
@@ -4460,11 +4477,11 @@ def analizar_portico(g: GeometriaPortico, casos: dict, vehiculos=()
             cargas = _carga_viva_en(g, P_L, l_w, ejes, x_c)
             if not cargas:
                 continue
-            for sec, (M, V, _N) in _esfuerzos(modelo.resolver(cargas),
-                                              secciones).items():
-                M_mas, M_menos, V_max = envolvente[sec]
+            for sec, (M, V, _N) in _esfuerzos_con_signo(
+                    modelo.resolver(cargas), secciones).items():
+                M_mas, M_menos, V_mas, V_menos = envolvente[sec]
                 envolvente[sec] = (max(M_mas, M), min(M_menos, M),
-                                   max(V_max, V))
+                                   max(V_mas, V), min(V_menos, V))
     return por_caso, envolvente
 
 
@@ -4562,10 +4579,19 @@ def combinaciones_del_portico(f: dict, sumergido: bool = False):
 
 def _envolvente_de_la_combinacion(combo, por_caso, ll, secciones):
     """
-    Los esfuerzos factorados de cada seccion en una combinacion, por SIGNO:
-    {seccion: (M que tracciona la cara interior, M que tracciona la
-    exterior --negativo--, |V|, N)}, con la carga viva en su posicion mas
-    desfavorable para cada uno.
+    Los esfuerzos factorados de cada seccion en una combinacion (AASHTO LRFD
+    1.3.2.1, Ec. 1.3.2.1-1: Q = Σ eta_i gamma_i Q_i, con los factores de la
+    combinacion de C12.11.2.1), por SIGNO: {seccion: (M que tracciona la
+    cara interior, M que tracciona la exterior --negativo--, |V_u|, N)}, con
+    la carga viva en su posicion mas desfavorable para cada uno.
+
+    El cortante se suma CON SIGNO (ficha VE-EST-01): V = Σ factor·V_caso
+    con el V de cada caso en los ejes locales del miembro, y la carga viva
+    en cada posicion de cada vehiculo o ausente. |V_u| es el mayor |V| de
+    esas posiciones; como |V + f_LL·v| es convexa en v, el mayor esta en uno
+    de los dos extremos de la envolvente (V max o V min, que ya cuentan la
+    carga viva ausente). Asi lo suma SAP2000 (combinacion lineal con la
+    envolvente de la carga viva y el patron nulo).
     """
     _nombre, _estado, factores, f_ll, reduce = combo
     salida = {}
@@ -4581,9 +4607,10 @@ def _envolvente_de_la_combinacion(combo, por_caso, ll, secciones):
             M += factor * m
             V_perm += factor * v
             N += factor * n
-        M_mas, M_menos, V_ll = ll[sec]
+        M_mas, M_menos, V_ll_mas, V_ll_menos = ll[sec]
+        V_u = max(abs(V_perm + f_ll * V_ll_mas), abs(V_perm + f_ll * V_ll_menos))
         salida[sec] = (M + f_ll * max(M_mas, 0.0), M + f_ll * min(M_menos, 0.0),
-                       V_perm + f_ll * V_ll, N)
+                       V_u, N)
     return salida
 
 
@@ -4603,7 +4630,10 @@ def disenar_portico(*, punto: PuntoCritico, material: Material,
     resistencia del cajon vaciado in situ de la Tabla 12.5.5-1 (0.90 y
     0.85). Las verificaciones (A1 a A6 por seccion y cara) son las del
     punto: una que no cumple deja el expediente abierto. No itera el canto:
-    si no cumple, la salida es mas canto (ficha T5-07).
+    si no cumple, la salida es mas canto (ficha T5-07). El V_u de cada
+    combinacion suma con signo el cortante de cada caso y el de la carga
+    viva en cada posicion o ausente (`_envolvente_de_la_combinacion`, ficha
+    VE-EST-01), con los mismos factores que el momento.
 
     Se detiene con `CriterioPendienteError` sin el angulo de friccion del
     relleno ('phi_relleno_trasdos', el k_o del empuje en reposo) y con los
@@ -4732,9 +4762,13 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
         que=("Portico del marco: esfuerzos factorados de las secciones "
              "(rigidez directa, envolvente de la carga viva)"),
         formula=("K u = F (portico cerrado de ejes; vector de carga "
-                 "consistente; reaccion del suelo lineal)"),
+                 "consistente; reaccion del suelo lineal); V_u = max |Σ "
+                 "factor_i V_i + factor_LL V_LL(x)|, con signo, en cada "
+                 "combinacion y en cada posicion x de cada vehiculo o sin "
+                 "carga viva"),
         formula_cita_id="AASHTO_LRFD_9.12.11.5.1",
-        citas_textuales=("AASHTO_LRFD_9.12.11.2.3",),
+        citas_textuales=("AASHTO_LRFD_9.12.11.2.3",
+                         "AASHTO_LRFD_9.12.11.5.1#CORTANTE"),
         sustitucion=tuple(sust_analisis),
         resultado=Magnitud("M_u+", M_centro, "kN·m/m", "momento positivo "
                            "factorado de la losa superior en el centro",
@@ -4743,9 +4777,13 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
             f"{g.n_celdas} celda(s) de {g.luz_libre_m:.2f} x "
             f"{g.altura_libre_m:.2f} m; momento positivo = traccion en la "
             "cara interior de la celda (en un tabique, la que mira a la "
-            "celda de su derecha). Contrastado con MnDOT §12.5 y con la "
-            "solucion cerrada del marco cerrado (tests/test_ve5_portico_"
-            "marco.py)."))
+            "celda de su derecha). V es el mayor |V_u| de las combinaciones "
+            "de Resistencia I: el cortante de cada caso se suma CON SIGNO "
+            "(en los ejes locales del miembro), con la carga viva en cada "
+            "posicion de cada vehiculo o ausente, como el momento (ficha "
+            "VE-EST-01). Contrastado con MnDOT §12.5 y con la solucion "
+            "cerrada del marco cerrado (tests/test_ve5_portico_marco.py), y "
+            "el cortante con SAP2000 (tests/test_cortante_con_signo.py)."))
     armados, verificaciones, pasos_armado = [], [], []
     avisos = list(avisos_agua)
     minimos = []
@@ -4825,8 +4863,11 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
         for f in minimos if f.barra is None)
     return DisenoPortico(
         geometria=g,
-        casos=tuple((caso, tuple(EsfuerzoDeSeccion(s, m, *por_caso[caso][s])
-                                 for (s, m, *_r) in secciones))
+        # Cada caso suelto con |V| (`EsfuerzoDeSeccion`); la combinacion ya
+        # los sumo con signo en `_envolvente_de_la_combinacion`.
+        casos=tuple((caso, tuple(EsfuerzoDeSeccion(
+            s, m, por_caso[caso][s][0], abs(por_caso[caso][s][1]),
+            por_caso[caso][s][2]) for (s, m, *_r) in secciones))
                     for caso in por_caso),
         envolventes=tuple(
             (c[0], c[1], tuple(EsfuerzoDeSeccion(
