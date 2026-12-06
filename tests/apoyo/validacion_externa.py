@@ -620,7 +620,8 @@ def velocidad_hy8(d: Dict[str, Any]) -> Tuple[str, str]:
                 "velocidad a tirante normal; `M3.resolver_manning`, desde "
                 "VE-2), la estimación alta para V3 y el d50 de la regla de "
                 "doble n. No es la velocidad de un perfil: HY-8 la saca del "
-                "perfil supercrítico del barril",
+                "perfil supercrítico del barril. Con `perfil_hy8` el "
+                "programa también la saca del perfil y se compara en §8",
                 "no")
     return ("control de salida: Q/A en la sección de salida con el tirante "
             "y_salida = " + f"{d['y_salida_m']:.3f}" + " m (HDS-5 3.1.6; el "
@@ -704,6 +705,63 @@ def comparacion_salida_con_perfil(informe: Any, informe_perfil: Any
 TOL_GOBIERNA_M = 0.0005   # literal-ok: medio milimetro, la mitad de la cifra impresa
 
 
+# --- velocidad-salida-perfil (2026-12-05) --- Como termina la lamina en la
+# salida, dicho para la tabla de §8 (los rotulos de `src.modelos`).
+COMO_TERMINA = {
+    "normal": "la S2 alcanza el normal antes de la salida",
+    "S2": "la S2 llega a la salida sin alcanzar el normal",
+    "resalto": "resalto dentro del barril: la salida va al TW",
+    "receptor": "la S1 del receptor llega a la entrada: la salida va al TW",
+    "sin_S2": "sin S2 (el normal no queda bajo el crítico): min(D, max(TW, y_c))",
+}
+
+
+def comparacion_velocidad_con_perfil(informe: Any, informe_perfil: Any
+                                     ) -> List[Dict[str, str]]:
+    """
+    --- velocidad-salida-perfil (2026-12-05) --- Las filas de la tabla de
+    velocidades de §8: por punto bajo control de ENTRADA con el perfil
+    (`ResultadoHidraulico.salida_por_el_perfil`), la velocidad del programa
+    con el valor de archivo (la del tirante normal de n minimo), la de la
+    rama de DISEÑO del perfil (n minimo, la que recibe la Fase 6), la de la
+    rama de REGISTRO (n maximo, el n con que se corrio HY-8) y la de HY-8,
+    con la diferencia hy8 / registro - 1 y el juicio de `juicio_hy8` contra
+    la rama de registro (§5, regla 4). Las cifras salen de los dos informes
+    y del fixture, no se escriben.
+    """
+    def _por_id(inf):
+        return {p.punto.id: p for p in inf.puntos
+                if p.resultado is not None and p.dimensionado}
+    base, con_perfil = _por_id(informe), _por_id(informe_perfil)
+    filas: List[Dict[str, str]] = []
+    for id_punto, p in con_perfil.items():
+        rh = p.resultado.resultado_hidraulico
+        sp = rh.salida_por_el_perfil
+        if sp is None:
+            continue
+        rb = base[id_punto].resultado.resultado_hidraulico
+        h = CORRIDA_HY8.FILAS_DE_DISENO[id_punto]
+        v_hy8 = h["velocidad_salida_ft_s"] * M_POR_FT
+        r, d = sp.registro, sp.diseno
+        filas.append({
+            "id": id_punto,
+            "base": f"{rb.V_salida.valor:.3f}",
+            "diseno": f"{d.V_salida_m_s:.3f}",
+            "registro": f"{r.V_salida_m_s:.3f}",
+            "hy8": f"{v_hy8:.3f}",
+            "diferencia": f"{100 * (v_hy8 / r.V_salida_m_s - 1):+.2f}",
+            "juicio": juicio_hy8(r.V_salida_m_s, v_hy8,
+                                 control_programa=rh.control_gobernante.value,
+                                 control_hy8=h["control"]),
+            "y_registro": f"{r.y_salida_m:.3f}",
+            "como_registro": COMO_TERMINA[r.frontera],
+            "como_diseno": COMO_TERMINA[d.frontera],
+            "tipo_hy8": h["tipo_de_flujo"],
+            "n": f"{d.n:g} / {r.n:g}",
+        })
+    return filas
+
+
 def generar_hy8(informe: Any, informe_perfil: Any = None) -> str:
     from tests.apoyo import validacion_integral as V
     volcado = {p["id"]: p for p in V.volcado(informe)["puntos"]}
@@ -723,7 +781,8 @@ def generar_hy8(informe: Any, informe_perfil: Any = None) -> str:
       "imprimió (`tests/fixtures/corrida_hy8.py`), y la diferencia y el "
       "juicio los calcula este generador contra las cifras del programa del "
       "commit que lo regenera. §8 repite la comparación de la carga de "
-      "control de salida con el criterio `metodo_control_salida` = "
+      "control de salida, y la de la velocidad a la salida bajo control de "
+      "entrada, con el criterio `metodo_control_salida` = "
       "`perfil_hy8` (fichas EA-03 y T11-04). Las entradas son las de la "
       "corrida del juego "
       "de la validación integral, que son **DATOS DE PRUEBA, NO DEL "
@@ -749,9 +808,12 @@ def generar_hy8(informe: Any, informe_perfil: Any = None) -> str:
       "estimación alta de la pérdida). En HY-8 cada barril se corre con el n "
       "que se le carga: la corrida que se compara con veredicto es la de "
       "**n máximo** (el «Tirante normal» de §4 está calculado con él). La "
-      "velocidad de erosión del programa usa el n **mínimo** sobre ese "
-      "mismo tirante (§5, regla 4): una segunda corrida de HY-8 con n "
-      "mínimo es opcional e informativa.")
+      "velocidad de erosión del programa usa el n **mínimo** con su propio "
+      "tirante (§5, regla 4): una segunda corrida de HY-8 con n mínimo es "
+      "opcional e informativa. Con `metodo_control_salida` = `perfil_hy8` "
+      "el programa saca la velocidad de salida bajo control de entrada del "
+      "perfil del barril con los dos n, y la rama de n **máximo** es la que "
+      "se compara con HY-8 (§8).")
     A("- **El TW es un tirante sobre el fondo de la salida**, no una cota: en "
       "HY-8 se carga como cota de agua constante del receptor = cota de "
       "salida + TW.")
@@ -861,12 +923,14 @@ def generar_hy8(informe: Any, informe_perfil: Any = None) -> str:
       "las cargas salen de ecuaciones distintas.")
     A("4. La **velocidad de salida** se informa **sin veredicto** donde el "
       "programa no la saca del mismo modo que HY-8 (columna «¿Lleva "
-      "veredicto?» de §4): bajo control de entrada el programa da la "
-      "estimación alta de la regla de doble n y HY-8 la del perfil del "
-      "barril. Donde sí lleva veredicto (control de salida, sección de "
-      "salida con el mismo tirante) se juzga con las bandas de la regla 1, "
-      "por la misma razón que HW: lectura de T-11 sobre la decisión del "
-      "dueño, que nombra HW y HW/D.")
+      "veredicto?» de §4): bajo control de entrada, con el valor de archivo "
+      "de `metodo_control_salida`, el programa da la estimación alta de la "
+      "regla de doble n (el tirante normal de n mínimo) y HY-8 la del perfil "
+      "del barril. Donde sí lleva veredicto (control de salida, sección de "
+      "salida con el mismo tirante; y bajo control de entrada con "
+      "`perfil_hy8`, la rama de n máximo del perfil, §8) se juzga con las "
+      "bandas de la regla 1, por la misma razón que HW: lectura de T-11 "
+      "sobre la decisión del dueño, que nombra HW y HW/D.")
     A("5. La **versión de HY-8** y la **fecha de la corrida** son campo "
       "obligatorio del encabezado de cada tabla de §6: sin ellas la tabla no "
       "vale.")
@@ -919,8 +983,9 @@ def generar_hy8(informe: Any, informe_perfil: Any = None) -> str:
       f"discrepancias, {cuenta[JUICIO_DISCREPANCIA]}. Cada fila que no "
       "coincide lleva su causa debajo de su tabla.")
     A("- **Sin veredicto o no comparables**: las velocidades que el programa "
-      "no saca del mismo modo que HY-8 (§5, regla 4) y la carga de control "
-      "de salida donde el programa no la forma (§4).")
+      "no saca del mismo modo que HY-8 con el valor de archivo (§5, regla 4; "
+      "con el perfil se juzgan en §8) y la carga de control de salida donde "
+      "el programa no la forma (§4).")
     A("")
     if informe_perfil is not None:
         L.extend(_seccion_perfil(informe, informe_perfil))
@@ -958,10 +1023,43 @@ def _seccion_perfil(informe: Any, informe_perfil: Any) -> List[str]:
             f["juicio"], f["como"], f["gobierna_base"], f["gobierna"],
             f["cambia"], f"{f['seccion_base']} / {f['seccion']}")) + " |")
     A("")
+    velocidades = comparacion_velocidad_con_perfil(informe, informe_perfil)
+    if velocidades:
+        A("Bajo control de **entrada**, con el perfil la velocidad a la salida "
+          "sale también del perfil del barril, como en HY-8: la S2 arranca en "
+          "el crítico justo aguas abajo de la boca (HDS-5 3.ª ed., núm. "
+          "3.1.3, pág. impresa 3.2) y baja por paso directo hasta la salida; "
+          "vale el normal si lo alcanza antes y el TW si el resalto queda "
+          "dentro del barril. La regla de doble n queda declarada: la rama "
+          "de **n mínimo** es la de diseño (la que recibe la Fase 6 y juzga "
+          "V3) y la de **n máximo**, la de registro y la que se compara con "
+          "HY-8, corrido con n máximo (§2). El juicio es el de §5 contra la "
+          "rama de n máximo.")
+        A("")
+        A("| Punto | Tipo de flujo de HY-8 | n mín. / máx. | Velocidad con "
+          "la aproximación, tirante normal de n mín. (m/s) | Con el perfil, "
+          "n mín. (diseño) (m/s) | Con el perfil, n máx. (m/s) | HY-8 (m/s) "
+          "| Diferencia (%) | Juicio (§5) | Cómo termina la lámina, n máx. "
+          "(tirante a la salida, m) | Cómo termina, n mín. |")
+        A("|---|---|---|---|---|---|---|---|---|---|---|")
+        for f in velocidades:
+            A("| " + " | ".join(_celda(c) for c in (
+                f["id"], f["tipo_hy8"], f["n"], f["base"], f["diseno"],
+                f["registro"], f["hy8"], f["diferencia"], f["juicio"],
+                f"{f['como_registro']} ({f['y_registro']})",
+                f["como_diseno"])) + " |")
+        A("")
     coinciden = sum(1 for f in filas if f["juicio"] == JUICIO_COINCIDE)
     cambian = [f["id"] for f in filas if f["cambia"] != "no"]
     A(f"- **Carga de control de salida con el perfil**: coinciden "
       f"{coinciden} de {len(filas)} con HY-8 (§5, regla 1).")
+    if velocidades:
+        v_coinciden = sum(1 for f in velocidades
+                          if f["juicio"] == JUICIO_COINCIDE)
+        A(f"- **Velocidad a la salida bajo control de entrada con el perfil, "
+          f"n máximo**: coinciden {v_coinciden} de {len(velocidades)} con "
+          "HY-8 (§5, reglas 1 y 4). La de diseño (n mínimo) es la estimación "
+          "alta de la regla de doble n y no se compara.")
     A("- **Lo que gobierna**: "
       + ("no cambia en ningún punto: la carga que gobierna y el control son "
          "los de §6." if not cambian else

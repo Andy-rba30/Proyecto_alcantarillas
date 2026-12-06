@@ -413,6 +413,9 @@ from src.modelos import (CriterioPendienteError, PisoDeCargaEntrada,
                      MOTIVO_METODO_NO_EVALUABLE, PerfilLamina, RegimenBarril,
                      RegimenEntrada,
                      ResaltoHidraulico, ResultadoHidraulico, SeccionCircular,
+                     RamaDeSalidaPorElPerfil, SalidaPorElPerfil,
+                     FRONTERA_NORMAL, FRONTERA_RECEPTOR, FRONTERA_RESALTO,
+                     FRONTERA_S2, FRONTERA_SIN_S2,
                      SeccionRectangular, SinTiranteNormal, TiranteCritico,
                      TiranteDeBorde, TipoDePerfil,
                      TipoDeVeredicto,
@@ -425,7 +428,8 @@ from src.modulos.M3_hidraulica import (_MomentoDelBarril,
                                        resalto_hidraulico, resolver_manning,
                                        tirante_conjugado_barril)
 from src.tolerancias import (PASOS_PERFIL_LAMINA, TOL_ASINTOTA_PERFIL,
-                             TOL_BRENT, TOL_UMBRAL_NORMATIVO)
+                             TOL_BRENT, TOL_UMBRAL_NORMATIVO,
+                             TOL_TIRANTE_NORMAL_ALCANZADO_M)
 from src.tolerancias import (TOL_ABS_TIRANTE_TANTEO_DESBORDE_M,   # --- VE-5 fixve4 ---
                              TOL_REL_BALANCE_REPARTO_DESBORDE)
 
@@ -1590,6 +1594,7 @@ class _RegimenYSalida(NamedTuple):
     V_salida: Magnitud      # m/s - con su procedencia
     borde: Optional[TiranteDeBorde] = None   # T8-08: la lectura de HEC-14
     cota_inferior: bool = False              # V_salida quedo en la critica
+    por_el_perfil: Optional[SalidaPorElPerfil] = None   # velocidad-salida-perfil
 
 
 class VelocidadDeSalida(NamedTuple):
@@ -1773,7 +1778,9 @@ def regimen_del_barril(TW: float, seccion: Seccion) -> RegimenBarril:
 def velocidad_de_salida(*, Q_celda: float, seccion: Seccion, TW: float,
                         critico: TiranteCritico,
                         normal: Union[TiranteNormal, SinTiranteNormal],
-                        control: ControlGobernante) -> VelocidadDeSalida:
+                        control: ControlGobernante,
+                        por_el_perfil: Optional[SalidaPorElPerfil] = None
+                        ) -> VelocidadDeSalida:
     """
     (V_salida, y_salida, borde, cota_inferior) por HDS-5 3.1.6: la velocidad
     a la SALIDA del conducto, que es la que dimensiona la proteccion de la
@@ -1827,9 +1834,36 @@ def velocidad_de_salida(*, Q_celda: float, seccion: Seccion, TW: float,
     V_salida = max(V_borde o V_critica, V_erosion). Fuera de la banda
     --n minimo tambien subcritico-- V_erosion es menor que la critica y el
     maximo no cambia nada. El HDS-5 no lo trata porque no usa doble n.
+
+    --- velocidad-salida-perfil (2026-12-05) --- CON EL PERFIL COMO METODO
+    (`por_el_perfil`, que `resolver_control` arma solo con el criterio
+    'metodo_control_salida' = `perfil_hy8`, control de ENTRADA y barril con
+    pendiente) la velocidad bajo control de entrada sale del perfil de la
+    lamina en el barril, como en la opcion de perfiles de HY-8: la de la
+    rama de n MINIMO de `salida_por_el_perfil` (la S2 desde el critico de la
+    entrada hasta la salida, el normal si lo alcanza antes, el TW si el
+    resalto queda dentro), y el tirante que se devuelve es el de la rama de
+    n MAXIMO, el de registro. Si con n minimo no hay S2 (el normal no queda
+    bajo el critico) la lamina del barril es subcritica y la seccion de
+    salida se resuelve con la regla de control de salida de abajo, que es la
+    misma que el perfil subcritico de HY-8 usa en la salida.
     """
     horizontal = isinstance(normal, SinTiranteNormal)
-    if control is ControlGobernante.ENTRADA and not horizontal:
+    prefijo_entrada = ""
+    if (control is ControlGobernante.ENTRADA and not horizontal
+            and por_el_perfil is not None):
+        if por_el_perfil.diseno.frontera != FRONTERA_SIN_S2:
+            return VelocidadDeSalida(Magnitud(
+                "V_salida", por_el_perfil.diseno.V_salida_m_s, "m/s",
+                _procedencia_por_el_perfil(por_el_perfil, seccion.altura),
+                cifras=CIFRAS_MAGNITUD), por_el_perfil.registro.y_salida_m)
+        prefijo_entrada = (
+            f"Bajo control de ENTRADA con el perfil como metodo (criterio "
+            f"'{CRITERIO_METODO_SALIDA}' = {METODO_SALIDA_PERFIL}): con n "
+            f"MINIMO {_como_termina(por_el_perfil.diseno, y_c=critico.y_c, D=seccion.altura)}; "
+            "la lamina del barril es subcritica y la seccion de salida se "
+            "resuelve como la de control de salida. ")
+    elif control is ControlGobernante.ENTRADA and not horizontal:
         salida_llena = ("" if TW < seccion.altura - TOL_UMBRAL_NORMATIVO else
                         ". Con el TW sobre la clave la seccion de SALIDA va "
                         "llena tras el resalto (HDS-5 3.1.3, Fig. 3.1C/D) y la "
@@ -1898,7 +1932,7 @@ def velocidad_de_salida(*, Q_celda: float, seccion: Seccion, TW: float,
         "(HDS-5 num. 3.3.4, pag. impresa 3.25); sobre un fondo horizontal la "
         "lamina es subcritica y baja hacia la salida, que es donde la "
         "velocidad del barril es MAXIMA")
-    texto = (f"HDS-5 num. 3.1.6 (pag. impresa 3.18): bajo control de SALIDA "
+    texto = (f"{prefijo_entrada}HDS-5 num. 3.1.6 (pag. impresa 3.18): bajo control de SALIDA "
              f"el area de la velocidad de salida la fija el TW; aqui {caso}. "
              f"No lleva n de Manning: es un caudal entre un area, y por eso no "
              f"entra en la regla de doble n.{por_horizontal}")
@@ -1908,7 +1942,8 @@ def velocidad_de_salida(*, Q_celda: float, seccion: Seccion, TW: float,
     return _velocidad_en_la_primera_vineta(
         Q_celda=Q_celda, seccion=seccion, TW=TW, critico=critico,
         normal=normal, horizontal=horizontal, texto_critico=texto,
-        por_horizontal=por_horizontal, y_salida=y_salida)
+        por_horizontal=por_horizontal, y_salida=y_salida,
+        prefijo=prefijo_entrada)
 
 
 def _velocidad_en_la_primera_vineta(*, Q_celda: float, seccion: Seccion,
@@ -1917,11 +1952,14 @@ def _velocidad_en_la_primera_vineta(*, Q_celda: float, seccion: Seccion,
                                                   SinTiranteNormal],
                                     horizontal: bool, texto_critico: str,
                                     por_horizontal: str,
-                                    y_salida: float) -> VelocidadDeSalida:
+                                    y_salida: float,
+                                    prefijo: str = "") -> VelocidadDeSalida:
     """
     La primera viñeta de HDS-5 3.1.6 (TW bajo el critico) con el tirante de
     BORDE de HEC-14 num. 3.1.3, Figuras 3.3 y 3.4 (T8-08), y la regla del
-    maximo con `V_erosion` (T8-09). Ver `velocidad_de_salida`.
+    maximo con `V_erosion` (T8-09). Ver `velocidad_de_salida`. `prefijo`
+    (velocidad-salida-perfil) es la frase que dice por que una seccion bajo
+    control de ENTRADA se resuelve aqui; vacio en los demas casos.
     """
     suave = horizontal or not normal.geometria.y < critico.y_c - TOL_UMBRAL_NORMATIVO
     if suave:
@@ -1941,7 +1979,7 @@ def _velocidad_en_la_primera_vineta(*, Q_celda: float, seccion: Seccion,
         V_base = Q_celda / A_o
         pagina = "3-6" if borde.figura == "3.4" else "3-5"
         grupo = "KuQ/D^2.5" if borde.figura == "3.4" else "KuQ/(B·D^1.5)"
-        texto = (f"HEC-14 num. 3.1.3 (pag. impresa 3-3) y Figura "
+        texto = (f"{prefijo}HEC-14 num. 3.1.3 (pag. impresa 3-3) y Figura "
                  f"{borde.figura} (pag. impresa {pagina}): con el TW bajo el "
                  f"tirante critico (primera vineta de HDS-5 3.1.6, pag. "
                  f"impresa 3.18) el flujo pasa por y_c AGUAS ARRIBA de la "
@@ -2031,19 +2069,79 @@ def _magnitudes_del_borde(borde: Optional[TiranteDeBorde],
     return tuple(salida)
 
 
+# --- velocidad-salida-perfil --- lo que el paso 4.3b suma cuando la salida
+# sale del perfil bajo control de entrada: la formula, las citas y las
+# magnitudes de las dos ramas de n.
+FORMULA_POR_EL_PERFIL = (
+    "CON EL PERFIL COMO METODO (criterio 'metodo_control_salida' = "
+    "perfil_hy8): la S2 arranca en y_c en la entrada y baja por paso "
+    "directo, dx = (E_aguas_abajo - E_aguas_arriba) / (S - Sf_medio) con Sf "
+    "de la Ec. 3.7, hasta x = L; V_salida = Q_celda / A(y_S2(L)) con n_min, "
+    "Q_celda / A(y_n_min) si la S2 alcanza el normal antes de la salida y "
+    "Q_celda / A(TW) (A_llena si TW >= D) si el resalto queda dentro del "
+    "barril o la S1 del receptor llega a la entrada; sin S2 con n_min, la "
+    "regla de control de salida; y_salida, el de la misma regla con n_max")
+CITAS_POR_EL_PERFIL = ("HDS5_3ED.3.5#PERFIL", "HDS5_3ED.3.5.3#OPCIONES",
+                       "HDS5_3ED.3.1.3#CRITICO_EN_LA_ENTRADA")
+
+
+def _magnitudes_por_el_perfil(p: Optional[SalidaPorElPerfil], D: float
+                              ) -> Tuple[Magnitud, ...]:
+    """
+    --- velocidad-salida-perfil --- Lo que el paso 4.3b imprime de la salida
+    sacada del perfil bajo control de entrada: la longitud integrada y, por
+    cada rama de n, como termina la lamina, su tirante y su velocidad a la
+    salida, y la mayor del barril de la rama de diseño (la de V3).
+    """
+    if p is None:
+        return ()
+    d, r = p.diseno, p.registro
+    return (
+        Magnitud("L", p.L_m, "m",
+                 "longitud del barril sobre la que se integra la S2, la del "
+                 "paso 4.3", cifras=CIFRAS_MAGNITUD),
+        Magnitud("y_salida_n_min", d.y_salida_m, "m",
+                 f"rama de DISEÑO, n = {d.n:g} (n_min, la estimacion ALTA): "
+                 + _como_termina(d, y_c=p.y_critico_m, D=D),
+                 cifras=CIFRAS_MAGNITUD),
+        Magnitud("V_max_n_min", d.V_max_m_s, "m/s",
+                 ("la de la seccion de salida sin tirante de borde, Q_celda / "
+                  "A(min(D, max(TW, y_c))): sin S2 con n_min la velocidad de "
+                  "salida sale de la regla de control de salida, y V3 juzga "
+                  "la mayor de las dos"
+                  if d.frontera == FRONTERA_SIN_S2 else
+                  "la mayor velocidad del barril en la rama de n_min: la de "
+                  "la salida, o la de la S2 justo antes del resalto si queda "
+                  "dentro. Es la que V3 juzga contra su techo"),
+                 cifras=CIFRAS_MAGNITUD),
+        Magnitud("y_salida_n_max", r.y_salida_m, "m",
+                 f"rama de REGISTRO, n = {r.n:g} (n_max, el tirante que se "
+                 "publica a la salida): "
+                 + _como_termina(r, y_c=p.y_critico_m, D=D),
+                 cifras=CIFRAS_MAGNITUD),
+        Magnitud("V_salida_n_max", r.V_salida_m_s, "m/s",
+                 "Q_celda / A(y_salida_n_max): la velocidad a la salida con "
+                 "n_max, la que se compara con HY-8 (corrido con n_max)",
+                 cifras=CIFRAS_MAGNITUD),
+    )
+
+
 def _regimen_y_salida(*, Q_celda: float, seccion: Seccion, TW: float,
                       critico: TiranteCritico,
                       normal: Union[TiranteNormal, SinTiranteNormal],
-                      control: ControlGobernante) -> _RegimenYSalida:
+                      control: ControlGobernante,
+                      por_el_perfil: Optional[SalidaPorElPerfil] = None
+                      ) -> _RegimenYSalida:
     """La pieza 5 entera, resuelta UNA vez: el resultado y el paso la comparten."""
     salida = velocidad_de_salida(
         Q_celda=Q_celda, seccion=seccion, TW=TW, critico=critico,
-        normal=normal, control=control)
+        normal=normal, control=control, por_el_perfil=por_el_perfil)
     return _RegimenYSalida(regimen=regimen_del_barril(TW, seccion),
                            V_llena=Q_celda / seccion.area_llena,
                            y_salida=salida.y_salida, V_salida=salida.V_salida,
                            borde=salida.borde,
-                           cota_inferior=salida.cota_inferior)
+                           cota_inferior=salida.cota_inferior,
+                           por_el_perfil=por_el_perfil)
 
 
 # ---------------------------------------------------------------------------
@@ -2137,7 +2235,9 @@ def _llenado_de_tirante(seccion: Seccion, y: float) -> float:
     regla #12), y no con la inversa cerrada de la forma. Lo necesita el TW,
     que es el unico tirante que entra al perfil sin `Geometria`: es un dato
     del receptor, no la salida de un solver. Quien llama garantiza
-    y_c <= y < D, de modo que la raiz existe y esta lejos de los dos bordes.
+    0 < y < D, de modo que la raiz existe dentro del bracket: el perfil la
+    pide con y_c <= y (el TW) y, desde velocidad-salida-perfil, con el
+    tirante supercritico de la S2 en la salida (`_area_al_tirante`).
     """
     llenado_min, llenado_max = seccion.bracket_llenado()
     from scipy.optimize import brentq   # perezoso: ver la nota junto a los imports
@@ -3214,14 +3314,18 @@ def _pasos_hidraulicos(*, seccion, Q, S, L, TW, material, normal, critico, entra
                 "con y_o el tirante de borde de HEC-14 (Figuras 3.3 y 3.4; "
                 "y_c donde la figura no da lectura) y V_erosion solo si con "
                 "n_min el tirante normal es supercritico; bajo control "
-                "de entrada V_salida = Q_celda / A(y_n_min), la velocidad del "
-                "tirante normal resuelto con n_min, y y_salida = y_n, el "
-                "tirante normal de registro (n_max)",
+                "de entrada "
+                + ("V_salida = Q_celda / A(y_n_min), la velocidad del "
+                   "tirante normal resuelto con n_min, y y_salida = y_n, el "
+                   "tirante normal de registro (n_max)"
+                   if regimen.por_el_perfil is None else FORMULA_POR_EL_PERFIL),
         formula_cita_id="HDS5_3ED.3.1.6#V_SALIDA",
         citas_textuales=("HDS5_3ED.3.1.6#V_SALIDA", "HDS5_3ED.3.1.6#V_SALIDA_TW",
                          "HDS5_3ED.3.3.2#V_SALIDA_ENTRADA",
                          "HDS5_3ED.3.1.3#SUMERGENCIA",
-                         *_citas_del_borde(regimen.borde)),
+                         *_citas_del_borde(regimen.borde),
+                         *(() if regimen.por_el_perfil is None
+                           else CITAS_POR_EL_PERFIL)),
         sustitucion=(
             Magnitud("TW", TW, "m",
                      "tirante en el receptor sobre el fondo de la SALIDA, el "
@@ -3245,10 +3349,16 @@ def _pasos_hidraulicos(*, seccion, Q, S, L, TW, material, normal, critico, entra
             # rehacer con los numeros del paso.
             *(() if horizontal or control is not ControlGobernante.ENTRADA
               else (Magnitud("y_n_min", normal.geometria_erosion.y, "m",
-                             "tirante normal del paso 4.1 resuelto con n_min: "
-                             "el de la velocidad de salida bajo control de "
-                             "entrada (HDS-5 3.3.2; HEC-14 3.2.2), con area "
-                             f"A = {normal.geometria_erosion.A:.{CIFRAS_MAGNITUD}f} "
+                             ("tirante normal del paso 4.1 resuelto con n_min: "
+                              "el de la velocidad de salida bajo control de "
+                              "entrada (HDS-5 3.3.2; HEC-14 3.2.2), con area "
+                              if regimen.por_el_perfil is None else
+                              "tirante normal del paso 4.1 resuelto con n_min: "
+                              "la asintota de la S2 de diseño; con el perfil la "
+                              "velocidad de salida es la de y_salida_n_min "
+                              "(abajo), que vale esta solo si la S2 alcanza el "
+                              "normal antes de la salida; area ")
+                             + f"A = {normal.geometria_erosion.A:.{CIFRAS_MAGNITUD}f} "
                              "m2", cifras=CIFRAS_MAGNITUD),)),
             Magnitud("Q_celda", Q_celda, "m3/s",
                      "caudal de UNA celda, el mismo con que se resolvieron "
@@ -3275,9 +3385,14 @@ def _pasos_hidraulicos(*, seccion, Q, S, L, TW, material, normal, critico, entra
                      "con TW < y_c, donde la velocidad se mide en el BORDE "
                      "(y_o) y este es el tirante de registro del barril; bajo "
                      "control de entrada y_n, el tirante normal de registro "
-                     "(n_max), y la velocidad se mide con y_n_min",
+                     "(n_max), y la velocidad se mide con y_n_min"
+                     if regimen.por_el_perfil is None else
+                     "tirante a la salida bajo control de ENTRADA con el perfil "
+                     "como metodo: el de la rama de REGISTRO (n_max) del "
+                     "perfil, abajo; la velocidad es la de la rama de n_min",
                      cifras=CIFRAS_MAGNITUD),
             *_magnitudes_del_borde(regimen.borde, normal),
+            *_magnitudes_por_el_perfil(regimen.por_el_perfil, seccion.altura),
             Magnitud("control", control.value, "",
                      "el control que gobierna, del paso 4.4", cifras=None)),
         resultado=regimen.V_salida,
@@ -4063,6 +4178,213 @@ def _receptor_en_el_barril(*, Q_celda: float, seccion: Seccion, TW: float,
     return None, False, TW > y_n + TOL_UMBRAL_NORMATIVO, None
 
 
+# ---------------------------------------------------------------------------
+# --- velocidad-salida-perfil (2026-12-05) --- La seccion de SALIDA bajo
+# control de ENTRADA sacada del perfil de la lamina, como HY-8
+# ---------------------------------------------------------------------------
+# Con el criterio 'metodo_control_salida' en `perfil_hy8` el programa repite
+# la opcion de perfiles de HY-8 tambien bajo control de ENTRADA: la fuente la
+# describe como UNA opcion que compara el normal con el critico «to determine
+# if supercritical (inlet control) or subcritical (outlet control) profiles
+# should be computed» (HDS-5 num. 3.5.3, pag. impresa 3.39) y que «refine[s]
+# the computation of flow depth, flow velocity, and length of barrel flowing
+# full» (Section 3.5, pag. impresa 3.36). Bajo control de entrada la lamina
+# arranca en el critico justo aguas abajo de la boca (num. 3.1.3, pag.
+# impresa 3.2) y baja hacia el tirante normal: la S2 de
+# `_perfil_s2_desde_la_entrada`, la MISMA escalera con que VE-5 situa el
+# resalto. La velocidad a la salida es Q/A del tirante con que llega a la
+# salida, y no la del tirante normal de la pag. impresa 3.24, que la propia
+# fuente da como aproximacion («may be slightly higher than the actual
+# velocity at the outlet», pag. impresa 3.18): en un barril corto el normal
+# no se alcanza.
+
+def _area_al_tirante(seccion: Seccion, y: float) -> float:
+    """
+    El area al tirante `y` por la via CANONICA (regla #12): el parametro
+    propio con Brent (`_llenado_de_tirante`) y su `Geometria`; la seccion
+    entera si `y` esta a la tolerancia de la clave o sobre ella.
+    """
+    if not y < seccion.altura - TOL_UMBRAL_NORMATIVO:
+        return seccion.area_llena
+    return seccion.geometria_en(_llenado_de_tirante(seccion, y)).A
+
+
+def _rama_por_el_perfil(*, Q_celda: float, seccion: Seccion, S: float,
+                        L: float, TW: float, n: float,
+                        critico: TiranteCritico, geometria_normal: Geometria,
+                        perfil: PerfilLamina,
+                        resalto: Optional[ResaltoHidraulico],
+                        dentro: bool) -> RamaDeSalidaPorElPerfil:
+    """
+    La seccion de SALIDA de UNA rama de n (ver `salida_por_el_perfil`).
+    `geometria_normal` es la del tirante normal de Manning con ese n (M3);
+    `perfil` y (`resalto`, `dentro`) son la S1 que sube desde el receptor y
+    el resalto situado por momentum con ESE mismo n (`situar_resalto`).
+
+    Como termina la lamina, en este orden:
+      * con ese n el normal no queda bajo el critico (no hay asintota de la
+        Ec. 3.7 bajo y_c): no hay S2 y la salida es la de la seccion de
+        salida, min(D, max(TW, y_c)) (HDS-5 3.1.6) --`FRONTERA_SIN_S2`--;
+      * el resalto queda dentro del barril o la S1 alcanza la cara de
+        entrada: la salida va al TW, llena si TW >= D --`FRONTERA_RESALTO`,
+        `FRONTERA_RECEPTOR`--, y la mayor del barril es la de la S2 justo
+        antes del resalto (V1) o la de la cara de entrada;
+      * la escalera de la S2 alcanza la asintota antes de x = L: vale el
+        tirante normal de Manning con ese n --`FRONTERA_NORMAL`--, de modo
+        que en un barril largo la velocidad es la de la pag. impresa 3.24;
+      * si no, el tirante de la S2 en x = L --`FRONTERA_S2`--.
+    """
+    D = seccion.altura
+    s2 = _perfil_s2_desde_la_entrada(Q_celda=Q_celda, seccion=seccion, S=S,
+                                     L=L, n=n, critico=critico,
+                                     llenado_normal=geometria_normal.llenado)
+    if s2 is None:
+        y = min(D, max(TW, critico.y_c))
+        V = Q_celda / _area_al_tirante(seccion, y)
+        return RamaDeSalidaPorElPerfil(
+            n=n, frontera=FRONTERA_SIN_S2, y_normal_m=geometria_normal.y,
+            y_salida_m=y, V_salida_m_s=V, V_max_m_s=V)
+    if dentro:
+        y = D if not TW < D - TOL_UMBRAL_NORMATIVO else TW
+        V = Q_celda / _area_al_tirante(seccion, y)
+        if resalto is not None:
+            return RamaDeSalidaPorElPerfil(
+                n=n, frontera=FRONTERA_RESALTO, y_normal_m=geometria_normal.y,
+                y_salida_m=y, V_salida_m_s=V,
+                V_max_m_s=max(V, resalto.V1_m_s),
+                x_resalto_desde_salida_m=resalto.x_desde_salida_m)
+        # La S1 alcanza la cara de entrada (`situar_resalto` -> (None, True)):
+        # el barril entero es subcritico y su seccion mas rapida es la de la
+        # entrada, donde la S1 queda mas baja.
+        V_entrada = (perfil.V_entrada_m_s if perfil.V_entrada_m_s is not None
+                     else V)
+        return RamaDeSalidaPorElPerfil(
+            n=n, frontera=FRONTERA_RECEPTOR, y_normal_m=geometria_normal.y,
+            y_salida_m=y, V_salida_m_s=V, V_max_m_s=max(V, V_entrada))
+    x_fin, y_fin = s2[-1]
+    if x_fin < L:
+        # La escalera alcanzo la asintota (o la agoto junto a ella) antes de
+        # la salida: la lamina va en el tirante normal desde ahi. La x que se
+        # imprime es la primera estacion a menos de la tolerancia de
+        # presentacion del ultimo escalon, y no la del ultimo escalon, que
+        # depende del numero de escalones (ver la tolerancia).
+        x_normal = next(x for x, y in s2
+                        if not abs(y - y_fin) > TOL_TIRANTE_NORMAL_ALCANZADO_M)
+        V = Q_celda / geometria_normal.A
+        return RamaDeSalidaPorElPerfil(
+            n=n, frontera=FRONTERA_NORMAL, y_normal_m=geometria_normal.y,
+            y_salida_m=geometria_normal.y, V_salida_m_s=V, V_max_m_s=V,
+            x_normal_m=x_normal)
+    V = Q_celda / _area_al_tirante(seccion, y_fin)
+    return RamaDeSalidaPorElPerfil(
+        n=n, frontera=FRONTERA_S2, y_normal_m=geometria_normal.y,
+        y_salida_m=y_fin, V_salida_m_s=V, V_max_m_s=V)
+
+
+def salida_por_el_perfil(*, Q_celda: float, seccion: Seccion, S: float,
+                         L: float, TW: float, material: Material,
+                         critico: TiranteCritico, normal: TiranteNormal,
+                         salida: ControlSalida, perfil: PerfilLamina,
+                         resalto: Optional[ResaltoHidraulico],
+                         resalto_dentro: bool) -> SalidaPorElPerfil:
+    """
+    --- velocidad-salida-perfil (2026-12-05) --- La seccion de SALIDA bajo
+    control de ENTRADA sacada del perfil de la lamina en el barril (HDS-5
+    3.a ed., num. 3.5.3, pag. impresa 3.39; Section 3.5, pag. impresa 3.36;
+    num. 3.1.3, pag. impresa 3.2), con las DOS ramas de la regla de doble n
+    (hoja de ruta Sec. 4.1) declaradas en `SalidaPorElPerfil`:
+
+      * REGISTRO, n MAXIMO: la S2 con n_max y el resalto que M4 ya situo
+        para V1 y V2 (`perfil`, `resalto`, `resalto_dentro`, de
+        `_receptor_en_el_barril`). Da el TIRANTE a la salida que se publica
+        y la velocidad con el n con que HY-8 se corre.
+      * DISEÑO, n MINIMO: la S2 con n_min y el resalto situado con las dos
+        laminas de n_min (la S1 que sube desde el receptor, por
+        `perfil_lamina` con n_min, contra la S2 de n_min). Con n minimo la
+        S2 baja mas y la S1 remonta menos: el resalto queda mas cerca de la
+        salida o fuera, y la velocidad es la estimacion ALTA, la que recibe
+        la Fase 6 y juzga V3.
+
+    El resalto con n_min solo se busca si con n_min el barril es pronunciado
+    (y_n < y_c), como `_receptor_en_el_barril` hace con n_max: si no, no hay
+    S2 que lo alimente y la rama termina en `FRONTERA_SIN_S2`.
+    """
+    registro = _rama_por_el_perfil(
+        Q_celda=Q_celda, seccion=seccion, S=S, L=L, TW=TW,
+        n=material.n_para_capacidad, critico=critico,
+        geometria_normal=normal.geometria, perfil=perfil, resalto=resalto,
+        dentro=resalto_dentro)
+    n_min = material.n_para_velocidad_maxima
+    g_min = normal.geometria_erosion
+    perfil_min = perfil_lamina(Q_celda=Q_celda, seccion=seccion, S=S, L=L,
+                               TW=TW, n=n_min, ke=salida.ke, critico=critico,
+                               HW_aproximado=salida.HW,
+                               metodo=METODO_SALIDA_PERFIL,
+                               h_o_aproximado=salida.h_o)
+    resalto_min, dentro_min = None, False
+    if g_min.y < critico.y_c - TOL_UMBRAL_NORMATIVO:
+        resalto_min, dentro_min = situar_resalto(
+            Q_celda=Q_celda, seccion=seccion, S=S, L=L, TW=TW, n=n_min,
+            critico=critico, llenado_normal=g_min.llenado, perfil=perfil_min)
+    diseno = _rama_por_el_perfil(
+        Q_celda=Q_celda, seccion=seccion, S=S, L=L, TW=TW, n=n_min,
+        critico=critico, geometria_normal=g_min, perfil=perfil_min,
+        resalto=resalto_min, dentro=dentro_min)
+    return SalidaPorElPerfil(y_critico_m=critico.y_c, L_m=L, TW_m=TW,
+                             diseno=diseno, registro=registro)
+
+
+def _como_termina(rama: RamaDeSalidaPorElPerfil, *, y_c: float, D: float
+                  ) -> str:
+    """Una rama del perfil en una frase, para la procedencia y la memoria."""
+    llena = not rama.y_salida_m < D - TOL_UMBRAL_NORMATIVO
+    al_receptor = ("la salida va LLENA (TW sobre la clave)" if llena else
+                   f"la salida va al tirante del receptor (y = "
+                   f"{rama.y_salida_m:.3f} m)")
+    if rama.frontera == FRONTERA_NORMAL:
+        return (f"la S2 alcanza el tirante normal (y_n = {rama.y_normal_m:.3f} "
+                f"m) antes de la salida --queda a menos de "
+                f"{TOL_TIRANTE_NORMAL_ALCANZADO_M:.3f} m de el desde unos "
+                f"{rama.x_normal_m:.1f} m de la entrada-- y vale el normal")
+    if rama.frontera == FRONTERA_S2:
+        return (f"la S2 llega a la salida en y = {rama.y_salida_m:.3f} m sin "
+                f"alcanzar el normal (y_n = {rama.y_normal_m:.3f} m)")
+    if rama.frontera == FRONTERA_RESALTO:
+        return (f"el resalto queda DENTRO del barril, a "
+                f"{rama.x_resalto_desde_salida_m:.2f} m de la salida (HEC-14 "
+                f"Ec. 6.1): {al_receptor}; la mayor del barril es la de la S2 "
+                f"justo antes del resalto, {rama.V_max_m_s:.3f} m/s")
+    if rama.frontera == FRONTERA_RECEPTOR:
+        return (f"la S1 que sube desde el receptor alcanza la cara de "
+                f"entrada y el barril entero es subcritico: {al_receptor}")
+    return (f"el tirante normal (y_n = {rama.y_normal_m:.3f} m) no queda bajo "
+            f"el critico (y_c = {y_c:.3f} m): no hay S2 y la salida va a "
+            f"min(D, max(TW, y_c)) = {rama.y_salida_m:.3f} m (HDS-5 3.1.6)")
+
+
+def _procedencia_por_el_perfil(p: SalidaPorElPerfil, D: float) -> str:
+    """La procedencia de `V_salida` cuando sale del perfil (control de entrada)."""
+    d, r = p.diseno, p.registro
+    return (
+        "HDS-5 3.a ed. num. 3.5.3 (pag. impresa 3.39) y Section 3.5 (pag. "
+        f"impresa 3.36): con el criterio '{CRITERIO_METODO_SALIDA}' = "
+        f"{METODO_SALIDA_PERFIL} --la opcion de perfiles de HY-8-- la "
+        "velocidad a la salida bajo control de ENTRADA sale del perfil de la "
+        "lamina en el barril --la S2 supercritica y, si la corta, el resalto "
+        "o la S1 del receptor-- y no del tirante normal de la pag. impresa "
+        "3.24: la S2 arranca en el critico justo aguas abajo de la boca "
+        f"(y_c = {p.y_critico_m:.3f} m, num. 3.1.3, pag. impresa 3.2) y baja "
+        "por paso directo con la Ec. 3.7 hacia el tirante normal a lo largo "
+        f"de L = {p.L_m:.3f} m. Rama de n MINIMO (n = {d.n:g}, la estimacion "
+        "ALTA de la regla de doble n, Sec. 4.1): "
+        f"{_como_termina(d, y_c=p.y_critico_m, D=D)}; V = Q_celda / "
+        f"A({d.y_salida_m:.3f} m). Con n MAXIMO (n = {r.n:g}, la rama de "
+        "registro y el n con que se corre HY-8): "
+        f"{_como_termina(r, y_c=p.y_critico_m, D=D)}, V = "
+        f"{r.V_salida_m_s:.3f} m/s; su tirante es el que se publica a la "
+        "salida")
+
+
 def resolver_control(seccion: Seccion, Q: float, S: float, L: float, TW: float,
                      material: Material,
                      normal: Union[TiranteNormal, SinTiranteNormal, None] = None
@@ -4146,9 +4468,28 @@ def resolver_control(seccion: Seccion, Q: float, S: float, L: float, TW: float,
     # depth ... is less than 1.2D"), y asi se propagan: si gobierna la entrada,
     # el HW de salida no es la carga del punto y no hay nada que advertir.
     gobierna_salida = control is ControlGobernante.SALIDA
+    horizontal = isinstance(normal, SinTiranteNormal)
+    # El resalto bajo control de entrada (VE-3.11, VE-5) se resuelve ANTES
+    # de la pieza 5: con el perfil como metodo es la frontera de salida de la
+    # rama de n maximo (velocidad-salida-perfil).
+    y_conjugado, resalto, receptor, situado = _receptor_en_el_barril(
+        Q_celda=Q_celda, seccion=seccion, TW=TW, S=S, L=L,
+        n=material.n_para_capacidad, critico=critico, normal=normal,
+        control=control, perfil=perfil)
+    # --- velocidad-salida-perfil --- con el criterio 'metodo_control_salida'
+    # en `perfil_hy8` (`perfil.usa_perfil`, la misma lectura del criterio que
+    # decidio la carga de salida) la seccion de salida bajo control de
+    # ENTRADA sale del perfil de la lamina, con sus dos ramas de n.
+    por_el_perfil = (
+        salida_por_el_perfil(
+            Q_celda=Q_celda, seccion=seccion, S=S, L=L, TW=TW,
+            material=material, critico=critico, normal=normal, salida=salida,
+            perfil=perfil, resalto=situado, resalto_dentro=resalto)
+        if (control is ControlGobernante.ENTRADA and not horizontal
+            and perfil.usa_perfil) else None)
     regimen = _regimen_y_salida(Q_celda=Q_celda, seccion=seccion, TW=TW,
                                 critico=critico, normal=normal,
-                                control=control)
+                                control=control, por_el_perfil=por_el_perfil)
     # EL HW DE SALIDA QUE SE PUBLICA es el efectivo (remanso bajo 0.75D,
     # aproximacion en el resto). Cuando el remanso no alcanza la entrada el
     # control de salida no impone carga y gobierna la entrada: se publica la
@@ -4158,11 +4499,6 @@ def resolver_control(seccion: Seccion, Q: float, S: float, L: float, TW: float,
     HW_salida_efectivo = (perfil.HW_efectivo_m if perfil.HW_efectivo_m is not None
                           else salida.HW)
 
-    horizontal = isinstance(normal, SinTiranteNormal)
-    y_conjugado, resalto, receptor, situado = _receptor_en_el_barril(
-        Q_celda=Q_celda, seccion=seccion, TW=TW, S=S, L=L,
-        n=material.n_para_capacidad, critico=critico, normal=normal,
-        control=control, perfil=perfil)
     return ResultadoHidraulico(
         # Sin tirante normal (barril horizontal) los tres van en None: no
         # existen, y no se les pone un sustituto (T-2).
@@ -4228,6 +4564,7 @@ def resolver_control(seccion: Seccion, Q: float, S: float, L: float, TW: float,
         resalto_en_el_barril=resalto,
         receptor_en_el_barril=receptor,
         resalto=situado,
+        salida_por_el_perfil=por_el_perfil,
         pasos=_pasos_hidraulicos(
             seccion=seccion, Q=Q, S=S, L=L, TW=TW, material=material, normal=normal,
             critico=critico, entrada=entrada, salida=salida, control=control,
