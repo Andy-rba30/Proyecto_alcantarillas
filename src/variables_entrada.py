@@ -1296,6 +1296,34 @@ _EXTERNOS: Dict[str, _Externo] = {
              "`M5.losa_portante_declarada`, `M5.excepcion_losa_portante`, "
              "la G1 de M7 y el portico de M8 (`losa_portante_del_punto`)",
     ),
+    "caja_entrada_del_punto": _Externo(
+        concepto="La caja de entrada de la obra, en lugar del cabezal con "
+                 "aleros de la boca de entrada: cota del borde, ancho y largo "
+                 "libres, espesor de pared y losa, y por donde llega el agua "
+                 "(«terreno»: la escorrentia sobre el terreno, que se embalsa "
+                 "junto a la via; «canal_revestido»: una cuneta o canal que "
+                 "entrega en el borde). El agua entra por vertedero o por "
+                 "orificio (HEC-22 7.3) y la caida se verifica con HEC-14 "
+                 "11.1.3. Objeto, opcional",
+        unidad="objeto (msnm, m, texto)",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, punto a punto, con la caja en sus "
+                        "planos; sin ella la boca de entrada es la del "
+                        "cabezal",
+            dominio="cota_borde_msnm, ancho_interior_m, largo_interior_m y "
+                    "espesor_m finitos (las tres medidas > 0); alimentacion "
+                    "«terreno» o «canal_revestido»; perimetro_vertedero_m > 0 "
+                    "y no mayor que 2 (ancho + largo), y fuente, opcionales; "
+                    "Familias A y B, y no con la embocadura «mitered»",
+        ),
+        fase_declarada=_FASE_DE_MODULO["M5_verificaciones"],
+        nota="Campo `OpcionesDeObra.caja_entrada` del punto (`CajaEntrada`); "
+             "lo leen `M4.ingreso_a_la_caja`, `M5.hw_aguas_arriba`, "
+             "`M5.tirante_aguas_arriba`, `M5.hw_del_resguardo`, "
+             "`M6.verificar_caida_en_la_caja` (en la Fase 6, sobre el "
+             "diseño adoptado), la Fase 9 (`M9_cabezal.caja`) y la Fase 11 "
+             "(`M12`)",
+    ),
     "n_barriles_del_punto": _Externo(
         concepto="Barriles de la obra: tubos en paralelo (Familias A y B) o "
                  "celdas del marco, de 1 al tope 'n_barriles_max_obra'; cada "

@@ -774,6 +774,31 @@ V4 = _fundamento(
         "pavimento que esta debajo del terraplen que la cubre."),
 )
 
+# --- caja de entrada (paso 4) --- El nivel aguas arriba de la caja de entrada.
+CAJA_INGRESO = _fundamento(
+    id="F5.CAJA_INGRESO",
+    fase=F5,
+    que_paso=("Caja de entrada: como entra el caudal y a que nivel queda el "
+              "agua aguas arriba"),
+    por_que=(
+        "Con caja de entrada el agua no llega al conducto por un cabezal: "
+        "entra a una caja abierta por su borde y cae al fondo. La boca de la "
+        "caja es una boca en punto bajo, por donde tiene que entrar todo el "
+        "caudal: vierte sobre su cresta con poco tirante y trabaja como "
+        "orificio con mas, y en la transicion se toma el resultado mas "
+        "conservador. Dentro, el agua sube hasta la carga del conducto. El "
+        "nivel aguas arriba es el mayor de los dos, y es el que juzgan V4 y "
+        "V5. Con la caja alimentada por un canal revestido, el canal tiene "
+        "que descargar libre: el agua de la caja no puede pasar su llegada."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("HEC22.7.3#REGIMEN", "HEC22.7.3#TRANSICION", "HEC22.7.3.1#CW",
+           "HEC22.7.3.1#CO", "HEC22.7.3.1#PERIMETRO"),
+    que_pasa_si_no_se_hace=(
+        "El embalse aguas arriba de la caja quedaria sin calcular: V4 y V5 "
+        "juzgarian el agua del conducto y no la que se apoya junto a la "
+        "via, que esta mas alta."),
+)
+
 # EL VERBO DECIA «OBLIGA» Y NINGUNA DE SUS CITAS HABLABA DE FLOTACION. Hasta
 # C7 este fundamento colgaba de `MP.T2.4.5.3.1-1` y `-2` y de nada mas: dos
 # TABLAS DE FACTORES cuyos textos literales son «Combinaciones de Carga y
@@ -1271,6 +1296,27 @@ CAIDA = _fundamento(
     que_pasa_si_no_se_hace=(
         "La salida colgada quedaria sin medida que disipe la caida, y el "
         "desnivel que el conducto no sigue se lo llevaria el cauce."),
+)
+
+# --- caja de entrada (paso 4) --- La caida dentro de la caja de entrada.
+CAJA_CAIDA = _fundamento(
+    id="F6.CAJA_CAIDA",
+    fase=F6,
+    que_paso=("Caja de entrada: la lamina que vierte sobre la cresta cae "
+              "dentro de la caja"),
+    por_que=(
+        "En la caja de entrada el agua vierte sobre el borde y cae al fondo, "
+        "donde arranca el conducto. Si la lamina llega mas lejos que el "
+        "largo de la caja, golpea la pared del conducto o entra a el con la "
+        "energia de la caida sin disipar. HEC-14 da el alcance de la lamina "
+        "de una caida recta con el tirante critico sobre la cresta y la "
+        "altura de caida, dentro de los limites de la fuente."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("HEC14.11.1.3#LONGITUD", "HEC14.11.1.3#LIMITES",
+           "HEC14.11.1.3#EC_11_5"),
+    que_pasa_si_no_se_hace=(
+        "La caja podria quedar corta para su caida: el chorro saltaria al "
+        "conducto o socavaria la pared opuesta."),
 )
 
 CAIDA_ESTANQUE = _fundamento(
@@ -3912,6 +3958,37 @@ LOSA_CABEZAL = _fundamento(
     que_pasa_si_no_se_hace=(
         "El borde de la losa quedaria colgado sobre la hoya, y la erosion "
         "avanzaria por debajo hacia el cabezal."),
+)
+
+# --- paso 4 --- La estructura de la caja de entrada: sus paredes como
+# voladizos empotrados en la losa de fondo y la losa con el momento de la
+# esquina; el armado de cada seccion lo verifica `M9.diseno_flexion_corte`
+# con sus propios fundamentos (A1 a A6).
+CAJA_ENTRADA_ESTRUCTURA = _fundamento(
+    id="F9.CAJA_ENTRADA",
+    fase=F9,
+    que_paso="Caja de entrada: cargas de sus paredes y de su losa de fondo",
+    por_que=(
+        "La caja de entrada es una estructura de concreto enterrada que "
+        "recibe el agua y la entrega al conducto. Sus paredes retienen el "
+        "suelo de alrededor con la sobrecarga del trafico cercano cuando la "
+        "caja esta vacia, y contienen el agua hasta el borde cuando esta "
+        "llena; las dos situaciones se combinan en el estado limite de "
+        "resistencia con los factores de la tabla de combinaciones, y la "
+        "pared que no se desplaza recibe el empuje en reposo. La losa de "
+        "fondo recibe en sus bordes el momento con que se empotran las "
+        "paredes, y el suelo la empuja hacia arriba con el peso de ellas."),
+    verbo=Verbo.OBLIGA,
+    citas=("AASHTO_LRFD_9.3.11.6.4",                  # EXIGENCIA
+           "MP.2.4.2.2#SOBRECARGA",
+           "AASHTO_LRFD_9.T3.11.6.4-1",
+           "AASHTO_LRFD_9.3.11.5.2#K0",
+           "AASHTO_LRFD_9.3.11.3",
+           "AASHTO_LRFD_9.T3.4.1-1",
+           "AASHTO_LRFD_9.T3.4.1-2"),
+    que_pasa_si_no_se_hace=(
+        "La caja que reemplaza al cabezal de entrada saldria sin armado: "
+        "sus paredes y su losa no tendrian con que construirse."),
 )
 
 LONGITUD_ENTRE_CABEZALES = _fundamento(

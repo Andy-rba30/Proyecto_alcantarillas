@@ -329,7 +329,9 @@ def test_las_ocho_claves_del_json_tienen_ficha_y_sale_del_censo():
                     "n_barriles_del_punto", "embocadura_conducto_del_punto",
                     # --- paso 3 --- el perfil de la via sobre el conducto
                     # y la losa portante del marco: treinta y cinco.
-                    "perfil_via_sobre_conducto", "losa_portante_del_punto"}
+                    "perfil_via_sobre_conducto", "losa_portante_del_punto",
+                    # --- paso 4 --- la caja de entrada: treinta y seis.
+                    "caja_entrada_del_punto"}
     for clave in seis:
         assert ve.variable(clave).poblacion is Poblacion.DATO_EXTERNO
 

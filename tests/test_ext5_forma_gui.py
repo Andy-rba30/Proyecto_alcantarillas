@@ -125,7 +125,9 @@ SEIS_EXTERNAS = ("luz_m", "TW_m", "longitud_m", "S_conducto",
                  "n_barriles_del_punto", "embocadura_conducto_del_punto",
                  # --- paso 3 --- el perfil de la via sobre el conducto y la
                  # losa portante del marco.
-                 "perfil_via_sobre_conducto", "losa_portante_del_punto")
+                 "perfil_via_sobre_conducto", "losa_portante_del_punto",
+                 # --- paso 4 --- la caja de entrada.
+                 "caja_entrada_del_punto")
 
 
 def _formas_de(clave):

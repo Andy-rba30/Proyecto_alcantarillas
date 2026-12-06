@@ -5300,6 +5300,15 @@ HEC22_N_INCREMENTO_SEDIMENTO = 0.002
 # percent.» En m/m; desigualdades NO estrictas («greater than or equal»).
 HEC22_PENDIENTE_CUNETA_BORDILLO_DESEABLE = 0.005
 HEC22_PENDIENTE_CUNETA_BORDILLO_MINIMA = 0.003
+# --- caja de entrada (paso 4) --- num. 7.3.1 «Grate Inlets in Sags», pag.
+# impresa 106 (PDF 138): la boca en punto bajo vierte sobre su perimetro
+# (Ec. 7.14, Q = Cw·(2g)^0.5·P·d^1.5, «Weir coefficient (typically equal to
+# 0.37)», cita HEC22.7.3.1#CW) y, con mas tirante, trabaja como orificio sobre
+# su area libre (Ec. 7.15, Q = Co·Ag·(2 g d)^0.5, «Orifice coefficient usually
+# taken as 0.67», cita HEC22.7.3.1#CO). Los dos coeficientes son
+# ADIMENSIONALES (la Ec. lleva g): valen igual en SI y en unidades inglesas.
+HEC22_CW_PUNTO_BAJO = 0.37
+HEC22_CO_PUNTO_BAJO = 0.67
 
 
 # ===========================================================================
