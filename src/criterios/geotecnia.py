@@ -150,8 +150,11 @@ CRITERIOS: Dict[str, Criterio] = {
                       "cartela termina (cita AASHTO_LRFD_9.12.11.5.2). El "
                       "precio es el concreto de las cartelas, que el metrado "
                       "mide, el encofrado de la esquina, y el area que las "
-                      "cartelas de la losa inferior le quitan al flujo, que "
-                      "la memoria declara y la hidraulica no descuenta",
+                      "cartelas le quitan al flujo, que la memoria declara "
+                      "y la hidraulica no descuenta. Sin cartela el programa "
+                      "lee el cortante en la cara de la pared, sin el "
+                      "corrimiento d_v de 5.7.3.2: parte de lo que la "
+                      "cartela gana es ese corrimiento",
         fuente="AASHTO LRFD 9a ed., C5.12.8.6.1, pag. impresa 5-251 (PDF "
                "610; cita AASHTO_LRFD_9.C5.12.8.6.1#CARTELA) y 12.11.5.2, "
                "pag. impresa 12-73 (PDF 1711; cita AASHTO_LRFD_9.12.11.5.2). "

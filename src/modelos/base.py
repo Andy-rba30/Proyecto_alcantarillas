@@ -489,6 +489,11 @@ class OpcionesDeObra:
     - `caja_entrada`: la caja de entrada de la obra (`CajaEntrada`), que
       reemplaza al cabezal de entrada; None, cabezal con aleros, como
       siempre.
+    - `via_de_entrada_confina_embalse`: True declara que la calzada del
+      extremo de entrada del perfil de la via es otra via (un ramal, una
+      glorieta) que confina el embalse: V4 se mide contra su subrasante,
+      con tope en la del cruce (`M5.subrasante_de_v4`). None o False: V4
+      nunca se relaja por el perfil.
     """
 
     conducto_marco: Optional[bool] = None
@@ -501,6 +506,7 @@ class OpcionesDeObra:
     perfil_via: Optional[PerfilVia] = None
     losa_portante: Optional[bool] = None
     caja_entrada: Optional[CajaEntrada] = None
+    via_de_entrada_confina_embalse: Optional[bool] = None
 
     @property
     def declaradas(self) -> Tuple[str, ...]:

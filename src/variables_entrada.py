@@ -1296,6 +1296,27 @@ _EXTERNOS: Dict[str, _Externo] = {
              "`M5.losa_portante_declarada`, `M5.excepcion_losa_portante`, "
              "la G1 de M7 y el portico de M8 (`losa_portante_del_punto`)",
     ),
+    "via_de_entrada_confina_embalse_del_punto": _Externo(
+        concepto="Si la calzada del extremo de entrada del perfil de la via "
+                 "es OTRA via (un ramal, una glorieta) que confina el agua "
+                 "embalsada, con el eje detras de su terraplen: V4 se mide "
+                 "contra la subrasante de esa calzada aunque sea mas alta que "
+                 "la del cruce, con tope en la del cruce (el agua nunca pasa "
+                 "la subrasante del eje). Sin ella V4 nunca se relaja por el "
+                 "perfil. Solo con `perfil_via_sobre_conducto`. Booleano, "
+                 "opcional",
+        unidad="booleano",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, punto a punto, con el plano de la "
+                        "obra: que calzada confina el embalse y que el agua "
+                        "no la rodea",
+            opciones=("true", "false"),
+        ),
+        fase_declarada=_FASE_DE_MODULO["M5_verificaciones"],
+        nota="Campo `OpcionesDeObra.via_de_entrada_confina_embalse` del "
+             "punto; lo leen `M5.subrasante_de_v4` (V4) y el tamizado de 7.A "
+             "(`M5.admisible_de_v4`)",
+    ),
     "caja_entrada_del_punto": _Externo(
         concepto="La caja de entrada de la obra, en lugar del cabezal con "
                  "aleros de la boca de entrada: cota del borde, ancho y largo "

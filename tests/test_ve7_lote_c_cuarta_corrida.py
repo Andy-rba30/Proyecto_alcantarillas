@@ -129,7 +129,7 @@ def emitidos():
     return por_corrida
 
 
-def test_C6_hay_cinco_corridas_y_la_cuarta_es_de_prueba_rotulada():
+def test_C6_hay_seis_corridas_y_la_cuarta_es_de_prueba_rotulada():
     nombres = [c.nombre for c in ind.CORRIDAS_DE_REFERENCIA]
     assert nombres == ["perfil_guia", "expediente_cabezal",
                        "hidrologia_calculada", NOMBRE, QUINTA, SEXTA]

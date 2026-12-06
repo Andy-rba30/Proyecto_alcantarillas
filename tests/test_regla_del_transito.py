@@ -88,20 +88,46 @@ def test_si_el_racional_no_cierra_y_el_transito_si_se_aplica():
     con_t = _obra(transito="T")
     informe, adoptado = _regla(racional, con_t)
     assert adoptado is con_t
-    assert "ninguna obra cierra" in informe.avisos_de_almacenamiento[0]
+    aviso = informe.avisos_de_almacenamiento[0]
+    assert "no cierra ninguna obra" in aviso and "(V1)" in aviso
 
 
-@pytest.mark.parametrize("con_t", (None, "no_cierra"))
-def test_si_el_transito_no_cierra_manda_el_racional(con_t):
+def test_si_el_transito_no_cierra_manda_el_racional():
     racional = _obra(transito=None)
-    t = (None if con_t is None
-         else _obra(aceptado=False, transito=None, motivo="V2 no cumple"))
+    t = _obra(aceptado=False, transito=None, motivo="V2 no cumple")
     informe, adoptado = _regla(racional, t)
     assert adoptado is racional and informe.transito_no_aplicado is None
     aviso = informe.avisos_de_almacenamiento[0]
-    assert "no cierra ninguna obra" in aviso
-    if con_t is not None:
-        assert "V2 no cumple" in aviso
+    assert "no cierra ninguna obra" in aviso and "V2 no cumple" in aviso
+
+
+def test_si_el_transito_se_detiene_el_aviso_dice_por_que():
+    """Auditoria en frio: si el bucle con el transito se detiene (un
+    bloqueo, `correr` devuelve None), el aviso no dice «no cierra ninguna
+    obra», que seria falso: dice que se detuvo y con que bloqueo, que la
+    regla descarta con su corrida."""
+    racional = _obra(transito=None)
+    informe, adoptado = _regla(racional, None)
+    assert adoptado is racional and informe.transito_no_aplicado is None
+    aviso = informe.avisos_de_almacenamiento[0]
+    assert "no cierra ninguna obra" not in aviso
+    assert "se detuvo" in aviso and "(transito)" in aviso
+    assert informe.bloqueos == ["racional"]
+
+
+def test_si_el_racional_se_detiene_y_el_transito_cierra_se_aplica():
+    informe = _informe()
+
+    def correr(transitar, traza, bloqueos):
+        if transitar is None:
+            bloqueos.append("bloqueo del racional")
+            return None
+        return _obra(transito="T")
+    adoptado = servicio._con_la_regla_del_transito(informe, correr,
+                                                   transitar=object())
+    assert adoptado.transito == "T"
+    aviso = informe.avisos_de_almacenamiento[0]
+    assert "APLICADO" in aviso and "bloqueo del racional" in aviso
 
 
 def test_la_memoria_muestra_el_transito_no_aplicado():

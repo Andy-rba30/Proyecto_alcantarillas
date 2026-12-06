@@ -1053,6 +1053,15 @@ CLAVE_LOSA_PORTANTE = "losa_portante_del_punto"
 CLAVES_EXTERNAS += (CLAVE_LOSA_PORTANTE,)
 CLAVES_BOOLEANAS += (CLAVE_LOSA_PORTANTE,)
 EXTERNOS_CON_VIA_ALTERNA += (CLAVE_LOSA_PORTANTE,)
+# --- arreglos de fallas, punto 1 --- La calzada del extremo de entrada del
+# perfil de la via es OTRA via (un ramal, una glorieta) que confina el
+# embalse, con el eje detras de su terraplen: V4 se mide contra su
+# subrasante aunque sea mas alta que la del cruce, con tope en la del cruce
+# (`M5.subrasante_de_v4`). Opcional, booleano; solo con el perfil.
+CLAVE_VIA_CONFINA_EMBALSE = "via_de_entrada_confina_embalse_del_punto"
+CLAVES_EXTERNAS += (CLAVE_VIA_CONFINA_EMBALSE,)
+CLAVES_BOOLEANAS += (CLAVE_VIA_CONFINA_EMBALSE,)
+EXTERNOS_CON_VIA_ALTERNA += (CLAVE_VIA_CONFINA_EMBALSE,)
 # --- caja de entrada (paso 4) --- La caja de entrada de la obra, que
 # reemplaza al cabezal de entrada: un objeto con la cota de su borde, su
 # ancho y su largo libres, por donde le llega el agua, el espesor de sus
@@ -4100,6 +4109,22 @@ def _fase_diseno(informe: InformePunto, externos: DatosExternos,
     _seguir_la_alternativa(informe)
 
 
+def _por_que_no_cierra(resultado: Any, bloqueos: List[Any]) -> str:
+    """--- arreglos de fallas (punto 3, auditoria en frio) --- Por que una de
+    las dos corridas de la regla del transito no da obra: el bucle de MD
+    corrio y ninguna cierra (su motivo), o se DETUVO antes (el bloqueo que
+    dejo en su corrida, que la regla descarta y por eso se copia aqui)."""
+    if resultado is not None:
+        return ("el bucle de MD no cierra ninguna obra"
+                + (f" ({resultado.motivo_rechazo})"
+                   if resultado.motivo_rechazo else ""))
+    if bloqueos:
+        b = bloqueos[0]
+        return ("el bucle de MD se detuvo antes de elegir obra ("
+                + str(getattr(b, "mensaje", b)) + ")")
+    return "el bucle de MD no devolvio obra"
+
+
 def _misma_obra(a: Any, b: Any) -> bool:
     """--- arreglos de fallas (punto 3) --- Dos resultados aceptados de MD
     con el mismo material, la misma seccion (su etiqueta) y las mismas
@@ -4152,7 +4177,7 @@ def _con_la_regla_del_transito(informe: "InformePunto", correr,
         informe.traza.extend(traza_t)
         informe.bloqueos.extend(bloqueos_t)
         antes = (_descripcion_de_la_obra(racional) if cierra_r
-                 else "ninguna obra cierra")
+                 else _por_que_no_cierra(racional, bloqueos_r))
         informe.avisos_de_almacenamiento.append(
             f"Transito por embalse APLICADO ({regla}): con el pico del "
             f"racional, {antes}; con el transito, "
@@ -4165,9 +4190,7 @@ def _con_la_regla_del_transito(informe: "InformePunto", correr,
         motivo = ("la misma obra" if cierra_r and _misma_obra(racional, con_t)
                   else f"{_descripcion_de_la_obra(con_t)}, que no es menor")
     else:
-        motivo = ("el bucle de MD no cierra ninguna obra"
-                  + (f" ({con_t.motivo_rechazo})" if con_t is not None
-                     and con_t.motivo_rechazo else ""))
+        motivo = _por_que_no_cierra(con_t, bloqueos_t)
     informe.avisos_de_almacenamiento.append(
         f"Transito por embalse calculado y NO aplicado ({regla}): con el "
         f"transito, {motivo}. Se dimensiona con el pico del racional, del "
@@ -6138,6 +6161,8 @@ def opciones_de_la_obra(punto: PuntoCritico,
             is not None),
         perfil_via=externos.valor(punto.id, CLAVE_PERFIL_VIA),
         losa_portante=externos.valor(punto.id, CLAVE_LOSA_PORTANTE),
+        via_de_entrada_confina_embalse=externos.valor(
+            punto.id, CLAVE_VIA_CONFINA_EMBALSE),
         caja_entrada=_caja_de_la_obra(punto, de_la_familia, embocadura),
     )
 
@@ -6215,6 +6240,15 @@ def _avisar_opciones_de_la_obra(informe: InformePunto,
             f"la obra lleva losas de aproximacion ('{CLAVE_LOSA_PORTANTE}' = "
             "true): V4 admite el agua bajo el techo interior en lugar del "
             "resguardo bajo la subrasante (excepcion condicionada)")
+    if opciones.via_de_entrada_confina_embalse:
+        avisos.append(
+            f"{punto.id}: la obra declara que la calzada del extremo de "
+            f"entrada confina el embalse ('{CLAVE_VIA_CONFINA_EMBALSE}' = "
+            "true): con el perfil de la via, V4 mide el agua contra la "
+            "subrasante de esa calzada, con tope en la del cruce con el eje"
+            + ("" if opciones.perfil_via is not None else
+               "; SIN perfil de la via la declaracion no tiene calzada que "
+               "leer y V4 se mide en el cruce"))
     if opciones.caja_entrada is not None:
         c = opciones.caja_entrada
         avisos.append(

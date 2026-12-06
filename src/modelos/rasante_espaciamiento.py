@@ -205,11 +205,13 @@ class TamizadoRasante:
     resguardo_exceptuado: bool = False
     # --- arreglos de fallas, punto 1 --- La subrasante contra la que V4 mide
     # el agua ('subrasante_referencia_v4' [A], `M5.subrasante_de_v4`): con
-    # el perfil de la via, la de la calzada junto al embalse. La condicion
-    # del resguardo se expresa en la rasante del cruce sumandole
-    # `ajuste_resguardo_m` = subrasante del cruce - subrasante de V4 (cero
-    # sin perfil o con «cruce_con_el_eje»; negativo si la calzada junto al
-    # embalse es mas alta que el cruce). Es la misma referencia que V4.
+    # el perfil de la via, la mas baja entre el cruce y el borde de entrada,
+    # o la calzada que la obra declara que confina el embalse, con tope en
+    # el cruce. La condicion del resguardo se expresa en la rasante del
+    # cruce sumandole `ajuste_resguardo_m` = (subrasante del cruce -
+    # resguardo) - limite de V4 (`M5.admisible_de_v4`): cero sin perfil o
+    # con «cruce_con_el_eje»; positivo si el borde de entrada es mas bajo;
+    # negativo solo con la declaracion. Es el mismo limite que V4.
     ajuste_resguardo_m: float = 0.0
     subrasante_v4: Optional[float] = None
     procedencia_subrasante_v4: str = ""

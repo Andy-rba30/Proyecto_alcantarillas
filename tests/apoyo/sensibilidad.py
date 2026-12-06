@@ -487,6 +487,13 @@ NO_BARRIBLES: Dict[str, str] = {
 # Por que la corrida no lee una clave. El test exige que estas sean
 # EXACTAMENTE las claves (y bases) que la medida da como no leidas.
 NO_LEIDO_PORQUE: Dict[Tuple[str, str], str] = {
+    # --- arreglos de fallas, punto 2 --- la cartela solo se busca cuando el
+    # portico falla y solo por cortante en los bordes de losa.
+    ("cartelas_portico", "juego"): (
+        "el marco de C-01 cierra A2 sin cartelas: la búsqueda de la cartela "
+        "sólo se pide cuando el pórtico no cierra y lo único que falla es el "
+        "cortante en los bordes de losa, y ninguna corrida del juego llega "
+        "ahí"),
     ("agua_del_relleno_bajo_sismo", "juego"): (
         "el trasdós del juego es drenado (valor de archivo desde VE-3.16) y "
         "su freático queda bajo las zapatas: no hay agua en el plano de empuje bajo sismo, que es lo "

@@ -122,6 +122,9 @@ diferencia importa porque se corrigen en sitios distintos:
       Y, desde el paso 4, `caja_entrada_del_punto` (objeto: la caja de
       entrada en lugar del cabezal de la boca de entrada, con cota del borde,
       ancho, largo, espesor y alimentacion «terreno» o «canal_revestido»).
+      Y `via_de_entrada_confina_embalse_del_punto` (booleano, con el perfil:
+      la calzada del extremo de entrada es otra via que confina el embalse;
+      V4 se mide contra su subrasante, con tope en la del cruce).
   (b) COLUMNAS QUE UNA FAMILIA DEJA VACIAS POR TABLERO. `Q_m3s` y `S_cauce`.
       La columna existe y para la Familia C va vacia a proposito
       (`M0_carga._VACIAS_FAMILIA_C`): su valor no lo tiene quien escribe el

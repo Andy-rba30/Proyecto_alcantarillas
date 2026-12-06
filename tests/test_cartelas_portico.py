@@ -16,9 +16,16 @@ los nudos ('cartelas_portico' [A], 'rango_cartelas_portico' [A];
      antes.
   5. El concreto de las cartelas en el metrado (M12).
 
-La rigidez del portico con cartela (canto creciente junto a cada cara) ya
-esta contrastada con el ejemplo resuelto de MnDOT §12.5, que lleva cartelas
-de 12 in (tests/test_ve5_portico_marco.py).
+La rigidez del portico con cartela (canto creciente junto a cada cara) se
+contrasta con una SOLUCION INDEPENDIENTE por flexibilidad (seccion 2 bis):
+el marco de una celda con doble simetria, cargado arriba y abajo con la
+misma carga uniforme, tiene un solo hiperestatico, el momento en el centro
+de la losa, que sale de anular el giro en el corte (trabajo virtual con el
+momento unitario, integral de M/EI con el canto variable de la cartela, por
+Simpson a trozos). El encargo pedia SAP2000 al 0.5 %; no se corrio SAP2000:
+esta solucion es la independiente, y el modelo coincide con ella al
+0.006 %. Ademas el ejemplo resuelto de MnDOT §12.5, que lleva cartelas de
+12 in, ya lo contrasta al 3.5 % (tests/test_ve5_portico_marco.py).
 """
 
 import math
@@ -29,7 +36,8 @@ import pytest
 from src import criterios_adoptados as ca
 from src.constantes_normativas import DV_PISO_SOBRE_H
 from src.criterios._base import NIVEL_EXPEDIENTE
-from src.modelos import (DatoInvalidoError, GeometriaPortico,
+from src.modelos import (CriterioPendienteError, DatoInvalidoError,
+                         GeometriaPortico,
                          SeccionRectangular, TipoMaterial, FormaSeccion)
 from src.modulos import M8_estructural as M8
 from src.modulos import M12_metrados as M12
@@ -38,6 +46,11 @@ from tests.apoyo.criterios import declarados
 from tests.test_ve5_portico_marco import (DECLARACIONES_CAJON, REL_CERRADA,
                                           _disenar,
                                           a01)  # noqa: F401  (fixture)
+
+# El modelo frente a la solucion por flexibilidad: la cuadratura de Simpson
+# a trozos y el residuo del sistema dejan menos de 1e-4; se exige 5e-4, diez
+# veces menos que el 0.5 % que pedia el encargo para SAP2000.
+REL_FLEXIBILIDAD = 5e-4
 
 # El cortante leido en el modelo frente a la estatica: la misma tolerancia
 # que la solucion cerrada del marco (el modelo es exacto para cargas
@@ -163,6 +176,82 @@ def test_el_cortante_de_la_losa_es_la_carga_hasta_el_centro(c):
 
 
 # ===========================================================================
+# 2 bis. El momento con cartela contra la solucion por flexibilidad
+# ===========================================================================
+
+def _simpson(f, a, b, n=2000):
+    """Simpson compuesto de f en [a, b] con n intervalos (n par)."""
+    if not b > a:
+        return 0.0
+    h = (b - a) / n
+    impares = sum(f(a + k * h) for k in range(1, n, 2))
+    pares = sum(f(a + k * h) for k in range(2, n, 2))
+    return h / 3 * (f(a) + f(b) + 4 * impares + 2 * pares)
+
+
+def _momento_central_por_flexibilidad(c, B, H, t, w):
+    """
+    El marco de una celda con canto t en todo, carga w hacia abajo en la
+    losa superior y la misma hacia arriba en la inferior: doble simetria,
+    sin fuerza axial en el corte del centro de la losa superior (no hay
+    carga horizontal) y un solo hiperestatico M0. En el cuarto de anillo
+    (x del centro de la losa al eje de la pared, y del eje de la losa a la
+    mitad de la pared): M(x) = M0 - w x^2/2 en la losa y M0 - w L^2/8 en la
+    pared (sin carga lateral su momento es constante). Giro nulo en el
+    corte: integral de M/EI = 0, con I = h(s)^3/12 y h(s) = t + la cartela
+    a 45 grados junto a cada cara (entera dentro del nudo).
+    """
+    L, h = B + t, H + t
+
+    def canto(dist):          # dist: desde la cara hacia el tramo
+        return t + max(0.0, min(c, c - dist))
+
+    cara_x, cara_y = L / 2 - t / 2, t / 2
+    tramos_x = sorted({0.0, max(cara_x - c, 0.0), cara_x, L / 2})
+    tramos_y = sorted({0.0, cara_y, min(cara_y + c, h / 2), h / 2})
+
+    def integral(f, cortes):
+        return sum(_simpson(f, a, b) for a, b in zip(cortes, cortes[1:]))
+
+    inv_losa = integral(lambda x: 12 / canto(cara_x - x) ** 3, tramos_x)
+    carga_losa = integral(lambda x: w * x * x / 2 * 12
+                          / canto(cara_x - x) ** 3, tramos_x)
+    inv_pared = integral(lambda y: 12 / canto(y - cara_y) ** 3, tramos_y)
+    M0 = (carga_losa + w * L ** 2 / 8 * inv_pared) / (inv_losa + inv_pared)
+    return M0, L
+
+
+@pytest.mark.parametrize("c, B, H, t", [
+    (0.15, 5.50, 0.80, 0.45),       # E-10 con la cartela que cierra
+    (0.30, 2.00, 1.50, 0.30),       # la mayor cartela de la grilla
+    (0.20, 4.00, 3.25, 0.40),       # una celda alta
+    (0.0, 2.00, 1.50, 0.30),        # sin cartela: la solucion cerrada
+])
+def test_el_momento_con_cartela_es_el_de_la_solucion_por_flexibilidad(
+        c, B, H, t):
+    """El momento del centro de la losa, el de donde la cartela termina
+    (la seccion de borde con cartela) y el de la pared, contra la solucion
+    independiente."""
+    w = 100.0
+    g = _geometria(c=c, B=B, H=H, t=t)
+    L = g.ejes_x_m[-1]
+    cargas = (M8._en_la_losa(g, M8.MIEMBRO_LOSA_SUPERIOR, 0.0, L, -w, -w)
+              + M8._reaccion_del_suelo(g, [(0.0, L, -w, -w)]))
+    E = M8._esfuerzos(M8._ModeloPortico(g).resolver(cargas),
+                      M8.secciones_del_portico(g))
+    M0, L_flex = _momento_central_por_flexibilidad(c, B, H, t, w)
+    assert L == pytest.approx(L_flex, rel=REL_TRANSPORTE)
+    x_borde = L / 2 - t / 2 - c
+    esperado = {"losa_superior_1_centro": M0,
+                "losa_superior_1_izquierda": M0 - w * x_borde ** 2 / 2,
+                "pared_0_centro": M0 - w * L ** 2 / 8}
+    escala = max(abs(v) for v in esperado.values())
+    for seccion, m in esperado.items():
+        assert E[seccion][0] == pytest.approx(
+            m, rel=REL_FLEXIBILIDAD, abs=REL_FLEXIBILIDAD * escala), seccion
+
+
+# ===========================================================================
 # 3. El peso de las cartelas
 # ===========================================================================
 
@@ -236,6 +325,53 @@ def test_si_ninguna_cartela_cierra_sigue_el_canto(a01):
     assert p.resultado.valor == "—"
     assert "Ninguna cartela" in p.nota_del_proyecto
     assert d.canto_que_cierra_m is not None
+
+
+def test_el_aviso_cuenta_las_cuatro_cartelas_y_la_nota_la_lectura_en_la_cara(
+        a01):
+    """Auditoria en frio: con el flujo lleno le quitan area las cuatro
+    cartelas (2 n c^2), no solo las de la losa inferior; y la nota declara
+    que sin cartela el cortante se lee en la cara (sin el d_v de
+    5.7.3.2)."""
+    d = _disenar(a01, H_rel=H_REL_E10, declaraciones=CON_CARTELAS,
+                 B=B_E10, H=H_E10)
+    (aviso,) = [a for a in d.avisos if "le quitan al flujo" in a]
+    assert f"{0.15 ** 2:.4f} m2" in aviso and f"{2 * 0.15 ** 2:.4f} m2" in aviso
+    assert "las cuatro" in aviso
+    p = next(p for p in d.pasos
+             if p.codigo == M8.CODIGO_PASO_PORTICO_CARTELA)
+    assert "cara de la pared" in p.nota_del_proyecto
+    assert "5.7.3.2" in p.nota_del_proyecto
+
+
+def test_una_cartela_que_no_cabe_en_la_celda_no_se_prueba(a01, monkeypatch):
+    """2 c tiene que ser menor que la luz y la altura libres: con 0.80 m de
+    alto, 0.45 m no cabe; la busqueda se detiene, lo dice y sigue el
+    canto."""
+    monkeypatch.setattr(M8, "_rango_de_cartelas", lambda: (0.45,))
+    d = _disenar(a01, H_rel=H_REL_E10, declaraciones=CON_CARTELAS,
+                 B=B_E10, H=H_E10)
+    assert d.geometria.cartela_m == pytest.approx(0.0, abs=ABS_CERO)
+    p = next(p for p in d.pasos
+             if p.codigo == M8.CODIGO_PASO_PORTICO_CARTELA)
+    probadas = {m.simbolo: m for m in p.sustitucion}["cartelas probadas"]
+    assert probadas.valor == "—" and "se tocan" in probadas.procedencia
+
+
+def test_un_criterio_pendiente_con_cartela_no_se_traga(a01, monkeypatch):
+    """Un criterio sin valor al probar una cartela bloquea la etapa (no es
+    un portico que no cierra)."""
+    original = M8._disenar_portico_con
+
+    def con_pendiente(**kw):
+        if kw["g"].cartela_m > 0:
+            raise CriterioPendienteError("criterio_de_prueba")
+        return original(**kw)
+
+    monkeypatch.setattr(M8, "_disenar_portico_con", con_pendiente)
+    with pytest.raises(CriterioPendienteError):
+        _disenar(a01, H_rel=H_REL_E10, declaraciones=CON_CARTELAS,
+                 B=B_E10, H=H_E10)
 
 
 # ===========================================================================

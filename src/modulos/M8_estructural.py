@@ -275,6 +275,7 @@ from src.dominios import MILIMETROS_POR_METRO
 from src.modelos import (CIFRAS_FACTOR, CIFRAS_FINA, CIFRAS_MAGNITUD,
                          CamaApoyoRelleno, CargaVivaEnterrada,
                          CondicionAnalisis, DatoFaltanteError,
+                         CriterioPendienteError,
                          DatoInvalidoError, DemandaMarco, DisenoPortico,
                          ErrorProyecto,
                          EsfuerzoDeSeccion, FilaDeArmado, GeometriaPortico,
@@ -5907,12 +5908,24 @@ def _con_la_cartela_que_cierra(d: DisenoPortico, *, punto: PuntoCritico,
         return d
     grilla = _rango_de_cartelas()
     probadas, adoptado, motivo_fin = [], None, ""
+    # Las dos cartelas de una cara no pueden tocarse: 2 c < la luz y la
+    # altura libres de la celda (con media celda de cada lado).
+    cabe = min(d.geometria.luz_libre_m, d.geometria.altura_libre_m) / 2
     for c in grilla:
+        if c >= cabe - TOL_UMBRAL_NORMATIVO:
+            motivo_fin = (f"desde {c:.2f} m las dos cartelas de una cara se "
+                          f"tocan (2 c >= {2 * cabe:.2f} m, la menor entre "
+                          "la luz y la altura libres)")
+            break
         g_c = replace(d.geometria, cartela_m=c)
         try:
             d_c = _disenar_portico_con(
                 punto=punto, material=material, seccion=seccion, H_rel=H_rel,
                 g=g_c, H_rel_max=H_rel_max, superficies=superficies)
+        except CriterioPendienteError:
+            # Un criterio sin valor no es un portico que no cierra: se
+            # bloquea la etapa, como en cualquier otra lectura.
+            raise
         except ErrorProyecto as exc:
             motivo_fin = (f"con {c:.2f} m el portico no se pudo evaluar -- "
                           f"{type(exc).__name__}: {exc}")
@@ -5966,20 +5979,28 @@ def _con_la_cartela_que_cierra(d: DisenoPortico, *, punto: PuntoCritico,
                "las cuatro esquinas de cada celda; el conducto, el relleno y "
                "el canto no cambian. La lectura de C5.12.8.6.1 (zapatas) en "
                "el marco es por analogia [N->], como el ejemplo de MnDOT "
-               "§12.5."
+               "§12.5. Sin cartela el programa lee el cortante en la cara "
+               "de la pared, sin correrlo d_v hacia el tramo como admitiria "
+               "5.7.3.2: parte de lo que la cartela gana es ese corrimiento "
+               "(c + d_v), que con la cartela si cita la fuente. Leer el "
+               "cortante a d_v de la cara sin cartela es otra decision, que "
+               "esta busqueda no toma."
                if c_adoptada is not None else
                "Ninguna cartela de la grilla cierra el portico; sigue la "
                "busqueda del canto uniforme, sin cartela.")))
     if adoptado is None:
         return replace(d, pasos=d.pasos + (p_cartela,))
     avisos = list(adoptado.avisos)
-    area = adoptado.geometria.n_celdas * c_adoptada ** 2
+    n = adoptado.geometria.n_celdas
+    area = n * c_adoptada ** 2
     avisos.append(
         f"Portico de {punto.id}: cartelas de {c_adoptada:.2f} m a 45 grados "
-        f"en las esquinas. Las dos de la losa inferior de cada celda le "
-        f"quitan al flujo {area:.4f} m2 ({adoptado.geometria.n_celdas} "
-        "celda(s) x c^2) que la hidraulica (Fases 5 a 7) NO descuenta: "
-        "contrastar el margen de V5 y el tirante con esa area menos.")
+        f"en las cuatro esquinas de cada celda. Las dos de la losa inferior "
+        f"le quitan al flujo {area:.4f} m2 ({n} celda(s) x c^2) con "
+        f"cualquier tirante, y las cuatro {2 * area:.4f} m2 (2 x {n} x c^2) "
+        "con el flujo lleno o la entrada sumergida; la hidraulica (Fases 5 "
+        "a 7) NO lo descuenta: contrastar el margen de V5 y el tirante con "
+        "esa area menos.")
     cortos = sorted({a.clave for a in adoptado.armados
                      if not a.clave.split(".")[0].endswith(
                          "_" + SECCION_CENTRO)

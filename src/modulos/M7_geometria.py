@@ -327,7 +327,7 @@ from src.modulos.M5_verificaciones import (CRITERIO_PENDIENTE_MAXIMA,
                                        losa_portante_declarada,
                                        perfil_de_cobertura,
                                        resguardo_por_cbr,
-                                       subrasante_de_v4)
+                                       admisible_de_v4)
 from src.tolerancias import COS_ESVIAJE_MIN, TOL_UMBRAL_NORMATIVO
 from src.normativa import registro as _registro
 
@@ -777,12 +777,15 @@ def tamizado_rasante(*, punto: PuntoCritico, material: Material,
     perfil = perfil_de_cobertura(punto)
     ajuste = 0.0 if perfil is None else perfil.ajuste_m
     por_recubrimiento = clave + h_rec + e_paq + ajuste
-    # --- arreglos de fallas, punto 1 --- la condicion del resguardo con la
-    # MISMA subrasante que V4 (`M5.subrasante_de_v4`): con el perfil de la
-    # via, la de la calzada junto al embalse, expresada en la rasante del
-    # cruce con `ajuste_resguardo` = subrasante del cruce - la de V4.
-    subrasante_v4, procedencia_v4, s_v4 = subrasante_de_v4(punto)
-    ajuste_resguardo = punto.cota_subrasante - subrasante_v4
+    # --- arreglos de fallas, punto 1 --- la condicion del resguardo con el
+    # MISMO limite que V4 (`M5.admisible_de_v4`): con el perfil de la via,
+    # la subrasante que elige el criterio y, si la obra declara la calzada
+    # que confina el embalse, el tope de la subrasante del cruce; expresado
+    # en la rasante del cruce con `ajuste_resguardo` = (subrasante del cruce
+    # - resguardo) - el limite de V4.
+    admisible_v4, subrasante_v4, procedencia_v4, s_v4, _tope = (
+        admisible_de_v4(punto, resguardo))
+    ajuste_resguardo = (punto.cota_subrasante - resguardo) - admisible_v4
     por_resguardo = entrada + HW + resguardo + e_paq + ajuste_resguardo
     # --- losa portante --- la losa superior del marco soporta el pavimento:
     # la clave puede alcanzar la subrasante y entrar en el paquete (no
@@ -1018,9 +1021,11 @@ def g1_rasante_congelada(tamizado: TamizadoRasante) -> Verificacion:
                          tamizado.procedencia_subrasante_v4,
                          cifras=CIFRAS_MAGNITUD),
                 Magnitud("ajuste_resguardo", tamizado.ajuste_resguardo_m,
-                         "m", "subrasante del cruce menos la de V4: lo que la "
-                         "condicion del resguardo suma a la rasante del "
-                         "cruce", cifras=CIFRAS_MAGNITUD))
+                         "m", "limite de V4 en el cruce (subrasante menos "
+                         "resguardo) menos el de V4 con el perfil (con su "
+                         "tope, si lo hay): lo que la condicion del "
+                         "resguardo suma a la rasante del cruce",
+                         cifras=CIFRAS_MAGNITUD))
                if tamizado.subrasante_v4 is not None else ()),
             resultado=Magnitud("cota_rasante_min", tamizado.cota_rasante_min,
                                "msnm",
