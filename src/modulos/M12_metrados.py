@@ -1187,9 +1187,11 @@ RENGLONES_NO_MEDIDOS: Dict[str, Tuple[str, str]] = OrderedDict((
         "('tipo_proteccion_entrada') y ninguna fuente del repositorio le da "
         "dimensiones")),
     (NO_MEDIDO_DISTRIBUCION, (
-        "el refuerzo de distribucion de AASHTO LRFD 9.7.3.2, por transcribir",
-        "con menos de 2.0 ft de relleno es obligatorio y el portico no lo "
-        "diseña (ficha VE7B-12)")),
+        "el refuerzo de distribucion de AASHTO LRFD 9.7.3.2 con una barra "
+        "del catalogo que lo cubra",
+        "con menos de 2.0 ft de relleno es obligatorio (ficha VE7B-12); el "
+        "portico lo diseña (paso 3) y se mide con su armado, y este renglon "
+        "solo queda cuando el portico lo exige y no salio armado")),
 ))
 
 

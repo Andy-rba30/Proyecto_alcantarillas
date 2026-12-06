@@ -10576,6 +10576,84 @@ AASHTO_12_11_2_1_SOMERO = _cita(
 )
 
 # ===========================================================================
+# --- cobertura a lo largo del conducto y losa portante (paso 3) --- El
+# refuerzo de distribucion de la losa superior del marco con menos de 2.0 ft
+# de relleno: 12.11.2.1 manda «Requirements for bottom distribution
+# reinforcement in top slabs of such culverts shall be as specified in
+# Article 9.7.3.2 for mild steel» (pag. 12-68), y 9.7.3.2 toma su luz de
+# 9.7.2.3. Leidos en la capa de texto de las paginas 9-9 y 9-12.
+# ===========================================================================
+FECHA_COB = "2026-12-06"
+POR_COB = ("cobertura-losa-portante · lectura directa de la pagina por la "
+           "sesion")
+COB = (FECHA_COB, POR_COB)
+
+AASHTO_9_7_3_2_DISTRIBUCION = _cita(
+    id="AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="9.7.3.2",
+    titulo_numeral="9.7.3.2—Distribution Reinforcement",
+    pagina_impresa="9-12",
+    pagina_pdf=1251,
+    texto_literal=Verbatim(
+        texto=("Reinforcement shall be placed in the secondary direction in "
+               "the bottom of slabs as a percentage of the primary "
+               "reinforcement for positive moment as follows:"),
+        pagina_pdf=1251),
+    caracter=Caracter.EXIGENCIA,
+    metodo=AMBOS,
+    sesion=COB,
+    nota=("Las dos expresiones se leen RENDERIZADAS (la capa de texto las "
+          "parte: «100/ / 50percent / S ≤»): «For primary reinforcement "
+          "parallel to traffic: 100/√S ≤ 50 percent» y «For primary "
+          "reinforcement perpendicular to traffic: 220/√S ≤ 67 percent», con "
+          "S «the effective span length taken as equal to the effective "
+          "length specified in Article 9.7.2.3 (ft)». El proyecto toma la "
+          "primera: el acero principal de la losa superior cruza la celda, y "
+          "la carga viva del marco ya se lee con el trafico PARALELO al vano "
+          "(Case 1 de 4.6.2.10.2, cita #UN_CARRIL). 12.11.2.1 (pag. 12-68) "
+          "remite aqui la distribucion de la losa superior de los cajones con "
+          "menos de 2.0 ft de relleno."),
+)
+
+AASHTO_9_7_2_3_LUZ = _cita(
+    id="AASHTO_LRFD_9.9.7.2.3#LUZ",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="9.7.2.3",
+    titulo_numeral="9.7.2.3—Effective Length",
+    pagina_impresa="9-9",
+    pagina_pdf=1248,
+    texto_literal=Verbatim(
+        texto=("For slabs monolithic with walls or beams: the face-to-face "
+               "distance, and"),
+        pagina_pdf=1248),
+    caracter=Caracter.DEFINICION,
+    sesion=COB,
+    nota=("La luz S de 9.7.3.2 en la losa superior del marco, monolitica con "
+          "las paredes: la luz libre entre caras de una celda. «face-to-face» "
+          "va partido con guion a fin de renglon; la busqueda normalizada lo "
+          "reconstruye."),
+)
+
+AASHTO_12_11_2_1_DISTRIBUCION = _cita(
+    id="AASHTO_LRFD_9.12.11.2.1#DISTRIBUCION",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="12.11.2.1",
+    titulo_numeral="12.11.2.1—General",
+    pagina_impresa="12-68",
+    pagina_pdf=1706,
+    texto_literal=Verbatim(
+        texto=("Requirements for bottom distribution reinforcement in top "
+               "slabs of such culverts shall be as specified in Article "
+               "9.7.3.2 for mild steel reinforcement"),
+        pagina_pdf=1706),
+    caracter=Caracter.EXIGENCIA,
+    sesion=COB,
+    nota=("Sigue a la frase de la cita #SOMERO: «such culverts» son los de "
+          "menos de 2.0 ft de relleno."),
+)
+
+# ===========================================================================
 # --- VE-5 (m8), item 1 del censo --- El portico del marco: lo que AASHTO
 # LRFD 12.11 manda para analizarlo y armarlo, leido en la capa de texto de
 # sus paginas (12-12, 12-68, 12-71 a 12-73, 3-152 y 5-248).

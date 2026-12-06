@@ -132,6 +132,8 @@ def tabla_externos() -> str:
                 else "objeto" if clave in servicio.CLAVES_OBJETO
                 or clave == servicio.CLAVE_MATERIAL_LECHO
                 else "booleano" if clave in servicio.CLAVES_BOOLEANAS
+                # paso 3: el perfil de la via es una lista de pares.
+                else "lista" if clave == servicio.CLAVE_PERFIL_VIA
                 else "número")
         familias = servicio.FAMILIAS_QUE_USAN.get(clave)
         usan = ("las tres" if familias is None

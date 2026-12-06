@@ -114,6 +114,11 @@ diferencia importa porque se corrigen en sitios distintos:
       paralelo o celdas del marco, cada uno con Q/N) y
       `embocadura_conducto_del_punto` (texto: escuadra, bisel, aletas o
       mitered; el cabezal y la proteccion de entrada la siguen).
+      Y, desde el paso 3, `perfil_via_sobre_conducto` (lista de pares
+      [distancia_m, cota_rasante_msnm] desde la boca de entrada: la
+      cobertura se juzga en todos sus puntos con la clave en su pendiente)
+      y `losa_portante_del_punto` (booleano, solo marco: la losa superior
+      soporta el pavimento, con losas de aproximacion).
   (b) COLUMNAS QUE UNA FAMILIA DEJA VACIAS POR TABLERO. `Q_m3s` y `S_cauce`.
       La columna existe y para la Familia C va vacia a proposito
       (`M0_carga._VACIAS_FAMILIA_C`): su valor no lo tiene quien escribe el

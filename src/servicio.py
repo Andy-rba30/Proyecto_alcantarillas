@@ -97,7 +97,7 @@ from src.modelos import (Bloqueo, CaudalDeDiseno, Clasificacion,
                          EnsayosDurabilidad, ErrorProyecto, Espaciamiento,
                          EMBOCADURAS_DE_OBRA,
                          MOTIVO_METODO_NO_EVALUABLE_CABEZAL,
-                         Familia, MetodoNoEvaluableError, OpcionesDeObra,
+                         Familia, MetodoNoEvaluableError, OpcionesDeObra, PerfilVia,
                          PasoDiseno,
                          ProteccionSalida, PuntoCritico, ResultadoPunto,
                          MaterialLecho, ProteccionEntrada, SocavacionSalida,
@@ -198,8 +198,10 @@ from src.modulos.M7_geometria import (aviso_de_pendiente,
 # pesa ese relleno como EV -- y la Fase 8, que con el entra a la norma de
 # producto. La resta estaba escrita en los dos sitios y la copia de la CLI
 # iba SIN la guarda de cotas incoherentes (SIS-A-21). Es el mismo defecto de
-# `cota_clave` (MAT-D4), que por eso tambien vive en M5.
-from src.modulos.M5_verificaciones import altura_relleno_sobre_clave
+# `cota_clave` (MAT-D4), que por eso tambien vive en M5. --- paso 3 --- La
+# Fase 8 la pide por `alturas_relleno_del_perfil`, que con el perfil de la
+# via da el minimo y el maximo a lo largo del conducto.
+from src.modulos.M5_verificaciones import alturas_relleno_del_perfil
 from src.modulos.M5_verificaciones import cota_de_entrada   # --- T-6 ---
 from src.modulos.M5_verificaciones import CRITERIO_BORDE_LIBRE_CANAL
 from src.modulos.M8_estructural import (CODIGOS_FASE_8,
@@ -209,7 +211,7 @@ from src.modulos.M8_estructural import (CODIGOS_FASE_8,
                                         exigir_canto_del_portico,
                                         exigir_distribucion_del_portico,
                                         seleccionar_clase_calibre,
-                                        verificar_conducto)
+                                        verificar_conducto_en_el_perfil)
 from src.modulos.M9_cabezal import (aviso_ambiente_corrosivo,
                                     nota_excepcion_refuerzo_minimo,
                                     cadena_sismica,
@@ -1031,6 +1033,23 @@ CLAVE_CONDUCTO_MARCO = "conducto_marco_del_punto"
 CLAVES_EXTERNAS += (CLAVE_CONDUCTO_MARCO,)
 FAMILIAS_QUE_USAN[CLAVE_CONDUCTO_MARCO] = (Familia.A, Familia.B)
 CLAVES_BOOLEANAS += (CLAVE_CONDUCTO_MARCO,)
+# --- cobertura a lo largo del conducto --- El perfil de la via sobre el eje
+# del conducto: [[distancia_m, cota_rasante_m], ...], con la distancia en
+# planta desde la boca de entrada y solo bajo la calzada. Con el, G1 revisa
+# la cobertura en todos sus puntos con la clave a su pendiente y el relleno
+# de V7 y de la Fase 8 sale del perfil (`M5.perfil_de_cobertura`). Opcional:
+# sin el, la cobertura se mide en el cruce, como siempre.
+CLAVE_PERFIL_VIA = "perfil_via_sobre_conducto"
+CLAVES_EXTERNAS += (CLAVE_PERFIL_VIA,)
+EXTERNOS_CON_VIA_ALTERNA += (CLAVE_PERFIL_VIA,)
+# --- losa portante --- La losa superior del marco soporta directamente el
+# pavimento y la obra lleva losas de aproximacion: la condicion de la
+# excepcion de V4 (`M5.excepcion_losa_portante`). Opcional, booleano; solo
+# rige en un marco.
+CLAVE_LOSA_PORTANTE = "losa_portante_del_punto"
+CLAVES_EXTERNAS += (CLAVE_LOSA_PORTANTE,)
+CLAVES_BOOLEANAS += (CLAVE_LOSA_PORTANTE,)
+EXTERNOS_CON_VIA_ALTERNA += (CLAVE_LOSA_PORTANTE,)
 # El canto del marco de la obra: gana sobre 'espesor_pared_cajon' [A] en esa
 # obra (M2, `con_canto_de_la_obra`), de modo que el marco grande que pide mas
 # canto (A2) no engrosa los chicos. Pasa por la banda del criterio EN LA
@@ -1412,6 +1431,10 @@ def _dato_externo(clave: str, bruto: Any, origen: str) -> DatoDeclarado:
         return DatoDeclarado(
             nombre=clave, valor=validar_estabilidad_global_declarada(bruto),
             origen=origen)
+    if clave == CLAVE_PERFIL_VIA:
+        return DatoDeclarado(nombre=clave,
+                             valor=validar_perfil_via(bruto, origen),
+                             origen=origen)
     if clave in CLAVES_TEXTO:
         if not isinstance(bruto, str) or not bruto.strip():
             raise DatoInvalidoError(
@@ -1631,6 +1654,44 @@ def _booleano_externo(clave: str, bruto: Any, origen: str) -> DatoDeclarado:
             motivo=f"tiene que ser un booleano del JSON (true o false), no "
                    f"{type(bruto).__name__}; origen: {origen}")
     return DatoDeclarado(nombre=clave, valor=bruto, origen=origen)
+
+
+def validar_perfil_via(bruto: Any, origen: str = "") -> PerfilVia:
+    """
+    --- cobertura a lo largo del conducto --- El perfil de la via sobre el
+    eje del conducto, validado en la puerta: una lista no vacia de pares
+    [distancia_m, cota_rasante_m] de numeros finitos (un booleano no es un
+    numero), con la distancia en planta desde la boca de entrada, no
+    negativa y ESTRICTAMENTE creciente (cada punto, una vez y en orden).
+    Viaja como `PerfilVia` sin pendiente: la fija el servicio cuando adopta
+    la del conducto.
+    """
+    def invalido(motivo: str) -> DatoInvalidoError:
+        return DatoInvalidoError(CLAVE_PERFIL_VIA, valor=bruto,
+                                 motivo=f"{motivo}; origen: {origen}")
+
+    if not isinstance(bruto, (list, tuple)) or not bruto:
+        raise invalido("tiene que ser una lista no vacia de pares "
+                       "[distancia_m, cota_rasante_m]")
+    puntos = []
+    for k, par in enumerate(bruto):
+        if (not isinstance(par, (list, tuple)) or len(par) != 2
+                or any(isinstance(v, bool) or not isinstance(v, (int, float))
+                       for v in par)):
+            raise invalido(f"el elemento {k} no es un par de numeros "
+                           "[distancia_m, cota_rasante_m]")
+        s, z = float(par[0]), float(par[1])
+        if not (math.isfinite(s) and math.isfinite(z)):
+            raise invalido(f"el elemento {k} no es finito")
+        if s < 0.0:
+            raise invalido(f"la distancia del elemento {k} ({s}) es negativa: "
+                           "se mide desde la boca de entrada")
+        if puntos and not s > puntos[-1][0]:
+            raise invalido(f"las distancias tienen que crecer: el elemento "
+                           f"{k} ({s}) no supera al anterior "
+                           f"({puntos[-1][0]})")
+        puntos.append((s, z))
+    return PerfilVia(puntos=tuple(puntos))
 
 
 def _seccion_receptor_externa(bruto: Any, origen: str,
@@ -2834,6 +2895,17 @@ def _resolver_longitud(informe: InformePunto,
         informe.pendiente = None
         informe.bloqueos.append(_bloqueo(FASE_GEOMETRIA, ETAPA_PENDIENTE, exc))
         return None
+    # --- cobertura a lo largo del conducto --- el perfil de la via se
+    # refiere a la clave con ESTA pendiente, la del conducto, que es la misma
+    # que despues usan MD y 7.B (`_S_del_diseno` devuelve este valor o el del
+    # cauce, que tambien es este). Sin pendiente el perfil queda sin usar y
+    # la cobertura se mide en el cruce (`M5.perfil_de_cobertura`).
+    perfil = punto.opciones.perfil_via
+    if perfil is not None and informe.pendiente is not None:
+        punto = replace(punto, opciones=replace(
+            punto.opciones,
+            perfil_via=perfil.con_pendiente(informe.pendiente.valor)))
+        informe.punto_completado = punto
     declarada = externos.dato(punto.id, "longitud_m")
     if declarada is None:
         bombeo, peralte = informe.transversales
@@ -3363,7 +3435,8 @@ def _verificador_perfil(informe: InformePunto,
                                          expediente=expediente),
             lambda: M5.v3_velocidad_maxima(material=material,
                                            resultado=resultado),
-            lambda: M5.v4_carga_entrada(punto=punto, resultado=resultado),
+            lambda: M5.v4_carga_entrada(punto=punto, resultado=resultado,
+                                        material=material, seccion=seccion),
             # V4b se cableo en S14 y entra aqui como OBLIGATORIA, igual que
             # en `M5.verificar`: su umbral es un criterio con valor y no
             # depende de ningun dato de expediente que el alcance de perfil
@@ -3841,8 +3914,11 @@ def _fase_diseno(informe: InformePunto, externos: DatosExternos,
     alcance de perfil se inyecta `_verificador_perfil`, que difiere V5 y V8
     al expediente y deja las otras siete como obligatorias.
     """
-    punto = informe.punto_de_calculo
     informe.longitud = _resolver_longitud(informe, externos)
+    # --- paso 3 --- el punto se lee DESPUES de la longitud: `_resolver_longitud`
+    # le da al perfil de la via la pendiente del conducto, y sin ella el bucle
+    # de MD (la cabida de 7.A, V4) mediria la cobertura en el cruce.
+    punto = informe.punto_de_calculo
     # El TW se resuelve DESPUES de la longitud y con ella: la cota de fondo de
     # la salida que Sec. 1.3 necesita para convertir una cota de agua en un
     # tirante sale de 7.B, y 7.B necesita la longitud.
@@ -4914,13 +4990,19 @@ def _fase_8_conducto(informe: InformePunto) -> None:
     if not any(v.codigo in CODIGOS_FASE_8 for v in resultado.verificaciones):
         return
     punto = informe.punto_de_calculo
+
+    def _con_el_perfil():
+        # --- paso 3 --- lo elegido cumple entre el relleno minimo y el maximo
+        # del perfil de la via (sin perfil, los dos son el del cruce).
+        altura, altura_max = alturas_relleno_del_perfil(
+            punto=punto, material=resultado.material,
+            seccion=resultado.seccion)
+        return verificar_conducto_en_el_perfil(
+            punto=punto, material=resultado.material, seccion=resultado.seccion,
+            altura_relleno=altura, altura_relleno_max=altura_max)
     informe.estructural = _etapa(
         informe.bloqueos, FASE_ESTRUCTURAL, ETAPA_ESTRUCTURAL_CONDUCTO,
-        lambda: verificar_conducto(
-            punto=punto, material=resultado.material, seccion=resultado.seccion,
-            altura_relleno=altura_relleno_sobre_clave(
-                punto=punto, material=resultado.material,
-                seccion=resultado.seccion)))
+        _con_el_perfil)
 
 
 def _fase_8(informe: InformePunto) -> None:
@@ -4942,10 +5024,15 @@ def _fase_8(informe: InformePunto) -> None:
     if material.forma is FormaSeccion.RECTANGULAR:
         # Altura real de relleno sobre la clave FISICA (con espesor de pared),
         # la misma definicion que usa V7: subrasante menos clave (SIS-A-21).
-        altura = _etapa(informe.bloqueos, FASE_ESTRUCTURAL,
-                        "altura de relleno sobre la clave",
-                        lambda: altura_relleno_sobre_clave(
-                            punto=punto, material=material, seccion=seccion))
+        # --- paso 3 --- con el perfil de la via sobre el conducto, el
+        # relleno MINIMO (la demanda de referencia y la carga viva) y el
+        # MAXIMO (que el portico combina tambien); sin perfil, los dos son el
+        # del cruce.
+        alturas = _etapa(informe.bloqueos, FASE_ESTRUCTURAL,
+                         "altura de relleno sobre la clave",
+                         lambda: alturas_relleno_del_perfil(
+                             punto=punto, material=material, seccion=seccion))
+        altura, altura_max = alturas if alturas is not None else (None, None)
         if altura is not None:
             informe.estructural = _etapa(
                 informe.bloqueos, FASE_ESTRUCTURAL, ETAPA_DEMANDA_MARCO,
@@ -4960,7 +5047,10 @@ def _fase_8(informe: InformePunto) -> None:
                 informe.bloqueos, FASE_ESTRUCTURAL, ETAPA_PORTICO_MARCO,
                 lambda: disenar_portico(
                     punto=punto, material=material, seccion=seccion,
-                    altura_relleno=altura))
+                    altura_relleno=altura,
+                    altura_relleno_max=(
+                        None if punto.opciones.perfil_via is None
+                        else altura_max)))
             if portico is not None:
                 e = informe.estructural
                 informe.estructural = replace(
@@ -5752,6 +5842,8 @@ def opciones_de_la_obra(punto: PuntoCritico,
         carta_cajon_declarada=(
             externos.valor(punto.id, CLAVE_EMBOCADURA_CAJON_DEL_PUNTO)
             is not None),
+        perfil_via=externos.valor(punto.id, CLAVE_PERFIL_VIA),
+        losa_portante=externos.valor(punto.id, CLAVE_LOSA_PORTANTE),
     )
 
 
@@ -5795,6 +5887,19 @@ def _avisar_opciones_de_la_obra(informe: InformePunto,
             f"{punto.id}: la obra declara su embocadura "
             f"('{CLAVE_EMBOCADURA_DEL_PUNTO}' = {opciones.embocadura}); el "
             "cabezal y la proteccion de entrada la siguen")
+    if opciones.perfil_via is not None:
+        s = [p[0] for p in opciones.perfil_via.puntos]
+        avisos.append(
+            f"{punto.id}: la cobertura se revisa en los "
+            f"{len(s)} puntos del perfil de la via sobre el conducto "
+            f"('{CLAVE_PERFIL_VIA}', de {s[0]:.2f} a {s[-1]:.2f} m desde la "
+            "boca de entrada), con la clave a la pendiente del conducto")
+    if opciones.losa_portante:
+        avisos.append(
+            f"{punto.id}: la losa superior del marco soporta el pavimento y "
+            f"la obra lleva losas de aproximacion ('{CLAVE_LOSA_PORTANTE}' = "
+            "true): V4 admite el agua bajo el techo interior en lugar del "
+            "resguardo bajo la subrasante (excepcion condicionada)")
 
 
 def _correr_punto_con_embocadura(punto: PuntoCritico, externos: DatosExternos,
@@ -6053,8 +6158,10 @@ def _fase_11_metrados(informe: InformePunto) -> None:
         if elemento == M12.NO_MEDIDO_CAMA and \
                 material.forma is not FormaSeccion.RECTANGULAR:
             continue
+        # paso 3: la distribucion se mide con el portico que la diseña.
         if elemento == M12.NO_MEDIDO_DISTRIBUCION and not (
-                portico is not None and portico.distribucion_obligatoria):
+                portico is not None and portico.distribucion_obligatoria
+                and not portico.distribucion):
             continue
         _rubro(M12.etapa_no_medido(elemento),
                lambda e=elemento: M12.renglon_no_medido(
