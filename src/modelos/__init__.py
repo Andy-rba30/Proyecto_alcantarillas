@@ -158,7 +158,10 @@ from src.modelos.hidrologia import (
     ORIGEN_CAUDAL_DECLARADO, ORIGEN_CAUDAL_CALCULADO,
     LEYENDA_CAUDAL_DECLARADO, LEYENDA_CAUDAL_CALCULADO, Cuenca,
     RegistroDeLluvia, SerieDeEstacion, EntradaHidrologica,
-    AjusteDeDistribucion, CaudalDeDiseno,
+    AjusteDeDistribucion, CaudalDeDiseno, ALMACENAMIENTO_SIN,
+    ALMACENAMIENTO_TRANSITO, METODOS_ALMACENAMIENTO, CLAVE_CURVA_COTA_VOLUMEN,
+    CurvaCotaVolumen,
+    HidrogramaDeEntrada, TransitoPorEmbalse,
 )
 from src.modelos.estructural import (
     CargaVivaEnterrada, DemandaMarco, GeometriaPortico, EsfuerzoDeSeccion,

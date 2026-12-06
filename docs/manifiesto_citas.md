@@ -151,7 +151,7 @@ Es el documento con más citas del proyecto y el que gobierna las Fases 2 a 6.
 > leían la misma velocidad, la alta, y V2 declaraba «cumple» justo en el caso
 > en que el conducto sedimenta.
 
-> **Nota sobre `NUMERAL_MANNING = "4.1"`** ([M3:183](src/modulos/M3_hidraulica.py:183)):
+> **Nota sobre `NUMERAL_MANNING = "4.1"`** ([M3:184](src/modulos/M3_hidraulica.py:184)):
 > es la **Sec. 4.1 de la hoja de ruta**, no un numeral del Manual MTC. Lo mismo
 > vale para `NUMERAL_CRITICO` / `NUMERAL_ENTRADA` / `NUMERAL_SALIDA` = `"4.2.1"` / `"4.2"` / `"4.3"` ([M4:436](src/modulos/M4_control.py:436))
 > y para `NUMERAL_V6 = "3.1"`
@@ -467,7 +467,7 @@ hoja de ruta**, que es la fuente de verdad del proyecto.
 | `NUMERAL_FAMILIA` | `"Sec. 2.3"` — "la hoja de ruta, sin numeral MTC propio" | [M1:141](src/modulos/M1_clasificacion.py:141) |
 | `NUMERAL_CATALOGO` | `"Sec. 3.2"` — "nuevo en v7, sin numeral MTC propio" | [M2:321](src/modulos/M2_material.py:321) |
 | `NUMERAL_MATERIAL` | `"Sec. 3.4"` | [M2:322](src/modulos/M2_material.py:322) |
-| `NUMERAL_MANNING` | `"4.1"` (Sec. 4.1 de la hoja de ruta) | [M3:183](src/modulos/M3_hidraulica.py:183) |
+| `NUMERAL_MANNING` | `"4.1"` (Sec. 4.1 de la hoja de ruta) | [M3:184](src/modulos/M3_hidraulica.py:184) |
 | `NUMERAL_CRITICO` / `NUMERAL_ENTRADA` / `NUMERAL_SALIDA` | `"4.2.1"` / `"4.2"` / `"4.3"` | [M4:436](src/modulos/M4_control.py:436) |
 | `NUMERAL_V6` | `"3.1"` | [M5:486](src/modulos/M5_verificaciones.py:486) |
 | `NUMERAL_V8` | `"Fase 5, V8"` — "[N] verificación, no diseño, sin numeral que fije el TR ni el umbral": el TR y el umbral que faltan son los del criterio `TR_evento_extremo`, que `M5.v8_evento_extremo` invoca y que sigue vacío | [M5:492](src/modulos/M5_verificaciones.py:492), [CA:763](src/criterios/verificaciones.py:763) |
@@ -477,7 +477,7 @@ hoja de ruta**, que es la fuente de verdad del proyecto.
 | `NUMERAL_8_1_2` / `NUMERAL_8_5` | `"Fase 8, items 1-2"` / `"Fase 8, item 5"` | [M8:296](src/modulos/M8_estructural.py:296), [M8:296](src/modulos/M8_estructural.py:296) |
 | `NUMERAL_9_2` / `NUMERAL_9_3` / `NUMERAL_MO` | `"Sec. 9.2"` / `"Sec. 9.3 (E.050)"` / `"Sec. 9.2 (Mononobe-Okabe)"` | [M9:48](src/modulos/M9_cabezal/_criterios.py:48) |
 | `NUMERAL_REGLA_RECUBRIMIENTO` | `"Sec. 0.2 (rige el recubrimiento mayor)"` | [M9:69](src/modulos/M9_cabezal/_criterios.py:69) |
-| `NUMERAL_BUCLE` | `"Sec. 2 de la guia de sesiones (Fases 4 y 5)"` | [MD:227](src/modulos/MD.py:227) |
+| `NUMERAL_BUCLE` | `"Sec. 2 de la guia de sesiones (Fases 4 y 5)"` | [MD:228](src/modulos/MD.py:228) |
 
 ### 11.b. Otras fuentes citadas por nombre
 

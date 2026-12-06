@@ -1962,6 +1962,11 @@ _META_CRITERIOS: Dict[str, _Meta] = {
     "demanda_sismica_licuefaccion": _Meta(unidad="años"),   # VE-5: la consume ML_licuefaccion
     "distribucion_precipitacion_maxima": _Meta(unidad="-"),
     "duracion_minima_lluvia_min": _Meta(unidad="min"),
+    # almacenamiento-terraplen (ficha TPE-01): si el pico del racional se
+    # transita por el embalse al pie del terraplen, y con que hietograma. Los
+    # consume MH (`CRITERIO_ALMACENAMIENTO`, `CRITERIO_HIETOGRAMA_TRANSITO`).
+    "almacenamiento_aguas_arriba": _Meta(unidad="-"),
+    "hietograma_de_transito": _Meta(unidad="min y h"),
     "tc_fuera_de_la_poblacion_del_metodo": _Meta(unidad="-"),
     "coeficiente_uniformidad_temez": _Meta(unidad="-"),
     # VE-2 (d): multiplica la serie de 24 horas antes del ajuste.

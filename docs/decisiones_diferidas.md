@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **421** fichas del documento (`87` cerradas, `158` abiertas/parciales, `176` diferidas/declaradas).
+> Tabla derivada automáticamente de las **422** fichas del documento (`87` cerradas, `159` abiertas/parciales, `176` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -485,6 +485,7 @@ registro.
 | WIN-04 | Ronda 4 de Windows: geometría escalada en tests UI-4/VE-5, ruta nativa en c5, tope de ext5 y PDFs binarios en Normas | cerrada |
 | WIN-05 | Observaciones de la auditoría de v2.0.0: codificación en `proceso/`, medida de `import cli` sin compilación y oráculo de ppp | cerrada |
 | SUITE-01 | Los dos anexos más lentos reparten sus corridas en procesos | cerrada |
+| TPE-01 | El tránsito por el embalse al pie del terraplén es un [A] de perfil sin declarar: con él, la sección se elige con el caudal que sale | abierta / parcial |
 
 ---
 
@@ -10883,3 +10884,34 @@ impreso que no es de cálculo: la huella de los criterios.
 - **Qué haría falta:** nada. La pared la fija ahora `medidas`: bajarla más pide más
   núcleos. Si la memoria no alcanza para dos repartos, bajar la variable de entorno.
 - **Dónde vive:** `tests/apoyo/procesos.py::repartir`
+
+## TPE-01 · El tránsito por el embalse al pie del terraplén es un [A] de perfil sin declarar: con él, la sección se elige con el caudal que sale
+
+- **Qué se difirió:** declarar `almacenamiento_aguas_arriba` =
+  «transito_por_embalse» en el diseño. Con el valor de archivo
+  («sin_almacenamiento») nada cambia: la corrida base reproduce
+  `iter16/informe.json` en las 29 obras. Con el tránsito, cada escalón de MD
+  se dimensiona con el caudal que sale del embalse con esa sección (pasos
+  1b.9 y 1b.10: bloques alternos e hidrograma triangular del SCS del MC-HHD;
+  Puls de HEC-22 Ec. 10.45 con la curva cota-volumen [S] y la carga de M4).
+  La reducción no vale si el embalse pasa la cota de afectación.
+- **Por qué:** decisión del autor (2026-12-06): el pico sigue saliendo del
+  racional; tránsito con la cota de afectación como límite; volver a elegir
+  la sección con el caudal reducido; el CN (AMC III) solo como sensibilidad.
+  Los riesgos (predios fuera del derecho de vía, centímetros del MDT, tc < 5
+  min) van en cada paso 1b.10.
+- **Abierto:** iteración 16 en carpeta temporal: 15 de las 17 obras A
+  transitadas reducen (11 % a 78 %), E-03 y 1+680 quedan en el racional (como
+  en HEC-HMS). Bajan de sección 1+100 y 1+490 (marco 1.50 → 1.20 × 0.90) y
+  E-15 y 3+660 (4.00 → 1.20 × 0.90). La cota se juzga con el mayor HW entre
+  descarga libre y el TW del punto; E-15 queda a 1 cm de la suya. E-10 es la
+  única que topa con la cota de afectación (marcos de 1.20 a 4.00) y queda en
+  5.50 × 0.80 con 11 % menos. 0+200 y 0+320 dejan de dimensionar: su caudal
+  transitado (0.005 y 0.019 m³/s, como en HEC-HMS) no da los 0.25 m/s de V2
+  con ningún diámetro.
+- **Qué haría falta:** que el autor decida qué hacer con V2 en esas obras, si
+  la cota de afectación declarada es lo que de verdad se puede inundar en
+  cada predio, y si el tránsito pasa al diseño.
+- **Dónde vive:** `src/modulos/MH_hidrologia.py::transitar_por_embalse`
+  (con `hidrograma_de_entrada` y `_curva_de_descarga`), `MD.disenar_material`
+  y `servicio._transito_del_punto`; prueba `tests/test_transito_embalse.py`.

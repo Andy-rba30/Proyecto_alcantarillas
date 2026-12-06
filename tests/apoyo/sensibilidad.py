@@ -414,6 +414,10 @@ NO_BARRIBLES: Dict[str, str] = {
     "suelo_agresivo_acero_lrfd": _R_TABLA,
     "clases_producto_por_relleno": _R_TABLA,
     "parametros_diseno_hdpe": _R_POR_CAMPO,
+    # --- almacenamiento-terraplen (TPE-01) --- el paso y la duracion del
+    # hietograma del transito por embalse: ventana por campo, y el juego no
+    # declara el transito (su caudal es declarado: no hay tormenta).
+    "hietograma_de_transito": _R_POR_CAMPO,
     "perfil_hdpe_fabricante": _R_OPCIONAL,
     # --- Fase 10 con bordillo (2026-12-02) --- el juego es de cuneta: el
     # tipo de drenaje y el uso maximo son opcionales sin valor, y la seccion

@@ -177,6 +177,7 @@ from src.modelos import (CIFRAS_FINA, CIFRAS_MAGNITUD, DatoInvalidoError,
                      SinTiranteNormal, TiranteNormal,
                      TWDeterminado, ViaDelTW, paso)
 from src.tolerancias import (PASOS_PERFIL_REMANSO, PUNTOS_MOMENTO_SECCION,
+                             TOL_CONJUGADO_CASI_CRITICO_M,
                              TOL_BRENT, TOL_UMBRAL_NORMATIVO,
                               TOL_THETA_BORDE)
 
@@ -757,6 +758,27 @@ class _MomentoDelBarril:
         """
         from scipy.optimize import brentq   # perezoso: ver la nota junto a los imports
         objetivo = self(y1)
+        # --- almacenamiento-terraplen (ficha TPE-01) --- CON y1 A UN PELO DEL
+        # CRITICO el momentum de y1 no se distingue del minimo: con el barril
+        # casi en pendiente critica (y_n a 3e-5 m de y_c en un Ø 0.90 con
+        # S = 0.004 y Q = 0.1134 m3/s) la tabla del primer momento da M(y_c)
+        # POR ENCIMA de M(y1) en 1e-8 relativo, el brentq de abajo no tiene
+        # cambio de signo y la corrida se caia con un ValueError de scipy. En
+        # la matematica M(y1) > M(y_c) para todo y1 < y_c, y el conjugado
+        # tiende a y_c cuando y1 tiende a y_c: ese es el que se devuelve. Lo
+        # destapo la curva de descarga del transito por embalse, que evalua
+        # M4 en muchos caudales y cae en el cruce y_n = y_c. Solo a un pelo:
+        # mas lejos de y_c que `TOL_CONJUGADO_CASI_CRITICO_M` (o con un NaN)
+        # un M(y_c) que no baja de M(y1) ya no es ruido, y se lanza.
+        if not self(y_c) < objetivo:
+            if not abs(y_c - y1) <= TOL_CONJUGADO_CASI_CRITICO_M:
+                raise LimiteNumericoError(
+                    "conjugado", valor=(y1, y_c),
+                    motivo=f"el momentum del critico (y_c = {y_c:.6f} m) no "
+                           f"baja del de y1 = {y1:.6f} m, que esta a mas de "
+                           f"{TOL_CONJUGADO_CASI_CRITICO_M:g} m de el: no es "
+                           "el ruido de la tabla del primer momento")
+            return y_c
         if not self(self.altura) < objetivo:
             return brentq(lambda t: self(t) - objetivo, y_c, self.altura,
                           xtol=TOL_BRENT)

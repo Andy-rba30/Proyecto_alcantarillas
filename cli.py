@@ -552,7 +552,33 @@ def _diseno_con_alternativa_json(resultado: ResultadoPunto) -> Dict[str, Any]:
     if resultado.alternativas_descartadas:
         diseno["alternativas_descartadas"] = list(
             resultado.alternativas_descartadas)
+    # --- almacenamiento-terraplen (ficha TPE-01) --- el transito por
+    # embalse de la seccion adoptada. Solo cuando lo hay: sin el criterio
+    # declarado el JSON es el de siempre.
+    if resultado.transito is not None:
+        diseno["transito"] = _transito_json(resultado.transito)
     return diseno
+
+
+def _transito_json(t: Any) -> Dict[str, Any]:
+    """El transito por el embalse al pie del terraplen (`TransitoPorEmbalse`)."""
+    return {"Q_racional_m3s": _num(t.Q_racional_m3s),
+            "Q_entrada_pico_m3s": _num(t.Q_entrada_pico_m3s),
+            "Q_salida_pico_m3s": _num(t.Q_salida_pico_m3s),
+            "Q_adoptado_m3s": _num(t.Q_adoptado_m3s),
+            "reduccion": _num(t.reduccion),
+            "se_aprovecha": t.se_aprovecha, "motivo": t.motivo or None,
+            "cota_entrada_msnm": _num(t.cota_entrada_msnm),
+            "cota_maxima_msnm": _num(t.cota_maxima_msnm),
+            "cota_afectacion_msnm": _num(t.cota_afectacion_msnm),
+            "HW_maximo_m": _num(t.HW_maximo_m),
+            "HW_con_tw_m": _num(t.HW_con_tw_m),
+            "volumen_maximo_m3": _num(t.volumen_maximo_m3),
+            "volumen_entrada_m3": _num(t.volumen_entrada_m3),
+            "t_pico_entrada_min": _num(t.t_pico_entrada_min),
+            "t_pico_salida_min": _num(t.t_pico_salida_min),
+            "seccion": t.seccion, "avisos": list(t.avisos),
+            "pasos": [p.codigo for p in t.pasos]}
 
 
 def _diseno_json(resultado: ResultadoPunto) -> Dict[str, Any]:

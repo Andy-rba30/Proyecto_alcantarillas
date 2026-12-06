@@ -714,7 +714,9 @@ def test_h2_guardia_el_valor_de_archivo_de_todos_los_criterios_sigue_pasando():
     # 'busqueda_alternativas_obra' y 'n_barriles_max_obra'.
     # 175 desde perfil-hy8 (2026-12-05): 'metodo_control_salida' (fichas
     # EA-03 y T11-04).
-    assert len(ca.CRITERIOS) == 175 and barridos > 100, (len(ca.CRITERIOS),
+    # 177 desde almacenamiento-terraplen (2026-12-06):
+    # 'almacenamiento_aguas_arriba' y 'hietograma_de_transito' (TPE-01).
+    assert len(ca.CRITERIOS) == 177 and barridos > 100, (len(ca.CRITERIOS),
                                                           barridos)
 
 
