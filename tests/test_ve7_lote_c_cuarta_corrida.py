@@ -80,6 +80,20 @@ SIN_EJERCITAR = {
         "(medido); entro al censo al integrar el lote B",
         "tests/test_ve7_lote_b_subareas.py::"
         "test_cada_C_es_la_celda_de_la_tabla_08"),
+    "FH.HIDROGRAMA_DE_ENTRADA": (
+        "hidrograma de entrada al embalse del pie del terraplen (ficha "
+        "TPE-01): solo sale con 'almacenamiento_aguas_arriba' = "
+        "«transito_por_embalse», [A] de perfil cuyo valor de archivo es "
+        "«sin_almacenamiento», y una obra A con `curva_cota_volumen`; "
+        "ninguna corrida de referencia la declara (declararla cambiaria "
+        "sus caudales)",
+        "tests/test_transito_embalse.py::"
+        "test_el_hidrograma_de_entrada_tiene_el_volumen_del_racional_y_el_pico_de_hms"),
+    "FH.TRANSITO_POR_EMBALSE": (
+        "transito por el embalse del pie del terraplen (ficha TPE-01): "
+        "la misma puerta que FH.HIDROGRAMA_DE_ENTRADA",
+        "tests/test_transito_embalse.py::"
+        "test_0200_con_su_conducto_reduce_como_en_hms"),
 }
 # `F9.DIMENSIONADO_PERALTE` SALIO DEL CENSO al integrar el lote A (ficha
 # VE7C-06): lo emite la zapata de los ALEROS (`9.3.e.s.alero`, A-04 de la
@@ -93,7 +107,11 @@ SIN_EJERCITAR = {
 # (`valores_previos_ve3_15`, «peso_entero»). Lo fija
 # `test_ic_el_peralte_sin_puerta_es_por_el_metodo_del_talon`.
 # Trinquete: SOLO DECRECE. El dictamen fijo 5 como tope; medido, 2.
-MAX_SIN_EJERCITAR = 2
+# almacenamiento-terraplen (ficha TPE-01) sube a 4, dentro del tope del
+# dictamen y declarandolo: los dos fundamentos del transito por embalse
+# son de un [A] de perfil sin declarar, y una corrida de referencia que
+# lo declarara dejaria de medir el caudal del racional que mide hoy.
+MAX_SIN_EJERCITAR = 4
 
 
 @pytest.fixture(scope="module")

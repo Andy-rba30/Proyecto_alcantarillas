@@ -766,6 +766,13 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # ninguna. Los mide `tests/test_caja_entrada.py`, que lee el
         # fundamento de cada paso.
         "F5.CAJA_INGRESO", "F6.CAJA_CAIDA", "F9.CAJA_ENTRADA",
+        # --- almacenamiento-terraplen (ficha TPE-01) --- el hidrograma de
+        # entrada y el transito por embalse solo salen con
+        # 'almacenamiento_aguas_arriba' = «transito_por_embalse» y una
+        # obra A con `curva_cota_volumen`; el valor de archivo es
+        # «sin_almacenamiento». Los mide `tests/test_transito_embalse.py`,
+        # que lee la memoria del punto (paso 1b.9 y 1b.10).
+        "FH.HIDROGRAMA_DE_ENTRADA", "FH.TRANSITO_POR_EMBALSE",
     }
     declarados = set(F.FUNDAMENTOS)
     huerfanos = declarados - emitidos - del_bloque_fijo - sin_alcanzar
