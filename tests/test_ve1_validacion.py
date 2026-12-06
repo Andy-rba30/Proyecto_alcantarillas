@@ -716,7 +716,9 @@ def test_h2_guardia_el_valor_de_archivo_de_todos_los_criterios_sigue_pasando():
     # EA-03 y T11-04).
     # 177 desde almacenamiento-terraplen (2026-12-06):
     # 'almacenamiento_aguas_arriba' y 'hietograma_de_transito' (TPE-01).
-    assert len(ca.CRITERIOS) == 177 and barridos > 100, (len(ca.CRITERIOS),
+    # 178 al integrar Winkler (claude/winkler, paso 5):
+    # 'reaccion_suelo_portico'.
+    assert len(ca.CRITERIOS) == 178 and barridos > 100, (len(ca.CRITERIOS),
                                                           barridos)
 
 
