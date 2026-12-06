@@ -1371,6 +1371,73 @@ CRITERIOS: Dict[str, Criterio] = {
         ),
     ),
 
+    # --- arreglos de fallas (2026-12-06), punto 1 --- CONTRA QUE SUBRASANTE
+    # mide V4 el agua embalsada cuando la obra declara el perfil de la via
+    # sobre el conducto (paso 3). Sin perfil no hay otra subrasante que leer y
+    # V4 es la de siempre: la del cruce con el eje (`cota_subrasante`).
+    "subrasante_referencia_v4": Criterio(
+        valor="via_junto_al_embalse",
+        nivel=NIVEL_PERFIL,         # lo leen V4 y el tamizado de 7.A
+        etiqueta="A",
+        forma=FORMA_CATEGORIA,
+        #   cruce_con_el_eje      la subrasante del cruce con el eje de la
+        #       via (`cota_subrasante` del CSV), con o sin perfil: V4 hasta
+        #       esta rama.
+        #   via_junto_al_embalse  con el perfil de la via declarado, la
+        #       subrasante de la calzada MAS CERCANA al agua embalsada: la del
+        #       primer punto del perfil desde la boca de entrada (su rasante
+        #       menos el paquete del punto). Sin perfil, la del cruce.
+        sensibilidad=("cruce_con_el_eje", "via_junto_al_embalse"),
+        concepto="Contra que subrasante se mide el nivel del agua a la "
+                 "entrada en V4 cuando la obra declara el perfil de la via "
+                 "sobre el conducto: la del cruce con el eje "
+                 "(cruce_con_el_eje) o la de la calzada mas cercana al agua "
+                 "embalsada, leida del perfil en el extremo de entrada "
+                 "(via_junto_al_embalse)",
+        justificacion="Decide que subrasante protege V4. El resguardo es la "
+                      "analogia [N->] del num. 4.5.4 del Manual de Suelos "
+                      "(la subrasante sobre la napa freatica, cita "
+                      "MS.4.5.4): protege la subrasante que el agua moja. Medirla en el cruce con el eje supone que "
+                      "el agua embalsada toca la via en el eje, y eso no es "
+                      "cierto en dos casos: con bombeo o peralte el borde de "
+                      "la calzada del lado de la entrada queda mas bajo que "
+                      "el eje (el cruce se queda del lado inseguro), y con "
+                      "otra calzada sobre el mismo conducto antes del eje "
+                      "(un ramal, una glorieta) la via que confina el embalse "
+                      "es esa, y el eje queda detras de su terraplen. Con el "
+                      "perfil declarado (`perfil_via_sobre_conducto`, paso 3) "
+                      "la subrasante de la calzada mas cercana al agua es la "
+                      "de su primer punto desde la boca de entrada: su "
+                      "rasante menos el paquete del punto. Hipotesis que la "
+                      "memoria declara: esa calzada confina el embalse; el "
+                      "agua llega a las de mas alla solo por el conducto. Si "
+                      "el terreno deja que el embalse rodee esa calzada por "
+                      "debajo de su nivel, la hipotesis no vale y hay que "
+                      "declarar «cruce_con_el_eje». La filtracion bajo el "
+                      "terraplen no la invalida: el nivel es de avenida "
+                      "(minutos a horas, la misma salvedad de "
+                      "'resguardo_HW_subrasante'), y las calzadas de mas "
+                      "alla quedan detras del terraplen de la primera. "
+                      "Cuando la calzada junto al embalse es mas alta que el "
+                      "cruce, V4 se relaja y la memoria lo avisa con las dos "
+                      "subrasantes",
+        fuente="Manual de Suelos MTC, numeral 4.5.4 (pags. 41-42; cita "
+               "MS.4.5.4), aplicado por analogia en V4 ('resguardo_HW_"
+               "subrasante' [N->]); el perfil de la via es el dato "
+               "`perfil_via_sobre_conducto` de la obra",
+        reemplazado_por="Un estudio del embalse sobre el terreno de la obra "
+                        "(hasta donde llega el agua a su nivel maximo y que "
+                        "calzadas toca), con el que se declara la subrasante "
+                        "que de verdad se moja",
+        resolucion=Libre(
+            que_lo_fija="el proyectista: que calzada confina el embalse es "
+                        "una lectura del terreno de cada obra, y el num. "
+                        "4.5.4 solo dice que la subrasante tiene que quedar "
+                        "sobre el agua",
+            dominio="una de las dos opciones de la ventana",
+        ),
+    ),
+
     # -----------------------------------------------------------------------
     # VC1 -- el borde libre del CANAL, que no es el borde libre de V1
     # -----------------------------------------------------------------------

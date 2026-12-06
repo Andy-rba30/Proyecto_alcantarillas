@@ -510,6 +510,12 @@ NUMERAL_V10 = ('MC-HHD (RD 20-2011-MTC/14), num. 4.1.1.3.3 "Pendiente '
                'impresa 5.16)')
 
 CRITERIO_RESGUARDO = "resguardo_HW_subrasante"
+# --- arreglos de fallas, punto 1 --- contra que subrasante mide V4 con el
+# perfil de la via (`subrasante_de_v4`); las dos opciones de su ventana.
+CRITERIO_SUBRASANTE_V4 = "subrasante_referencia_v4"
+REFERENCIA_V4_CRUCE = "cruce_con_el_eje"
+REFERENCIA_V4_VIA = "via_junto_al_embalse"
+REFERENCIAS_V4 = (REFERENCIA_V4_CRUCE, REFERENCIA_V4_VIA)
 CRITERIO_REMANSO = "remanso_derecho_via"
 # --- VE-4c --- donde termina el perfil de remanso de V5 (ficha T7B-01):
 # la sobreelevacion admisible sobre el tirante natural del cauce. Lo lee
@@ -2433,6 +2439,54 @@ def subrasante_de_cobertura(punto: PuntoCritico) -> float:
             - (punto.cota_rasante - punto.cota_subrasante))
 
 
+def subrasante_de_v4(punto: PuntoCritico) -> Tuple[float, str,
+                                                    Optional[float]]:
+    """
+    --- arreglos de fallas, punto 1 --- La subrasante contra la que V4 mide
+    el agua embalsada a la entrada, msnm, con su procedencia y la distancia
+    del perfil donde se lee (None si es la del cruce). La elige el criterio
+    'subrasante_referencia_v4' [A]:
+
+      * «cruce_con_el_eje», o sin perfil de la via: la del cruce con el eje
+        (`cota_subrasante` del CSV), la de siempre;
+      * «via_junto_al_embalse», con el perfil declarado
+        (`perfil_via_sobre_conducto`): la de la calzada MAS CERCANA al agua,
+        la del primer punto del perfil desde la boca de entrada, z(s0) -
+        e_paq, con el paquete del punto (rasante menos subrasante del CSV).
+
+    POR QUE. El resguardo es la analogia del Manual de Suelos num. 4.5.4
+    («El nivel superior de la sub rasante debe quedar encima del nivel de la
+    napa freatica como minimo a 0.60 m»): protege la subrasante que el agua
+    moja, y el agua embalsada toca la via en la calzada del lado de la
+    entrada. En el eje, con bombeo o peralte, ese borde queda mas bajo; con
+    otra calzada antes del eje (un ramal, una glorieta), el eje queda detras
+    del terraplen que confina el embalse. La hipotesis (que esa calzada
+    CONFINA el embalse) la declara la ficha del criterio y la nota de V4.
+    La lee tambien el tamizado de 7.A (`M7.tamizado_rasante`), para que la
+    rasante minima use la misma subrasante que V4.
+    """
+    referencia = ca.valor(CRITERIO_SUBRASANTE_V4)
+    if referencia not in REFERENCIAS_V4:
+        raise DatoInvalidoError(
+            CRITERIO_SUBRASANTE_V4, valor=referencia, id_punto=punto.id,
+            motivo="la subrasante de V4 es una de "
+                   + ", ".join(f"«{r}»" for r in REFERENCIAS_V4))
+    perfil = punto.opciones.perfil_via
+    if (referencia == REFERENCIA_V4_CRUCE or perfil is None
+            or not perfil.puntos):
+        return (punto.cota_subrasante,
+                "columna cota_subrasante del CSV (Sec. 1.2): el cruce con el "
+                "eje de la via", None)
+    s0, z0 = min(perfil.puntos)
+    e_paq = punto.cota_rasante - punto.cota_subrasante
+    return (z0 - e_paq,
+            f"calzada mas cercana al agua embalsada: primer punto del perfil "
+            f"de la via ('perfil_via_sobre_conducto'), a {s0:.2f} m de la "
+            f"boca de entrada, rasante {z0:.3f} msnm menos el paquete del "
+            f"punto ({e_paq:.3f} m); criterio '{CRITERIO_SUBRASANTE_V4}' [A] "
+            f"= {REFERENCIA_V4_VIA}", s0)
+
+
 def alturas_relleno_del_perfil(*, punto: PuntoCritico, material: Material,
                                seccion: Seccion) -> Tuple[float, float]:
     """
@@ -2805,7 +2859,13 @@ def v4_carga_entrada(*, punto: PuntoCritico,
     HW = hw_del_resguardo(punto=punto, resultado=resultado)
     con_caja = not abs(HW - resultado.HW) <= TOL_UMBRAL_NORMATIVO
     HW_cota = entrada.valor + HW
-    admisible = punto.cota_subrasante - resguardo_m
+    # --- arreglos de fallas, punto 1 --- con el perfil de la via, la
+    # subrasante de la calzada junto al embalse ('subrasante_referencia_v4').
+    subrasante, procedencia_sub, s_sub = subrasante_de_v4(punto)
+    del_perfil = s_sub is not None
+    relaja = del_perfil and (subrasante > punto.cota_subrasante
+                             + TOL_UMBRAL_NORMATIVO)
+    admisible = subrasante - resguardo_m
 
     cumple = HW_cota <= admisible + TOL_UMBRAL_NORMATIVO
     # --- losa portante --- la excepcion CONDICIONADA (`excepcion_losa_portante`):
@@ -2853,9 +2913,16 @@ def v4_carga_entrada(*, punto: PuntoCritico,
                           "M4, carga a la entrada del control que GOBIERNA "
                           "(entrada o salida, el mayor de los dos)"),
                          cifras=CIFRAS_MAGNITUD),
-                Magnitud("cota_subrasante", punto.cota_subrasante, "msnm",
+                Magnitud("cota_subrasante", subrasante, "msnm",
+                         procedencia_sub if del_perfil else
                          "columna cota_subrasante del CSV (Sec. 1.2)",
-                         cifras=CIFRAS_MAGNITUD),
+                         cifras=CIFRAS_MAGNITUD))
+            + ((Magnitud("subrasante del cruce", punto.cota_subrasante,
+                         "msnm", "columna cota_subrasante del CSV (Sec. 1.2): "
+                         "el cruce con el eje, que V4 NO usa con el perfil "
+                         "de la via", cifras=CIFRAS_MAGNITUD),)
+               if del_perfil else ())
+            + (
                 Magnitud("CBR", punto.cbr_subrasante, "%",
                          "columna cbr_subrasante del CSV (Sec. 1.2)",
                          cifras=CIFRAS_PORCENTAJE),
@@ -2906,7 +2973,24 @@ def v4_carga_entrada(*, punto: PuntoCritico,
                         "de una avenida es la ANALOGIA que el criterio "
                         "'resguardo_HW_subrasante' declara como [N->]",
                 cita_id="MS.4.5.4",
-                clave_criterio=CRITERIO_RESGUARDO),),
+                clave_criterio=CRITERIO_RESGUARDO),)
+            + ((EleccionDeProyecto(
+                que_se_adopto="subrasante contra la que se mide el agua",
+                valor=REFERENCIA_V4_VIA,
+                entre=(f"{REFERENCIA_V4_CRUCE}: {punto.cota_subrasante:.3f} "
+                       "msnm",
+                       f"{REFERENCIA_V4_VIA}: {subrasante:.3f} msnm"),
+                de_donde=f"el criterio '{CRITERIO_SUBRASANTE_V4}' [A] y el "
+                         "perfil de la via sobre el conducto que la obra "
+                         "declara",
+                por_que="el resguardo protege la subrasante que el agua "
+                        "embalsada moja, y la calzada mas cercana al agua es "
+                        "la del extremo de entrada del perfil (con bombeo, "
+                        "su borde; con otra calzada antes del eje, esa "
+                        "calzada)",
+                cita_id="MS.4.5.4",
+                clave_criterio=CRITERIO_SUBRASANTE_V4),)
+               if del_perfil else ()),
             # V4 es la SEGUNDA de las dos verificaciones que llevan la
             # advertencia de §15.6.3; la que aquel apartado nombra es V4b, que
             # desde T-10 emite `PasoDeMemoria` (F5.V4b, verbo DEFINE: el rango
@@ -2933,6 +3017,17 @@ def v4_carga_entrada(*, punto: PuntoCritico,
                  "relajacion general: sin una de las tres, V4 se verifica "
                  "como siempre. ")
                 if exceptuado else "")
+            + ((f"SUBRASANTE DE LA CALZADA JUNTO AL EMBALSE "
+                f"('{CRITERIO_SUBRASANTE_V4}' = {REFERENCIA_V4_VIA}): "
+                f"{subrasante:.3f} msnm, MAS ALTA que la del cruce con el eje "
+                f"({punto.cota_subrasante:.3f} msnm); V4 admite "
+                f"{subrasante - punto.cota_subrasante:.3f} m mas de agua que "
+                "en el cruce. Vale con la hipotesis del criterio: esa calzada "
+                "CONFINA el embalse y el agua llega a las de mas alla solo "
+                "por el conducto. Si el terreno deja que el embalse rodee "
+                "esa calzada por debajo del nivel del agua, la hipotesis no "
+                f"vale: declarar '{REFERENCIA_V4_CRUCE}'. ")
+               if relaja else "")
             + _nota_de_alcance(
                 punto, "la subrasante de la VIA, con su resguardo por CBR"),
         ),

@@ -326,7 +326,8 @@ from src.modulos.M5_verificaciones import (CRITERIO_PENDIENTE_MAXIMA,
                                        limites_de_pendiente,
                                        losa_portante_declarada,
                                        perfil_de_cobertura,
-                                       resguardo_por_cbr)
+                                       resguardo_por_cbr,
+                                       subrasante_de_v4)
 from src.tolerancias import COS_ESVIAJE_MIN, TOL_UMBRAL_NORMATIVO
 from src.normativa import registro as _registro
 
@@ -776,7 +777,13 @@ def tamizado_rasante(*, punto: PuntoCritico, material: Material,
     perfil = perfil_de_cobertura(punto)
     ajuste = 0.0 if perfil is None else perfil.ajuste_m
     por_recubrimiento = clave + h_rec + e_paq + ajuste
-    por_resguardo = entrada + HW + resguardo + e_paq
+    # --- arreglos de fallas, punto 1 --- la condicion del resguardo con la
+    # MISMA subrasante que V4 (`M5.subrasante_de_v4`): con el perfil de la
+    # via, la de la calzada junto al embalse, expresada en la rasante del
+    # cruce con `ajuste_resguardo` = subrasante del cruce - la de V4.
+    subrasante_v4, procedencia_v4, s_v4 = subrasante_de_v4(punto)
+    ajuste_resguardo = punto.cota_subrasante - subrasante_v4
+    por_resguardo = entrada + HW + resguardo + e_paq + ajuste_resguardo
     # --- losa portante --- la losa superior del marco soporta el pavimento:
     # la clave puede alcanzar la subrasante y entrar en el paquete (no
     # asomar sobre la rasante), y con el agua bajo el techo interior el
@@ -846,6 +853,9 @@ def tamizado_rasante(*, punto: PuntoCritico, material: Material,
         alcanza_cobertura_adoptada=alcanza_cobertura,
         perfil=perfil,
         ajuste_perfil_m=ajuste,
+        ajuste_resguardo_m=ajuste_resguardo,
+        subrasante_v4=None if s_v4 is None else subrasante_v4,
+        procedencia_subrasante_v4="" if s_v4 is None else procedencia_v4,
         losa_portante=losa_portante,
         resguardo_exceptuado=resguardo_exceptuado,
     )
@@ -960,6 +970,10 @@ def g1_rasante_congelada(tamizado: TamizadoRasante) -> Verificacion:
     if tamizado.perfil is not None:
         formula += ("; con el perfil de la via, cota_clave + ajuste, ajuste = "
                     "cota_rasante - min(z(s) + S s)")
+    if tamizado.subrasante_v4 is not None:
+        formula += ("; el resguardo con la subrasante de V4, + "
+                    "ajuste_resguardo = cota_subrasante - subrasante de la "
+                    "calzada junto al embalse")
     if tamizado.losa_portante:
         formula += ("; losa portante: la cobertura exigible es cota_clave "
                     "(+ ajuste) <= cota_rasante, sin e_paquete")
@@ -999,7 +1013,15 @@ def g1_rasante_congelada(tamizado: TamizadoRasante) -> Verificacion:
                             "(agua bajo el techo interior, ver V4)"
                             if tamizado.resguardo_exceptuado else ""),
                          cifras=CIFRAS_MAGNITUD))
-            + _magnitudes_del_perfil(tamizado),
+            + _magnitudes_del_perfil(tamizado)
+            + ((Magnitud("subrasante de V4", tamizado.subrasante_v4, "msnm",
+                         tamizado.procedencia_subrasante_v4,
+                         cifras=CIFRAS_MAGNITUD),
+                Magnitud("ajuste_resguardo", tamizado.ajuste_resguardo_m,
+                         "m", "subrasante del cruce menos la de V4: lo que la "
+                         "condicion del resguardo suma a la rasante del "
+                         "cruce", cifras=CIFRAS_MAGNITUD))
+               if tamizado.subrasante_v4 is not None else ()),
             resultado=Magnitud("cota_rasante_min", tamizado.cota_rasante_min,
                                "msnm",
                                f"gobierna la condicion "

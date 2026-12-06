@@ -2267,6 +2267,10 @@ _META_CRITERIOS: Dict[str, _Meta] = {
     # lineal, resortes de Winkler o la envolvente); lo lee
     # `M8.apoyos_del_portico`.
     "reaccion_suelo_portico": _Meta(unidad="-"),
+    # --- arreglos de fallas, punto 1 --- contra que subrasante mide V4 con
+    # el perfil de la via; lo leen `M5.subrasante_de_v4` (V4 y el tamizado
+    # de 7.A).
+    "subrasante_referencia_v4": _Meta(unidad="-"),
     "predimensionamiento_cabezal": _Meta(unidad="m y adimensional (reglas)"),
     "relleno_max_contraste_acpa_m": _Meta(
         unidad="m",

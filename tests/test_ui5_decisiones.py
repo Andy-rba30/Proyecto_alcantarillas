@@ -1387,7 +1387,9 @@ def test_4_el_barrido_cubre_los_141_y_censa_lo_que_no_barre(candidatos):
     # ventana por campo); ficha TPE-01.
     # 178 al integrar Winkler (claude/winkler, paso 5):
     # 'reaccion_suelo_portico'.
-    assert len(por_clave) == len(ca.CRITERIOS) == 178
+    # 179 con los arreglos de fallas (punto 1): 'subrasante_referencia_v4'
+    # (cruce_con_el_eje | via_junto_al_embalse).
+    assert len(por_clave) == len(ca.CRITERIOS) == 179
     assert fuera == FILAS_FUERA_DE_SU_VENTANA
     assert {k for k, cs in por_clave.items() if not cs} == SIN_NADA_QUE_BARRER
     # Y el barrido no es de juguete: cada valor de archivo esta, y mas.

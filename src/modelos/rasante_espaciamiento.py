@@ -132,6 +132,7 @@ class TamizadoRasante:
     cota_por_recubrimiento: float         # msnm - cota clave + h_rec + e_paq
     cota_por_resguardo: float             # msnm - cota entrada + HW
                                           #        + resguardo(CBR) + e_paq
+                                          #        + ajuste_resguardo_m
     condicion_gobernante: CondicionRasante
     cota_entrada: float                   # msnm - fondo de la entrada
     cota_clave: float                     # msnm - cota entrada + D + espesor de pared
@@ -202,6 +203,16 @@ class TamizadoRasante:
     # rige (el agua queda bajo el techo interior).
     losa_portante: bool = False
     resguardo_exceptuado: bool = False
+    # --- arreglos de fallas, punto 1 --- La subrasante contra la que V4 mide
+    # el agua ('subrasante_referencia_v4' [A], `M5.subrasante_de_v4`): con
+    # el perfil de la via, la de la calzada junto al embalse. La condicion
+    # del resguardo se expresa en la rasante del cruce sumandole
+    # `ajuste_resguardo_m` = subrasante del cruce - subrasante de V4 (cero
+    # sin perfil o con «cruce_con_el_eje»; negativo si la calzada junto al
+    # embalse es mas alta que el cruce). Es la misma referencia que V4.
+    ajuste_resguardo_m: float = 0.0
+    subrasante_v4: Optional[float] = None
+    procedencia_subrasante_v4: str = ""
 
     @property
     def delta_rasante_cm(self) -> float:
