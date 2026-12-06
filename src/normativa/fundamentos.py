@@ -3459,7 +3459,12 @@ PORTICO_MARCO = _fundamento(
            "AASHTO_LRFD_9.5.12.7.3",
            "AASHTO_LRFD_9.12.11.2.1#DISTRIBUCION",   # paso 3
            "AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION",
-           "AASHTO_LRFD_9.9.7.2.3#LUZ"),
+           "AASHTO_LRFD_9.9.7.2.3#LUZ",
+           "AASHTO_LRFD_9.C12.11.2.3#REFINADO",      # paso 5: Winkler
+           "AASHTO_LRFD_9.C12.11.2.3#IN_SITU",
+           "AASHTO_LRFD_9.5.4.2.5",
+           "AASHTO_LRFD_9.C5.4.2.4#EC",
+           "MS.14.1.1#FIGURA_14_1"),
     que_pasa_si_no_se_hace=(
         "La Familia C sale sin acero: el expediente llegaba al "
         "dimensionamiento hidraulico del marco y a una demanda de "

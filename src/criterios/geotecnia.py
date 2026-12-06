@@ -47,6 +47,77 @@ CRITERIOS: Dict[str, Criterio] = {
         ),
     ),
 
+    # --- paso 5 --- Como se apoya la losa inferior del portico del marco:
+    # la reaccion lineal de siempre, los resortes de Winkler o la envolvente
+    # de los dos. Lo consume `M8.apoyos_del_portico`, de expediente.
+    "reaccion_suelo_portico": Criterio(
+        valor="envolvente",
+        nivel=NIVEL_EXPEDIENTE,
+        etiqueta="A",
+        forma=FORMA_CATEGORIA,
+        #   rigida       la reaccion del suelo LINEAL bajo la losa inferior,
+        #       que equilibra fuerza y momento (uniforme con la carga
+        #       centrada): «typical designs assume a uniform pressure
+        #       distribution» (C12.11.2.3) y el ejemplo de MnDOT §12.5. Es el
+        #       portico hasta el paso 4.
+        #   envolvente   el portico se arma con la envolvente de la reaccion
+        #       lineal y de los resortes de Winkler con el k bajo y el k alto
+        #       (cada combinacion de C12.11.2.1 se corre con los tres apoyos).
+        #   winkler      solo los resortes, con el k bajo y el alto: el
+        #       «refined analysis» de C12.11.2.3, que pide las propiedades
+        #       del suelo IN SITU.
+        sensibilidad=("rigida", "envolvente", "winkler"),
+        concepto="Como se apoya la losa inferior del portico del marco: la "
+                 "reaccion lineal del suelo (rigida), los resortes de "
+                 "Winkler con el k bajo y el alto (winkler) o la envolvente "
+                 "de los tres apoyos (envolvente)",
+        justificacion="Decide con que apoyo se analiza y se arma el portico "
+                      "del marco. AASHTO dice que el diseño tipico supone "
+                      "una presion uniforme bajo la losa inferior y que un "
+                      "analisis refinado con la rigidez real del suelo da "
+                      "presiones que bajan el cortante y el momento de esa "
+                      "losa (C12.11.2.3, cita "
+                      "AASHTO_LRFD_9.C12.11.2.3#REFINADO), pero que ese "
+                      "analisis pide las propiedades del suelo in situ "
+                      "(cita AASHTO_LRFD_9.C12.11.2.3#IN_SITU). El proyecto "
+                      "no las tiene: el estudio de suelos no trae ensayo de "
+                      "placa ni capacidad admisible, y el k sale del CBR por "
+                      "la correlacion del Manual de Suelos (Figura 14.1, "
+                      "cita MS.14.1.1#FIGURA_14_1), aplicada por analogia "
+                      "[N->] al suelo bajo la losa: el k bajo con el terreno "
+                      "natural mas debil ('cbr_fundacion_natural_min_pct' "
+                      "[S], C-4) y el k alto con el reemplazo de cantera "
+                      "('cbr_material_reemplazo_pct' [S]). Es un k de placa "
+                      "de 30 in, sin la correccion por el ancho de la losa, "
+                      "de un CBR de laboratorio compactado al 95 %, y en C-3 "
+                      "y C-4 el suelo en sitio esta sobre su limite liquido: "
+                      "el k real puede estar por debajo del bajo. Por eso el "
+                      "proyecto adopta la envolvente: la reaccion lineal es "
+                      "el limite de los resortes cuando k tiende a cero "
+                      "(sin la deformacion por cortante, que no lleva) y "
+                      "cubre ese tramo, y los resortes cubren las secciones "
+                      "donde la reaccion concentrada bajo las paredes pide "
+                      "mas que la uniforme (el momento en el centro de las "
+                      "paredes y en las caras de la losa superior, y el "
+                      "cortante en la cabeza de las paredes, con el modelo "
+                      "contrastado con SAP2000). Con la envolvente los "
+                      "resortes no pueden bajar ningun armado: solo subirlo",
+        fuente="AASHTO LRFD 9a ed., C12.11.2.3, pag. impresa 12-71 y 12-72 "
+               "(PDF 1709 y 1710; citas AASHTO_LRFD_9.C12.11.2.3#REFINADO y "
+               "#IN_SITU); Manual de Suelos (MTC), num. 14.1.1, Figura 14.1, "
+               "pag. impresa 216 (PDF 217; cita MS.14.1.1#FIGURA_14_1)",
+        reemplazado_por="Un k medido en el fondo de excavacion de cada obra "
+                        "(ensayo de placa, ASTM D 1196 / AASHTO T 222), con "
+                        "el que «winkler» es el analisis refinado que "
+                        "C12.11.2.3 admite",
+        resolucion=Libre(
+            que_lo_fija="el proyectista: es la hipotesis con que se apoya el "
+                        "portico, y la fuente solo dice que el analisis "
+                        "refinado pide el suelo in situ",
+            dominio="una de las tres opciones de la ventana",
+        ),
+    ),
+
     "c_phi_fundacion": Criterio(
         # --- T-7b --- TIENE CONSUMIDOR: `M9.ensamble_estabilidad` (portante
         # y deslizamiento). Sigue VACIO: son datos del estudio de suelos y el

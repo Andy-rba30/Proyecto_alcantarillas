@@ -1379,7 +1379,9 @@ def test_4_el_barrido_cubre_los_141_y_censa_lo_que_no_barre(candidatos):
     # 174 desde generalizar-opciones-obra (2026-12-03):
     # 'busqueda_alternativas_obra' (desactivada | activa) y
     # 'n_barriles_max_obra' (3).
-    assert len(por_clave) == len(ca.CRITERIOS) == 174
+    # 175 desde el paso 5 (Winkler): 'reaccion_suelo_portico' (rigida |
+    # envolvente | winkler), con su ventana que barrer.
+    assert len(por_clave) == len(ca.CRITERIOS) == 175
     assert fuera == FILAS_FUERA_DE_SU_VENTANA
     assert {k for k, cs in por_clave.items() if not cs} == SIN_NADA_QUE_BARRER
     # Y el barrido no es de juguete: cada valor de archivo esta, y mas.

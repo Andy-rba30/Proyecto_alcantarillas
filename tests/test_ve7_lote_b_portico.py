@@ -462,7 +462,8 @@ def test_d3_los_dos_casos_del_relleno_sumergido_a_mano(a01):
                                              rel=REL_CONVERSION)
     casos = dict(d.casos)
     assert M8.CASO_EV_SUM in casos and M8.CASO_WA_SUP in casos
-    sumergidas = [e for e in d.envolventes if e[0].endswith(M8.SUFIJO_SUMERGIDO)]
+    # --- paso 5 --- con los resortes, el sufijo del apoyo va detras.
+    sumergidas = [e for e in d.envolventes if M8.SUFIJO_SUMERGIDO in e[0]]
     assert len(sumergidas) == len(d.envolventes) // 2
 
 
