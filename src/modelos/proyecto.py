@@ -21,6 +21,7 @@ if TYPE_CHECKING:  # solo anotaciones (cadenas con `from __future__`)
     from src.modelos.base import CategoriaTR, Familia, PuntoCritico
     from src.modelos.conducto import Material, Seccion
     from src.modelos.hidraulica import ResultadoHidraulico
+    from src.modelos.hidrologia import TransitoPorEmbalse
     from src.modelos.memoria import PasoDeMemoria
 
 # ===========================================================================
@@ -271,6 +272,11 @@ class ResultadoPunto:
     # alternativa anterior a la adoptada, en el orden en que se probaron
     # (`MD.disenar_punto`). Vacio sin busqueda.
     alternativas_descartadas: Tuple[str, ...] = ()
+    # --- almacenamiento-terraplen (ficha TPE-01) --- Con el transito por
+    # embalse declarado ('almacenamiento_aguas_arriba'), el de la seccion
+    # adoptada: el caudal con que se dimensiono (`Q_adoptado_m3s`, el mismo
+    # `resultado_hidraulico.Q`) y hasta donde sube el agua. None sin el.
+    transito: Optional["TransitoPorEmbalse"] = None
 
     @property
     def y_sobre_D(self) -> Optional[float]:

@@ -761,6 +761,13 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # la columna `subareas` del CSV de cuencas, que esta corrida no
         # trae. Lo mide `tests/test_ve7_lote_b_subareas.py`.
         "FH.C_SUBAREAS",
+        # --- almacenamiento-terraplen (ficha TPE-01) --- el hidrograma de
+        # entrada y el transito por embalse solo salen con
+        # 'almacenamiento_aguas_arriba' = «transito_por_embalse» y una
+        # obra A con `curva_cota_volumen`; el valor de archivo es
+        # «sin_almacenamiento». Los mide `tests/test_transito_embalse.py`,
+        # que lee la memoria del punto (paso 1b.9 y 1b.10).
+        "FH.HIDROGRAMA_DE_ENTRADA", "FH.TRANSITO_POR_EMBALSE",
     }
     declarados = set(F.FUNDAMENTOS)
     huerfanos = declarados - emitidos - del_bloque_fijo - sin_alcanzar

@@ -1949,6 +1949,85 @@ H_RM_CAUDAL = _fundamento(
         "fuente."),
 )
 
+# --- almacenamiento-terraplen (2026-12-06) --- El hidrograma de entrada y el
+# transito por embalse al pie del terraplen, con
+# 'almacenamiento_aguas_arriba' = «transito_por_embalse» [A].
+H_HIDROGRAMA_DE_ENTRADA = _fundamento(
+    id="FH.HIDROGRAMA_DE_ENTRADA",
+    fase=FH,
+    que_paso=("Hidrograma de entrada al embalse del pie del terraplen: "
+              "hietograma de bloques alternos con la lluvia neta C·P, "
+              "convolucionado con el hidrograma unitario triangular del SCS"),
+    por_que=(
+        "El metodo racional da un caudal pico y no un volumen, y el "
+        "almacenamiento aguas arriba de la obra se juzga con volumen: hace "
+        "falta el hidrograma de la tormenta. Se arma con las dos piezas que "
+        "el Manual de Hidrologia describe para eso. La lluvia de cada "
+        "intervalo sale de la MISMA curva intensidad-duracion del caudal "
+        "racional simple (el modificado, que reduce la lluvia por area, no "
+        "se transita), ordenada en bloques alternos con el mayor al centro de la "
+        "tormenta; la lluvia neta de cada bloque es C·P, con el mismo C del "
+        "racional, de modo que el volumen de escorrentia es el que el "
+        "racional supone. El hidrograma unitario es el triangular del SCS, "
+        "con el retardo tp = 0.6·tc, el tiempo al pico Tp = D/2 + tp, la "
+        "recesion 1.67·Tp y el caudal pico de la formula (37). El pico del "
+        "hidrograma no se escala al del racional: escalarlo le quitaria "
+        "volumen al embalse, que es el lado inseguro."),
+    verbo=Verbo.DEFINE,
+    citas=("MC_HHD.3.10.1#INTERVALOS",      # DEFINICION
+           "MC_HHD.3.10.1#PROFUNDIDADES",   # DEFINICION
+           "MC_HHD.3.10.1#BLOQUES",         # DEFINICION
+           "MC_HHD.3.12.3.2a#PROPAGACION",  # DEFINICION
+           "MC_HHD.3.12.3.2a#CAUDAL_PICO",  # DEFINICION, formula (37)
+           "MC_HHD.3.12.3.2a#RETARDO",      # APROXIMACION
+           "MC_HHD.3.12.3.2a#TIEMPO_AL_PICO",  # DEFINICION, formula (38)
+           "MC_HHD.3.12.3.2a#RECESION",     # APROXIMACION
+           "MC_HHD.3.12.3.2a#AREA",         # el rango del metodo
+           "HEC22.10.6#HIDROGRAMA"),        # DEFINICION
+    que_pasa_si_no_se_hace=(
+        "Sin hidrograma no hay volumen que almacenar: el pico del racional "
+        "entra entero al conducto aunque el terreno aguas arriba guarde "
+        "parte de la tormenta, que es como el proyecto diseñaba hasta esta "
+        "rama (el nivel de aguas arriba fijo, criterio "
+        "'remanso_derecho_via')."),
+)
+
+H_TRANSITO_POR_EMBALSE = _fundamento(
+    id="FH.TRANSITO_POR_EMBALSE",
+    fase=FH,
+    que_paso=("Transito del hidrograma por el embalse al pie del terraplen "
+              "(piscina nivelada, indicacion de almacenamiento o Puls "
+              "modificado) con la curva cota-volumen de la obra y la curva "
+              "de descarga del conducto"),
+    por_que=(
+        "El terraplen de la via cierra el valle y el agua que la "
+        "alcantarilla no deja pasar se almacena aguas arriba: el caudal que "
+        "sale por el conducto es menor que el que llega. HEC-22 resuelve ese "
+        "almacenamiento con la ecuacion de continuidad discretizada (10.45), "
+        "la indicacion de almacenamiento o Puls modificado, con el "
+        "hidrograma de entrada, la relacion cota-volumen del embalse y la "
+        "relacion cota-caudal de la salida; el volumen maximo da la cota "
+        "maxima del agua. Aqui la salida es la propia alcantarilla: su "
+        "curva de descarga es la carga HW de M4 para cada caudal, con "
+        "descarga libre (sin tirante del receptor), que hace desaguar mas a "
+        "la obra y atenuar menos al embalse. La cota maxima se compara con "
+        "la cota de afectacion aguas arriba: una reduccion que inunde por "
+        "encima no se aprovecha. Y como el caudal que sale depende de la "
+        "seccion, el transito se repite con cada seccion que la progresion "
+        "prueba, que es el procedimiento iterativo que HEC-22 describe para "
+        "el diseño con detencion."),
+    verbo=Verbo.DEFINE,
+    citas=("HEC22.10.5#PULS",                    # DEFINICION
+           "HEC22.10.6#ALMACENAMIENTO_MAXIMO",   # DEFINICION
+           "HEC22.10.6#HIDROGRAMA",              # DEFINICION
+           "HDS5_3ED.2.2.5a#COTA_DE_DANO"),      # PERMISO: la cota de daño
+    que_pasa_si_no_se_hace=(
+        "El agua antes de la obra se trata como un nivel fijo y todo el pico "
+        "entra al conducto: la seccion sale de un caudal que el terreno no "
+        "deja llegar entero, que en la validacion con HEC-HMS sobrepasaba "
+        "el que sale del embalse en 17 de 18 obras por mas del 10 %."),
+)
+
 
 # ===========================================================================
 # Lo que NO tiene fundamento, y por que. Censo, no omision.

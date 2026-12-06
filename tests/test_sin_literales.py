@@ -1020,7 +1020,9 @@ CENSO_DE_MARCAS = {
     # dimension declarada del cabezal (rechaza una cota tecleada por altura).
     # 12 -> 13 en T-7b: `ANCHO_DERECHO_VIA_MAX_M`, el techo fisico del ancho
     # del derecho de via declarado (rechaza un ancho tecleado en otra unidad).
-    "src/dominios.py": 13,
+    # 13 -> 15 en almacenamiento-terraplen (TPE-01): `SEGUNDOS_POR_MINUTO` y
+    # `MILIMETROS_POR_CM`, dos conversiones de unidad del hidrograma.
+    "src/dominios.py": 15,
     # UNA sola: `CIFRAS_MAGNITUD = 3`, los decimales con que la traza de la
     # memoria imprime una magnitud (§4.4). Es de la misma naturaleza que los
     # `FMT_*` de M11 --- cuantos decimales se escriben, no cuanto vale nada ---

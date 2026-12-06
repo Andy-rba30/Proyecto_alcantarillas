@@ -1636,6 +1636,9 @@ línea que se pueda romper.
 
 | id de la cita | Numeral | Título literal del numeral | Página | Carácter | Verificada |
 |---|---|---|---|---|---|
+| `HEC22.10.5#PULS` | 10.5, Ec. (10.45) | «10.5 Storage Routing» | pág. impresa **225** · PDF 257 | definicion | 2026-12-06 · ambos |
+| `HEC22.10.6#ALMACENAMIENTO_MAXIMO` | 10.6 | «10.6 Detention Design Procedure» | pág. impresa **227** · PDF 259 | definicion | 2026-12-06 · texto |
+| `HEC22.10.6#HIDROGRAMA` | 10.6 | «10.6 Detention Design Procedure» | pág. impresa **227** · PDF 259 | definicion | 2026-12-06 · texto |
 | `HEC22.5.1.1#T5_1` | 5.1.1, Tabla 5.1 | «5.1.1 Design Frequency and Spread» | pág. impresa **38** · PDF 70 | recomendacion | 2026-12-02 · texto |
 | `HEC22.5.2.2#PENDIENTE` | 5.2.2 | «5.2.2 Longitudinal Grade» | pág. impresa **40** · PDF 72 | recomendacion | 2026-12-02 · texto |
 | `HEC22.5.3.1#EC_5_2` | 5.3.1, Ec. (5.2) | «5.3.1 Capacity Relationship» | pág. impresa **47** · PDF 79 | definicion | 2026-12-02 · ambos |
@@ -1643,6 +1646,12 @@ línea que se pueda romper.
 | `HEC22.5.3.1#T5_3` | 5.3.1, Tabla 5.3 | «5.3.1 Capacity Relationship» | pág. impresa **47** · PDF 79 | definicion | 2026-12-02 · texto |
 | `HEC22.5.3.1#T5_3_SEDIMENTO` | 5.3.1, Tabla 5.3, nota «*» | «5.3.1 Capacity Relationship» | pág. impresa **47** · PDF 79 | recomendacion | 2026-12-02 · texto |
 | `HEC22.7.4.2#PASO_3` | 7.4.2, paso 3 | «7.4.2 Inlet Spacing on Continuous Grades» | pág. impresa **116** · PDF 148 | recomendacion | 2026-12-02 · texto |
+
+> **`HEC22.10.5#PULS`** — La Ec. (10.45), en la imagen de la pag. impresa 226 (PDF 258): ΔS/Δt = (I1 + I2)/2 − (O1 + O2)/2, con «Subscripts 1 and 2 refer to the beginning and end of the time interval, respectively». La lista de variables de la fuente rotula I y O en «ft3 (m3)»; son caudales (la Figura 10.29 los grafica como «Flow»). Despejada para el final del intervalo es la forma de la indicacion de almacenamiento: 2S2/Δt + O2 = I1 + I2 + 2S1/Δt − O1.
+
+> **`HEC22.10.6#ALMACENAMIENTO_MAXIMO`** — Con la curva cota-volumen de la obra el volumen maximo da la cota maxima del embalse, que el proyecto compara con la cota de afectacion aguas arriba: una reduccion que inunde por encima no se aprovecha.
+
+> **`HEC22.10.6#HIDROGRAMA`** — Es la entrada del transito en este proyecto: el hietograma de bloques alternos (MC_HHD num. 3.10.1) con la lluvia neta C·P, convolucionado con el hidrograma triangular del SCS (MC_HHD num. 3.12.3.2 a).
 
 > **`HEC22.5.1.1#T5_1`** — La Tabla 5.1 da EJEMPLOS, no exigencias: «Shoulder», «Shoulder + 3 ft» y «1/2 Driving Lane» segun la clase de via y la velocidad. El ancho admisible de inundacion es eleccion del proyectista (criterio 'seccion_bordillo'); la Fase 10 lo imprime con esta cita para que se vea de que tipo de decision es.
 
@@ -1679,6 +1688,9 @@ línea que se pueda romper.
 
 | id de la cita | Numeral | Título literal del numeral | Página | Carácter | Verificada |
 |---|---|---|---|---|---|
+| `MC_HHD.3.10.1#BLOQUES` | 3.10.1 | «Método del Bloque Alterno» | pág. impresa **41** · PDF 44 | definicion | 2026-12-06 · texto |
+| `MC_HHD.3.10.1#INTERVALOS` | 3.10.1 | «Método del Bloque Alterno» | pág. impresa **41** · PDF 44 | definicion | 2026-12-06 · texto |
+| `MC_HHD.3.10.1#PROFUNDIDADES` | 3.10.1 | «Método del Bloque Alterno» | pág. impresa **41** · PDF 44 | definicion | 2026-12-06 · texto |
 | `MC_HHD.3.11#T07` | 3.11 | «Precipitación total y efectiva» | pág. impresa **47** · PDF 50 | definicion | 2026-11-17 · texto |
 | `MC_HHD.3.12.2` | 3.12.2 | ESTIMACIÓN DE CAUDALES › «Método Racional» | pág. impresa **49** · PDF 52 | definicion | 2026-11-11 · ambos |
 | `MC_HHD.3.12.2#AREA` | 3.12.2 | ESTIMACIÓN DE CAUDALES › «Método Racional» | pág. impresa **49** · PDF 52 | aproximacion | 2026-11-11 · texto |
@@ -1691,6 +1703,11 @@ línea que se pueda romper.
 | `MC_HHD.3.12.2.1#P` | 3.12.2.1 | «Método Racional Modificado» | pág. impresa **52** · PDF 55 | definicion | 2026-11-17 · ambos |
 | `MC_HHD.3.12.2.1#TC` | 3.12.2.1 | «Método Racional Modificado» | pág. impresa **51** · PDF 54 | aproximacion | 2026-11-11 · ambos |
 | `MC_HHD.3.12.3.2a#AREA` | 3.12.3.2 a) | «Hidrogramas sintéticos» | pág. impresa **56** · PDF 59 | recomendacion | 2026-11-17 · texto |
+| `MC_HHD.3.12.3.2a#CAUDAL_PICO` | 3.12.3.2 a), formula (37) | «Hidrogramas sintéticos» | pág. impresa **55** · PDF 58 | definicion | 2026-12-06 · ambos |
+| `MC_HHD.3.12.3.2a#PROPAGACION` | 3.12.3.2 a) | «Hidrogramas sintéticos» | pág. impresa **55** · PDF 58 | definicion | 2026-12-06 · texto |
+| `MC_HHD.3.12.3.2a#RECESION` | 3.12.3.2 a) | «Hidrogramas sintéticos» | pág. impresa **55** · PDF 58 | aproximacion | 2026-12-06 · ambos |
+| `MC_HHD.3.12.3.2a#RETARDO` | 3.12.3.2 a) | «Hidrogramas sintéticos» | pág. impresa **55** · PDF 58 | aproximacion | 2026-12-06 · texto |
+| `MC_HHD.3.12.3.2a#TIEMPO_AL_PICO` | 3.12.3.2 a), formula (38) | «Hidrogramas sintéticos» | pág. impresa **55** · PDF 58 | definicion | 2026-12-06 · ambos |
 | `MC_HHD.3.12.3.2b#AREA` | 3.12.3.2 b) | «Hidrogramas sintéticos» | pág. impresa **58** · PDF 61 | aproximacion | 2026-11-17 · texto |
 | `MC_HHD.3.12.4` | 3.12.4 | «Sistema de Modelamiento Hidrológico (HMS-Hydrologic Modeling System)» | pág. impresa **58** · PDF 61 | definicion | 2026-11-17 · texto |
 | `MC_HHD.3.12.5#G` | 3.12.5 | «Otras Metodologías» | pág. impresa **63** · PDF 66 | definicion | 2026-08-28 · ambos |
@@ -1786,6 +1803,12 @@ línea que se pueda romper.
 | `MC_HHD.LAMINA_04#DENTELLON` | Anexos, Lámina Nº 04 | «DE ALIVIADERO CON DISIPADOR DE ENERGÍA» | pág. impresa **210** · PDF 213 | definicion | 2026-11-12 · ambos |
 | `MC_HHD.LAMINA_05` | Anexos, Lámina Nº 05 | «ALCANTARILLA  CON  ENROCADO» | pág. impresa **211** · PDF 214 | definicion | 2026-11-12 · ambos |
 
+> **`MC_HHD.3.10.1#BLOQUES`** — Con un numero par de bloques el «centro» es el bloque que empieza en Td/2 (lectura del proyecto; HEC-HMS pone el mayor a las 12:00 con Td = 24 h). El segundo va a la derecha, el tercero a la izquierda, y asi.
+
+> **`MC_HHD.3.10.1#INTERVALOS`** — El intervalo ∆t y la duracion total Td no los fija el numeral: son el criterio 'hietograma_de_transito' [A] (1 min y 24 h, los de la validacion con HEC-HMS).
+
+> **`MC_HHD.3.10.1#PROFUNDIDADES`** — La curva intensidad-duracion es la MISMA del caudal racional: la del criterio 'relacion_intensidad_duracion' (Dick y Peschke en el proyecto, num. 3.8.1, ec. 16) con la P24 del periodo de retorno de diseño. La profundidad de cada duracion k·∆t sale directamente de Pd; la diferencia entre dos sucesivas es el bloque.
+
 > **`MC_HHD.3.11#T07`** — Titulo de la Tabla Nº 07 (pag. impresa 47, PDF 50), que sigue: «(condiciones antecedentes de humedad II, Ia = 0.2s)». La remite la pag. impresa 46: «Los valores de CN para varios tipos de uso de la tierra en estos tipos de suelos se muestran en la Tabla Nº 07». El programa NO la transcribe: el numero de curva de cada cuenca es un dato del estudio hidrologico (columna CN del CSV de cuencas, [S]), leido en esta tabla por grupo hidrologico de suelo y uso de la tierra.
 
 > **`MC_HHD.3.12.2`** — Ecuacion (28). Las unidades estan en la pag. impresa 50 (PDF 53): Q «Descarga máxima de diseño (m3/s)», C «Coeficiente de escorrentía (Ver Tabla Nº 08)», I «Intensidad de precipitación máxima horaria (mm/h)», A «Área de la cuenca (Km2).» El 0,278 es 1/3.6, la conversion de mm/h·km² a m³/s: es el mismo cociente que el num. 4.1.2.1 b) escribe como C·I·A/3.6. El numeral NO trae ejemplo numerico.
@@ -1809,6 +1832,16 @@ línea que se pueda romper.
 > **`MC_HHD.3.12.2.1#TC`** — Ecuacion (30), apartado «A) Tiempo de Concentración (Tc)», vista en imagen: Tc = 0.3 · (L / S^0.25)^0.76, con «L= Longitud del cauce mayor (km)» y «S= Pendiente promedio del cauce mayor (m/m)»; Tc sale en HORAS (lo dicen el rango de arriba y el apartado B). Es la formula de Temez, y vive AQUI y no en la Tabla Nº 05. El rango de area y de Tc es el del metodo racional modificado entero, del que esta formula es una pieza. Por debajo de 10 km2 el proyecto toma SOLO la formula del tiempo de concentracion (y el K de MC_HHD.3.12.2.1#K, segun el criterio 'coeficiente_uniformidad_temez') y le aplica ese rango como validez; desde VE-2, de 10 a 770 km2 el caudal se calcula con el metodo ENTERO (ficha VE2-F) y este rango acota el metodo.
 
 > **`MC_HHD.3.12.3.2a#AREA`** — Apartado «a)  Hidrograma sintético triangular del SCS» (abre en la pag. impresa 55, PDF 58). El programa NO implementa este metodo: se nombra con su rango en el mensaje de una cuenca que el racional modificado no cubre.
+
+> **`MC_HHD.3.12.3.2a#CAUDAL_PICO`** — La formula (37) solo se lee en la imagen: qp = 2.08 A / Tp, con «A : es el área de drenaje en Km2» y «Tp : es el tiempo de ocurrencia del pico en horas», y el caudal «en m3/s.cm» (pag. impresa 55). Por milimetro de lluvia neta es 0.208 A / Tp.
+
+> **`MC_HHD.3.12.3.2a#PROPAGACION`** — Apartado «a) Hidrograma sintético triangular del SCS». La lluvia neta del proyecto es C·P por bloque, con el C del racional: el hidrograma equivale al racional en perdida (la validacion con HEC-HMS, corrida C, lo comprobo en 19 de 21 cuencas).
+
+> **`MC_HHD.3.12.3.2a#RECESION`** — En la imagen de la pagina la formula es «tr = 1.67T» y el subindice p de Tp no sale ni en el texto ni en la imagen; la figura Nº 06 (pag. impresa 56) rotula la recesion desde Tp. La base del triangulo es Tp + 1.67·Tp = 2.67·Tp.
+
+> **`MC_HHD.3.12.3.2a#RETARDO`** — tp es el «Tiempo de retardo (entre el centroide del hietograma y el pico de caudal) (h)» y tc el «Tiempo de concentración de la cuenca». Es el retardo que la validacion con HEC-HMS uso (0.6 Tc).
+
+> **`MC_HHD.3.12.3.2a#TIEMPO_AL_PICO`** — La formula (38) esta en la pag. impresa 56 (PDF 59) y solo se lee en la imagen: Tp = D/2 + tp, con «D: duración de la lluvia (h)». En el hidrograma de entrada D es el intervalo del hietograma.
 
 > **`MC_HHD.3.12.3.2b#AREA`** — Apartado «b) Método Hidrograma Unitario Sintético de Snyder» (abre en la pag. impresa 57, PDF 60). El programa NO lo implementa: se nombra con su rango en el mensaje de una cuenca de 770 km2 o mas, o con un tiempo de concentracion fuera de 0.25-24 h.
 
@@ -3845,6 +3878,7 @@ recomienda.
 | `FH.C_SUBAREAS` | Fase 1-bis - Hidrologia: caudal de diseño | Coeficiente de escorrentia de una cuenca con subareas de distinto coeficiente, ponderado por area | **define** | `MC_HHD.3.12.2`, `MC_HHD.3.12.2#T08` |
 | `FH.FACTOR_P24` | Fase 1-bis - Hidrologia: caudal de diseño | Factor de intervalo fijo de la serie de 24 horas: por cuanto se multiplica cada maximo anual antes del ajuste | **define** | `MC_HHD.3.8.1#P24`, `MC_HHD.3.8.1#T04` |
 | `FH.FEN` | Fase 1-bis - Hidrologia: caudal de diseño | Contraste del tratamiento de los años FEN: la lluvia de diseño adoptada frente a la de la serie completa y la de la serie sin los años FEN | **obliga** | `MC_HHD.3.4#FEN`, `MC_HHD.3.12.5#PIURA` |
+| `FH.HIDROGRAMA_DE_ENTRADA` | Fase 1-bis - Hidrologia: caudal de diseño | Hidrograma de entrada al embalse del pie del terraplen: hietograma de bloques alternos con la lluvia neta C·P, convolucionado con el hidrograma unitario triangular del SCS | **define** | `MC_HHD.3.10.1#INTERVALOS`, `MC_HHD.3.10.1#PROFUNDIDADES`, `MC_HHD.3.10.1#BLOQUES`, `MC_HHD.3.12.3.2a#PROPAGACION`, `MC_HHD.3.12.3.2a#CAUDAL_PICO`, `MC_HHD.3.12.3.2a#RETARDO`, `MC_HHD.3.12.3.2a#TIEMPO_AL_PICO`, `MC_HHD.3.12.3.2a#RECESION`, `MC_HHD.3.12.3.2a#AREA`, `HEC22.10.6#HIDROGRAMA` |
 | `FH.INTENSIDAD` | Fase 1-bis - Hidrologia: caudal de diseño | Intensidad de la lluvia de diseño para una duracion igual al tiempo de concentracion, desde la precipitacion maxima en 24 horas | **permite** | `MC_HHD.3.8.1#DICK_PESCHKE`, `MC_HHD.3.8.1#T04`, `MC_HHD.3.8.1#DURACION`, `WSDOT_HM.2-6.3#TC_MINIMO` |
 | `FH.KS` | Fase 1-bis - Hidrologia: caudal de diseño | Prueba de bondad de ajuste de Kolmogorov-Smirnov: D = max |Fo(xm) − F(xm)| contra el valor critico d de la Tabla Nº 03 | **define** | `MC_HHD.3.7.2b`, `MC_HHD.3.7.2b#T03`, `MC_HHD.3.7.2b#ELIGE` |
 | `FH.Q_ESPECIFICO` | Fase 1-bis - Hidrologia: caudal de diseño | Caudal especifico Q/A del caudal de diseño, como contraste de plausibilidad | **define** | `MC_HHD.3.13`, `MC_HHD.3.12.2` |
@@ -3854,6 +3888,7 @@ recomienda.
 | `FH.RM_INTENSIDAD` | Fase 1-bis - Hidrologia: caudal de diseño | Intensidad del metodo racional modificado: factor reductor por area, precipitacion corregida sobre la cuenca y ecuacion (34) | **define** | `MC_HHD.3.12.2.1#METODO`, `MC_HHD.3.12.2.1#KA`, `MC_HHD.3.12.2.1#P`, `MC_HHD.3.12.2.1#I` |
 | `FH.SERIE` | Fase 1-bis - Hidrologia: caudal de diseño | Serie de precipitacion maxima en 24 horas de la estacion: longitud de registro, años FEN que contiene y como se tratan | **obliga** | `MC_HHD.3.4#FEN`, `MC_HHD.3.4#REGISTRO`, `MC_HHD.3.12.5#PIURA` |
 | `FH.TC` | Fase 1-bis - Hidrologia: caudal de diseño | Tiempo de concentracion de la cuenca, por el metodo declarado en el CSV de cuencas | **define** | `MC_HHD.3.9#T05`, `MC_HHD.3.9#T05_KIRPICH`, `MC_HHD.3.9#T05_CALIFORNIA`, `MC_HHD.3.9#T05_FAA`, `MC_HHD.3.9#T05_SCS`, `MC_HHD.3.12.2.1#TC` |
+| `FH.TRANSITO_POR_EMBALSE` | Fase 1-bis - Hidrologia: caudal de diseño | Transito del hidrograma por el embalse al pie del terraplen (piscina nivelada, indicacion de almacenamiento o Puls modificado) con la curva cota-volumen de la obra y la curva de descarga del conducto | **define** | `HEC22.10.5#PULS`, `HEC22.10.6#ALMACENAMIENTO_MAXIMO`, `HEC22.10.6#HIDROGRAMA`, `HDS5_3ED.2.2.5a#COTA_DE_DANO` |
 
 ## 7. Discrepancias declaradas
 
@@ -4020,7 +4055,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 707.
+Citas sin firma de verificación: **26** de 718.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`

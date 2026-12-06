@@ -8360,6 +8360,189 @@ MC_HHD_3_12_3_2B_AREA = _cita(
           "0.25-24 h."),
 )
 
+# --- almacenamiento-terraplen (2026-12-06) --- El hidrograma de entrada del
+# transito por embalse al pie del terraplen ('almacenamiento_aguas_arriba'
+# [A]): el hietograma de bloques alternos (num. 3.10.1) y el hidrograma
+# triangular del SCS (num. 3.12.3.2 a), que hasta esta rama solo se nombraba
+# por su rango de area. La sesion abrio las pags. impresas 41, 55 y 56 (PDF
+# 44, 58 y 59) por su capa de texto, y las formulas (37) y (38), que la capa
+# de texto rompe, en la imagen de la pagina.
+FECHA_ALMACENAMIENTO = "2026-12-06"
+POR_ALMACENAMIENTO = ("almacenamiento-terraplen · lectura directa de la pagina "
+                      "por la sesion")
+ALMACENAMIENTO = (FECHA_ALMACENAMIENTO, POR_ALMACENAMIENTO)
+
+MC_HHD_3_10_1_INTERVALOS = _cita(
+    id="MC_HHD.3.10.1#INTERVALOS",
+    fuente_id="MC_HHD",
+    numeral="3.10.1",
+    titulo_numeral="Método del Bloque Alterno",
+    pagina_impresa="41",
+    pagina_pdf=44,
+    pagina_pdf_titulo=44,
+    texto_literal=Verbatim(
+        texto=("El hietograma de diseño producido por este método "
+               "especifica la profundidad de precipitación en n intervalos "
+               "de tiempo sucesivos de duración ∆t, sobre una duración total "
+               "de Td=n.∆t."),
+        pagina_pdf=44),
+    caracter=Caracter.DEFINICION,
+    sesion=ALMACENAMIENTO,
+    nota=("El intervalo ∆t y la duracion total Td no los fija el numeral: "
+          "son el criterio 'hietograma_de_transito' [A] (1 min y 24 h, los "
+          "de la validacion con HEC-HMS)."),
+)
+
+MC_HHD_3_10_1_PROFUNDIDADES = _cita(
+    id="MC_HHD.3.10.1#PROFUNDIDADES",
+    fuente_id="MC_HHD",
+    numeral="3.10.1",
+    titulo_numeral="Método del Bloque Alterno",
+    pagina_impresa="41",
+    pagina_pdf=44,
+    pagina_pdf_titulo=44,
+    texto_literal=Verbatim(
+        texto=("Después de seleccionar el periodo de retorno de diseño, la "
+               "intensidad es leída en una curva IDF para cada una de las "
+               "duraciones ∆t, 2∆t, 3∆t, 4∆t,  y la profundidad de "
+               "precipitación correspondiente se encuentra al multiplicar la "
+               "intensidad y la duración."),
+        pagina_pdf=44),
+    caracter=Caracter.DEFINICION,
+    sesion=ALMACENAMIENTO,
+    nota=("La curva intensidad-duracion es la MISMA del caudal racional: la "
+          "del criterio 'relacion_intensidad_duracion' (Dick y Peschke en "
+          "el proyecto, num. 3.8.1, ec. 16) con la P24 del periodo de "
+          "retorno de diseño. La profundidad de cada duracion k·∆t sale "
+          "directamente de Pd; la diferencia entre dos sucesivas es el "
+          "bloque."),
+)
+
+MC_HHD_3_10_1_BLOQUES = _cita(
+    id="MC_HHD.3.10.1#BLOQUES",
+    fuente_id="MC_HHD",
+    numeral="3.10.1",
+    titulo_numeral="Método del Bloque Alterno",
+    pagina_impresa="41",
+    pagina_pdf=44,
+    pagina_pdf_titulo=44,
+    texto_literal=Verbatim(
+        texto=("Estos incrementos o bloques se reordenan en una secuencia "
+               "temporal de modo que la intensidad máxima ocurra en el "
+               "centro de la duración requerida Td y que los demás bloques "
+               "queden en orden descendente alternativamente hacia la "
+               "derecha y hacia la izquierda del bloque central para formar "
+               "el hietograma de diseño"),
+        pagina_pdf=44),
+    caracter=Caracter.DEFINICION,
+    sesion=ALMACENAMIENTO,
+    nota=("Con un numero par de bloques el «centro» es el bloque que "
+          "empieza en Td/2 (lectura del proyecto; HEC-HMS pone el mayor a "
+          "las 12:00 con Td = 24 h). El segundo va a la derecha, el tercero "
+          "a la izquierda, y asi."),
+)
+
+MC_HHD_3_12_3_2A_PROPAGACION = _cita(
+    id="MC_HHD.3.12.3.2a#PROPAGACION",
+    fuente_id="MC_HHD",
+    numeral="3.12.3.2 a)",
+    titulo_numeral="Hidrogramas sintéticos",
+    pagina_impresa="55",
+    pagina_pdf=58,
+    pagina_pdf_titulo=57,
+    texto_literal=Verbatim(
+        texto=("El volumen generado por la separación de la lluvia en neta "
+               "y abstracciones es propagado a través del río mediante el "
+               "uso del hidrograma unitario."),
+        pagina_pdf=58),
+    caracter=Caracter.DEFINICION,
+    sesion=ALMACENAMIENTO,
+    nota=("Apartado «a) Hidrograma sintético triangular del SCS». La lluvia "
+          "neta del proyecto es C·P por bloque, con el C del racional: el "
+          "hidrograma equivale al racional en perdida (la validacion con "
+          "HEC-HMS, corrida C, lo comprobo en 19 de 21 cuencas)."),
+)
+
+MC_HHD_3_12_3_2A_RECESION = _cita(
+    id="MC_HHD.3.12.3.2a#RECESION",
+    fuente_id="MC_HHD",
+    numeral="3.12.3.2 a)",
+    titulo_numeral="Hidrogramas sintéticos",
+    pagina_impresa="55",
+    pagina_pdf=58,
+    pagina_pdf_titulo=57,
+    texto_literal=Verbatim(
+        texto="El tiempo de recesión, tr, puede aproximarse a: tr = 1.67T",
+        pagina_pdf=58),
+    caracter=Caracter.APROXIMACION,
+    metodo=AMBOS,
+    sesion=ALMACENAMIENTO,
+    nota=("En la imagen de la pagina la formula es «tr = 1.67T» y el "
+          "subindice p de Tp no sale ni en el texto ni en la imagen; la "
+          "figura Nº 06 (pag. impresa 56) rotula la recesion desde Tp. La "
+          "base del triangulo es Tp + 1.67·Tp = 2.67·Tp."),
+)
+
+MC_HHD_3_12_3_2A_CAUDAL_PICO = _cita(
+    id="MC_HHD.3.12.3.2a#CAUDAL_PICO",
+    fuente_id="MC_HHD",
+    numeral="3.12.3.2 a), formula (37)",
+    titulo_numeral="Hidrogramas sintéticos",
+    pagina_impresa="55",
+    pagina_pdf=58,
+    pagina_pdf_titulo=57,
+    texto_literal=Verbatim(
+        texto=("Como el área bajo el HU debe ser igual a una escorrentía de "
+               "1 cm, puede demostrarse que:"),
+        pagina_pdf=58),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=ALMACENAMIENTO,
+    nota=("La formula (37) solo se lee en la imagen: qp = 2.08 A / Tp, con "
+          "«A : es el área de drenaje en Km2» y «Tp : es el tiempo de "
+          "ocurrencia del pico en horas», y el caudal «en m3/s.cm» (pag. "
+          "impresa 55). Por milimetro de lluvia neta es 0.208 A / Tp."),
+)
+
+MC_HHD_3_12_3_2A_RETARDO = _cita(
+    id="MC_HHD.3.12.3.2a#RETARDO",
+    fuente_id="MC_HHD",
+    numeral="3.12.3.2 a)",
+    titulo_numeral="Hidrogramas sintéticos",
+    pagina_impresa="55",
+    pagina_pdf=58,
+    pagina_pdf_titulo=57,
+    texto_literal=Verbatim(
+        texto=("Adicionalmente, un estudio de muchas cuencas ha demostrado "
+               "que: tp = 0,6tc"),
+        pagina_pdf=58),
+    caracter=Caracter.APROXIMACION,
+    sesion=ALMACENAMIENTO,
+    nota=("tp es el «Tiempo de retardo (entre el centroide del hietograma y "
+          "el pico de caudal) (h)» y tc el «Tiempo de concentración de la "
+          "cuenca». Es el retardo que la validacion con HEC-HMS uso (0.6 "
+          "Tc)."),
+)
+
+MC_HHD_3_12_3_2A_TIEMPO_AL_PICO = _cita(
+    id="MC_HHD.3.12.3.2a#TIEMPO_AL_PICO",
+    fuente_id="MC_HHD",
+    numeral="3.12.3.2 a), formula (38)",
+    titulo_numeral="Hidrogramas sintéticos",
+    pagina_impresa="55",
+    pagina_pdf=58,
+    pagina_pdf_titulo=57,
+    texto_literal=Verbatim(
+        texto="El tiempo de ocurrencia del pico, Tp, puede expresarse como:",
+        pagina_pdf=58),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=ALMACENAMIENTO,
+    nota=("La formula (38) esta en la pag. impresa 56 (PDF 59) y solo se lee "
+          "en la imagen: Tp = D/2 + tp, con «D: duración de la lluvia (h)». "
+          "En el hidrograma de entrada D es el intervalo del hietograma."),
+)
+
 MC_HHD_3_12_4 = _cita(
     id="MC_HHD.3.12.4",
     fuente_id="MC_HHD",
@@ -19361,6 +19544,83 @@ HEC22_5_1_1_T5_1 = _cita(
           "El ancho admisible de inundacion es eleccion del proyectista "
           "(criterio 'seccion_bordillo'); la Fase 10 lo imprime con esta "
           "cita para que se vea de que tipo de decision es."),
+)
+
+# --- almacenamiento-terraplen (2026-12-06) --- El transito por embalse al
+# pie del terraplen: el metodo de la indicacion de almacenamiento (Puls
+# modificado) del num. 10.5 y lo que el num. 10.6 pide de entrada y de
+# salida. Pags. impresas 225 a 227 (PDF 257 a 259); la ec. (10.45) solo se
+# lee en la imagen de la pag. impresa 226.
+HEC22_10_5_PULS = _cita(
+    id="HEC22.10.5#PULS",
+    fuente_id="HEC22",
+    numeral="10.5, Ec. (10.45)",
+    titulo_numeral="10.5 Storage Routing",
+    pagina_impresa="225",
+    pagina_pdf=257,
+    pagina_pdf_titulo=257,
+    texto_literal=Verbatim(
+        texto=("Most commonly, designers route the inflow hydrograph through "
+               "a detention pond using the storage-Indication or modified "
+               "Puls method. This method derives from the continuity "
+               "equation which states that the inflow minus the outflow "
+               "equals the change in storage. By taking the average of two "
+               "closely spaced inflows and two closely spaced outflows, the "
+               "discretized continuity equation is expressed by:"),
+        pagina_pdf=257),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=ALMACENAMIENTO,
+    nota=("La Ec. (10.45), en la imagen de la pag. impresa 226 (PDF 258): "
+          "ΔS/Δt = (I1 + I2)/2 − (O1 + O2)/2, con «Subscripts 1 and 2 refer "
+          "to the beginning and end of the time interval, respectively». La "
+          "lista de variables de la fuente rotula I y O en «ft3 (m3)»; son "
+          "caudales (la Figura 10.29 los grafica como «Flow»). Despejada "
+          "para el final del intervalo es la forma de la indicacion de "
+          "almacenamiento: 2S2/Δt + O2 = I1 + I2 + 2S1/Δt − O1."),
+)
+
+HEC22_10_6_HIDROGRAMA = _cita(
+    id="HEC22.10.6#HIDROGRAMA",
+    fuente_id="HEC22",
+    numeral="10.6",
+    titulo_numeral="10.6 Detention Design Procedure",
+    pagina_impresa="227",
+    pagina_pdf=259,
+    pagina_pdf_titulo=258,
+    texto_literal=Verbatim(
+        texto=("The design storm inflow hydrograph is usually the output "
+               "from the convolution of a rainfall-excess hyetograph and a "
+               "unit hydrograph"),
+        pagina_pdf=259),
+    caracter=Caracter.DEFINICION,
+    sesion=ALMACENAMIENTO,
+    nota=("Es la entrada del transito en este proyecto: el hietograma de "
+          "bloques alternos (MC_HHD num. 3.10.1) con la lluvia neta C·P, "
+          "convolucionado con el hidrograma triangular del SCS (MC_HHD num. "
+          "3.12.3.2 a)."),
+)
+
+HEC22_10_6_ALMACENAMIENTO_MAXIMO = _cita(
+    id="HEC22.10.6#ALMACENAMIENTO_MAXIMO",
+    fuente_id="HEC22",
+    numeral="10.6",
+    titulo_numeral="10.6 Detention Design Procedure",
+    pagina_impresa="227",
+    pagina_pdf=259,
+    pagina_pdf_titulo=258,
+    texto_literal=Verbatim(
+        texto=("The designer estimates required storage by the largest value "
+               "of storage associated with the outflow hydrograph. The "
+               "designer uses the maximum storage as input to the "
+               "stage-storage curve to estimate the depth of storage."),
+        pagina_pdf=259),
+    caracter=Caracter.DEFINICION,
+    sesion=ALMACENAMIENTO,
+    nota=("Con la curva cota-volumen de la obra el volumen maximo da la "
+          "cota maxima del embalse, que el proyecto compara con la cota de "
+          "afectacion aguas arriba: una reduccion que inunde por encima no "
+          "se aprovecha."),
 )
 
 # --- generalizar-opciones-obra --- (2026-12-03) · LOS TUBOS EN PARALELO de

@@ -28,6 +28,10 @@ from typing import (
 TITULO_TRAZA_CLASIFICACION = "Desarrollo de la clasificacion (Fase 2)"
 TITULO_CAUDAL_DE_DISENO = "Caudal de diseño y su origen (Fase 1-bis)"
 TITULO_TRAZA_HIDROLOGIA = "Desarrollo del calculo hidrologico (Fase 1-bis)"
+# --- almacenamiento-terraplen --- el transito por el embalse al pie del
+# terraplen de la seccion adoptada (ficha TPE-01).
+TITULO_TRAZA_TRANSITO = ("Transito por el embalse al pie del terraplen "
+                         "(Fase 1-bis, con la seccion adoptada)")
 TITULO_TRAZA_TW = "Obtencion del TW en el cuerpo receptor (Sec. 1.3)"
 TITULO_TRAZA_HIDRAULICA = "Desarrollo del calculo hidraulico (Fases 3 y 4)"
 TITULO_TRAZA_HIDRAULICA_ULTIMO = ("Desarrollo del calculo hidraulico del "

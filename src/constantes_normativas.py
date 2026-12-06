@@ -4634,6 +4634,24 @@ NUMERAL_RACIONAL_MODIFICADO = _reg.cita("MC_HHD.3.12.2.1#METODO").como_texto()
 # racional modificado no cubre.
 NUMERAL_HIDROGRAMA_SCS = _reg.cita("MC_HHD.3.12.3.2a#AREA").como_texto()
 NUMERAL_HIDROGRAMA_SNYDER = _reg.cita("MC_HHD.3.12.3.2b#AREA").como_texto()
+# --- almacenamiento-terraplen (2026-12-06) --- num. 3.12.3.2 a), el
+# hidrograma sintetico triangular del SCS (pags. impresas 55-56), que entra
+# al hidrograma de entrada del transito por embalse al pie del terraplen:
+#   formula (37)   qp = 2.08 · A / Tp   [m3/s por cm de lluvia neta; A en
+#                  km2, Tp en h]: `caudal_pico_por_cm`. `_SI` porque el 2.08
+#                  es de km2, horas y centimetros (en unidades inglesas el
+#                  pico del mismo triangulo es 484 · A / Tp, en ft3/s por
+#                  pulgada con A en mi2: HEC-22, Ec. 4.8).
+#   tp = 0,6 tc    retardo entre el centroide del hietograma y el pico
+#                  (`retardo_por_tc`), APROXIMACION de la fuente
+#   (38)           Tp = D/2 + tp (`fraccion_de_la_duracion`)
+#   tr = 1.67 T    recesion como multiplo de Tp (`recesion_por_tp`)
+# Lo que el Manual escribe en «m3/s.cm» se pasa a milimetros en MH con
+# `MILIMETROS_POR_CM` (dominios), no aqui.
+HIDROGRAMA_TRIANGULAR_SCS_SI = {"caudal_pico_por_cm": 2.08,
+                                "retardo_por_tc": 0.6,
+                                "fraccion_de_la_duracion": 0.5,
+                                "recesion_por_tp": 1.67}
 NUMERAL_HEC_HMS = _reg.cita("MC_HHD.3.12.4").como_texto()
 NUMERAL_TABLA_07 = _reg.cita("MC_HHD.3.11#T07").como_texto()
 

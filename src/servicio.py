@@ -114,6 +114,8 @@ from src.modelos import (ORIGEN_CAUDAL_CALCULADO,               # --- T-9 ---
 from src.modelos import (AporteDelAlivio,             # --- T-9 (correcciones) ---
                          ExtremoDeTramo)
 from src.modelos import LADO_MAYOR, LADO_MENOR   # --- Fase 10 con bordillo ---
+from src.modelos import (ALMACENAMIENTO_TRANSITO,     # --- almacenamiento ---
+                         CLAVE_CURVA_COTA_VOLUMEN)
 from src.dominios import METROS_POR_KM           # --- Fase 10 con bordillo ---
 from src.modelos import ObstaculoAnticipado                    # --- VE-4b ---
 from src.modelos import (FilaCompatibilidadRasante,   # --- VE-5 met ---
@@ -1152,6 +1154,50 @@ def fundir_sobrecarga_del_punto(declarados: Optional[dict], *,
 # `ML.validar_licuefaccion_declarada` al CARGAR.
 CLAVE_LICUEFACCION_EMS = ML.CLAVE_LICUEFACCION_EMS
 CLAVES_DE_LICUEFACCION: Tuple[str, ...] = (CLAVE_LICUEFACCION_EMS,)
+# --- almacenamiento-terraplen (2026-12-06; ficha TPE-01) --- LA CURVA
+# COTA-VOLUMEN DEL EMBALSE AL PIE DEL TERRAPLEN, por punto: dato de sitio [S]
+# con su trazabilidad (`MH.validar_curva_cota_volumen` la valida al CARGAR).
+# FUERA de `CLAVES_EXTERNAS` por la misma razon que los datos del cabezal:
+# ninguna etapa la exige. Solo la lee el transito por embalse
+# ('almacenamiento_aguas_arriba' = «transito_por_embalse»), y una obra sin
+# curva no se transita: el pico del racional entra entero y el punto lo
+# avisa.
+CLAVES_DE_TRANSITO: Tuple[str, ...] = (CLAVE_CURVA_COTA_VOLUMEN,)
+# Sin fila en `FAMILIAS_QUE_USAN`: esa tabla anota los campos de
+# `CLAVES_EXTERNAS` en la ventana, y esta clave no es uno de ellos. Que solo
+# la Familia A se transita lo decide `_transito_del_punto`.
+# SOLO por punto: la curva es del embalse de UNA obra (su tramo, su fondo de
+# entrada). Una curva en `globales` le daria a cada obra el almacenamiento de
+# otra, y en terreno plano, con fondos parecidos, pasaria la comprobacion del
+# fondo de entrada sin que nada lo dijera.
+CLAVES_SOLO_POR_PUNTO += (CLAVE_CURVA_COTA_VOLUMEN,)
+ETAPA_TRANSITO = ("hidrograma de entrada y transito por embalse al pie del "
+                  "terraplen")
+DETALLE_TRANSITO_SIN_COTA = (
+    "el transito por embalse ('almacenamiento_aguas_arriba') esta declarado "
+    "y la obra trae su curva cota-volumen: no aprovecha una reduccion que "
+    "inunde por encima de la cota de afectacion aguas arriba, y sin ella el "
+    "punto se detiene antes del bucle de MD")
+
+
+def transito_exige_cota_de_afectacion(id_punto: str,
+                                      familia: Optional[Familia],
+                                      externos: "DatosExternos",
+                                      caudal_calculado: bool) -> bool:
+    """
+    --- almacenamiento-terraplen (auditoria en frio) --- Si el transito por
+    embalse va a pedir la cota de afectacion de este punto: obra de la
+    Familia A con caudal de la Fase 1-bis, curva cota-volumen declarada y el
+    criterio en «transito_por_embalse». Es la regla del anticipo (Pestaña 1)
+    para el `DatoFaltanteError` de `_transito_del_punto`; lee el criterio
+    sin registrar uso.
+    """
+    if familia is not Familia.A or not caudal_calculado:
+        return False
+    if externos.dato(id_punto, CLAVE_CURVA_COTA_VOLUMEN) is None:
+        return False
+    return (ca.criterio_efectivo(MH.CRITERIO_ALMACENAMIENTO).valor
+            == ALMACENAMIENTO_TRANSITO)
 FASE_LICUEFACCION = "Fase 0-bis - Licuefaccion (ML)"
 ETAPA_LICUEFACCION = ML.ETAPA_LICUEFACCION
 # --- VE-6 (dictamen Fable) --- LAS FASES CUYO BLOQUEO PUEDE DEJAR A UN
@@ -1330,6 +1376,11 @@ def _dato_externo(clave: str, bruto: Any, origen: str) -> DatoDeclarado:
         return DatoDeclarado(nombre=clave,
                              valor=validar_suelo_fundacion(bruto),
                              origen=origen)
+    if clave == CLAVE_CURVA_COTA_VOLUMEN:
+        # --- almacenamiento-terraplen --- la curva del embalse, en la puerta.
+        return DatoDeclarado(
+            nombre=clave, valor=MH.validar_curva_cota_volumen(bruto, origen),
+            origen=origen)
     if clave == CLAVE_LICUEFACCION_EMS:
         # --- VE-5 (catlic) --- el resultado del EMS, validado en la puerta.
         return DatoDeclarado(
@@ -2053,7 +2104,8 @@ def cargar_datos_externos(ruta: Optional[Path],
 def _exige_clave(clave: str, donde: str) -> None:
     if (clave not in CLAVES_EXTERNAS and clave not in CLAVES_DE_DURABILIDAD
             and clave not in CLAVES_DE_CABEZAL
-            and clave not in CLAVES_DE_LICUEFACCION):
+            and clave not in CLAVES_DE_LICUEFACCION
+            and clave not in CLAVES_DE_TRANSITO):
         raise DatoInvalidoError(
             "datos_externos", valor=clave,
             motivo=f"clave no reconocida en {donde}. Las admitidas son: "
@@ -2064,7 +2116,9 @@ def _exige_clave(clave: str, donde: str) -> None:
                      "fundacion y FS declarado de E4/E5), opcionales: "
                    + ", ".join(CLAVES_DE_CABEZAL)
                    + "; y el resultado de licuefaccion del EMS: "
-                   + ", ".join(CLAVES_DE_LICUEFACCION),
+                   + ", ".join(CLAVES_DE_LICUEFACCION)
+                   + "; y la curva cota-volumen del transito por embalse: "
+                   + ", ".join(CLAVES_DE_TRANSITO),
         )
 
 
@@ -2233,6 +2287,12 @@ class InformePunto:
     # los datos de expediente de V5 y V8 (el ancho declarado por debajo del
     # piso del DG-2018, la semilongitud tomada como L/2). Sale por `avisos()`.
     avisos_de_expediente: List[str] = field(default_factory=list)
+    # --- almacenamiento-terraplen (ficha TPE-01) --- Lo que el transito por
+    # embalse tiene que decir del punto ANTES del bucle de MD (la obra sin
+    # curva cota-volumen, o con un caudal que no se puede transitar): el
+    # pico del racional entra entero. Los del transito de la seccion
+    # adoptada viajan en `resultado.transito.avisos`.
+    avisos_de_almacenamiento: List[str] = field(default_factory=list)
     # --- VE-5 (catlic) --- la Fase 0-bis del punto (`ML.evaluar_licuefaccion`):
     # no aplica, o el resultado del EMS contrastado. Lo que falta es Bloqueo.
     licuefaccion: Optional[Verificacion] = None
@@ -2452,6 +2512,12 @@ class InformePunto:
         # extrapolado, duracion minima adoptada).
         if self.caudal is not None:
             avisos.extend(self.caudal.avisos)
+        # --- almacenamiento-terraplen --- y los del transito por embalse.
+        avisos.extend(self.avisos_de_almacenamiento)
+        transito = (None if self.resultado is None
+                    else self.resultado.transito)
+        if transito is not None:
+            avisos.extend(a for a in transito.avisos if a not in avisos)
         if self.tw_sec13 is not None:
             avisos.extend(self.tw_sec13.avisos)
         acceso = self.acceso_mantenimiento
@@ -3813,6 +3879,14 @@ def _fase_diseno(informe: InformePunto, externos: DatosExternos,
             return M5.verificar(punto=punto, material=material,
                                 seccion=seccion, resultado=resultado,
                                 expediente=expediente)
+    # --- almacenamiento-terraplen (ficha TPE-01) --- el transito por el
+    # embalse al pie del terraplen, si el criterio lo declara: MD lo repite
+    # con cada escalon. Si no se puede armar (un dato que falta), el punto
+    # se bloquea aqui y el bucle no corre: el metodo declarado no se
+    # sustituye en silencio por el pico entero.
+    transitar = _transito_del_punto(informe, externos, Q)
+    if transitar is _SIN_DISENO:
+        return
     # `informe.traza.append` es el observador de MD: los escalones quedan
     # anotados aunque la etapa termine en DisenoNoFactibleError, que es cuando
     # la memoria mas necesita ver que se probo.
@@ -3822,7 +3896,8 @@ def _fase_diseno(informe: InformePunto, externos: DatosExternos,
                               TW=informe.tw.valor, Q=Q, S=S,
                               verificar=verificar,
                               registrar=informe.traza.append,
-                              durabilidad=informe.durabilidad))
+                              durabilidad=informe.durabilidad,
+                              transitar=transitar))
 
     if informe.resultado is not None and not informe.resultado.aceptado:
         informe.bloqueos.append(Bloqueo(
@@ -3830,6 +3905,101 @@ def _fase_diseno(informe: InformePunto, externos: DatosExternos,
             tipo=TipoDeBloqueo.DISENO_NO_FACTIBLE,
             mensaje=informe.resultado.motivo_rechazo or "sin motivo declarado"))
     _seguir_la_alternativa(informe)
+
+
+# --- almacenamiento-terraplen --- El centinela de `_transito_del_punto`
+# cuando el transito declarado no se pudo armar y el bloqueo ya esta anotado.
+_SIN_DISENO = object()
+
+
+def _transito_del_punto(informe: InformePunto, externos: DatosExternos,
+                        Q_declarado: Optional[float]) -> Any:
+    """
+    --- almacenamiento-terraplen (2026-12-06; ficha TPE-01) --- El transito
+    por el embalse al pie del terraplen de este punto, cerrado sobre su
+    hidrograma de entrada, su curva cota-volumen y sus dos cotas, listo para
+    que MD lo llame con cada escalon (`MD.Transitador`). Devuelve:
+
+      * None, sin transito: el criterio 'almacenamiento_aguas_arriba' dice
+        «sin_almacenamiento» (el de siempre), o el punto no tiene de donde
+        sacar la tormenta --no es de la Familia A, o su caudal no lo calculo
+        la Fase 1-bis--, o no trae `curva_cota_volumen`. En los dos ultimos
+        casos el punto lo AVISA: el pico del racional entra entero.
+      * `_SIN_DISENO`, con el bloqueo anotado: el transito esta declarado y
+        no se puede armar (falta la cota de afectacion, la cota de entrada
+        o el hidrograma no se puede calcular).
+    """
+    punto = informe.punto_de_calculo
+    caudal = informe.caudal
+    # El criterio se lee solo donde el transito puede caber: una obra de la
+    # Familia A con caudal de la Fase 1-bis. La B y la C no tienen embalse
+    # al pie de un terraplen que cruce su cauce (su caudal es el de una
+    # cuneta o el de un canal).
+    if punto.familia is not Familia.A or caudal is None:
+        return None
+    if MH.metodo_de_almacenamiento() != ALMACENAMIENTO_TRANSITO:
+        return None
+    if not caudal.calculado or Q_declarado is not None:
+        informe.avisos_de_almacenamiento.append(
+            f"Transito por embalse declarado ('{MH.CRITERIO_ALMACENAMIENTO}') "
+            "y no aplicado: el caudal de esta obra es DECLARADO, no lo "
+            "calculo la Fase 1-bis, y sin la tormenta no hay hidrograma que "
+            "transitar. Dimensiona con el caudal declarado.")
+        return None
+    if (caudal.area_km2 is not None
+            and MH.metodo_de_caudal(caudal.area_km2) != MH.METODO_RACIONAL):
+        # El hidrograma de entrada es el de la lluvia de diseño SIN reducir
+        # por area (C·P·A): el del racional. El racional modificado (num.
+        # 3.12.2.1) reduce la lluvia con KA y tiene su propia intensidad;
+        # transitar su caudal con la lluvia sin reducir no seria el mismo
+        # metodo, y la decision del autor es la del racional.
+        informe.avisos_de_almacenamiento.append(
+            f"Transito por embalse declarado ('{MH.CRITERIO_ALMACENAMIENTO}') "
+            "y no aplicado: el caudal de esta obra sale del racional "
+            "modificado (cuenca de 10 km2 o mas), y el hidrograma de entrada "
+            "es el del racional. Dimensiona con el caudal calculado.")
+        return None
+    curva = externos.valor(punto.id, CLAVE_CURVA_COTA_VOLUMEN)
+    if curva is None:
+        informe.avisos_de_almacenamiento.append(
+            f"Transito por embalse declarado ('{MH.CRITERIO_ALMACENAMIENTO}') "
+            f"y no aplicado: el punto no trae `{CLAVE_CURVA_COTA_VOLUMEN}` "
+            "(dato de sitio [S]). Sin volumen declarado no se supone ninguno: "
+            "el pico del racional entra entero al conducto.")
+        return None
+
+    def armar():
+        cota_af = externos.valor(punto.id, CLAVE_COTA_AFECTACION)
+        if cota_af is None:
+            raise DatoFaltanteError(
+                CLAVE_COTA_AFECTACION, id_punto=punto.id,
+                detalle=(f"{DETALLE_TRANSITO_SIN_COTA}: declarar "
+                         f"`{CLAVE_COTA_AFECTACION}` (msnm) por --datos-externos"))
+        entrada = (informe.cota_entrada if informe.cota_entrada is not None
+                   else M5.cota_de_entrada(punto))
+        MH.exigir_curva_sobre_el_fondo(
+            curva, cota_entrada_msnm=entrada.valor,
+            origen_cota_entrada=entrada.procedencia, id_punto=punto.id)
+        hidrograma = MH.hidrograma_de_entrada(caudal, id_punto=punto.id)
+        origen_af = externos.dato(punto.id, CLAVE_COTA_AFECTACION).origen
+        return entrada, cota_af, origen_af, hidrograma
+
+    armado = _etapa(informe.bloqueos, FASE_HIDROLOGIA, ETAPA_TRANSITO, armar)
+    if armado is None:
+        return _SIN_DISENO
+    entrada, cota_af, origen_af, hidrograma = armado
+
+    def transitar(seccion, material, carga, carga_con_tw, Q_racional):
+        return MH.transitar_por_embalse(
+            hidrograma, curva=curva, cota_entrada_msnm=entrada.valor,
+            origen_cota_entrada=entrada.procedencia,
+            cota_afectacion_msnm=cota_af,
+            origen_cota_afectacion=origen_af,
+            Q_racional_m3s=Q_racional, carga=carga,
+            carga_con_tw=carga_con_tw, TW_m=informe.tw.valor,
+            seccion=f"{material.nombre} {seccion.etiqueta()}",
+            id_punto=punto.id)
+    return transitar
 
 
 ETAPA_EMBOCADURA_DE_LA_ALTERNATIVA = (
