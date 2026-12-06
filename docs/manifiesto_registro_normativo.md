@@ -157,6 +157,7 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.12.10.4.3.2c` | 12.10.4.3.2c | «12.10.4.3.2c—Live Load Bedding Factors» | pág. impresa **12-66** · PDF 1704 | exigencia | 2026-11-12 · texto |
 | `AASHTO_LRFD_9.12.11.1` | 12.11.1 | «General» | pág. impresa **12-68** · PDF 1706 | exigencia | 2026-09-20 · texto |
 | `AASHTO_LRFD_9.12.11.2.1#CARGAS` | 12.11.2.1 | «12.11.2.1—General» | pág. impresa **12-68** · PDF 1706 | exigencia | 2026-11-20 · texto |
+| `AASHTO_LRFD_9.12.11.2.1#DISTRIBUCION` | 12.11.2.1 | «12.11.2.1—General» | pág. impresa **12-68** · PDF 1706 | exigencia | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.12.11.2.1#LL` | 12.11.2.1 | «12.11.2.1—General» | pág. impresa **12-68** · PDF 1706 | exigencia | 2026-11-12 · texto |
 | `AASHTO_LRFD_9.12.11.2.1#SOMERO` | 12.11.2.1 | «12.11.2.1—General» | pág. impresa **12-68** · PDF 1706 | exigencia | 2026-11-20 · texto |
 | `AASHTO_LRFD_9.12.11.2.2.1` | 12.11.2.2.1 | «12.11.2.2.1—Embankment and Trench Conditions» | pág. impresa **12-69** · PDF 1707 | exigencia | 2026-11-12 · texto |
@@ -247,6 +248,8 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.5.7.3.4.2#MU` | 5.7.3.4.2 | «General Procedure» | pág. impresa **5-71** · PDF 430 | definicion | 2026-11-17 · texto |
 | `AASHTO_LRFD_9.5.7.3.4.2#SX` | 5.7.3.4.2 | «General Procedure» | pág. impresa **5-72** · PDF 431 | definicion | 2026-11-17 · texto |
 | `AASHTO_LRFD_9.5.7.3.4.2#SXE` | 5.7.3.4.2 | «General Procedure» | pág. impresa **5-71** · PDF 430 | definicion | 2026-11-17 · ambos |
+| `AASHTO_LRFD_9.9.7.2.3#LUZ` | 9.7.2.3 | «9.7.2.3—Effective Length» | pág. impresa **9-9** · PDF 1248 | definicion | 2026-12-06 · texto |
+| `AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION` | 9.7.3.2 | «9.7.3.2—Distribution Reinforcement» | pág. impresa **9-12** · PDF 1251 | exigencia | 2026-12-06 · ambos |
 | `AASHTO_LRFD_9.A11.3.1#KAE` | A11.3.1, ec. A11.3.1-1 | «Mononobe–Okabe Method» | pág. impresa **11-145** · PDF 1614 | aproximacion | 2026-08-28 · imagen renderizada |
 | `AASHTO_LRFD_9.C10.5.5.2.2#ASD` | C10.5.5.2.2 | «Spread Footings» | pág. impresa **10-42** · PDF 1331 | definicion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.C10.6.3.3#EQUIVALENCIA` | C10.6.3.3 | «Eccentric Load Limitations» | pág. impresa **10-84** · PDF 1373 | definicion | 2026-11-13 · texto |
@@ -389,6 +392,8 @@ línea que se pueda romper.
 > **`AASHTO_LRFD_9.12.11.1`** — El Art. 12.11 se titula «REINFORCED CONCRETE CAST-IN-PLACE AND PRECAST BOX CULVERTS AND REINFORCED CAST-IN-PLACE ARCHES» (partido en tres renglones en la misma pagina; por eso no va en `jerarquia_numeral`). Rige el diseño estructural del marco in situ Y del prefabricado; y su cuarto parrafo dice que las dimensiones ESTANDAR del prefabricado estan en «AASHTO M 259 (ASTM C789) and M 273 (ASTM C850)»: para el in situ no hay dimensiones estandar, se proyectan. Es la mitad de diseño del rotulo de M2: «diseño LRFD Sec. 5 y Art. 12.11».
 
 > **`AASHTO_LRFD_9.12.11.2.1#CARGAS`** — Las cargas del portico: DC, EV, EH, LS, WA y LL con su IM. Los factores se leen del Manual de Puentes (Tablas 2.4.5.3.1-1 y -2), que transcribe las de AASHTO.
+
+> **`AASHTO_LRFD_9.12.11.2.1#DISTRIBUCION`** — Sigue a la frase de la cita #SOMERO: «such culverts» son los de menos de 2.0 ft de relleno.
 
 > **`AASHTO_LRFD_9.12.11.2.1#SOMERO`** — Es el articulo del cajon de concreto armado (12.11), y es el que lleva el marco del catalogo a 4.6.2.10: la frase de 3.6.1.2.6a que remite a 4.6.2.10 nombra los marcos de tres lados y los arcos, no el cajon. El comentario C12.11.2.1 (misma pagina) añade las vigas de borde del cajon vaciado in situ con menos de 2.0 ft, que son del diseño del portico, diferido.
 
@@ -549,6 +554,10 @@ línea que se pueda romper.
 > **`AASHTO_LRFD_9.5.7.3.4.2#SX`** — La seccion del cabezal lleva una sola capa de acero en la cara en traccion, sin capas intermedias de control de fisuras: s_x = d_v.
 
 > **`AASHTO_LRFD_9.5.7.3.4.2#SXE`** — Ec. 5.7.3.4.2-7, por imagen: s_xe = s_x·1.38 / (a_g + 0.63), con «12.0 in. ≤ s_xe ≤ 80.0 in.» (pag. 5-72, PDF 431).
+
+> **`AASHTO_LRFD_9.9.7.2.3#LUZ`** — La luz S de 9.7.3.2 en la losa superior del marco, monolitica con las paredes: la luz libre entre caras de una celda. «face-to-face» va partido con guion a fin de renglon; la busqueda normalizada lo reconstruye.
+
+> **`AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION`** — Las dos expresiones se leen RENDERIZADAS (la capa de texto las parte: «100/ / 50percent / S ≤»): «For primary reinforcement parallel to traffic: 100/√S ≤ 50 percent» y «For primary reinforcement perpendicular to traffic: 220/√S ≤ 67 percent», con S «the effective span length taken as equal to the effective length specified in Article 9.7.2.3 (ft)». El proyecto toma la primera: el acero principal de la losa superior cruza la celda, y la carga viva del marco ya se lee con el trafico PARALELO al vano (Case 1 de 4.6.2.10.2, cita #UN_CARRIL). 12.11.2.1 (pag. 12-68) remite aqui la distribucion de la losa superior de los cajones con menos de 2.0 ft de relleno.
 
 > **`AASHTO_LRFD_9.A11.3.1#KAE`** — El ENCABEZADO del articulo se imprime en la pag. impresa 11-144 (PDF 1613) y la ECUACION en la 11-145 (PDF 1614). La forma exacta del corchete -- «[1 + raiz(...)]» -- NO ES VERIFICABLE por extraccion de texto: la capa devuelve la formula rota. Se decide sobre la imagen renderizada, y por eso el metodo es IMAGEN. Las unidades de la fuente son imperiales (kcf, ft).
 
@@ -3795,7 +3804,7 @@ recomienda.
 | `F8.HDPE_FF` | Fase 8 - Verificacion estructural del conducto | Tuberia de polietileno corrugado: factor de flexibilidad para el manejo y la instalacion | **obliga** | `AASHTO_LRFD_9.12.5.6.3`, `AASHTO_LRFD_9.12.12.3.6`, `AASHTO_LRFD_9.TA12-11` |
 | `F8.HDPE_PANDEO` | Fase 8 - Verificacion estructural del conducto | Tuberia de polietileno corrugado: pandeo general del anillo | **obliga** | `AASHTO_LRFD_9.12.12.3.10.1e`, `AASHTO_LRFD_9.12.12.3.3#PANDEO`, `AASHTO_LRFD_9.12.12.3.10.1c#EP`, `AASHTO_LRFD_9.T12.12.3.5-1`, `AASHTO_LRFD_9.12.5.5` |
 | `F8.MARCO_DEMANDA` | Fase 8 - Verificacion estructural del conducto | Marco de concreto: cargas sobre la losa superior y momento de referencia; el diseño de la seccion se difiere | **obliga** | `AASHTO_LRFD_9.12.11.2.2.1`, `AASHTO_LRFD_9.12.11.2.1#LL` |
-| `F8.PORTICO` | Fase 8 - Verificacion estructural del conducto | Marco de concreto: analisis del portico cerrado y armado de sus losas, paredes y tabiques | **obliga** | `AASHTO_LRFD_9.12.11.5.1`, `AASHTO_LRFD_9.12.11.2.1#CARGAS`, `AASHTO_LRFD_9.12.11.2.3`, `AASHTO_LRFD_9.C12.11.2.1#COMBINACIONES`, `AASHTO_LRFD_9.3.11.5.2#K0`, `AASHTO_LRFD_9.3.11.7`, `AASHTO_LRFD_9.3.11.6.4#APLICA`, `AASHTO_LRFD_9.T3.11.6.4-1`, `AASHTO_LRFD_9.T12.5.5-1#CAJON_IN_SITU`, `AASHTO_LRFD_9.12.5.5`, `AASHTO_LRFD_9.12.11.4`, `AASHTO_LRFD_9.12.11.5.3.1`, `AASHTO_LRFD_9.12.11.5.1#CORTANTE`, `AASHTO_LRFD_9.5.12.7.3` |
+| `F8.PORTICO` | Fase 8 - Verificacion estructural del conducto | Marco de concreto: analisis del portico cerrado y armado de sus losas, paredes y tabiques | **obliga** | `AASHTO_LRFD_9.12.11.5.1`, `AASHTO_LRFD_9.12.11.2.1#CARGAS`, `AASHTO_LRFD_9.12.11.2.3`, `AASHTO_LRFD_9.C12.11.2.1#COMBINACIONES`, `AASHTO_LRFD_9.3.11.5.2#K0`, `AASHTO_LRFD_9.3.11.7`, `AASHTO_LRFD_9.3.11.6.4#APLICA`, `AASHTO_LRFD_9.T3.11.6.4-1`, `AASHTO_LRFD_9.T12.5.5-1#CAJON_IN_SITU`, `AASHTO_LRFD_9.12.5.5`, `AASHTO_LRFD_9.12.11.4`, `AASHTO_LRFD_9.12.11.5.3.1`, `AASHTO_LRFD_9.12.11.5.1#CORTANTE`, `AASHTO_LRFD_9.5.12.7.3`, `AASHTO_LRFD_9.12.11.2.1#DISTRIBUCION`, `AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION`, `AASHTO_LRFD_9.9.7.2.3#LUZ` |
 | `F8.RECUBRIMIENTO` | Fase 8 - Verificacion estructural del conducto | Recubrimiento del refuerzo, por la regla del mayor entre E.060 y AASHTO | **obliga** | `E060.7.7.1`, `AASHTO_LRFD_9.T5.10.1-1` |
 | `F8.TMC_AREA` | Fase 8 - Verificacion estructural del conducto | Tuberia metalica corrugada: empuje de anillo mayorado frente a la resistencia de la pared, con el pandeo | **obliga** | `AASHTO_LRFD_9.12.7.2.2`, `AASHTO_LRFD_9.C12.7.2.2`, `AASHTO_LRFD_9.12.7.2.3`, `AASHTO_LRFD_9.12.7.2.4`, `AASHTO_LRFD_9.12.5.4`, `AASHTO_LRFD_9.1.3.5`, `AASHTO_LRFD_9.12.5.5`, `AASHTO_LRFD_9.TA12-9`, `MP.2.3.2.5`, `ASTM_A796.9.1`, `ASTM_A796.T5`, `EG2013.T507-01` |
 | `F8.TMC_ASD` | Fase 8 - Verificacion estructural del conducto | Tuberia metalica corrugada: contraste por tensiones admisibles (ASTM A796, num. 8), que no rige | **permite** | `ASTM_A796.7.1`, `ASTM_A796.8.1.1.2#SELECCION`, `ASTM_A796.6.2.2.1` |
@@ -4017,7 +4026,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 706.
+Citas sin firma de verificación: **26** de 709.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`
