@@ -223,7 +223,6 @@ Cada una está nombrada en `docs/contrato_entradas.md` §7 (lo comprueba el test
 - `sobreelevacion_admisible_remanso_m` — solo con `remanso_derecho_via` = 'perfil_de_remanso_paso_a_paso' (VE-4c): donde termina el perfil de remanso de V5.
 - `TW_receptor` — solo si ninguna via de la Sec. 1.3 es recorrible: sin TW declarado, sin `cota_TW`, sin `Q_receptor_m3s`, sin seccion medida y con `seccion_receptor` vacio (`servicio.tw_sin_via_de_sec_1_3`); con la seccion de archivo de `seccion_receptor` nunca se lee.
 - `h_eq_banda_intermedia_borde` — solo con el trasdos a menos de 1.0 ft (0.3048 m) del borde de la calzada, la banda intermedia de AASHTO 3.11.6.4 (`M9.CRITERIO_H_EQ_BANDA_BORDE`).
-- `h_eq_bajo_altura_tabulada` — solo con un muro de menos de 5.0 ft (1.524 m), bajo la primera fila de la tabla de h_eq de AASHTO 3.11.6.4 (`M9._interpolar_h_eq`).
 - `talud_delante_del_cabezal` — solo con `terreno_delante_del_cabezal` = 'talud_descendente': la zapata en talud de AASHTO 10.6.3.1.2c (RC_BC; VE-5).
 - `q_n_kpa` — la resistencia portante nominal del EMS (`suelo_fundacion`): solo con la cimentacion en ROCA (filas A o B declaradas en 'F_pga'), donde la ecuacion de 10.6.3.1.2a no aplica y sin el dato la capacidad portante es «metodo no evaluable».
 - `margen_estacional_nf_v7_m` — solo con `nivel_agua_diseno_v7` = 'nf_del_punto': detiene V7 (el ascenso estacional del freatico sobre la lectura de `NF_profundidad_m`), y con esa alternativa V7 exige ademas el NF del punto y, con el nivel sobre la clave, `peso_especifico_saturado_relleno_kn_m3` (ficha VE2-C).
@@ -281,7 +280,6 @@ Ningún criterio se rellenó en `criterios_adoptados.py`: los que el juego neces
 | `Mw_licuefaccion` | [A] | expediente | — | ensayo | sí | sí | PENDIENTE: desagregacion del peligro sismico o adopcion justificada del sismo de diseno de la subduccion del norte peruano |
 | `D_max_catalogo` | [A] | perfil | opcional | decision | sí | no | NINGUNA NORMA fija la disponibilidad de mercado. |
 | `techos_de_transcripcion_fase_6` | [A] | perfil | opcional | decision | sí | no | NINGUNA NORMA. |
-| `h_eq_bajo_altura_tabulada` | [A] | expediente | — | decision | sí | no | AASHTO LRFD 9a ed. |
 | `h_eq_banda_intermedia_borde` | [A] | expediente | — | decision | sí | no | AASHTO LRFD 9a ed. |
 | `margen_estacional_nf_v7_m` | [A] | perfil | — | decision | sí | no | PENDIENTE - estudio geotecnico: oscilacion estacional del freatico (serie piezometrica, o lectura en la epoca de aguas altas); AASHTO LRFD 9a ed., 12.6.2.3, pag. |
 | `perfil_hdpe_fabricante` | [A] | perfil | opcional | decision | sí | no | AASHTO LRFD 9a ed., Art. |
