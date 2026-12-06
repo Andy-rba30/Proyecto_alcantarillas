@@ -165,6 +165,7 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.12.11.4` | 12.11.4 | «12.11.4—Service Limit State» | pág. impresa **12-72** · PDF 1710 | exigencia | 2026-11-20 · texto |
 | `AASHTO_LRFD_9.12.11.5.1` | 12.11.5.1 | «12.11.5.1—General» | pág. impresa **12-73** · PDF 1711 | exigencia | 2026-11-20 · texto |
 | `AASHTO_LRFD_9.12.11.5.1#CORTANTE` | 12.11.5.1 | «12.11.5.1—General» | pág. impresa **12-73** · PDF 1711 | exigencia | 2026-11-20 · texto |
+| `AASHTO_LRFD_9.12.11.5.2` | 12.11.5.2 | «12.11.5.2—Design Moment for Box Culverts» | pág. impresa **12-73** · PDF 1711 | permiso | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.12.11.5.3.1` | 12.11.5.3.1 | «12.11.5.3.1—Cast-in-Place Structures» | pág. impresa **12-73** · PDF 1711 | exigencia | 2026-11-20 · texto |
 | `AASHTO_LRFD_9.12.12.2.2` | 12.12.2.2 | «12.12.2.2—Deflection Requirement» | pág. impresa **12-75** · PDF 1713 | exigencia | 2026-11-12 · texto |
 | `AASHTO_LRFD_9.12.12.3.10.1b#STUB` | 12.12.3.10.1b | «12.12.3.10.1b—Local Buckling Effective Area» | pág. impresa **12-85** · PDF 1723 | permiso | 2026-11-12 · texto |
@@ -284,6 +285,7 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.C3.4.1#GAMMA_EQ` | C3.4.1 | «3.4.1-Load Factors and Load Combinations» | pág. impresa **3-10** · PDF 64 | recomendacion | 2026-08-28 · ambos |
 | `AASHTO_LRFD_9.C3.6.1.2.6b` | C3.6.1.2.6b | «C3.6.1.2.6b» | pág. impresa **3-27** · PDF 81 | definicion | 2026-11-12 · texto |
 | `AASHTO_LRFD_9.C4.6.2.10.2#E_SPAN` | C4.6.2.10.2 | «C4.6.2.10.2» | pág. impresa **4-65** · PDF 316 | permiso | 2026-11-20 · texto |
+| `AASHTO_LRFD_9.C5.12.8.6.1#CARTELA` | C5.12.8.6.1 | «Critical Sections for Shear» | pág. impresa **5-251** · PDF 610 | permiso | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.C5.12.8.6.1#TALON` | C5.12.8.6.1 | «Critical Sections for Shear» | pág. impresa **5-251** · PDF 610 | definicion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.C5.4.2.4#EC` | C5.4.2.4 | «Modulus of Elasticity» | pág. impresa **5-20** · PDF 379 | permiso | 2026-11-13 · ambos |
 | `AASHTO_LRFD_9.C5.6.7#CLASE_1` | C5.6.7 | «Control of Cracking by Distribution of Reinforcement» | pág. impresa **5-56** · PDF 415 | definicion | 2026-11-13 · texto |
@@ -403,6 +405,8 @@ línea que se pueda romper.
 > **`AASHTO_LRFD_9.12.11.2.2.1`** — W_E = F_e gamma_s B_c H con F_e = 1 + 0.20 H/B_c (Eqs. 12.11.2.2.1-1 y -2).
 
 > **`AASHTO_LRFD_9.12.11.2.3`** — Su comentario (misma pagina): «typical designs assume a uniform pressure distribution across the bottom slab». El proyecto reparte la reaccion del suelo bajo la losa inferior de forma LINEAL (uniforme con la carga centrada, trapecial con la carga excentrica), que es la que equilibra fuerza y momento sin un modulo del suelo: lectura del proyecto. Desde el paso 5 el portico tambien se apoya en resortes de Winkler, con el k de la correlacion del Manual de Suelos, y se arma con la envolvente ('reaccion_suelo_portico'; ver AASHTO_LRFD_9.C12.11.2.3#REFINADO).
+
+> **`AASHTO_LRFD_9.12.11.5.2`** — Con cartela, las secciones de borde del portico se arman a flexion donde la cartela termina (`M8.secciones_del_portico`).
 
 > **`AASHTO_LRFD_9.12.11.5.3.1`** — Sigue: «Shrinkage and temperature reinforcement shall be provided near the inside surfaces of walls and slabs in accordance with Article 5.10.6.» El armado del cabezal pone en cada cara armada el mayor de 5.6.3.3, 5.10.6 y E.060.
 
@@ -623,6 +627,8 @@ línea que se pueda romper.
 > **`AASHTO_LRFD_9.C3.4.1#GAMMA_EQ`** — EL 0.50 ESTA LITERAL EN LA FUENTE, pero como COMENTARIO y con el calificador «is reasonable»: no es una exigencia ni una de dos opciones tabuladas. Y el 0.0 aparece solo como referencia a ediciones pasadas del Standard Specifications, seguido de «This issue is not resolved». Quien lo determina es el PROYECTO («project-specific basis», Art. 3.4.1, pag. impresa 3-19), no «el propietario».
 
 > **`AASHTO_LRFD_9.C4.6.2.10.2#E_SPAN`** — Comentario. Es una de las dos lecturas que el criterio [A] 'carga_viva_tubo_concreto_somero' ofrece para el tubo de concreto somero: despreciar el aumento LLDF H deja el largo del area cargada en L_T, el del neumatico (la cota superior de la carga sobre el tubo); tomarlo, en L_T + LLDF (1.0 ft).
+
+> **`AASHTO_LRFD_9.C5.12.8.6.1#CARTELA`** — Es el comentario de las zapatas (5.12.8.6.1); el portico lo toma por analogia [N->] para la cartela a 45 grados (subida 1:1) de las esquinas del marco, como el ejemplo de MnDOT, LRFD Bridge Design Manual §12.5, que verifica el cortante a d_v pasada la cartela. El programa toma d_v = 0.72 h, la cota inferior de 5.7.2.8: la seccion queda mas cerca de la cartela que la real, con mas cortante (lado seguro, declarado).
 
 > **`AASHTO_LRFD_9.C5.12.8.6.1#TALON`** — En el talon el cortante se toma en la cara trasera de la pantalla, no a d_v de ella. En la punta la fuente (5.12.8.6.1 → 5.7.3.2) permite tomarlo a d_v de la cara cuando la reaccion comprime el extremo: el programa lo toma en la cara tambien alli, que es mas cortante (lado seguro, declarado).
 
@@ -2381,7 +2387,7 @@ sus campos `alcance` y `uso`, de modo que no puede contradecirlos.
 
 - Cita: `AASHTO_LRFD_9.T3.11.6.4-1`
 - Tabla completa · el calculo usa 2 de 2 columnas y 3 de 3 filas
-- **Laguna de la fuente**: los muros de MENOS de 5.0 ft (1.524 m): la tabla arranca en 5.0 y la interpolacion que la fuente exige es «for intermediate wall heights», o sea ENTRE filas. Por debajo de 5.0 no hay fila con que interpolar y extrapolar no lo autoriza nadie. Se cierra con: el proyecto adopta el h_eq de la primera fila (4.0 ft) para toda altura menor, que es el lado conservador porque h_eq DECRECE con la altura (`criterios_adoptados['h_eq_bajo_altura_tabulada']`)
+- **Laguna de la fuente**: los muros de MENOS de 5.0 ft (1.524 m): la tabla arranca en 5.0 y la interpolacion que la fuente exige es «for intermediate wall heights», o sea ENTRE filas. Por debajo de 5.0 no hay fila con que interpolar y extrapolar no lo autoriza nadie. Se cierra con: el proyecto extrapola linealmente el primer tramo ('extrapolar_lineal', decision del autor del 2026-12-06): como h_eq DECRECE con la altura, da un h_eq mayor que la primera fila (4.0 ft), el lado conservador. Si la declaracion se retira, el calculo se detiene (`criterios_adoptados['h_eq_bajo_altura_tabulada']`)
 - Vistas de cálculo derivadas: `H_EQ_ESTRIBO_PERPENDICULAR_FT`
 
 | Fila | Abutment Height (ft) | heq (ft) | Uso |
@@ -2395,7 +2401,7 @@ sus campos `alcance` y `uso`, de modo que no puede contradecirlos.
 - Cita: `AASHTO_LRFD_9.T3.11.6.4-2`
 - Tabla completa · el calculo usa 3 de 3 columnas y 3 de 3 filas
 - **Laguna de la fuente**: la banda 0.0 ft < distancia < 1.0 ft. La fuente manda interpolar «for intermediate wall HEIGHTS» -- entre filas -- y NO autoriza interpolar entre estas dos columnas. Se cierra con: el proyecto lee la columna «0.0 ft», que es el lado conservador, para toda distancia menor de 1.0 ft (`criterios_adoptados['h_eq_banda_intermedia_borde']`)
-- **Laguna de la fuente**: los muros de menos de 5.0 ft (1.524 m). Se cierra con: el h_eq de la primera fila para toda altura menor: h_eq decrece con la altura y por debajo de 5.0 ft no hay fila con que interpolar (`criterios_adoptados['h_eq_bajo_altura_tabulada']`)
+- **Laguna de la fuente**: los muros de menos de 5.0 ft (1.524 m). Se cierra con: la extrapolacion lineal del primer tramo ('extrapolar_lineal', decision del autor del 2026-12-06): h_eq decrece con la altura y da un valor mayor que la primera fila; si la declaracion se retira, el calculo se detiene (`criterios_adoptados['h_eq_bajo_altura_tabulada']`)
 - Vistas de cálculo derivadas: `H_EQ_MURO_PARALELO_FT`
 
 | Fila | Retaining Wall Height (ft) | 0.0 ft | 1.0 ft or Further | Uso |
@@ -3869,7 +3875,7 @@ recomienda.
 | `F8.HDPE_FF` | Fase 8 - Verificacion estructural del conducto | Tuberia de polietileno corrugado: factor de flexibilidad para el manejo y la instalacion | **obliga** | `AASHTO_LRFD_9.12.5.6.3`, `AASHTO_LRFD_9.12.12.3.6`, `AASHTO_LRFD_9.TA12-11` |
 | `F8.HDPE_PANDEO` | Fase 8 - Verificacion estructural del conducto | Tuberia de polietileno corrugado: pandeo general del anillo | **obliga** | `AASHTO_LRFD_9.12.12.3.10.1e`, `AASHTO_LRFD_9.12.12.3.3#PANDEO`, `AASHTO_LRFD_9.12.12.3.10.1c#EP`, `AASHTO_LRFD_9.T12.12.3.5-1`, `AASHTO_LRFD_9.12.5.5` |
 | `F8.MARCO_DEMANDA` | Fase 8 - Verificacion estructural del conducto | Marco de concreto: cargas sobre la losa superior y momento de referencia; el diseño de la seccion se difiere | **obliga** | `AASHTO_LRFD_9.12.11.2.2.1`, `AASHTO_LRFD_9.12.11.2.1#LL` |
-| `F8.PORTICO` | Fase 8 - Verificacion estructural del conducto | Marco de concreto: analisis del portico cerrado y armado de sus losas, paredes y tabiques | **obliga** | `AASHTO_LRFD_9.12.11.5.1`, `AASHTO_LRFD_9.12.11.2.1#CARGAS`, `AASHTO_LRFD_9.12.11.2.3`, `AASHTO_LRFD_9.C12.11.2.1#COMBINACIONES`, `AASHTO_LRFD_9.3.11.5.2#K0`, `AASHTO_LRFD_9.3.11.7`, `AASHTO_LRFD_9.3.11.6.4#APLICA`, `AASHTO_LRFD_9.T3.11.6.4-1`, `AASHTO_LRFD_9.T12.5.5-1#CAJON_IN_SITU`, `AASHTO_LRFD_9.12.5.5`, `AASHTO_LRFD_9.12.11.4`, `AASHTO_LRFD_9.12.11.5.3.1`, `AASHTO_LRFD_9.12.11.5.1#CORTANTE`, `AASHTO_LRFD_9.5.12.7.3`, `AASHTO_LRFD_9.12.11.2.1#DISTRIBUCION`, `AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION`, `AASHTO_LRFD_9.9.7.2.3#LUZ`, `AASHTO_LRFD_9.C12.11.2.3#REFINADO`, `AASHTO_LRFD_9.C12.11.2.3#IN_SITU`, `AASHTO_LRFD_9.5.4.2.5`, `AASHTO_LRFD_9.C5.4.2.4#EC`, `MS.14.1.1#FIGURA_14_1` |
+| `F8.PORTICO` | Fase 8 - Verificacion estructural del conducto | Marco de concreto: analisis del portico cerrado y armado de sus losas, paredes y tabiques | **obliga** | `AASHTO_LRFD_9.12.11.5.1`, `AASHTO_LRFD_9.12.11.2.1#CARGAS`, `AASHTO_LRFD_9.12.11.2.3`, `AASHTO_LRFD_9.C12.11.2.1#COMBINACIONES`, `AASHTO_LRFD_9.3.11.5.2#K0`, `AASHTO_LRFD_9.3.11.7`, `AASHTO_LRFD_9.3.11.6.4#APLICA`, `AASHTO_LRFD_9.T3.11.6.4-1`, `AASHTO_LRFD_9.T12.5.5-1#CAJON_IN_SITU`, `AASHTO_LRFD_9.12.5.5`, `AASHTO_LRFD_9.12.11.4`, `AASHTO_LRFD_9.12.11.5.3.1`, `AASHTO_LRFD_9.12.11.5.1#CORTANTE`, `AASHTO_LRFD_9.5.12.7.3`, `AASHTO_LRFD_9.12.11.2.1#DISTRIBUCION`, `AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION`, `AASHTO_LRFD_9.9.7.2.3#LUZ`, `AASHTO_LRFD_9.C12.11.2.3#REFINADO`, `AASHTO_LRFD_9.C12.11.2.3#IN_SITU`, `AASHTO_LRFD_9.5.4.2.5`, `AASHTO_LRFD_9.C5.4.2.4#EC`, `MS.14.1.1#FIGURA_14_1`, `AASHTO_LRFD_9.C5.12.8.6.1#CARTELA`, `AASHTO_LRFD_9.12.11.5.2`, `AASHTO_LRFD_9.5.7.2.8#DV` |
 | `F8.RECUBRIMIENTO` | Fase 8 - Verificacion estructural del conducto | Recubrimiento del refuerzo, por la regla del mayor entre E.060 y AASHTO | **obliga** | `E060.7.7.1`, `AASHTO_LRFD_9.T5.10.1-1` |
 | `F8.TMC_AREA` | Fase 8 - Verificacion estructural del conducto | Tuberia metalica corrugada: empuje de anillo mayorado frente a la resistencia de la pared, con el pandeo | **obliga** | `AASHTO_LRFD_9.12.7.2.2`, `AASHTO_LRFD_9.C12.7.2.2`, `AASHTO_LRFD_9.12.7.2.3`, `AASHTO_LRFD_9.12.7.2.4`, `AASHTO_LRFD_9.12.5.4`, `AASHTO_LRFD_9.1.3.5`, `AASHTO_LRFD_9.12.5.5`, `AASHTO_LRFD_9.TA12-9`, `MP.2.3.2.5`, `ASTM_A796.9.1`, `ASTM_A796.T5`, `EG2013.T507-01` |
 | `F8.TMC_ASD` | Fase 8 - Verificacion estructural del conducto | Tuberia metalica corrugada: contraste por tensiones admisibles (ASTM A796, num. 8), que no rige | **permite** | `ASTM_A796.7.1`, `ASTM_A796.8.1.1.2#SELECCION`, `ASTM_A796.6.2.2.1` |
@@ -4094,7 +4100,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 730.
+Citas sin firma de verificación: **26** de 732.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`
