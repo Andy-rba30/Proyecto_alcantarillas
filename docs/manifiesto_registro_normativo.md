@@ -228,6 +228,7 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.5.10.6#TEMPERATURA` | 5.10.6 | «Shrinkage and Temperature Reinforcement» | pág. impresa **5-174** · PDF 533 | exigencia | 2026-11-13 · ambos |
 | `AASHTO_LRFD_9.5.12.7.3` | 5.12.7.3 | «5.12.7.3—Design for Shear in Slabs of Box Culverts» | pág. impresa **5-248** · PDF 607 | exigencia | 2026-11-20 · texto |
 | `AASHTO_LRFD_9.5.12.8.4#CARA` | 5.12.8.4 | «Moment in Footings» | pág. impresa **5-250** · PDF 609 | exigencia | 2026-11-13 · texto |
+| `AASHTO_LRFD_9.5.4.2.5` | 5.4.2.5 | «5.4.2.5—Poisson’s Ratio» | pág. impresa **5-20** · PDF 379 | permiso | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.5.4.2.6#FR` | 5.4.2.6 | «Modulus of Rupture» | pág. impresa **5-20** · PDF 379 | permiso | 2026-11-13 · ambos |
 | `AASHTO_LRFD_9.5.4.3.2#ES` | 5.4.3.2 | «Modulus of Elasticity» | pág. impresa **5-22** · PDF 381 | exigencia | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.5.5.4.2#CORTE` | 5.5.4.2 | «Resistance Factors» | pág. impresa **5-30** · PDF 389 | exigencia | 2026-11-13 · texto |
@@ -266,6 +267,8 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.C11.6.5.4#H_MEDIOS` | C11.6.5.4 | «Calculation of Seismic Earth Pressure for Nonyielding Abutments and Walls» | pág. impresa **11-32** · PDF 1501 | recomendacion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.C11.6.5.4#K0` | C11.6.5.4 | «Calculation of Seismic Earth Pressure for Nonyielding Abutments and Walls» | pág. impresa **11-32** · PDF 1501 | recomendacion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.C12.11.2.1#COMBINACIONES` | C12.11.2.1 | «C12.11.2.1» | pág. impresa **12-68** · PDF 1706 | recomendacion | 2026-11-20 · texto |
+| `AASHTO_LRFD_9.C12.11.2.3#IN_SITU` | C12.11.2.3 | «C12.11.2.3» | pág. impresa **12-72** · PDF 1710 | exigencia | 2026-12-06 · texto |
+| `AASHTO_LRFD_9.C12.11.2.3#REFINADO` | C12.11.2.3 | «C12.11.2.3» | pág. impresa **12-71** · PDF 1709 | definicion | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.C12.12.2.2` | C12.12.2.2 | «C12.12.2.2» | pág. impresa **12-74** · PDF 1712 | recomendacion | 2026-11-12 · texto |
 | `AASHTO_LRFD_9.C12.12.3.2` | C12.12.3.2 | «C12.12.3.2» | pág. impresa **12-76** · PDF 1714 | definicion | 2026-11-12 · texto |
 | `AASHTO_LRFD_9.C12.6.2.3` | C12.6.2.3 | «Uplift» | pág. impresa **12-19** · PDF 1657 | recomendacion | 2026-08-28 · texto |
@@ -399,7 +402,7 @@ línea que se pueda romper.
 
 > **`AASHTO_LRFD_9.12.11.2.2.1`** — W_E = F_e gamma_s B_c H con F_e = 1 + 0.20 H/B_c (Eqs. 12.11.2.2.1-1 y -2).
 
-> **`AASHTO_LRFD_9.12.11.2.3`** — Su comentario (misma pagina): «typical designs assume a uniform pressure distribution across the bottom slab». El proyecto reparte la reaccion del suelo bajo la losa inferior de forma LINEAL (uniforme con la carga centrada, trapecial con la carga excentrica), que es la que equilibra fuerza y momento sin un modulo del suelo que el proyecto no tiene: lectura del proyecto.
+> **`AASHTO_LRFD_9.12.11.2.3`** — Su comentario (misma pagina): «typical designs assume a uniform pressure distribution across the bottom slab». El proyecto reparte la reaccion del suelo bajo la losa inferior de forma LINEAL (uniforme con la carga centrada, trapecial con la carga excentrica), que es la que equilibra fuerza y momento sin un modulo del suelo: lectura del proyecto. Desde el paso 5 el portico tambien se apoya en resortes de Winkler, con el k de la correlacion del Manual de Suelos, y se arma con la envolvente ('reaccion_suelo_portico'; ver AASHTO_LRFD_9.C12.11.2.3#REFINADO).
 
 > **`AASHTO_LRFD_9.12.11.5.3.1`** — Sigue: «Shrinkage and temperature reinforcement shall be provided near the inside surfaces of walls and slabs in accordance with Article 5.10.6.» El armado del cabezal pone en cada cara armada el mayor de 5.6.3.3, 5.10.6 y E.060.
 
@@ -515,6 +518,8 @@ línea que se pueda romper.
 
 > **`AASHTO_LRFD_9.5.12.8.4#CARA`** — Es la seccion en que T-7b entrega el momento de la punta y del talon: la cara de la pantalla. El 5.12.8.2 manda que la zapata que soporta un muro «shall be assumed to act as a cantilever».
 
+> **`AASHTO_LRFD_9.5.4.2.5`** — Da G = E/(2(1 + nu)) de la deformacion por cortante del portico sobre resortes (`POISSON_CONCRETO_AASHTO`). El f'c del armado ('fc_cabezal_mpa') no pasa de 10.0 ksi: dentro del limite.
+
 > **`AASHTO_LRFD_9.5.4.2.6#FR`** — Sigue «0.24 λ √f'c» (ksi), leido por imagen. En MPa: 0.24·√6.894757 = 0.630·√f'c, que es `constantes_normativas.MODULO_ROTURA_AASHTO_SI`.
 
 > **`AASHTO_LRFD_9.5.4.3.2#ES`** — `ES_REFUERZO_AASHTO_MPA` = 29 000 ksi = 199 948 MPa.
@@ -591,6 +596,10 @@ línea que se pueda romper.
 
 > **`AASHTO_LRFD_9.C12.11.2.1#COMBINACIONES`** — Comentario. Las tres: vertical maximo con horizontal maximo, vertical maximo con horizontal minimo, vertical minimo con horizontal maximo; y «Controlling force effects with maximum horizontal loads may occur with live load surcharge (LS) present or absent. Both situations should be investigated.» (misma pagina): por eso cada combinacion de horizontal maximo se corre con LS y sin LS.
 
+> **`AASHTO_LRFD_9.C12.11.2.3#IN_SITU`** — La frase que sigue: «A refined analysis taking this into account may be beneficial when analyzing existing culverts.» Es la que decide que, sin un k medido en el sitio, el portico NO se arma solo con los resortes.
+
+> **`AASHTO_LRFD_9.C12.11.2.3#REFINADO`** — Comentario. Sigue en la pagina 12-72 (cita AASHTO_LRFD_9.C12.11.2.3#IN_SITU): el analisis refinado pide las propiedades del suelo IN SITU. El proyecto no las tiene (el estudio de suelos no trae ensayo de placa: k sale del CBR por la Figura 14.1 del Manual de Suelos), y por eso el diseño por omision es la ENVOLVENTE de la reaccion lineal y de los resortes con el k bajo y el alto ('reaccion_suelo_portico'): los resortes no pueden bajar lo que la reaccion uniforme pide.
+
 > **`AASHTO_LRFD_9.C12.12.3.2`** — Comentario. La frase empieza en la pag. 12-75: «Historically, AASHTO bridge specifications have contained minimum values for the moment of inertia and wall area of thermoplastic pipe; however, these values», y sigue en la 12-76: «... Thus, there is no way to provide meaningful generic information on section properties.» Son los minimos de la Tabla A12-11: con ellos el resultado es una COTA INFERIOR, no un veredicto sobre un producto (`M8.cota_inferior_hdpe`).
 
 > **`AASHTO_LRFD_9.C12.6.2.3`** — DICE «the culvert», NO «pipe», y eso importa: es de las pocas frases de la Sec. 12 sobre flotacion que no se restringe a tuberia. Pero es comentario y dice `should`: sostiene la FORMA de la comparacion -- peso de la clave contra empuje -- y no el criterio de aceptacion. Un factor de seguridad numerico NO sale de aqui, y atribuirselo seria inventarle una exigencia.
@@ -617,7 +626,7 @@ línea que se pueda romper.
 
 > **`AASHTO_LRFD_9.C5.12.8.6.1#TALON`** — En el talon el cortante se toma en la cara trasera de la pantalla, no a d_v de ella. En la punta la fuente (5.12.8.6.1 → 5.7.3.2) permite tomarlo a d_v de la cara cuando la reaccion comprime el extremo: el programa lo toma en la cara tambien alli, que es mas cortante (lado seguro, declarado).
 
-> **`AASHTO_LRFD_9.C5.4.2.4#EC`** — Sigue la ec. C5.4.2.4-1, leida por imagen: E_c = 2,500·(f'c)^0.33 (ksi). Es la ec. 5.4.2.4-1 (E_c = 120,000·K1·w_c^2.0·f'c^0.33) con K1 = 1.0 y w_c = 0.145 kcf, redondeada. En SI, `EC_COEFICIENTE_AASHTO_SI`·f'c^0.33 = 9115·f'c^0.33 MPa. Solo entra en la relacion modular de la fisuracion (5.6.7).
+> **`AASHTO_LRFD_9.C5.4.2.4#EC`** — Sigue la ec. C5.4.2.4-1, leida por imagen: E_c = 2,500·(f'c)^0.33 (ksi). Es la ec. 5.4.2.4-1 (E_c = 120,000·K1·w_c^2.0·f'c^0.33) con K1 = 1.0 y w_c = 0.145 kcf, redondeada. En SI, `EC_COEFICIENTE_AASHTO_SI`·f'c^0.33 = 9115·f'c^0.33 MPa. Entra en la relacion modular de la fisuracion (5.6.7) y, desde el paso 5, en la rigidez relativa del portico y de los resortes de Winkler.
 
 > **`AASHTO_LRFD_9.C5.6.7#CLASE_1`** — Es lo que sostiene que, SIN la clase declarada, la barra propuesta respete al menos la Clase 1: cualquier clase que el Propietario declare pide eso o mas. Sigue: «Areas that the Owner may consider for Class 2 exposure condition would include decks and substructures exposed to water».
 
@@ -2181,6 +2190,7 @@ línea que se pueda romper.
 
 | id de la cita | Numeral | Título literal del numeral | Página | Carácter | Verificada |
 |---|---|---|---|---|---|
+| `MS.14.1.1#FIGURA_14_1` | 14.1.1 | «Correlación CBR y Módulo de Reacción de la Sub rasante» | pág. impresa **216** · PDF 217 | definicion | 2026-12-06 · ambos |
 | `MS.3.2.1` | 3.2.1 | «Terraplén» | pág. impresa **24** · PDF 25 | exigencia | 2026-08-28 · texto |
 | `MS.3.2.2` | 3.2.2 | «Corte» | pág. impresa **24** · PDF 25 | exigencia | 2026-08-28 · texto |
 | `MS.3.3` | 3.3 | «Sub rasante del camino» | pág. impresa **24** · PDF 25 | exigencia | 2026-08-28 · texto |
@@ -2191,6 +2201,8 @@ línea que se pueda romper.
 | `MS.4.5.4` | 4.5.4 | «Sub rasante» | pág. impresa **42** · PDF 43 | exigencia | 2026-08-28 · texto |
 | `MS.9.1.1` | 9.1, apartado 1) | «Criterios geotécnicos para establecer la estabilización de suelos» | pág. impresa **89** · PDF 90 | exigencia | 2026-08-28 · texto |
 | `MS.9.1.3` | 9.1, apartado 3) | «Criterios geotécnicos para establecer la estabilización de suelos» | pág. impresa **89** · PDF 90 | exigencia | 2026-08-28 · texto |
+
+> **`MS.14.1.1#FIGURA_14_1`** — El numeral es el 14.1.1 «Metodología de diseño AASHTO 93» (abre en la pag. impresa 211, PDF 212), apartado «El suelo y el efecto de las capas de apoyo (Kc)»; el titulo de la cita es el de la Figura 14.1, impreso en esta pagina. La figura es una IMAGEN (abaco de escalas alineadas, PCA 1971): `FIGURA_14_1_MS_CBR_K_MPA_M` es su lectura. La correlacion es del Manual para la sub rasante de un pavimento rigido; el proyecto la aplica al suelo bajo la losa inferior del marco por analogia [N->]. Mas abajo, en la misma pagina, la placa: «El ensayo esta normado en ASTM D – 1196 y AASHTO T – 222», que es la resolucion de un k medido.
 
 > **`MS.3.2.1`** — NOR-SUE-03: ES EL UNICO DE LOS CUATRO NUMERALES QUE EL REPOSITORIO CITABA QUE SOSTIENE LOS DOS VALORES. El 3.2.2 «Corte» y el 3.3 «Sub rasante del camino» traen un 95 % de OTRO elemento (fondo de excavacion escarificado, y ultimos 0.30 m bajo la subrasante) y ningun 90 %; el 9.1(1) no contiene ningun porcentaje de compactacion.
 
@@ -3821,7 +3833,7 @@ recomienda.
 | `F8.HDPE_FF` | Fase 8 - Verificacion estructural del conducto | Tuberia de polietileno corrugado: factor de flexibilidad para el manejo y la instalacion | **obliga** | `AASHTO_LRFD_9.12.5.6.3`, `AASHTO_LRFD_9.12.12.3.6`, `AASHTO_LRFD_9.TA12-11` |
 | `F8.HDPE_PANDEO` | Fase 8 - Verificacion estructural del conducto | Tuberia de polietileno corrugado: pandeo general del anillo | **obliga** | `AASHTO_LRFD_9.12.12.3.10.1e`, `AASHTO_LRFD_9.12.12.3.3#PANDEO`, `AASHTO_LRFD_9.12.12.3.10.1c#EP`, `AASHTO_LRFD_9.T12.12.3.5-1`, `AASHTO_LRFD_9.12.5.5` |
 | `F8.MARCO_DEMANDA` | Fase 8 - Verificacion estructural del conducto | Marco de concreto: cargas sobre la losa superior y momento de referencia; el diseño de la seccion se difiere | **obliga** | `AASHTO_LRFD_9.12.11.2.2.1`, `AASHTO_LRFD_9.12.11.2.1#LL` |
-| `F8.PORTICO` | Fase 8 - Verificacion estructural del conducto | Marco de concreto: analisis del portico cerrado y armado de sus losas, paredes y tabiques | **obliga** | `AASHTO_LRFD_9.12.11.5.1`, `AASHTO_LRFD_9.12.11.2.1#CARGAS`, `AASHTO_LRFD_9.12.11.2.3`, `AASHTO_LRFD_9.C12.11.2.1#COMBINACIONES`, `AASHTO_LRFD_9.3.11.5.2#K0`, `AASHTO_LRFD_9.3.11.7`, `AASHTO_LRFD_9.3.11.6.4#APLICA`, `AASHTO_LRFD_9.T3.11.6.4-1`, `AASHTO_LRFD_9.T12.5.5-1#CAJON_IN_SITU`, `AASHTO_LRFD_9.12.5.5`, `AASHTO_LRFD_9.12.11.4`, `AASHTO_LRFD_9.12.11.5.3.1`, `AASHTO_LRFD_9.12.11.5.1#CORTANTE`, `AASHTO_LRFD_9.5.12.7.3`, `AASHTO_LRFD_9.12.11.2.1#DISTRIBUCION`, `AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION`, `AASHTO_LRFD_9.9.7.2.3#LUZ` |
+| `F8.PORTICO` | Fase 8 - Verificacion estructural del conducto | Marco de concreto: analisis del portico cerrado y armado de sus losas, paredes y tabiques | **obliga** | `AASHTO_LRFD_9.12.11.5.1`, `AASHTO_LRFD_9.12.11.2.1#CARGAS`, `AASHTO_LRFD_9.12.11.2.3`, `AASHTO_LRFD_9.C12.11.2.1#COMBINACIONES`, `AASHTO_LRFD_9.3.11.5.2#K0`, `AASHTO_LRFD_9.3.11.7`, `AASHTO_LRFD_9.3.11.6.4#APLICA`, `AASHTO_LRFD_9.T3.11.6.4-1`, `AASHTO_LRFD_9.T12.5.5-1#CAJON_IN_SITU`, `AASHTO_LRFD_9.12.5.5`, `AASHTO_LRFD_9.12.11.4`, `AASHTO_LRFD_9.12.11.5.3.1`, `AASHTO_LRFD_9.12.11.5.1#CORTANTE`, `AASHTO_LRFD_9.5.12.7.3`, `AASHTO_LRFD_9.12.11.2.1#DISTRIBUCION`, `AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION`, `AASHTO_LRFD_9.9.7.2.3#LUZ`, `AASHTO_LRFD_9.C12.11.2.3#REFINADO`, `AASHTO_LRFD_9.C12.11.2.3#IN_SITU`, `AASHTO_LRFD_9.5.4.2.5`, `AASHTO_LRFD_9.C5.4.2.4#EC`, `MS.14.1.1#FIGURA_14_1` |
 | `F8.RECUBRIMIENTO` | Fase 8 - Verificacion estructural del conducto | Recubrimiento del refuerzo, por la regla del mayor entre E.060 y AASHTO | **obliga** | `E060.7.7.1`, `AASHTO_LRFD_9.T5.10.1-1` |
 | `F8.TMC_AREA` | Fase 8 - Verificacion estructural del conducto | Tuberia metalica corrugada: empuje de anillo mayorado frente a la resistencia de la pared, con el pandeo | **obliga** | `AASHTO_LRFD_9.12.7.2.2`, `AASHTO_LRFD_9.C12.7.2.2`, `AASHTO_LRFD_9.12.7.2.3`, `AASHTO_LRFD_9.12.7.2.4`, `AASHTO_LRFD_9.12.5.4`, `AASHTO_LRFD_9.1.3.5`, `AASHTO_LRFD_9.12.5.5`, `AASHTO_LRFD_9.TA12-9`, `MP.2.3.2.5`, `ASTM_A796.9.1`, `ASTM_A796.T5`, `EG2013.T507-01` |
 | `F8.TMC_ASD` | Fase 8 - Verificacion estructural del conducto | Tuberia metalica corrugada: contraste por tensiones admisibles (ASTM A796, num. 8), que no rige | **permite** | `ASTM_A796.7.1`, `ASTM_A796.8.1.1.2#SELECCION`, `ASTM_A796.6.2.2.1` |
@@ -4044,7 +4056,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 714.
+Citas sin firma de verificación: **26** de 718.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`
