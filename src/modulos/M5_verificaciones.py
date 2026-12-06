@@ -282,7 +282,8 @@ from src.modelos import (CIFRAS_FACTOR, CIFRAS_FINA, CIFRAS_MAGNITUD,
                      DatoFaltanteError, DatoInvalidoError, EleccionDeProyecto,
                      ErrorProyecto, EstadoDeVerificacion, Familia, FormaSeccion,
                      Magnitud, Material, MetodoNoEvaluableError,
-                     PuntoCritico, ReferenciaNormativa, RegimenBarril,
+                     PerfilDeCobertura, PuntoCritico, ReferenciaNormativa,
+                     RegimenBarril,
                      ResultadoHidraulico,
                      Seccion, SeccionRectangular, SeccionReceptor,
                      TipoMaterial, TipoDeVeredicto, Umbral, Veredicto,
@@ -2318,8 +2319,19 @@ def altura_relleno_sobre_clave(*, punto: PuntoCritico, material: Material,
     'origen_cota_fondo_entrada' y 'espesor_pared_conducto'.
     """
     clave = cota_clave(punto=punto, material=material, seccion=seccion)
-    altura = punto.cota_subrasante - clave
-    if altura <= TOL_UMBRAL_NORMATIVO:
+    # --- cobertura a lo largo del conducto --- con el perfil de la via, el
+    # relleno MINIMO a lo largo del conducto bajo la calzada: la subrasante
+    # equivalente (`perfil_de_cobertura`) menos la clave de la entrada. Es el
+    # que pesa V7 (el menor peso, el lado de la flotacion) y el extremo bajo
+    # de la Fase 8. Sin perfil, en el cruce, como siempre.
+    altura = subrasante_de_cobertura(punto) - clave
+    perfil = perfil_de_cobertura(punto)
+    # --- losa portante --- la losa superior del marco soporta el pavimento:
+    # la clave puede alcanzar la subrasante (y entrar en el paquete), y el
+    # relleno de suelo es cero. Se devuelve tal cual (puede ser negativo):
+    # V7 pesa el suelo con max(0, altura) y la Fase 8 reparte el paquete.
+    if (altura <= TOL_UMBRAL_NORMATIVO
+            and not losa_portante_declarada(punto, material)):
         raise DatoInvalidoError(
             "cota_subrasante", valor=punto.cota_subrasante, id_punto=punto.id,
             # El motivo NO cita numeral de fase: la misma magnitud la
@@ -2328,11 +2340,118 @@ def altura_relleno_sobre_clave(*, punto: PuntoCritico, material: Material,
             # equivocada la mitad de las veces. Quien la atrapa ya sabe en que
             # etapa esta -- `servicio._etapa` la anota con su fase.
             motivo="la clave del conducto queda a nivel de la subrasante o "
-                   f"por encima ({altura:+.3f} m de relleno): no hay relleno "
-                   "sobre la clave que pesar ni con que entrar a la tabla de "
-                   "la norma de producto",
+                   f"por encima ({altura:+.3f} m de relleno"
+                   + ("" if perfil is None else
+                      f", en el punto del perfil de la via a "
+                      f"{perfil.s_gobierna:.2f} m de la entrada")
+                   + "): no hay relleno sobre la clave que pesar ni con que "
+                   "entrar a la tabla de la norma de producto",
         )
     return altura
+
+
+def perfil_de_cobertura(punto: PuntoCritico) -> Optional[PerfilDeCobertura]:
+    """
+    --- cobertura a lo largo del conducto --- El perfil de la via que la
+    obra declara (`OpcionesDeObra.perfil_via`, dato externo
+    `perfil_via_sobre_conducto`) referido a la clave de la entrada con la
+    pendiente del conducto (`PerfilDeCobertura`): la clave en s esta S s mas
+    baja, y la cobertura en todos los puntos es la de siempre con la
+    RASANTE EQUIVALENTE R = min(z(s) + S s) en lugar de la rasante del cruce.
+
+    AASHTO LRFD 12.6.6.3 fija una cobertura minima, no un punto donde
+    medirla: medirla solo en el cruce con el eje deja fuera el bombeo, el
+    sobreancho, otra calzada sobre el mismo conducto y la pendiente del
+    conducto, que baja la clave hacia la salida. None sin perfil o sin
+    pendiente (el servicio la fija al adoptar la del conducto): entonces la
+    cobertura se mide en el cruce, como siempre.
+    """
+    perfil = punto.opciones.perfil_via
+    if perfil is None or perfil.pendiente is None:
+        return None
+    S = perfil.pendiente
+    # (valor, s): en el empate gobierna el punto mas cercano a la entrada.
+    equivalentes = [(z + S * s, s) for s, z in perfil.puntos]
+    r_min, s_min = min(equivalentes)
+    r_max, s_max = max(equivalentes, key=lambda par: (par[0], -par[1]))
+    return PerfilDeCobertura(
+        puntos=perfil.puntos, pendiente=S, rasante_cruce=punto.cota_rasante,
+        rasante_equivalente=r_min, s_gobierna=s_min,
+        rasante_equivalente_max=r_max, s_max=s_max)
+
+
+def subrasante_de_cobertura(punto: PuntoCritico) -> float:
+    """
+    --- cobertura a lo largo del conducto --- La subrasante contra la que se
+    mide el relleno sobre la clave de la ENTRADA, msnm: la del cruce sin
+    perfil; con el perfil, la equivalente R - e_paq (`perfil_de_cobertura`),
+    que es la del punto bajo de la via con la clave en su pendiente. La usan
+    `altura_relleno_sobre_clave` y el bucle de MD, que reconoce el escalon
+    que no cabe con la MISMA subrasante con que V7 lo detiene.
+    """
+    perfil = perfil_de_cobertura(punto)
+    if perfil is None:
+        return punto.cota_subrasante
+    return (perfil.rasante_equivalente
+            - (punto.cota_rasante - punto.cota_subrasante))
+
+
+def alturas_relleno_del_perfil(*, punto: PuntoCritico, material: Material,
+                               seccion: Seccion) -> Tuple[float, float]:
+    """
+    --- cobertura a lo largo del conducto --- El relleno MINIMO y el MAXIMO
+    sobre la clave fisica a lo largo del conducto bajo la calzada, m: el
+    minimo gobierna la carga viva (y la flotacion), el maximo la carga de
+    tierra. Sin perfil los dos son el del cruce. Las mismas guardas que
+    `altura_relleno_sobre_clave`, que da el minimo.
+    """
+    minimo = altura_relleno_sobre_clave(punto=punto, material=material,
+                                        seccion=seccion)
+    perfil = perfil_de_cobertura(punto)
+    if perfil is None:
+        return minimo, minimo
+    return minimo, minimo + (perfil.rasante_equivalente_max
+                             - perfil.rasante_equivalente)
+
+
+def losa_portante_declarada(punto: PuntoCritico, material: Material) -> bool:
+    """
+    --- losa portante --- La obra declara que la losa superior de su marco
+    soporta directamente el pavimento y que lleva losas de aproximacion
+    (`OpcionesDeObra.losa_portante`, dato externo `losa_portante_del_punto`).
+    Solo en un marco: un tubo no tiene losa que soporte nada.
+    """
+    return (bool(punto.opciones.losa_portante)
+            and material.forma is FormaSeccion.RECTANGULAR)
+
+
+def excepcion_losa_portante(*, punto: PuntoCritico, material: Material,
+                            seccion: Seccion, HW: float) -> bool:
+    """
+    --- losa portante --- La EXCEPCION CONDICIONADA de V4: rige solo si se
+    cumplen las tres condiciones, y no es una relajacion general del
+    resguardo.
+
+      (a) la losa superior del marco soporta directamente el pavimento, y
+      (b) la obra lleva losas de aproximacion -- las dos las DECLARA la obra
+          (`losa_portante_declarada`) --; y
+      (c) el agua a la entrada queda bajo el techo INTERIOR del conducto:
+          cota de entrada + HW <= cota de entrada + altura interior, es
+          decir HW <= altura -- se CALCULA --.
+
+    Por que: el resguardo de V4 es la analogia [N->] del Manual de Suelos
+    num. 4.5.4 («El nivel superior de la sub rasante debe quedar encima del
+    nivel de la napa freatica como minimo a 0.60 m»), que protege una
+    SUBRASANTE DE SUELO del agua. Sobre una losa portante no hay subrasante
+    de suelo: el pavimento apoya en concreto (AASHTO LRFD 12.6.6.3 admite el
+    cajon sin cobertura con la losa diseñada para la carga vehicular directa,
+    y el Manual de Hidrologia num. 4.1.1.3.4 a) admite la rasante a nivel de
+    la losa); las losas de aproximacion llevan el pavimento sobre el
+    trasdos; y con el agua bajo el techo interior el agua no sale del
+    conducto hacia el paquete. Si falta una, V4 se verifica como siempre.
+    """
+    return (losa_portante_declarada(punto, material)
+            and HW <= seccion.altura + TOL_UMBRAL_NORMATIVO)
 
 
 def resguardo_por_cbr(cbr: float) -> float:
@@ -2368,7 +2487,9 @@ def _banda(inf, sup) -> str:
 
 
 def v4_carga_entrada(*, punto: PuntoCritico,
-                     resultado: ResultadoHidraulico) -> Verificacion:
+                     resultado: ResultadoHidraulico,
+                     material: Optional[Material] = None,
+                     seccion: Optional[Seccion] = None) -> Verificacion:
     """
     cota de entrada + HW <= cota de subrasante - resguardo(CBR), Sec. 5.1.
 
@@ -2407,19 +2528,38 @@ def v4_carga_entrada(*, punto: PuntoCritico,
     admisible = punto.cota_subrasante - resguardo_m
 
     cumple = HW_cota <= admisible + TOL_UMBRAL_NORMATIVO
+    # --- losa portante --- la excepcion CONDICIONADA (`excepcion_losa_portante`):
+    # solo cuando el resguardo no se cumple, y solo con las tres condiciones.
+    # El agua tiene entonces que quedar bajo el techo INTERIOR del conducto.
+    exceptuado = (not cumple and material is not None and seccion is not None
+                  and excepcion_losa_portante(punto=punto, material=material,
+                                              seccion=seccion,
+                                              HW=resultado.HW))
+    techo_interior = (entrada.valor + seccion.altura if exceptuado
+                      else None)
+    if exceptuado:
+        cumple = True
     return Verificacion(
         cumple=cumple,
         numeral=NUMERAL_V4,
         valor_obtenido=HW_cota,
-        valor_admisible=admisible,
+        valor_admisible=techo_interior if exceptuado else admisible,
         criterio_aplicado=CRITERIO_RESGUARDO,   # su etiqueta en ca.criterio() es "N->"
         codigo="V4",
         paso=paso(
             "F5.V4",
             codigo="V4",
-            que="Carga a la entrada: el agua embalsada frente a la subrasante",
-            formula="cota_entrada + HW <= cota_subrasante - resguardo(CBR)",
+            que=("Carga a la entrada: el agua embalsada frente a la subrasante"
+                 + (" (losa portante: excepcion condicionada)"
+                    if exceptuado else "")),
+            formula=("cota_entrada + HW <= cota_subrasante - resguardo(CBR)"
+                     + ("; EXCEPCION (losa portante, losas de aproximacion y "
+                        "agua bajo el techo interior): cota_entrada + HW <= "
+                        "cota_entrada + H_interior" if exceptuado else "")),
             formula_cita_id="MS.4.5.4",
+            citas_textuales=(("AASHTO_LRFD_9.12.6.6.3#SIN_COBERTURA",
+                              "MC_HHD.4.1.1.3.4a#NIVELES")
+                             if exceptuado else ()),
             sustitucion=(
                 # LA PROCEDENCIA LA TRAE EL PROPIO VALOR, y por eso ya no
                 # esta escrita a mano aqui: dice MEDIDA o dice que regla se
@@ -2438,16 +2578,34 @@ def v4_carga_entrada(*, punto: PuntoCritico,
                          cifras=CIFRAS_PORCENTAJE),
                 Magnitud("resguardo", resguardo_m, "m",
                          "tabla del num. 4.5.4 del Manual de Suelos, entrando "
-                         "con el CBR de la fila", cifras=CIFRAS_FACTOR)),
+                         "con el CBR de la fila", cifras=CIFRAS_FACTOR))
+            + ((Magnitud("subrasante - resguardo", admisible, "msnm",
+                         "el nivel que el agua SUPERA: el resguardo no se "
+                         "cumple y rige la excepcion", cifras=CIFRAS_MAGNITUD),
+                Magnitud("techo_interior", techo_interior, "msnm",
+                         "cota_entrada + altura interior del conducto: el "
+                         "agua no sale del conducto hacia el paquete",
+                         cifras=CIFRAS_MAGNITUD))
+               if exceptuado else ()),
             resultado=Magnitud("cota alcanzada por el agua", HW_cota, "msnm",
                                "cota_entrada + HW", cifras=CIFRAS_MAGNITUD),
             umbral=_umbral_de(
-                "V4", valor=admisible, unidad="msnm",
-                descripcion="cota maxima que el agua puede alcanzar "
-                            "(subrasante menos resguardo)",
+                "V4", valor=techo_interior if exceptuado else admisible,
+                unidad="msnm",
+                descripcion=("cota maxima que el agua puede alcanzar (techo "
+                             "interior del conducto: excepcion de la losa "
+                             "portante)" if exceptuado else
+                             "cota maxima que el agua puede alcanzar "
+                             "(subrasante menos resguardo)"),
                 criterio=CRITERIO_RESGUARDO),
             veredicto=_veredicto(
-                cumple, admisible - HW_cota, "m",
+                cumple,
+                (techo_interior if exceptuado else admisible) - HW_cota, "m",
+                ("el agua supera la subrasante menos el resguardo, pero queda "
+                 "bajo el techo interior de un marco cuya losa superior "
+                 "soporta el pavimento, con losas de aproximacion: excepcion "
+                 "condicionada de la losa portante")
+                if exceptuado else
                 "el agua queda por debajo de la subrasante con su resguardo"
                 if cumple else
                 "el agua embalsada invade el resguardo bajo la subrasante"),
@@ -2473,7 +2631,26 @@ def v4_carga_entrada(*, punto: PuntoCritico,
             # tambien. V4 sirve al argumento: es LA verificacion que mide
             # contra la subrasante de la VIA, que es justamente la cota que
             # §15.6.2 contrapone a la del canal.
-            nota_del_proyecto=_nota_de_alcance(
+            nota_del_proyecto=(
+                ("EXCEPCION CONDICIONADA DE LA LOSA PORTANTE "
+                 "('losa_portante_del_punto' = true). Rige porque se cumplen "
+                 "las tres condiciones: (a) la losa superior del marco "
+                 "soporta directamente el pavimento y (b) la obra lleva "
+                 "losas de aproximacion, que la obra declara, y (c) el agua "
+                 f"a la entrada ({HW_cota:.3f} msnm) queda bajo el techo "
+                 f"interior ({techo_interior:.3f} msnm), que se calcula. El "
+                 "resguardo de V4 es la analogia del num. 4.5.4 del Manual de "
+                 "Suelos, que protege una subrasante DE SUELO; sobre la losa "
+                 "portante el pavimento apoya en concreto (AASHTO LRFD "
+                 "12.6.6.3 admite el cajon sin cobertura con la losa "
+                 "diseñada para la carga vehicular directa; el Manual de "
+                 "Hidrologia num. 4.1.1.3.4 a) admite la rasante a nivel de "
+                 "la losa), las losas de aproximacion llevan el pavimento "
+                 "sobre el trasdos y el agua no sale del conducto. No es una "
+                 "relajacion general: sin una de las tres, V4 se verifica "
+                 "como siempre. ")
+                if exceptuado else "")
+            + _nota_de_alcance(
                 punto, "la subrasante de la VIA, con su resguardo por CBR"),
         ),
     )
@@ -3709,8 +3886,11 @@ def v7_flotacion(*, punto: PuntoCritico, material: Material,
     # no se mueve. La alternativa «nf_del_punto» es la rama de abajo.
     regla_nivel = regla_nivel_agua_v7()
     D = seccion.altura
-    altura_relleno = altura_relleno_sobre_clave(punto=punto, material=material,
-                                                seccion=seccion)
+    # Con una losa portante la clave puede llegar a la subrasante: no hay
+    # suelo sobre ella que pesar (el paquete que apoya en la losa no se
+    # cuenta, del lado de la flotacion).
+    altura_relleno = max(0.0, altura_relleno_sobre_clave(
+        punto=punto, material=material, seccion=seccion))
 
     t = espesor_pared(material, D)
     magnitudes_nivel: Tuple[Magnitud, ...] = ()
@@ -4531,18 +4711,21 @@ def fase_8_estructural(*, punto: PuntoCritico, material: Material,
     pared con pandeo, la costura y el factor de flexibilidad del TMC, y el
     empuje, el pandeo y la deflexion del HDPE. Las calcula
     `M8.verificaciones_estructurales` con la altura REAL de relleno sobre la
-    clave fisica (`altura_relleno_sobre_clave`, la misma de V7); el marco no
-    aporta ninguna --su diseño se difiere al expediente--.
+    clave fisica (`altura_relleno_sobre_clave`, la misma de V7) y, con el
+    perfil de la via, hasta el relleno maximo a lo largo del conducto
+    (`alturas_relleno_del_perfil`); el marco no aporta ninguna --su diseño
+    se difiere al expediente--.
 
     Entran a la tabla de la Fase 5 DETRAS de V9 y con codigo «F8.*», como
     V7 --que es Fase 8, item 3-- ya entraba: no son filas de la tabla de la
     hoja de ruta sino de la Fase 8, que la corrida ensambla aqui porque
     deciden la aceptacion del escalon igual que una V.
     """
-    altura = altura_relleno_sobre_clave(punto=punto, material=material,
-                                        seccion=seccion)
+    altura, altura_max = alturas_relleno_del_perfil(
+        punto=punto, material=material, seccion=seccion)
     return verificaciones_estructurales(punto=punto, material=material,
-                                        seccion=seccion, altura_relleno=altura)
+                                        seccion=seccion, altura_relleno=altura,
+                                        altura_relleno_max=altura_max)
 
 
 def v10_pendiente_conducto(*, resultado: ResultadoHidraulico) -> Verificacion:
@@ -5155,7 +5338,8 @@ def verificar(*, punto: PuntoCritico, material: Material,
         lambda: v2b_sedimentacion(punto=punto, resultado=resultado,
                                   material=material, expediente=expediente),
         lambda: v3_velocidad_maxima(material=material, resultado=resultado),
-        lambda: v4_carga_entrada(punto=punto, resultado=resultado),
+        lambda: v4_carga_entrada(punto=punto, resultado=resultado,
+                                 material=material, seccion=seccion),
         lambda: v4b_relacion_hw_d(D=D, resultado=resultado, punto=punto),
         # --- T-2 --- V10 VA ANTES DEL HUECO DE V5, y no al final de la
         # tabla. No depende del diametro, de la familia ni de ningun dato de

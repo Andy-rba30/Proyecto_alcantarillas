@@ -5555,6 +5555,19 @@ PHI_CORTE_CAJON_IN_SITU = 0.85
 # dice para «obtain maximum positive moment in top slab of culverts», y el
 # proyecto la toma solo ahi (decision del dueño, censo del 2026-11-20).
 REDUCCION_EMPUJE_3_11_7 = 0.50
+# 9.7.3.2 (pag. 9-12, PDF 1251; cita AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION),
+# que 12.11.2.1 manda para la losa superior del cajon con menos de 2.0 ft de
+# relleno: el refuerzo de distribucion, en la direccion secundaria y en el
+# fondo de la losa, es un porcentaje del principal del momento positivo,
+# «For primary reinforcement parallel to traffic: 100/√S ≤ 50 percent», con
+# S la luz de 9.7.2.3 en ft (la libre entre caras, en la losa monolitica
+# con las paredes). El proyecto toma esa fila: la carga viva del marco ya se
+# lee con el trafico paralelo al vano (Case 1 de 4.6.2.10.2).
+DISTRIBUCION_COEF_PARALELO_PCT_PIE = 100.0     # percent·ft^0.5, S en ft
+# En SI, con S en m: 100/√S(ft) = 100·√0.3048/√S(m) = 55.21/√S(m).
+DISTRIBUCION_COEF_PARALELO_SI = (DISTRIBUCION_COEF_PARALELO_PCT_PIE
+                                 * PIE_EN_METROS ** 0.5)   # percent·m^0.5
+DISTRIBUCION_TOPE_PARALELO_PCT = 50.0
 
 # ---- [C] El perfil MINIMO del PE corrugado por diametro designado ---------
 # DERIVADO de la Table A12-11 de AASHTO LRFD (pag. 12-108, tabla

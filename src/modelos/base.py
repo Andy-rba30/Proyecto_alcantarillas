@@ -365,6 +365,30 @@ EMBOCADURAS_DE_OBRA: Tuple[str, ...] = (
 
 
 @dataclass(frozen=True)
+class PerfilVia:
+    """
+    --- cobertura a lo largo del conducto --- El perfil de la via sobre el
+    eje del conducto de UNA obra, que el proyectista declara en
+    --datos-externos (`perfil_via_sobre_conducto`): pares (distancia, cota de
+    rasante), con la distancia en planta desde la boca de ENTRADA y solo en
+    los puntos bajo la calzada (donde hay pavimento y trafico). Sale del
+    diseño geometrico (la superficie terminada del modelo), no de un ajuste.
+
+    `pendiente` es la S del conducto con que el perfil se refiere a la clave:
+    no se declara aqui --es la que el servicio adopta para el conducto
+    (`M7.pendiente_adoptada`)-- y el servicio la fija con `con_pendiente`
+    cuando la resuelve. Sin ella el perfil no se puede usar y la cobertura se
+    mide como siempre, en el cruce.
+    """
+
+    puntos: Tuple[Tuple[float, float], ...]
+    pendiente: Optional[float] = None
+
+    def con_pendiente(self, S: Optional[float]) -> "PerfilVia":
+        return PerfilVia(puntos=self.puntos, pendiente=S)
+
+
+@dataclass(frozen=True)
 class OpcionesDeObra:
     """
     Lo que el proyectista declara de UNA obra en --datos-externos
@@ -401,6 +425,14 @@ class OpcionesDeObra:
     - `carta_cajon_declarada`: la obra declara la carta y el ke de su marco
       (`embocadura_cajon_del_punto`, VE-7). Es la declaracion mas especifica
       y gana en el marco: ni `embocadura` ni la busqueda la cambian.
+    - `perfil_via`: el perfil de la via sobre el eje del conducto
+      (`PerfilVia`). Con el, la cobertura se revisa en todos sus puntos con
+      la clave a su pendiente; None, en el cruce con el eje, como siempre.
+    - `losa_portante`: True declara que la losa superior del marco SOPORTA
+      DIRECTAMENTE el pavimento y que la obra lleva losas de aproximacion.
+      Es la condicion de la excepcion de V4 (agua bajo el techo interior en
+      lugar del resguardo bajo la subrasante) y deja que la clave alcance la
+      subrasante. Solo en un marco; None o False, ninguna excepcion.
     """
 
     conducto_marco: Optional[bool] = None
@@ -410,6 +442,8 @@ class OpcionesDeObra:
     borde_libre_canal_m: Optional[float] = None
     carga_velocidad_canal_m: Optional[float] = None
     carta_cajon_declarada: bool = False
+    perfil_via: Optional[PerfilVia] = None
+    losa_portante: Optional[bool] = None
 
     @property
     def declaradas(self) -> Tuple[str, ...]:

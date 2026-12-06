@@ -275,7 +275,7 @@ from src.modelos import (CIFRAS_FACTOR, CIFRAS_FINA, CIFRAS_MAGNITUD,
                          CondicionAnalisis, DatoFaltanteError,
                          DatoInvalidoError, DemandaMarco, DisenoPortico,
                          ErrorProyecto,
-                         EsfuerzoDeSeccion, GeometriaPortico,
+                         EsfuerzoDeSeccion, FilaDeArmado, GeometriaPortico,
                          SolicitacionDeArmado,
                          EstadoDeVerificacion, FactoresFlotacion,
                          FormaSeccion, LimiteNumericoError, Magnitud,
@@ -1068,6 +1068,28 @@ def _finito_positivo(nombre: str, valor, id_punto=None) -> float:
     return float(valor)
 
 
+def _finito_no_negativo(nombre: str, valor, id_punto=None) -> float:
+    """La misma guardia admitiendo el cero: la cubierta de tierra del IM
+    (D_E) es cero bajo una losa portante."""
+    if isinstance(valor, bool) or not isinstance(valor, (int, float)) \
+            or not math.isfinite(valor) or not valor >= 0:
+        raise DatoInvalidoError(
+            campo=nombre, valor=valor, id_punto=id_punto,
+            motivo="la Fase 8 necesita un numero finito y no negativo")
+    return float(valor)
+
+
+def _finito(nombre: str, valor, id_punto=None) -> float:
+    """La misma guardia sin signo: el relleno sobre la clave de una losa
+    portante puede ser negativo (la losa entra en el paquete)."""
+    if isinstance(valor, bool) or not isinstance(valor, (int, float)) \
+            or not math.isfinite(valor):
+        raise DatoInvalidoError(
+            campo=nombre, valor=valor, id_punto=id_punto,
+            motivo="la Fase 8 necesita un numero finito")
+    return float(valor)
+
+
 def _interpolar(x: float, xs, ys) -> float:
     """Interpolacion lineal con los extremos de la tabla como tope."""
     if x <= xs[0]:
@@ -1182,8 +1204,10 @@ def carga_viva_enterrada(*, H: float, D_i: float, conducto: str,
     --relleno mas paquete estructural--, que es la que distribuye la carga;
     `D_E`, la «cubierta de tierra» del IM, es el relleno SIN el paquete
     (subrasante menos clave): leerla asi da el IM mayor, que es el lado
-    conservador (por defecto, `H`). `D_i` es el diametro interior o la luz
-    libre. Trafico PARALELO al vano y un carril (3.6.1.2.6a): el de casi toda
+    conservador (por defecto, `H`); es cero, con el IM entero, cuando la
+    clave entra en el paquete bajo una losa portante (paso 3), y entonces
+    `H` es solo el paquete que queda sobre la clave. `D_i` es el diametro
+    interior o la luz libre. Trafico PARALELO al vano y un carril (3.6.1.2.6a): el de casi toda
     alcantarilla vial (C3.6.1.2.6b).
 
     GOBIERNA EL VEHICULO DE MAYOR EFECTO, NO EL DE MAYOR PRESION (auditoria
@@ -1220,7 +1244,7 @@ def carga_viva_enterrada(*, H: float, D_i: float, conducto: str,
     """
     H = _finito_positivo("H_relleno_total", H, id_punto)
     D_i = _finito_positivo("D_interior", D_i, id_punto)
-    D_E = H if D_E is None else _finito_positivo("D_E", D_E, id_punto)
+    D_E = H if D_E is None else _finito_no_negativo("D_E", D_E, id_punto)
     if conducto not in CONDUCTOS:
         raise DatoInvalidoError(
             campo="conducto", valor=conducto, id_punto=id_punto,
@@ -2759,12 +2783,12 @@ def plancha_requerida_tmc(*, punto: PuntoCritico, material: Material,
     escalon con ella.
     """
     from src.modulos.M2_material import plancha_del_material
-    from src.modulos.M5_verificaciones import altura_relleno_sobre_clave   # perezoso: M5 importa M8
-    r = verificar_conducto(
+    from src.modulos.M5_verificaciones import alturas_relleno_del_perfil   # perezoso: M5 importa M8
+    altura, altura_max = alturas_relleno_del_perfil(
+        punto=punto, material=material, seccion=seccion)
+    r = verificar_conducto_en_el_perfil(
         punto=punto, material=material, seccion=seccion,
-        altura_relleno=altura_relleno_sobre_clave(punto=punto,
-                                                  material=material,
-                                                  seccion=seccion))
+        altura_relleno=altura, altura_relleno_max=altura_max)
     if not (r.cumple and r.seleccion):
         return None
     return (None if r.seleccion == plancha_del_material(material)
@@ -3359,16 +3383,18 @@ def demanda_marco(*, punto: PuntoCritico, material: Material,
     t = espesor_pared(material, seccion.altura)
     B_c = seccion.ancho_exterior(t)
     e_paq = espesor_del_paquete(punto)
-    H_rel = _finito_positivo("altura_relleno", altura_relleno, punto.id)
-    H_total = H_rel + e_paq
+    H_rel = _relleno_del_portico("altura_relleno", altura_relleno, punto)
+    H_total = _finito_positivo("H_relleno_total", H_rel + e_paq, punto.id)
+    # Losa portante (paso 3): el mismo reparto que `_casos_de_carga`.
+    H_suelo, e_sobre = max(0.0, H_rel), e_paq + min(0.0, H_rel)
     gamma_s, gamma_p, proc_gamma = pesos_especificos_de_carga(
         piso_tubo_concreto=False)
     F_e = min(1 + 0.20 * H_total / B_c,                    # literal-ok: el 0.20 de la Eq. 12.11.2.2.1-2
               _CN.FE_CAJON_MAX_COMPACTADO)
-    w_EV = F_e * (gamma_s * H_rel + gamma_p * e_paq)
+    w_EV = F_e * (gamma_s * H_suelo + gamma_p * e_sobre)
     N = numero_de_celdas(material)
     cv = carga_viva_enterrada(
-        H=H_total, D_i=seccion.B, D_E=H_rel, conducto=CONDUCTO_CAJON,
+        H=H_total, D_i=seccion.B, D_E=H_suelo, conducto=CONDUCTO_CAJON,
         id_punto=punto.id, efecto=lambda P_L, _l_w: P_L,
         efecto_descripcion="P_L, kPa: la mayor presion, aplicada a toda la "
                            "luz (cota superior del momento de los dos)",
@@ -3553,19 +3579,104 @@ def verificar_conducto(*, punto: PuntoCritico, material: Material,
                    pasos=(v_cob.paso,) + r.pasos)
 
 
+def verificar_conducto_en_el_perfil(*, punto: PuntoCritico,
+                                    material: Material, seccion: Seccion,
+                                    altura_relleno: float,
+                                    altura_relleno_max: Optional[float] = None
+                                    ) -> ResultadoEstructural:
+    """
+    --- cobertura a lo largo del conducto (paso 3) --- La Fase 8 del conducto
+    REDONDO cuando el relleno sobre la clave varia a lo largo del conducto,
+    entre `altura_relleno` (el minimo, que gobierna la carga viva) y
+    `altura_relleno_max` (el maximo, que gobierna la tierra; los dos de
+    `M5.alturas_relleno_del_perfil`). Lo elegido (clase, plancha o perfil,
+    AASHTO LRFD 12.10.4.3, 12.7.2 y 12.12) tiene que cumplir en todo el
+    tramo:
+
+    1. se verifica con el minimo, como sin perfil; si no cumple, ese es el
+       resultado;
+    2. si el relleno maximo de lo elegido (`relleno_maximo_m`, el PRIMER
+       cruce del margen por encima del minimo, `_relleno_maximo`) llega al
+       maximo del perfil, lo elegido vale en todo el tramo;
+    3. si no, lo elegido se agota en ese cruce: se verifica otra vez
+       `TOL_UMBRAL_NORMATIVO` por encima, donde lo minimo que cumple es MAS
+       fuerte que lo agotado --y por eso cumple tambien en todo lo que lo
+       agotado cubria--, y se repite hasta que lo elegido llega al maximo o
+       nada cumple. Termina porque cada vuelta sube a una eleccion distinta
+       de un catalogo finito; si la eleccion no cambiara, `LimiteNumericoError`.
+
+    El resultado es el de la ultima verificacion (su relleno es el que
+    gobierna) con un aviso que nombra el tramo y lo que se agoto. El marco,
+    la corrida sin perfil y el maximo igual al minimo pasan tal cual por
+    `verificar_conducto`.
+    """
+    r = verificar_conducto(punto=punto, material=material, seccion=seccion,
+                           altura_relleno=altura_relleno)
+    if (material.forma is FormaSeccion.RECTANGULAR or altura_relleno_max is None
+            or not r.cumple):
+        return r
+    H_max = _finito_positivo("altura_relleno_max", altura_relleno_max,
+                             punto.id)
+    if H_max < altura_relleno - TOL_UMBRAL_NORMATIVO:
+        raise DatoInvalidoError(
+            campo="altura_relleno_max", valor=H_max, id_punto=punto.id,
+            motivo=f"el relleno maximo del perfil es menor que el minimo "
+                   f"({altura_relleno:.3f} m)")
+    if not H_max > altura_relleno + TOL_UMBRAL_NORMATIVO:
+        return r
+    agotadas: List[Tuple[str, float]] = []
+    while r.cumple and not (r.relleno_maximo_m is not None
+                            and r.relleno_maximo_m
+                            >= H_max - TOL_UMBRAL_NORMATIVO):
+        if r.relleno_maximo_m is None:
+            raise LimiteNumericoError(
+                "altura_relleno", valor=r.H_relleno_m, id_punto=punto.id,
+                motivo=f"«{r.seleccion}» cumple sin relleno maximo: no se "
+                       f"sabe hasta donde vale a lo largo del perfil")
+        agotadas.append((r.seleccion, r.relleno_maximo_m))
+        r = verificar_conducto(
+            punto=punto, material=material, seccion=seccion,
+            altura_relleno=r.relleno_maximo_m + TOL_UMBRAL_NORMATIVO)
+        if r.cumple and r.seleccion == agotadas[-1][0]:
+            raise LimiteNumericoError(
+                "altura_relleno", valor=r.H_relleno_m, id_punto=punto.id,
+                motivo=f"«{r.seleccion}» sigue cumpliendo pasado su relleno "
+                       f"maximo: la busqueda del relleno que gobierna no "
+                       f"avanza")
+    tramo = (f"Cobertura a lo largo del conducto: con el perfil de la via el "
+             f"relleno sobre la clave va de {altura_relleno:.3f} a "
+             f"{H_max:.3f} m.")
+    agotado = "".join(f" «{s}» se agota con {h:.3f} m;" for s, h in agotadas)
+    if not r.cumple:
+        cierre = (f" con {r.H_relleno_m:.3f} m nada cumple: el conducto no "
+                  f"vale en todo el tramo.")
+    elif agotadas:
+        cierre = (f" gobierna «{r.seleccion}», verificada con "
+                  f"{r.H_relleno_m:.3f} m, que llega hasta "
+                  f"{r.relleno_maximo_m:.3f} m.")
+    else:
+        cierre = (f" «{r.seleccion}» llega hasta {r.relleno_maximo_m:.3f} m: "
+                  f"vale en todo el tramo.")
+    return replace(r, avisos=r.avisos + (tramo + agotado + cierre,))
+
+
 def verificaciones_estructurales(*, punto: PuntoCritico, material: Material,
-                                 seccion: Seccion, altura_relleno: float
+                                 seccion: Seccion, altura_relleno: float,
+                                 altura_relleno_max: Optional[float] = None
                                  ) -> Tuple[Verificacion, ...]:
     """
     Lo que la Fase 5 suma a su tabla: las verificaciones F8.* que deciden si
     la combinacion material / diametro / plancha / clase EXISTE. El marco no
     aporta ninguna --su diseño se difiere; la demanda se calcula en la etapa
-    de la Fase 8--.
+    de la Fase 8--. Con el perfil de la via, lo elegido cumple entre el
+    relleno minimo y el maximo (`verificar_conducto_en_el_perfil`).
     """
     if material.forma is FormaSeccion.RECTANGULAR:
         return ()
-    return verificar_conducto(punto=punto, material=material, seccion=seccion,
-                              altura_relleno=altura_relleno).verificaciones
+    return verificar_conducto_en_el_perfil(
+        punto=punto, material=material, seccion=seccion,
+        altura_relleno=altura_relleno,
+        altura_relleno_max=altura_relleno_max).verificaciones
 
 
 # ===========================================================================
@@ -3610,6 +3721,8 @@ CARGA_EMPUJE = "EH"
 FILA_EH_DEL_CAJON = "EH"
 ELEMENTO_PORTICO = "portico"
 CODIGO_PASO_PORTICO_CARGAS = "F8.PORTICO_CARGAS"
+CODIGO_PASO_PORTICO_CARGAS_MAX = "F8.PORTICO_CARGAS_MAX"  # paso 3, perfil
+CODIGO_PASO_PORTICO_DISTRIBUCION = "F8.PORTICO_DISTRIBUCION"   # paso 3, 9.7.3.2
 CODIGO_PASO_PORTICO_COMBINACIONES = "F8.PORTICO_COMBINACIONES"
 CODIGO_PASO_PORTICO_ANALISIS = "F8.PORTICO_ANALISIS"
 CODIGO_PASO_PORTICO_MINIMOS = "F8.PORTICO_MINIMOS"      # VE-7 lote B, B4
@@ -4165,7 +4278,8 @@ def _h_eq_portico(altura_m: float) -> Tuple[float, str]:
 
 
 def _casos_de_carga(*, punto: PuntoCritico, material: Material,
-                    seccion: Seccion, g: GeometriaPortico, H_rel: float):
+                    seccion: Seccion, g: GeometriaPortico, H_rel: float,
+                    cota_superficie: Optional[float] = None):
     """
     Los casos de carga del portico, sin factorar, por metro de marco, y lo
     que el paso de cargas imprime. Devuelve (casos, candidatos de la carga
@@ -4182,7 +4296,13 @@ def _casos_de_carga(*, punto: PuntoCritico, material: Material,
     Cada uno con la reaccion del suelo que lo equilibra.
     """
     e_paq = espesor_del_paquete(punto)
-    H_total = H_rel + e_paq
+    H_total = _finito_positivo("H_relleno_total", H_rel + e_paq, punto.id)
+    # --- losa portante --- con la clave en el paquete (H_rel < 0) no hay
+    # suelo sobre la losa y el paquete que queda encima es H_total: el suelo
+    # pesa sobre max(0, H_rel) y el paquete sobre e_paq + min(0, H_rel). Sin
+    # losa portante H_rel > 0 y las dos son H_rel y e_paq.
+    H_suelo = max(0.0, H_rel)
+    e_sobre = e_paq + min(0.0, H_rel)
     gamma_s, gamma_p, proc_gamma = pesos_especificos_de_carga(
         piso_tubo_concreto=False)
     gamma_c = ca.valor(CRITERIO_PESO_CONCRETO)
@@ -4207,7 +4327,7 @@ def _casos_de_carga(*, punto: PuntoCritico, material: Material,
     B_c = seccion.ancho_exterior(g.t_pared_m)
     F_e = min(1 + 0.20 * H_total / B_c,                   # literal-ok: el 0.20 de la Eq. 12.11.2.2.1-2
               _CN.FE_CAJON_MAX_COMPACTADO)
-    w_ev = F_e * (gamma_s * H_rel + gamma_p * e_paq)
+    w_ev = F_e * (gamma_s * H_suelo + gamma_p * e_sobre)
     casos[CASO_EV] = (_en_la_losa(g, MIEMBRO_LOSA_SUPERIOR, 0.0, L, -w_ev, -w_ev)
                       + _reaccion_del_suelo(g, [(0.0, L, -w_ev, -w_ev)]))
 
@@ -4220,7 +4340,8 @@ def _casos_de_carga(*, punto: PuntoCritico, material: Material,
     # inferior, bajo el agua el suelo empuja con su peso SUMERGIDO y el agua
     # aparte (AASHTO 3.11.3; Manual de Puentes 2.4.4.1.3): el diagrama del
     # ensamble de M9 (seco, su continuacion y el sumergido).
-    agua = _agua_exterior_del_portico(punto, z_sup=z_sup, z_inf=z_inf)
+    agua = _agua_exterior_del_portico(punto, z_sup=z_sup, z_inf=z_inf,
+                                      cota_superficie=cota_superficie)
     avisos_agua: Tuple[str, ...] = ()
     mags_sumergido: Tuple[Magnitud, ...] = ()
     if agua is not None and agua[2] is None:
@@ -4315,7 +4436,7 @@ def _casos_de_carga(*, punto: PuntoCritico, material: Material,
     # s_a si no.
     luz_permiso = (N * seccion.B + (N - 1) * g.t_tabique_m if N > 1 else None)
     cv = carga_viva_enterrada(
-        H=H_total, D_i=seccion.B, D_E=H_rel, conducto=CONDUCTO_CAJON,
+        H=H_total, D_i=seccion.B, D_E=H_suelo, conducto=CONDUCTO_CAJON,
         id_punto=punto.id, efecto=lambda P_L, _l_w: P_L,
         efecto_descripcion="P_L, kPa: el portico prueba los dos vehiculos",
         luz_del_permiso=luz_permiso)
@@ -4340,7 +4461,13 @@ def _casos_de_carga(*, punto: PuntoCritico, material: Material,
         Magnitud("F_e", F_e, "", "1 + 0.20 H/B_c <= 1.15 (12.11.2.2.1)",
                  cifras=CIFRAS_FACTOR),
         Magnitud("gamma_s", gamma_s, "kN/m3", proc_gamma, cifras=CIFRAS_FACTOR),
-        Magnitud("w_EV", w_ev, "kPa", "F_e (gamma_s H_rel + gamma_p e_paq)",
+        Magnitud("H_rel", H_rel, "m", "relleno de suelo sobre la clave con "
+                 "que corre este analisis: el del cruce, o el minimo o el "
+                 "maximo del perfil de la via", cifras=CIFRAS_MAGNITUD),
+        Magnitud("w_EV", w_ev, "kPa", "F_e (gamma_s H_rel + gamma_p e_paq)"
+                 + (f"; losa portante: la clave entra {-H_rel:.3f} m en el "
+                    f"paquete, sin suelo encima y con {e_sobre:.3f} m de "
+                    "paquete" if H_rel < 0 else ""),
                  cifras=CIFRAS_MAGNITUD),
         Magnitud("phi_f", phi, "grados", f"'{CRITERIO_PHI_RELLENO}' [A], el "
                  "relleno del proyecto (el mismo del cabezal)",
@@ -4386,7 +4513,8 @@ _CITAS_AGUA_EXTERIOR = ("AASHTO_LRFD_9.3.11.3", "MP.2.4.4.1.3#SUMERGIDO")
 
 
 def _agua_exterior_del_portico(punto: PuntoCritico, *, z_sup: float,
-                               z_inf: float
+                               z_inf: float,
+                               cota_superficie: Optional[float] = None
                                ) -> Optional[Tuple[float, float,
                                                    Optional[float]]]:
     """
@@ -4409,6 +4537,11 @@ def _agua_exterior_del_portico(punto: PuntoCritico, *, z_sup: float,
     sin el; `DatoInvalidoError` si no supera al agua, como en V7).
     `z_sup` no limita: con el nivel sobre la losa superior el agua de la
     pared es trapecial.
+
+    --- paso 3 --- Con el perfil de la via, `cota_superficie` es la cota de
+    la via donde el portico tiene el relleno con que corre (la del punto
+    bajo, o la del maximo): las profundidades z_sup y z_inf se miden desde
+    ella, y el nivel tambien. Sin perfil, la rasante del cruce.
     """
     nf = punto.NF_profundidad_m
     if nf is None:
@@ -4420,7 +4553,9 @@ def _agua_exterior_del_portico(punto: PuntoCritico, *, z_sup: float,
             motivo="el ascenso estacional del freatico no puede ser negativo: "
                    "bajaria el nivel por debajo de la lectura de "
                    "NF_profundidad_m")
-    z_nf = punto.cota_rasante - (punto.cota_terreno - nf + (margen or 0.0))
+    superficie = (punto.cota_rasante if cota_superficie is None
+                  else cota_superficie)
+    z_nf = superficie - (punto.cota_terreno - nf + (margen or 0.0))
     if not z_nf >= 0:
         raise DatoInvalidoError(
             "NF_profundidad_m", valor=nf, id_punto=punto.id,
@@ -4633,7 +4768,9 @@ def _envolvente_de_la_combinacion(combo, por_caso, ll, secciones):
 
 
 def disenar_portico(*, punto: PuntoCritico, material: Material,
-                    seccion: Seccion, altura_relleno: float) -> DisenoPortico:
+                    seccion: Seccion, altura_relleno: float,
+                    altura_relleno_max: Optional[float] = None
+                    ) -> DisenoPortico:
     """
     Analisis y armado del portico del marco (AASHTO LRFD 12.11.5.1: «All
     sections shall be designed for the applicable factored loads specified
@@ -4668,59 +4805,171 @@ def disenar_portico(*, punto: PuntoCritico, material: Material,
     exposicion del armado son los del cabezal (`M9.diseno_flexion_corte` los
     lee). La reduccion de 3.11.7 se combina con el gamma minimo y 1/eta, que
     la fuente permite no combinar: es el lado conservador del positivo.
+
+    --- paso 3 (cobertura a lo largo del conducto) --- Con el perfil de la
+    via sobre el conducto, `altura_relleno` es el relleno MINIMO sobre la
+    clave en su pendiente y `altura_relleno_max` el MAXIMO: el portico corre
+    las combinaciones con los dos y se arma con la envolvente (el minimo
+    gobierna la carga viva y la distribucion de 9.7.3.2; el maximo, la
+    tierra). Sin perfil, `altura_relleno_max` es None y todo es como antes.
+    Con la losa portante declarada, el relleno puede ser cero o negativo (la
+    clave en el paquete), pero no tanto que la clave llegue a la rasante:
+    con H_rel + e_paq <= 0 no hay rueda que distribuir ni paquete que pesar,
+    y el portico se detiene con `DatoInvalidoError` (limite del metodo, no
+    un caso que el proyecto prevea). Con menos de 2.0 ft hasta la rasante,
+    la losa superior lleva el refuerzo de distribucion de 9.7.3.2
+    (12.11.2.1), `_distribucion_de_la_losa_superior`.
+
+    LIMITE DECLARADO: el perfil de la via es un dato del trazo que el
+    programa NO contrasta con la rasante del CSV en el cruce (no conoce en
+    que distancia del perfil cae el eje de la via); se escribe con su
+    fuente, del mismo modelo que la rasante del CSV.
     """
-    H_rel = _finito_positivo("altura_relleno", altura_relleno, punto.id)
+    H_rel = _relleno_del_portico("altura_relleno", altura_relleno, punto)
+    H_max = (None if altura_relleno_max is None else
+             _relleno_del_portico("altura_relleno_max", altura_relleno_max,
+                                  punto))
+    if H_max is not None and H_max < H_rel - TOL_UMBRAL_NORMATIVO:
+        raise DatoInvalidoError(
+            campo="altura_relleno_max", valor=H_max, id_punto=punto.id,
+            motivo=f"el relleno maximo del perfil es menor que el minimo "
+                   f"({H_rel:.3f} m)")
     g = geometria_del_portico(material=material, seccion=seccion)
+    superficies = _superficies_del_perfil(punto)
     d = _disenar_portico_con(punto=punto, material=material, seccion=seccion,
-                             H_rel=H_rel, g=g)
+                             H_rel=H_rel, g=g, H_rel_max=H_max,
+                             superficies=superficies)
     if d.cumple:
         return d
     return _con_el_canto_que_cierra(d, punto=punto, material=material,
-                                    seccion=seccion, H_rel=H_rel)
+                                    seccion=seccion, H_rel=H_rel,
+                                    H_rel_max=H_max, superficies=superficies)
+
+
+def _superficies_del_perfil(punto: PuntoCritico
+                            ) -> Optional[Tuple[float, float]]:
+    """--- paso 3 --- La cota de la via donde el portico tiene el relleno
+    minimo y donde tiene el maximo, con el perfil de la via (z(s) = R - S s
+    en cada uno), o None sin perfil. De ellas se mide el nivel freatico
+    exterior (`_agua_exterior_del_portico`). M8 no importa M5 en cabecera:
+    M5 importa M8."""
+    from src.modulos.M5_verificaciones import perfil_de_cobertura   # perezoso
+    pc = perfil_de_cobertura(punto)
+    if pc is None:
+        return None
+    return (pc.rasante_equivalente - pc.pendiente * pc.s_gobierna,
+            pc.rasante_equivalente_max - pc.pendiente * pc.s_max)
+
+
+def _losa_portante_del_punto(punto: PuntoCritico) -> bool:
+    """--- paso 3 --- La obra declara que su losa superior soporta el
+    pavimento ('losa_portante_del_punto', con losas de aproximacion): la
+    clave puede entrar en el paquete y el relleno sobre ella ser cero o
+    negativo. M5 la juzga con la forma de la seccion
+    (`M5.losa_portante_declarada`); aqui solo se pregunta por el portico, que
+    es siempre de un marco."""
+    opciones = getattr(punto, "opciones", None)
+    return bool(getattr(opciones, "losa_portante", None))
+
+
+def _relleno_del_portico(nombre: str, valor, punto: PuntoCritico) -> float:
+    """El relleno de suelo sobre la clave con que corre el portico: positivo,
+    o, con la losa portante declarada, cualquier numero finito (la guardia
+    de que la clave no pase de la rasante es la de `_casos_de_carga`)."""
+    if _losa_portante_del_punto(punto):
+        return _finito(nombre, valor, punto.id)
+    return _finito_positivo(nombre, valor, punto.id)
 
 
 def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
                          seccion: Seccion, H_rel: float,
-                         g: GeometriaPortico) -> DisenoPortico:
+                         g: GeometriaPortico,
+                         H_rel_max: Optional[float] = None,
+                         superficies: Optional[Tuple[float, float]] = None
+                         ) -> DisenoPortico:
     """El analisis y el armado del portico con la geometria `g` y el relleno
     `H_rel` (el cuerpo de `disenar_portico`, que VE-7 separa para buscar el
-    canto que cerraria sin repetirlo)."""
+    canto que cerraria sin repetirlo). Con `H_rel_max` (el maximo del perfil
+    de la via, paso 3) las combinaciones corren con los dos rellenos y cada
+    una lleva en su nombre con cual."""
     from src.modulos import M9_cabezal as M9      # perezoso: M9 importa de M2 y M6
-    casos, vehiculos, mags, cv, w_ev, avisos_agua = _casos_de_carga(
-        punto=punto, material=material, seccion=seccion, g=g, H_rel=H_rel)
-    por_caso, ll = analizar_portico(g, casos, vehiculos)
     secciones = secciones_del_portico(g)
     f = _factores_del_portico(material)
-    combos = combinaciones_del_portico(f, sumergido=CASO_EV_SUM in casos)
-    envolventes = {c[0]: _envolvente_de_la_combinacion(c, por_caso, ll,
-                                                      secciones)
-                   for c in combos}
-    p_cargas = paso(
-        "F8.PORTICO", codigo=CODIGO_PASO_PORTICO_CARGAS,
-        que="Portico del marco: cargas sin factorar por metro de marco",
-        formula=("DC = gamma_c t; EV = F_e (gamma_s H_rel + gamma_p e_paq); "
-                 "EH = k_o sigma_v; LS = k_o gamma_s h_eq; WA = gamma_w y; "
-                 "LL+IM = P_L sobre l_w (paso F8.LL)"),
-        formula_cita_id="AASHTO_LRFD_9.12.11.2.1#CARGAS",
-        citas_textuales=("AASHTO_LRFD_9.12.11.2.3", "AASHTO_LRFD_9.3.11.5.2#K0",
-                         "AASHTO_LRFD_9.3.11.6.4#APLICA",
-                         "AASHTO_LRFD_9.T3.11.6.4-1")
-        + (_CITAS_AGUA_EXTERIOR if CASO_WA_EXT in casos else ()),
-        sustitucion=mags,
-        resultado=Magnitud("w_EV", w_ev, "kPa", "presion de tierra sobre la "
-                           "losa superior", cifras=CIFRAS_MAGNITUD),
-        nota_del_proyecto=(
-            "Lecturas del proyecto: la losa inferior apoya en el suelo y su "
-            "peso no flexa el portico (como el ejemplo resuelto de MnDOT "
-            "§12.5); la reaccion del suelo es LINEAL bajo la losa inferior; "
-            "el empuje se toma entre los ejes de las losas; la sobrecarga "
-            "viva lateral con la Tabla 3.11.6.4-1 de estribos, por analogia "
-            "[N->]; y el agua interior con el conducto lleno. El agua "
-            "EXTERIOR entra con el nivel freatico sobre el eje de la losa "
-            "inferior (VE-7): triangular en las paredes y el suelo bajo el "
-            "nivel con su peso sumergido (AASHTO 3.11.3, Manual de Puentes "
-            "2.4.4.1.3); la subpresion no cambia la flexion, porque la "
-            "reaccion lineal del suelo la equilibra en la misma losa."))
+    alturas = ((H_rel,) if H_rel_max is None
+               or not H_rel_max > H_rel + TOL_UMBRAL_NORMATIVO
+               else (H_rel, H_rel_max))
+    combos, envolventes, cargas_max = [], {}, None
+    for i, H in enumerate(alturas):
+        casos_H, vehiculos_H, mags_H, cv_H, w_ev_H, avisos_H = _casos_de_carga(
+            punto=punto, material=material, seccion=seccion, g=g, H_rel=H,
+            cota_superficie=None if superficies is None else superficies[i])
+        por_caso_H, ll_H = analizar_portico(g, casos_H, vehiculos_H)
+        sufijo = ("" if len(alturas) == 1 else
+                  f" [relleno {'minimo' if i == 0 else 'maximo'} del perfil, "
+                  f"H_rel = {H:.3f} m]")
+        for c in combinaciones_del_portico(
+                f, sumergido=CASO_EV_SUM in casos_H):
+            c = (c[0] + sufijo,) + tuple(c[1:])
+            combos.append(c)
+            envolventes[c[0]] = _envolvente_de_la_combinacion(
+                c, por_caso_H, ll_H, secciones)
+        if i == 0:
+            casos, mags, cv, w_ev, avisos_agua = (casos_H, mags_H, cv_H,
+                                                  w_ev_H, avisos_H)
+            por_caso = por_caso_H
+        else:
+            cargas_max = (H, mags_H, w_ev_H, casos_H)
+            avisos_agua = avisos_agua + tuple(a for a in avisos_H
+                                              if a not in avisos_agua)
+    combos = tuple(combos)
+    def _paso_de_cargas(codigo, que, mags_, w_ev_, casos_, nota_extra=""):
+        return paso(
+            "F8.PORTICO", codigo=codigo, que=que,
+            formula=("DC = gamma_c t; EV = F_e (gamma_s H_rel + gamma_p "
+                     "e_paq); EH = k_o sigma_v; LS = k_o gamma_s h_eq; WA = "
+                     "gamma_w y; LL+IM = P_L sobre l_w (paso F8.LL)"),
+            formula_cita_id="AASHTO_LRFD_9.12.11.2.1#CARGAS",
+            citas_textuales=("AASHTO_LRFD_9.12.11.2.3",
+                             "AASHTO_LRFD_9.3.11.5.2#K0",
+                             "AASHTO_LRFD_9.3.11.6.4#APLICA",
+                             "AASHTO_LRFD_9.T3.11.6.4-1")
+            + (_CITAS_AGUA_EXTERIOR if CASO_WA_EXT in casos_ else ()),
+            sustitucion=mags_,
+            resultado=Magnitud("w_EV", w_ev_, "kPa", "presion de tierra sobre "
+                               "la losa superior", cifras=CIFRAS_MAGNITUD),
+            nota_del_proyecto=(
+                "Lecturas del proyecto: la losa inferior apoya en el suelo y "
+                "su peso no flexa el portico (como el ejemplo resuelto de "
+                "MnDOT §12.5); la reaccion del suelo es LINEAL bajo la losa "
+                "inferior; el empuje se toma entre los ejes de las losas; la "
+                "sobrecarga viva lateral con la Tabla 3.11.6.4-1 de estribos, "
+                "por analogia [N->]; y el agua interior con el conducto "
+                "lleno. El agua EXTERIOR entra con el nivel freatico sobre el "
+                "eje de la losa inferior (VE-7): triangular en las paredes y "
+                "el suelo bajo el nivel con su peso sumergido (AASHTO 3.11.3, "
+                "Manual de Puentes 2.4.4.1.3); la subpresion no cambia la "
+                "flexion, porque la reaccion lineal del suelo la equilibra en "
+                "la misma losa." + nota_extra))
+
+    nota_perfil = ("" if cargas_max is None else
+                   f" Perfil de la via sobre el conducto (paso 3): este paso "
+                   f"es el del relleno MINIMO sobre la clave en su pendiente "
+                   f"(H_rel = {H_rel:.3f} m); el del maximo "
+                   f"({cargas_max[0]:.3f} m) va en "
+                   f"{CODIGO_PASO_PORTICO_CARGAS_MAX}, y el armado toma la "
+                   "envolvente de las combinaciones con los dos.")
+    p_cargas = _paso_de_cargas(
+        CODIGO_PASO_PORTICO_CARGAS,
+        "Portico del marco: cargas sin factorar por metro de marco",
+        mags, w_ev, casos, nota_perfil)
+    p_cargas_max = (None if cargas_max is None else _paso_de_cargas(
+        CODIGO_PASO_PORTICO_CARGAS_MAX,
+        ("Portico del marco: cargas sin factorar con el relleno MAXIMO del "
+         "perfil de la via sobre el conducto"),
+        cargas_max[1], cargas_max[2], cargas_max[3],
+        f" Relleno maximo sobre la clave en su pendiente: H_rel = "
+        f"{cargas_max[0]:.3f} m (paso 3); sus combinaciones llevan "
+        "«[relleno maximo del perfil]» en el nombre."))
     nombres_eta = (f"eta = {f['eta']:g} en las cargas de gamma maximo y "
                    f"1/eta en las de gamma minimo (1.3.2.1)")
     p_combos = paso(
@@ -4871,6 +5120,28 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
                            "largo del barril), cara " + cara)
         for miembro, largo in largos.items()
         for cara in (CARA_INTERIOR, CARA_EXTERIOR)]
+    # --- paso 3 --- con menos de 2.0 ft hasta la rasante (el relleno MINIMO
+    # del perfil, si lo hay), la cara interior de la losa superior lleva a lo
+    # largo del barril el refuerzo de distribucion de 9.7.3.2 (12.11.2.1), o
+    # el minimo de 5.10.6 si es mayor: su fila REEMPLAZA a la longitudinal
+    # de esa cara, que es la misma barra (M12 la mide una vez).
+    H_total = H_rel + espesor_del_paquete(punto)
+    obligatoria = not H_total >= (_CN.RELLENO_MIN_METODO_TUBO_CONCRETO_M
+                                  - TOL_UMBRAL_NORMATIVO)
+    distribucion, p_distribucion = (), None
+    if obligatoria:
+        distribucion, p_distribucion = _distribucion_de_la_losa_superior(
+            M9, g=g, armados=armados, minimos=minimos,
+            longitudinales=longitudinales, H_total=H_total)
+        nuevas = {f_.posicion.split(":", 1)[0]: f_ for f_ in distribucion}
+        longitudinales = [nuevas.get(f_.posicion.split(":", 1)[0], f_)
+                          for f_ in longitudinales]
+        avisos.append(
+            "portico del marco con menos de 2.0 ft de relleno: en los "
+            "extremos del barril por donde la rueda pase a menos de 24.0 in "
+            "del extremo, C12.11.2.1 pide vigas de borde en el cajon vaciado "
+            "in situ; el programa no las diseña (las losas de aproximacion y "
+            "el cabezal son del detalle del expediente)")
     p_longitudinal = _paso_de_los_minimos(
         longitudinales, codigo=CODIGO_PASO_PORTICO_LONGITUDINAL,
         que=("Portico del marco: acero longitudinal minimo de retraccion y "
@@ -4880,9 +5151,6 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
         f"portico del marco, {f.posicion}: ninguna barra del catalogo da el "
         f"minimo de {f.As_minimo:.0f} mm2/m con s <= {f.s_max:.3f} m"
         for f in longitudinales if f.barra is None)
-    H_total = H_rel + espesor_del_paquete(punto)
-    distribucion = not H_total >= (_CN.RELLENO_MIN_METODO_TUBO_CONCRETO_M
-                                   - TOL_UMBRAL_NORMATIVO)
     avisos.extend(
         f"portico del marco, {f.posicion}: ninguna barra del catalogo da el "
         f"minimo de {f.As_minimo:.0f} mm2/m con s <= {f.s_max:.3f} m"
@@ -4904,17 +5172,133 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
                 for (s, m, *_r) in secciones))
             for c in combos),
         armados=tuple(armados), verificaciones=tuple(verificaciones),
-        pasos=(p_cargas, p_combos, p_analisis) + tuple(pasos_armado)
+        pasos=(p_cargas,)
+        + ((p_cargas_max,) if p_cargas_max is not None else ())
+        + (p_combos, p_analisis) + tuple(pasos_armado)
         + ((p_minimos,) if p_minimos is not None else ())
+        + ((p_distribucion,) if p_distribucion is not None else ())
         + ((p_longitudinal,) if p_longitudinal is not None else ()),
         avisos=tuple(dict.fromkeys(avisos)), diferido=(DIFERIDO_PORTICO,),
         minimos=tuple(minimos), longitudinales=tuple(longitudinales),
-        distribucion_obligatoria=distribucion)
+        distribucion_obligatoria=obligatoria,
+        distribucion=tuple(distribucion),
+        relleno_max_m=(None if cargas_max is None else cargas_max[0]))
+
+
+def _distribucion_de_la_losa_superior(M9, *, g: GeometriaPortico, armados,
+                                      minimos, longitudinales,
+                                      H_total: float):
+    """
+    --- paso 3 --- El refuerzo de DISTRIBUCION de la losa superior del marco
+    con menos de 2.0 ft de relleno hasta la rasante (AASHTO LRFD 12.11.2.1:
+    «Requirements for bottom distribution reinforcement in top slabs of such
+    culverts shall be as specified in Article 9.7.3.2 for mild steel
+    reinforcement»):
+
+        A_s,dist = min(100/√S, 50) % · A_s,principal(+)          (9.7.3.2)
+
+    con el acero principal PARALELO al trafico (la carga viva del marco se
+    lee con el trafico paralelo al vano, Case 1 de 4.6.2.10.2), S la luz
+    libre entre caras en ft (9.7.2.3, «For slabs monolithic with walls or
+    beams: the face-to-face distance»; en SI, 55.21/√S con S en m,
+    `DISTRIBUCION_COEF_PARALELO_SI`) y A_s,principal el PROVISTO por la
+    barra del centro de la losa en su cara interior (la del momento
+    positivo; si esa cara no se tracciona, su minimo). Va en el fondo de la
+    losa, a lo largo del barril: es la cara interior longitudinal, y se
+    adopta el mayor de la distribucion y el minimo de 5.10.6 de esa cara.
+    Devuelve (filas, paso), una fila por celda.
+    """
+    catalogo = M9.catalogo_de_barras()
+    pct = min(_CN.DISTRIBUCION_COEF_PARALELO_SI / math.sqrt(g.luz_libre_m),
+              _CN.DISTRIBUCION_TOPE_PARALELO_PCT)
+    principal = {}
+    for a in armados:
+        principal[a.clave] = (a.barra.As_provisto if a.barra is not None
+                              else a.As_adoptado, a.gobierna)
+    for f_ in minimos:
+        principal[f_.posicion.split(":", 1)[0]] = (
+            f_.barra.As_provisto if f_.barra is not None else f_.As_adoptado,
+            "minimo de la cara sin traccion")
+    minimo_de = {f_.posicion.split(":", 1)[0]: f_ for f_ in longitudinales}
+    filas, sust = [], []
+    for c in range(1, g.n_celdas + 1):
+        miembro = f"{MIEMBRO_LOSA_SUPERIOR}_{c}"
+        clave_centro = f"{miembro}_{SECCION_CENTRO}.{CARA_INTERIOR}"
+        As_p, origen_p = principal[clave_centro]
+        base = minimo_de[f"{miembro}.{CARA_INTERIOR}"]
+        As_dist = pct / 100 * As_p                        # literal-ok: porcentaje a fraccion
+        gobierna_dist = As_dist >= base.As_minimo
+        As_adopt = max(As_dist, base.As_minimo)
+        barra = M9.proponer_barra(As=As_adopt, s_max=base.s_max,
+                                  catalogo=catalogo, desde=catalogo["reparto"])
+        fila = FilaDeArmado(
+            elemento=ELEMENTO_PORTICO,
+            posicion=(f"{miembro}.{CARA_INTERIOR}: acero longitudinal (a lo "
+                      "largo del barril), cara interior: distribucion de la "
+                      "losa superior (9.7.3.2)"),
+            As_requerido=As_dist, As_minimo=base.As_minimo,
+            origen_minimo=base.origen_minimo, As_adoptado=As_adopt,
+            gobierna=("distribucion (AASHTO 9.7.3.2)" if gobierna_dist
+                      else base.gobierna),
+            s_max=base.s_max, barra=barra)
+        filas.append(fila)
+        sust += [
+            Magnitud(f"A_s,principal {miembro}", As_p, "mm2/m",
+                     f"provisto en {clave_centro} ({origen_p})",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud(f"A_s {miembro}.{CARA_INTERIOR}", As_adopt, "mm2/m",
+                     f"distribucion {As_dist:.0f} mm2/m; minimo de 5.10.6 "
+                     f"{base.As_minimo:.0f} mm2/m; gobierna {fila.gobierna}; "
+                     + (f"{barra.designacion} @ {barra.espaciamiento:.3f} m"
+                        if barra is not None else "sin barra del catalogo"),
+                     cifras=CIFRAS_MAGNITUD)]
+    p = paso(
+        "F8.PORTICO", codigo=CODIGO_PASO_PORTICO_DISTRIBUCION,
+        que=("Portico del marco: refuerzo de distribucion de la losa "
+             "superior con menos de 2.0 ft de relleno"),
+        formula=("A_s,dist = min(100/√S_ft, 50) % A_s,principal(+) = "
+                 f"min({_CN.DISTRIBUCION_COEF_PARALELO_SI:.2f}/√S, 50) %, S "
+                 "la luz libre entre caras en m "
+                 "(9.7.2.3); se adopta el mayor con el minimo de 5.10.6 de "
+                 "la cara"),
+        formula_cita_id="AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION",
+        citas_textuales=("AASHTO_LRFD_9.12.11.2.1#DISTRIBUCION",
+                         "AASHTO_LRFD_9.9.7.2.3#LUZ",
+                         "AASHTO_LRFD_9.4.6.2.10.2#UN_CARRIL"),
+        sustitucion=(
+            Magnitud("H_total", H_total, "m", "relleno sobre la clave hasta "
+                     "la rasante (el minimo del perfil, si lo hay), menor que "
+                     f"2.0 ft = {_CN.RELLENO_MIN_METODO_TUBO_CONCRETO_M:.4f} m",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("S", g.luz_libre_m, "m", "luz libre entre caras de las "
+                     "paredes (9.7.2.3)", cifras=CIFRAS_MAGNITUD),
+            Magnitud("porcentaje", pct, "%", "100/√S con S en ft = "
+                     f"{_CN.DISTRIBUCION_COEF_PARALELO_SI:.2f}/√S con S en m, "
+                     "con el tope de 50 (acero principal paralelo al trafico)",
+                     cifras=CIFRAS_MAGNITUD))
+        + tuple(sust),
+        resultado=Magnitud("filas", len(filas), "", "caras interiores de la "
+                           "losa superior con la distribucion"),
+        veredicto=Veredicto(
+            tipo=TipoDeVeredicto.SIN_VEREDICTO,
+            explicacion="acero exigido que se dimensiona, no verificacion"),
+        nota_del_proyecto=(
+            "Lectura del proyecto: el acero principal de la losa superior "
+            "cruza la celda y el trafico corre paralelo al vano (la misma "
+            "lectura de la carga viva, Case 1 de 4.6.2.10.2), y por eso la "
+            "fila de 100/√S <= 50 %. La distribucion va en el fondo de la "
+            "losa, a lo largo del barril: es la fila longitudinal de su cara "
+            "interior, que se reemplaza por la mayor de las dos y se mide "
+            "una vez."))
+    return tuple(filas), p
 
 
 def _con_el_canto_que_cierra(d: DisenoPortico, *, punto: PuntoCritico,
                              material: Material, seccion: Seccion,
-                             H_rel: float) -> DisenoPortico:
+                             H_rel: float,
+                             H_rel_max: Optional[float] = None,
+                             superficies: Optional[Tuple[float, float]] = None
+                             ) -> DisenoPortico:
     """
     --- VE-7 lote B, B5 (T5-07 (1); decision del consultor Fable, triaje
     VE-7, 2026-11-20) --- EL PORTICO NO ITERA EL CANTO, pero dice cual
@@ -4932,6 +5316,11 @@ def _con_el_canto_que_cierra(d: DisenoPortico, *, punto: PuntoCritico,
     carga viva) la termina. El resultado va en el `DisenoPortico`
     (`canto_que_cierra_m`) y en un paso; el bloqueo lo levanta
     `exigir_canto_del_portico`, que la etapa del servicio llama.
+
+    --- paso 3 --- Con el perfil de la via, el relleno maximo baja lo mismo
+    (`H_rel_max - Δt`). Con la losa portante declarada el tope fisico es la
+    rasante: lo que se agota es el relleno hasta ella (H_rel,k + e_paq), no
+    el de suelo.
     """
     from src.modulos import M9_cabezal as M9
     from src.modulos.M2_material import _escalon_de_la_serie
@@ -4941,18 +5330,23 @@ def _con_el_canto_que_cierra(d: DisenoPortico, *, punto: PuntoCritico,
     tope = _escalon_de_la_serie(t0, paso_m, ITERACIONES_MAX_CANTO_PORTICO)
     motivo_fin = (f"tope de la busqueda: {ITERACIONES_MAX_CANTO_PORTICO} "
                   f"escalones, hasta {tope:.2f} m")
+    hasta_la_rasante = (espesor_del_paquete(punto)
+                        if _losa_portante_del_punto(punto) else 0.0)
     for k in range(1, ITERACIONES_MAX_CANTO_PORTICO + 1):
         t = _escalon_de_la_serie(t0, paso_m, k)
         H_k = H_rel - (t - t0)
-        if not H_k > TOL_UMBRAL_NORMATIVO:
+        if not H_k + hasta_la_rasante > TOL_UMBRAL_NORMATIVO:
             motivo_fin = (f"con {t:.2f} m el relleno sobre la clave se "
                           "agota (la seccion interior es fija)")
             break
         g_k = replace(d.geometria, t_losa_superior_m=t, t_losa_inferior_m=t,
                       t_pared_m=t, t_tabique_m=t)
         try:
-            d_k = _disenar_portico_con(punto=punto, material=material,
-                                       seccion=seccion, H_rel=H_k, g=g_k)
+            d_k = _disenar_portico_con(
+                punto=punto, material=material, seccion=seccion, H_rel=H_k,
+                g=g_k, H_rel_max=(None if H_rel_max is None
+                                  else H_rel_max - (t - t0)),
+                superficies=superficies)
         except ErrorProyecto as exc:
             motivo_fin = (f"con {t:.2f} m el portico no se pudo evaluar -- "
                           f"{type(exc).__name__}: {exc}")
@@ -5005,24 +5399,36 @@ def _con_el_canto_que_cierra(d: DisenoPortico, *, punto: PuntoCritico,
 def exigir_distribucion_del_portico(portico: DisenoPortico,
                                     id_punto: Optional[str] = None) -> None:
     """
-    --- VE-7, dictamen Fable (ii-b.3) --- Con menos de 2.0 ft de relleno hasta
-    la rasante el refuerzo de DISTRIBUCION de la losa superior es obligatorio
-    (12.11.2.1 manda el 9.7.3.2), y el portico no lo diseña: la cita no esta
-    en el registro (por transcribir, con 5.12.2.1 de la 9.a ed.). Es un
-    procedimiento que falta: `MetodoNoEvaluableError` con el rotulo de la
-    Fase 8. Con 2.0 ft o mas, no hace nada.
+    --- VE-7, dictamen Fable (ii-b.3); paso 3 --- Con menos de 2.0 ft de
+    relleno hasta la rasante el refuerzo de DISTRIBUCION de la losa superior
+    es obligatorio (12.11.2.1 manda el 9.7.3.2). Desde el paso 3 el portico
+    lo DISEÑA (`_distribucion_de_la_losa_superior`): esto solo detiene si
+    alguna celda no tiene barra del catalogo que lo dé
+    (`DatoInvalidoError` sobre 'catalogo_barras_refuerzo_cabezal'), o si
+    el portico lo exige y no trae la fila (un `DisenoPortico` armado a
+    mano). Con 2.0 ft o mas, no hace nada.
     """
     if not portico.distribucion_obligatoria:
         return
-    raise MetodoNoEvaluableError(
-        que="acero de distribucion de la losa superior del portico (9.7.3.2)",
-        procedimiento="el refuerzo de distribucion de AASHTO LRFD 9.7.3.2 (y "
-                      "5.12.2.1 de la 9.a ed.), por transcribir al registro",
-        motivo="el relleno hasta la rasante es menor de 2.0 ft "
-               f"({_CN.RELLENO_MIN_METODO_TUBO_CONCRETO_M:.4f} m): la "
-               "distribucion de la losa superior es obligatoria y este "
-               "programa no la diseña",
-        id_punto=id_punto, rotulo=MOTIVO_METODO_NO_EVALUABLE_ESTRUCTURAL)
+    if not portico.distribucion:
+        raise MetodoNoEvaluableError(
+            que="acero de distribucion de la losa superior del portico "
+                "(9.7.3.2)",
+            procedimiento="el refuerzo de distribucion de AASHTO LRFD 9.7.3.2",
+            motivo="el relleno hasta la rasante es menor de 2.0 ft "
+                   f"({_CN.RELLENO_MIN_METODO_TUBO_CONCRETO_M:.4f} m) y el "
+                   "portico no trae la fila de distribucion",
+            id_punto=id_punto, rotulo=MOTIVO_METODO_NO_EVALUABLE_ESTRUCTURAL)
+    sin_barra = [f for f in portico.distribucion if f.barra is None]
+    if sin_barra:
+        from src.modulos.M9_cabezal import CRITERIO_CATALOGO_BARRAS
+        raise DatoInvalidoError(
+            campo=CRITERIO_CATALOGO_BARRAS,
+            valor=", ".join(f"{f.As_adoptado:.0f} mm2/m" for f in sin_barra),
+            id_punto=id_punto,
+            motivo="ninguna barra del catalogo da la distribucion de la losa "
+                   "superior (9.7.3.2) con s <= "
+                   f"{sin_barra[0].s_max:.3f} m")
 
 
 def exigir_canto_del_portico(portico: DisenoPortico,

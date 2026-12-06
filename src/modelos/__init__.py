@@ -68,7 +68,7 @@ from src.modelos.base import (
     RegimenBarril, TipoDePerfil, CondicionRasante, CondicionAnalisis,
     GobiernaEspaciamiento, RegimenEntrada, PuntoCritico, CotaDeEntrada,
     REGLA_FONDO_IGUAL_AL_TERRENO, AVISO_FONDO_ENTRADA_ADOPTADO,
-    OpcionesDeObra, EMBOCADURA_ESCUADRA, EMBOCADURA_BISEL, EMBOCADURA_ALETAS,
+    OpcionesDeObra, PerfilVia, EMBOCADURA_ESCUADRA, EMBOCADURA_BISEL, EMBOCADURA_ALETAS,
     EMBOCADURA_MITERED, EMBOCADURAS_DE_OBRA,
 )
 from src.modelos.memoria import (
@@ -101,7 +101,7 @@ from src.modelos.hidraulica import (
     FactoresFlotacion,
 )
 from src.modelos.rasante_espaciamiento import (
-    TamizadoRasante, CAPACIDAD_CUNETA_LLENA, CAPACIDAD_VELOCIDAD_LIMITE,
+    TamizadoRasante, PerfilDeCobertura, CAPACIDAD_CUNETA_LLENA, CAPACIDAD_VELOCIDAD_LIMITE,
     ORIGEN_L_DECLARADO, ORIGEN_L_CALCULADO, CODIGO_VB1, CODIGO_VB2,
     METODO_APORTE_TRAMO, METODO_APORTE_AREA, Espaciamiento, CapacidadCuneta,
     LongitudHidraulica, AporteDelAlivio, ExtremoDeTramo, TramoDeAlivio,
