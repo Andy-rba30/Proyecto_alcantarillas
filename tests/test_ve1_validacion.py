@@ -712,7 +712,8 @@ def test_h2_guardia_el_valor_de_archivo_de_todos_los_criterios_sigue_pasando():
     # longitudinal', 'seccion_bordillo' y 'uso_max_capacidad_bordillo'.
     # 174 desde generalizar-opciones-obra (2026-12-03):
     # 'busqueda_alternativas_obra' y 'n_barriles_max_obra'.
-    assert len(ca.CRITERIOS) == 174 and barridos > 100, (len(ca.CRITERIOS),
+    # 175 desde el paso 5 (Winkler): 'reaccion_suelo_portico'.
+    assert len(ca.CRITERIOS) == 175 and barridos > 100, (len(ca.CRITERIOS),
                                                           barridos)
 
 
