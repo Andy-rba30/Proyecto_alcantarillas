@@ -38,6 +38,7 @@ from src.modelos import (ALMACENAMIENTO_SIN, ALMACENAMIENTO_TRANSITO,
                          HidrogramaDeEntrada, TipoMaterial, TransitoPorEmbalse)
 from src.modulos import MH_hidrologia as MH
 from src.modulos import MD
+from tests.apoyo.aproximacion import ABS_CERO, REL_TRANSPORTE
 from src.modulos.M2_material import catalogo, siguiente_seccion
 
 # ---------------------------------------------------------------------------
@@ -59,6 +60,18 @@ CUENCAS_ITER16 = {
 # HMS (PRF 484): mismo volumen, pico algo menor. Medido: −1.8 % a −2.7 %.
 REL_PICO_CONTRA_HMS = 0.05
 REL_VOLUMEN = 1e-9
+# Dos caminos del mismo calculo en float (la formula y su despeje, el
+# transito y lo que MD recibe): solo los separa el redondeo.
+REL_CALCULO = 1e-9
+# El 2.08 de la Ec. 3.38 es el redondeo de 1/(3.6·1.335): el factor del
+# hidrograma triangular queda a milesimas de 1.
+ABS_FACTOR_2_08 = 5e-3
+# Casi sin embalse la salida sigue a la entrada: su pico queda a pocos
+# por ciento del de entrada (el paso de 1 min recorta la punta).
+REL_SALIDA_SIGUE_A_LA_ENTRADA = 0.05
+# La carga con TW de 0+200 es el TW sobre el fondo de entrada a un
+# centimetro: M4 con TW suma la perdida del conducto.
+ABS_HW_CON_TW_M = 0.01
 
 # 0+200: las primeras filas de su curva cota-volumen (rama validacion-hms,
 # tests/fixtures/hms/curvas_cota_volumen.csv; SUPERFICIE_FINAL.tif), el
@@ -132,7 +145,7 @@ def test_el_hietograma_suma_la_lluvia_de_la_curva_en_td():
     assert max(bloques) == bloques[centro]
     # Dick y Peschke: el primer bloque es P(1 min) y el segundo P(2) − P(1).
     assert bloques[centro] == pytest.approx(
-        MH.precipitacion_dick_peschke_mm(P24_mm=P24_TR35_MM, d_min=1.0))
+        MH.precipitacion_dick_peschke_mm(P24_mm=P24_TR35_MM, d_min=1.0), rel=REL_CALCULO)
     assert bloques[centro + 1] > bloques[centro - 1] > bloques[centro + 2]
 
 
@@ -143,14 +156,14 @@ def test_el_hietograma_suma_la_lluvia_de_la_curva_en_td():
 def test_el_hidrograma_unitario_suma_un_milimetro_y_sigue_la_37_y_la_38():
     A, tc, D = 0.322969, 51.20, 1.0
     u, tri = MH.hidrograma_unitario_triangular(area_km2=A, tc_min=tc, D_min=D)
-    assert tri["tp_min"] == pytest.approx(0.6 * tc)
-    assert tri["Tp_min"] == pytest.approx(D / 2 + 0.6 * tc)
-    assert tri["tb_min"] == pytest.approx(2.67 * tri["Tp_min"])
+    assert tri["tp_min"] == pytest.approx(0.6 * tc, rel=REL_CALCULO)
+    assert tri["Tp_min"] == pytest.approx(D / 2 + 0.6 * tc, rel=REL_CALCULO)
+    assert tri["tb_min"] == pytest.approx(2.67 * tri["Tp_min"], rel=REL_CALCULO)
     assert tri["qp_m3s_mm"] == pytest.approx(
-        2.08 * A / (tri["Tp_min"] / 60) / 10)
+        2.08 * A / (tri["Tp_min"] / 60) / 10, rel=REL_CALCULO)
     assert sum(u) * D * 60 == pytest.approx(A * 1000, rel=REL_VOLUMEN)
     # El 2.08 es el redondeo de 1/(3.6·1.335): el factor queda a milesimas.
-    assert tri["factor"] == pytest.approx(1.0, abs=5e-3)
+    assert tri["factor"] == pytest.approx(1.0, abs=ABS_FACTOR_2_08)
     i_pico = max(range(len(u)), key=u.__getitem__)
     assert abs(i_pico * D - tri["Tp_min"]) <= D
 
@@ -194,9 +207,9 @@ def test_sin_almacenamiento_el_embalse_deja_pasar_la_entrada():
     plana = CurvaCotaVolumen((10.0, 11.0, 12.0), (0.0, 0.0, 0.0), "plana")
     t = _transitar(_hidrograma_sintetico(entrada), plana,
                    carga=lambda q: 0.5 * q)
-    assert t.Q_salida_pico_m3s == pytest.approx(max(entrada), rel=1e-12)
-    assert t.volumen_maximo_m3 == 0.0
-    assert t.reduccion == pytest.approx(0.0, abs=1e-12)
+    assert t.Q_salida_pico_m3s == pytest.approx(max(entrada), rel=REL_TRANSPORTE)
+    assert t.volumen_maximo_m3 == pytest.approx(0.0, abs=ABS_CERO)
+    assert t.reduccion == pytest.approx(0.0, abs=ABS_CERO)
 
 
 def test_el_transito_conserva_la_masa():
@@ -215,7 +228,7 @@ def test_el_transito_conserva_la_masa():
         salida.append(O1)
     entra = sum((a + b) / 2 * 60 for a, b in zip(entrada, entrada[1:]))
     sale = sum((a + b) / 2 * 60 for a, b in zip(salida, salida[1:]))
-    assert entra - sale == pytest.approx(S1, rel=1e-9)
+    assert entra - sale == pytest.approx(S1, rel=REL_VOLUMEN)
     assert 0 < O_max < max(entrada)
     assert S_max > 0
 
@@ -265,8 +278,9 @@ def test_el_adoptado_nunca_pasa_del_racional():
     plana = CurvaCotaVolumen((10.0, 12.0), (0.0, 0.0), "plana")
     t = _transitar(_hidrograma_sintetico(entrada), plana, carga=lambda q: q,
                    Q_racional=1.0)
-    assert t.Q_salida_pico_m3s == pytest.approx(1.1)
-    assert t.Q_adoptado_m3s == 1.0 and t.se_aprovecha
+    assert t.Q_salida_pico_m3s == pytest.approx(1.1, rel=REL_CALCULO)
+    assert t.Q_adoptado_m3s == pytest.approx(1.0, rel=REL_TRANSPORTE)
+    assert t.se_aprovecha
     assert "manda el racional" in t.motivo
 
 
@@ -283,8 +297,10 @@ def test_casi_sin_almacenamiento_el_transito_no_se_sale_de_la_tabla():
     t = _transitar(_hidrograma_sintetico(entrada), poca, carga=lambda q: q,
                    Q_racional=0.9)
     assert t.Q_salida_pico_m3s is not None
-    assert t.Q_salida_pico_m3s == pytest.approx(1.0, rel=0.05)
-    assert t.se_aprovecha and t.Q_adoptado_m3s == 0.9
+    assert t.Q_salida_pico_m3s == pytest.approx(
+        1.0, rel=REL_SALIDA_SIGUE_A_LA_ENTRADA)
+    assert t.se_aprovecha
+    assert t.Q_adoptado_m3s == pytest.approx(0.9, rel=REL_TRANSPORTE)
     assert "manda el racional" in t.motivo
 
 
@@ -293,16 +309,16 @@ def test_la_curva_de_descarga_llega_al_doble_del_pico_o_al_techo():
     alta = MH._curva_de_descarga(carga=lambda q: 0.1 * q, Q_pico=1.0,
                                  cota_entrada_msnm=10.0, curva=curva,
                                  V_fondo=0.0, seccion="x")
-    assert alta.Q[-1] == pytest.approx(2.0) and alta.techo == ""
+    assert alta.Q[-1] == pytest.approx(2.0, rel=REL_CALCULO) and alta.techo == ""
     assert len(alta.Q) == MH.PUNTOS_CURVA_DESCARGA_TRANSITO + 1
     # HW = q: el techo (1 m sobre el fondo) se alcanza con 1 m3/s, y el
     # ultimo punto es ese, interpolado.
     corta = MH._curva_de_descarga(carga=lambda q: q, Q_pico=1.0,
                                   cota_entrada_msnm=10.0, curva=curva,
                                   V_fondo=0.0, seccion="x")
-    assert corta.Q[-1] == pytest.approx(1.0)
-    assert corta.HW_m4[-1] == pytest.approx(1.0)
-    assert corta.S[-1] == pytest.approx(1000.0)
+    assert corta.Q[-1] == pytest.approx(1.0, rel=REL_CALCULO)
+    assert corta.HW_m4[-1] == pytest.approx(1.0, rel=REL_CALCULO)
+    assert corta.S[-1] == pytest.approx(1000.0, rel=REL_CALCULO)
     assert "techo de la curva" in corta.techo
 
 
@@ -324,7 +340,7 @@ def test_si_m4_baja_al_subir_el_caudal_se_toman_las_envolventes():
     assert all(a <= b for a, b in zip(d.HW_superior, d.HW_superior[1:]))
     assert d.bajada_m == pytest.approx(
         max(hw for q, hw in zip(d.Q, d.HW_m4) if q < 0.3)
-        - min(hw for q, hw in zip(d.Q, d.HW_m4) if q >= 0.3))
+        - min(hw for q, hw in zip(d.Q, d.HW_m4) if q >= 0.3), rel=REL_CALCULO)
     # El transito sigue: con la inferior, y avisandolo.
     t = _transitar(_hidrograma_sintetico(_triangulo(pico=1.0)), curva,
                    carga=_carga_con_piso)
@@ -344,9 +360,9 @@ def test_la_cota_maxima_se_lee_en_la_envolvente_superior():
                               cota_entrada_msnm=10.0, curva=curva,
                               V_fondo=0.0, seccion="x")
     assert t.HW_maximo_m == pytest.approx(
-        MH._interpolar(O_max, d.Q, d.HW_superior))
+        MH._interpolar(O_max, d.Q, d.HW_superior), rel=REL_CALCULO)
     assert t.HW_maximo_m > _carga_con_piso(O_max) + 0.02
-    assert t.cota_maxima_msnm == pytest.approx(10.0 + t.HW_maximo_m)
+    assert t.cota_maxima_msnm == pytest.approx(10.0 + t.HW_maximo_m, rel=REL_CALCULO)
 
 
 def test_la_curva_tiene_que_cubrir_el_fondo_de_entrada():
@@ -359,6 +375,21 @@ def test_la_curva_tiene_que_cubrir_el_fondo_de_entrada():
             origen_cota_afectacion="x", Q_racional_m3s=1.0,
             carga=lambda q: q, carga_con_tw=lambda q: q, TW_m=0.0,
             seccion="x")
+
+
+def test_la_puerta_del_servicio_exige_la_curva_desde_el_fondo_hasta_encima():
+    """`exigir_curva_sobre_el_fondo` es la que el servicio llama antes del
+    bucle de MD: vale con el fondo dentro de la curva (o en su primera cota)
+    y se detiene con el fondo debajo de ella o en su techo."""
+    curva = CurvaCotaVolumen((10.0, 12.0), (0.0, 100.0), "x")
+    for fondo in (10.0, 11.0):
+        MH.exigir_curva_sobre_el_fondo(curva, cota_entrada_msnm=fondo,
+                                       origen_cota_entrada="CSV")
+    for fondo in (9.5, 12.0, 12.5):
+        with pytest.raises(DatoInvalidoError, match="fondo de entrada"):
+            MH.exigir_curva_sobre_el_fondo(curva, cota_entrada_msnm=fondo,
+                                           origen_cota_entrada="CSV",
+                                           id_punto="A-01")
 
 
 # ===========================================================================
@@ -374,7 +405,7 @@ def test_0200_con_su_conducto_reduce_como_en_hms():
     """
     material = catalogo(TipoMaterial.CONCRETO_REFORZADO)
     seccion = siguiente_seccion(material)
-    assert seccion.altura == pytest.approx(0.90)
+    assert seccion.altura == pytest.approx(0.90, rel=REL_CALCULO)
     carga = MD._carga_en_descarga_libre(seccion, material, S=S_0200,
                                         L=L_0200)
     con_tw = MD._carga_con_tw(seccion, material, S=S_0200, L=L_0200,
@@ -392,7 +423,7 @@ def test_0200_con_su_conducto_reduce_como_en_hms():
     # abajo que el de entrada) el embalse queda al menos al nivel del
     # receptor: esa carga manda sobre la de descarga libre, y aun asi la
     # cota no llega a la de afectacion.
-    assert t.HW_con_tw_m == pytest.approx(TW_0200 - 0.091, abs=0.01)
+    assert t.HW_con_tw_m == pytest.approx(TW_0200 - 0.091, abs=ABS_HW_CON_TW_M)
     assert t.HW_maximo_m == t.HW_con_tw_m
     assert t.cota_maxima_msnm < COTA_AFECTACION_0200
     assert [p.codigo for p in t.pasos] == [MH.CODIGO_HIDROGRAMA,
@@ -420,7 +451,8 @@ class _TransitoQueAnota:
         self.secciones = []
 
     def __call__(self, seccion, material, carga, carga_con_tw, Q_racional):
-        assert Q_racional == 0.170          # el Q con que MD corre
+        # el Q con que MD corre
+        assert Q_racional == pytest.approx(0.170, rel=REL_TRANSPORTE)
         self.secciones.append(seccion.etiqueta())
         assert carga(0.05) is not None      # la curva de descarga es de M4
         # con TW la carga no baja de la de descarga libre
@@ -442,9 +474,9 @@ def test_md_dimensiona_cada_escalon_con_el_caudal_transitado():
         transitar=transito)
     assert motivo == ""
     assert transito.secciones == [resultado.seccion.etiqueta()]
-    assert resultado.resultado_hidraulico.Q == pytest.approx(0.085)
+    assert resultado.resultado_hidraulico.Q == pytest.approx(0.085, rel=REL_CALCULO)
     assert resultado.transito is not None
-    assert resultado.transito.Q_adoptado_m3s == pytest.approx(0.085)
+    assert resultado.transito.Q_adoptado_m3s == pytest.approx(0.085, rel=REL_CALCULO)
 
 
 def test_sin_transito_md_es_el_de_siempre():
@@ -452,7 +484,7 @@ def test_sin_transito_md_es_el_de_siempre():
         _punto_0200(), catalogo(TipoMaterial.CONCRETO_REFORZADO), Q=0.170,
         S=S_0200, L=L_0200, TW=0.0, verificar=_todo_cumple)
     assert resultado.transito is None
-    assert resultado.resultado_hidraulico.Q == pytest.approx(0.170)
+    assert resultado.resultado_hidraulico.Q == pytest.approx(0.170, rel=REL_CALCULO)
 
 
 # ===========================================================================
@@ -465,8 +497,10 @@ BUENA = {"cotas_msnm": [10.0, 10.5, 11.0], "volumenes_m3": [0, 10, 40],
 
 def test_la_curva_buena_se_carga_tal_cual():
     curva = MH.validar_curva_cota_volumen(BUENA, "prueba")
-    assert curva.cotas_msnm == (10.0, 10.5, 11.0)
-    assert curva.volumenes_m3 == (0.0, 10.0, 40.0)
+    assert curva.cotas_msnm == pytest.approx((10.0, 10.5, 11.0),
+                                             rel=REL_TRANSPORTE)
+    assert curva.volumenes_m3 == pytest.approx((0.0, 10.0, 40.0),
+                                               rel=REL_TRANSPORTE)
 
 
 @pytest.mark.parametrize("cambio", [
@@ -511,8 +545,10 @@ def test_el_valor_de_archivo_es_el_de_siempre_y_la_ventana_es_cerrada():
 
 def test_el_hietograma_de_archivo_es_el_de_la_validacion_con_hms():
     c = ca.criterio(MH.CRITERIO_HIETOGRAMA_TRANSITO)
-    assert c.valor == {"paso_min": 1.0, "duracion_h": 24.0}
-    assert MH._parametros_del_hietograma() == (1.0, 24.0, 1440)
+    assert c.valor == pytest.approx({"paso_min": 1.0, "duracion_h": 24.0},
+                                    rel=REL_TRANSPORTE)
+    assert MH._parametros_del_hietograma() == pytest.approx(
+        (1.0, 24.0, 1440), rel=REL_TRANSPORTE)
 
 
 def test_la_forma_del_hidrograma_no_cuenta_como_reduccion_del_embalse():
@@ -526,15 +562,16 @@ def test_la_forma_del_hidrograma_no_cuenta_como_reduccion_del_embalse():
     plana = CurvaCotaVolumen((10.0, 12.0), (0.0, 0.0), "plana")
     t = _transitar(_hidrograma_sintetico(entrada), plana, carga=lambda q: q,
                    Q_racional=1.01)
-    assert t.Q_salida_pico_m3s == pytest.approx(1.0)
-    assert t.Q_adoptado_m3s == 1.01 and t.reduccion == pytest.approx(0.0)
+    assert t.Q_salida_pico_m3s == pytest.approx(1.0, rel=REL_CALCULO)
+    assert t.Q_adoptado_m3s == pytest.approx(1.01, rel=REL_TRANSPORTE)
+    assert t.reduccion == pytest.approx(0.0, abs=ABS_CERO)
     assert "referido al racional" in t.motivo
     # Con almacenamiento, la proporcion se aplica al racional.
     con = CurvaCotaVolumen((10.0, 12.0), (0.0, 2000.0), "prisma")
     t = _transitar(_hidrograma_sintetico(entrada), con, carga=lambda q: q,
                    Q_racional=1.01)
     assert t.Q_adoptado_m3s == pytest.approx(
-        t.Q_salida_pico_m3s * 1.01 / 1.0)
+        t.Q_salida_pico_m3s * 1.01 / 1.0, rel=REL_CALCULO)
 
 
 def test_un_caudal_que_m4_no_resuelve_se_salta_y_se_avisa():
@@ -621,9 +658,10 @@ def test_un_embalse_casi_nulo_no_descarta_el_material():
         _punto_0200(), catalogo(TipoMaterial.CONCRETO_REFORZADO), Q=0.170,
         S=S_0200, L=L_0200, TW=0.0, verificar=_todo_cumple,
         transitar=_transitador_real(zanja))
-    assert motivo == "" and resultado.seccion.altura == pytest.approx(0.90)
-    assert resultado.resultado_hidraulico.Q == pytest.approx(0.170)
-    assert resultado.transito.Q_adoptado_m3s == 0.170
+    assert motivo == "" and resultado.seccion.altura == pytest.approx(0.90, rel=REL_CALCULO)
+    assert resultado.resultado_hidraulico.Q == pytest.approx(0.170, rel=REL_CALCULO)
+    assert resultado.transito.Q_adoptado_m3s == pytest.approx(
+        0.170, rel=REL_TRANSPORTE)
 
 
 def test_la_cota_de_afectacion_se_juzga_tambien_con_el_tw():
@@ -643,7 +681,7 @@ def test_la_cota_de_afectacion_se_juzga_tambien_con_el_tw():
     assert not con_tw.se_aprovecha
     assert con_tw.Q_adoptado_m3s == con_tw.Q_racional_m3s
     assert con_tw.HW_con_tw_m == pytest.approx(
-        0.5 * libre.Q_adoptado_m3s + 0.30)
+        0.5 * libre.Q_adoptado_m3s + 0.30, rel=REL_CALCULO)
     assert "cota de afectacion" in con_tw.motivo
 
 
@@ -693,7 +731,8 @@ def test_una_curva_cota_volumen_en_globales_se_rechaza(tmp_path):
     ruta.write_text(json.dumps({"puntos": {"A-01": {
         "curva_cota_volumen": BUENA}}}), encoding="utf-8")
     externos = servicio.cargar_datos_externos(ruta, {})
-    assert externos.valor("A-01", "curva_cota_volumen").cotas_msnm[0] == 10.0
+    assert externos.valor("A-01", "curva_cota_volumen").cotas_msnm[0] \
+        == pytest.approx(10.0, rel=REL_TRANSPORTE)
 
 
 def test_md_no_arrastra_el_transito_de_un_escalon_al_siguiente():
@@ -726,7 +765,7 @@ def test_md_no_arrastra_el_transito_de_un_escalon_al_siguiente():
     assert len(vistos) == 2
     assert resultado.seccion.etiqueta() == vistos[1]
     assert resultado.transito.seccion == vistos[1]
-    assert resultado.resultado_hidraulico.Q == pytest.approx(0.085)
+    assert resultado.resultado_hidraulico.Q == pytest.approx(0.085, rel=REL_CALCULO)
 
 
 def test_la_tormenta_no_pasa_de_24_horas():
@@ -735,7 +774,7 @@ def test_la_tormenta_no_pasa_de_24_horas():
     with pytest.raises(ValueError):
         ca.establecer_valor_dinamico(MH.CRITERIO_HIETOGRAMA_TRANSITO,
                                      {"paso_min": 1.0, "duracion_h": 48.0})
-    assert MH.DURACION_MAXIMA_HIETOGRAMA_H == pytest.approx(24.0)
+    assert MH.DURACION_MAXIMA_HIETOGRAMA_H == pytest.approx(24.0, rel=REL_CALCULO)
 
 
 def test_el_conjugado_lejos_del_critico_no_se_disimula():
@@ -842,8 +881,8 @@ def test_el_json_y_la_memoria_llevan_el_transito():
                    CurvaCotaVolumen((10.0, 12.0), (0.0, 2000.0), "prisma"),
                    carga=lambda q: 0.5 * q, Q_racional=0.9)
     j = cli._transito_json(t)
-    assert j["Q_adoptado_m3s"] == pytest.approx(t.Q_adoptado_m3s)
-    assert j["HW_con_tw_m"] == pytest.approx(t.HW_con_tw_m)
+    assert j["Q_adoptado_m3s"] == pytest.approx(t.Q_adoptado_m3s, rel=REL_CALCULO)
+    assert j["HW_con_tw_m"] == pytest.approx(t.HW_con_tw_m, rel=REL_CALCULO)
     assert j["pasos"] == [MH.CODIGO_TRANSITO]
     informe = SimpleNamespace(caudal=_caudal("0+200"),
                               resultado=SimpleNamespace(transito=t),

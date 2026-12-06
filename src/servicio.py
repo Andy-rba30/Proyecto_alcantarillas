@@ -1163,7 +1163,9 @@ CLAVES_DE_LICUEFACCION: Tuple[str, ...] = (CLAVE_LICUEFACCION_EMS,)
 # curva no se transita: el pico del racional entra entero y el punto lo
 # avisa.
 CLAVES_DE_TRANSITO: Tuple[str, ...] = (CLAVE_CURVA_COTA_VOLUMEN,)
-FAMILIAS_QUE_USAN[CLAVE_CURVA_COTA_VOLUMEN] = (Familia.A,)
+# Sin fila en `FAMILIAS_QUE_USAN`: esa tabla anota los campos de
+# `CLAVES_EXTERNAS` en la ventana, y esta clave no es uno de ellos. Que solo
+# la Familia A se transita lo decide `_transito_del_punto`.
 # SOLO por punto: la curva es del embalse de UNA obra (su tramo, su fondo de
 # entrada). Una curva en `globales` le daria a cada obra el almacenamiento de
 # otra, y en terreno plano, con fondos parecidos, pasaria la comprobacion del
@@ -3944,7 +3946,8 @@ def _transito_del_punto(informe: InformePunto, externos: DatosExternos,
             "calculo la Fase 1-bis, y sin la tormenta no hay hidrograma que "
             "transitar. Dimensiona con el caudal declarado.")
         return None
-    if caudal.area_km2 is not None and             MH.metodo_de_caudal(caudal.area_km2) != MH.METODO_RACIONAL:
+    if (caudal.area_km2 is not None
+            and MH.metodo_de_caudal(caudal.area_km2) != MH.METODO_RACIONAL):
         # El hidrograma de entrada es el de la lluvia de diseño SIN reducir
         # por area (C·P·A): el del racional. El racional modificado (num.
         # 3.12.2.1) reduce la lluvia con KA y tiene su propia intensidad;
