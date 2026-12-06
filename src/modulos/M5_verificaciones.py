@@ -275,7 +275,7 @@ from src.modelos import (DatosDeExpediente, DerechoDeViaDelPunto,
                      RAMA_REMANSO_M1, RAMA_REMANSO_S1,
                      SUPERFICIE_CRESTA_GRAVA, SUPERFICIE_CRESTA_PAVIMENTADA,
                      UMBRAL_V8_DESBORDE_ADMITIDO,
-                     UMBRAL_V8_SIN_DESBORDE, UMBRALES_V8)
+                     UMBRAL_V8_SIN_DESBORDE, UMBRALES_V8, FRONTERA_SIN_S2)
 from src.modelos import (CIFRAS_FACTOR, CIFRAS_FINA, CIFRAS_MAGNITUD,
                          cifras_de_dimension,
                      CIFRAS_PORCENTAJE, ControlGobernante, CotaDeEntrada,
@@ -1878,6 +1878,40 @@ def _velocidad_de_v3(resultado: ResultadoHidraulico) -> Magnitud:
             "un TECHO --, con su propio tirante normal: Q / A(y_n con "
             "n_min), paso 4.1. No es la de V2, que verifica un piso y "
             "usa la rama opuesta")
+        por_el_perfil = resultado.salida_por_el_perfil
+        if (resultado.control_gobernante is not ControlGobernante.SALIDA
+                and por_el_perfil is not None):
+            # --- velocidad-salida-perfil (2026-12-05) --- con el perfil como
+            # metodo, bajo control de ENTRADA la lamina del barril es la S2
+            # que baja desde el critico de la entrada (M4, paso 4.3b): la
+            # mayor velocidad del barril es la del extremo aguas abajo del
+            # tramo supercritico --la salida, o la S2 justo antes del
+            # resalto--, con n MINIMO, y no la del tirante normal, que un
+            # barril corto no alcanza. Si con n minimo no hay S2, la de la
+            # seccion de salida (`V_salida`).
+            candidatas = [por_el_perfil.diseno.V_max_m_s]
+            if resultado.V_salida is not None:
+                candidatas.append(resultado.V_salida.valor)
+            v_max = max(candidatas)
+            return Magnitud(
+                "V_max_perfil", v_max, "m/s",
+                "M4 (paso 4.3b): la MAYOR velocidad del barril en el perfil "
+                "de la lamina bajo control de ENTRADA (criterio "
+                "'metodo_control_salida' = perfil_hy8, la opcion de perfiles "
+                "de HY-8, HDS-5 num. 3.5.3), con n MINIMO --la estimacion "
+                "ALTA, el extremo conservador contra un TECHO--: "
+                + ("sin S2 con n minimo (el normal de n_min no queda bajo el "
+                   "critico), la mayor de la de la seccion de salida de la "
+                   "regla de control de salida (V_salida) y la de Q_celda / "
+                   "A(min(D, max(TW, y_c)))"
+                   if por_el_perfil.diseno.frontera == FRONTERA_SIN_S2 else
+                   "la de la S2 que baja desde el critico de la entrada en su "
+                   "extremo aguas abajo (la salida, o justo antes del resalto "
+                   "si queda dentro)")
+                + f". La del tirante normal de n minimo es "
+                f"{resultado.V_erosion:.3f} m/s y solo se alcanza si la S2 "
+                "llega al normal",
+                cifras=CIFRAS_MAGNITUD)
         if resultado.control_gobernante is not ControlGobernante.SALIDA:
             return Magnitud("V_erosion", resultado.V_erosion, "m/s",
                             procedencia_erosion, cifras=CIFRAS_MAGNITUD)

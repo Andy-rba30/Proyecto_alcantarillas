@@ -189,6 +189,17 @@ TOL_REL_PASO_DIRECTO_REMANSO = 1e-6
 # proyecto.
 TOL_ASINTOTA_PERFIL = 1e-12
 
+# --- velocidad-salida-perfil (2026-12-05) --- DESDE DONDE una S2 «va en el
+# tirante normal». La escalera de la S2 se acerca a la asintota sin llegar
+# (`_perfil_s2_desde_la_entrada`) y la x de su ultimo escalon depende del
+# numero de escalones: con 500, 2000, 10000 y 50000 la x donde «alcanza el
+# normal» salia 22, 28, 35 y 42 m en un mismo barril, con el tirante a menos
+# de 0.05 mm. Lo que se imprime es la primera estacion a menos de este
+# tirante del ultimo escalon: una tolerancia de PRESENTACION sobre el
+# tirante, no un umbral de proyecto. No mueve ninguna velocidad: la frontera
+# sigue siendo la del ultimo escalon y la velocidad, la del normal.
+TOL_TIRANTE_NORMAL_ALCANZADO_M = 1e-3
+
 # ---------------------------------------------------------------------------
 # El comparador de dos `informe_json` (E-B, E14): cuando dos numeros de dos
 # volcados son "el mismo numero"

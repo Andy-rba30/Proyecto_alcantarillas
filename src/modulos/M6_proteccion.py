@@ -149,6 +149,11 @@ bajo control de salida y con el barril horizontal (S = 0, donde no hay
 tirante normal) es Q entre el area al tirante de salida. El Froude se forma
 con ESA velocidad y con el area que la continuidad le asigna, Q_celda / V,
 que bajo control de entrada es justamente el area del tirante de n_min.
+--- velocidad-salida-perfil --- Con el criterio 'metodo_control_salida' =
+perfil_hy8, bajo control de entrada la velocidad es la del perfil de la
+lamina en el barril (la S2 desde el critico de la entrada, con n_min, hasta
+la salida o el resalto; `ResultadoHidraulico.salida_por_el_perfil`), y el
+tirante de salida el de esa misma regla con n_max.
 
 DOS CASOS EN QUE ESA VELOCIDAD QUEDA CORTA, y se AVISAN sin tocar el numero,
 que es de M4: (1) control de salida con el TW bajo el critico: el tirante
@@ -222,7 +227,9 @@ from src.modelos import (
     RequisitoDeFiltro,
     ResultadoHidraulico, Seccion, SeccionCircular, SeccionRectangular,
     SocavacionSalida, TIPO_LECHO_NO_COHESIVO, TIPOS_DE_LECHO, TipoDeVeredicto,
-    Umbral, Veredicto, VelocidadAdmisible, paso)
+    Umbral, Veredicto, VelocidadAdmisible, paso,
+    FRONTERA_NORMAL, FRONTERA_RECEPTOR, FRONTERA_RESALTO, FRONTERA_S2,
+    RamaDeSalidaPorElPerfil)
 from src.dominios import PORCENTAJE_POR_UNIDAD
 from src.tolerancias import TOL_UMBRAL_NORMATIVO
 
@@ -594,7 +601,8 @@ def froude_salida(*, V: Magnitud, Q_celda: float, seccion: Seccion,
     de n maximo, y la continuidad era la unica forma de darle un area); con
     el area de continuidad el numero es el de la velocidad que de verdad
     entra a la proteccion, del lado ALTO. `y_salida` (el tirante a la salida
-    que M4 publica: bajo control de entrada, el normal de REGISTRO, n_max) y
+    que M4 publica: bajo control de entrada, el normal de REGISTRO, n_max,
+    o con el perfil como metodo el de la rama de registro del perfil) y
     `y_critico` sirven para el regimen y para decir si la salida va a
     seccion llena; no entran en la formula.
     """
@@ -810,7 +818,8 @@ def velocidad_admisible_del_cauce(*, V: Magnitud, tipo_terreno: str,
 
 def apron_hec14(*, Q_celda: float, seccion: Seccion, TW: float,
                 y_salida: Optional[float], y_critico: float,
-                numero_celdas: int = 1) -> ApronHEC14:
+                numero_celdas: int = 1,
+                origen_y_salida: Optional[str] = None) -> ApronHEC14:
     """
     Apron de enrocado por HEC-14 Sec. 10.2 (pags. impresas 10-16 a 10-19).
 
@@ -932,9 +941,11 @@ def apron_hec14(*, Q_celda: float, seccion: Seccion, TW: float,
                      f"D' = (D + yn)/2 de la Ec. (10.5), con D = {D:.3f} m e "
                      f"yn = {y_salida:.3f} m: el flujo es supercritico "
                      f"(y < yc = {y_critico:.3f} m, la misma regla del paso "
-                     "6.3). yn es el tirante normal de registro (n maximo, "
-                     "Sec. 4.1); con n minimo seria menor y el D50, algo "
-                     "mayor")
+                     "6.3). "
+                     + (origen_y_salida if origen_y_salida is not None else
+                        "yn es el tirante normal de registro (n maximo, "
+                        "Sec. 4.1); con n minimo seria menor y el D50, algo "
+                        "mayor"))
     procedencia_TW = (
         "tirante del cuerpo receptor del punto (Sec. 1.3)" if not acotado else
         f"el del punto es {TW:.3f} m, menor que "
@@ -2965,6 +2976,81 @@ def _poza_de_la_fase(*, V: Magnitud, resultado: ResultadoHidraulico,
         return None
 
 
+def _origen_del_tirante_de_salida(resultado: ResultadoHidraulico
+                                  ) -> Optional[str]:
+    """
+    --- velocidad-salida-perfil (2026-12-05) --- De donde sale el tirante de
+    salida que la Ec. (10.5) lee cuando M4 lo saco del perfil de la lamina
+    bajo control de entrada (`ResultadoHidraulico.salida_por_el_perfil`):
+    el de la rama de REGISTRO (n maximo), que no es el tirante normal. None
+    en los demas casos, donde rige el texto de siempre.
+    """
+    p = resultado.salida_por_el_perfil
+    if p is None:
+        return None
+    return (f"yn = {p.registro.y_salida_m:.3f} m es el tirante a la salida "
+            "que M4 saco del perfil de la lamina bajo control de entrada "
+            "(criterio 'metodo_control_salida' = perfil_hy8, paso 4.3b), con "
+            f"n maximo (Sec. 4.1): {_como_llega_a_la_salida(p.registro)}. "
+            f"Con n minimo es {p.diseno.y_salida_m:.3f} m; leerlo aqui es la "
+            "decision (i) diferida de VE2-B")
+
+
+def _como_llega_a_la_salida(rama: RamaDeSalidaPorElPerfil) -> str:
+    """--- velocidad-salida-perfil --- Como termina una rama del perfil de
+    M4 (`RamaDeSalidaPorElPerfil.frontera`), en pocas palabras."""
+    if rama.frontera == FRONTERA_S2:
+        return ("la S2 que baja desde el critico de la entrada, que en un "
+                "barril corto queda sobre el tirante normal")
+    if rama.frontera == FRONTERA_NORMAL:
+        return "la S2 alcanza el tirante normal antes de la salida"
+    if rama.frontera == FRONTERA_RESALTO:
+        return ("el resalto queda dentro del barril y la salida va al "
+                "tirante del receptor (llena si el TW pasa la clave)")
+    if rama.frontera == FRONTERA_RECEPTOR:
+        return ("la S1 del receptor llega a la entrada y la salida va al "
+                "tirante del receptor (llena si el TW pasa la clave)")
+    return ("sin S2 (el normal no queda bajo el critico): la seccion de "
+            "salida de HDS-5 3.1.6")
+
+
+def _aviso_ramas_de_salida_distintas(resultado: ResultadoHidraulico
+                                     ) -> Tuple[str, ...]:
+    """
+    --- velocidad-salida-perfil (2026-12-05) --- Con el perfil como metodo
+    (`ResultadoHidraulico.salida_por_el_perfil`) las dos ramas de la regla
+    de doble n pueden terminar DISTINTO a la salida: en una banda de TW, con
+    n maximo el resalto ya entra al barril y con n minimo todavia no; o con
+    n maximo el barril no es pronunciado y con n minimo si. La Fase 6 recibe
+    la VELOCIDAD de la rama de n minimo (la estimacion alta, Laushey, el
+    Froude, la Tabla Nº 11) y el TIRANTE de la de n maximo (el regimen, la
+    Ec. 10.5 de HEC-14, la poza), que es la convencion de VE2-B: este aviso
+    lo dice en el punto donde las dos ramas no describen la misma lamina,
+    con el tirante de n minimo, para que la decision (i) diferida de VE2-B
+    se tome con el caso a la vista. No cambia ningun numero.
+    """
+    p = resultado.salida_por_el_perfil
+    if p is None or p.diseno.frontera == p.registro.frontera:
+        return ()
+    regimen_min = flujo_supercritico(p.diseno.y_salida_m, p.y_critico_m)
+    regimen_max = flujo_supercritico(p.registro.y_salida_m, p.y_critico_m)
+    cambia = ("" if regimen_min == regimen_max else
+              " Con el de n minimo el regimen a la salida seria "
+              + ("SUPERCRITICO" if regimen_min else "subcritico")
+              + " y no " + ("supercritico" if regimen_max else "subcritico")
+              + ", y el D' de la Ec. 10.5 y el D50 de HEC-14 cambiarian.")
+    return ("Proteccion de salida: las dos ramas de n del perfil del barril "
+            "(criterio 'metodo_control_salida' = perfil_hy8, paso 4.3b) "
+            "terminan DISTINTO a la salida: con n minimo "
+            f"{_como_llega_a_la_salida(p.diseno)} (y = "
+            f"{p.diseno.y_salida_m:.3f} m, V = {p.diseno.V_salida_m_s:.3f} "
+            f"m/s); con n maximo {_como_llega_a_la_salida(p.registro)} (y = "
+            f"{p.registro.y_salida_m:.3f} m). La proteccion toma la velocidad "
+            "de n minimo y el tirante de n maximo (VE2-B)." + cambia
+            + " Que tirante lee la Ec. 10.5 es la decision (i) diferida de "
+            "VE2-B",)
+
+
 def proteccion_salida(*, V: Magnitud,
                       resultado: Optional[ResultadoHidraulico] = None,
                       seccion: Optional[Seccion] = None,
@@ -3038,6 +3124,7 @@ def proteccion_salida(*, V: Magnitud,
                                y_critico=resultado.y_critico)
         al_critico = _con_la_velocidad_al_critico(resultado)
         avisos.extend(_aviso_tirante_de_borde(resultado))
+        avisos.extend(_aviso_ramas_de_salida_distintas(resultado))
 
     admisible = None
     if tipo_terreno is not None and regimen_flujo is not None:
@@ -3091,7 +3178,8 @@ def proteccion_salida(*, V: Magnitud,
                     Q_celda=resultado.Q_celda_m3s, seccion=seccion,
                     TW=resultado.TW_m, y_salida=resultado.y_salida_m,
                     y_critico=resultado.y_critico,
-                    numero_celdas=resultado.numero_celdas)
+                    numero_celdas=resultado.numero_celdas,
+                    origen_y_salida=_origen_del_tirante_de_salida(resultado))
             except MetodoNoEvaluableError as error:
                 avisos.append(
                     f"Proteccion de salida: el apron de HEC-14 NO se evaluo "

@@ -350,6 +350,50 @@ def test_con_el_perfil_no_cambia_lo_que_gobierna_en_el_juego(juego,
         assert f["seccion"] == f["seccion_base"], f
 
 
+def test_con_el_perfil_la_velocidad_de_salida_bajo_control_de_entrada_coincide_con_hy8(
+        juego, juego_perfil):
+    """
+    --- velocidad-salida-perfil (2026-12-05) --- Con 'metodo_control_salida'
+    = perfil_hy8 la velocidad a la salida de A-01, A-02 y B-01 (control de
+    entrada) sale del perfil del barril, y su rama de n MAXIMO --el n con
+    que el autor corrio HY-8-- coincide con la de HY-8 dentro del 3 % (§5,
+    reglas 1 y 4). Con el valor de archivo daba de 19 % a 72 % mas (§6, sin
+    veredicto). Las cifras de HY-8 son las del fixture del autor.
+    """
+    from tests.fixtures import corrida_hy8 as C
+    filas = {f["id"]: f for f in VE.comparacion_velocidad_con_perfil(
+        juego, juego_perfil)}
+    assert sorted(filas) == ["A-01", "A-02", "B-01"]
+    for id_punto, f in filas.items():
+        assert f["juicio"] == VE.JUICIO_COINCIDE, (id_punto, f)
+        rama = _hidraulica(juego_perfil, id_punto).salida_por_el_perfil
+        v_hy8 = (C.FILAS_DE_DISENO[id_punto]["velocidad_salida_ft_s"]
+                 * VE.M_POR_FT)
+        assert abs(v_hy8 / rama.registro.V_salida_m_s - 1) <= \
+            VE.TOLERANCIA_HY8_EXPLICAR
+    # B-01: HY-8 lo clasifica 1-JS1t (resalto en el barril) y el programa
+    # situa el resalto dentro con los dos n: la salida va al TW.
+    assert filas["B-01"]["como_registro"].startswith("resalto")
+    # La de diseño (n minimo) queda entre la de n maximo y la del normal de
+    # n minimo, que era la del valor de archivo.
+    for id_punto in filas:
+        sp = _hidraulica(juego_perfil, id_punto).salida_por_el_perfil
+        base = _hidraulica(juego, id_punto).V_salida.valor
+        assert sp.registro.V_salida_m_s <= sp.diseno.V_salida_m_s < base
+        # El cableado del servicio: la Fase 6 de la corrida entera recibe
+        # la velocidad de la rama de n minimo (con el valor de archivo, la
+        # del normal de n minimo).
+        def _proteccion(informe):
+            return next(p for p in informe.puntos
+                        if p.punto.id == id_punto).proteccion
+        assert _proteccion(juego_perfil).V == sp.diseno.V_salida_m_s
+        assert _proteccion(juego).V == base
+    # §6 (valor de archivo) sigue sin veredicto: el programa no la saca alli
+    # del mismo modo que HY-8.
+    assert VE.generar_hy8(juego).count(
+        "Velocidad a la salida (m/s) — sin veredicto") == 3
+
+
 def _paso(informe, id_punto, codigo):
     p = next(p for p in informe.puntos if p.punto.id == id_punto)
     return next(x for x in p.resultado.resultado_hidraulico.pasos
