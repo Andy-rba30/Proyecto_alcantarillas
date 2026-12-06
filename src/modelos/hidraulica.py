@@ -1565,6 +1565,57 @@ class ProteccionTWAlto:
     avisos: Tuple[str, ...] = ()
 
 
+# --- caja de entrada (paso 4) --- Que controla el nivel aguas arriba.
+INGRESO_POR_VERTEDERO = "vertedero"
+INGRESO_POR_ORIFICIO = "orificio"
+INGRESO_POR_EL_CONDUCTO = "conducto"
+
+
+@dataclass(frozen=True)
+class IngresoACaja:
+    """
+    --- caja de entrada (paso 4) --- Como entra el caudal a la caja de entrada
+    y a que nivel queda el agua aguas arriba (`M4.ingreso_a_la_caja`).
+
+    La boca de la caja es una boca en punto bajo (HEC-22, num. 7.3): vierte
+    sobre su cresta con poco tirante (Ec. 7.14) y trabaja como orificio
+    sobre su area libre con mas (Ec. 7.15); se toma el tirante mayor de los
+    dos. Dentro, el agua sube hasta la solera del conducto mas su HW (el
+    control de entrada o de salida del conducto). Si la caja se llena por
+    encima de su borde, queda ahogada y gobierna el conducto: el agua de
+    afuera queda el tirante d sobre la de adentro.
+
+    - `d_vertedero_m`, `d_orificio_m`: tirante sobre la cresta, m.
+    - `cota_borde`: cota de la cresta, msnm.
+    - `cota_fondo`: fondo de la caja = solera de entrada del conducto, msnm.
+    - `nivel_caja`: `cota_fondo` + HW del conducto, msnm.
+    - `nivel_aguas_arriba`: `cota_borde` + d con la caja libre y
+      `nivel_caja` + d con la caja ahogada, msnm.
+    - `gobierna`: `INGRESO_POR_VERTEDERO`, `INGRESO_POR_ORIFICIO` o
+      `INGRESO_POR_EL_CONDUCTO`.
+    """
+
+    Q: float
+    d_vertedero_m: float
+    d_orificio_m: float
+    cota_borde: float
+    cota_fondo: float
+    HW_conducto: float
+    nivel_caja: float
+    nivel_aguas_arriba: float
+    gobierna: str
+
+    @property
+    def d_ingreso_m(self) -> float:
+        """El tirante sobre la cresta que gobierna (el mayor de los dos)."""
+        return max(self.d_vertedero_m, self.d_orificio_m)
+
+    @property
+    def ahogada(self) -> bool:
+        """La caja se llena sobre su borde: no hay caida libre."""
+        return self.nivel_caja > self.cota_borde
+
+
 @dataclass(frozen=True)
 class EstructuraDeCaida:
     """

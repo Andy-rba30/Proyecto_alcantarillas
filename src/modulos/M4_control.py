@@ -398,7 +398,11 @@ from src.constantes_normativas import (FORMA_1, FORMA_2, K_MANNING_SI,
                                    H_O_HW_SOBRE_D_MIN, KE_CAJON_C2,
                                    KE_HDS5_C2, KU_SI,
                                    K_FRICCION_SI, Q_LIM_NO_SUMERGIDO,
-                                   Q_LIM_SUMERGIDO)
+                                   Q_LIM_SUMERGIDO, HEC22_CW_PUNTO_BAJO,
+                                   HEC22_CO_PUNTO_BAJO)
+from src.modelos import (CajaEntrada, INGRESO_POR_EL_CONDUCTO,
+                         INGRESO_POR_ORIFICIO, INGRESO_POR_VERTEDERO,
+                         IngresoACaja)
 from src.modelos import (CriterioPendienteError, PisoDeCargaEntrada,
                          CIFRAS_FACTOR, CIFRAS_FINA, CIFRAS_MAGNITUD,
                          cifras_de_dimension,
@@ -5081,3 +5085,74 @@ def repartir_caudal_con_desborde(*, Q_total: float, hidraulica_de,
         h_t=max(h_t, 0.0), panel=coef.panel, C_r_si=coef.C_r_si, k_t=coef.k_t,
         C_d_si=coef.C_d_si, q_unitario=Q_o / longitud_cresta,
         avisos=tuple(avisos), **comun)
+
+
+# ===========================================================================
+# --- caja de entrada (paso 4) --- El ingreso a la caja: vertedero u orificio
+# ===========================================================================
+
+def ingreso_a_la_caja(*, caja: CajaEntrada, Q: float, cota_fondo: float,
+                      HW: float, id_punto: Optional[str] = None
+                      ) -> IngresoACaja:
+    """
+    --- caja de entrada (paso 4) --- El nivel del agua aguas arriba de una
+    caja de entrada (HEC-22 4.a ed., num. 7.3 y 7.3.1; la caja es una boca en
+    punto bajo: todo el caudal que llega tiene que entrar por ella):
+
+        d_w = (Q / (Cw (2g)^0.5 P))^(2/3)        vertedero, Ec. (7.14)
+        d_o = (Q / (Co A))^2 / (2g)              orificio,  Ec. (7.15)
+        d   = max(d_w, d_o)                      «the more conservative»
+        nivel_caja = cota_fondo + HW             el conducto, control de M4
+        nivel aguas arriba = cota_borde + d               si nivel_caja <= borde
+                           = nivel_caja + d               si nivel_caja >  borde
+
+    con Cw = 0.37 y Co = 0.67 (adimensionales), P el largo de la cresta
+    (`CajaEntrada.perimetro`) y A el area libre de la boca. `cota_fondo` es
+    la solera de entrada del conducto (`M5.cota_de_entrada`) y `HW` la carga
+    del conducto sobre ella (la del control que gobierna).
+
+    Si la caja se llena sobre su borde (`IngresoACaja.ahogada`), el
+    vertedero queda sumergido y gobierna el conducto: el agua de afuera
+    tiene que quedar sobre la de adentro para entrar. HEC-22 no da la
+    reduccion por sumergencia de la Ec. 7.14; el proyecto suma al nivel de
+    la caja el mismo tirante de ingreso d, que es la carga de la Ec. 7.15
+    con la caja como descarga sumergida, y es una cota superior de la del
+    vertedero ahogado [N→] (lectura del proyecto: el resultado es continuo
+    en nivel_caja = borde y nunca queda bajo el de la caja libre).
+
+    Se detiene con `DatoInvalidoError` si Q o HW no son finitos y
+    positivos (HW >= 0), o si el borde no queda sobre el fondo: una caja sin
+    profundidad no es una caja.
+    """
+    for nombre, valor in (("Q", Q), ("HW", HW), ("cota_fondo", cota_fondo)):
+        if isinstance(valor, bool) or not math.isfinite(valor):
+            raise DatoInvalidoError(nombre, valor=valor, id_punto=id_punto,
+                                    motivo="no es un numero finito")
+    if not Q > 0:
+        raise DatoInvalidoError("Q", valor=Q, id_punto=id_punto,
+                                motivo="la caja no recibe caudal")
+    if not HW >= 0:
+        raise DatoInvalidoError("HW", valor=HW, id_punto=id_punto,
+                                motivo="la carga del conducto es negativa")
+    if not caja.cota_borde > cota_fondo + TOL_UMBRAL_NORMATIVO:
+        raise DatoInvalidoError(
+            "caja_entrada_del_punto", valor=caja.cota_borde, id_punto=id_punto,
+            motivo=f"el borde de la caja ({caja.cota_borde:.3f} msnm) no "
+                   f"queda sobre su fondo, la solera de entrada "
+                   f"({cota_fondo:.3f} msnm)")
+    d_w = (Q / (HEC22_CW_PUNTO_BAJO * math.sqrt(2 * G)                  # literal-ok: (2g)^0.5 de la Ec. 7.14
+                * caja.perimetro)) ** (2 / 3)                           # literal-ok: exponente 2/3 de la Ec. 7.14 despejada
+    d_o = (Q / (HEC22_CO_PUNTO_BAJO * caja.area_abierta)) ** 2 / (2 * G)  # literal-ok: Ec. 7.15 despejada
+    d = max(d_w, d_o)
+    nivel_caja = cota_fondo + HW
+    if nivel_caja > caja.cota_borde:
+        gobierna = INGRESO_POR_EL_CONDUCTO
+        nivel_aguas_arriba = nivel_caja + d
+    else:
+        gobierna = (INGRESO_POR_VERTEDERO if d_w >= d_o
+                    else INGRESO_POR_ORIFICIO)
+        nivel_aguas_arriba = caja.cota_borde + d
+    return IngresoACaja(
+        Q=Q, d_vertedero_m=d_w, d_orificio_m=d_o, cota_borde=caja.cota_borde,
+        cota_fondo=cota_fondo, HW_conducto=HW, nivel_caja=nivel_caja,
+        nivel_aguas_arriba=nivel_aguas_arriba, gobierna=gobierna)

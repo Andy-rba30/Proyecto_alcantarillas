@@ -1079,8 +1079,10 @@ CENSO_DE_MARCAS = {
     # del perfil (`_pendiente_friccion`, `_pendiente_friccion_llena`; dos
     # literales por linea, el 4 y el 3) y el 100 que lleva la fraccion llena
     # a porcentaje en el TEXTO del paso 4.3c. 8 -> 9 en VE-4d: el exponente
-    # 1.5 de la Ec. 3.9 del HDS-5 (`caudal_sobre_la_plataforma`).
-    "src/modulos/M4_control.py": 9,
+    # 1.5 de la Ec. 3.9 del HDS-5 (`caudal_sobre_la_plataforma`). 9 -> 10
+    # en el paso 4 (caja de entrada): las Ecs. 7.14 y 7.15 de HEC-22
+    # despejadas en `ingreso_a_la_caja` ((2g)^0.5, el 2/3 y el 2g).
+    "src/modulos/M4_control.py": 10,
     # 0 -> 9 con la Log Pearson III (2026-12-03): el 3 del tercer momento y
     # del s³ y el n < 3 del (n − 2) del coeficiente de asimetria, ec.
     # (11.3.7) de Chow (tres); y las potencias 3, 4 y 5 de k y las dos
@@ -1135,6 +1137,10 @@ CENSO_DE_MARCAS = {
     # del cuerpo se fueron con el diagrama a `diagrama_del_suelo_sobre`,
     # que lo nombra con `LADOS_DEL_TRIANGULO`, como lo nuevo de H1 y H3.
     "src/modulos/M9_cabezal/_criterios.py": 1,
+    # --- paso 4 --- la caja de entrada: el angulo entre 0 y 90 grados, los
+    # tercios y la mitad de los diagramas triangular y rectangular del
+    # voladizo, la media losa hasta su eje y el qL^2/8 de la losa de fondo.
+    "src/modulos/M9_cabezal/caja.py": 6,
     "src/modulos/M9_cabezal/ciclopeo.py": 2,
     "src/modulos/M9_cabezal/empujes.py": 3,
     "src/modulos/M9_cabezal/estabilidad_base.py": 3,
@@ -1144,7 +1150,9 @@ CENSO_DE_MARCAS = {
     "src/modulos/M10_espaciamiento.py": 2,
     # --- VE-7 (dictamen Fable, abierto (c)) --- la media de h² con h lineal
     # a lo largo del alero de gravedad (el 3 de (h1² + h1·h2 + h2²)/3).
-    "src/modulos/M12_metrados.py": 1,
+    # 1 -> 2 en el paso 4: las caras y las dos direcciones del acero de la
+    # caja de entrada (`caras_de_la_caja`, `renglones_caja_entrada`).
+    "src/modulos/M12_metrados.py": 2,
     "src/normativa/extraccion/__main__.py": 5,
     "src/normativa/extraccion/pdf.py": 6,
     "src/normativa/manifiesto.py": 3,

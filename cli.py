@@ -119,6 +119,9 @@ diferencia importa porque se corrigen en sitios distintos:
       cobertura se juzga en todos sus puntos con la clave en su pendiente)
       y `losa_portante_del_punto` (booleano, solo marco: la losa superior
       soporta el pavimento, con losas de aproximacion).
+      Y, desde el paso 4, `caja_entrada_del_punto` (objeto: la caja de
+      entrada en lugar del cabezal de la boca de entrada, con cota del borde,
+      ancho, largo, espesor y alimentacion «terreno» o «canal_revestido»).
   (b) COLUMNAS QUE UNA FAMILIA DEJA VACIAS POR TABLERO. `Q_m3s` y `S_cauce`.
       La columna existe y para la Familia C va vacia a proposito
       (`M0_carga._VACIAS_FAMILIA_C`): su valor no lo tiene quien escribe el

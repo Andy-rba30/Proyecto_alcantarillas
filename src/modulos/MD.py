@@ -639,7 +639,9 @@ def _delta_de_7A(punto: PuntoCritico, material: Material, seccion: Seccion,
     tamizado_rasante = import_module(MODULO_GEOMETRIA).tamizado_rasante
     try:
         t = tamizado_rasante(punto=punto, material=material, seccion=seccion,
-                             HW=resultado.HW)
+                             HW=import_module(MODULO_VERIFICACIONES)
+                             .hw_del_resguardo(punto=punto,
+                                               resultado=resultado))
     except ErrorProyecto as exc:
         return None, ("No se da delta de rasante para ese escalon: el "
                       "tamizado de 7.A no se pudo calcular -- "
@@ -714,7 +716,10 @@ def _delta_del_resguardo_bajo_salida(punto: PuntoCritico, material: Material,
     tamizado_rasante = import_module(MODULO_GEOMETRIA).tamizado_rasante
     try:
         t = tamizado_rasante(punto=punto, material=material, seccion=seccion,
-                             HW=resultado.HW_entrada)
+                             HW=import_module(MODULO_VERIFICACIONES)
+                             .hw_del_resguardo(punto=punto,
+                                               resultado=resultado,
+                                               HW=resultado.HW_entrada))
     except ErrorProyecto as exc:
         return None, (f"{MENSAJE_SIN_DELTA_BAJO_SALIDA}; y el tamizado con el "
                       "HW de entrada no se pudo calcular -- "
@@ -726,7 +731,11 @@ def _delta_del_resguardo_bajo_salida(punto: PuntoCritico, material: Material,
         f"Delta de rasante de 7.A para ese escalon: {t.delta_rasante_m:.3f} m, "
         "cota inferior con el HW de entrada (gobierna la condicion "
         f"{t.condicion_gobernante.value}: entrada {t.cota_entrada:.3f} msnm + "
-        f"HW_entrada {t.HW:.3f} m + resguardo {t.resguardo:.3f} m + paquete "
+        + ("HW_entrada" if getattr(getattr(punto, "opciones", None),
+                                   "caja_entrada", None) is None
+           else "carga del resguardo con caja de entrada (con el "
+                "HW_entrada)")
+        + f" {t.HW:.3f} m + resguardo {t.resguardo:.3f} m + paquete "
         f"{t.espesor_paquete:.3f} m = rasante minima {t.cota_rasante_min:.3f} "
         f"msnm; la actual es {t.cota_rasante_actual:.3f}). El escalon solo "
         "incumplia V4 y gobierna el control de SALIDA, cuyo HW cambia con la "
@@ -779,7 +788,9 @@ def _escalon_sin_cobertura(punto: PuntoCritico, material: Material,
     """
     try:
         t = import_module(MODULO_GEOMETRIA).tamizado_rasante(
-            punto=punto, material=material, seccion=seccion, HW=resultado.HW)
+            punto=punto, material=material, seccion=seccion,
+            HW=import_module(MODULO_VERIFICACIONES).hw_del_resguardo(
+                punto=punto, resultado=resultado))
     except ErrorProyecto:
         return None
     # SOLO LA COBERTURA: el resguardo es V4, que ya es de la Fase 5. En un

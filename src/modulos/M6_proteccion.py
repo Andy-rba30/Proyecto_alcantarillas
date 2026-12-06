@@ -230,6 +230,7 @@ from src.modelos import (
     Umbral, Veredicto, VelocidadAdmisible, paso,
     FRONTERA_NORMAL, FRONTERA_RECEPTOR, FRONTERA_RESALTO, FRONTERA_S2,
     RamaDeSalidaPorElPerfil)
+from src.modelos import CajaEntrada, IngresoACaja, Verificacion
 from src.dominios import PORCENTAJE_POR_UNIDAD
 from src.tolerancias import TOL_UMBRAL_NORMATIVO
 
@@ -4439,3 +4440,130 @@ def avisos_de_transcripcion(dato: Callable[[str], Any]) -> List[str]:
             f"'{CRITERIO_TECHOS_DE_TRANSCRIPCION}' [A]): revise la unidad del "
             "dato. Entra tal cual; ningun resultado cambia por este aviso")
     return avisos
+
+
+# ===========================================================================
+# --- caja de entrada (paso 4) --- La caida dentro de la caja
+# ===========================================================================
+CODIGO_CAJA_CAIDA = "CAJA.CAIDA"
+NUMERAL_CAJA_CAIDA = "HEC-14 num. 11.1.3, Ec. (11.12)"
+
+
+def verificar_caida_en_la_caja(*, caja: CajaEntrada, ingreso: IngresoACaja,
+                               id_punto: Optional[str] = None
+                               ) -> Verificacion:
+    """
+    --- caja de entrada (paso 4) --- La lamina que vierte sobre la cresta de
+    la pared de aguas arriba cae dentro de la caja: su alcance hasta el
+    fondo no pasa del largo libre de la caja (si pasara, el chorro golpearia
+    la pared del conducto o entraria a el sin disiparse). Es la longitud de
+    caida de la estructura de caida recta de HEC-14 (num. 11.1.3), con la
+    cresta en el borde y el piso en el fondo de la caja:
+
+        q  = Q / P;  yc = (q^2/g)^(1/3)                         Ec. (11.5)
+        ho = -(cota_borde - cota_fondo)
+        Lf = (-0.406 + (3.195 - 4.368·ho/yc)^0.5)·yc            Ec. (11.12)
+        cumple si Lf <= largo libre de la caja
+
+    Con la caja AHOGADA (el conducto la llena sobre su borde) no hay lamina
+    que caiga y la verificacion cumple con ese motivo. Fuera de los limites
+    de la fuente (caida de hasta 15 ft, relativa entre 1 y 15 yc y cresta de
+    mas de 1.5 yc) `MetodoNoEvaluableError`, como la estructura de caida de
+    la salida. Es una lectura del proyecto [N→]: HEC-14 da Lf para ubicar el
+    estanque de la caida recta; su caja de caida (num. 11.2, Box Inlet Drop
+    Structure) no esta implementada.
+
+    La evalua el servicio UNA vez, sobre el diseño adoptado (etapa
+    `servicio.ETAPA_CAIDA_CAJA`): no es un criterio para aceptar diametros, porque
+    alargar la caja la resuelve sin cambiar el conducto.
+    """
+    que = "longitud de caida dentro de la caja de entrada"
+    largo = caja.largo_interior_m
+    if ingreso.ahogada:
+        explicacion = (f"la caja queda ahogada (agua a {ingreso.nivel_caja:.3f}"
+                       f" msnm sobre el borde {ingreso.cota_borde:.3f}): no "
+                       "hay lamina que caiga")
+        Lf, yc, ho = None, None, None
+        cumple = True
+    else:
+        q = ingreso.Q / caja.perimetro
+        yc = math.cbrt(q * q / G)
+        ho = -(ingreso.cota_borde - ingreso.cota_fondo)
+        if not -ho < HEC14_CAIDA_HO_MAX_M - TOL_UMBRAL_NORMATIVO:
+            raise MetodoNoEvaluableError(
+                que, procedimiento="una caja escalonada u otro disipador",
+                motivo=f"la caida de {-ho:.3f} m pasa el limite de 15 ft = "
+                       f"{HEC14_CAIDA_HO_MAX_M:.3f} m (num. 11.1.3, "
+                       "condicion 1)",
+                rotulo=MOTIVO_METODO_NO_EVALUABLE_HEC14)
+        relativa = -ho / yc
+        if not (HEC14_CAIDA_HO_SOBRE_YC_MIN - TOL_UMBRAL_NORMATIVO < relativa
+                < HEC14_CAIDA_HO_SOBRE_YC_MAX + TOL_UMBRAL_NORMATIVO):
+            raise MetodoNoEvaluableError(
+                que, procedimiento="otra forma de disipar esta caida",
+                motivo=f"la caida relativa |ho|/yc es {relativa:.2f} y la "
+                       f"fuente limita el diseño a entre "
+                       f"{HEC14_CAIDA_HO_SOBRE_YC_MIN:g} y "
+                       f"{HEC14_CAIDA_HO_SOBRE_YC_MAX:g} (num. 11.1.3, "
+                       "condicion 2)",
+                rotulo=MOTIVO_METODO_NO_EVALUABLE_HEC14)
+        if not caja.perimetro > HEC14_CAIDA_WO_MIN_EN_YC * yc + TOL_UMBRAL_NORMATIVO:
+            raise MetodoNoEvaluableError(
+                que, procedimiento="una cresta mas larga",
+                motivo=f"la cresta ({caja.perimetro:.3f} m) no supera "
+                       f"{HEC14_CAIDA_WO_MIN_EN_YC:g}·yc = "
+                       f"{HEC14_CAIDA_WO_MIN_EN_YC * yc:.3f} m (num. 11.1.3, "
+                       "condicion 3)",
+                rotulo=MOTIVO_METODO_NO_EVALUABLE_HEC14)
+        Lf = _longitud_de_caida(ho, yc)
+        cumple = Lf <= largo + TOL_UMBRAL_NORMATIVO
+        explicacion = (f"la lamina cae a {Lf:.3f} m de la cresta, dentro del "
+                       f"largo libre de {largo:.3f} m" if cumple else
+                       f"la lamina cae a {Lf:.3f} m de la cresta, mas alla "
+                       f"del largo libre de {largo:.3f} m: alargar la caja")
+    sustitucion = (
+        Magnitud("Q", ingreso.Q, "m3/s", "caudal de diseño que entra a la "
+                 "caja", cifras=CIFRAS_MAGNITUD),
+        Magnitud("P", caja.perimetro, "m", "largo de cresta de la caja "
+                 "(`caja_entrada_del_punto`)", cifras=CIFRAS_MAGNITUD),
+        Magnitud("cota_borde", ingreso.cota_borde, "msnm", "cresta de la "
+                 f"caja; {caja.fuente or 'dato de la caja'}",
+                 cifras=CIFRAS_MAGNITUD),
+        Magnitud("cota_fondo", ingreso.cota_fondo, "msnm", "fondo de la caja "
+                 "= solera de entrada del conducto", cifras=CIFRAS_MAGNITUD),
+        Magnitud("nivel_caja", ingreso.nivel_caja, "msnm", "fondo + HW del "
+                 "conducto", cifras=CIFRAS_MAGNITUD)) + (
+        () if yc is None else (
+            Magnitud("yc", yc, "m", "Ec. (11.5) con q = Q/P",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("ho", ho, "m", "del borde al fondo, negativa hacia "
+                     "abajo, como en la fuente", cifras=CIFRAS_MAGNITUD)))
+    p = paso(
+        "F6.CAJA_CAIDA", codigo=CODIGO_CAJA_CAIDA,
+        que="Caja de entrada: la lamina cae dentro de la caja",
+        formula=("Lf = (-0.406 + (3.195 - 4.368·ho/yc)^0.5)·yc <= largo "
+                 "libre; con la caja ahogada no hay caida"),
+        formula_cita_id="HEC14.11.1.3#LONGITUD",
+        citas_textuales=("HEC14.11.1.3#LIMITES",),
+        sustitucion=sustitucion,
+        resultado=Magnitud("Lf", Lf if Lf is not None else 0.0, "m",
+                           "alcance de la lamina hasta el fondo"
+                           if Lf is not None else "sin caida: caja ahogada",
+                           cifras=CIFRAS_MAGNITUD),
+        umbral=Umbral(
+            descripcion="largo libre de la caja en el sentido del flujo",
+            valor=largo, unidad="m", cita_id="HEC14.11.1.3#LONGITUD",
+            caracter="recomendacion: la fuente da Lf para ubicar el estanque "
+                     "de la caida recta, no fija un limite para una caja",
+            aplicacion="lectura del proyecto [N→]: la lamina tiene que caer "
+                       "dentro de la caja; la caja de caida de HEC-14 11.2 "
+                       "(Box Inlet Drop Structure) no esta implementada"),
+        veredicto=Veredicto(
+            tipo=(TipoDeVeredicto.CUMPLE if cumple
+                  else TipoDeVeredicto.NO_CUMPLE),
+            margen=(largo - Lf) if Lf is not None else largo, unidad="m",
+            explicacion=explicacion))
+    return Verificacion(
+        cumple=cumple, numeral=NUMERAL_CAJA_CAIDA,
+        valor_obtenido=Lf if Lf is not None else 0.0, valor_admisible=largo,
+        criterio_aplicado=None, codigo=CODIGO_CAJA_CAIDA, paso=p)

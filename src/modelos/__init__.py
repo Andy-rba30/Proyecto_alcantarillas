@@ -70,6 +70,8 @@ from src.modelos.base import (
     REGLA_FONDO_IGUAL_AL_TERRENO, AVISO_FONDO_ENTRADA_ADOPTADO,
     OpcionesDeObra, PerfilVia, EMBOCADURA_ESCUADRA, EMBOCADURA_BISEL, EMBOCADURA_ALETAS,
     EMBOCADURA_MITERED, EMBOCADURAS_DE_OBRA,
+    CajaEntrada, ALIMENTACION_TERRENO, ALIMENTACION_CANAL_REVESTIDO,
+    ALIMENTACIONES_CAJA,
 )
 from src.modelos.memoria import (
     EstadoDeVerificacion, Verificacion, CIFRAS_MAGNITUD, CIFRAS_FINA,
@@ -97,6 +99,8 @@ from src.modelos.hidraulica import (
     ViaDelTW, TWDeterminado, TiranteDeBorde, ResultadoHidraulico,
     ProteccionSalida, FroudeSalida, VelocidadAdmisible, ApronHEC14,
     ClaseHEC14, PozaDeEnrocado, ProteccionTWAlto, EstructuraDeCaida,
+    IngresoACaja, INGRESO_POR_VERTEDERO, INGRESO_POR_ORIFICIO,
+    INGRESO_POR_EL_CONDUCTO,
     RequisitoDeFiltro, RelacionesDeFiltro, FiltroGranularHEC11,
     ProteccionEntrada, TIPO_LECHO_NO_COHESIVO,
     TIPO_LECHO_COHESIVO, TIPOS_DE_LECHO, MaterialLecho, HoyaDeSocavacion,
@@ -141,7 +145,7 @@ from src.modelos.cabezal import (
     SECCION_PANTALLA, SECCION_PUNTA, SECCION_TALON, SECCION_ALERO,
     SECCION_ALERO_MITAD, SECCION_TALON_ALERO, SECCIONES_DEL_ARMADO,
     BarraPropuesta, SolicitacionDeArmado, ArmadoDeSeccion, FilaDeArmado,
-    ArmadoDelCabezal,
+    ArmadoDelCabezal, DisenoCajaEntrada,
 )
 from src.modelos.proyecto import (
     PeriodoRetorno, PerfilFamilia, Clasificacion, GobiernoPorReceptor,

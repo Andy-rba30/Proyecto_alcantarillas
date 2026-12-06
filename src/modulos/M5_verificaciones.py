@@ -314,6 +314,9 @@ from src.modulos.M8_estructural import (CRITERIO_FACTORES_CARGA,
                                     peso_relleno_kn_m,
                                     regla_nivel_agua_v7,
                                     verificaciones_estructurales)
+from src.modelos import (ALIMENTACION_TERRENO, CajaEntrada, IngresoACaja)
+from src.modulos.M4_control import ingreso_a_la_caja
+from src.modulos.M6_proteccion import verificar_caida_en_la_caja
 from src.tolerancias import TOL_UMBRAL_NORMATIVO
 
 # DE DONDE SALEN EL TIRANTE Y LA VELOCIDAD QUE V1 Y V2 COMPARAN, dicho una
@@ -2520,6 +2523,245 @@ def _banda(inf, sup) -> str:
     return f"{inf}-{sup} %"
 
 
+# ---------------------------------------------------------------------------
+# --- caja de entrada (paso 4) --- El nivel aguas arriba con la caja
+# ---------------------------------------------------------------------------
+
+def _caja_del_punto(punto) -> Optional[CajaEntrada]:
+    """La caja de entrada que la obra declara, o None. Un punto sin
+    `opciones` (los dobles de prueba anteriores al paso 4) no tiene caja."""
+    return getattr(getattr(punto, "opciones", None), "caja_entrada", None)
+
+
+def ingreso_a_la_caja_del_punto(*, punto: PuntoCritico,
+                                resultado: ResultadoHidraulico,
+                                Q: Optional[float] = None,
+                                HW: Optional[float] = None
+                                ) -> Optional[IngresoACaja]:
+    """
+    --- caja de entrada (paso 4) --- El ingreso a la caja de entrada de la
+    obra (`M4.ingreso_a_la_caja`) con el caudal y la carga del conducto de
+    `resultado` (o los que se pasen: V8 lo llama con los del evento
+    extremo), sobre la solera de entrada (`cota_de_entrada`), que es el
+    fondo de la caja. None si la obra no declara caja.
+    """
+    caja = _caja_del_punto(punto)
+    if caja is None:
+        return None
+    return ingreso_a_la_caja(
+        caja=caja, Q=resultado.Q if Q is None else Q,
+        cota_fondo=cota_de_entrada(punto).valor,
+        HW=resultado.HW if HW is None else HW, id_punto=punto.id)
+
+
+def hw_aguas_arriba(*, punto: PuntoCritico, resultado: ResultadoHidraulico,
+                    HW: Optional[float] = None) -> float:
+    """
+    --- caja de entrada (paso 4) --- La carga sobre la solera de entrada a la
+    que queda el agua AGUAS ARRIBA de la obra, m: la del conducto (`HW`, por
+    omision la que gobierna) o, con caja de entrada, la del nivel aguas
+    arriba de la caja menos su fondo, que nunca es menor. La leen V5 por la
+    cota de afectacion (que compara niveles; los metodos que miden desde el
+    lecho leen `tirante_aguas_arriba`) y, con la caja alimentada por el
+    terreno, V4 y el tamizado de 7.A (`hw_del_resguardo`).
+    """
+    HW_conducto = resultado.HW if HW is None else HW
+    ingreso = ingreso_a_la_caja_del_punto(punto=punto, resultado=resultado,
+                                          HW=HW_conducto)
+    if ingreso is None:
+        return HW_conducto
+    return ingreso.nivel_aguas_arriba - ingreso.cota_fondo
+
+
+def tirante_aguas_arriba(*, punto: PuntoCritico,
+                         resultado: ResultadoHidraulico) -> float:
+    """
+    --- caja de entrada (paso 4) --- El tirante del cauce de aproximacion en
+    la boca, m: lo que el agua sube sobre el LECHO que llega a la obra. Lo
+    leen los metodos de V5 que miden desde el lecho (el embalse a nivel, x =
+    tirante / S_cauce, y el perfil de remanso, que arranca de el en la boca).
+    Sin caja, el lecho llega a la solera de entrada y el tirante es la carga
+    del conducto (HW). Con caja, el lecho llega a su BORDE (el agua entra
+    sobre el): el nivel aguas arriba menos el borde. El metodo de la cota de
+    afectacion compara niveles y no lo usa (`hw_aguas_arriba`).
+    """
+    ingreso = ingreso_a_la_caja_del_punto(punto=punto, resultado=resultado)
+    if ingreso is None:
+        return resultado.HW
+    return ingreso.nivel_aguas_arriba - ingreso.cota_borde
+
+
+def _procedencia_tirante_aguas_arriba(punto: PuntoCritico,
+                                      sin_caja: str) -> str:
+    """El rotulo del tirante en la boca en la memoria de V5: con caja de
+    entrada, el del lecho en su borde (`tirante_aguas_arriba`)."""
+    if _caja_del_punto(punto) is None:
+        return sin_caja
+    return ("tirante del cauce en la boca: nivel aguas arriba de la caja de "
+            "entrada menos su borde, al que llega el lecho (el borde, o con "
+            "la caja ahogada el agua de la caja, mas el tirante de ingreso, "
+            "HEC-22 7.3; CAJA.INGRESO)")
+
+
+def hw_del_resguardo(*, punto: PuntoCritico, resultado: ResultadoHidraulico,
+                     HW: Optional[float] = None) -> float:
+    """
+    --- caja de entrada (paso 4) --- La carga con que V4 y el tamizado de 7.A
+    miden el agua contra el suelo de la via, m. Sin caja, la del conducto.
+    Con la caja alimentada por el TERRENO, el embalse se apoya en el suelo
+    junto a la via: la carga aguas arriba (`hw_aguas_arriba`). Con la caja
+    alimentada por un CANAL REVESTIDO (la cuneta), el agua corre dentro del
+    concreto hasta la caja y la que toca el relleno es la de la caja: la del
+    conducto, como siempre.
+    """
+    HW_conducto = resultado.HW if HW is None else HW
+    caja = _caja_del_punto(punto)
+    if caja is None or caja.alimentacion != ALIMENTACION_TERRENO:
+        return HW_conducto
+    return hw_aguas_arriba(punto=punto, resultado=resultado, HW=HW_conducto)
+
+
+def _procedencia_hw_aguas_arriba(punto: PuntoCritico, sin_caja: str) -> str:
+    """El rotulo de la carga aguas arriba en la memoria: con caja de entrada,
+    la del nivel de la caja (`hw_aguas_arriba`); sin ella, `sin_caja`."""
+    if _caja_del_punto(punto) is None:
+        return sin_caja
+    return ("nivel aguas arriba de la caja de entrada menos su fondo: el "
+            "borde (o, con la caja ahogada, el agua de la caja con la carga "
+            "del conducto) mas el tirante de ingreso (vertedero u orificio, "
+            "HEC-22 7.3; CAJA.INGRESO)")
+
+
+CODIGO_CAJA_INGRESO = "CAJA.INGRESO"
+NUMERAL_CAJA_INGRESO = "HEC-22 4.a ed., num. 7.3 y 7.3.1"
+
+
+def verificar_ingreso_a_la_caja(*, punto: PuntoCritico,
+                                resultado: ResultadoHidraulico
+                                ) -> Verificacion:
+    """
+    --- caja de entrada (paso 4) --- CAJA.INGRESO: como entra el caudal a la
+    caja de entrada y a que nivel queda el agua aguas arriba
+    (`M4.ingreso_a_la_caja`). El nivel lo juzgan V4 y V5; esta fila lo
+    calcula y verifica lo que es solo de la caja:
+
+    - alimentada por un CANAL REVESTIDO (la cuneta): el canal descarga libre,
+      con el agua de la caja (fondo + HW del conducto) bajo su llegada, que
+      es el borde: si no, el canal queda remansado y su capacidad no es la
+      que se diseño;
+    - alimentada por el TERRENO: la caja ahogada no incumple nada propio (el
+      embalse sube y lo juzgan V4 y V5): la fila cumple sin umbral, con el
+      calculo en la memoria.
+    """
+    caja = _caja_del_punto(punto)
+    if caja is None:
+        raise ValueError(f"el punto {punto.id} no declara caja de entrada")
+    ingreso = ingreso_a_la_caja_del_punto(punto=punto, resultado=resultado)
+    canal = caja.alimentacion != ALIMENTACION_TERRENO
+    sustitucion = (
+        Magnitud("Q", ingreso.Q, "m3/s", "caudal de diseño del punto",
+                 cifras=CIFRAS_MAGNITUD),
+        Magnitud("P", caja.perimetro, "m",
+                 "largo de cresta" + ("" if caja.perimetro_vertedero_m
+                                      is not None else
+                                      ": ancho + 2 largo libres (L + 2W)"),
+                 cifras=CIFRAS_MAGNITUD),
+        Magnitud("A", caja.area_abierta, "m2", "area libre de la boca: "
+                 f"{caja.ancho_interior_m:.2f} x {caja.largo_interior_m:.2f} "
+                 "m", cifras=CIFRAS_MAGNITUD),
+        Magnitud("d_vertedero", ingreso.d_vertedero_m, "m",
+                 "Ec. (7.14) despejada, Cw = 0.37", cifras=CIFRAS_MAGNITUD),
+        Magnitud("d_orificio", ingreso.d_orificio_m, "m",
+                 "Ec. (7.15) despejada, Co = 0.67", cifras=CIFRAS_MAGNITUD),
+        Magnitud("cota_borde", ingreso.cota_borde, "msnm",
+                 f"cresta de la caja ({caja.fuente or 'dato de la caja'})",
+                 cifras=CIFRAS_MAGNITUD),
+        Magnitud("cota_fondo", ingreso.cota_fondo, "msnm", "fondo de la caja "
+                 "= solera de entrada del conducto", cifras=CIFRAS_MAGNITUD),
+        Magnitud("HW", ingreso.HW_conducto, "m", "M4, carga del conducto "
+                 "sobre su solera (el control que gobierna)",
+                 cifras=CIFRAS_MAGNITUD),
+        Magnitud("nivel_caja", ingreso.nivel_caja, "msnm", "fondo + HW",
+                 cifras=CIFRAS_MAGNITUD))
+    resultado_paso = Magnitud(
+        "nivel aguas arriba", ingreso.nivel_aguas_arriba, "msnm",
+        ("nivel_caja + max(d_vertedero, d_orificio): la caja esta ahogada"
+         if ingreso.ahogada else
+         "cota_borde + max(d_vertedero, d_orificio)")
+        + f"; gobierna el {ingreso.gobierna}", cifras=CIFRAS_MAGNITUD)
+    comun = dict(
+        que="Caja de entrada: ingreso del caudal y nivel aguas arriba",
+        formula=("d = max((Q/(Cw (2g)^0.5 P))^(2/3), (Q/(Co A))^2/(2g)); "
+                 "nivel aguas arriba = borde + d con fondo + HW <= borde, y "
+                 "fondo + HW + d con la caja ahogada"
+                 + ("; el canal descarga libre si fondo + HW <= borde"
+                    if canal else "")),
+        formula_cita_id="HEC22.7.3.1#CW",
+        sustitucion=sustitucion, resultado=resultado_paso,
+        nota_del_proyecto=(
+            "La caja abierta arriba se lee como una boca en punto bajo de "
+            "HEC-22 sin reja: su perimetro de cresta y su area libre. "
+            "HEC-22 no da la reduccion del vertedero sumergido: con la caja "
+            "ahogada el proyecto suma el tirante d al agua de la caja, una "
+            "cota superior [N→]. "
+            + ("Alimentada por un canal revestido: V4 juzga el agua de la "
+               "caja, la que toca el relleno; V5, el nivel aguas arriba."
+               if canal else
+               "Alimentada por el terreno: el embalse aguas arriba de la caja "
+               "se apoya en el suelo junto a la via, y es el que juzgan V4 y "
+               "V5.")))
+    if not canal:
+        p = paso("F5.CAJA_INGRESO", codigo=CODIGO_CAJA_INGRESO,
+                 citas_textuales=("HEC22.7.3#REGIMEN", "HEC22.7.3#TRANSICION",
+                                  "HEC22.7.3.1#CO", "HEC22.7.3.1#PERIMETRO"),
+                 **comun)
+        return Verificacion(
+            cumple=True, numeral=NUMERAL_CAJA_INGRESO,
+            valor_obtenido=ingreso.nivel_aguas_arriba, valor_admisible=None,
+            criterio_aplicado=None, codigo=CODIGO_CAJA_INGRESO, paso=p)
+    cumple = ingreso.nivel_caja <= ingreso.cota_borde + TOL_UMBRAL_NORMATIVO
+    p = paso(
+        "F5.CAJA_INGRESO", codigo=CODIGO_CAJA_INGRESO,
+        citas_textuales=("HEC22.7.3#REGIMEN", "HEC22.7.3#TRANSICION",
+                         "HEC22.7.3.1#CO", "HEC22.7.3.1#PERIMETRO"),
+        umbral=Umbral(
+            descripcion="llegada del canal revestido (borde de la caja)",
+            valor=ingreso.cota_borde, unidad="msnm",
+            cita_id="HEC22.7.3#REGIMEN",
+            caracter="definicion del regimen de la boca en punto bajo; "
+                     "HEC-22 no fija este limite",
+            aplicacion="lectura del proyecto [N→]: el canal revestido "
+                       "descarga libre sobre la caja, con el agua de la caja "
+                       "bajo su llegada; si no, queda remansado y su "
+                       "capacidad no es la diseñada"),
+        veredicto=Veredicto(
+            tipo=(TipoDeVeredicto.CUMPLE if cumple
+                  else TipoDeVeredicto.NO_CUMPLE),
+            margen=ingreso.cota_borde - ingreso.nivel_caja, unidad="m",
+            explicacion=("el agua de la caja queda bajo la llegada del "
+                         "canal: descarga libre" if cumple else
+                         "el agua de la caja pasa la llegada del canal: el "
+                         "canal queda remansado")),
+        **comun)
+    return Verificacion(
+        cumple=cumple, numeral=NUMERAL_CAJA_INGRESO,
+        valor_obtenido=ingreso.nivel_caja, valor_admisible=ingreso.cota_borde,
+        criterio_aplicado=None, codigo=CODIGO_CAJA_INGRESO, paso=p)
+
+
+def verificar_caida_de_la_caja(*, punto: PuntoCritico,
+                               resultado: ResultadoHidraulico
+                               ) -> Verificacion:
+    """--- caja de entrada (paso 4) --- CAJA.CAIDA del punto: la lamina cae
+    dentro de la caja (`M6.verificar_caida_en_la_caja`). La llama el
+    servicio en la Fase 6, una vez sobre el diseño adoptado, y no
+    `verificar` (no es un criterio para aceptar diametros)."""
+    return verificar_caida_en_la_caja(
+        caja=_caja_del_punto(punto),
+        ingreso=ingreso_a_la_caja_del_punto(punto=punto, resultado=resultado),
+        id_punto=punto.id)
+
+
 def v4_carga_entrada(*, punto: PuntoCritico,
                      resultado: ResultadoHidraulico,
                      material: Optional[Material] = None,
@@ -2558,7 +2800,11 @@ def v4_carga_entrada(*, punto: PuntoCritico,
     resguardo_m = resguardo_por_cbr(punto.cbr_subrasante)
 
     entrada = cota_de_entrada(punto)   # MEDIDA o regla; ver su docstring
-    HW_cota = entrada.valor + resultado.HW
+    # --- caja de entrada (paso 4) --- con la caja alimentada por el terreno,
+    # el agua que toca el suelo es la del embalse aguas arriba de la caja.
+    HW = hw_del_resguardo(punto=punto, resultado=resultado)
+    con_caja = not abs(HW - resultado.HW) <= TOL_UMBRAL_NORMATIVO
+    HW_cota = entrada.valor + HW
     admisible = punto.cota_subrasante - resguardo_m
 
     cumple = HW_cota <= admisible + TOL_UMBRAL_NORMATIVO
@@ -2567,8 +2813,7 @@ def v4_carga_entrada(*, punto: PuntoCritico,
     # El agua tiene entonces que quedar bajo el techo INTERIOR del conducto.
     exceptuado = (not cumple and material is not None and seccion is not None
                   and excepcion_losa_portante(punto=punto, material=material,
-                                              seccion=seccion,
-                                              HW=resultado.HW))
+                                              seccion=seccion, HW=HW))
     techo_interior = (entrada.valor + seccion.altura if exceptuado
                       else None)
     if exceptuado:
@@ -2601,9 +2846,13 @@ def v4_carga_entrada(*, punto: PuntoCritico,
                 # lo primero que el revisor pregunta de esta cota.
                 Magnitud("cota_entrada", entrada.valor, "msnm",
                          entrada.procedencia, cifras=CIFRAS_MAGNITUD),
-                Magnitud("HW", resultado.HW, "m",
-                         "M4, carga a la entrada del control que GOBIERNA "
-                         "(entrada o salida, el mayor de los dos)", cifras=CIFRAS_MAGNITUD),
+                Magnitud("HW", HW, "m",
+                         ("nivel aguas arriba de la caja de entrada menos su "
+                          "fondo: el embalse junto a la via (CAJA.INGRESO)"
+                          if con_caja else
+                          "M4, carga a la entrada del control que GOBIERNA "
+                          "(entrada o salida, el mayor de los dos)"),
+                         cifras=CIFRAS_MAGNITUD),
                 Magnitud("cota_subrasante", punto.cota_subrasante, "msnm",
                          "columna cota_subrasante del CSV (Sec. 1.2)",
                          cifras=CIFRAS_MAGNITUD),
@@ -2929,7 +3178,7 @@ def v5_remanso(*, punto: PuntoCritico,
     ancho = derecho_de_via.ancho_m
     semilongitud = derecho_de_via.semilongitud_entrada_m
     S = punto.exigir("S_cauce")
-    HW = resultado.HW
+    HW = tirante_aguas_arriba(punto=punto, resultado=resultado)   # paso 4: con caja, desde su borde
     for nombre, x in (("ancho_derecho_via_m", ancho), ("S_cauce", S),
                       ("HW", HW), ("semilongitud de entrada", semilongitud)):
         if isinstance(x, bool) or not isinstance(x, (int, float)) \
@@ -2981,10 +3230,10 @@ def v5_remanso(*, punto: PuntoCritico,
             formula=("x_embalse = HW / S_cauce;  d = (L_boca + x_embalse) · "
                      "cos(esviaje)  <=  ancho_derecho_via / 2"),
             sustitucion=(
-                Magnitud("HW", HW, "m",
-                         "carga de diseño de M4, la del control que "
-                         f"gobierna ({resultado.control_gobernante.value}): "
-                         "cota del embalse sobre la solera de entrada",
+                Magnitud("HW", HW, "m", _procedencia_tirante_aguas_arriba(
+                    punto, "carga de diseño de M4, la del control que "
+                    f"gobierna ({resultado.control_gobernante.value}): "
+                    "cota del embalse sobre la solera de entrada"),
                          cifras=CIFRAS_MAGNITUD),
                 Magnitud("S_cauce", S, "m/m",
                          "pendiente del cauce (columna S_cauce o el dato "
@@ -3104,7 +3353,7 @@ def _v5_cota_de_afectacion(*, punto: PuntoCritico,
         )
     cota_af = derecho_de_via.cota_afectacion_msnm
     entrada = cota_de_entrada(punto)
-    HW = resultado.HW
+    HW = hw_aguas_arriba(punto=punto, resultado=resultado)   # paso 4: con caja, el nivel aguas arriba
     for nombre, x in (("cota_afectacion_aguas_arriba_msnm", cota_af),
                       ("HW", HW), ("cota de entrada", entrada.valor)):
         if isinstance(x, bool) or not isinstance(x, (int, float)) \
@@ -3133,9 +3382,9 @@ def _v5_cota_de_afectacion(*, punto: PuntoCritico,
             sustitucion=(
                 Magnitud("cota_entrada", entrada.valor, "msnm",
                          entrada.procedencia, cifras=CIFRAS_MAGNITUD),
-                Magnitud("HW", HW, "m",
-                         "carga de diseño de M4, la del control que "
-                         f"gobierna ({resultado.control_gobernante.value})",
+                Magnitud("HW", HW, "m", _procedencia_hw_aguas_arriba(
+                    punto, "carga de diseño de M4, la del control que "
+                    f"gobierna ({resultado.control_gobernante.value})"),
                          cifras=CIFRAS_MAGNITUD),
                 Magnitud("cota_afectacion", cota_af, "msnm",
                          derecho_de_via.origen_cota_afectacion,
@@ -3243,7 +3492,7 @@ def _v5_perfil_de_remanso(*, punto: PuntoCritico,
     ancho = derecho_de_via.ancho_m
     semilongitud = derecho_de_via.semilongitud_entrada_m
     seccion = derecho_de_via.seccion_cauce
-    HW, Q = resultado.HW, resultado.Q
+    HW, Q = tirante_aguas_arriba(punto=punto, resultado=resultado), resultado.Q   # paso 4: con caja, desde su borde
     for nombre, x in (("ancho_derecho_via_m", ancho), ("HW", HW),
                       ("Q", Q), ("semilongitud de entrada", semilongitud),
                       (CRITERIO_SOBREELEVACION_REMANSO, delta)):
@@ -3316,10 +3565,10 @@ def _v5_perfil_de_remanso(*, punto: PuntoCritico,
                     + "): la obra no remansa el cauce por encima de lo "
                       "admisible y L_remanso = 0")
     sustitucion = [
-        Magnitud("HW", HW, "m",
-                 "carga de diseño de M4, la del control que gobierna "
-                 f"({resultado.control_gobernante.value}): tirante del cauce "
-                 "en la boca", cifras=CIFRAS_MAGNITUD),
+        Magnitud("HW", HW, "m", _procedencia_tirante_aguas_arriba(
+            punto, "carga de diseño de M4, la del control que gobierna "
+            f"({resultado.control_gobernante.value}): tirante del cauce en "
+            "la boca"), cifras=CIFRAS_MAGNITUD),
         Magnitud("Q", Q, "m3/s", "caudal de diseño del punto",
                  cifras=CIFRAS_MAGNITUD),
         Magnitud("b", seccion.b_m, "m", origen, cifras=CIFRAS_MAGNITUD),
@@ -4465,6 +4714,20 @@ def v8_evento_extremo(*, punto: PuntoCritico,
                 motivo="se espera una de: "
                        + ", ".join(SUPERFICIE_DE_LA_CRESTA))
         superficie = SUPERFICIE_DE_LA_CRESTA[condicion]
+        if _caja_del_punto(punto) is not None:
+            # --- caja de entrada (paso 4) --- el reparto de HDS-5 3.1.5
+            # equilibra el embalse con la carga del CONDUCTO; con caja, el
+            # embalse es el de la caja (vertedero u orificio) y el reparto no
+            # lo sabe.
+            raise MetodoNoEvaluableError(
+                "V8", "reparto del caudal del evento extremo entre el "
+                      "conducto y la plataforma con caja de entrada",
+                "el reparto de HDS-5 num. 3.1.5 (Ec. 3.9) equilibra el "
+                "embalse con la carga del conducto, y con caja de entrada el "
+                "embalse es el de la caja (HEC-22 7.3): el programa no "
+                "acopla los dos",
+                id_punto=punto.id,
+                rotulo=MOTIVO_METODO_NO_EVALUABLE_EVENTO_EXTREMO)
         reparto = evento.repartir(
             seccion=seccion, material=material, superficie=superficie,
             coeficientes=coeficientes, Q_minimo=resultado.Q,
@@ -4517,6 +4780,13 @@ def v8_evento_extremo(*, punto: PuntoCritico,
             "metodo con que se obtuvo cada carga")
         HW_ext = resultado.HW
     cota_embalse = entrada.valor + HW_ext
+    # --- caja de entrada (paso 4) --- con caja, el embalse del evento es el
+    # nivel aguas arriba de la caja con el caudal del evento.
+    ingreso_ext = ingreso_a_la_caja_del_punto(punto=punto,
+                                              resultado=resultado, Q=Q_ext,
+                                              HW=HW_ext)
+    if ingreso_ext is not None:
+        cota_embalse = ingreso_ext.nivel_aguas_arriba
     cota_desborde = evento.cota_desborde
     if not (math.isfinite(cota_embalse) and math.isfinite(cota_desborde)):
         raise LimiteNumericoError(
@@ -4537,7 +4807,10 @@ def v8_evento_extremo(*, punto: PuntoCritico,
             que="V8: nivel del embalse con el caudal del evento extremo "
                 "frente a la cota de desborde de la plataforma",
             formula=("cota de entrada + HW(Q_ext)  <=  cota de desborde de "
-                     "la plataforma"),
+                     "la plataforma" if ingreso_ext is None else
+                     "nivel aguas arriba de la caja con Q_ext (borde + d_ext,"
+                     " o cota de entrada + HW(Q_ext) + d_ext con la caja "
+                     "ahogada)  <=  cota de desborde de la plataforma"),
             sustitucion=(
                 Magnitud("TR_ext", TR, "años",
                          f"criterio '{CRITERIO_EVENTO_EXTREMO}' [A], "
@@ -4562,10 +4835,21 @@ def v8_evento_extremo(*, punto: PuntoCritico,
                             f"era {extremo.HW:.3f} m" if acotada else ""),
                          cifras=CIFRAS_MAGNITUD),
                 Magnitud("cota_entrada", entrada.valor, "msnm",
-                         entrada.procedencia, cifras=CIFRAS_MAGNITUD)),
+                         entrada.procedencia, cifras=CIFRAS_MAGNITUD))
+            + (() if ingreso_ext is None else (
+                Magnitud("cota_borde", ingreso_ext.cota_borde, "msnm",
+                         "borde de la caja de entrada",
+                         cifras=CIFRAS_MAGNITUD),
+                Magnitud("d_vertedero_ext", ingreso_ext.d_vertedero_m, "m",
+                         "HEC-22 Ec. (7.14) con Q_ext", cifras=CIFRAS_MAGNITUD),
+                Magnitud("d_orificio_ext", ingreso_ext.d_orificio_m, "m",
+                         "HEC-22 Ec. (7.15) con Q_ext",
+                         cifras=CIFRAS_MAGNITUD))),
             resultado=Magnitud(
                 "cota_embalse_ext", cota_embalse, "msnm",
-                "cota de entrada + HW_ext", cifras=CIFRAS_MAGNITUD),
+                "cota de entrada + HW_ext" if ingreso_ext is None else
+                ("nivel aguas arriba de la caja con Q_ext; gobierna el "
+                 f"{ingreso_ext.gobierna}"), cifras=CIFRAS_MAGNITUD),
             umbral=Umbral(
                 descripcion="cota de desborde de la plataforma ("
                             + evento.origen_cota_desborde + ")",
@@ -5375,6 +5659,13 @@ def verificar(*, punto: PuntoCritico, material: Material,
         lambda: v4_carga_entrada(punto=punto, resultado=resultado,
                                  material=material, seccion=seccion),
         lambda: v4b_relacion_hw_d(D=D, resultado=resultado, punto=punto),
+    ) + ((
+        # --- caja de entrada (paso 4) --- el ingreso a la caja, junto a V4
+        # (que juzga el nivel que el ingreso calcula). La caida dentro de la
+        # caja NO va aqui: no depende del diametro, y la evalua el servicio
+        # una vez sobre el diseño adoptado (`verificar_caida_de_la_caja`).
+        lambda: verificar_ingreso_a_la_caja(punto=punto, resultado=resultado),
+    ) if _caja_del_punto(punto) is not None else ()) + (
         # --- T-2 --- V10 VA ANTES DEL HUECO DE V5, y no al final de la
         # tabla. No depende del diametro, de la familia ni de ningun dato de
         # expediente --su banda son dos criterios con valor--, y detras de V5
