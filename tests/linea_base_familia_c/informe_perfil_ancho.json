@@ -3,7 +3,7 @@
     "csv": "tests/ejemplo_puntos.csv",
     "generado_utc": "<UTC>",
     "csv_sha1": "7ae59002159b228f3681ec0d34a4e8ae65052015",
-    "criterios_sha1": "997fd45fad4448445da316228d0fdef4dfc7e94f",
+    "criterios_sha1": "88d98c3bfcdef1d5e01cdaeca982f6924e029a27",
     "corredor_del_proyecto": {
       "valor": "terraplen de ~5 km de la Fase 0-bis de la hoja de ruta, num. 150",
       "origen": "src/datos_sitio.py"
@@ -2290,6 +2290,13 @@
         "valor": "camara_o_buzon_en_cabecera",
         "declarado_en_caliente": false,
         "concepto": "Como se resuelve el acceso de mantenimiento para limpieza del conducto en cada punto, que es la mitad [A] de la fila V2b de la Fase 5 y contenido de los PLANOS (Sec. 11, entregable 7)"
+      },
+      {
+        "clave": "almacenamiento_aguas_arriba",
+        "etiqueta": "A",
+        "valor": "sin_almacenamiento",
+        "declarado_en_caliente": false,
+        "concepto": "Almacenamiento aguas arriba del terraplen: el pico del racional entra entero al conducto, o se transita por el embalse que el terraplen forma al pie de la entrada (piscina nivelada, Puls modificado) y la seccion se elige con el caudal que sale"
       },
       {
         "clave": "angulo_aletas",

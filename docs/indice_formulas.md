@@ -7,7 +7,7 @@
 > Si difieren, lo que hay que corregir es el cálculo o el registro, no
 > este archivo.
 >
-> **Sello.** Fecha de generación: 2026-12-05 · Commit del árbol de origen: `b85b315` · Suite: 9467 passed, 30 skipped
+> **Sello.** Fecha de generación: 2026-12-06 · Commit del árbol de origen: `b95b805+cambios-sin-commit` · Suite: PROVISIONAL: 9467 passed, 30 skipped del sello anterior (9ba6af7); se re-sella con el par MEDIDO de almacenamiento-terraplen
 >
 > **Qué es una fila.** Una fórmula distinta que la corrida evaluó:
 > fase, módulo emisor (derivado del AST de `src/modulos/`, no de una
@@ -159,7 +159,7 @@ proyecto, y las dos de VE-7 no son un diseño válido.
   - A-07: Fase 11 - Metrados y compatibilidad rasante (M12) → metrado de relleno para estructuras (EG-2013 502.A): no medido (`TipoDeBloqueo.METODO_NO_EVALUABLE`).
   - A-07: Fase 11 - Metrados y compatibilidad rasante (M12) → metrado de revestimiento de la entrada (emboquillado): no medido (`TipoDeBloqueo.METODO_NO_EVALUABLE`).
 
-Pasos emitidos: **7435** · fórmulas distintas: **1692** · de 159 fundamentos: con paso **150**, por elección **6**, por el bloque fijo de umbrales **1**, sin ninguna puerta **2**.
+Pasos emitidos: **7435** · fórmulas distintas: **1692** · de 161 fundamentos: con paso **150**, por elección **6**, por el bloque fijo de umbrales **1**, sin ninguna puerta **4**.
 
 ## 2. Índice
 
@@ -1905,4 +1905,6 @@ es lo que impide leer el índice como cobertura.
 |---|---|---|---|
 | `F6.TW_ALTO` | Fase 6 - Proteccion de entrada y salida | Proteccion aguas abajo con el tirante del receptor alto: atenuacion de la velocidad por la Figura 10.3 de HEC-14 y piedra por la Ec. (10.6) | `M6_proteccion` |
 | `FH.C_SUBAREAS` | Fase 1-bis - Hidrologia: caudal de diseño | Coeficiente de escorrentia de una cuenca con subareas de distinto coeficiente, ponderado por area | `MH_hidrologia` |
+| `FH.HIDROGRAMA_DE_ENTRADA` | Fase 1-bis - Hidrologia: caudal de diseño | Hidrograma de entrada al embalse del pie del terraplen: hietograma de bloques alternos con la lluvia neta C·P, convolucionado con el hidrograma unitario triangular del SCS | `MH_hidrologia` |
+| `FH.TRANSITO_POR_EMBALSE` | Fase 1-bis - Hidrologia: caudal de diseño | Transito del hidrograma por el embalse al pie del terraplen (piscina nivelada, indicacion de almacenamiento o Puls modificado) con la curva cota-volumen de la obra y la curva de descarga del conducto | `MH_hidrologia` |
 

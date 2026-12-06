@@ -190,6 +190,7 @@ from src.modelos import (CondicionRasante, ControlGobernante,
                      CriterioPendienteError,
                      EleccionDeProyecto,
                      GobiernoPorReceptor,
+                     TransitoPorEmbalse,
                      Magnitud,
                      paso,
                      DatoFaltanteError,
@@ -329,6 +330,53 @@ class Verificador(Protocol):
 # existe solo para que M11 publique las iteraciones (Fase 11, entregable 1).
 # Sin observador, MD se comporta exactamente igual que antes.
 Registrador = Callable[[PasoDiseno], None]
+
+# --- almacenamiento-terraplen (2026-12-06; ficha TPE-01) --- El transito
+# por el embalse al pie del terraplen, que el servicio arma para la obra
+# (`MH.transitar_por_embalse` cerrado sobre su hidrograma, su curva
+# cota-volumen y sus cotas) cuando 'almacenamiento_aguas_arriba' lo declara.
+# MD lo llama en CADA escalon con la seccion que prueba y la curva de
+# descarga de esa seccion (`_carga_en_descarga_libre`), y dimensiona el
+# escalon con el caudal adoptado: con una obra mas chica el agua sube mas y
+# la reduccion cambia, y asi la seccion se vuelve a elegir con el caudal ya
+# reducido. Recibe dos curvas de carga de esa seccion --en descarga libre,
+# con la que se transita, y con el TW del punto, con la que se juzga la cota
+# de afectacion-- y el `Q` con que MD corre (el pico del racional): el
+# caudal que el transito reduce es el mismo que MD dimensionaria sin el.
+# Sin transito (`None`), MD se comporta exactamente igual que antes.
+CargaDeDescarga = Callable[[float], Optional[float]]
+Transitador = Callable[[Seccion, Material, CargaDeDescarga, CargaDeDescarga,
+                        float], TransitoPorEmbalse]
+
+
+def _carga_en_descarga_libre(seccion: Seccion, material: Material, *,
+                             S: float, L: float) -> CargaDeDescarga:
+    """
+    La curva de descarga del conducto para el transito por embalse: la carga
+    HW de M4 (`resolver_control`, la del control que gobierna) para un
+    caudal, con descarga LIBRE (TW = 0, HDS-5: «TW = 0 es salida libre»).
+    Sin tirante del receptor la obra desagua mas y el embalse atenua menos,
+    que es el lado seguro para la reduccion; la verificacion del escalon
+    con el caudal adoptado si lleva el TW del punto. None si el conducto no
+    lleva ese caudal en lamina libre.
+    """
+    return _carga_con_tw(seccion, material, S=S, L=L, TW=0)
+
+
+def _carga_con_tw(seccion: Seccion, material: Material, *, S: float,
+                  L: float, TW: float) -> CargaDeDescarga:
+    """
+    La carga HW de M4 (`resolver_control`) de esa seccion para un caudal,
+    con el tirante `TW` del receptor: con el TW del punto es la que juzga la
+    cota de afectacion del transito por embalse (`MH.transitar_por_embalse`),
+    porque la descarga libre da la cota mas baja. None si el conducto no
+    lleva ese caudal en lamina libre.
+    """
+    def carga(Q: float) -> Optional[float]:
+        resultado = resolver_control(seccion=seccion, Q=Q, S=S, L=L, TW=TW,
+                                     material=material)
+        return None if resultado is None else resultado.HW
+    return carga
 
 
 def _registrar(registrador: Optional[Registrador], material: Material,
@@ -950,7 +998,8 @@ def _motivo_descarte_por_rasante(seccion: Seccion,
 def disenar_material(punto: PuntoCritico, material: Material, *,
                      Q: float, S: float, L: float, TW: float,
                      verificar: Verificador,
-                     registrar: Optional[Registrador] = None
+                     registrar: Optional[Registrador] = None,
+                     transitar: Optional[Transitador] = None
                      ) -> Tuple[Optional[ResultadoPunto], str]:
     """
     Recorre el catalogo de Sec. 3.2 para UN material, de menor a mayor, y
@@ -975,6 +1024,12 @@ def disenar_material(punto: PuntoCritico, material: Material, *,
     `registrar` es un observador opcional: recibe un `PasoDiseno` por cada
     escalon probado, en orden. Es lo que M11 necesita para publicar las
     iteraciones (Fase 11, entregable 1). No altera el diseño ni el retorno.
+
+    `transitar` (almacenamiento-terraplen, ficha TPE-01): con el transito por
+    embalse declarado, cada escalon se dimensiona con el caudal que sale del
+    embalse CON ESA SECCION (`TransitoPorEmbalse.Q_adoptado_m3s`), no con
+    `Q`, y el `ResultadoPunto` aceptado lleva su transito. `Q` sigue siendo
+    el pico del racional.
     """
     # EL BUCLE RECORRE SECCIONES, NO DIAMETROS (C5). Pedia
     # `siguiente_diametro(material.tipo)` y construia `SeccionCircular(D)` con
@@ -1035,13 +1090,23 @@ def disenar_material(punto: PuntoCritico, material: Material, *,
         # V5 siga sin `ancho_derecho_via_m` (§4.4, y la leccion de
         # NOR-MEM-01: el codigo lo calcula y el producto no lo muestra).
         resultado = None
+        transito = None
+        Q_escalon, Q_barril_escalon = Q, Q_barril
         try:
-            normal = resolver_manning(seccion=seccion, Q=Q_barril, S=S,
-                                      material=material)
+            if transitar is not None:
+                transito = transitar(
+                    seccion, material,
+                    _carga_en_descarga_libre(seccion, material, S=S, L=L),
+                    _carga_con_tw(seccion, material, S=S, L=L, TW=TW), Q)
+                Q_escalon = transito.Q_adoptado_m3s
+                Q_barril_escalon = _caudal_por_barril(Q_escalon,
+                                                      material_del_catalogo)
+            normal = resolver_manning(seccion=seccion, Q=Q_barril_escalon,
+                                      S=S, material=material)
 
             if normal is None:
-                ultimo_motivo = _motivo_sin_flujo_libre(seccion, Q_barril, S,
-                                                        material)
+                ultimo_motivo = _motivo_sin_flujo_libre(
+                    seccion, Q_barril_escalon, S, material)
                 ultimo_por_fase_8 = False
                 _registrar(registrar, material, seccion, aceptado=False,
                            motivo=ultimo_motivo)
@@ -1050,8 +1115,8 @@ def disenar_material(punto: PuntoCritico, material: Material, *,
                 # resuelto, y ese es el unico caso en que M4 devuelve None.
                 # `Q` es el del PUNTO: M4 reparte por dentro con el mismo
                 # `caudal_por_celda`, y `normal` es el de Q/N (su contrato).
-                resultado = resolver_control(seccion=seccion, Q=Q, S=S,
-                                             L=L, TW=TW,
+                resultado = resolver_control(seccion=seccion, Q=Q_escalon,
+                                             S=S, L=L, TW=TW,
                                              material=material, normal=normal)
                 verificaciones = tuple(verificar(punto=punto,
                                                  material=material,
@@ -1117,6 +1182,7 @@ def disenar_material(punto: PuntoCritico, material: Material, *,
                         resultado_hidraulico=resultado,
                         verificaciones=verificaciones,
                         aceptado=True,
+                        transito=transito,
                     ), ""
 
                 else:
@@ -1347,6 +1413,7 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
                   verificar: Optional[Verificador] = None,
                   registrar: Optional[Registrador] = None,
                   durabilidad: Optional[DictamenDurabilidad] = None,
+                  transitar: Optional[Transitador] = None,
                   ) -> ResultadoPunto:
     """
     Diseño hidraulico completo de un punto critico: recorre los materiales
@@ -1375,6 +1442,10 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
             3.3; T-4). Los materiales que excluye no entran en el bucle; sin
             dictamen, o con uno no aplicado por falta de ensayos, los
             candidatos son los de siempre.
+    transitar   el transito por el embalse al pie del terraplen (ver
+            `disenar_material`; almacenamiento-terraplen, ficha TPE-01):
+            con el, cada escalon de cada material se dimensiona con el
+            caudal que sale del embalse con esa seccion. None: el de siempre.
     registrar   observador opcional del bucle (ver `disenar_material`). Recibe
             los escalones de TODOS los materiales recorridos, en orden, tambien
             cuando la llamada termina en DisenoNoFactibleError: la traza de un
@@ -1545,7 +1616,7 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
                 raise candidato.error
             resultado, motivo = disenar_material(
                 punto, material, Q=Q, S=S, L=L, TW=TW, verificar=verificar,
-                registrar=_anota)
+                registrar=_anota, transitar=transitar)
         except CriterioPendienteError as exc:
             # Bloqueo, no descarte: este material no se evaluo, y "no se
             # evaluo" no es "no cumple". Se anota aparte de `fallos` porque

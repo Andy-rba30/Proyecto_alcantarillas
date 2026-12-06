@@ -670,6 +670,20 @@ def datos_faltantes_por_punto(ruta_csv: Any, externos: Any,
                            "criterio 'TW_receptor' (bloque 1)",
                            "tirante en el receptor (TW, Sec. 1.3)", False)
             elif clave in servicio.CLAVES_DE_V5_Y_V8:
+                # --- almacenamiento-terraplen --- la cota de afectacion la
+                # pide tambien el transito por embalse, antes del bucle y a
+                # los dos alcances (V5 se difiere a perfil; el transito no).
+                caudal_calculado = (not fila.get(m0.COLUMNA_CAUDAL, "")
+                                    and externos.dato(id_punto,
+                                                      m0.COLUMNA_CAUDAL) is None
+                                    and id_punto in ids_con_caudal_calculable)
+                if (clave == servicio.CLAVE_COTA_AFECTACION
+                        and servicio.transito_exige_cota_de_afectacion(
+                            id_punto, familia, externos, caudal_calculado)):
+                    anadir(clave, EXTERNO,
+                           f"{concepto}. {servicio.DETALLE_TRANSITO_SIN_COTA}",
+                           servicio.ETAPA_TRANSITO, True)
+                    continue
                 # --- T-7b --- (PUNTO 0) El ancho del derecho de via (V5) y
                 # el caudal y el tirante del evento extremo (V8) DETIENEN
                 # solo cuando su verificacion no esta diferida por el alcance

@@ -200,6 +200,41 @@ TOL_ASINTOTA_PERFIL = 1e-12
 # sigue siendo la del ultimo escalon y la velocidad, la del normal.
 TOL_TIRANTE_NORMAL_ALCANZADO_M = 1e-3
 
+# --- almacenamiento-terraplen (2026-12-06) --- CON CUANTOS CAUDALES se arma
+# la curva de descarga del conducto para el transito por embalse
+# (`MH._curva_de_descarga`): la carga HW de M4 en N caudales de 0 al DOBLE
+# del pico de entrada, espaciados con el cuadrado (mas densos abajo, donde
+# la curva HW-Q es mas curva), e interpolada linealmente entre ellos. Es una
+# DISCRETIZACION numerica, no un valor de proyecto. Medido sobre las 17 obras
+# que se transitan en la iteracion 16 (corridas enteras de la CLI): frente a
+# 96 puntos, con 48 el pico que sale difiere a lo mas 0.23 % y la cota
+# maxima 0.8 mm; con 24, hasta 1.75 % (1+490) y 4.5 mm; con 12, hasta 12 %.
+# El costo casi no cambia (410, 419 y 431 s la corrida entera con 24, 48 y
+# 96): manda el bucle de MD, no la curva.
+PUNTOS_CURVA_DESCARGA_TRANSITO = 48
+
+# --- almacenamiento-terraplen (auditoria en frio) --- Las tres
+# comparaciones del transito por embalse, cada una con su nombre (no la
+# del umbral normativo, que es de otra cosa). Las tres absorben solo el
+# ruido de punto flotante:
+#   * TOL_REL_ENTERO_HIETOGRAMA: Td/∆t es un entero (24 h / 1 min = 1440
+#     puede dar 1439.9999999999998);
+#   * TOL_REL_CAUDAL_TRANSITO: un caudal frente a otro del transito (la
+#     salida frente a la entrada, el adoptado frente al racional);
+#   * TOL_ABS_COTA_TRANSITO_M: la cota maxima del embalse frente a la de
+#     afectacion, en metros (una millonesima de milimetro).
+TOL_REL_ENTERO_HIETOGRAMA = 1e-9
+TOL_REL_CAUDAL_TRANSITO = 1e-9
+TOL_ABS_COTA_TRANSITO_M = 1e-9
+
+# --- almacenamiento-terraplen (auditoria en frio) --- HASTA DONDE un
+# tirante supercritico se confunde con el critico en el momentum del
+# barril (`M3._MomentoDelBarril.conjugado`): con y_n a 3e-5 m de y_c la
+# tabla del primer momento da M(y_c) por encima de M(y_n) en 1e-8
+# relativo, y el conjugado es el propio critico. Mas lejos que esto, un
+# M(y_c) que no baja de M(y1) ya no es ruido sino un error, y se lanza.
+TOL_CONJUGADO_CASI_CRITICO_M = 1e-3
+
 # ---------------------------------------------------------------------------
 # El comparador de dos `informe_json` (E-B, E14): cuando dos numeros de dos
 # volcados son "el mismo numero"

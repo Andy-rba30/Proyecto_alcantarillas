@@ -256,7 +256,13 @@ def test_los_juicios_del_anexo(medidas):
             # --- velocidad-salida-perfil --- cambian tambien sus
             # velocidades de salida (§8), la V3 y la proteccion de salida,
             # y siguen sin mover diseño, veredicto ni HW gobernante.
-            "metodo_control_salida"},
+            "metodo_control_salida",
+            # --- almacenamiento-terraplen (TPE-01) --- derivado del censo:
+            # lo LEE la Fase 3-5 de cada obra de la Familia A con caudal, y
+            # con «transito_por_embalse» el juego no tiene tormenta que
+            # transitar (su caudal es declarado): el punto lo avisa y
+            # dimensiona con el caudal de siempre.
+            "almacenamiento_aguas_arriba"},
         "NO LO LEE LA CORRIDA": {
             # VE-3.14 (H-3): el juego no tiene agua en el plano de
             # empuje bajo sismo.

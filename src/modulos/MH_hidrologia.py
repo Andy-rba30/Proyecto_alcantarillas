@@ -105,7 +105,8 @@ import math
 from dataclasses import dataclass
 from pathlib import Path
 from statistics import NormalDist, fmean, median, stdev
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import (Any, Callable, Dict, List, NamedTuple, Optional, Sequence,
+                    Tuple)
 
 from src import criterios_adoptados as ca
 from src.constantes_normativas import (COEFICIENTE_RACIONAL_MODIFICADO,
@@ -116,6 +117,7 @@ from src.constantes_normativas import (COEFICIENTE_RACIONAL_MODIFICADO,
                                        ESTIMADOR_EN_CHOW_SIN_IMPLEMENTAR,
                                        FACTOR_REDUCTOR_AREA_SI,
                                        GUMBEL_MOMENTOS,
+                                       HIDROGRAMA_TRIANGULAR_SCS_SI,
                                        INTENSIDAD_RACIONAL_MODIFICADO_SI,
                                        KITE_DIVISOR_ASIMETRIA,
                                        KS_N_MINIMO_TABULADO,
@@ -145,15 +147,21 @@ from src.constantes_normativas import (COEFICIENTE_RACIONAL_MODIFICADO,
                                        TC_TEMEZ_RANGO_H, TC_TEMEZ_SI,
                                        UMBRAL_ESCORRENTIA_SI,
                                        UNIFORMIDAD_TEMEZ_SI)
-from src.dominios import (HECTAREAS_POR_KM2, METROS_POR_KM, MINUTOS_POR_HORA,
-                          S_CAUCE_MAX)
-from src.modelos import (CIFRAS_FINA, CIFRAS_MAGNITUD, LEYENDA_CAUDAL_CALCULADO,
+from src.dominios import (HECTAREAS_POR_KM2, METROS_POR_KM, MILIMETROS_POR_CM,
+                          MILIMETROS_POR_METRO, MINUTOS_POR_HORA,
+                          S_CAUCE_MAX, SEGUNDOS_POR_MINUTO)
+from src.modelos import (ALMACENAMIENTO_SIN, ALMACENAMIENTO_TRANSITO,
+                         METODOS_ALMACENAMIENTO, CLAVE_CURVA_COTA_VOLUMEN,
+                         CurvaCotaVolumen,
+                         HidrogramaDeEntrada, TransitoPorEmbalse,
+                         CIFRAS_FINA, CIFRAS_MAGNITUD, LEYENDA_CAUDAL_CALCULADO,
                          LEYENDA_CAUDAL_DECLARADO,
                          MOTIVO_METODO_NO_EVALUABLE_HIDROLOGIA,
                          ORIGEN_CAUDAL_CALCULADO, ORIGEN_CAUDAL_DECLARADO,
                          AjusteDeDistribucion, CaudalDeDiseno,
                          CriterioPendienteError, Cuenca,
                          DatoFaltanteError, DatoInvalidoError,
+                         DisenoNoFactibleError,
                          EleccionDeProyecto, EntradaHidrologica, ErrorProyecto,
                          LimiteNumericoError, Magnitud, MetodoNoEvaluableError,
                          ObstaculoAnticipado, PasoDeMemoria, RegistroDeLluvia,
@@ -161,6 +169,11 @@ from src.modelos import (CIFRAS_FINA, CIFRAS_MAGNITUD, LEYENDA_CAUDAL_CALCULADO,
                          TipoDeVeredicto, Umbral, Veredicto, eleccion, paso)
 from src.normativa import registro as _registro_normativo
 from src.tolerancias import (ITERACIONES_MAX_PUNTO_FIJO_TC,
+                             PUNTOS_CURVA_DESCARGA_TRANSITO,
+                             TOL_ABS_COTA_TRANSITO_M,
+                             TOL_REL_CAUDAL_TRANSITO,
+                             TOL_REL_ENTERO_HIETOGRAMA,
+                             TOL_UMBRAL_NORMATIVO,
                              TOL_ABS_MISMO_MAXIMO_ANUAL_MM,
                              TOL_REL_AREA_ESCRITA_DOS_VECES,
                              TOL_REL_PUNTO_FIJO_TC)
@@ -4139,3 +4152,885 @@ def cruzar_entradas(cuencas: Dict[str, Cuenca],
     return EntradaHidrologica(
         cuencas=cuencas, estaciones=estaciones,
         origen_cuencas=str(ruta_cuencas), origen_estacion=str(ruta_estacion))
+
+
+# ===========================================================================
+# 8. Almacenamiento al pie del terraplen: hidrograma de entrada y transito por
+#    embalse (almacenamiento-terraplen, 2026-12-06; ficha TPE-01)
+# ===========================================================================
+#
+# Con 'almacenamiento_aguas_arriba' = «transito_por_embalse» [A], el caudal
+# con que MD dimensiona una obra de la Familia A ya no es el pico del
+# racional entero: es lo que sale por el conducto despues de que el embalse
+# que el terraplen forma al pie de la entrada guarda parte de la tormenta.
+# Tres piezas, y cada una dice de donde sale:
+#
+#   1. `hidrograma_de_entrada`: la tormenta de bloques alternos (num. 3.10.1)
+#      con la MISMA curva lluvia-duracion del racional simple (el modificado,
+#      que reduce la lluvia por area con KA, no se transita: el servicio lo
+#      avisa), la lluvia neta C·P con
+#      el C del racional, y el hidrograma unitario triangular del SCS (num.
+#      3.12.3.2 a). El pico NO se escala al del racional (escalarlo le
+#      quitaria volumen al embalse, el lado inseguro).
+#   2. `transitar_por_embalse`: la indicacion de almacenamiento (Puls
+#      modificado, HEC-22 Ec. 10.45) con la curva cota-volumen de la obra
+#      (`curva_cota_volumen`, dato [S]) y la curva de descarga del conducto
+#      que le pasa MD para el escalon que prueba (la carga HW de M4 en
+#      descarga libre). El caudal adoptado es min(Q que sale, Q del
+#      racional); si el embalse sube por encima de la cota de afectacion
+#      aguas arriba, o de la curva, la reduccion no se aprovecha.
+#   3. la iteracion con la seccion la hace MD: el transito se repite en cada
+#      escalon, porque una obra mas chica hace subir mas el agua.
+#
+# MH NO IMPORTA M4: la curva de descarga entra como funcion, la arma MD con
+# la seccion que esta probando y el servicio cierra el transito sobre el
+# hidrograma de la obra.
+
+CRITERIO_ALMACENAMIENTO = "almacenamiento_aguas_arriba"
+CRITERIO_HIETOGRAMA_TRANSITO = "hietograma_de_transito"
+CODIGO_HIDROGRAMA = "1b.9"
+CODIGO_TRANSITO = "1b.10"
+CAMPOS_CURVA_COTA_VOLUMEN = ("cotas_msnm", "volumenes_m3", "trazabilidad")
+CAMPO_FECHA_CURVA = "fecha"
+CAMPOS_HIETOGRAMA_TRANSITO = ("paso_min", "duracion_h")
+PROCEDIMIENTO_TRANSITO = (
+    f"declarar '{CRITERIO_ALMACENAMIENTO}' = «{ALMACENAMIENTO_SIN}» (el pico "
+    "del racional entra entero al conducto), o revisar la relacion "
+    f"'{CRITERIO_RELACION}' y el criterio '{CRITERIO_HIETOGRAMA_TRANSITO}'")
+
+# Lo que la memoria declara de cada transito, con el mismo texto en todas las
+# obras: los riesgos que el dueño pidio dejar escritos (ficha TPE-01).
+NOTA_RIESGOS_DEL_TRANSITO = (
+    "Supuestos y riesgos del transito, declarados: (1) el volumen de la curva "
+    "esta, en buena parte, en parcelas fuera del derecho de via, y la cota de "
+    "afectacion tiene que ser la que de verdad se puede inundar; si una "
+    "parcela se rellena, se cerca o se cultiva con bordo alto, el volumen "
+    "baja y la reduccion tambien. (2) En terreno casi plano el volumen "
+    "depende de centimetros del MDT: 5 cm sobre una lamina de 1 ha son "
+    "500 m3. El MDT fiable del proyecto es SUPERFICIE_FINAL (dron), no "
+    "YDRAY-MDT. (3) El transito usa la curva de descarga del conducto con "
+    "descarga libre (sin tirante del receptor): la obra desagua mas y el "
+    "embalse atenua menos que con el TW, el lado seguro para el CAUDAL; "
+    "para la COTA ese lado es el inseguro, y por eso la cota maxima se "
+    "juzga tambien con la carga de M4 del caudal adoptado y el TW del "
+    "punto, que la acota por arriba. (4) El "
+    "embalse arranca lleno hasta el fondo de entrada y recibe solo la "
+    "cuenca de su obra, con una sola tormenta de diseño: una lluvia previa "
+    "o el agua de la cuenca vecina le quitarian capacidad. (5) La perdida es "
+    "la del racional (C); con la del CN (AMC III), que la tesis lleva solo "
+    "como sensibilidad, el caudal que sale del embalse supera el del "
+    "racional en cinco obras de la iteracion 16 (validacion con HEC-HMS, "
+    "§6.1).")
+
+
+# La tormenta del transito no pasa de la lluvia de 24 h: hasta ahi llegan
+# las tres relaciones lluvia-duracion del proyecto (Dick y Peschke se
+# escribe con esa lluvia, num. 3.8.1).
+DURACION_MAXIMA_HIETOGRAMA_H = (DICK_PESCHKE["minutos_en_24_h"]
+                                / MINUTOS_POR_HORA)
+
+
+def metodo_de_almacenamiento() -> str:
+    """
+    El metodo de 'almacenamiento_aguas_arriba' [A], comprobado contra el
+    conjunto cerrado `METODOS_ALMACENAMIENTO`. Lo lee el servicio para cada
+    obra antes del bucle de MD.
+    """
+    metodo = ca.valor(CRITERIO_ALMACENAMIENTO)
+    if metodo not in METODOS_ALMACENAMIENTO:
+        raise DatoInvalidoError(
+            CRITERIO_ALMACENAMIENTO, valor=metodo,
+            motivo="los metodos admitidos son "
+                   + ", ".join(METODOS_ALMACENAMIENTO))
+    return metodo
+
+
+def _lista_de_numeros(bruto: Any, campo: str, donde: str) -> Tuple[float, ...]:
+    if not isinstance(bruto, (list, tuple)) or any(
+            isinstance(x, bool) or not isinstance(x, (int, float))
+            or not math.isfinite(x) for x in bruto):
+        raise DatoInvalidoError(
+            CLAVE_CURVA_COTA_VOLUMEN, valor=bruto,
+            motivo=f"'{campo}' tiene que ser una lista de numeros finitos"
+                   + donde)
+    return tuple(float(x) for x in bruto)
+
+
+def validar_curva_cota_volumen(bruto: Any, origen: str = "") -> CurvaCotaVolumen:
+    """
+    La curva cota-volumen de una obra (`curva_cota_volumen` de
+    --datos-externos), validada al CARGAR: un objeto con `cotas_msnm` (msnm,
+    estrictamente crecientes), `volumenes_m3` (m3, no negativos ni
+    decrecientes), las dos del mismo largo y de al menos dos filas, y la
+    `trazabilidad` del dato [S] (de que MDT y con que procedimiento salio);
+    `fecha` es opcional. Un defecto es `DatoInvalidoError`: la curva no se
+    corrige ni se completa.
+    """
+    donde = f"; origen: {origen}" if origen else ""
+    if not isinstance(bruto, dict):
+        raise DatoInvalidoError(
+            CLAVE_CURVA_COTA_VOLUMEN, valor=bruto,
+            motivo="tiene que ser un objeto con "
+                   + ", ".join(f"'{c}'" for c in CAMPOS_CURVA_COTA_VOLUMEN)
+                   + donde)
+    faltan = [c for c in CAMPOS_CURVA_COTA_VOLUMEN if c not in bruto]
+    sobran = sorted(set(bruto) - set(CAMPOS_CURVA_COTA_VOLUMEN)
+                    - {CAMPO_FECHA_CURVA})
+    if faltan or sobran:
+        raise DatoInvalidoError(
+            CLAVE_CURVA_COTA_VOLUMEN, valor=sorted(bruto),
+            motivo=(f"faltan {faltan} " if faltan else "")
+                   + (f"sobran {sobran} " if sobran else "")
+                   + "(campos: " + ", ".join(CAMPOS_CURVA_COTA_VOLUMEN)
+                   + f" y '{CAMPO_FECHA_CURVA}' opcional)" + donde)
+    trazabilidad = bruto["trazabilidad"]
+    if not isinstance(trazabilidad, str) or not trazabilidad.strip():
+        raise DatoInvalidoError(
+            CLAVE_CURVA_COTA_VOLUMEN, valor=trazabilidad,
+            motivo="'trazabilidad' es texto no vacio: un dato de sitio [S] "
+                   "dice de que topografia y con que procedimiento salio"
+                   + donde)
+    fecha = bruto.get(CAMPO_FECHA_CURVA, "")
+    if not isinstance(fecha, str):
+        raise DatoInvalidoError(CLAVE_CURVA_COTA_VOLUMEN, valor=fecha,
+                                motivo="'fecha' es texto" + donde)
+    cotas = _lista_de_numeros(bruto["cotas_msnm"], "cotas_msnm", donde)
+    volumenes = _lista_de_numeros(bruto["volumenes_m3"], "volumenes_m3", donde)
+    if len(cotas) != len(volumenes) or len(cotas) < 2:
+        raise DatoInvalidoError(
+            CLAVE_CURVA_COTA_VOLUMEN, valor=(len(cotas), len(volumenes)),
+            motivo="'cotas_msnm' y 'volumenes_m3' van fila a fila: el mismo "
+                   "largo y al menos dos filas" + donde)
+    if any(not b > a for a, b in zip(cotas, cotas[1:])):
+        raise DatoInvalidoError(
+            CLAVE_CURVA_COTA_VOLUMEN, valor=cotas,
+            motivo="las cotas son estrictamente crecientes" + donde)
+    if any(v < 0 for v in volumenes) or any(
+            b < a for a, b in zip(volumenes, volumenes[1:])):
+        raise DatoInvalidoError(
+            CLAVE_CURVA_COTA_VOLUMEN, valor=volumenes,
+            motivo="los volumenes no son negativos y no bajan al subir la "
+                   "cota" + donde)
+    return CurvaCotaVolumen(cotas_msnm=cotas, volumenes_m3=volumenes,
+                            trazabilidad=trazabilidad.strip(), fecha=fecha)
+
+
+def _interpolar(x: float, xs: Sequence[float], ys: Sequence[float]) -> float:
+    """Interpolacion lineal de y en x; `xs` creciente y x dentro de su rango."""
+    for x0, x1, y0, y1 in zip(xs, xs[1:], ys, ys[1:]):
+        if x <= x1:
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    return ys[-1]
+
+
+def _parametros_del_hietograma() -> Tuple[float, float, int]:
+    """
+    (∆t en min, Td en h, n) del criterio 'hietograma_de_transito' [A],
+    comprobados: dos numeros positivos y Td multiplo de ∆t.
+    """
+    valor = ca.valor(CRITERIO_HIETOGRAMA_TRANSITO)
+    try:
+        paso_min, duracion_h = (float(valor[c])
+                                for c in CAMPOS_HIETOGRAMA_TRANSITO)
+    except (KeyError, TypeError, ValueError):
+        raise DatoInvalidoError(
+            CRITERIO_HIETOGRAMA_TRANSITO, valor=valor,
+            motivo="es un diccionario con dos numeros: 'paso_min' y "
+                   "'duracion_h'") from None
+    if not (math.isfinite(paso_min) and paso_min > 0
+            and math.isfinite(duracion_h) and duracion_h > 0):
+        raise DatoInvalidoError(
+            CRITERIO_HIETOGRAMA_TRANSITO, valor=valor,
+            motivo="el intervalo y la duracion son positivos")
+    if duracion_h > DURACION_MAXIMA_HIETOGRAMA_H:
+        # Las tres relaciones lluvia-duracion del proyecto se escriben hasta
+        # la lluvia de 24 h (num. 3.10.1 la pide «para la duracion de la
+        # tormenta» de la curva): una tormenta mas larga se saldria de ellas.
+        raise DatoInvalidoError(
+            CRITERIO_HIETOGRAMA_TRANSITO, valor=valor,
+            motivo=f"la duracion de la tormenta no pasa de "
+                   f"{DURACION_MAXIMA_HIETOGRAMA_H:g} h, el alcance de la "
+                   "curva lluvia-duracion")
+    n_real = duracion_h * MINUTOS_POR_HORA / paso_min
+    n = round(n_real)
+    if n < 2 or abs(n - n_real) > TOL_REL_ENTERO_HIETOGRAMA * n_real:
+        raise DatoInvalidoError(
+            CRITERIO_HIETOGRAMA_TRANSITO, valor=valor,
+            motivo="la duracion total es un multiplo entero del intervalo, "
+                   "de al menos dos bloques (Td = n·∆t, num. 3.10.1)")
+    return paso_min, duracion_h, n
+
+
+def _posiciones_alternas(n: int) -> Tuple[int, ...]:
+    """
+    Las posiciones en el tiempo de los n bloques ordenados de mayor a menor:
+    el mayor en el centro de Td y los demas alternando a la derecha y a la
+    izquierda (num. 3.10.1). Con n par el centro es el bloque que empieza en
+    Td/2.
+    """
+    centro = n // 2
+    posiciones = [centro]
+    k = 1
+    while len(posiciones) < n:
+        for p in (centro + k, centro - k):
+            if 0 <= p < n and len(posiciones) < n:
+                posiciones.append(p)
+        k += 1
+    return tuple(posiciones)
+
+
+def hietograma_bloques_alternos(*, P24_mm: float, TR: float, paso_min: float,
+                                n_bloques: int, relacion: str,
+                                id_punto: Optional[str] = None
+                                ) -> Tuple[Tuple[float, ...], float]:
+    """
+    (bloques en mm en el orden del tiempo, P(Td) en mm): el hietograma de
+    diseño por el metodo del bloque alterno (num. 3.10.1, pag. impresa 41).
+    La profundidad de cada duracion k·∆t sale de la relacion
+    lluvia-duracion del racional (`_intensidad`, num. 3.8.1); los bloques
+    son sus diferencias, puestos con el mayor al centro de Td y los demas
+    alternando a derecha e izquierda.
+    """
+    acumulada = [0.0]
+    for k in range(1, n_bloques + 1):
+        acumulada.append(_intensidad(P24_mm=P24_mm, d_min=k * paso_min,
+                                     relacion=relacion, TR=TR)[0])
+    incrementos = [b - a for a, b in zip(acumulada, acumulada[1:])]
+    if any(x < 0 for x in incrementos):
+        raise _no_evaluable(
+            "hietograma",
+            "la relacion lluvia-duracion da menos lluvia en una duracion "
+            "mayor, y los bloques del num. 3.10.1 salen negativos",
+            PROCEDIMIENTO_TRANSITO, id_punto)
+    orden = sorted(range(n_bloques), key=lambda i: -incrementos[i])
+    bloques = [0.0] * n_bloques
+    for posicion, i in zip(_posiciones_alternas(n_bloques), orden):
+        bloques[posicion] = incrementos[i]
+    return tuple(bloques), acumulada[-1]
+
+
+def hidrograma_unitario_triangular(*, area_km2: float, tc_min: float,
+                                   D_min: float
+                                   ) -> Tuple[Tuple[float, ...], Dict[str, float]]:
+    """
+    El hidrograma unitario triangular del SCS (num. 3.12.3.2 a), pags.
+    impresas 55-56) de una lluvia neta de 1 mm y duracion D, en ordenadas
+    cada D minutos desde el inicio de la lluvia (m3/s por mm):
+
+        tp = 0.6·tc ; Tp = D/2 + tp (38) ; tb = Tp + 1.67·Tp ;
+        qp = 2.08·A / Tp (37)  [m3/s por cm; A en km2, Tp en h]
+
+    Las ordenadas se escalan para que el volumen sea exactamente 1 mm sobre
+    la cuenca («el área bajo el HU debe ser igual a una escorrentía de
+    1 cm»): el 2.08 y el muestreo cada D lo dejan a unas milesimas, y el
+    factor se imprime. Devuelve tambien tp, Tp, tb, qp y ese factor.
+    """
+    scs = HIDROGRAMA_TRIANGULAR_SCS_SI
+    tp = scs["retardo_por_tc"] * tc_min
+    Tp = scs["fraccion_de_la_duracion"] * D_min + tp
+    tb = Tp * (1 + scs["recesion_por_tp"])
+    qp = (scs["caudal_pico_por_cm"] * area_km2 / (Tp / MINUTOS_POR_HORA)
+          / MILIMETROS_POR_CM)
+    ordenadas = []
+    for j in range(math.ceil(tb / D_min) + 1):
+        t = j * D_min
+        if t <= Tp:
+            u = qp * t / Tp
+        elif t < tb:
+            u = qp * (tb - t) / (tb - Tp)
+        else:
+            u = 0.0
+        ordenadas.append(u)
+    volumen_de_1_mm = area_km2 * METROS_POR_KM ** 2 / MILIMETROS_POR_METRO
+    suma = sum(ordenadas) * D_min * SEGUNDOS_POR_MINUTO
+    if not suma > 0:
+        raise LimiteNumericoError(
+            "hidrograma unitario", valor=suma,
+            motivo="el triangulo del SCS no tiene area con este intervalo")
+    factor = volumen_de_1_mm / suma
+    return (tuple(u * factor for u in ordenadas),
+            {"tp_min": tp, "Tp_min": Tp, "tb_min": tb, "qp_m3s_mm": qp,
+             "factor": factor})
+
+
+def hidrograma_de_entrada(caudal: CaudalDeDiseno, *,
+                          id_punto: Optional[str] = None
+                          ) -> HidrogramaDeEntrada:
+    """
+    El hidrograma de la tormenta de diseño que llega al embalse de una obra
+    (paso 1b.9): bloques alternos de la lluvia de diseño (num. 3.10.1) con
+    la lluvia neta C·P, convolucionados con el hidrograma unitario
+    triangular del SCS (num. 3.12.3.2 a) y HEC-22 num. 10.6):
+
+        Q(n·∆t) = Σ_k Pe_k · u((n − k)·∆t) ,  Pe_k = C · ∆P_k
+
+    Pide el caudal CALCULADO por la Fase 1-bis (su P24, su C, su area y su
+    tc): un caudal declarado no trae de donde sacar la tormenta. Es el
+    hidrograma del racional SIMPLE: la lluvia no se reduce por area, y el
+    servicio no transita una obra del racional modificado
+    (`servicio._transito_del_punto`).
+    """
+    faltan = [nombre for nombre, valor in (
+        ("P24_TR_mm", caudal.P24_TR_mm), ("C", caudal.C),
+        ("area_km2", caudal.area_km2), ("tc_min", caudal.tc_min),
+        ("TR_anios", caudal.TR_anios)) if valor is None]
+    if not caudal.calculado or faltan:
+        raise DatoFaltanteError(
+            # (sin el nombre de la columna del caudal como cadena: el censo
+            # de `variables_entrada` haria de MH un lector de esa columna)
+            faltan[0] if faltan else "caudal calculado por la Fase 1-bis",
+            id_punto=id_punto,
+            detalle="el hidrograma de entrada del transito por embalse pide "
+                    "el caudal CALCULADO por la Fase 1-bis (P24, C, area y "
+                    "tiempo de concentracion): un caudal declarado no trae "
+                    "la tormenta")
+    paso_min, duracion_h, n = _parametros_del_hietograma()
+    relacion = ca.valor(CRITERIO_RELACION)
+    bloques, P_total = hietograma_bloques_alternos(
+        P24_mm=caudal.P24_TR_mm, TR=caudal.TR_anios, paso_min=paso_min,
+        n_bloques=n, relacion=relacion, id_punto=id_punto)
+    exceso = [caudal.C * b for b in bloques]
+    u, triangulo = hidrograma_unitario_triangular(
+        area_km2=caudal.area_km2, tc_min=caudal.tc_min, D_min=paso_min)
+    Q = [0.0] * (n + len(u) - 1)
+    for k, pe in enumerate(exceso):
+        for j, uj in enumerate(u):
+            Q[k + j] += pe * uj
+    paso_s = paso_min * SEGUNDOS_POR_MINUTO
+    volumen = sum(Q) * paso_s
+    i_pico = max(range(len(Q)), key=Q.__getitem__)
+    Q_pico = Q[i_pico]
+    t_pico = i_pico * paso_min
+    minimo = ca.valor(CRITERIO_DURACION_MINIMA)
+    avisos: List[str] = []
+    if caudal.tc_min < minimo:
+        avisos.append(
+            f"Hidrograma de entrada mal resuelto: el tiempo de concentracion "
+            f"({caudal.tc_min:.2f} min) es menor que la duracion minima de la "
+            f"lluvia ({minimo:g} min, '{CRITERIO_DURACION_MINIMA}'), con la "
+            f"que el racional calcula su intensidad, mientras que el "
+            f"hidrograma responde a bloques de {paso_min:g} min: su pico "
+            f"({Q_pico:.3f} m3/s) sale {Q_pico / caudal.Q_m3s:.2f} veces el "
+            f"del racional ({caudal.Q_m3s:.3f} m3/s), y el triangulo del SCS "
+            f"llega al pico en {triangulo['Tp_min']:.2f} min con apenas "
+            f"{len(u)} ordenadas. El volumen (C·P·A) es el mismo; la forma, "
+            "no. En la validacion con HEC-HMS el pico de 4+080 salio 24 % "
+            "sobre el racional.")
+    C = caudal.C
+    A = caudal.area_km2
+    procedencia_hietograma = (f"criterio adoptado "
+                              f"'{CRITERIO_HIETOGRAMA_TRANSITO}' [A]")
+    paso_hidrograma = paso(
+        "FH.HIDROGRAMA_DE_ENTRADA", codigo=CODIGO_HIDROGRAMA,
+        que="Hidrograma de entrada al embalse del pie del terraplen: "
+            "bloques alternos de la lluvia de diseño con la lluvia neta "
+            "C·P, sobre el hidrograma unitario triangular del SCS",
+        formula=("∆P_k = P(k·∆t) − P((k−1)·∆t), el mayor al centro de Td y "
+                 "los demas alternando a derecha e izquierda ; Pe_k = C·∆P_k "
+                 "; tp = 0.6·tc ; Tp = D/2 + tp (38) ; tb = Tp + 1.67·Tp ; "
+                 "qp = 2.08·A/Tp (37) [m3/s por cm] ; Q(n·∆t) = Σ Pe_k · "
+                 "u((n−k)·∆t)"),
+        formula_cita_id="MC_HHD.3.12.3.2a#CAUDAL_PICO",
+        citas_textuales=("MC_HHD.3.10.1#INTERVALOS",
+                         "MC_HHD.3.10.1#PROFUNDIDADES",
+                         "MC_HHD.3.10.1#BLOQUES",
+                         "MC_HHD.3.12.3.2a#PROPAGACION",
+                         "MC_HHD.3.12.3.2a#RETARDO",
+                         "MC_HHD.3.12.3.2a#TIEMPO_AL_PICO",
+                         "MC_HHD.3.12.3.2a#RECESION",
+                         "MC_HHD.3.12.3.2a#AREA",
+                         "HEC22.10.6#HIDROGRAMA"),
+        sustitucion=(
+            Magnitud("P24", caudal.P24_TR_mm, "mm",
+                     f"precipitacion de diseño del paso {CODIGO_AJUSTE}",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("∆t", paso_min, "min", procedencia_hietograma),
+            Magnitud("Td", duracion_h, "h", procedencia_hietograma),
+            Magnitud("n", n, "", "Td / ∆t bloques"),
+            Magnitud("P(Td)", P_total, "mm",
+                     f"relacion '{relacion}' del paso {CODIGO_INTENSIDAD} "
+                     "con la duracion total", cifras=CIFRAS_MAGNITUD),
+            Magnitud("C", C, "", f"paso {CODIGO_C}", cifras=CIFRAS_FINA),
+            Magnitud("Pe", C * P_total, "mm", "C · P(Td): lluvia neta total",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("A", A, "km2", "area de la cuenca", cifras=CIFRAS_FINA),
+            Magnitud("tc", caudal.tc_min, "min", f"paso {CODIGO_TC}",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("tp", triangulo["tp_min"], "min", "0.6 · tc",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("D", paso_min, "min", "duracion de la lluvia unitaria: "
+                     "el intervalo ∆t"),
+            Magnitud("Tp", triangulo["Tp_min"], "min", "D/2 + tp, formula "
+                     "(38)", cifras=CIFRAS_MAGNITUD),
+            Magnitud("tb", triangulo["tb_min"], "min", "Tp + 1.67 · Tp",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("qp", triangulo["qp_m3s_mm"], "m3/s por mm",
+                     "2.08 · A / Tp por cm, formula (37), entre 10",
+                     cifras=CIFRAS_FINA),
+            Magnitud("f_u", triangulo["factor"], "",
+                     "escala de las ordenadas para que el hidrograma "
+                     "unitario sume exactamente 1 mm sobre la cuenca",
+                     cifras=CIFRAS_FINA)),
+        resultado=Magnitud("Q_entrada", Q_pico, "m3/s",
+                           f"pico del hidrograma, a los {t_pico:g} min del "
+                           "inicio de la tormenta", cifras=CIFRAS_FINA),
+        veredicto=Veredicto(
+            tipo=TipoDeVeredicto.SIN_VEREDICTO,
+            explicacion=f"hidrograma, no verificacion: lo transita el paso "
+                        f"{CODIGO_TRANSITO}"),
+        elecciones=(EleccionDeProyecto(
+            que_se_adopto="discretizacion de la tormenta de diseño",
+            valor=f"∆t = {paso_min:g} min, Td = {duracion_h:g} h",
+            entre=("el num. 3.10.1 no fija ni ∆t ni Td",),
+            de_donde=procedencia_hietograma,
+            por_que="los de la validacion con HEC-HMS 4.12, para que los dos "
+                    "hidrogramas sean el mismo",
+            cita_id="MC_HHD.3.10.1#INTERVALOS",
+            clave_criterio=CRITERIO_HIETOGRAMA_TRANSITO),),
+        nota_del_proyecto=(
+            f"Volumen del hidrograma {volumen:.1f} m3 = C · P(Td) · A. Su pico "
+            f"es {Q_pico / caudal.Q_m3s:.3f} veces el caudal del racional "
+            f"({caudal.Q_m3s:.4f} m3/s, paso {CODIGO_RACIONAL}) y NO se "
+            "escala a el: escalarlo le quitaria volumen al embalse, que es el "
+            "lado inseguro. El caudal de diseño sigue saliendo del racional: "
+            "el transito solo lo puede bajar (paso "
+            f"{CODIGO_TRANSITO}). " + " ".join(avisos)))
+    return HidrogramaDeEntrada(
+        paso_s=paso_s, caudales_m3s=tuple(Q), Q_pico_m3s=Q_pico,
+        t_pico_min=t_pico, volumen_m3=volumen, tc_min=caudal.tc_min,
+        pasos=(paso_hidrograma,), avisos=tuple(avisos))
+
+
+def exigir_curva_sobre_el_fondo(curva: CurvaCotaVolumen, *,
+                                cota_entrada_msnm: float,
+                                origen_cota_entrada: str,
+                                id_punto: Optional[str] = None) -> None:
+    """
+    La curva cota-volumen de la obra tiene que empezar en su fondo de
+    entrada o debajo y subir por encima de el: el embalse se llena desde ese
+    fondo, y una curva que no lo cubre no dice cuanto almacena. Es un dato
+    que no casa con el punto (`DatoInvalidoError`), y el servicio lo
+    comprueba antes del bucle de MD para que el punto se bloquee por el dato
+    y no por cada material.
+    """
+    cotas = curva.cotas_msnm
+    if not cotas[0] <= cota_entrada_msnm < cotas[-1]:
+        raise DatoInvalidoError(
+            CLAVE_CURVA_COTA_VOLUMEN, valor=(cotas[0], cotas[-1]),
+            id_punto=id_punto,
+            motivo=f"la curva cota-volumen empieza en el fondo de entrada o "
+                   f"debajo y sube por encima de el; el fondo de entrada es "
+                   f"{cota_entrada_msnm:.3f} msnm ({origen_cota_entrada})")
+
+
+class CurvaDeDescarga(NamedTuple):
+    """
+    La curva de descarga del conducto con su volumen, lista para el transito.
+
+    `HW_inferior` y `HW_superior` son las dos envolventes monotonas de la
+    carga de M4 (`HW_m4`): la inferior --el menor HW de M4 de ese caudal en
+    adelante-- da a cada cota el MAYOR caudal, y con ella se transita (lado
+    seguro para el conducto: el embalse atenua menos); la superior --el mayor
+    HW de M4 hasta ese caudal-- da la cota maxima que se juzga contra la de
+    afectacion (lado seguro para la cota). Coinciden con `HW_m4` donde M4 es
+    monotona, y `bajada_m` es lo mas que se separan (0 si coinciden). `S` es
+    el volumen sobre el fondo de entrada con la envolvente inferior.
+    """
+    Q: Tuple[float, ...]
+    HW_m4: Tuple[float, ...]
+    HW_inferior: Tuple[float, ...]
+    HW_superior: Tuple[float, ...]
+    S: Tuple[float, ...]
+    techo: str
+    bajada_m: float
+    sin_resolver: Tuple[float, ...] = ()
+
+
+def _curva_de_descarga(*, carga: Callable[[float], Optional[float]],
+                       Q_pico: float, cota_entrada_msnm: float,
+                       curva: CurvaCotaVolumen, V_fondo: float,
+                       seccion: str) -> CurvaDeDescarga:
+    """
+    La curva de descarga del conducto con su volumen, desde el embalse vacio:
+    la carga HW de M4 en `PUNTOS_CURVA_DESCARGA_TRANSITO` caudales de 0 al
+    DOBLE del pico de entrada, espaciados con el cuadrado.
+
+    POR QUE EL DOBLE: el segundo miembro de la Ec. 10.45 es I1 + I2 + 2·S1/∆t
+    − O1 <= 2·I_max + 2·S1/∆t, y mientras S1 este dentro de la tabla eso no
+    pasa de la indicacion de su ultimo punto, 2·S(2·I_max)/∆t + 2·I_max. Una
+    tabla que llegara solo al pico de entrada se quedaria corta en la obra
+    casi sin almacenamiento, donde la salida sigue a la entrada y el segundo
+    miembro roza 2·I_max: el transito «pasaria del techo» sin que el agua
+    pasara de ninguno. Con el doble, salir de la tabla solo puede querer
+    decir que la tabla se corto antes (`techo`):
+
+      * en el primer caudal que el conducto no lleva en lamina libre (M3 no
+        encuentra tirante normal): el embalse le pediria mas que eso;
+      * en el primero que sube el agua por encima del techo de la curva
+        cota-volumen: se agrega el punto del techo, interpolado entre ese
+        caudal y el anterior, y salir de la tabla es pasar del techo.
+
+    LA CARGA DE M4 PUEDE BAJAR AL SUBIR EL CAUDAL, y no por error: con el
+    criterio 'hw_entrada_fuera_de_rango' = «energia_critica», donde la
+    correccion por pendiente Ks·S deja la ecuacion de entrada sin carga M4
+    adopta H_c, y en cuanto la ecuacion vuelve a dar carga la da menor (la
+    discontinuidad en S* que declara la ficha de ese criterio). Una curva
+    de descarga que baja no es una funcion O(h) y la Ec. 10.45 no se puede
+    despejar con ella; en vez de detener el diseño se toman las dos
+    envolventes monotonas de `CurvaDeDescarga`, cada una del lado seguro de
+    lo que decide, y la memoria imprime cuanto se separan.
+
+    UN CAUDAL QUE M4 NO RESUELVE SE SALTA: cerca del cruce y_n = y_c (el
+    barril casi en pendiente critica) el paso directo del perfil puede
+    devolver un avance negativo (`LimiteNumericoError`), y a caudales muy
+    chicos con pendiente fuerte la carga de entrada sale negativa y, con
+    'hw_entrada_fuera_de_rango' = «descartar», M4 la rechaza
+    (`DisenoNoFactibleError`), o el metodo no la evalua
+    (`MetodoNoEvaluableError`). Son caudales que el diseño no pide: la
+    curva es una discretizacion que se interpola, el punto se omite, la
+    curva se interpola entre sus vecinos y `sin_resolver` lo dice. Si los
+    que faltan son los de arriba, la curva termina en el ultimo resuelto y
+    `techo` lo dice. Un criterio SIN DECLARAR (`CriterioPendienteError`) no
+    se salta: es un vacio que el proyectista tiene que cerrar, y bloquea.
+    """
+    cotas, volumenes = curva.cotas_msnm, curva.volumenes_m3
+    sin_resolver: List[float] = []
+    H_techo = cotas[-1] - cota_entrada_msnm
+    Q_tope = 2 * Q_pico
+    tabla_Q, tabla_HW = [0.0], [0.0]
+    techo = ""
+    for k in range(1, PUNTOS_CURVA_DESCARGA_TRANSITO + 1):
+        q = Q_tope * (k / PUNTOS_CURVA_DESCARGA_TRANSITO) ** 2
+        try:
+            hw = carga(q)
+        except (LimiteNumericoError, DisenoNoFactibleError,
+                MetodoNoEvaluableError):
+            sin_resolver.append(q)
+            continue
+        if hw is None:
+            techo = (f"el conducto {seccion} no lleva {q:.3f} m3/s en lamina "
+                     "libre (M3 no encuentra tirante normal)")
+            break
+        if hw > H_techo:
+            # El punto del techo, interpolado: el anterior quedo por debajo
+            # (si no, el corte habria sido antes), y este, por encima.
+            q_techo = tabla_Q[-1] + ((H_techo - tabla_HW[-1])
+                                     / (hw - tabla_HW[-1])
+                                     * (q - tabla_Q[-1]))
+            tabla_Q.append(q_techo)
+            tabla_HW.append(H_techo)
+            techo = (f"con {q_techo:.3f} m3/s el agua llega al techo de la "
+                     f"curva cota-volumen ({cotas[-1]:.3f} msnm)")
+            break
+        tabla_Q.append(q)
+        tabla_HW.append(hw)
+    if not techo and sin_resolver and sin_resolver[-1] > tabla_Q[-1]:
+        techo = (f"M4 no resolvio los caudales mas altos de la curva (desde "
+                 f"{min(q for q in sin_resolver if q > tabla_Q[-1]):.4f} "
+                 "m3/s: LimiteNumericoError)")
+    inferior = list(tabla_HW)
+    for i in range(len(inferior) - 2, -1, -1):
+        inferior[i] = min(inferior[i], inferior[i + 1])
+    superior = list(tabla_HW)
+    for i in range(1, len(superior)):
+        superior[i] = max(superior[i], superior[i - 1])
+    tabla_S = tuple(
+        _interpolar(cota_entrada_msnm + hw, cotas, volumenes) - V_fondo
+        for hw in inferior)
+    return CurvaDeDescarga(
+        Q=tuple(tabla_Q), HW_m4=tuple(tabla_HW), HW_inferior=tuple(inferior),
+        HW_superior=tuple(superior), S=tabla_S, techo=techo,
+        bajada_m=max(s - i for s, i in zip(superior, inferior)),
+        sin_resolver=tuple(sin_resolver))
+
+
+def _puls(caudales: Sequence[float], dt: float, tabla_Q: Sequence[float],
+          tabla_S: Sequence[float]
+          ) -> Optional[Tuple[float, float, int]]:
+    """
+    La indicacion de almacenamiento (HEC-22 Ec. 10.45 despejada):
+
+        2·S2/∆t + O2 = I1 + I2 + 2·S1/∆t − O1
+
+    desde el embalse vacio sobre el fondo (S = 0, O = 0). Devuelve (O
+    maximo, S maximo, intervalo del O maximo), o None si el agua pasa del
+    techo de la curva de descarga. Con almacenamiento nulo la ecuacion da
+    O2 = I2 (el embalse deja pasar la entrada), y en el vaciado, si el
+    segundo miembro deja de ser positivo, el embalse queda vacio.
+    """
+    indicacion = [2 * s / dt + o for s, o in zip(tabla_S, tabla_Q)]
+    S1, O1 = 0.0, 0.0
+    O_max, S_max, n_max = 0.0, 0.0, 0
+    for n in range(len(caudales) - 1):
+        derecha = caudales[n] + caudales[n + 1] + 2 * S1 / dt - O1
+        if derecha > indicacion[-1]:
+            return None
+        if not derecha > 0:
+            O2, S2 = 0.0, 0.0
+        else:
+            O2 = _interpolar(derecha, indicacion, tabla_Q)
+            S2 = max(0.0, (derecha - O2) * dt / 2)
+        if O2 > O_max:
+            O_max, n_max = O2, n + 1
+        S_max = max(S_max, S2)
+        S1, O1 = S2, O2
+    return O_max, S_max, n_max
+
+
+def transitar_por_embalse(hidrograma: HidrogramaDeEntrada, *,
+                          curva: CurvaCotaVolumen,
+                          cota_entrada_msnm: float,
+                          origen_cota_entrada: str,
+                          cota_afectacion_msnm: float,
+                          origen_cota_afectacion: str,
+                          Q_racional_m3s: float,
+                          carga: Callable[[float], Optional[float]],
+                          carga_con_tw: Callable[[float], Optional[float]],
+                          TW_m: float,
+                          seccion: str,
+                          id_punto: Optional[str] = None
+                          ) -> TransitoPorEmbalse:
+    """
+    El transito del hidrograma de entrada por el embalse al pie del
+    terraplen, con la seccion que MD esta probando (paso 1b.10): la
+    indicacion de almacenamiento o Puls modificado de HEC-22 (num. 10.5,
+    Ec. 10.45, `_puls`), con S el volumen sobre el fondo de entrada (la
+    curva cota-volumen de la obra; el embalse arranca lleno hasta el fondo)
+    y O el caudal que el conducto descarga con el agua a esa cota, `carga(Q)`
+    = HW de M4 en descarga libre (`_curva_de_descarga`): sin tirante del
+    receptor la obra desagua mas y el embalse atenua menos, el lado seguro
+    para el caudal. Para la COTA ese lado es el inseguro, y la cota maxima
+    se juzga con el mayor de dos HW: el de descarga libre del pico que sale
+    y el de `carga_con_tw(Q adoptado)`, la carga de M4 con el TW del punto
+    (`TW_m`), que acota por arriba la del transito con el receptor (con TW
+    el embalse descarga menos a cada cota: atenua mas, y su pico de salida
+    no pasa del adoptado).
+
+    El caudal ADOPTADO es min(Q que sale, Q del racional) --con el Q que
+    sale referido al racional, O_max·Q_racional/I_max, cuando el pico del
+    hidrograma queda por debajo del racional: la reduccion que se aprovecha
+    es la del embalse, no la de la forma del hidrograma--, y es el racional
+    entero --la reduccion no se aprovecha, y `motivo` dice por que-- si la
+    cota maxima del embalse supera la cota de afectacion aguas arriba, si
+    el agua pasa del
+    techo de la curva cota-volumen, o si el conducto no lleva en lamina
+    libre el caudal que el embalse le pide.
+    """
+    exigir_curva_sobre_el_fondo(curva, cota_entrada_msnm=cota_entrada_msnm,
+                                origen_cota_entrada=origen_cota_entrada,
+                                id_punto=id_punto)
+    cotas, volumenes = curva.cotas_msnm, curva.volumenes_m3
+    V_fondo = _interpolar(cota_entrada_msnm, cotas, volumenes)
+    Q_pico_in = hidrograma.Q_pico_m3s
+    dt = hidrograma.paso_s
+    # LA REDUCCION QUE SE APROVECHA ES LA DEL EMBALSE, NO LA DEL HIDROGRAMA.
+    # El pico del hidrograma no se escala al del racional (su volumen es el
+    # de la lluvia, C·P·A) y casi siempre sale por encima de el; si sale por
+    # debajo (1+680 de la iteracion 16: 1.127 frente a 1.137 m3/s), tomar
+    # min(O_max, Q_racional) daria por reduccion del embalse lo que es solo
+    # la forma del hidrograma. En ese caso la salida se refiere al racional
+    # con la misma proporcion O_max/I_max; si no, el factor es 1.
+    factor_racional = max(1.0, Q_racional_m3s / Q_pico_in)
+    descarga = _curva_de_descarga(
+        carga=carga, Q_pico=Q_pico_in, cota_entrada_msnm=cota_entrada_msnm,
+        curva=curva, V_fondo=V_fondo, seccion=seccion)
+    tabla_Q = descarga.Q
+    salida = _puls(hidrograma.caudales_m3s, dt, tabla_Q, descarga.S)
+
+    avisos: List[str] = list(hidrograma.avisos)
+    if descarga.bajada_m > 0:
+        avisos.append(
+            f"Transito por embalse con {seccion}: la carga HW de M4 baja al "
+            f"subir el caudal (hasta {descarga.bajada_m:.4f} m: el piso de "
+            "'hw_entrada_fuera_de_rango' cede a la ecuacion de entrada). Se "
+            "transita con la envolvente inferior de la curva de descarga "
+            "(mas caudal a cada cota: el lado seguro para el conducto) y la "
+            "cota maxima se lee en la superior (el lado seguro para la cota "
+            "de afectacion).")
+    if descarga.sin_resolver:
+        avisos.append(
+            f"Transito por embalse con {seccion}: M4 no resolvio "
+            f"{len(descarga.sin_resolver)} de los caudales de la curva de "
+            "descarga ("
+            + ", ".join(f"{q:.4f}" for q in descarga.sin_resolver)
+            + " m3/s); la curva se interpola entre sus vecinos.")
+    Q_salida: Optional[float] = None
+    HW_max = HW_tw = cota_max = V_max = t_salida = None
+    Q_adoptado = Q_racional_m3s
+    if salida is None:
+        if not descarga.techo:
+            raise LimiteNumericoError(
+                "transito", valor=(tabla_Q[-1], Q_pico_in), id_punto=id_punto,
+                motivo="el segundo miembro de la Ec. 10.45 paso de la "
+                       "indicacion del ultimo punto de una curva de descarga "
+                       "que llega al doble del pico de entrada, y eso no "
+                       "puede ocurrir (ver `_curva_de_descarga`)")
+        se_aprovecha = False
+        motivo = ("el embalse pide mas de lo que la curva de descarga cubre: "
+                  + descarga.techo
+                  + "; la reduccion no se aprovecha y el escalon se juzga "
+                    "con el pico del racional")
+    else:
+        O_max, S_max, n_max = salida
+        if O_max > Q_pico_in * (1 + TOL_REL_CAUDAL_TRANSITO):
+            # Con un embalse casi nulo (2·S/∆t menor que O) la indicacion de
+            # almacenamiento oscila y la salida pasa de la entrada. No hay
+            # reduccion que aprovechar, y la rama de abajo lo dice (manda el
+            # racional): el resultado no se descarta, se avisa.
+            avisos.append(
+                f"Transito por embalse con {seccion}: el pico que sale "
+                f"({O_max:.4f} m3/s) pasa del que entra ({Q_pico_in:.4f}): "
+                "con tan poco almacenamiento el transito oscila. No hay "
+                "reduccion: manda el racional.")
+        Q_salida = O_max
+        HW_libre = _interpolar(O_max, tabla_Q, descarga.HW_superior)
+        HW_max = HW_libre
+        V_max = S_max
+        t_salida = n_max * dt / SEGUNDOS_POR_MINUTO
+        Q_candidato = Q_salida * factor_racional
+        if not Q_candidato < Q_racional_m3s * (1 - TOL_REL_CAUDAL_TRANSITO):
+            se_aprovecha = True
+            motivo = (f"el pico que sale ({Q_salida:.4f} m3/s"
+                      + (f", {Q_candidato:.4f} referido al racional"
+                         if factor_racional > 1 else "")
+                      + f") no baja del racional ({Q_racional_m3s:.4f} "
+                        "m3/s): manda el racional")
+        else:
+            HW_tw = carga_con_tw(Q_candidato)
+            if HW_tw is None:
+                se_aprovecha = False
+                motivo = (f"con el TW del punto ({TW_m:.3f} m) M4 no resuelve "
+                          f"{Q_candidato:.4f} m3/s en lamina libre y la cota "
+                          "del embalse no se puede juzgar: la reduccion no se "
+                          "aprovecha y el escalon se juzga con el pico del "
+                          "racional")
+            else:
+                HW_max = max(HW_libre, HW_tw)
+                if (cota_entrada_msnm + HW_max
+                        > cota_afectacion_msnm + TOL_ABS_COTA_TRANSITO_M):
+                    se_aprovecha = False
+                    motivo = (f"el embalse sube a "
+                              f"{cota_entrada_msnm + HW_max:.3f} msnm, por "
+                              f"encima de la cota de afectacion aguas arriba "
+                              f"({cota_afectacion_msnm:.3f} msnm): la "
+                              "reduccion no se aprovecha y el escalon se "
+                              "juzga con el pico del racional")
+                else:
+                    se_aprovecha = True
+                    motivo = ""
+                    Q_adoptado = Q_candidato
+        cota_max = cota_entrada_msnm + HW_max
+    if not se_aprovecha:
+        avisos.append(f"Transito por embalse con {seccion}: {motivo}.")
+
+    def _n(x: Optional[float], formato: str = "{:.4f}") -> str:
+        return "—" if x is None else formato.format(x)
+
+    paso_transito = paso(
+        "FH.TRANSITO_POR_EMBALSE", codigo=CODIGO_TRANSITO,
+        que=f"Transito del hidrograma por el embalse al pie del terraplen "
+            f"con {seccion} (piscina nivelada, Puls modificado)",
+        formula=("2·S2/∆t + O2 = I1 + I2 + 2·S1/∆t − O1 (Ec. 10.45) ; "
+                 "O = Q(HW) del conducto en descarga libre ; Q_diseño = "
+                 "min(O_max · max(1, Q_racional/I_max), Q_racional) ; "
+                 "cota_max = cota_entrada + max(HW_libre(O_max), "
+                 "HW_TW(Q_diseño)) <= cota_afectacion"),
+        formula_cita_id="HEC22.10.5#PULS",
+        citas_textuales=("HEC22.10.5#PULS",
+                         "HEC22.10.6#ALMACENAMIENTO_MAXIMO",
+                         "HDS5_3ED.2.2.5a#COTA_DE_DANO"),
+        sustitucion=(
+            Magnitud("Q_racional", Q_racional_m3s, "m3/s",
+                     f"paso {CODIGO_RACIONAL}", cifras=CIFRAS_FINA),
+            Magnitud("I_max", Q_pico_in, "m3/s",
+                     f"pico del hidrograma de entrada, paso "
+                     f"{CODIGO_HIDROGRAMA}", cifras=CIFRAS_FINA),
+            Magnitud("V_entrada", hidrograma.volumen_m3, "m3",
+                     "volumen del hidrograma de entrada",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("∆t", dt, "s", "intervalo del hidrograma"),
+            Magnitud("cota_entrada", cota_entrada_msnm, "msnm",
+                     origen_cota_entrada, cifras=CIFRAS_MAGNITUD),
+            Magnitud("curva", f"{cotas[0]:.3f} a {cotas[-1]:.3f} msnm, "
+                     f"{len(cotas)} filas; {V_fondo:.1f} m3 bajo el fondo de "
+                     "entrada (no cuentan)", "",
+                     f"dato de sitio [S] `{CLAVE_CURVA_COTA_VOLUMEN}`: "
+                     f"{curva.trazabilidad}"
+                     + (f" ({curva.fecha})" if curva.fecha else "")),
+            Magnitud("curva de descarga", f"{len(tabla_Q) - 1} caudales de "
+                     f"0 a {tabla_Q[-1]:.4f} m3/s; HW de "
+                     f"{descarga.HW_m4[-1]:.3f} m en el ultimo", "",
+                     f"carga HW de M4 con {seccion}, sin TW (descarga "
+                     "libre), hasta el doble del pico de entrada"
+                     + (f"; se corta antes porque {descarga.techo}"
+                        if descarga.techo else "")
+                     + (f"; M4 baja hasta {descarga.bajada_m:.4f} m al subir "
+                        "el caudal: se transita con la envolvente inferior "
+                        "y la cota se lee en la superior"
+                        if descarga.bajada_m > 0 else "")
+                     + (f"; {len(descarga.sin_resolver)} caudales que M4 no "
+                        "resolvio, interpolados"
+                        if descarga.sin_resolver else "")),
+            Magnitud("O_max", Q_salida, "m3/s",
+                     "pico que sale por el conducto"
+                     + ("" if t_salida is None
+                        else f", a los {t_salida:g} min"),
+                     cifras=CIFRAS_FINA),
+            Magnitud("V_max", V_max, "m3",
+                     "volumen maximo sobre el fondo de entrada en el "
+                     "transito (con la curva de descarga libre); la cota se "
+                     "juzga aparte, con HW_max", cifras=CIFRAS_MAGNITUD),
+            Magnitud("HW_TW", HW_tw, "m",
+                     f"HW de M4 con Q_diseño y el TW del punto "
+                     f"({TW_m:.3f} m): acota por arriba la cota del transito "
+                     "con el receptor (solo si hay reduccion que juzgar)",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("HW_max", HW_max, "m", "el mayor de HW_libre(O_max) "
+                     "--descarga libre, envolvente superior: el mayor HW de "
+                     "M4 hasta O_max-- y HW_TW", cifras=CIFRAS_MAGNITUD),
+            Magnitud("cota_max", cota_max, "msnm", "cota_entrada + HW_max",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("cota_afectacion", cota_afectacion_msnm, "msnm",
+                     origen_cota_afectacion, cifras=CIFRAS_MAGNITUD)),
+        resultado=Magnitud("Q_diseño", Q_adoptado, "m3/s",
+                           ("min(O_max · max(1, Q_racional/I_max), "
+                            "Q_racional)" if se_aprovecha
+                            else "el racional: la reduccion no se aprovecha"),
+                           cifras=CIFRAS_FINA),
+        veredicto=Veredicto(
+            tipo=TipoDeVeredicto.SIN_VEREDICTO,
+            explicacion=(motivo or
+                         f"el embalse baja el pico de {Q_racional_m3s:.4f} a "
+                         f"{Q_adoptado:.4f} m3/s "
+                         f"({1 - Q_adoptado / Q_racional_m3s:.1%}) sin pasar "
+                         "la cota de afectacion; la Fase 5 verifica la obra "
+                         "con ese caudal")),
+        elecciones=(EleccionDeProyecto(
+            que_se_adopto="almacenamiento aguas arriba del terraplen",
+            valor=ALMACENAMIENTO_TRANSITO,
+            entre=METODOS_ALMACENAMIENTO,
+            de_donde=f"el criterio adoptado '{CRITERIO_ALMACENAMIENTO}' [A]",
+            por_que="el terraplen forma un embalse al pie de la entrada y "
+                    "ninguna norma peruana dice si se aprovecha: es decision "
+                    "del proyectista, con la cota que de verdad se puede "
+                    "inundar",
+            cita_id="HEC22.10.5#PULS",
+            clave_criterio=CRITERIO_ALMACENAMIENTO),),
+        nota_del_proyecto=(
+            f"Pico de entrada {_n(Q_pico_in)} m3/s a los "
+            f"{hidrograma.t_pico_min:g} min; pico de salida {_n(Q_salida)} "
+            f"m3/s; volumen maximo {_n(V_max, '{:.1f}')} m3. La seccion se "
+            "elige con el caudal de diseño de este paso y el transito se "
+            "repite con cada escalon de la progresion (HEC-22 num. 10.6: el "
+            "diseño con detencion es iterativo). " + NOTA_RIESGOS_DEL_TRANSITO))
+    return TransitoPorEmbalse(
+        Q_racional_m3s=Q_racional_m3s, Q_entrada_pico_m3s=Q_pico_in,
+        Q_salida_pico_m3s=Q_salida, Q_adoptado_m3s=Q_adoptado,
+        se_aprovecha=se_aprovecha, motivo=motivo,
+        cota_entrada_msnm=cota_entrada_msnm,
+        cota_afectacion_msnm=cota_afectacion_msnm,
+        cota_maxima_msnm=cota_max, HW_maximo_m=HW_max,
+        volumen_maximo_m3=V_max, volumen_entrada_m3=hidrograma.volumen_m3,
+        t_pico_entrada_min=hidrograma.t_pico_min, t_pico_salida_min=t_salida,
+        seccion=seccion, pasos=hidrograma.pasos + (paso_transito,),
+        avisos=tuple(avisos), HW_con_tw_m=HW_tw)

@@ -125,6 +125,12 @@ PPM_MAX_FISICO = 1000000    # literal-ok: definicion de la unidad (1e6 ppm = 100
 # a los minutos de la Tabla N 05.
 MINUTOS_POR_HORA = 60         # literal-ok: definicion de la unidad, no valor de proyecto
 HECTAREAS_POR_KM2 = 100       # literal-ok: definicion de la unidad, no valor de proyecto
+# --- almacenamiento-terraplen --- Las del hidrograma de entrada y del transito
+# por embalse: la formula (37) del Manual escribe el caudal pico en m3/s por
+# CENTIMETRO de lluvia neta, y el transito corre en segundos. Mismo caso que
+# las de arriba: definen la unidad, no un valor de proyecto.
+SEGUNDOS_POR_MINUTO = 60      # literal-ok: definicion de la unidad, no valor de proyecto
+MILIMETROS_POR_CM = 10        # literal-ok: definicion de la unidad, no valor de proyecto
 # --- T-8 --- El porcentaje: techo del dominio de un pasante (EG-2013, Tabla
 # 511-06 entra por el % que pasa el tamiz N.º 200) y la conversion de una
 # pendiente en m/m al % con que entra la Tabla 5.3 de HEC-14. Mismo caso que
