@@ -1,0 +1,1055 @@
+File D:\alc_validacion_estructural\tests\fixtures\validacion_estructural\sap2000\D1_app.$2k was saved on m/d/yy at h:mm:ss
+ 
+TABLE:  "ACTIVE DEGREES OF FREEDOM"
+   UX=Yes   UY=No   UZ=Yes   RX=No   RY=Yes   RZ=No
+ 
+TABLE:  "ANALYSIS OPTIONS"
+   Solver=Advanced   SolverProc=Auto   Force32Bit=No   StiffCase=None   GeomMod=None   HingeOpt="In Elements"   NumAThreads=0   MaxFileSize=0   NumDThreads=0   NumRThreads=0   UseMMFiles="Program Determined"   AllowDiff=No
+ 
+TABLE:  "AUTO COMBINATION OPTION DATA 01 - GENERAL"
+   DesignType=Concrete   AutoGen=No
+ 
+TABLE:  "AUTO WAVE 3 - WAVE CHARACTERISTICS - GENERAL"
+   WaveChar=Default   WaveType="From Theory"   KinFactor=1   SWaterDepth=45   WaveHeight=18   WavePeriod=12   WaveTheory=Linear
+ 
+TABLE:  "CASE - MODAL 1 - GENERAL"
+   Case=MODAL   ModeType=Eigen   MaxNumModes=12   MinNumModes=1   EigenShift=0   EigenCutoff=0   EigenTol=1E-09   AutoShift=Yes
+ 
+TABLE:  "CASE - STATIC 1 - LOAD ASSIGNMENTS"
+   Case=DEAD   LoadType="Load pattern"   LoadName=DEAD   LoadSF=1
+   Case=DC   LoadType="Load pattern"   LoadName=DC   LoadSF=1
+   Case=EH   LoadType="Load pattern"   LoadName=EH   LoadSF=1
+   Case=EV   LoadType="Load pattern"   LoadName=EV   LoadSF=1
+   Case=LS   LoadType="Load pattern"   LoadName=LS   LoadSF=1
+   Case=WA   LoadType="Load pattern"   LoadName=WA   LoadSF=1
+   Case=WA_ext   LoadType="Load pattern"   LoadName=WA_ext   LoadSF=1
+   Case=LL_C00   LoadType="Load pattern"   LoadName=LL_C00   LoadSF=1
+   Case=LL_C01   LoadType="Load pattern"   LoadName=LL_C01   LoadSF=1
+   Case=LL_C02   LoadType="Load pattern"   LoadName=LL_C02   LoadSF=1
+   Case=LL_C03   LoadType="Load pattern"   LoadName=LL_C03   LoadSF=1
+   Case=LL_C04   LoadType="Load pattern"   LoadName=LL_C04   LoadSF=1
+   Case=LL_C05   LoadType="Load pattern"   LoadName=LL_C05   LoadSF=1
+   Case=LL_C06   LoadType="Load pattern"   LoadName=LL_C06   LoadSF=1
+   Case=LL_C07   LoadType="Load pattern"   LoadName=LL_C07   LoadSF=1
+   Case=LL_C08   LoadType="Load pattern"   LoadName=LL_C08   LoadSF=1
+   Case=LL_C09   LoadType="Load pattern"   LoadName=LL_C09   LoadSF=1
+   Case=LL_C10   LoadType="Load pattern"   LoadName=LL_C10   LoadSF=1
+   Case=LL_C11   LoadType="Load pattern"   LoadName=LL_C11   LoadSF=1
+   Case=LL_C12   LoadType="Load pattern"   LoadName=LL_C12   LoadSF=1
+   Case=LL_C13   LoadType="Load pattern"   LoadName=LL_C13   LoadSF=1
+   Case=LL_C14   LoadType="Load pattern"   LoadName=LL_C14   LoadSF=1
+   Case=LL_C15   LoadType="Load pattern"   LoadName=LL_C15   LoadSF=1
+   Case=LL_C16   LoadType="Load pattern"   LoadName=LL_C16   LoadSF=1
+   Case=LL_C17   LoadType="Load pattern"   LoadName=LL_C17   LoadSF=1
+   Case=LL_C18   LoadType="Load pattern"   LoadName=LL_C18   LoadSF=1
+   Case=LL_C19   LoadType="Load pattern"   LoadName=LL_C19   LoadSF=1
+   Case=LL_C20   LoadType="Load pattern"   LoadName=LL_C20   LoadSF=1
+   Case=LL_C21   LoadType="Load pattern"   LoadName=LL_C21   LoadSF=1
+   Case=LL_C22   LoadType="Load pattern"   LoadName=LL_C22   LoadSF=1
+   Case=LL_C23   LoadType="Load pattern"   LoadName=LL_C23   LoadSF=1
+   Case=LL_C24   LoadType="Load pattern"   LoadName=LL_C24   LoadSF=1
+   Case=LL_T00   LoadType="Load pattern"   LoadName=LL_T00   LoadSF=1
+   Case=LL_T01   LoadType="Load pattern"   LoadName=LL_T01   LoadSF=1
+   Case=LL_T02   LoadType="Load pattern"   LoadName=LL_T02   LoadSF=1
+   Case=LL_T03   LoadType="Load pattern"   LoadName=LL_T03   LoadSF=1
+   Case=LL_T04   LoadType="Load pattern"   LoadName=LL_T04   LoadSF=1
+   Case=LL_T05   LoadType="Load pattern"   LoadName=LL_T05   LoadSF=1
+   Case=LL_T06   LoadType="Load pattern"   LoadName=LL_T06   LoadSF=1
+   Case=LL_T07   LoadType="Load pattern"   LoadName=LL_T07   LoadSF=1
+   Case=LL_T08   LoadType="Load pattern"   LoadName=LL_T08   LoadSF=1
+   Case=LL_T09   LoadType="Load pattern"   LoadName=LL_T09   LoadSF=1
+   Case=LL_T10   LoadType="Load pattern"   LoadName=LL_T10   LoadSF=1
+   Case=LL_T11   LoadType="Load pattern"   LoadName=LL_T11   LoadSF=1
+   Case=LL_T12   LoadType="Load pattern"   LoadName=LL_T12   LoadSF=1
+   Case=LL_T13   LoadType="Load pattern"   LoadName=LL_T13   LoadSF=1
+   Case=LL_T14   LoadType="Load pattern"   LoadName=LL_T14   LoadSF=1
+   Case=LL_T15   LoadType="Load pattern"   LoadName=LL_T15   LoadSF=1
+   Case=LL_T16   LoadType="Load pattern"   LoadName=LL_T16   LoadSF=1
+   Case=LL_T17   LoadType="Load pattern"   LoadName=LL_T17   LoadSF=1
+   Case=LL_T18   LoadType="Load pattern"   LoadName=LL_T18   LoadSF=1
+   Case=LL_T19   LoadType="Load pattern"   LoadName=LL_T19   LoadSF=1
+   Case=LL_T20   LoadType="Load pattern"   LoadName=LL_T20   LoadSF=1
+   Case=LL_T21   LoadType="Load pattern"   LoadName=LL_T21   LoadSF=1
+   Case=LL_T22   LoadType="Load pattern"   LoadName=LL_T22   LoadSF=1
+   Case=LL_T23   LoadType="Load pattern"   LoadName=LL_T23   LoadSF=1
+   Case=LL_T24   LoadType="Load pattern"   LoadName=LL_T24   LoadSF=1
+   Case=NULO   LoadType="Load pattern"   LoadName=NULO   LoadSF=1
+ 
+TABLE:  "COMBINATION DEFINITIONS"
+   ComboName=LLENV   ComboType=Envelope   AutoDesign=No   CaseName=LL_C00   ScaleFactor=1   SteelDesign=None   ConcDesign=None   AlumDesign=None   ColdDesign=None   GUID=c76bc851-c740-4230-84ea-a62db95631f0
+   ComboName=LLENV   CaseName=LL_C01   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C02   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C03   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C04   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C05   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C06   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C07   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C08   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C09   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C10   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C11   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C12   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C13   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C14   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C15   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C16   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C17   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C18   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C19   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C20   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C21   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C22   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C23   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_C24   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T00   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T01   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T02   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T03   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T04   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T05   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T06   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T07   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T08   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T09   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T10   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T11   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T12   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T13   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T14   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T15   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T16   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T17   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T18   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T19   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T20   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T21   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T22   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T23   ScaleFactor=1
+   ComboName=LLENV   CaseName=LL_T24   ScaleFactor=1
+   ComboName=LLENV   CaseName=NULO   ScaleFactor=1
+   ComboName=R1   ComboType="Linear Add"   AutoDesign=No   CaseName=DC   ScaleFactor=1.3125   SteelDesign=None   ConcDesign=Strength   AlumDesign=None   ColdDesign=None   GUID=cf507892-49de-414f-90aa-1141940232d4
+   ComboName=R1   CaseName=EH   ScaleFactor=1.4175
+   ComboName=R1   CaseName=EV   ScaleFactor=1.4175
+   ComboName=R1   CaseName=LS   ScaleFactor=1.8375
+   ComboName=R1   CaseName=WA_ext   ScaleFactor=1.05
+   ComboName=R1   CaseName=LLENV   ScaleFactor=1.8375
+   ComboName=R2   ComboType="Linear Add"   AutoDesign=No   CaseName=DC   ScaleFactor=1.3125   SteelDesign=None   ConcDesign=Strength   AlumDesign=None   ColdDesign=None   GUID=243a7b9d-9683-4718-9a2a-ed8b9c955b9e
+   ComboName=R2   CaseName=EH   ScaleFactor=1.4175
+   ComboName=R2   CaseName=EV   ScaleFactor=1.4175
+   ComboName=R2   CaseName=WA_ext   ScaleFactor=1.05
+   ComboName=R2   CaseName=LLENV   ScaleFactor=1.8375
+   ComboName=R3   ComboType="Linear Add"   AutoDesign=No   CaseName=DC   ScaleFactor=1.3125   SteelDesign=None   ConcDesign=None   AlumDesign=None   ColdDesign=None   GUID=c9497d35-9a29-4480-b185-8d5fc090db00
+   ComboName=R3   CaseName=EH   ScaleFactor=0.857142857143
+   ComboName=R3   CaseName=EV   ScaleFactor=1.4175
+   ComboName=R3   CaseName=WA   ScaleFactor=1
+   ComboName=R3   CaseName=LLENV   ScaleFactor=1.8375
+   ComboName=R3r   ComboType="Linear Add"   AutoDesign=No   CaseName=DC   ScaleFactor=1.3125   SteelDesign=None   ConcDesign=Strength   AlumDesign=None   ColdDesign=None   GUID=1d5f4bd2-dfb2-4514-bef7-4b98c0221032
+   ComboName=R3r   CaseName=EH   ScaleFactor=0.4285714285715
+   ComboName=R3r   CaseName=EV   ScaleFactor=1.4175
+   ComboName=R3r   CaseName=WA   ScaleFactor=1
+   ComboName=R3r   CaseName=LLENV   ScaleFactor=1.8375
+   ComboName=R4   ComboType="Linear Add"   AutoDesign=No   CaseName=DC   ScaleFactor=0.857142857143   SteelDesign=None   ConcDesign=Strength   AlumDesign=None   ColdDesign=None   GUID=722cd703-15b4-445b-8b37-f19e0a07a624
+   ComboName=R4   CaseName=EH   ScaleFactor=1.4175
+   ComboName=R4   CaseName=EV   ScaleFactor=0.857142857143
+   ComboName=R4   CaseName=LS   ScaleFactor=1.8375
+   ComboName=R4   CaseName=WA_ext   ScaleFactor=1.05
+   ComboName=R5   ComboType="Linear Add"   AutoDesign=No   CaseName=DC   ScaleFactor=0.857142857143   SteelDesign=None   ConcDesign=Strength   AlumDesign=None   ColdDesign=None   GUID=1f7ff03b-03a1-46c5-85b9-20afa5751af6
+   ComboName=R5   CaseName=EH   ScaleFactor=1.4175
+   ComboName=R5   CaseName=EV   ScaleFactor=0.857142857143
+   ComboName=R5   CaseName=WA_ext   ScaleFactor=1.05
+   ComboName=S6   ComboType="Linear Add"   AutoDesign=No   CaseName=DC   ScaleFactor=1   SteelDesign=None   ConcDesign=None   AlumDesign=None   ColdDesign=None   GUID=1cbf3909-487d-4511-bc6a-4ed57ab4149c
+   ComboName=S6   CaseName=EH   ScaleFactor=1
+   ComboName=S6   CaseName=EV   ScaleFactor=1
+   ComboName=S6   CaseName=LS   ScaleFactor=1
+   ComboName=S6   CaseName=WA_ext   ScaleFactor=1
+   ComboName=S6   CaseName=LLENV   ScaleFactor=1
+   ComboName=S7   ComboType="Linear Add"   AutoDesign=No   CaseName=DC   ScaleFactor=1   SteelDesign=None   ConcDesign=None   AlumDesign=None   ColdDesign=None   GUID=2ebec83c-6ed4-49c5-a712-97bc09a26f55
+   ComboName=S7   CaseName=EH   ScaleFactor=1
+   ComboName=S7   CaseName=EV   ScaleFactor=1
+   ComboName=S7   CaseName=WA   ScaleFactor=1
+   ComboName=S7   CaseName=LLENV   ScaleFactor=1
+   ComboName=S7r   ComboType="Linear Add"   AutoDesign=No   CaseName=DC   ScaleFactor=1   SteelDesign=None   ConcDesign=None   AlumDesign=None   ColdDesign=None   GUID=76e351aa-b856-4e76-aa81-9badb3e30495
+   ComboName=S7r   CaseName=EH   ScaleFactor=0.5
+   ComboName=S7r   CaseName=EV   ScaleFactor=1
+   ComboName=S7r   CaseName=WA   ScaleFactor=1
+   ComboName=S7r   CaseName=LLENV   ScaleFactor=1
+   ComboName=S8   ComboType="Linear Add"   AutoDesign=No   CaseName=DC   ScaleFactor=1   SteelDesign=None   ConcDesign=None   AlumDesign=None   ColdDesign=None   GUID=95fc4c7f-1566-4c7a-a94b-0c666bf32be0
+   ComboName=S8   CaseName=EH   ScaleFactor=1
+   ComboName=S8   CaseName=EV   ScaleFactor=1
+   ComboName=S8   CaseName=LS   ScaleFactor=1
+   ComboName=S8   CaseName=WA_ext   ScaleFactor=1
+ 
+TABLE:  "CONNECTIVITY - FRAME"
+   Frame=pared_0__000   JointI=10   JointJ=11   IsCurved=No   GUID=075e4cc5-36a5-46bb-aa7c-2d906aa19bad
+   Frame=pared_0__001   JointI=11   JointJ=12   IsCurved=No   GUID=30f79041-b6fa-48de-b22a-a73d4c9c60c9
+   Frame=pared_0__002   JointI=12   JointJ=13   IsCurved=No   GUID=361f6c40-8122-4fea-94ff-956cced2edd6
+   Frame=pared_0__003   JointI=13   JointJ=1   IsCurved=No   GUID=166f3082-282c-4d50-9c71-75a106994688
+   Frame=pared_1__000   JointI=5   JointJ=14   IsCurved=No   GUID=a9f0ab2b-ef3b-4be7-bb3b-ab6de7d0400b
+   Frame=pared_1__001   JointI=14   JointJ=15   IsCurved=No   GUID=2fb300cf-f1f9-424d-ad51-fcd8e8ae6bf8
+   Frame=pared_1__002   JointI=15   JointJ=16   IsCurved=No   GUID=22c02035-2996-4b35-bdc3-61e05fb59446
+   Frame=pared_1__003   JointI=16   JointJ=6   IsCurved=No   GUID=44166eca-d995-4c70-a6ae-969d167001de
+   Frame=losa_inferior_1__000   JointI=6   JointJ=7   IsCurved=No   GUID=679b0887-87ee-429a-91b8-081b0ba0fa76
+   Frame=losa_inferior_1__001   JointI=7   JointJ=8   IsCurved=No   GUID=88c9ba70-f9f0-4f90-a1a6-170ee7ac8184
+   Frame=losa_inferior_1__002   JointI=8   JointJ=9   IsCurved=No   GUID=7922a478-f7a6-48a8-ba1c-2e55ff3879d0
+   Frame=losa_inferior_1__003   JointI=9   JointJ=10   IsCurved=No   GUID=a22e7633-390b-4914-8d33-660987b03c72
+   Frame=losa_superior_1__000   JointI=1   JointJ=2   IsCurved=No   GUID=5bf167b5-d162-498e-b3e2-df2d4a038de3
+   Frame=losa_superior_1__001   JointI=2   JointJ=3   IsCurved=No   GUID=a42676af-d5fc-4731-8ec7-88dd3fed5605
+   Frame=losa_superior_1__002   JointI=3   JointJ=4   IsCurved=No   GUID=20a075a3-fa56-4f5c-b4db-b8b919caad74
+   Frame=losa_superior_1__003   JointI=4   JointJ=5   IsCurved=No   GUID=b2a93a34-4dfb-4806-ac94-d6f5da1cfc42
+ 
+TABLE:  "COORDINATE SYSTEMS"
+   Name=GLOBAL   Type=Cartesian   X=0   Y=0   Z=0   AboutZ=0   AboutY=0   AboutX=0
+ 
+TABLE:  "DATABASE DOCUMENTATION"
+ 
+TABLE:  "DATABASE FORMAT TYPES"
+   UnitsCurr=Yes   OverrideE=No
+ 
+TABLE:  "FRAME AUTO MESH ASSIGNMENTS"
+   Frame=pared_0__000   AutoMesh=Yes   AtJoints=Yes   AtFrames=No   NumSegments=0   MaxLength=0   MaxDegrees=0
+   Frame=pared_0__001   AutoMesh=Yes   AtJoints=Yes   AtFrames=No   NumSegments=0   MaxLength=0   MaxDegrees=0
+   Frame=pared_0__002   AutoMesh=Yes   AtJoints=Yes   AtFrames=No   NumSegments=0   MaxLength=0   MaxDegrees=0
+   Frame=pared_0__003   AutoMesh=Yes   AtJoints=Yes   AtFrames=No   NumSegments=0   MaxLength=0   MaxDegrees=0
+   Frame=pared_1__000   AutoMesh=Yes   AtJoints=Yes   AtFrames=No   NumSegments=0   MaxLength=0   MaxDegrees=0
+   Frame=pared_1__001   AutoMesh=Yes   AtJoints=Yes   AtFrames=No   NumSegments=0   MaxLength=0   MaxDegrees=0
+   Frame=pared_1__002   AutoMesh=Yes   AtJoints=Yes   AtFrames=No   NumSegments=0   MaxLength=0   MaxDegrees=0
+   Frame=pared_1__003   AutoMesh=Yes   AtJoints=Yes   AtFrames=No   NumSegments=0   MaxLength=0   MaxDegrees=0
+   Frame=losa_inferior_1__000   AutoMesh=Yes   AtJoints=Yes   AtFrames=No   NumSegments=0   MaxLength=0   MaxDegrees=0
+   Frame=losa_inferior_1__001   AutoMesh=Yes   AtJoints=Yes   AtFrames=No   NumSegments=0   MaxLength=0   MaxDegrees=0
+   Frame=losa_inferior_1__002   AutoMesh=Yes   AtJoints=Yes   AtFrames=No   NumSegments=0   MaxLength=0   MaxDegrees=0
+   Frame=losa_inferior_1__003   AutoMesh=Yes   AtJoints=Yes   AtFrames=No   NumSegments=0   MaxLength=0   MaxDegrees=0
+   Frame=losa_superior_1__000   AutoMesh=Yes   AtJoints=Yes   AtFrames=No   NumSegments=0   MaxLength=0   MaxDegrees=0
+   Frame=losa_superior_1__001   AutoMesh=Yes   AtJoints=Yes   AtFrames=No   NumSegments=0   MaxLength=0   MaxDegrees=0
+   Frame=losa_superior_1__002   AutoMesh=Yes   AtJoints=Yes   AtFrames=No   NumSegments=0   MaxLength=0   MaxDegrees=0
+   Frame=losa_superior_1__003   AutoMesh=Yes   AtJoints=Yes   AtFrames=No   NumSegments=0   MaxLength=0   MaxDegrees=0
+ 
+TABLE:  "FRAME DESIGN PROCEDURES"
+   Frame=pared_0__000   DesignProc="From Material"
+   Frame=pared_0__001   DesignProc="From Material"
+   Frame=pared_0__002   DesignProc="From Material"
+   Frame=pared_0__003   DesignProc="From Material"
+   Frame=pared_1__000   DesignProc="From Material"
+   Frame=pared_1__001   DesignProc="From Material"
+   Frame=pared_1__002   DesignProc="From Material"
+   Frame=pared_1__003   DesignProc="From Material"
+   Frame=losa_inferior_1__000   DesignProc="From Material"
+   Frame=losa_inferior_1__001   DesignProc="From Material"
+   Frame=losa_inferior_1__002   DesignProc="From Material"
+   Frame=losa_inferior_1__003   DesignProc="From Material"
+   Frame=losa_superior_1__000   DesignProc="From Material"
+   Frame=losa_superior_1__001   DesignProc="From Material"
+   Frame=losa_superior_1__002   DesignProc="From Material"
+   Frame=losa_superior_1__003   DesignProc="From Material"
+ 
+TABLE:  "FRAME LOADS - DISTRIBUTED"
+   Frame=losa_superior_1__000   LoadPat=DC   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-9.424   FOverLB=-9.424   GUID=94ca5f13-3cee-4912-85d2-cc8b040544c4
+   Frame=losa_superior_1__000   LoadPat=EV   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-47.4161964309   FOverLB=-47.4161964309   GUID=4a6e69ab-72d8-49d9-9c26-d9e271d68aae
+   Frame=losa_superior_1__000   LoadPat=LL_C00   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=49082860-d07e-4e60-9e70-dc87ac08d06a
+   Frame=losa_superior_1__000   LoadPat=LL_C01   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=7da04b5f-a39f-4454-8201-8940ea31beb8
+   Frame=losa_superior_1__000   LoadPat=LL_C02   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=2b5affd3-bf52-47f2-aaae-26de6b54127d
+   Frame=losa_superior_1__000   LoadPat=LL_C03   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=d49da3dc-f2ec-42e0-9127-6df76e58326b
+   Frame=losa_superior_1__000   LoadPat=LL_C04   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=f83e0d11-f25e-49b2-8af1-e4a180922bd7
+   Frame=losa_superior_1__000   LoadPat=LL_C05   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=bd2ca0f4-8fa0-4420-807f-c1bea7c6f491
+   Frame=losa_superior_1__000   LoadPat=LL_C06   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=15c59a23-1982-4bb8-928a-6a2d348b8ce3
+   Frame=losa_superior_1__000   LoadPat=LL_C07   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=9a454057-0e2d-4234-a5bb-d4c02917103e
+   Frame=losa_superior_1__000   LoadPat=LL_C08   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.3733333333335   RelDistB=1   AbsDistA=0.0746666666667   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=ce9ac91b-a881-4bbb-ac67-a18a3fd69e58
+   Frame=losa_superior_1__000   LoadPat=LL_T00   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=ea9bc644-b6ca-41ce-b7e2-bea427a70bc3
+   Frame=losa_superior_1__000   LoadPat=LL_T01   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=6ed88bed-985d-4c79-b393-1ef2fe616a17
+   Frame=losa_superior_1__000   LoadPat=LL_T02   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=c5476747-f045-480b-8207-8cda9d5a3fc5
+   Frame=losa_superior_1__000   LoadPat=LL_T03   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=a9d4ed7f-3c51-44e8-8aef-e190b02e08ce
+   Frame=losa_superior_1__000   LoadPat=LL_T04   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=4b08e037-6dfb-438e-b601-e4c56f0420b6
+   Frame=losa_superior_1__000   LoadPat=LL_T05   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=2ac50b34-f5f4-43c2-ba3e-5c215029b449
+   Frame=losa_superior_1__000   LoadPat=LL_T06   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=07699cdf-e083-4d42-8f1e-d493b2a8b347
+   Frame=losa_superior_1__000   LoadPat=LL_T07   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=d02bf8a1-d564-4931-892e-42329a3ff73a
+   Frame=losa_superior_1__000   LoadPat=LL_T08   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=7384ee8b-dfe8-413c-a019-3c868a3e6ec7
+   Frame=losa_superior_1__000   LoadPat=LL_T09   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=caac4ed1-6906-4dd0-a50b-7f0aa8973399
+   Frame=losa_superior_1__000   LoadPat=LL_T10   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=bd9eef7c-b14f-4627-b5cd-5c58eff88bff
+   Frame=losa_superior_1__000   LoadPat=LL_T11   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.0753333333335   RelDistB=1   AbsDistA=0.0150666666667   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=f1d52847-3fcf-430e-aff8-d8b93f029e2b
+   Frame=losa_superior_1__000   LoadPat=LL_T12   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.992   RelDistB=1   AbsDistA=0.1984   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=cf0324b9-448f-4b2a-b0f9-24162f05a091
+   Frame=losa_superior_1__001   LoadPat=DC   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-9.424   FOverLB=-9.424   GUID=9def8e0a-d013-44bb-93e6-ef8ca517254c
+   Frame=losa_superior_1__001   LoadPat=EV   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-47.4161964309   FOverLB=-47.4161964309   GUID=c6f94913-72f9-4d7f-9e61-394f0626745d
+   Frame=losa_superior_1__001   LoadPat=LL_C00   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.596   AbsDistA=0   AbsDistB=1.192   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=671e78c9-b7fb-445b-947a-7f77a73d8572
+   Frame=losa_superior_1__001   LoadPat=LL_C01   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.687666666665   AbsDistA=0   AbsDistB=1.37533333333   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=d6d28d16-770a-4fc0-9331-e66bfcf8fa59
+   Frame=losa_superior_1__001   LoadPat=LL_C02   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.779333333335   AbsDistA=0   AbsDistB=1.55866666667   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=09a764e4-7361-4ab7-a7c7-1b2f3617dbb1
+   Frame=losa_superior_1__001   LoadPat=LL_C03   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.871   AbsDistA=0   AbsDistB=1.742   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=27f3f745-4acc-4e04-b639-ebf2fca7d704
+   Frame=losa_superior_1__001   LoadPat=LL_C04   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.962666666665   AbsDistA=0   AbsDistB=1.92533333333   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=fcf539e2-ff55-4c35-b308-77cd621c173e
+   Frame=losa_superior_1__001   LoadPat=LL_C05   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=6b09d8fa-2bb0-4ebf-a83f-eec56e94a31b
+   Frame=losa_superior_1__001   LoadPat=LL_C06   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=e1258ea3-3aee-4936-844e-d9b2bc9a93d3
+   Frame=losa_superior_1__001   LoadPat=LL_C07   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=6b3185aa-dd63-449f-902f-75efa684eef7
+   Frame=losa_superior_1__001   LoadPat=LL_C08   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=9ef0cc17-72fe-40ae-868c-ae1692c6e646
+   Frame=losa_superior_1__001   LoadPat=LL_C09   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.029   RelDistB=1   AbsDistA=0.058   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=c0725508-d377-402c-b6d9-692be33e2e4e
+   Frame=losa_superior_1__001   LoadPat=LL_C10   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.1206666666665   RelDistB=1   AbsDistA=0.241333333333   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=9bbf492a-4626-4963-a2a8-9d363cd615ec
+   Frame=losa_superior_1__001   LoadPat=LL_C11   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.2123333333335   RelDistB=1   AbsDistA=0.424666666667   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=31448efc-834b-4947-8bb8-9dc63e8fa989
+   Frame=losa_superior_1__001   LoadPat=LL_C12   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.304   RelDistB=1   AbsDistA=0.608   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=f0325e99-2727-488a-be97-e8ae34825ba7
+   Frame=losa_superior_1__001   LoadPat=LL_C13   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.3956666666665   RelDistB=1   AbsDistA=0.791333333333   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=02ba8ea7-b6ab-45f7-ae8b-99f15e742f54
+   Frame=losa_superior_1__001   LoadPat=LL_C14   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.487333333335   RelDistB=1   AbsDistA=0.97466666667   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=f69bc1fa-b1cf-4a00-96dc-085bcfdd2697
+   Frame=losa_superior_1__001   LoadPat=LL_C15   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.579   RelDistB=1   AbsDistA=1.158   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=0fa1579a-d408-4f92-a392-47d0014cc934
+   Frame=losa_superior_1__001   LoadPat=LL_C16   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.670666666665   RelDistB=1   AbsDistA=1.34133333333   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=0c6c95de-4b88-47c8-927f-9441b9c3ac04
+   Frame=losa_superior_1__001   LoadPat=LL_C17   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.762333333335   RelDistB=1   AbsDistA=1.52466666667   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=862e8e05-ee4f-48f5-96c3-7265e5fe3ada
+   Frame=losa_superior_1__001   LoadPat=LL_C18   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.854   RelDistB=1   AbsDistA=1.708   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=ff1ab3a4-d297-411b-b2c7-3cd7bb60f9f2
+   Frame=losa_superior_1__001   LoadPat=LL_C19   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.945666666665   RelDistB=1   AbsDistA=1.89133333333   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=00eb7dcb-025f-417a-b3b5-b774a47f42c7
+   Frame=losa_superior_1__001   LoadPat=LL_T00   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.9008   AbsDistA=0   AbsDistB=1.8016   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=62ff2783-04c6-46aa-a0ff-46512e72bea6
+   Frame=losa_superior_1__001   LoadPat=LL_T01   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.992466666665   AbsDistA=0   AbsDistB=1.98493333333   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=55076388-118d-4677-a32e-3cdb74389a30
+   Frame=losa_superior_1__001   LoadPat=LL_T02   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=d3f62e67-bdc7-4878-b6b3-cff196ebd505
+   Frame=losa_superior_1__001   LoadPat=LL_T03   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=4d11c9b0-46d4-4aab-b79c-ea462bdb2f68
+   Frame=losa_superior_1__001   LoadPat=LL_T04   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=dac68c79-178c-4d47-99db-81c1660f12ba
+   Frame=losa_superior_1__001   LoadPat=LL_T05   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=f20168e0-6a1b-4a3f-a3a7-039d7866ac75
+   Frame=losa_superior_1__001   LoadPat=LL_T06   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=ac408d54-21d2-4f09-b358-c5add36ade64
+   Frame=losa_superior_1__001   LoadPat=LL_T07   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=5dcc79c3-7cf7-4dfa-aeab-8f2df315d241
+   Frame=losa_superior_1__001   LoadPat=LL_T08   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=56774c6e-9d4b-4c0a-ba89-3510bb40da03
+   Frame=losa_superior_1__001   LoadPat=LL_T09   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=e329cf63-1efc-4ea4-9397-fdf221ac91e6
+   Frame=losa_superior_1__001   LoadPat=LL_T10   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=4236e54a-6291-4d9a-a424-5dfe0f0e1b7a
+   Frame=losa_superior_1__001   LoadPat=LL_T11   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=992764c7-ec54-46f1-919d-67f2e2265bfb
+   Frame=losa_superior_1__001   LoadPat=LL_T12   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=4a3de814-ea0d-465e-844f-e57ccc6bfed1
+   Frame=losa_superior_1__001   LoadPat=LL_T13   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.0908666666665   RelDistB=1   AbsDistA=0.181733333333   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=814ecf0a-8a6c-427f-914f-fc77fd18ce1a
+   Frame=losa_superior_1__001   LoadPat=LL_T14   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.1825333333335   RelDistB=1   AbsDistA=0.365066666667   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=c6256e67-8035-463a-ae34-a60a7cc1ebbb
+   Frame=losa_superior_1__001   LoadPat=LL_T15   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.2742   RelDistB=1   AbsDistA=0.5484   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=5202863c-c62c-4ecf-8f70-dc658a03270a
+   Frame=losa_superior_1__001   LoadPat=LL_T16   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.3658666666665   RelDistB=1   AbsDistA=0.731733333333   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=aed2f339-16c1-4028-b1d9-20d508c4eaac
+   Frame=losa_superior_1__001   LoadPat=LL_T17   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.457533333335   RelDistB=1   AbsDistA=0.91506666667   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=ec1603f8-618e-43c4-889d-b80510854167
+   Frame=losa_superior_1__001   LoadPat=LL_T18   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.5492   RelDistB=1   AbsDistA=1.0984   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=d798cecd-5c26-4417-81d5-f65bfc78d6fc
+   Frame=losa_superior_1__001   LoadPat=LL_T19   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.640866666665   RelDistB=1   AbsDistA=1.28173333333   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=c0681d2f-f999-4d32-af6e-dbab6449e545
+   Frame=losa_superior_1__001   LoadPat=LL_T20   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.732533333335   RelDistB=1   AbsDistA=1.46506666667   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=2df33346-9549-4c83-a5d1-27cddf077b73
+   Frame=losa_superior_1__001   LoadPat=LL_T21   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.8242   RelDistB=1   AbsDistA=1.6484   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=f3795883-fb05-459a-abbb-67efadcc5cd8
+   Frame=losa_superior_1__001   LoadPat=LL_T22   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.915866666665   RelDistB=1   AbsDistA=1.83173333333   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=632a27ed-b164-43e0-b847-0a07321c0bcd
+   Frame=losa_superior_1__002   LoadPat=DC   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-9.424   FOverLB=-9.424   GUID=6c3956d8-230a-4bf3-8bd2-dc11c536a8c4
+   Frame=losa_superior_1__002   LoadPat=EV   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-47.4161964309   FOverLB=-47.4161964309   GUID=8d70cde4-c042-4aca-a5d5-256b63a10304
+   Frame=losa_superior_1__002   LoadPat=LL_C00   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.3376   RelDistB=1   AbsDistA=0.6752   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=6dea919e-93fa-4e8f-b1f1-7dfed3fe7db5
+   Frame=losa_superior_1__002   LoadPat=LL_C01   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.429266666665   RelDistB=1   AbsDistA=0.85853333333   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=f1e27f58-b837-43ca-be7c-1dd7ea55f50a
+   Frame=losa_superior_1__002   LoadPat=LL_C02   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.520933333335   RelDistB=1   AbsDistA=1.04186666667   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=77e7d86b-26d8-41bf-9294-48bb75b26b0e
+   Frame=losa_superior_1__002   LoadPat=LL_C03   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.6126   RelDistB=1   AbsDistA=1.2252   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=a02b85e6-85e5-4f3e-82d2-c61749a97c86
+   Frame=losa_superior_1__002   LoadPat=LL_C04   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.704266666665   RelDistB=1   AbsDistA=1.40853333333   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=dc859640-ba29-43b8-a98e-394c65de553e
+   Frame=losa_superior_1__002   LoadPat=LL_C05   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.054333333335   AbsDistA=0   AbsDistB=0.10866666667   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=c9755f44-2090-4e84-ad81-36b5134a536e
+   Frame=losa_superior_1__002   LoadPat=LL_C05   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.795933333335   RelDistB=1   AbsDistA=1.59186666667   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=2b1f713d-554f-44f9-93f5-9d2b693a8994
+   Frame=losa_superior_1__002   LoadPat=LL_C06   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.146   AbsDistA=0   AbsDistB=0.292   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=cbb7ae52-1371-46a7-8660-b7b2599ef7f0
+   Frame=losa_superior_1__002   LoadPat=LL_C06   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.8876   RelDistB=1   AbsDistA=1.7752   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=686d48d7-f6d3-46e4-aaf0-b79ce99049be
+   Frame=losa_superior_1__002   LoadPat=LL_C07   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.237666666665   AbsDistA=0   AbsDistB=0.47533333333   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=b26361e8-8da7-459e-913f-f3236a31d6b2
+   Frame=losa_superior_1__002   LoadPat=LL_C07   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.979266666665   RelDistB=1   AbsDistA=1.95853333333   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=fa5307e3-213a-43a8-8604-c3cb70966d56
+   Frame=losa_superior_1__002   LoadPat=LL_C08   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.329333333335   AbsDistA=0   AbsDistB=0.65866666667   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=227d54f4-67b8-410a-b698-e15d46eb1052
+   Frame=losa_superior_1__002   LoadPat=LL_C09   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.421   AbsDistA=0   AbsDistB=0.842   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=2ea17a75-a773-4ea0-9547-93c71c994282
+   Frame=losa_superior_1__002   LoadPat=LL_C10   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.512666666665   AbsDistA=0   AbsDistB=1.02533333333   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=7a909e11-a6bd-4955-b3d0-b82b5ee64b5a
+   Frame=losa_superior_1__002   LoadPat=LL_C11   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.604333333335   AbsDistA=0   AbsDistB=1.20866666667   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=11e90e3e-b321-4765-a6d3-2bc5b801278b
+   Frame=losa_superior_1__002   LoadPat=LL_C12   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.696   AbsDistA=0   AbsDistB=1.392   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=16291bc2-67c8-4705-8d1e-45fc13b3da20
+   Frame=losa_superior_1__002   LoadPat=LL_C13   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.787666666665   AbsDistA=0   AbsDistB=1.57533333333   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=d055b1b5-4940-465a-a6cc-99da99050a96
+   Frame=losa_superior_1__002   LoadPat=LL_C14   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.879333333335   AbsDistA=0   AbsDistB=1.75866666667   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=e0f21066-68a1-4b54-8ce5-d90e41a525b7
+   Frame=losa_superior_1__002   LoadPat=LL_C15   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.971   AbsDistA=0   AbsDistB=1.942   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=ea136687-07a0-41a9-b6e4-01d89ba382e5
+   Frame=losa_superior_1__002   LoadPat=LL_C16   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=3a0064c7-594d-4b8a-bca9-9771717c80b4
+   Frame=losa_superior_1__002   LoadPat=LL_C17   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=85ed3409-5c3c-4741-8b18-fac0154f948f
+   Frame=losa_superior_1__002   LoadPat=LL_C18   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=7a97bfa6-65c0-4a19-b19f-8650e018e264
+   Frame=losa_superior_1__002   LoadPat=LL_C19   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=1ea437f5-9685-424d-9e14-a4ebb18811a1
+   Frame=losa_superior_1__002   LoadPat=LL_C20   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.0373333333349999   RelDistB=1   AbsDistA=0.0746666666699998   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=dfd9effb-7760-4f36-84e4-c443569ba071
+   Frame=losa_superior_1__002   LoadPat=LL_C21   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.129   RelDistB=1   AbsDistA=0.258   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=45359704-f547-4df6-b978-b2ec3fb3674e
+   Frame=losa_superior_1__002   LoadPat=LL_C22   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.220666666665   RelDistB=1   AbsDistA=0.44133333333   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=c6c3a16e-7eb7-4e2d-8880-763674d459bc
+   Frame=losa_superior_1__002   LoadPat=LL_C23   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.312333333335   RelDistB=1   AbsDistA=0.62466666667   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=60e13afa-23ba-45c2-88c8-8390c462e622
+   Frame=losa_superior_1__002   LoadPat=LL_C24   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.404   RelDistB=1   AbsDistA=0.808   AbsDistB=2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=a5f65cce-ab23-4fbd-8be7-de1391872869
+   Frame=losa_superior_1__002   LoadPat=LL_T02   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.0841333333349998   AbsDistA=0   AbsDistB=0.16826666667   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=8476203e-8093-448a-95fb-b66a383560f7
+   Frame=losa_superior_1__002   LoadPat=LL_T03   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.1758   AbsDistA=0   AbsDistB=0.3516   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=8852f887-6286-4804-93b4-d1b1a2ec290e
+   Frame=losa_superior_1__002   LoadPat=LL_T04   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.267466666665   AbsDistA=0   AbsDistB=0.53493333333   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=ada1598b-3990-48ad-adef-3c3b33fc9926
+   Frame=losa_superior_1__002   LoadPat=LL_T05   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.359133333335   AbsDistA=0   AbsDistB=0.71826666667   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=464fe725-5557-41c9-af08-de79be0bbc73
+   Frame=losa_superior_1__002   LoadPat=LL_T06   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.4508   AbsDistA=0   AbsDistB=0.9016   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=306545e8-55b8-47cd-bceb-eb140101b140
+   Frame=losa_superior_1__002   LoadPat=LL_T07   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.542466666665   AbsDistA=0   AbsDistB=1.08493333333   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=9cbe88db-fdd1-4dcf-8e6a-253d6a599b09
+   Frame=losa_superior_1__002   LoadPat=LL_T08   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.634133333335   AbsDistA=0   AbsDistB=1.26826666667   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=756d5b61-1042-41f2-b0de-71320f2fb05c
+   Frame=losa_superior_1__002   LoadPat=LL_T09   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.7258   AbsDistA=0   AbsDistB=1.4516   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=cca11457-c9a8-49d5-8f60-2a634dd28981
+   Frame=losa_superior_1__002   LoadPat=LL_T10   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.817466666665   AbsDistA=0   AbsDistB=1.63493333333   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=8e18cb0d-348e-4b85-b8de-009c22d3900e
+   Frame=losa_superior_1__002   LoadPat=LL_T11   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.909133333335   AbsDistA=0   AbsDistB=1.81826666667   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=1ce313b7-67dd-48cf-b1b3-006d1bcdbb40
+   Frame=losa_superior_1__002   LoadPat=LL_T12   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=a044ad55-eb68-487e-8dd7-44252599dba7
+   Frame=losa_superior_1__002   LoadPat=LL_T13   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=d1582114-311d-4383-9e0f-412e80c5d910
+   Frame=losa_superior_1__002   LoadPat=LL_T14   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=c051d550-f02b-4fc6-8c73-37104182c373
+   Frame=losa_superior_1__002   LoadPat=LL_T15   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=6d2d4bda-aca9-4e7e-9ed4-08ba974fcd5d
+   Frame=losa_superior_1__002   LoadPat=LL_T16   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=d21067e6-e200-4560-b92c-38f1cd06e533
+   Frame=losa_superior_1__002   LoadPat=LL_T17   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=f962f961-954c-4b93-88f5-666c44d36f2c
+   Frame=losa_superior_1__002   LoadPat=LL_T18   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=90b96b38-b815-4395-bfaa-92df501b271a
+   Frame=losa_superior_1__002   LoadPat=LL_T19   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=a8dec397-e16f-486b-9dc1-13bb5618464b
+   Frame=losa_superior_1__002   LoadPat=LL_T20   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=aa3a7a49-f9ca-494d-9556-d360f7f3ba09
+   Frame=losa_superior_1__002   LoadPat=LL_T21   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=9a9933ce-90d9-4cdb-a5e3-0bc3d48829a2
+   Frame=losa_superior_1__002   LoadPat=LL_T22   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=396ad0c6-9b20-4669-b8b8-8adc1d728589
+   Frame=losa_superior_1__002   LoadPat=LL_T23   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.00753333333499984   RelDistB=1   AbsDistA=0.0150666666699997   AbsDistB=2   FOverLA=-14.5806059689 _
+        FOverLB=-14.5806059689   GUID=0c81340a-7383-4d60-b351-f3dc497184f1
+   Frame=losa_superior_1__002   LoadPat=LL_T24   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.0992   RelDistB=1   AbsDistA=0.1984   AbsDistB=2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=5bb1130f-30a8-4962-b368-93caeceec947
+   Frame=losa_superior_1__003   LoadPat=DC   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-9.424   FOverLB=-9.424   GUID=7abcc070-dd45-442a-95b1-936b8c913184
+   Frame=losa_superior_1__003   LoadPat=EV   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-47.4161964309   FOverLB=-47.4161964309   GUID=02eed1f1-ac01-4905-9f0c-4af0a859ebdf
+   Frame=losa_superior_1__003   LoadPat=LL_C00   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=151ca966-ea98-448a-a574-2a45437a5f6a
+   Frame=losa_superior_1__003   LoadPat=LL_C01   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=08f50f89-cbcf-4bf1-8c82-d2e4b160fdd4
+   Frame=losa_superior_1__003   LoadPat=LL_C02   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=62bd1cd0-782e-4754-90c0-31331df9506d
+   Frame=losa_superior_1__003   LoadPat=LL_C03   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=22975e2e-97c4-4c10-b9fd-311d03ea539b
+   Frame=losa_superior_1__003   LoadPat=LL_C04   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=a612c92e-e575-4c59-a540-10761485e75c
+   Frame=losa_superior_1__003   LoadPat=LL_C05   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=639965bb-2e1c-4da3-b721-298dd2bf6216
+   Frame=losa_superior_1__003   LoadPat=LL_C06   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=1d3f4df5-2fb2-4071-9120-c8870b3cd7c3
+   Frame=losa_superior_1__003   LoadPat=LL_C07   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=fcb1787d-c1a6-497d-a4f1-448e5d0366a3
+   Frame=losa_superior_1__003   LoadPat=LL_C08   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0.709333333349997   RelDistB=1   AbsDistA=0.141866666669999   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=1d5b6653-2083-47f3-bf6f-234d1a52a5a9
+   Frame=losa_superior_1__003   LoadPat=LL_C16   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.626666666649997   AbsDistA=0   AbsDistB=0.12533333333   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=70a75ecf-b3dc-4311-a7a3-7d0361336671
+   Frame=losa_superior_1__003   LoadPat=LL_C17   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=e32f457d-beb4-4bac-bb14-1e6af56fb22d
+   Frame=losa_superior_1__003   LoadPat=LL_C18   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=16f3d30f-11f3-4e91-bbfe-031ea0ed927c
+   Frame=losa_superior_1__003   LoadPat=LL_C19   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=b5699fb8-992a-4592-ad21-dea63aeac43c
+   Frame=losa_superior_1__003   LoadPat=LL_C20   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=143a05e8-e341-4a0c-9215-96697d466067
+   Frame=losa_superior_1__003   LoadPat=LL_C21   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=176e3ec5-aa33-465f-8929-279e7dba6120
+   Frame=losa_superior_1__003   LoadPat=LL_C22   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=8054f69d-e056-4a26-99a1-a084f6b151ac
+   Frame=losa_superior_1__003   LoadPat=LL_C23   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=089cb6bc-79cc-486a-810d-f435783dbea7
+   Frame=losa_superior_1__003   LoadPat=LL_C24   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-13.4181797275   FOverLB=-13.4181797275   GUID=2941fe0e-3af4-4174-8794-e11d85040d11
+   Frame=losa_superior_1__003   LoadPat=LL_T12   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.00799999999999911   AbsDistA=0   AbsDistB=0.00159999999999982   FOverLA=-14.5806059689 _
+        FOverLB=-14.5806059689   GUID=df46a7f3-0c75-4828-85a7-997bbc1edccb
+   Frame=losa_superior_1__003   LoadPat=LL_T13   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.92466666665   AbsDistA=0   AbsDistB=0.18493333333   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=b24f80cd-83b4-43f6-90f6-7c1bd6c6883d
+   Frame=losa_superior_1__003   LoadPat=LL_T14   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=eafa9230-66dd-443d-b206-9c3365f3acc3
+   Frame=losa_superior_1__003   LoadPat=LL_T15   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=0a52fea3-31e1-48dd-8aa4-4d2606b13b7e
+   Frame=losa_superior_1__003   LoadPat=LL_T16   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=bbd2dcef-bbee-4cf7-b5e8-6ae7c889b124
+   Frame=losa_superior_1__003   LoadPat=LL_T17   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=acd8eaf4-c0a0-4a69-9c49-979b33059754
+   Frame=losa_superior_1__003   LoadPat=LL_T18   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=7a76e3d2-ecf8-4406-8d8d-4e31332ff533
+   Frame=losa_superior_1__003   LoadPat=LL_T19   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=59c6a8eb-b435-440a-a54f-74807801b86d
+   Frame=losa_superior_1__003   LoadPat=LL_T20   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=5eae7421-8778-4a92-8c38-7b252f755496
+   Frame=losa_superior_1__003   LoadPat=LL_T21   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=ce3cbd00-c1b0-490e-a8c1-fca0eb2e8b6d
+   Frame=losa_superior_1__003   LoadPat=LL_T22   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=8f1bc00c-7594-4451-a763-2af3ef187a47
+   Frame=losa_superior_1__003   LoadPat=LL_T23   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=9320f5dc-e26f-4479-ba90-5600379e86d0
+   Frame=losa_superior_1__003   LoadPat=LL_T24   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-14.5806059689   FOverLB=-14.5806059689   GUID=cc58b753-9229-45e9-b8c1-b8cdb2af464c
+   Frame=losa_inferior_1__000   LoadPat=DC   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=25.0592727273   FOverLB=25.0592727273   GUID=5f841dd5-3bc2-499a-b5c8-14d122f9649b
+   Frame=losa_inferior_1__000   LoadPat=EV   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=47.4161964309   FOverLB=47.4161964309   GUID=a628fcd8-8e84-482a-96a7-83463ef279bc
+   Frame=losa_inferior_1__000   LoadPat=WA   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=28.9840909091   FOverLB=28.9840909091   GUID=1efa36ef-5a64-4f7b-99c0-63fe36de5994
+   Frame=losa_inferior_1__000   LoadPat=LL_C00   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=9.30458367181   FOverLB=9.26735182208227   GUID=731623ff-92c9-487a-869d-c01d2c8a4cfc
+   Frame=losa_inferior_1__000   LoadPat=LL_C01   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=8.17379707114   FOverLB=8.23936400329136   GUID=0fa74045-d900-4111-b247-e1b7e955c439
+   Frame=losa_inferior_1__000   LoadPat=LL_C02   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=7.04301047047   FOverLB=7.21137618449864   GUID=c128f598-5e45-4962-8e14-a7e12cb9e57d
+   Frame=losa_inferior_1__000   LoadPat=LL_C03   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=5.9122238698   FOverLB=6.18338836570909   GUID=56be4da4-26b7-4d5c-b08f-4c57afd6720f
+   Frame=losa_inferior_1__000   LoadPat=LL_C04   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=4.78143726913   FOverLB=5.15540054691955   GUID=104576d7-b5c6-463d-bab0-5b609c6ce5db
+   Frame=losa_inferior_1__000   LoadPat=LL_C05   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=3.65065066846   FOverLB=4.12741272813   GUID=50808bff-de44-45a1-a608-7e04e17f3c6d
+   Frame=losa_inferior_1__000   LoadPat=LL_C06   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=2.51986406778   FOverLB=3.09942490932636   GUID=13be866c-4b2c-4d8b-b9f7-5ffed226c2bf
+   Frame=losa_inferior_1__000   LoadPat=LL_C07   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=1.38907746711   FOverLB=2.07143709053682   GUID=ca1941db-319a-4090-ba7a-bd0c5886a9ac
+   Frame=losa_inferior_1__000   LoadPat=LL_C08   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=0.702103629748   FOverLB=1.42621519803673   GUID=78a32084-61b2-4c66-b562-e6e0e0da02bf
+   Frame=losa_inferior_1__000   LoadPat=LL_C09   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=2.12251206598   FOverLB=2.70137899306727   GUID=d5060f4a-6e47-4459-ba4f-04292d0afd07
+   Frame=losa_inferior_1__000   LoadPat=LL_C10   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=4.24502413197   FOverLB=4.63093541669409   GUID=3916a49a-9130-49e2-9473-7fa0e75e25c3
+   Frame=losa_inferior_1__000   LoadPat=LL_C11   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=6.36753619795   FOverLB=6.56049184031136   GUID=f27db2ce-2c38-4db7-b9e8-c6740aaee763
+   Frame=losa_inferior_1__000   LoadPat=LL_C12   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=8.49004826394   FOverLB=8.49004826394   GUID=0e28d61e-6827-4b1c-a2e8-6fb2c5c5382f
+   Frame=losa_inferior_1__000   LoadPat=LL_C13   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=10.6125603299   FOverLB=10.4196046875386   GUID=3a3febee-5198-48c8-9304-175665838c11
+   Frame=losa_inferior_1__000   LoadPat=LL_C14   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=12.7350723959   FOverLB=12.3491611111759   GUID=78bd6883-1869-4218-8873-47605ea5df5a
+   Frame=losa_inferior_1__000   LoadPat=LL_C15   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=14.8575844619   FOverLB=14.2787175348127   GUID=0b980001-0e89-4caa-a2e7-d1fdf5e7beb1
+   Frame=losa_inferior_1__000   LoadPat=LL_C16   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=16.9800965279   FOverLB=16.20827395845   GUID=54f8b710-9cb0-4d48-b3a2-04d25226ba5c
+   Frame=losa_inferior_1__000   LoadPat=LL_C17   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=17.7525022152   FOverLB=16.8803347307114   GUID=a5784f40-8894-4919-b9d2-0cc16a57f726
+   Frame=losa_inferior_1__000   LoadPat=LL_C18   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=17.485917546   FOverLB=16.5871585930773   GUID=58357408-4e5f-4afb-bff5-303378f16aff
+   Frame=losa_inferior_1__000   LoadPat=LL_C19   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=17.0795601713   FOverLB=16.1669163595336   GUID=72c904e9-b357-4c05-aebb-df14b6d66620
+   Frame=losa_inferior_1__000   LoadPat=LL_C20   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=16.5334300911   FOverLB=15.6196080300809   GUID=f540404a-86ec-43c6-9a8e-1ed693ded2b4
+   Frame=losa_inferior_1__000   LoadPat=LL_C21   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=15.8475273054   FOverLB=14.9452336047191   GUID=babe2cca-de22-490b-b23d-42e40be9d23d
+   Frame=losa_inferior_1__000   LoadPat=LL_C22   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=15.0218518142   FOverLB=14.1437930834473   GUID=a9293ac0-b534-4286-aa25-538c86de6b96
+   Frame=losa_inferior_1__000   LoadPat=LL_C23   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=14.0564036175   FOverLB=13.2152864662668   GUID=5f7542d7-1445-4bd8-aaac-018663b98e1a
+   Frame=losa_inferior_1__000   LoadPat=LL_C24   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=12.9511827154   FOverLB=12.1597137532718   GUID=bbf10e58-36d8-4ec5-861e-3217484e3386
+   Frame=losa_inferior_1__000   LoadPat=LL_T00   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=-4.21366884009   FOverLB=-3.22762165406318   GUID=7ac9fdc6-9f0b-4b93-8246-38fca88b24d1
+   Frame=losa_inferior_1__000   LoadPat=LL_T01   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=-3.69456612985   FOverLB=-2.70048053123409   GUID=d57836df-3ab4-4230-bd8e-4bd207f176fa
+   Frame=losa_inferior_1__000   LoadPat=LL_T02   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=-3.02358210744   FOverLB=-2.03526548825182   GUID=2ddf66c8-7c51-4b00-8bd7-55f816e95942
+   Frame=losa_inferior_1__000   LoadPat=LL_T03   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=-2.20071677286   FOverLB=-1.23197652511636   GUID=9cd37e50-6aa6-4c28-b24c-df1546e35c82
+   Frame=losa_inferior_1__000   LoadPat=LL_T04   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=-1.2259701261   FOverLB=-0.290613641818182   GUID=15c6bed3-d698-474e-9852-6d13104b3ac8
+   Frame=losa_inferior_1__000   LoadPat=LL_T05   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=-0.0993421671653   FOverLB=0.788823161642214   GUID=a32073e0-8ad4-4235-a136-c91bfe60a440
+   Frame=losa_inferior_1__000   LoadPat=LL_T06   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=1.17916710395   FOverLB=2.00633388526591   GUID=abe7ced0-d813-4684-9fa1-99e5cdf694a8
+   Frame=losa_inferior_1__000   LoadPat=LL_T07   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=2.60955768723   FOverLB=3.36191852903773   GUID=5094cb73-bc3b-4b8d-92d7-22faff7ac667
+   Frame=losa_inferior_1__000   LoadPat=LL_T08   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=4.1918295827   FOverLB=4.85557709298636   GUID=cf08822c-b4ed-4bd1-97d2-b91c6620f92e
+   Frame=losa_inferior_1__000   LoadPat=LL_T09   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=5.92598279033   FOverLB=6.48730957707409   GUID=02f68487-9f2a-4d89-befd-1863b1a0d223
+   Frame=losa_inferior_1__000   LoadPat=LL_T10   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=7.81201731015   FOverLB=8.25711598133864   GUID=5b313753-5ab7-402f-979c-4c763df6dac9
+   Frame=losa_inferior_1__000   LoadPat=LL_T11   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=9.9492753093   FOverLB=10.2507685004909   GUID=94eadf7d-b8d9-48e0-a5b9-888c7bc5e300
+   Frame=losa_inferior_1__000   LoadPat=LL_T12   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=13.2657004124   FOverLB=13.2657004124   GUID=89fa0e67-3c9a-4eea-9710-e339046082bc
+   Frame=losa_inferior_1__000   LoadPat=LL_T13   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=16.5821255155   FOverLB=16.2806323243091   GUID=8afdbd81-15ab-4427-8ab4-4b5393ebd685
+   Frame=losa_inferior_1__000   LoadPat=LL_T14   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=17.6041880763   FOverLB=17.1590894051114   GUID=72afc043-5890-45d0-87bc-e5401e94d7fd
+   Frame=losa_inferior_1__000   LoadPat=LL_T15   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=18.2751720987   FOverLB=17.7138453119559   GUID=2df378ff-9a33-4d0c-9458-e13fe4ef13ab
+   Frame=losa_inferior_1__000   LoadPat=LL_T16   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=18.794274809   FOverLB=18.1305272987136   GUID=3b218c2b-8bad-4959-9c67-f9be103cc605
+   Frame=losa_inferior_1__000   LoadPat=LL_T17   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=19.161496207   FOverLB=18.4091353651923   GUID=3d3fbc62-575f-4e9d-aebc-74b276613335
+   Frame=losa_inferior_1__000   LoadPat=LL_T18   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=19.3768362929   FOverLB=18.5496695115841   GUID=9339c01d-f898-4626-9a1a-cb2b1524457c
+   Frame=losa_inferior_1__000   LoadPat=LL_T19   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=19.4402950666   FOverLB=18.5521297377925   GUID=12a2dc25-f56a-44da-914d-466f220b8a07
+   Frame=losa_inferior_1__000   LoadPat=LL_T20   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=19.3518725281   FOverLB=18.4165160438182   GUID=56bef098-c93b-47d9-be2b-d068f554ffc9
+   Frame=losa_inferior_1__000   LoadPat=LL_T21   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=19.1115686775   FOverLB=18.1428284297564   GUID=5d2c6ce1-1c5b-4afd-a84b-7fc77aed97ed
+   Frame=losa_inferior_1__000   LoadPat=LL_T22   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=18.7193835147   FOverLB=17.7310668955118   GUID=7697f24b-0b08-485a-b658-7cdce930ffce
+   Frame=losa_inferior_1__000   LoadPat=LL_T23   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=18.1753170397   FOverLB=17.1812314410841   GUID=c464244a-b990-4267-9ddf-a836e18e852b
+   Frame=losa_inferior_1__000   LoadPat=LL_T24   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=17.4793692525   FOverLB=16.4933220664732   GUID=ef5d509c-5108-4102-af8c-15ea97a21dae
+   Frame=losa_inferior_1__001   LoadPat=DC   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=25.0592727273   FOverLB=25.0592727273   GUID=7e93c1b0-3b78-4b84-a747-d04c8ffd2a5c
+   Frame=losa_inferior_1__001   LoadPat=EV   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=47.4161964309   FOverLB=47.4161964309   GUID=cc9c47ad-aea3-4646-9c16-6fdac0a98eb2
+   Frame=losa_inferior_1__001   LoadPat=WA   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-31.8825   FOverLB=-31.8825   GUID=24c9a03c-705c-439c-8e30-908f4e075080
+   Frame=losa_inferior_1__001   LoadPat=WA   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=28.9840909091   FOverLB=28.9840909091   GUID=8d35987d-37d1-4f2a-83f6-242f48c412c0
+   Frame=losa_inferior_1__001   LoadPat=LL_C00   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=9.26735182208227   FOverLB=8.895033324805   GUID=2b172ded-c2d2-41cf-b7e6-cff349156025
+   Frame=losa_inferior_1__001   LoadPat=LL_C01   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.23936400329136   FOverLB=8.895033324805   GUID=02a60222-63ad-40a4-980a-a436280d774f
+   Frame=losa_inferior_1__001   LoadPat=LL_C02   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=7.21137618449864   FOverLB=8.895033324785   GUID=277bcc35-465e-4b7b-9e22-9503c5661c8e
+   Frame=losa_inferior_1__001   LoadPat=LL_C03   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=6.18338836570909   FOverLB=8.8950333248   GUID=8eb2238a-df6e-4be6-bdb1-12fe686211d1
+   Frame=losa_inferior_1__001   LoadPat=LL_C04   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=5.15540054691955   FOverLB=8.895033324815   GUID=d7f6419c-f07f-4f6a-9aa0-613dec3e0409
+   Frame=losa_inferior_1__001   LoadPat=LL_C05   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=4.12741272813   FOverLB=8.89503332483   GUID=26d9ba95-1059-4a9e-9f80-9a113058d7bb
+   Frame=losa_inferior_1__001   LoadPat=LL_C06   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=3.09942490932636   FOverLB=8.89503332479   GUID=313e10ec-6021-4649-aa8e-c1b3501315f4
+   Frame=losa_inferior_1__001   LoadPat=LL_C07   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=2.07143709053682   FOverLB=8.895033324805   GUID=c3553ebe-b76a-48d4-a0fd-72ff9f8c2e7f
+   Frame=losa_inferior_1__001   LoadPat=LL_C08   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=1.42621519803673   FOverLB=8.667330880924   GUID=e89a5db9-80ef-48d4-ad95-380f1607952e
+   Frame=losa_inferior_1__001   LoadPat=LL_C09   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=2.70137899306727   FOverLB=8.49004826394   GUID=eb34272a-a203-47fd-b6e8-9050d897c150
+   Frame=losa_inferior_1__001   LoadPat=LL_C10   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=4.63093541669409   FOverLB=8.490048263935   GUID=c29bb0e0-ab49-4a35-9f78-7bd03c159998
+   Frame=losa_inferior_1__001   LoadPat=LL_C11   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=6.56049184031136   FOverLB=8.490048263925   GUID=2381d16a-ec81-479a-b0f8-5bb597af91f7
+   Frame=losa_inferior_1__001   LoadPat=LL_C12   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.49004826394   FOverLB=8.49004826394   GUID=e9f3b836-b3aa-481e-85a7-396069830ea2
+   Frame=losa_inferior_1__001   LoadPat=LL_C13   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=10.4196046875386   FOverLB=8.490048263925   GUID=1db5639b-7772-4e65-87a6-c75c712e23bb
+   Frame=losa_inferior_1__001   LoadPat=LL_C14   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=12.3491611111759   FOverLB=8.490048263935   GUID=4b238161-b7ab-4bdd-9d69-5770c0d93cae
+   Frame=losa_inferior_1__001   LoadPat=LL_C15   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=14.2787175348127   FOverLB=8.49004826394   GUID=0ff37639-874b-4280-a09f-8b92b235458e
+   Frame=losa_inferior_1__001   LoadPat=LL_C16   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=16.20827395845   FOverLB=8.49004826395   GUID=d4e07410-ece0-42da-b149-a670b44eaf54
+   Frame=losa_inferior_1__001   LoadPat=LL_C17   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=16.8803347307114   FOverLB=8.158659885825   GUID=3b8658ef-9880-4122-b90e-51ac33d71aa1
+   Frame=losa_inferior_1__001   LoadPat=LL_C18   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=16.5871585930773   FOverLB=7.59956906385   GUID=747f4994-d4cc-4fb4-99e1-9ebc4de4e9d1
+   Frame=losa_inferior_1__001   LoadPat=LL_C19   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=16.1669163595336   FOverLB=7.04047824187   GUID=5269c7d3-a986-473b-8805-0115dece9ead
+   Frame=losa_inferior_1__001   LoadPat=LL_C20   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=15.6196080300809   FOverLB=6.48138741989   GUID=7875d92d-9fb7-4c30-9351-509f95688e92
+   Frame=losa_inferior_1__001   LoadPat=LL_C21   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=14.9452336047191   FOverLB=5.92229659791   GUID=ea2e1cf8-7a46-4c80-8c01-28f0b5c464fd
+   Frame=losa_inferior_1__001   LoadPat=LL_C22   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=14.1437930834473   FOverLB=5.36320577592   GUID=df5cb685-03e0-4685-a6d4-aa73e77bda06
+   Frame=losa_inferior_1__001   LoadPat=LL_C23   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=13.2152864662668   FOverLB=4.804114953935   GUID=0739304b-001f-48e0-9461-62dcf42b30d6
+   Frame=losa_inferior_1__001   LoadPat=LL_C24   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=12.1597137532718   FOverLB=4.24502413199   GUID=5640559e-b9e1-4edf-a4fb-ff278244441e
+   Frame=losa_inferior_1__001   LoadPat=LL_T00   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-3.22762165406318   FOverLB=6.632850206205   GUID=ff77f8e6-f04b-44ce-acf3-483053646d60
+   Frame=losa_inferior_1__001   LoadPat=LL_T01   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-2.70048053123409   FOverLB=7.240375454925   GUID=96230e9e-72c5-4277-9a49-5c14d4a48c2a
+   Frame=losa_inferior_1__001   LoadPat=LL_T02   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-2.03526548825182   FOverLB=7.84790070363   GUID=bcbfb002-728a-4b9f-8b69-eb8668c5e107
+   Frame=losa_inferior_1__001   LoadPat=LL_T03   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-1.23197652511636   FOverLB=8.45542595232   GUID=44525b75-2c78-474a-82b7-72a5878072f6
+   Frame=losa_inferior_1__001   LoadPat=LL_T04   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-0.290613641818182   FOverLB=9.062951201   GUID=f3e039f6-7545-4f3e-a14a-81cd85d5b7df
+   Frame=losa_inferior_1__001   LoadPat=LL_T05   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=0.788823161642214   FOverLB=9.67047644971735   GUID=be3d6e3c-71df-44ff-a209-040b11588dd3
+   Frame=losa_inferior_1__001   LoadPat=LL_T06   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=2.00633388526591   FOverLB=10.278001698425   GUID=f49d0302-0a23-4f56-b95a-5b66c17225f9
+   Frame=losa_inferior_1__001   LoadPat=LL_T07   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=3.36191852903773   FOverLB=10.885526947115   GUID=c343630c-620a-4719-946f-f6409c75c331
+   Frame=losa_inferior_1__001   LoadPat=LL_T08   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=4.85557709298636   FOverLB=11.49305219585   GUID=f3fec4f7-aa35-4cbc-a6e2-d5b3e3916d8f
+   Frame=losa_inferior_1__001   LoadPat=LL_T09   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=6.48730957707409   FOverLB=12.100577444515   GUID=33e72eb4-d06f-4cf8-874c-152b1e6843c2
+   Frame=losa_inferior_1__001   LoadPat=LL_T10   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.25711598133864   FOverLB=12.708102693225   GUID=ed5ece40-98ad-4143-8501-39752933d688
+   Frame=losa_inferior_1__001   LoadPat=LL_T11   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=10.2507685004909   FOverLB=13.2657004124   GUID=7222d954-b6d7-460c-ab99-8fc944e96640
+   Frame=losa_inferior_1__001   LoadPat=LL_T12   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=13.2657004124   FOverLB=13.2657004124   GUID=411096b6-7e89-4c29-8c58-9bb6edb32b9e
+   Frame=losa_inferior_1__001   LoadPat=LL_T13   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=16.2806323243091   FOverLB=13.2657004124   GUID=706ce7fb-e0a2-4f71-beee-32ee6faf22e4
+   Frame=losa_inferior_1__001   LoadPat=LL_T14   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=17.1590894051114   FOverLB=12.708102693225   GUID=ed9cf5a7-1832-402e-9fe4-34649086d3e7
+   Frame=losa_inferior_1__001   LoadPat=LL_T15   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=17.7138453119559   FOverLB=12.100577444515   GUID=3269d8a7-8770-4197-bbdf-15d2d348122d
+   Frame=losa_inferior_1__001   LoadPat=LL_T16   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=18.1305272987136   FOverLB=11.49305219585   GUID=9e9ca669-12ac-4da2-83e2-f2692629eee6
+   Frame=losa_inferior_1__001   LoadPat=LL_T17   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=18.4091353651923   FOverLB=10.885526947115   GUID=a222096c-0dc1-4f88-87c1-8ae7320bbae0
+   Frame=losa_inferior_1__001   LoadPat=LL_T18   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=18.5496695115841   FOverLB=10.278001698425   GUID=e06d30ad-df71-4e1f-b813-942983d93093
+   Frame=losa_inferior_1__001   LoadPat=LL_T19   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=18.5521297377925   FOverLB=9.67047644971735   GUID=40f434ff-38be-4c6c-9a29-597f2c5f66f9
+   Frame=losa_inferior_1__001   LoadPat=LL_T20   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=18.4165160438182   FOverLB=9.062951201   GUID=e55d3e6d-52dc-4574-bee1-42a8c17104b2
+   Frame=losa_inferior_1__001   LoadPat=LL_T21   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=18.1428284297564   FOverLB=8.45542595232   GUID=1b94de8d-4cf6-421c-a89c-0efe8d14790b
+   Frame=losa_inferior_1__001   LoadPat=LL_T22   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=17.7310668955118   FOverLB=7.84790070363   GUID=271da325-d003-4a6b-8440-b0a3b9bb86c3
+   Frame=losa_inferior_1__001   LoadPat=LL_T23   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=17.1812314410841   FOverLB=7.240375454925   GUID=30796b54-6d0b-4888-9060-bbde6306312d
+   Frame=losa_inferior_1__001   LoadPat=LL_T24   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=16.4933220664732   FOverLB=6.632850206205   GUID=196a9fa8-f0d7-45ef-92ce-de512d86707f
+   Frame=losa_inferior_1__002   LoadPat=DC   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=25.0592727273   FOverLB=25.0592727273   GUID=37bb4df5-6bd2-43cc-b5d5-be8112073163
+   Frame=losa_inferior_1__002   LoadPat=EV   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=47.4161964309   FOverLB=47.4161964309   GUID=4f76d503-8add-4d3a-873a-96b69885dbb2
+   Frame=losa_inferior_1__002   LoadPat=WA   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=-31.8825   FOverLB=-31.8825   GUID=9fdb808a-18ba-4f60-8ab4-b215188c0163
+   Frame=losa_inferior_1__002   LoadPat=WA   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=28.9840909091   FOverLB=28.9840909091   GUID=a3e167d9-5e22-414d-93b1-228ea995f598
+   Frame=losa_inferior_1__002   LoadPat=LL_C00   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.895033324805   FOverLB=8.52271482752773   GUID=15ebea79-cdde-44ba-9ff6-36432ad05dfb
+   Frame=losa_inferior_1__002   LoadPat=LL_C01   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.895033324805   FOverLB=9.55070264631864   GUID=08c12f7a-efb1-419f-80d3-94e6ef073487
+   Frame=losa_inferior_1__002   LoadPat=LL_C02   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.895033324785   FOverLB=10.5786904650714   GUID=96091eaa-1a34-4db9-b2e9-fa91c9d97774
+   Frame=losa_inferior_1__002   LoadPat=LL_C03   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.8950333248   FOverLB=11.6066782838909   GUID=ab12fb1c-4694-4cfc-b61c-c8f2cd2bfb9c
+   Frame=losa_inferior_1__002   LoadPat=LL_C04   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.895033324815   FOverLB=12.6346661027105   GUID=98f5f8b5-c0be-4b3f-813a-7c47764b17d7
+   Frame=losa_inferior_1__002   LoadPat=LL_C05   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.89503332483   FOverLB=13.66265392153   GUID=86ac5dea-01be-49eb-a387-05ab644e50eb
+   Frame=losa_inferior_1__002   LoadPat=LL_C06   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.89503332479   FOverLB=14.6906417402536   GUID=8bb44cb2-818a-4aec-8e74-6f36e4a1d39c
+   Frame=losa_inferior_1__002   LoadPat=LL_C07   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.895033324805   FOverLB=15.7186295590732   GUID=86e29e28-6554-49ea-853a-7d8406e3acdb
+   Frame=losa_inferior_1__002   LoadPat=LL_C08   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.667330880924   FOverLB=15.9084465638113   GUID=4731e3ce-a7db-46f1-8f64-2bb5565e8e9f
+   Frame=losa_inferior_1__002   LoadPat=LL_C09   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.49004826394   FOverLB=14.2787175348127   GUID=a4ddc51d-fcad-4fb4-882d-7613598012a3
+   Frame=losa_inferior_1__002   LoadPat=LL_C10   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.490048263935   FOverLB=12.3491611111759   GUID=58ec7b24-037b-4cf2-9ff2-5719abfc0721
+   Frame=losa_inferior_1__002   LoadPat=LL_C11   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.490048263925   FOverLB=10.4196046875386   GUID=a23ca859-af2f-43e9-aba8-68698febd095
+   Frame=losa_inferior_1__002   LoadPat=LL_C12   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.49004826394   FOverLB=8.49004826394   GUID=c38f2075-a5e2-4c78-bcba-e9f0d757a1e5
+   Frame=losa_inferior_1__002   LoadPat=LL_C13   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.490048263925   FOverLB=6.56049184031136   GUID=e2cda304-d7a1-4d6e-8619-021dffefd537
+   Frame=losa_inferior_1__002   LoadPat=LL_C14   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.490048263935   FOverLB=4.63093541669409   GUID=d418df29-9dcd-44b4-89d1-9334001b81a6
+   Frame=losa_inferior_1__002   LoadPat=LL_C15   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.49004826394   FOverLB=2.70137899306727   GUID=7379db8b-7316-48f8-8c90-17884fe0076f
+   Frame=losa_inferior_1__002   LoadPat=LL_C16   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.49004826395   FOverLB=0.771822569450002   GUID=e27c844d-5d50-4782-9ffc-eec727bcc18d
+   Frame=losa_inferior_1__002   LoadPat=LL_C17   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.158659885825   FOverLB=-0.563014959061363   GUID=8f8ac8c0-a216-401f-bbf4-9926078840e6
+   Frame=losa_inferior_1__002   LoadPat=LL_C18   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=7.59956906385   FOverLB=-1.38802046537727   GUID=d2722b64-c3a6-41d3-8452-c87eb50d4fd9
+   Frame=losa_inferior_1__002   LoadPat=LL_C19   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=7.04047824187   FOverLB=-2.08595987579363   GUID=4ccb18ae-cb89-4d74-83bb-a44592bf9043
+   Frame=losa_inferior_1__002   LoadPat=LL_C20   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=6.48138741989   FOverLB=-2.6568331903009   GUID=e03a7057-d5b0-4a79-8e13-785c5e7fd7b5
+   Frame=losa_inferior_1__002   LoadPat=LL_C21   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=5.92229659791   FOverLB=-3.10064040889909   GUID=8e81e6e0-c4d9-4660-b056-0d4f48498d89
+   Frame=losa_inferior_1__002   LoadPat=LL_C22   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=5.36320577592   FOverLB=-3.41738153160727   GUID=548158f3-2349-42e6-8ed5-ac063b950dec
+   Frame=losa_inferior_1__002   LoadPat=LL_C23   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=4.804114953935   FOverLB=-3.60705655839682   GUID=6f2b59c1-4dae-48cd-bec9-9de80f374b9d
+   Frame=losa_inferior_1__002   LoadPat=LL_C24   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=4.24502413199   FOverLB=-3.66966548929182   GUID=fd8401c9-aa88-4453-a295-05cf3b4ee11e
+   Frame=losa_inferior_1__002   LoadPat=LL_T00   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=6.632850206205   FOverLB=16.4933220664732   GUID=5764186e-74cc-4eaf-9da1-2ecdd51a867f
+   Frame=losa_inferior_1__002   LoadPat=LL_T01   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=7.240375454925   FOverLB=17.1812314410841   GUID=88d6081a-6b0d-4944-881c-3646ecc1c78d
+   Frame=losa_inferior_1__002   LoadPat=LL_T02   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=7.84790070363   FOverLB=17.7310668955118   GUID=5e110345-da8b-43ca-bb63-bce6d1eb9955
+   Frame=losa_inferior_1__002   LoadPat=LL_T03   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.45542595232   FOverLB=18.1428284297564   GUID=b2cb21fb-ade9-44c7-80e1-f5f1912e3df4
+   Frame=losa_inferior_1__002   LoadPat=LL_T04   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=9.062951201   FOverLB=18.4165160438182   GUID=eceba738-0df7-487f-82ad-197f9a42b713
+   Frame=losa_inferior_1__002   LoadPat=LL_T05   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=9.67047644971735   FOverLB=18.5521297377925   GUID=e2fcb468-3079-440e-b435-4e53a2adfb34
+   Frame=losa_inferior_1__002   LoadPat=LL_T06   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=10.278001698425   FOverLB=18.5496695115841   GUID=417f93d4-759f-44fe-af94-68ee46694a3e
+   Frame=losa_inferior_1__002   LoadPat=LL_T07   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=10.885526947115   FOverLB=18.4091353651923   GUID=7e7c4cc3-5ad3-4cf5-929a-616eaeaa1201
+   Frame=losa_inferior_1__002   LoadPat=LL_T08   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=11.49305219585   FOverLB=18.1305272987136   GUID=5e464623-10ea-46be-9669-ef1d2f137c20
+   Frame=losa_inferior_1__002   LoadPat=LL_T09   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=12.100577444515   FOverLB=17.7138453119559   GUID=45be3ffe-b85c-442f-94cf-8451ed8c920b
+   Frame=losa_inferior_1__002   LoadPat=LL_T10   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=12.708102693225   FOverLB=17.1590894051114   GUID=b4da56de-b9ce-4377-81c6-4e655579cfac
+   Frame=losa_inferior_1__002   LoadPat=LL_T11   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=13.2657004124   FOverLB=16.2806323243091   GUID=58c241ac-1197-49f6-8e84-daadb34e1ee6
+   Frame=losa_inferior_1__002   LoadPat=LL_T12   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=13.2657004124   FOverLB=13.2657004124   GUID=71dee104-6f8f-4e1a-ab0e-ce63dac42e39
+   Frame=losa_inferior_1__002   LoadPat=LL_T13   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=13.2657004124   FOverLB=10.2507685004909   GUID=a30aa100-9f9d-4ad4-970b-7f51872e4919
+   Frame=losa_inferior_1__002   LoadPat=LL_T14   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=12.708102693225   FOverLB=8.25711598133864   GUID=7060a451-0cec-4419-b89f-85c2606fd508
+   Frame=losa_inferior_1__002   LoadPat=LL_T15   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=12.100577444515   FOverLB=6.48730957707409   GUID=d1163da4-1af0-4ae0-914b-a130d0337937
+   Frame=losa_inferior_1__002   LoadPat=LL_T16   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=11.49305219585   FOverLB=4.85557709298636   GUID=07e847ae-0623-42ae-849c-07cb4c8b3a8c
+   Frame=losa_inferior_1__002   LoadPat=LL_T17   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=10.885526947115   FOverLB=3.36191852903773   GUID=521b03d6-c833-4b8b-9799-c98b3fec86bc
+   Frame=losa_inferior_1__002   LoadPat=LL_T18   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=10.278001698425   FOverLB=2.00633388526591   GUID=435df119-755c-480e-af05-efcb80a24b0e
+   Frame=losa_inferior_1__002   LoadPat=LL_T19   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=9.67047644971735   FOverLB=0.788823161642213   GUID=363c6a0a-cb2e-47ae-b7a6-cf7a452cd4bb
+   Frame=losa_inferior_1__002   LoadPat=LL_T20   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=9.062951201   FOverLB=-0.29061364181818   GUID=8c8c5d49-4b43-4b27-8e49-cd83e4539baf
+   Frame=losa_inferior_1__002   LoadPat=LL_T21   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=8.45542595232   FOverLB=-1.23197652511636   GUID=b9eb895d-c7ed-465d-bd49-22b4dc8553cf
+   Frame=losa_inferior_1__002   LoadPat=LL_T22   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=7.84790070363   FOverLB=-2.03526548825182   GUID=ac740046-30aa-4329-8e4a-eee179c59486
+   Frame=losa_inferior_1__002   LoadPat=LL_T23   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=7.240375454925   FOverLB=-2.70048053123409   GUID=c4d38395-0ca4-4022-b05a-8a4dcfa870b2
+   Frame=losa_inferior_1__002   LoadPat=LL_T24   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=2   FOverLA=6.632850206205   FOverLB=-3.22762165406318   GUID=da552931-2c68-4173-9ddc-234f12f412ea
+   Frame=losa_inferior_1__003   LoadPat=DC   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=25.0592727273   FOverLB=25.0592727273   GUID=17863fe9-9e0e-45c4-a04f-6d5f75e5e275
+   Frame=losa_inferior_1__003   LoadPat=EV   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=47.4161964309   FOverLB=47.4161964309   GUID=d2db4c8e-8c02-4d75-9473-4de029a18f95
+   Frame=losa_inferior_1__003   LoadPat=WA   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=28.9840909091   FOverLB=28.9840909091   GUID=9d838417-de19-4d91-8b3b-c5da02ef3386
+   Frame=losa_inferior_1__003   LoadPat=LL_C00   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=8.52271482752773   FOverLB=8.4854829778   GUID=14efcdc4-5a68-474a-9465-f614686bc22c
+   Frame=losa_inferior_1__003   LoadPat=LL_C01   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=9.55070264631864   FOverLB=9.61626957847   GUID=4b5e4fdd-9583-41bb-84a3-a09c4b332409
+   Frame=losa_inferior_1__003   LoadPat=LL_C02   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=10.5786904650714   FOverLB=10.7470561791   GUID=ad2d7547-d024-4e6f-97b6-fe81941240a8
+   Frame=losa_inferior_1__003   LoadPat=LL_C03   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=11.6066782838909   FOverLB=11.8778427798   GUID=efb47ed5-db90-4e0e-b709-88bae4315755
+   Frame=losa_inferior_1__003   LoadPat=LL_C04   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=12.6346661027105   FOverLB=13.0086293805   GUID=008e230a-0de3-46cc-b935-db7effdcfd94
+   Frame=losa_inferior_1__003   LoadPat=LL_C05   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=13.66265392153   FOverLB=14.1394159812   GUID=f31dd9d7-0632-40a3-b6aa-5c994ce3bf1c
+   Frame=losa_inferior_1__003   LoadPat=LL_C06   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=14.6906417402536   FOverLB=15.2702025818   GUID=6204b736-ab59-45b0-8e59-24307148fa09
+   Frame=losa_inferior_1__003   LoadPat=LL_C07   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=15.7186295590732   FOverLB=16.4009891825   GUID=c31566d5-c5e0-4ff7-bb15-ecc2570a0482
+   Frame=losa_inferior_1__003   LoadPat=LL_C08   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=15.9084465638113   FOverLB=16.6325581321   GUID=678f814c-9857-4531-acf7-246af10a5b35
+   Frame=losa_inferior_1__003   LoadPat=LL_C09   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=14.2787175348127   FOverLB=14.8575844619   GUID=7ac08039-136c-4ff4-aca8-0b3eba0b67a8
+   Frame=losa_inferior_1__003   LoadPat=LL_C10   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=12.3491611111759   FOverLB=12.7350723959   GUID=46c4a861-f01b-47bb-ac30-39a852d1eb44
+   Frame=losa_inferior_1__003   LoadPat=LL_C11   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=10.4196046875386   FOverLB=10.6125603299   GUID=16fd84a1-f0f2-4777-8a9e-7503d65cae35
+   Frame=losa_inferior_1__003   LoadPat=LL_C12   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=8.49004826394   FOverLB=8.49004826394   GUID=980912d2-4107-461a-9ba3-65fc6e332ff1
+   Frame=losa_inferior_1__003   LoadPat=LL_C13   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=6.56049184031136   FOverLB=6.36753619795   GUID=14cace96-29ea-46d0-8d7b-ae285498118c
+   Frame=losa_inferior_1__003   LoadPat=LL_C14   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=4.63093541669409   FOverLB=4.24502413197   GUID=e8b79ac4-c627-4ce5-9ec2-f95607017774
+   Frame=losa_inferior_1__003   LoadPat=LL_C15   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=2.70137899306727   FOverLB=2.12251206598   GUID=25a3d932-4f9d-487f-8f12-e701b7b17cc3
+   Frame=losa_inferior_1__003   LoadPat=LL_C16   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=0.771822569450002   FOverLB=0   GUID=ab50132e-8f78-411d-af48-c22f9d257dd3
+   Frame=losa_inferior_1__003   LoadPat=LL_C17   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-0.563014959061363   FOverLB=-1.43518244355   GUID=ebcf199b-4182-4510-9e82-d27430098b76
+   Frame=losa_inferior_1__003   LoadPat=LL_C18   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-1.38802046537727   FOverLB=-2.2867794183   GUID=47fb344a-66b4-4334-b9ed-70606bf2b93d
+   Frame=losa_inferior_1__003   LoadPat=LL_C19   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-2.08595987579363   FOverLB=-2.99860368756   GUID=c1874f9d-9652-4eda-af17-60f605b50466
+   Frame=losa_inferior_1__003   LoadPat=LL_C20   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-2.6568331903009   FOverLB=-3.57065525132   GUID=64ce44e8-1a14-4175-863a-5cfb6631026e
+   Frame=losa_inferior_1__003   LoadPat=LL_C21   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-3.10064040889909   FOverLB=-4.00293410958   GUID=2118492c-2842-48b6-83da-ecc1b5757473
+   Frame=losa_inferior_1__003   LoadPat=LL_C22   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-3.41738153160727   FOverLB=-4.29544026236   GUID=2e06fc7e-f446-4377-b0fc-7104c66d7d19
+   Frame=losa_inferior_1__003   LoadPat=LL_C23   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-3.60705655839682   FOverLB=-4.44817370963   GUID=1ae1d9e7-83f3-4b20-9287-8dd0225492eb
+   Frame=losa_inferior_1__003   LoadPat=LL_C24   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-3.66966548929182   FOverLB=-4.46113445142   GUID=fbfec1cf-6556-4946-ba5c-a328e00da90c
+   Frame=losa_inferior_1__003   LoadPat=LL_T00   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=16.4933220664732   FOverLB=17.4793692525   GUID=5973ac06-bf86-4e3c-9a46-76bc3526964e
+   Frame=losa_inferior_1__003   LoadPat=LL_T01   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=17.1812314410841   FOverLB=18.1753170397   GUID=0decd61d-140c-436d-b701-0a4b8bcf0618
+   Frame=losa_inferior_1__003   LoadPat=LL_T02   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=17.7310668955118   FOverLB=18.7193835147   GUID=55a801a5-7d52-43ce-a8c9-0d4e0b932584
+   Frame=losa_inferior_1__003   LoadPat=LL_T03   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=18.1428284297564   FOverLB=19.1115686775   GUID=b0dc4ed8-0a60-4e29-98f7-1b57f48936eb
+   Frame=losa_inferior_1__003   LoadPat=LL_T04   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=18.4165160438182   FOverLB=19.3518725281   GUID=01d9f7a5-c733-4301-8b64-45881f6e36d9
+   Frame=losa_inferior_1__003   LoadPat=LL_T05   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=18.5521297377925   FOverLB=19.4402950666   GUID=ae6d6948-af00-42b3-b702-b8a56d725311
+   Frame=losa_inferior_1__003   LoadPat=LL_T06   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=18.5496695115841   FOverLB=19.3768362929   GUID=31972a52-368b-4829-b283-48067a77a52f
+   Frame=losa_inferior_1__003   LoadPat=LL_T07   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=18.4091353651923   FOverLB=19.161496207   GUID=5097e0ac-86fe-4fdb-b9ce-fe3c7fa312e7
+   Frame=losa_inferior_1__003   LoadPat=LL_T08   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=18.1305272987136   FOverLB=18.794274809   GUID=602cfa7d-95f4-44e3-8d97-d791bfb398ff
+   Frame=losa_inferior_1__003   LoadPat=LL_T09   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=17.7138453119559   FOverLB=18.2751720987   GUID=44cfa98a-9963-4d10-b53b-6f7ccb59fcd3
+   Frame=losa_inferior_1__003   LoadPat=LL_T10   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=17.1590894051114   FOverLB=17.6041880763   GUID=e1a209e5-3795-4f70-95f1-fec8f7bc7225
+   Frame=losa_inferior_1__003   LoadPat=LL_T11   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=16.2806323243091   FOverLB=16.5821255155   GUID=fc4db43c-07e7-469d-9ae5-3955bc59bda7
+   Frame=losa_inferior_1__003   LoadPat=LL_T12   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=13.2657004124   FOverLB=13.2657004124   GUID=4ce7f335-3c1a-42ae-aa13-aa3f411f0c1b
+   Frame=losa_inferior_1__003   LoadPat=LL_T13   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=10.2507685004909   FOverLB=9.9492753093   GUID=fcac018e-5994-47b5-8875-fc7ede47d919
+   Frame=losa_inferior_1__003   LoadPat=LL_T14   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=8.25711598133864   FOverLB=7.81201731015   GUID=e824dd40-e800-4d2c-994b-c4f22d8409a3
+   Frame=losa_inferior_1__003   LoadPat=LL_T15   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=6.48730957707409   FOverLB=5.92598279033   GUID=42543583-691d-4521-9003-e6fc69d4cf3c
+   Frame=losa_inferior_1__003   LoadPat=LL_T16   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=4.85557709298636   FOverLB=4.1918295827   GUID=d78d9161-32ac-4cd9-afab-3747a95f4d32
+   Frame=losa_inferior_1__003   LoadPat=LL_T17   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=3.36191852903773   FOverLB=2.60955768723   GUID=6770bd64-b669-4718-b3ad-891a78e1c238
+   Frame=losa_inferior_1__003   LoadPat=LL_T18   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=2.00633388526591   FOverLB=1.17916710395   GUID=bcf867e6-2349-438c-8d9f-92f811c67869
+   Frame=losa_inferior_1__003   LoadPat=LL_T19   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=0.788823161642213   FOverLB=-0.0993421671653003   GUID=75a026e5-36e5-4583-93e4-22989540f0d2
+   Frame=losa_inferior_1__003   LoadPat=LL_T20   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-0.29061364181818   FOverLB=-1.2259701261   GUID=bf0e050e-91da-469f-9a19-1986369dcbcd
+   Frame=losa_inferior_1__003   LoadPat=LL_T21   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-1.23197652511636   FOverLB=-2.20071677286   GUID=fc0a7db7-2373-47cc-88fb-4ff07fbc442e
+   Frame=losa_inferior_1__003   LoadPat=LL_T22   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-2.03526548825182   FOverLB=-3.02358210744   GUID=6248221f-e84a-44b9-9b9d-714c46820d79
+   Frame=losa_inferior_1__003   LoadPat=LL_T23   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-2.70048053123409   FOverLB=-3.69456612985   GUID=73c70699-94f4-4546-8e7c-25cc72396f0c
+   Frame=losa_inferior_1__003   LoadPat=LL_T24   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-3.22762165406318   FOverLB=-4.21366884009   GUID=48b734f5-86aa-47eb-9546-1d1db243db0e
+   Frame=pared_0__000   LoadPat=DC   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-9.424   FOverLB=-9.424   GUID=988809fb-3c82-414c-be87-81ce501de769
+   Frame=pared_0__000   LoadPat=EH   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=48.0460296148   FOverLB=46.9713419134515   GUID=fa6804f2-7fed-47ef-bc17-32dc81709528
+   Frame=pared_0__000   LoadPat=LS   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=5.06542990613   FOverLB=5.06542990613   GUID=6ae66eb0-1243-4239-9a2e-e4ef02b649b3
+   Frame=pared_0__000   LoadPat=WA_ext   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=10.32993   FOverLB=8.36793   GUID=3d9d88d4-53dc-45e2-b435-4dd751aef324
+   Frame=pared_0__001   LoadPat=DC   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=1.625   FOverLA=-9.424   FOverLB=-9.424   GUID=82f25226-b1ad-4d42-9d5c-4c3eba9c2529
+   Frame=pared_0__001   LoadPat=EH   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=0.524923076923077   AbsDistA=0   AbsDistB=0.853   FOverLA=46.9713419134515   FOverLB=42.3877988672   GUID=5ffbf1f1-3301-4797-8a08-19b1b105708a
+   Frame=pared_0__001   LoadPat=EH   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0.524923076923077   RelDistB=1   AbsDistA=0.853   AbsDistB=1.625   FOverLA=42.3877988672   FOverLB=35.9729171619509   GUID=ecd7372b-5b54-4d0d-98f2-aa8d17e47ea1
+   Frame=pared_0__001   LoadPat=LS   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=1.625   FOverLA=5.06542990613   FOverLB=5.06542990613   GUID=19584497-7880-4089-9af6-8cf304600fbb
+   Frame=pared_0__001   LoadPat=WA   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=1.625   FOverLA=-31.8825   FOverLB=-15.94125   GUID=614b3701-27c7-4882-b705-1b2324d8134d
+   Frame=pared_0__001   LoadPat=WA_ext   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=0.524923076923077   AbsDistA=0   AbsDistB=0.853   FOverLA=8.36793   FOverLB=0   GUID=ccc990de-1849-4fd4-a215-3a441d422672
+   Frame=pared_0__002   LoadPat=DC   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=1.625   FOverLA=-9.424   FOverLB=-9.424   GUID=6db0f9fc-a03e-4017-8d51-04d5c42a3c04
+   Frame=pared_0__002   LoadPat=EH   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=1.625   FOverLA=35.9729171619509   FOverLB=22.4700897383371   GUID=2414cbad-7d39-4487-9fee-99ec43ba3e2c
+   Frame=pared_0__002   LoadPat=LS   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=1.625   FOverLA=5.06542990613   FOverLB=5.06542990613   GUID=e2812512-5eac-4668-87ca-8508345bf00e
+   Frame=pared_0__002   LoadPat=WA   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=1.625   FOverLA=-15.94125   FOverLB=0   GUID=bcc737b7-bb5a-43c6-bb0c-a6c452b3952b
+   Frame=pared_0__003   LoadPat=DC   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-9.424   FOverLB=-9.424   GUID=836e5298-1828-4cac-8952-081bedb95a12
+   Frame=pared_0__003   LoadPat=EH   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=22.4700897383371   FOverLB=20.8082032862   GUID=4903dc34-f5a0-4b2f-a622-80ce9085b5e7
+   Frame=pared_0__003   LoadPat=LS   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=5.06542990613   FOverLB=5.06542990613   GUID=f1a99e7d-d387-4199-8dd8-1a4324855c7e
+   Frame=pared_1__000   LoadPat=DC   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=-9.424   FOverLB=-9.424   GUID=e6caa26f-9152-497d-89e2-03d493b6bf28
+   Frame=pared_1__000   LoadPat=EH   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=-20.8082032862   FOverLB=-22.4700897383371   GUID=e9961808-6f72-4220-bfee-4ed6d8173ae3
+   Frame=pared_1__000   LoadPat=LS   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=0.999999999999999   AbsDistA=0   AbsDistB=0.2   FOverLA=-5.06542990613   FOverLB=-5.06542990613   GUID=690c5aa3-ca21-458d-bd06-760ea5688d07
+   Frame=pared_1__001   LoadPat=DC   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=1.625   FOverLA=-9.424   FOverLB=-9.424   GUID=2f86079a-6671-40c7-a08b-c95b21f27941
+   Frame=pared_1__001   LoadPat=EH   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=1.625   FOverLA=-22.4700897383371   FOverLB=-35.9729171619509   GUID=8bc54cb9-0d1c-48ff-9b3a-55b24480dbb1
+   Frame=pared_1__001   LoadPat=LS   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=1.625   FOverLA=-5.06542990613   FOverLB=-5.06542990613   GUID=b6e76d74-5c41-4099-9b54-950e743ba36b
+   Frame=pared_1__001   LoadPat=WA   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=1.625   FOverLA=0   FOverLB=15.94125   GUID=2d79a612-ecfc-4971-95ab-1b0482f3cb11
+   Frame=pared_1__002   LoadPat=DC   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=1.625   FOverLA=-9.424   FOverLB=-9.424   GUID=577aca40-9b03-45b9-99e8-bf22ab20b923
+   Frame=pared_1__002   LoadPat=EH   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0.475076923076923   RelDistB=1   AbsDistA=0.772   AbsDistB=1.625   FOverLA=-42.3877988672   FOverLB=-46.9713419134515   GUID=66517573-da44-4e91-98c3-6ab292fba924
+   Frame=pared_1__002   LoadPat=EH   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=0.475076923076923   AbsDistA=0   AbsDistB=0.772   FOverLA=-35.9729171619509   FOverLB=-42.3877988672   GUID=cb77027b-e09b-45e1-b337-759ab7345596
+   Frame=pared_1__002   LoadPat=LS   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=1.625   FOverLA=-5.06542990613   FOverLB=-5.06542990613   GUID=b9e7190d-0c15-4166-aa11-fb3b21a41d9e
+   Frame=pared_1__002   LoadPat=WA   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=1.625   FOverLA=15.94125   FOverLB=31.8825   GUID=f9658dfa-6145-42fa-ae29-8834afc88c53
+   Frame=pared_1__002   LoadPat=WA_ext   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0.475076923076923   RelDistB=1   AbsDistA=0.772   AbsDistB=1.625   FOverLA=0   FOverLB=-8.36793   GUID=e4a110b3-c442-4247-ab56-4af757f5e84f
+   Frame=pared_1__003   LoadPat=DC   CoordSys=GLOBAL   Type=Force   Dir=Z   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-9.424   FOverLB=-9.424   GUID=e28a1e10-d3fb-454f-8d1e-2f475b20170d
+   Frame=pared_1__003   LoadPat=EH   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-46.9713419134515   FOverLB=-48.0460296148   GUID=fad76108-9988-4c09-98c0-6d47c0caa7b5
+   Frame=pared_1__003   LoadPat=LS   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-5.06542990613   FOverLB=-5.06542990613   GUID=9658967f-de91-4191-9eb3-1648f9c09c14
+   Frame=pared_1__003   LoadPat=WA_ext   CoordSys=GLOBAL   Type=Force   Dir=X   DistType=RelDist   RelDistA=0   RelDistB=1   AbsDistA=0   AbsDistB=0.2   FOverLA=-8.36793   FOverLB=-10.32993   GUID=629560e5-9cd4-4098-b796-af929bb2868b
+ 
+TABLE:  "FRAME LOAD TRANSFER OPTIONS"
+   Frame=pared_0__000   Transfer=Yes
+   Frame=pared_0__001   Transfer=Yes
+   Frame=pared_0__002   Transfer=Yes
+   Frame=pared_0__003   Transfer=Yes
+   Frame=pared_1__000   Transfer=Yes
+   Frame=pared_1__001   Transfer=Yes
+   Frame=pared_1__002   Transfer=Yes
+   Frame=pared_1__003   Transfer=Yes
+   Frame=losa_inferior_1__000   Transfer=Yes
+   Frame=losa_inferior_1__001   Transfer=Yes
+   Frame=losa_inferior_1__002   Transfer=Yes
+   Frame=losa_inferior_1__003   Transfer=Yes
+   Frame=losa_superior_1__000   Transfer=Yes
+   Frame=losa_superior_1__001   Transfer=Yes
+   Frame=losa_superior_1__002   Transfer=Yes
+   Frame=losa_superior_1__003   Transfer=Yes
+ 
+TABLE:  "FRAME OUTPUT STATION ASSIGNMENTS"
+   Frame=pared_0__000   StationType=MinNumSta   MinNumSta=3   AddAtElmInt=Yes   AddAtPtLoad=Yes
+   Frame=pared_0__001   StationType=MinNumSta   MinNumSta=3   AddAtElmInt=Yes   AddAtPtLoad=Yes
+   Frame=pared_0__002   StationType=MinNumSta   MinNumSta=3   AddAtElmInt=Yes   AddAtPtLoad=Yes
+   Frame=pared_0__003   StationType=MinNumSta   MinNumSta=3   AddAtElmInt=Yes   AddAtPtLoad=Yes
+   Frame=pared_1__000   StationType=MinNumSta   MinNumSta=3   AddAtElmInt=Yes   AddAtPtLoad=Yes
+   Frame=pared_1__001   StationType=MinNumSta   MinNumSta=3   AddAtElmInt=Yes   AddAtPtLoad=Yes
+   Frame=pared_1__002   StationType=MinNumSta   MinNumSta=3   AddAtElmInt=Yes   AddAtPtLoad=Yes
+   Frame=pared_1__003   StationType=MinNumSta   MinNumSta=3   AddAtElmInt=Yes   AddAtPtLoad=Yes
+   Frame=losa_inferior_1__000   StationType=MaxStaSpcg   MaxStaSpcg=0.5   AddAtElmInt=Yes   AddAtPtLoad=Yes
+   Frame=losa_inferior_1__001   StationType=MaxStaSpcg   MaxStaSpcg=0.5   AddAtElmInt=Yes   AddAtPtLoad=Yes
+   Frame=losa_inferior_1__002   StationType=MaxStaSpcg   MaxStaSpcg=0.5   AddAtElmInt=Yes   AddAtPtLoad=Yes
+   Frame=losa_inferior_1__003   StationType=MaxStaSpcg   MaxStaSpcg=0.5   AddAtElmInt=Yes   AddAtPtLoad=Yes
+   Frame=losa_superior_1__000   StationType=MaxStaSpcg   MaxStaSpcg=0.5   AddAtElmInt=Yes   AddAtPtLoad=Yes
+   Frame=losa_superior_1__001   StationType=MaxStaSpcg   MaxStaSpcg=0.5   AddAtElmInt=Yes   AddAtPtLoad=Yes
+   Frame=losa_superior_1__002   StationType=MaxStaSpcg   MaxStaSpcg=0.5   AddAtElmInt=Yes   AddAtPtLoad=Yes
+   Frame=losa_superior_1__003   StationType=MaxStaSpcg   MaxStaSpcg=0.5   AddAtElmInt=Yes   AddAtPtLoad=Yes
+ 
+TABLE:  "FRAME SECTION ASSIGNMENTS"
+   Frame=pared_0__000   AutoSelect=N.A.   AnalSect=T400_673_673   MatProp=Default
+   Frame=pared_0__001   AutoSelect=N.A.   AnalSect=T400_673_673   MatProp=Default
+   Frame=pared_0__002   AutoSelect=N.A.   AnalSect=T400_673_673   MatProp=Default
+   Frame=pared_0__003   AutoSelect=N.A.   AnalSect=T400_673_673   MatProp=Default
+   Frame=pared_1__000   AutoSelect=N.A.   AnalSect=T400_673_673   MatProp=Default
+   Frame=pared_1__001   AutoSelect=N.A.   AnalSect=T400_673_673   MatProp=Default
+   Frame=pared_1__002   AutoSelect=N.A.   AnalSect=T400_673_673   MatProp=Default
+   Frame=pared_1__003   AutoSelect=N.A.   AnalSect=T400_673_673   MatProp=Default
+   Frame=losa_inferior_1__000   AutoSelect=N.A.   AnalSect=T400_764_764   MatProp=Default
+   Frame=losa_inferior_1__001   AutoSelect=N.A.   AnalSect=T400_689_689   MatProp=Default
+   Frame=losa_inferior_1__002   AutoSelect=N.A.   AnalSect=T400_689_689   MatProp=Default
+   Frame=losa_inferior_1__003   AutoSelect=N.A.   AnalSect=T400_764_764   MatProp=Default
+   Frame=losa_superior_1__000   AutoSelect=N.A.   AnalSect=T400_673_673   MatProp=Default
+   Frame=losa_superior_1__001   AutoSelect=N.A.   AnalSect=T400_689_689   MatProp=Default
+   Frame=losa_superior_1__002   AutoSelect=N.A.   AnalSect=T400_689_689   MatProp=Default
+   Frame=losa_superior_1__003   AutoSelect=N.A.   AnalSect=T400_673_673   MatProp=Default
+ 
+TABLE:  "FRAME SECTION PROPERTIES 01 - GENERAL"
+   SectionName=T400_673_673   Material=CONCRETO   Shape=Rectangular   t3=0.4   t2=1   Area=0.4   TorsConst=0.0159688021333333   I33=0.00533333333333333   I22=0.0333333333333333   I23=0   AS2=0.333333333333333   AS3=0.333333333333333 _
+        S33Top=0.0266666666666667   S33Bot=0.0266666666666667   S22Left=0.0666666666666667   S22Right=0.0666666666666667   Z33=0.04   Z22=0.1   R33=0.115470053837925   R22=0.288675134594813   CGOffset3=0   CGOffset2=0   EccV2=0   EccV3=0 _
+        Cw=0   Color=Red   FromFile=No   AMod=1   A2Mod=1000   A3Mod=1000   JMod=1   I2Mod=1   I3Mod=1   MMod=1   WMod=1
+   SectionName=T400_689_689   Material=CONCRETO   Shape=Rectangular   t3=0.4   t2=1   Area=0.4   TorsConst=0.0159688021333333   I33=0.00533333333333333   I22=0.0333333333333333   I23=0   AS2=0.333333333333333   AS3=0.333333333333333 _
+        S33Top=0.0266666666666667   S33Bot=0.0266666666666667   S22Left=0.0666666666666667   S22Right=0.0666666666666667   Z33=0.04   Z22=0.1   R33=0.115470053837925   R22=0.288675134594813   CGOffset3=0   CGOffset2=0   EccV2=0   EccV3=0 _
+        Cw=0   Color=Magenta   FromFile=No   AMod=1   A2Mod=1000   A3Mod=1000   JMod=1   I2Mod=1   I3Mod=1   MMod=1   WMod=1
+   SectionName=T400_764_764   Material=CONCRETO   Shape=Rectangular   t3=0.4   t2=1   Area=0.4   TorsConst=0.0159688021333333   I33=0.00533333333333333   I22=0.0333333333333333   I23=0   AS2=0.333333333333333   AS3=0.333333333333333 _
+        S33Top=0.0266666666666667   S33Bot=0.0266666666666667   S22Left=0.0666666666666667   S22Right=0.0666666666666667   Z33=0.04   Z22=0.1   R33=0.115470053837925   R22=0.288675134594813   CGOffset3=0   CGOffset2=0   EccV2=0   EccV3=0 _
+        Cw=0   Color=Yellow   FromFile=No   AMod=1   A2Mod=1000   A3Mod=1000   JMod=1   I2Mod=1   I3Mod=1   MMod=1   WMod=1
+ 
+TABLE:  "FRAME SECTION PROPERTIES 03 - CONCRETE BEAM"
+   SectionName=T400_673_673   RebarMatL=A615G60   RebarMatC=A615G60   TopCover=0.06731   BotCover=0.06731   TopLeftArea=0   TopRghtArea=0   BotLeftArea=0   BotRghtArea=0
+   SectionName=T400_689_689   RebarMatL=A615G60   RebarMatC=A615G60   TopCover=0.06891   BotCover=0.06891   TopLeftArea=0   TopRghtArea=0   BotLeftArea=0   BotRghtArea=0
+   SectionName=T400_764_764   RebarMatL=A615G60   RebarMatC=A615G60   TopCover=0.07635   BotCover=0.07635   TopLeftArea=0   TopRghtArea=0   BotLeftArea=0   BotRghtArea=0
+ 
+TABLE:  "FRAME SECTION PROPERTIES 13 - TIME DEPENDENT"
+   SectionName=T400_673_673   TypeSize=Auto   AutoSFSize=1
+   SectionName=T400_689_689   TypeSize=Auto   AutoSFSize=1
+   SectionName=T400_764_764   TypeSize=Auto   AutoSFSize=1
+ 
+TABLE:  "FUNCTION - PLOT FUNCTIONS"
+   PlotFunc="Input Energy"   Type=Energy   Component=Input   Mode=All
+ 
+TABLE:  "FUNCTION - POWER SPECTRAL DENSITY - USER"
+   Name=UNIFPSD   Frequency=0   Value=1
+   Name=UNIFPSD   Frequency=1   Value=1
+ 
+TABLE:  "FUNCTION - RESPONSE SPECTRUM - USER"
+   Name=UNIFRS   Period=0   Accel=1   FuncDamp=0.05
+   Name=UNIFRS   Period=1   Accel=1
+ 
+TABLE:  "FUNCTION - STEADY STATE - USER"
+   Name=UNIFSS   Frequency=0   Value=1
+   Name=UNIFSS   Frequency=1   Value=1
+ 
+TABLE:  "FUNCTION - TIME HISTORY - USER"
+   Name=RAMPTH   Time=0   Value=0
+   Name=RAMPTH   Time=1   Value=1
+   Name=RAMPTH   Time=4   Value=1
+   Name=UNIFTH   Time=0   Value=1
+   Name=UNIFTH   Time=1   Value=1
+ 
+TABLE:  "GROUPS 1 - DEFINITIONS"
+   GroupName=ALL   Selection=Yes   SectionCut=Yes   Steel=Yes   Concrete=Yes   Aluminum=Yes   ColdFormed=Yes   Stage=Yes   Bridge=Yes   AutoSeismic=No   AutoWind=No   SelDesSteel=No   SelDesAlum=No   SelDesCold=No   MassWeight=Yes   Color=Red
+ 
+TABLE:  "JOINT COORDINATES"
+   Joint=1   CoordSys=GLOBAL   CoordType=Cartesian   XorR=0   Y=0   Z=3.65   SpecialJt=No   GUID=255971ce-f1cf-4d82-acb1-d18b026b2642
+   Joint=2   CoordSys=GLOBAL   CoordType=Cartesian   XorR=0.2   Y=0   Z=3.65   SpecialJt=No   GUID=28c0b6a5-457a-430c-a5d9-51148acc3371
+   Joint=3   CoordSys=GLOBAL   CoordType=Cartesian   XorR=2.2   Y=0   Z=3.65   SpecialJt=No   GUID=36e126a8-85f9-497e-85e4-1463021a2260
+   Joint=4   CoordSys=GLOBAL   CoordType=Cartesian   XorR=4.2   Y=0   Z=3.65   SpecialJt=No   GUID=c2c0e4b4-bd4a-45bb-80c0-d5270eba5104
+   Joint=5   CoordSys=GLOBAL   CoordType=Cartesian   XorR=4.4   Y=0   Z=3.65   SpecialJt=No   GUID=389f7af0-db78-4d3d-a637-66617c106adb
+   Joint=6   CoordSys=GLOBAL   CoordType=Cartesian   XorR=4.4   Y=0   Z=0   SpecialJt=No   GUID=01ab6044-c17d-460f-a862-8f4eb5ebd7ce
+   Joint=7   CoordSys=GLOBAL   CoordType=Cartesian   XorR=4.2   Y=0   Z=0   SpecialJt=No   GUID=322e2686-2f2f-4b34-b4c2-7b38941ee7e9
+   Joint=8   CoordSys=GLOBAL   CoordType=Cartesian   XorR=2.2   Y=0   Z=0   SpecialJt=No   GUID=342adedc-698a-4cf9-9cbd-11359dacfae6
+   Joint=9   CoordSys=GLOBAL   CoordType=Cartesian   XorR=0.2   Y=0   Z=0   SpecialJt=No   GUID=8fbca639-fc68-4a3c-9be0-c47e85354a54
+   Joint=10   CoordSys=GLOBAL   CoordType=Cartesian   XorR=0   Y=0   Z=0   SpecialJt=No   GUID=b366575e-db8e-4b43-b0aa-22833bf5bdd9
+   Joint=11   CoordSys=GLOBAL   CoordType=Cartesian   XorR=0   Y=0   Z=0.2   SpecialJt=No   GUID=faf45125-2403-42f6-b49c-2e3077b259f1
+   Joint=12   CoordSys=GLOBAL   CoordType=Cartesian   XorR=0   Y=0   Z=1.825   SpecialJt=No   GUID=403a11fb-60fb-43b4-b8d2-c24ebdad6731
+   Joint=13   CoordSys=GLOBAL   CoordType=Cartesian   XorR=0   Y=0   Z=3.45   SpecialJt=No   GUID=d59dbae9-8cc9-4a9a-8b20-7582b4a6eb46
+   Joint=14   CoordSys=GLOBAL   CoordType=Cartesian   XorR=4.4   Y=0   Z=3.45   SpecialJt=No   GUID=415df2ca-1390-4bb2-b82a-725593cd6b8e
+   Joint=15   CoordSys=GLOBAL   CoordType=Cartesian   XorR=4.4   Y=0   Z=1.825   SpecialJt=No   GUID=c2e7fa74-94f8-4688-9af4-23f72ff5d0f1
+   Joint=16   CoordSys=GLOBAL   CoordType=Cartesian   XorR=4.4   Y=0   Z=0.2   SpecialJt=No   GUID=832d9aeb-8adf-4ac6-9843-417abb5324b2
+ 
+TABLE:  "JOINT PATTERN DEFINITIONS"
+   Pattern=Default
+ 
+TABLE:  "JOINT RESTRAINT ASSIGNMENTS"
+   Joint=6   U1=No   U2=No   U3=Yes   R1=No   R2=No   R3=No
+   Joint=10   U1=Yes   U2=No   U3=Yes   R1=No   R2=No   R3=No
+ 
+TABLE:  "LOAD CASE DEFINITIONS"
+   Case=DEAD   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Dead   DesActOpt="Prog Det"   DesignAct=Non-Composite   AutoType=None   RunCase=Yes   GUID=3b8a52c8-7f81-4ad8-8789-a963f783ca81
+   Case=MODAL   Type=LinModal   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Other   DesActOpt="Prog Det"   DesignAct=Other   AutoType=None   RunCase=Yes   GUID=c87e8cfa-4632-4fa7-bf69-b17507a3abe6
+   Case=DC   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Other   DesActOpt="Prog Det"   DesignAct=Other   AutoType=None   RunCase=Yes   GUID=a5d9f60a-8d7c-4a44-aca5-7a935aaba5cc
+   Case=EH   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Other   DesActOpt="Prog Det"   DesignAct=Other   AutoType=None   RunCase=Yes   GUID=eb8047f9-6b9e-433e-9cc3-b359be4dc2d3
+   Case=EV   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Other   DesActOpt="Prog Det"   DesignAct=Other   AutoType=None   RunCase=Yes   GUID=9e85a69f-40c7-483a-b754-88362cefa2a2
+   Case=LS   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Other   DesActOpt="Prog Det"   DesignAct=Other   AutoType=None   RunCase=Yes   GUID=7596a846-afa3-47db-addb-c1a3929ca419
+   Case=WA   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Other   DesActOpt="Prog Det"   DesignAct=Other   AutoType=None   RunCase=Yes   GUID=12736d0a-48ff-4bf0-9524-18d1c895c247
+   Case=WA_ext   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Other   DesActOpt="Prog Det"   DesignAct=Other   AutoType=None   RunCase=Yes   GUID=e761eb5e-67c9-49f9-8f11-422e9049b63c
+   Case=LL_C00   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=09a51237-394e-445b-b73f-79eb4f9183a0
+   Case=LL_C01   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=57cc77fd-eb68-492b-b078-46074704f184
+   Case=LL_C02   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=ec382693-e7f8-4131-93ee-68a65b6373e5
+   Case=LL_C03   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=325e4d1c-c66e-4c5c-82cc-5d5268d43573
+   Case=LL_C04   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=2ef3d0b8-bd74-4d62-a23d-409f90ab80cb
+   Case=LL_C05   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=d828f477-16d9-410a-a1b8-b4fa5ceb6639
+   Case=LL_C06   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=178fde8d-cd9b-49c6-8106-75cf27ab3706
+   Case=LL_C07   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=a2902a9c-b12a-4061-8ae2-20bf24701407
+   Case=LL_C08   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=0581bd25-df5c-44d7-ae12-542c795e2306
+   Case=LL_C09   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=e0266e30-365c-49c8-8c7e-69f982471e36
+   Case=LL_C10   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=32e38cf4-8057-45df-9659-bf648c066ff3
+   Case=LL_C11   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=827c30e0-4070-42ec-9cd4-67c09b59c8ee
+   Case=LL_C12   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=14fc40a6-463a-4cd2-be7f-7987a63f63c1
+   Case=LL_C13   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=18b74e73-e155-4b67-a7bc-f54512df963f
+   Case=LL_C14   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=2f090f12-896f-49b3-ac86-214cfeb6db0d
+   Case=LL_C15   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=584a0eef-eef3-4052-95e5-d8caddd338c1
+   Case=LL_C16   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=ef035602-782c-49a5-be62-1b0fa413beec
+   Case=LL_C17   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=5ceb5407-8b5b-44fa-8cb4-3ef6b0fb3973
+   Case=LL_C18   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=6ef84936-f67b-4fc2-aa42-2d63518817f8
+   Case=LL_C19   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=fe8d20f3-7aae-42ca-8fd9-4383b94390de
+   Case=LL_C20   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=67c025d7-45ba-48a7-908b-e84935e96fa8
+   Case=LL_C21   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=f14863f5-b75b-4886-a56b-b330a5bc1979
+   Case=LL_C22   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=c6808841-49fc-41cd-897e-21abe5868d27
+   Case=LL_C23   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=43471471-4a51-484d-af7f-5f9c4e0f4cd3
+   Case=LL_C24   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=8207f234-daa4-4254-917f-78cd3084e368
+   Case=LL_T00   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=0b3ab88d-83e6-4bb6-bb89-06d61080b145
+   Case=LL_T01   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=094b4b59-441b-495a-b795-e4d0b6c6068b
+   Case=LL_T02   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=efb7d1d7-c3e0-4216-bdde-49dd580b7efb
+   Case=LL_T03   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=dfd005cc-6d7f-473d-8707-a061ebe3b64e
+   Case=LL_T04   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=021d8538-81fb-4b3e-906f-ab172e1b6bea
+   Case=LL_T05   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=312a3916-451e-4fcd-a086-995ba01acdf3
+   Case=LL_T06   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=9e9482a1-c3ca-4e71-918a-a7c620c8b064
+   Case=LL_T07   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=e79d37cd-e31a-4ad9-a310-4535d0c8b670
+   Case=LL_T08   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=9d2f344e-3f93-4ee6-9044-fe9563c1c681
+   Case=LL_T09   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=c4e59dd8-a5a4-4c23-8e82-d05d15c9002a
+   Case=LL_T10   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=abd9d3ed-fcdf-4323-ab34-e90197efd44d
+   Case=LL_T11   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=5f63c181-b3bb-4787-90c0-ac0ffc2f2015
+   Case=LL_T12   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=58f43843-a2d9-496a-b46a-f39a19fe0582
+   Case=LL_T13   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=eeea0d03-aa14-4c55-8940-471dd11a4f07
+   Case=LL_T14   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=cc4cedf2-7852-4b54-bb71-c2d8f6416ec2
+   Case=LL_T15   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=6ac36d0e-133c-40d6-942e-dd26bf4c0e00
+   Case=LL_T16   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=8b2f0e42-3670-43ed-b5ad-e7381a1ff998
+   Case=LL_T17   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=098c86e8-0f68-47aa-b81c-00c9a33b7e0d
+   Case=LL_T18   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=300d74b6-eae2-4d4a-9af3-af3f5fd208c0
+   Case=LL_T19   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=9f241992-309a-4e1b-83f0-1f51dde438b9
+   Case=LL_T20   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=ac0db718-9ff7-4a02-ae55-b3d06c543574
+   Case=LL_T21   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=a695a740-105f-49c3-862d-bd3801d1d9a7
+   Case=LL_T22   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=e6596a08-f111-4b77-8c16-a1cd8e31eb05
+   Case=LL_T23   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=ec18eff6-78d8-442c-8fab-a374cd67c77e
+   Case=LL_T24   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Live   DesActOpt="Prog Det"   DesignAct="Short-Term Composite"   AutoType=None   RunCase=Yes   GUID=b4666a50-9d33-4c84-a771-a52166f7326d
+   Case=NULO   Type=LinStatic   InitialCond=Zero   DesTypeOpt="Prog Det"   DesignType=Other   DesActOpt="Prog Det"   DesignAct=Other   AutoType=None   RunCase=Yes   GUID=ebd7ed17-5a37-4486-828f-0d285dd5f0bc
+ 
+TABLE:  "LOAD PATTERN DEFINITIONS"
+   LoadPat=DEAD   DesignType=Dead   SelfWtMult=0   GUID=13e3b267-58f1-4baa-a619-5eab0c304b07
+   LoadPat=DC   DesignType=Other   SelfWtMult=0   GUID=ba637c3d-04d7-47c4-b53c-573d638b0998
+   LoadPat=EH   DesignType=Other   SelfWtMult=0   GUID=44622942-f837-4986-bb0f-28a006d2a278
+   LoadPat=EV   DesignType=Other   SelfWtMult=0   GUID=ead9c8e1-3c92-4678-a71f-09f4f6cb8c99
+   LoadPat=LS   DesignType=Other   SelfWtMult=0   GUID=6023c450-6947-4ff7-a200-21d6b44f3d33
+   LoadPat=WA   DesignType=Other   SelfWtMult=0   GUID=bb11868f-9949-468f-820d-86c98929c3af
+   LoadPat=WA_ext   DesignType=Other   SelfWtMult=0   GUID=cc202f2d-fe38-408f-af67-5a5d759a666f
+   LoadPat=LL_C00   DesignType=Live   SelfWtMult=0   GUID=aa08512b-e29c-4fc1-904b-66e60cc0b8c1
+   LoadPat=LL_C01   DesignType=Live   SelfWtMult=0   GUID=a04e566c-d8fa-40b8-813a-d18749440a50
+   LoadPat=LL_C02   DesignType=Live   SelfWtMult=0   GUID=b7b4b044-7f16-4e33-8efe-1a3c108d33c2
+   LoadPat=LL_C03   DesignType=Live   SelfWtMult=0   GUID=2dce1846-2326-415b-863f-056976e67172
+   LoadPat=LL_C04   DesignType=Live   SelfWtMult=0   GUID=eadfb2cc-39d3-4ad2-bbfc-56191dd94a80
+   LoadPat=LL_C05   DesignType=Live   SelfWtMult=0   GUID=719e19ac-c808-44e3-8982-6a058102e814
+   LoadPat=LL_C06   DesignType=Live   SelfWtMult=0   GUID=21af7edc-0c30-49b0-b4cb-c5636bc8b1b9
+   LoadPat=LL_C07   DesignType=Live   SelfWtMult=0   GUID=3591fe53-2f8a-4846-b549-7b3e23d8c99b
+   LoadPat=LL_C08   DesignType=Live   SelfWtMult=0   GUID=fb2cad28-dcd1-4356-b327-88433a08a565
+   LoadPat=LL_C09   DesignType=Live   SelfWtMult=0   GUID=760fd296-d130-4485-918b-9335c7630d7c
+   LoadPat=LL_C10   DesignType=Live   SelfWtMult=0   GUID=ecd49704-ab04-4fc1-af4c-864116942ce5
+   LoadPat=LL_C11   DesignType=Live   SelfWtMult=0   GUID=86eb88b9-38f7-47e0-821b-ce4188ce7121
+   LoadPat=LL_C12   DesignType=Live   SelfWtMult=0   GUID=49391615-126b-43e0-a540-bb6438440fb3
+   LoadPat=LL_C13   DesignType=Live   SelfWtMult=0   GUID=fa748f13-7cf1-4635-8b72-fea1dfc61b35
+   LoadPat=LL_C14   DesignType=Live   SelfWtMult=0   GUID=6ba8eda9-015d-4dd3-b7f2-9a6bce6a9a6f
+   LoadPat=LL_C15   DesignType=Live   SelfWtMult=0   GUID=8cb019c5-d232-4148-9a9e-2de37ae910b1
+   LoadPat=LL_C16   DesignType=Live   SelfWtMult=0   GUID=6d388aac-024f-44c0-825c-8d5ebcfb7489
+   LoadPat=LL_C17   DesignType=Live   SelfWtMult=0   GUID=ca54eb09-57f1-4fee-9f23-bd0ee0aafb4c
+   LoadPat=LL_C18   DesignType=Live   SelfWtMult=0   GUID=589d5741-e8af-4801-a53d-d2c6cace581e
+   LoadPat=LL_C19   DesignType=Live   SelfWtMult=0   GUID=ca0bbfe7-347c-4651-9d73-0c09c1fb85b4
+   LoadPat=LL_C20   DesignType=Live   SelfWtMult=0   GUID=f0b8487e-0cc4-4e4d-be43-2d0cb42bfae6
+   LoadPat=LL_C21   DesignType=Live   SelfWtMult=0   GUID=14670e57-ea33-4edc-b76d-393f9c9ea069
+   LoadPat=LL_C22   DesignType=Live   SelfWtMult=0   GUID=49057f60-7f85-47aa-9e9f-9c8e889faae9
+   LoadPat=LL_C23   DesignType=Live   SelfWtMult=0   GUID=f8479ea5-69e9-4a76-8f55-e002492da4b9
+   LoadPat=LL_C24   DesignType=Live   SelfWtMult=0   GUID=97932717-48b5-47da-8030-89f65da83b8d
+   LoadPat=LL_T00   DesignType=Live   SelfWtMult=0   GUID=55615f6e-feb7-4572-99e0-9b370609dcb1
+   LoadPat=LL_T01   DesignType=Live   SelfWtMult=0   GUID=d9242dc9-68cf-435f-89a1-2498de700bb6
+   LoadPat=LL_T02   DesignType=Live   SelfWtMult=0   GUID=4d823f9d-aab1-4a9d-8035-0d1daf70fe9d
+   LoadPat=LL_T03   DesignType=Live   SelfWtMult=0   GUID=ecf61bd8-7b90-4293-942c-c41385f6618e
+   LoadPat=LL_T04   DesignType=Live   SelfWtMult=0   GUID=8542b9e6-7e95-4bb9-a6c7-b23ab271574c
+   LoadPat=LL_T05   DesignType=Live   SelfWtMult=0   GUID=84c4bb50-2059-488f-9c53-fe864984b9f5
+   LoadPat=LL_T06   DesignType=Live   SelfWtMult=0   GUID=a970a8d2-21e6-4897-9f1b-8214e8745f39
+   LoadPat=LL_T07   DesignType=Live   SelfWtMult=0   GUID=a54c4a5f-0cea-4329-94b5-708effc6f829
+   LoadPat=LL_T08   DesignType=Live   SelfWtMult=0   GUID=aed8c063-235a-49f7-a46b-d60f2d3321aa
+   LoadPat=LL_T09   DesignType=Live   SelfWtMult=0   GUID=ed500f48-7bad-4c10-8082-f16413ddb374
+   LoadPat=LL_T10   DesignType=Live   SelfWtMult=0   GUID=0560da0a-4422-4c2e-8c12-80eb71967aa1
+   LoadPat=LL_T11   DesignType=Live   SelfWtMult=0   GUID=06f93370-e768-4125-8f41-d7dae2fc21f0
+   LoadPat=LL_T12   DesignType=Live   SelfWtMult=0   GUID=bbab0145-07d0-4bf1-a940-7d64e5acd1c3
+   LoadPat=LL_T13   DesignType=Live   SelfWtMult=0   GUID=6da5d0ca-fe16-4477-9967-1d09c808db91
+   LoadPat=LL_T14   DesignType=Live   SelfWtMult=0   GUID=b1e1e08e-2106-468a-9202-a686a310a25d
+   LoadPat=LL_T15   DesignType=Live   SelfWtMult=0   GUID=ffdfeea0-5645-4155-886a-b22d71ed3663
+   LoadPat=LL_T16   DesignType=Live   SelfWtMult=0   GUID=8921532d-4c5b-43db-ad22-0358fa8e4c02
+   LoadPat=LL_T17   DesignType=Live   SelfWtMult=0   GUID=72d4776d-a8af-44ea-bfdc-23d0c80e1b14
+   LoadPat=LL_T18   DesignType=Live   SelfWtMult=0   GUID=001121e0-ba8e-4dfb-9398-ea911e95fed7
+   LoadPat=LL_T19   DesignType=Live   SelfWtMult=0   GUID=6ad031da-7b21-4b30-99c2-8d9691d8abe9
+   LoadPat=LL_T20   DesignType=Live   SelfWtMult=0   GUID=cc3e47c4-2973-4e94-8656-d1c56c04eb44
+   LoadPat=LL_T21   DesignType=Live   SelfWtMult=0   GUID=5563fee6-27f4-45f2-9b0c-004743e641a7
+   LoadPat=LL_T22   DesignType=Live   SelfWtMult=0   GUID=1244d597-fff5-4b2d-9f81-0f517af31fd1
+   LoadPat=LL_T23   DesignType=Live   SelfWtMult=0   GUID=1517a9fa-0340-420e-a7c3-16ddb23c59e0
+   LoadPat=LL_T24   DesignType=Live   SelfWtMult=0   GUID=5d1e6318-cd9b-4f65-a129-54701c5c64a1
+   LoadPat=NULO   DesignType=Other   SelfWtMult=0   GUID=5c723e4d-f682-436d-bc9c-971697c0af00
+ 
+TABLE:  "MASS SOURCE"
+   MassSource=MSSSRC1   Elements=Yes   Masses=Yes   Loads=No   IsDefault=Yes
+ 
+TABLE:  "MATERIAL PROPERTIES 01 - GENERAL"
+   Material=4000Psi   Type=Concrete   Grade="f'c 4000 psi"   SymType=Isotropic   TempDepend=No   Color=Blue   GUID=2555f3fe-01be-4112-b796-8be853174835   Notes="Customary f'c 4000 psi 5/12/2026 13:24:27"
+   Material=A615G60   Type=Rebar   SymType=Uniaxial   TempDepend=No   Color=Cyan
+   Material=A992Fy50   Type=Steel   Grade="Grade 50"   SymType=Isotropic   TempDepend=No   Color=Gray8Dark   Notes="ASTM A992 Grade 50 5/12/2026 13:24:27"
+   Material=CONCRETO   Type=Concrete   SymType=Isotropic   TempDepend=No   Color=Green
+ 
+TABLE:  "MATERIAL PROPERTIES 02 - BASIC MECHANICAL PROPERTIES"
+   Material=4000Psi   UnitWeight=23.5631216161854   UnitMass=2.40276960558926   E1=24855578.0600518   G12=10356490.8583549   U12=0.2   A1=9.89999952793124E-06
+   Material=A615G60   UnitWeight=76.9728639422648   UnitMass=7.84904737995992   E1=200000000   A1=1.17E-05
+   Material=A992Fy50   UnitWeight=76.9728639422648   UnitMass=7.84904737995992   E1=199947978.795958   G12=76903068.767676   U12=0.3   A1=1.16999994421006E-05
+   Material=CONCRETO   UnitWeight=0   UnitMass=0   E1=31812583.1777   G12=13255242.9907083   U12=0.2   A1=9.9E-06
+ 
+TABLE:  "MATERIAL PROPERTIES 03A - STEEL DATA"
+   Material=A992Fy50   Fy=344737.894475789   Fu=448159.262818526   EffFy=379211.683923368   EffFu=492975.189100378   SSCurveOpt=Simple   SSHysType=Kinematic   SHard=0.015   SMax=0.11   SRup=0.17   FinalSlope=-0.1   CoupModType="Von Mises"
+ 
+TABLE:  "MATERIAL PROPERTIES 03B - CONCRETE DATA"
+   Material=4000Psi   Fc=27579.0315580631   eFc=27579.0315580631   LtWtConc=No   SSCurveOpt=Mander   SSHysType=Takeda   SFc=0.00221914   SCap=0.005   FinalSlope=-0.1   FAngle=0   DAngle=0   CoupModType="Modified Darwin-Pecknold"
+   Material=CONCRETO   Fc=35000   eFc=35000   LtWtConc=No   SSCurveOpt=Simple   SSHysType=Takeda   SFc=0.002219   SCap=0.005   FinalSlope=0   FAngle=0   DAngle=0   CoupModType="Modified Darwin-Pecknold"
+ 
+TABLE:  "MATERIAL PROPERTIES 03E - REBAR DATA"
+   Material=A615G60   Fy=420000   Fu=630000   EffFy=462000   EffFu=693000   SSCurveOpt=Simple   SSHysType=Kinematic   SHard=0.01   SCap=0.09   FinalSlope=0   UseCTDef=No   CoupModType="Von Mises"
+ 
+TABLE:  "MATERIAL PROPERTIES 03J - COUPLED NONLINEAR VON MISES DATA"
+   Material=A615G60   YieldStress=462000   LinIsoHard=No   LinKinHard=No   NLIsoSaHard=No
+   Material=A992Fy50   YieldStress=379211.683923368   LinIsoHard=No   LinKinHard=No   NLIsoSaHard=No
+ 
+TABLE:  "MATERIAL PROPERTIES 06 - DAMPING PARAMETERS"
+   Material=4000Psi   ModalRatio=0   VisMass=0   VisStiff=0   HysMass=0   HysStiff=0
+   Material=A615G60   ModalRatio=0   VisMass=0   VisStiff=0   HysMass=0   HysStiff=0
+   Material=A992Fy50   ModalRatio=0   VisMass=0   VisStiff=0   HysMass=0   HysStiff=0
+   Material=CONCRETO   ModalRatio=0   VisMass=0   VisStiff=0   HysMass=0   HysStiff=0
+ 
+TABLE:  "MATERIAL PROPERTIES 09 - ACCEPTANCE CRITERIA"
+   Material=4000Psi   IOTens=0.01   LSTens=0.02   CPTens=0.05   IOComp=-0.003   LSComp=-0.006   CPComp=-0.015   IgnoreTens=Yes
+   Material=A615G60   IOTens=0.01   LSTens=0.02   CPTens=0.05   IOComp=-0.005   LSComp=-0.01   CPComp=-0.02
+   Material=A992Fy50   IOTens=0.01   LSTens=0.02   CPTens=0.05   IOComp=-0.005   LSComp=-0.01   CPComp=-0.02
+   Material=CONCRETO   IOTens=0.01   LSTens=0.02   CPTens=0.05   IOComp=-0.003   LSComp=-0.006   CPComp=-0.015   IgnoreTens=Yes
+ 
+TABLE:  "OPTIONS - COLORS - DISPLAY"
+   DeviceType=Screen   Points=Blue   LinesFrame=Blue   LinesFrmDL=Blue   LinesCable=Green   LinesTendon=Green   SpringLinks=Green   Restraints=Green   Releases=Green   Axes=Cyan   Text=Black   ShadowLines=Gray8Dark   GuideLines=Gray8Dark _
+        Highlight=Red   Selection=10504778   AreaFillBot=Red   AreaFillTop=16744703   AreaFillSd=Red   AreaEdge=DarkRed   SolidF1=Red   SolidF2=Blue   SolidF3=Green   SolidF4=Yellow   SolidF5=White   SolidF6=Cyan   SolidEdge=DarkRed _
+        Floor=Gray4   Background=White   BGLowLeft=White   BGLowRight=White   BGUpRight=White   Darkness=0.5
+   DeviceType=Printer   Points=Gray8Dark   LinesFrame=Black   LinesFrmDL=Gray4   LinesCable=Black   LinesTendon=Black   SpringLinks=Gray8Dark   Restraints=Gray8Dark   Releases=Gray4   Axes=Black   Text=Black   ShadowLines=Gray4 _
+        GuideLines=Gray4   Highlight=Black   Selection=Black   AreaFillBot=Gray4   AreaFillTop=Gray8Dark   AreaFillSd=Gray4   AreaEdge=Black   SolidF1=Gray1Light   SolidF2=Gray2   SolidF3=Gray3   SolidF4=Gray4   SolidF5=Gray5 _
+        SolidF6=Gray6   SolidEdge=Black   Floor=Gray4   Background=White   BGLowLeft=White   BGLowRight=White   BGUpRight=White   Darkness=0.5
+   DeviceType="Color Printer"   Points=Blue   LinesFrame=Blue   LinesFrmDL=Blue   LinesCable=Green   LinesTendon=Green   SpringLinks=Green   Restraints=Green   Releases=Green   Axes=Cyan   Text=Black   ShadowLines=Gray8Dark _
+        GuideLines=Gray8Dark   Highlight=Red   Selection=10504778   AreaFillBot=Red   AreaFillTop=16744703   AreaFillSd=Red   AreaEdge=DarkRed   SolidF1=Red   SolidF2=Blue   SolidF3=Green   SolidF4=Yellow   SolidF5=White   SolidF6=Cyan _
+        SolidEdge=DarkRed   Floor=Gray4   Background=White   BGLowLeft=White   BGLowRight=White   BGUpRight=White   Darkness=0.5
+ 
+TABLE:  "OPTIONS - COLORS - OUTPUT"
+   DeviceType=Screen   Contour1=13107400   Contour2=6553828   Contour3=Red   Contour4=16639   Contour5=Orange   Contour6=43775   Contour7=54527   Contour8=Yellow   Contour9=65408   Contour10=Green   Contour11=8453888   Contour12=Cyan _
+        Contour13=16755200   Contour14=16733440   Contour15=Blue   Transpare=0   Ratio1=Cyan   Ratio2=Green   Ratio3=Yellow   Ratio4=Orange   Ratio5=Red   RatioNotD=Gray4   RatioNotC=Red   RatioVal1=0.5   RatioVal2=0.7   RatioVal3=0.9 _
+        RatioVal4=1   DFillPos=Blue   DFillNeg=Red   DFillRPos=Green   DFillRNeg=Green
+   DeviceType=Printer   Contour1=Black   Contour2=3158064   Contour3=4210752   Contour4=5263440   Contour5=6316128   Contour6=7368816   Contour7=Gray8Dark   Contour8=Gray7   Contour9=Gray6   Contour10=Gray5   Contour11=Gray4 _
+        Contour12=Gray3   Contour13=Gray2   Contour14=Gray1Light   Contour15=White   Transpare=0   Ratio1=Gray2   Ratio2=Gray4   Ratio3=Gray8Dark   Ratio4=4210752   Ratio5=Black   RatioNotD=Gray4   RatioNotC=Black   RatioVal1=0.5 _
+        RatioVal2=0.7   RatioVal3=0.9   RatioVal4=1   DFillPos=Gray8Dark   DFillNeg=Gray8Dark   DFillRPos=4210752   DFillRNeg=4210752
+   DeviceType="Color Printer"   Contour1=13107400   Contour2=6553828   Contour3=Red   Contour4=16639   Contour5=Orange   Contour6=43775   Contour7=54527   Contour8=Yellow   Contour9=65408   Contour10=Green   Contour11=8453888 _
+        Contour12=Cyan   Contour13=16755200   Contour14=16733440   Contour15=Blue   Transpare=0   Ratio1=Cyan   Ratio2=Green   Ratio3=Yellow   Ratio4=Orange   Ratio5=Red   RatioNotD=Gray4   RatioNotC=Red   RatioVal1=0.5   RatioVal2=0.7 _
+        RatioVal3=0.9   RatioVal4=1   DFillPos=Blue   DFillNeg=Red   DFillRPos=Green   DFillRNeg=Green
+ 
+TABLE:  "OVERWRITES - CONCRETE DESIGN - AASHTO CONCRETE 07"
+   Frame=losa_superior_1__000   DesignSect="Program Determined"   RLLF=0   XLMajor=0   XLMinor=0
+   Frame=losa_superior_1__001   DesignSect="Program Determined"   RLLF=0   XLMajor=0   XLMinor=0
+   Frame=losa_superior_1__002   DesignSect="Program Determined"   RLLF=0   XLMajor=0   XLMinor=0
+   Frame=losa_superior_1__003   DesignSect="Program Determined"   RLLF=0   XLMajor=0   XLMinor=0
+   Frame=losa_inferior_1__000   DesignSect="Program Determined"   RLLF=0   XLMajor=0   XLMinor=0
+   Frame=losa_inferior_1__001   DesignSect="Program Determined"   RLLF=0   XLMajor=0   XLMinor=0
+   Frame=losa_inferior_1__002   DesignSect="Program Determined"   RLLF=0   XLMajor=0   XLMinor=0
+   Frame=losa_inferior_1__003   DesignSect="Program Determined"   RLLF=0   XLMajor=0   XLMinor=0
+   Frame=pared_0__000   DesignSect="Program Determined"   RLLF=0   XLMajor=0   XLMinor=0
+   Frame=pared_0__001   DesignSect="Program Determined"   RLLF=0   XLMajor=0   XLMinor=0
+   Frame=pared_0__002   DesignSect="Program Determined"   RLLF=0   XLMajor=0   XLMinor=0
+   Frame=pared_0__003   DesignSect="Program Determined"   RLLF=0   XLMajor=0   XLMinor=0
+   Frame=pared_1__000   DesignSect="Program Determined"   RLLF=0   XLMajor=0   XLMinor=0
+   Frame=pared_1__001   DesignSect="Program Determined"   RLLF=0   XLMajor=0   XLMinor=0
+   Frame=pared_1__002   DesignSect="Program Determined"   RLLF=0   XLMajor=0   XLMinor=0
+   Frame=pared_1__003   DesignSect="Program Determined"   RLLF=0   XLMajor=0   XLMinor=0
+ 
+TABLE:  "PREFERENCES - ALUMINUM DESIGN - AA 2015"
+   THDesign=Envelopes   SRatioLimit=1   Provision=LRFD   LatFact=1.33333333333333   UseLatFact=No   Bridge=No   PhiTy=0.9   PhiTr=0.75   PhiC=0.9   PhiBo=0.9   PhiBr=0.75   PhiVo=0.9   PhiVr=0.75
+ 
+TABLE:  "PREFERENCES - COLD FORMED DESIGN - AISI-16"
+   THDesign=Envelopes   FrameType="Braced Frame"   SRatioLimit=1   SOMethod="General 2nd Order"   Provision=LRFD   LatFact=1.33333333333333   UseLatFact=No   PhiTy=0.9   PhiTr=0.75   PhiC=0.85   PhiB=0.9   PhiBPipe=0.95   PhiV=0.95
+ 
+TABLE:  "PREFERENCES - CONCRETE DESIGN - AASHTO CONCRETE 07"
+   THDesign=Envelopes   NumCurves=24   NumPoints=11   MinEccen=Yes   PatLLF=0.75   UFLimit=0.95   Zone="Zone 4"
+ 
+TABLE:  "PREFERENCES - CONCRETE SHELL DESIGN - EUROCODE 2-2004"
+   Country="CEN Default"   GammaS=1.15   GammaC=1.5   AlphaCC=1   AlphaCT=1   CrackCond="Program Determined"   ShrDesMet="Method 1"   CotTheta=1
+ 
+TABLE:  "PREFERENCES - DIMENSIONAL"
+   MergeTol=0.001   FineGrid=0.25   Nudge=0.25   SelectTol=3   SnapTol=12   SLineThick=2   PLineThick=4   MaxFont=8   MinFont=3   AutoZoom=10   ShrinkFact=70   TextFileLen=240
+ 
+TABLE:  "PREFERENCES - STEEL DESIGN - AISC 360-16"
+   THDesign=Envelopes   FrameType=SMF   PatLLF=0.75   SRatioLimit=0.95   MaxIter=1   SDC=D   SeisCode=No   SeisLoad=No   ImpFactor=1   SystemRho=1   SystemSds=0.5   SystemR=8   SystemCd=5.5   Omega0=3   Provision=LRFD _
+        AMethod="Direct Analysis"   SOMethod="General 2nd Order"   SRMethod="Tau-b Fixed"   NLCoeff=0.002   PhiB=0.9   PhiC=0.9   PhiTY=0.9   PhiTF=0.75   PhiV=0.9   PhiVRolledI=1   PhiVT=0.9   PlugWeld=Yes   HSSWelding=ERW   HSSReduceT=No _
+        CheckDefl=No   DLRat=120   SDLAndLLRat=120   LLRat=360   TotalRat=240   NetRat=240
+ 
+TABLE:  "PROGRAM CONTROL"
+   ProgramName=SAP2000   Version=24.2.0   CurrUnits="KN, m, C"   SteelCode="AISC 360-16"   ConcCode="AASHTO Concrete 07"   AlumCode="AA 2015"   ColdCode=AISI-16   RegenHinge=Yes
+ 
+TABLE:  "PROJECT INFORMATION"
+   Item="Company Name"
+   Item="Client Name"
+   Item="Project Name"
+   Item="Project Number"
+   Item="Model Name"
+   Item="Model Description"
+   Item="Revision Number"
+   Item="Frame Type"
+   Item=Engineer
+   Item=Checker
+   Item=Supervisor
+   Item="Issue Code"
+   Item="Design Code"
+ 
+TABLE:  "REBAR SIZES"
+   RebarID=#2   Area=3.2258E-05   Diameter=0.00635
+   RebarID=#3   Area=7.09675996154547E-05   Diameter=0.009525
+   RebarID=#4   Area=0.000129032001922727   Diameter=0.0127
+   RebarID=#5   Area=0.000199999601538181   Diameter=0.015875
+   RebarID=#6   Area=0.000283870398461819   Diameter=0.01905
+   RebarID=#7   Area=0.000387096015381813   Diameter=0.022225
+   RebarID=#8   Area=0.000509676413843632   Diameter=0.0254
+   RebarID=#9   Area=0.00064516   Diameter=0.0286512005329132
+   RebarID=#10   Area=0.00081935318769455   Diameter=0.0322579995155334
+   RebarID=#11   Area=0.00100644956308365   Diameter=0.0358139991521835
+   RebarID=#14   Area=0.00145161   Diameter=0.0430021989583969
+   RebarID=#18   Area=0.00258064   Diameter=0.0573277992248535
+   RebarID=10M   Area=0.000100000002655387   Diameter=0.011300000667572
+   RebarID=15M   Area=0.000200000005310774   Diameter=0.0159999999403954
+   RebarID=20M   Area=0.000300000017579794   Diameter=0.0194999997854233
+   RebarID=25M   Area=0.000500000022890568   Diameter=0.0252000016093254
+   RebarID=30M   Area=0.000700000008974075   Diameter=0.0299000008821487
+   RebarID=35M   Area=0.00100000004578114   Diameter=0.0357000011444092
+   RebarID=45M   Area=0.00150000010712624   Diameter=0.0437000003576279
+   RebarID=55M   Area=0.00250000007599831   Diameter=0.0564000033855438
+   RebarID=6d   Area=2.83000004149973E-05   Diameter=0.006000000166893
+   RebarID=8d   Area=5.02999995571375E-05   Diameter=0.00799999997019768
+   RebarID=10d   Area=7.85000013634562E-05   Diameter=0.00999999977350235
+   RebarID=12d   Area=0.000113000009249449   Diameter=0.012000000333786
+   RebarID=14d   Area=0.000154000010818839   Diameter=0.0140000008940697
+   RebarID=16d   Area=0.000201000015431643   Diameter=0.0159999999403954
+   RebarID=20d   Area=0.000314000005453825   Diameter=0.0199999995470047
+   RebarID=25d   Area=0.000491000008711815   Diameter=0.0250000001907349
+   RebarID=26d   Area=0.000531000029001236   Diameter=0.0259999997138977
+   RebarID=28d   Area=0.000616000043275356   Diameter=0.0280000017881393
+   RebarID=N12   Area=0.000113000009249449   Diameter=0.012000000333786
+   RebarID=N16   Area=0.000201000015431643   Diameter=0.0159999999403954
+   RebarID=N20   Area=0.000314000005453825   Diameter=0.0199999995470047
+   RebarID=N24   Area=0.000452000036997795   Diameter=0.024000000667572
+   RebarID=N28   Area=0.000616000043275356   Diameter=0.0280000017881393
+   RebarID=N32   Area=0.00080400006172657   Diameter=0.0319999998807907
+   RebarID=N36   Area=0.00102000001747131   Diameter=0.036000001001358
+ 
+END TABLE DATA

@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **423** fichas del documento (`88` cerradas, `159` abiertas/parciales, `176` diferidas/declaradas).
+> Tabla derivada automáticamente de las **426** fichas del documento (`90` cerradas, `159` abiertas/parciales, `177` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -487,6 +487,9 @@ registro.
 | SUITE-01 | Los dos anexos más lentos reparten sus corridas en procesos | cerrada |
 | TPE-01 | El tránsito por el embalse al pie del terraplén es un [A] de perfil sin declarar: con él, la sección se elige con el caudal que sale | abierta / parcial |
 | HMS-01 | Almacenamiento aguas arriba del terraplén: criterio declarable para reducir el caudal que pasa por la obra — IMPLEMENTADA en el #54 (tránsito por el embalse, ficha TPE-01) | cerrada |
+| VE-EST-01 | El cortante del pórtico sumaba el \|V\| de cada caso — CERRADA por el #52 (cortante con signo) | cerrada |
+| VE-EST-02 | La reacción lineal del suelo bajo el marco frente a Winkler — CERRADA por el #56 (losa inferior sobre resortes y envolvente) | cerrada |
+| VE-EST-03 | La estabilidad del cabezal en ASD queda por debajo de GEO5: cuatro decisiones del lado seguro | diferida / declarada |
 
 ---
 
@@ -10947,3 +10950,89 @@ impreso que no es de cálculo: la huella de los criterios.
 - **Qué haría falta:** nada en esta ficha; lo pendiente del tránsito (si pasa al
   diseño y la cota de afectación de cada predio) vive en TPE-01.
 - **Dónde vive:** `src/modulos/MH_hidrologia.py::transitar_por_embalse`
+
+# Parte LXVII — Lo que la validación estructural externa (SAP2000 y GEO5) dejó escrito
+
+La validación del marco contra SAP2000 24.2 (`docs/validacion_estructural.md`,
+generador `tests/apoyo/validacion_estructural.py`) reprodujo el análisis del
+pórtico sin diferencia en los momentos (modelo igual a la app) y encontró dos
+cosas que no eran defectos del análisis sino del criterio; la del cabezal
+contra GEO5 2026 reprodujo la tensión en la base y el empuje total y dejó una
+tercera. Las dos del marco ya las cerró `main` (#52 y #56); la del cabezal
+sigue diferida.
+
+## VE-EST-01 · El cortante del pórtico sumaba el |V| de cada caso — CERRADA por el #52 (cortante con signo)
+
+- **Cerrado (#52, cortante con signo):** antes cada combinación sumaba
+  `factor · |V|` de cada caso y `f_LL · |V|` de la envolvente de la carga
+  viva; SAP2000 combina con signo, y en el modelo igual la V_u de la app
+  quedaba por encima en 14 de las 24 secciones de 1+100 y D1 (hasta 46 % en
+  el centro de las paredes, 1 a 2 % en los bordes de las losas inferiores).
+  Desde el #52 cada combinación suma con signo el V de cada caso en los ejes
+  locales del miembro, con la carga viva en cada posición o ausente, y toma
+  el mayor valor absoluto (AASHTO 1.3.2.1). Con `main` unido,
+  `docs/validacion_estructural.md` dice «coincide» en las 24 V_u (diferencia
+  máxima 2.6e-5) y `tests/test_validacion_estructural.py` lo exige con la
+  tolerancia del modelo igual (0.5 %).
+- **Por qué se cierra:** era lo que esta ficha pedía (combinar con signo,
+  repetir la línea base y ver «coincide» en V_u); el #52 lo hizo con su
+  propia prueba contra estas mismas lecturas de SAP2000
+  (`tests/test_cortante_con_signo.py`).
+- **Qué haría falta:** nada.
+- **Dónde vive:** `src/modulos/M8_estructural.py::_esfuerzos_con_signo`
+
+## VE-EST-02 · La reacción lineal del suelo bajo el marco frente a Winkler — CERRADA por el #56 (losa inferior sobre resortes y envolvente)
+
+- **Cerrado (#56, paso 5):** la app solo repartía la reacción del suelo
+  LINEAL bajo la losa inferior (`_reaccion_del_suelo`, como MnDOT §12.5).
+  SAP2000 sobre resortes (ks = 10, 30 y 100 MN/m³) la concentra bajo las
+  paredes: con ks = 30, en D1 la losa inferior bajaba 7 a 8 % y subían la
+  esquina superior 1.7 % y el centro de las paredes 4.7 %; con ks = 100,
+  hasta 24 % y 13 %. Desde el #56 el pórtico puede apoyarse en resortes de
+  Winkler (`ApoyoWinkler`, con el k bajo y el k alto de la Figura 14.1 del
+  Manual de Suelos a partir del CBR) y el criterio `reaccion_suelo_portico`
+  [A] decide el apoyo; su valor de archivo, «envolvente», arma con la
+  envolvente de la reacción lineal y de los dos resortes. El modelo se
+  contrastó con estas corridas de SAP2000 (`tests/test_winkler_portico.py`,
+  `tests/fixtures/validacion_estructural/winkler_sap2000.json`).
+- **Por qué se cierra:** es la segunda salida que pedía la ficha (la
+  envolvente de las dos hipótesis en el armado, con un `[A]` y su
+  sensibilidad). La validación sigue fijando «rigida» para comparar el
+  modelo igual, y el barrido de ks queda como medida de la hipótesis.
+- **Qué haría falta:** nada en esta ficha. Si el EMS trae un módulo de
+  reacción medido, entra por el CBR o por el k de `ApoyoWinkler`.
+- **Dónde vive:** `src/modulos/M8_estructural.py::ApoyoWinkler`
+
+## VE-EST-03 · La estabilidad del cabezal en ASD queda por debajo de GEO5: cuatro decisiones del lado seguro
+
+- **Qué se difirió:** GEO5 2026 (Muro en voladizo, factores de seguridad) con
+  el mismo muro, el mismo suelo y la misma sobrecarga da, en el cabezal de
+  salida y la franja del arranque del alero de 1+100 y D1, la MISMA tensión
+  en la base (±3 %) y el mismo empuje total (≤ 2 %), pero FS al vuelco y al
+  deslizamiento entre 1.4 y 2.6 veces los de la app (1+100 cabezal: 4.75 y
+  2.72 frente a 2.95 y 1.83; D1 alero: 11.69 y 5.29 frente a 4.46 y 3.77).
+  La diferencia sale de cuatro decisiones de `cargas_del_cabezal` y
+  `combinaciones_de_estabilidad`, todas del lado seguro: (1) en volteo y
+  deslizamiento la sobrecarga viva sobre el talón no estabiliza (`LS_v = 0`;
+  GEO5 la cuenta: sin ella sus FS bajan a 3.99 y 2.30 en 1+100); (2) el
+  empuje sobre el plano virtual vertical va con delta = 22.78°, el de la cara
+  del muro, donde GEO5 usa unos 32°; (3) la sobrecarga empuja como K_A·q·h
+  horizontal en toda la altura del plano (13.3 kN/m en 1+100 frente a 10.6
+  inclinados en GEO5); (4) con el freático sobre la base (D1) la app empuja
+  con el agua del trasdós (13.5 kN/m) sin restar la de delante, que con el
+  mismo nivel a los dos lados la anula. La B mínima de GEO5 es menor que la
+  de la app en los cuatro muros (1.35, 1.05, 2.63 y 2.03 m frente a 2.15,
+  2.65, 4.73 y 6.33): la B de la app cumple en GEO5 y la fija LRFD o el sismo.
+- **Por qué:** (1) es la práctica de AASHTO (C11.5.6, figura de las cargas
+  de un muro en voladizo: la sobrecarga viva sobre el talón no se cuenta como
+  resistente); (2) a (4) son simplificaciones conservadoras. Ninguna mueve la
+  B de la iteración 16, que decide el marco LRFD o el sismo, no el ASD.
+- **Qué haría falta:** si el dueño quiere el ASD menos conservador: (2) la
+  inclinación del empuje sobre el plano virtual como la de la cuña de Culmann
+  (o beta, AASHTO C3.11.5.3); (3) la sobrecarga con su componente vertical;
+  (4) el agua de delante como empuje favorable cuando el nivel de delante es
+  el de diseño (no en el desembalse rápido). (1) se queda. Repetir la línea
+  base y `docs/validacion_estructural.md`. Decisión del autor (2026-12-06):
+  queda diferida; el análisis [3] de GEO5 que copie los supuestos de la app
+  se hará después de la corrida definitiva.
+- **Dónde vive:** `src/modulos/M9_cabezal/estabilidad_cargas.py::combinaciones_de_estabilidad`
