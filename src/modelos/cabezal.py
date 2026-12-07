@@ -332,8 +332,19 @@ class LosaDeEntrega:
     paquete losa + relleno granular -- y no en la cara superior de la losa
     (correcciones de T-7a, H3). El terreno es el MISMO del desplante del
     cabezal de ese extremo (`ExtremoDelConducto.cota_pie`): una referencia
-    por extremo para el desplante, la losa y el dentellon. La cota de la cara
-    superior de la losa no la fija este predimensionamiento.
+    por extremo para el desplante, la losa y el dentellon.
+
+    --- segunda auditoria Fable (M-07) --- LA CARA SUPERIOR DE LA LOSA QUEDA
+    EN LA SOLERA de ese extremo (`cota_cara_superior` = `ExtremoDelConducto.
+    cota_solera`): el agua entra y sale por la boca sin escalon. Hasta aqui
+    esa cota no se fijaba y el metrado leia el terreno como la cara inferior
+    de la losa, lo que con el terreno a la cota de la solera (las entradas de
+    la corrida) la dejaba 0.30 m sobre la boca. Con la cara superior en la
+    solera la losa entra en el terreno (su cajeo se excava, 501) y el
+    dentellon, que baja desde el terreno hasta `cota_base_dentellon` (la
+    cota «0.80 min.» de la Lamina Nº 04, sin cambio), se cruza con ella: su
+    concreto propio es el que queda bajo la cara inferior de la losa
+    (`M12.renglones_losa_entrega`).
     """
 
     longitud: float                 # m - normal al cabezal, hacia el cauce
@@ -342,6 +353,7 @@ class LosaDeEntrega:
     ancho_dentellon: float          # m
     cota_terreno: float             # msnm - el pie del muro de ese extremo
     cota_base_dentellon: float      # msnm - cota_terreno - profundidad
+    cota_cara_superior: float       # msnm - la solera de ese extremo (M-07)
 
 
 @dataclass(frozen=True)

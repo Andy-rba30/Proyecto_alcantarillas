@@ -1546,10 +1546,14 @@ def predimensionar_cabezal(*, extremo: ExtremoDelConducto,
         prof_dent = prof_min
         texto_dent = (f"{prof_min:.2f} m de la Lamina Nº 04 [N→] bajo el "
                       "terreno del pie (sin socavacion entregada)")
+    # --- segunda auditoria Fable (M-07) --- la cara superior de la losa,
+    # en la solera del extremo: el agua pasa de la boca a la losa sin
+    # escalon. El dentellon sigue midiendose desde el terreno del pie.
     losa = LosaDeEntrega(longitud=largo_losa, espesor=e_losa,
                          profundidad_dentellon=prof_dent,
                          ancho_dentellon=ancho_dent, cota_terreno=terreno,
-                         cota_base_dentellon=terreno - prof_dent)
+                         cota_base_dentellon=terreno - prof_dent,
+                         cota_cara_superior=extremo.cota_solera)
     dims.append(_dim("longitud de la losa de entrega", largo_losa,
                      f"{reglas['fraccion_longitud_losa']:g}·D (regla "
                      "'fraccion_longitud_losa')", CRITERIO_GEOMETRIA, ll_decl))
@@ -2155,7 +2159,11 @@ def _pasos_del_extremo(*, geometria: GeometriaCabezal,
                 "mide desde el TERRENO al borde de la losa, como la cota "
                 "«0.80 min.» de la Lamina Nº 04 (de un aliviadero, aplicada "
                 "por analogia, [N→]), y no desde la cara superior de la "
-                "losa. " + NOTA_FORMULA_DEL_PROYECTO)))
+                "losa. La cara superior de la losa queda en la solera del "
+                f"extremo ({lo.cota_cara_superior:.3f} msnm; segunda "
+                "auditoria Fable, M-07): el agua pasa de la boca a la losa "
+                "sin escalon, y la losa entra en el terreno lo que su cara "
+                "inferior quede bajo el. " + NOTA_FORMULA_DEL_PROYECTO)))
     return tuple(pasos)
 
 

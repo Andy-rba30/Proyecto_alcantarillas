@@ -319,27 +319,65 @@ def test_sin_declarar_el_revestimiento_se_detiene():
 
 
 # ===========================================================================
-# Cierre C3: la losa de entrega y el dentellon no se cruzan
+# Cierre C3, corregido por la segunda auditoria Fable (M-07): la losa de
+# entrega tiene la cara superior en la solera y el dentellon la cruza
 # ===========================================================================
 
-def test_la_losa_y_el_dentellon_se_suman_sin_descuento():
+def _losa_en_la_solera(terreno, solera):
+    """El cabezal de prueba con la losa de entrada sobre `terreno` y la
+    cara superior en `solera`."""
+    cab = _cabezal()
+    lo = cab.entrada.losa
+    lo.cota_terreno, lo.cota_cara_superior = terreno, solera
+    lo.cota_base_dentellon = terreno - lo.profundidad_dentellon
+    return cab
+
+
+def test_con_el_terreno_en_la_solera_el_dentellon_es_b_d_por_h_d_menos_e():
     """
-    El dentellon se mide desde el terreno, que es la cara inferior de la
-    losa (convencion H3 de la Fase 9): V = e·A_losa + b_d·h_d·ancho, sin
-    restar b_d·e·ancho. Restarlo dejaria el dentellon de 0.80 m en 0.50 m,
-    bajo el minimo de la Lamina Nº 04.
+    Las entradas de la corrida: el terreno del pie a la cota de la solera.
+    La losa, con la cara superior en la solera, entra en el terreno su
+    espesor; el dentellon sigue bajando 0.80 m desde el terreno (la cota
+    «0.80 min.» de la Lamina Nº 04, que no cambia), y su concreto propio es
+    el que queda bajo la losa:
+
+        V = e·A_losa + b_d·(h_d - e)·ancho      cajeo = A_losa·e  (501)
+
+    Antes se sumaba b_d·h_d·ancho con la losa sobre el terreno: la losa
+    quedaba 0.30 m sobre la boca.
     """
+    cab = _losa_en_la_solera(100.0, 100.0)
     ca.establecer_valor_dinamico(M12.CRITERIO_CLASE_LOSA, "E")
     try:
-        renglones = M12.renglones_losa_entrega(cabezal=_cabezal())
+        renglones = M12.renglones_losa_entrega(cabezal=cab)
     finally:
         ca.quitar_valor_dinamico(M12.CRITERIO_CLASE_LOSA)
     entrada = next(r for r in renglones if "entrada" in r.elemento)
     # entrada sin aleros: ancho 1.8 en toda la losa de 1.5 m
-    esperado = 0.30 * 1.8 * 1.5 + 0.40 * 0.80 * 1.8
+    esperado = 0.30 * 1.8 * 1.5 + 0.40 * (0.80 - 0.30) * 1.8
     assert entrada.cantidad == pytest.approx(esperado, abs=TOL)
+    assert dict(entrada.desglose)["dentellon"] == pytest.approx(
+        0.40 * 0.50 * 1.8, abs=TOL)
     assert M12.NOTA_LOSA_Y_DENTELLON_SIN_CRUCE in \
         entrada.paso.nota_del_proyecto
+    assert M12.cortes_de_la_losa(cab.entrada.losa) == pytest.approx(
+        (0.30, 0.50, 0.50), abs=TOL)
+
+
+def test_el_cajeo_de_la_losa_va_a_la_excavacion_y_el_dentellon_debajo():
+    """Con el terreno en la solera: cajeo 1.8·1.5·0.30 = 0.81 m3 y la zanja
+    del dentellon bajo el, 0.4·1.8·0.50 = 0.36 m3; la zapata, 3.0·1.8·1.0.
+    Es lo mismo que la zanja de 0.80 m del dentellon de antes mas el cajeo
+    de la losa fuera del dentellon."""
+    cab = _losa_en_la_solera(100.0, 100.0)
+    r = {x.elemento: x for x in M12.renglones_excavacion(
+        punto=_punto(NF_profundidad_m=5.0), material=_material(),
+        seccion=SeccionCircular(D=D), celdas=1, espesor=T, cabezal=cab,
+        cota_solera_entrada=SOLERA_E, cota_solera_salida=SOLERA_S)}
+    seco = r["cimientos del cabezal de entrada, en seco"]
+    assert seco.cantidad == pytest.approx(5.40 + 0.81 + 0.36, abs=TOL)
+    assert seco.cantidad == pytest.approx(
+        5.40 + 0.4 * 1.8 * 0.80 + (1.8 * 1.5 - 0.4 * 1.8) * 0.30, abs=TOL)
 
 
 def test_sin_longitud_entre_cabezales_la_zanja_se_detiene_con_su_motivo():

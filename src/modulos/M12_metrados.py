@@ -303,6 +303,30 @@ def area_losa(g) -> float:
     return area
 
 
+def cortes_de_la_losa(losa) -> Tuple[float, float, float]:
+    """
+    --- segunda auditoria Fable (M-07) --- La losa de entrega frente al
+    terreno de su extremo, con la cara superior en la solera
+    (`LosaDeEntrega.cota_cara_superior`) y el dentellon medido desde el
+    terreno hasta `cota_base_dentellon` (Lamina Nº 04, «0.80 min.»):
+
+        d_c   = max(0, terreno - (solera - e))          cajeo de la losa
+        h_bajo = max(0, (solera - e) - base_dentellon)  dentellon bajo la losa
+        h_exc  = max(0, h_d - d_c)                      zanja del dentellon
+
+    d_c es lo que se excava bajo el terreno para alojar la losa (501); con
+    el terreno a la cota de la solera, d_c = e. h_bajo es el alto del
+    concreto PROPIO del dentellon, el que queda bajo la cara inferior de la
+    losa: con el terreno en la solera, h_d - e. h_exc es la zanja del
+    dentellon por debajo del fondo del cajeo. Devuelve (d_c, h_bajo, h_exc).
+    """
+    inferior = losa.cota_cara_superior - losa.espesor
+    d_c = max(0.0, losa.cota_terreno - inferior)
+    h_bajo = max(0.0, inferior - losa.cota_base_dentellon)
+    h_exc = max(0.0, losa.profundidad_dentellon - d_c)
+    return d_c, h_bajo, h_exc
+
+
 def area_exterior_del_conducto(seccion, espesor: float,
                                celdas: int) -> float:
     """El area que encierra la superficie exterior del conducto, con todas
@@ -488,7 +512,11 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
 
         zapata      (B + 2s)(L_c + 2s) · D_f
         aleros      (B_al + 2s)(L_i + 2s) · D_f, cada uno
-        dentellon   b_d · ancho de la losa en su borde · h_d
+        cajeo       A_losa · d_c  (la losa, con su cara superior en la
+                    solera; segunda auditoria Fable, M-07)
+        dentellon   b_d · ancho de la losa en su borde · (h_d - d_c)
+
+    (`cortes_de_la_losa`: d_c = max(0, terreno - (solera - e)).)
     """
     NF = punto.exigir("NF_profundidad_m")
     en_roca = _clasificacion_del_material(punto)
@@ -610,10 +638,17 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
                            A_al * D_agua))
         if g.losa is not None:
             lo = g.losa
+            # --- M-07 --- el cajeo de la losa (su cara superior en la
+            # solera) y, bajo el, la zanja del dentellon hasta su base.
+            d_c, _h_bajo, h_exc = cortes_de_la_losa(lo)
+            A_losa = area_losa(g)
+            if d_c > TOL_UMBRAL_NORMATIVO:
+                partes.append(("cajeo de la losa de entrega", A_losa * d_c,
+                               A_losa * max(0.0, d_c - NF)))
             A_dent = lo.ancho_dentellon * ancho_losa(g, lo.longitud)
-            partes.append(("dentellon de la losa",
-                           A_dent * lo.profundidad_dentellon,
-                           A_dent * max(0.0, lo.profundidad_dentellon - NF)))
+            partes.append(("dentellon de la losa", A_dent * h_exc,
+                           A_dent * max(0.0, lo.profundidad_dentellon
+                                        - max(NF, d_c))))
         V = sum(v for _p, v, _a in partes)
         V_agua = sum(a for _p, _v, a in partes)
         p = paso(
@@ -621,7 +656,8 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
             que=f"Metrado de la excavacion de los cimientos del cabezal de "
                 f"{extremo}",
             formula="V = Σ A_i · h_i;  zapata (B + 2s)(L_c + 2s)·D_f; aleros "
-                    "(B_al + 2s)(L_i + 2s)·D_f; dentellon b_d·ancho·h_d",
+                    "(B_al + 2s)(L_i + 2s)·D_f; cajeo de la losa A_losa·d_c; "
+                    "dentellon b_d·ancho·(h_d - d_c)",
             formula_cita_id="EG2013.501.09",
             sustitucion=(
                 _m("s", s, "m", s_origen),
@@ -1283,10 +1319,14 @@ def renglones_acero_portico(*, portico, cabezal, S: float
 # esa convencion los dos solidos son disjuntos, y restar el cruce dejaria el
 # dentellon en h_d - e, bajo el minimo de la lamina.
 NOTA_LOSA_Y_DENTELLON_SIN_CRUCE = (
-    "El dentellon se mide desde el terreno junto a el, que es la cara "
-    "inferior de la losa (convencion H3 de la Fase 9, la de la cota «0.80 "
-    "min.» de la Lamina Nº 04): la losa y el dentellon no se cruzan, y los "
-    "dos volumenes se suman sin descuento.")
+    "La cara superior de la losa queda en la solera del extremo (segunda "
+    "auditoria Fable, M-07: el agua pasa de la boca a la losa sin escalon). "
+    "El dentellon se sigue midiendo desde el terreno junto a el hasta su "
+    "base (convencion H3 de la Fase 9, la cota «0.80 min.» de la Lamina Nº "
+    "04): su concreto propio es el que queda bajo la cara inferior de la "
+    "losa, y el espesor de la losa que el cruza no se cuenta dos veces. Con "
+    "el terreno en la solera, V_dent = b_d·(h_d - e)·ancho. El cajeo de la "
+    "losa en el terreno va a la excavacion (501).")
 
 
 def renglones_losa_entrega(*, cabezal) -> Tuple[RenglonDeMetrado, ...]:
@@ -1294,10 +1334,15 @@ def renglones_losa_entrega(*, cabezal) -> Tuple[RenglonDeMetrado, ...]:
     El concreto de la losa de entrega y su dentellon (503.12), con la clase
     que declare 'clase_concreto_losa_entrega' [A]:
 
-        V = e_losa · A_losa + b_d · h_d · ancho(L_losa)
+        V = e_losa · A_losa + b_d · h_bajo · ancho(L_losa)
 
     A_losa es el area entre los aleros hasta la longitud de la losa
-    (`area_losa`).
+    (`area_losa`). --- segunda auditoria Fable (M-07) --- h_bajo es el alto
+    del dentellon bajo la cara inferior de la losa, que esta en la solera
+    (`cortes_de_la_losa`): h_d - e con el terreno a la cota de la solera.
+    Hasta aqui se sumaba b_d·h_d·ancho, con el terreno como cara inferior
+    de la losa: la losa quedaba sobre la boca y el dentellon contaba el
+    espesor de la losa dos veces cuando se cruzan.
     """
     losas = [(e, g) for e, g in _extremos(cabezal) if g.losa is not None]
     if not losas:
@@ -1310,12 +1355,15 @@ def renglones_losa_entrega(*, cabezal) -> Tuple[RenglonDeMetrado, ...]:
         A = area_losa(g)
         ancho_borde = ancho_losa(g, lo.longitud)
         V_losa = lo.espesor * A
-        V_dent = lo.ancho_dentellon * lo.profundidad_dentellon * ancho_borde
+        d_c, h_bajo, _h_exc = cortes_de_la_losa(lo)
+        V_dent = lo.ancho_dentellon * h_bajo * ancho_borde
+        sobre = (lo.cota_cara_superior - lo.espesor) - lo.cota_terreno
         p = paso(
             "F11.CONCRETO", codigo=f"{CODIGO_LOSA}.{extremo[0]}",
             que=f"Metrado del concreto de la losa de entrega y el dentellon "
                 f"del cabezal de {extremo}",
-            formula="V = e_losa·A_losa + b_d·h_d·ancho(L_losa)",
+            formula=("V = e_losa·A_losa + b_d·h_bajo·ancho(L_losa); "
+                     "h_bajo = (solera - e_losa) - base del dentellon"),
             formula_cita_id="EG2013.503.12",
             sustitucion=(
                 _m("L_losa / e_losa", f"{lo.longitud:.3f} / "
@@ -1325,7 +1373,13 @@ def renglones_losa_entrega(*, cabezal) -> Tuple[RenglonDeMetrado, ...]:
                    "libre, donde corre el dentellon"),
                 _m("b_d / h_d", f"{lo.ancho_dentellon:.3f} / "
                    f"{lo.profundidad_dentellon:.3f}", "m", "dentellon "
-                   "(Fase 9)"),
+                   "(Fase 9), h_d desde el terreno"),
+                _m("solera / terreno / base", f"{lo.cota_cara_superior:.3f} "
+                   f"/ {lo.cota_terreno:.3f} / {lo.cota_base_dentellon:.3f}",
+                   "msnm", "cara superior de la losa (la solera del "
+                   "extremo), terreno del pie y base del dentellon"),
+                _m("h_bajo", h_bajo, "m", "dentellon bajo la cara inferior "
+                   "de la losa"),
                 _m("clase", clase, "", f"'{CRITERIO_CLASE_LOSA}' [A]")),
             resultado=_m("V", V_losa + V_dent, "m3", f"Clase {clase}"),
             veredicto=_sin_veredicto("metrado: no se contrasta"),
@@ -1334,6 +1388,10 @@ def renglones_losa_entrega(*, cabezal) -> Tuple[RenglonDeMetrado, ...]:
                 "La losa ocupa el espacio entre los aleros; cada alero se "
                 "abre L·sen(alfa) desde el extremo del cabezal. "
                 + NOTA_LOSA_Y_DENTELLON_SIN_CRUCE + " "
+                + (f"La cara inferior de la losa queda {sobre:.3f} m sobre "
+                   "el terreno del pie: el relleno bajo ella no se metra "
+                   "aqui. " if sobre > TOL_UMBRAL_NORMATIVO else
+                   f"La losa entra {d_c:.3f} m en el terreno (cajeo, 501). ")
                 + NOTA_SIN_DESPERDICIO))
         renglones.append(RenglonDeMetrado(
             rubro=RUBRO_LOSA, elemento=f"losa de entrega y dentellon del "
