@@ -1396,7 +1396,9 @@ def test_4_el_barrido_cubre_los_141_y_censa_lo_que_no_barre(candidatos):
     # 181 con el punto 2: 'cartelas_portico' y 'rango_cartelas_portico'.
     # 184 con el cierre C2: 'relleno_estructuras_sobre_clave_m',
     # 'cama_marco' y 'revestimiento_talud_entrada'.
-    assert len(por_clave) == len(ca.CRITERIOS) == 184
+    # 186 con el cierre C4: 'espesor_min_practico_enrocado_m' y
+    # 'clase_min_enrocado' [C], sin ventana.
+    assert len(por_clave) == len(ca.CRITERIOS) == 186
     assert fuera == FILAS_FUERA_DE_SU_VENTANA
     assert {k for k, cs in por_clave.items() if not cs} == SIN_NADA_QUE_BARRER
     # Y el barrido no es de juguete: cada valor de archivo esta, y mas.

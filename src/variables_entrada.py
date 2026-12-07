@@ -2283,6 +2283,16 @@ _META_CRITERIOS: Dict[str, _Meta] = {
         unidad="-",
         nota="Categoria: Co de la Ec. (10.1) de HEC-14 por la envolvente "
              "(Ec. 10.2) o por el mejor ajuste (Ec. 10.3)"),
+    # --- cierre C4 --- el piso constructivo del enrocado de salida.
+    "espesor_min_practico_enrocado_m": _Meta(
+        unidad="m",
+        nota="Espesor minimo de la capa de enrocado de salida (HEC-11 Sec. "
+             "4.3, 0.30 m por analogia): rige sobre la regla en todas sus "
+             "ramas (paso 6.6d)"),
+    "clase_min_enrocado": _Meta(
+        unidad="- (numero de clase de la Tabla 10.1 de HEC-14)",
+        nota="La piedra de salida no baja del D50 de esa clase (la Clase 1, "
+             "0.125 m); rige sobre la regla en todas sus ramas (paso 6.6d)"),
     "referencia_profundidad_socavacion": _Meta(
         unidad="-",
         nota="Categoria: cota desde la que se mide la profundidad de "

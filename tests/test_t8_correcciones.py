@@ -230,9 +230,13 @@ def test_h1_con_manual_la_piedra_que_hec14_pide_de_mas_se_avisa(
     p = _con_regla("manual", lambda: M6.proteccion_salida(
         V=r.V_salida, resultado=r, seccion=SeccionCircular(0.9)))
     assert not p.rige_la_envolvente
-    assert p.d50 == pytest.approx(0.10756, rel=REL_ARITMETICA)
-    assert p.d50 == pytest.approx(p.d50_laushey, rel=REL_FORMULA)
-    assert p.espesor == pytest.approx(0.18823, rel=REL_ARITMETICA)
+    assert p.d50_laushey == pytest.approx(0.10756, rel=REL_ARITMETICA)
+    assert p.espesor_adoptado == pytest.approx(0.18823, rel=REL_ARITMETICA)
+    # --- cierre C4 --- lo que se construye lleva el piso constructivo
+    # (paso 6.6d): piedra de la Clase 1 (0.125 m) y 0.30 m de capa.
+    assert p.rige_el_piso
+    assert p.d50 == pytest.approx(0.125, rel=REL_ARITMETICA)
+    assert p.espesor == pytest.approx(0.30, rel=REL_ARITMETICA)
     assert p.longitud == pytest.approx(5.0, rel=REL_FORMULA)
     assert any("pide una piedra mayor que Laushey" in x and "0.168" in x
                and "0.108" in x for x in p.avisos), p.avisos
@@ -329,8 +333,12 @@ def test_h1_donde_hec14_no_es_evaluable_rige_laushey_y_se_avisa(
     p = M6.proteccion_salida(V=r.V_salida, resultado=r,
                              seccion=SeccionCircular(0.9))
     assert p.apron is None and not p.rige_la_envolvente
-    assert p.d50 == pytest.approx(p.d50_laushey, rel=REL_FORMULA)
-    assert p.espesor == pytest.approx(1.75 * p.d50, rel=REL_FORMULA)
+    # --- cierre C4 --- Laushey y lo adoptado, con el piso constructivo
+    # encima (paso 6.6d): la piedra no baja de la Clase 1 ni la capa de
+    # 0.30 m.
+    assert p.d50 == pytest.approx(max(p.d50_laushey, 0.125), rel=REL_FORMULA)
+    assert p.espesor == pytest.approx(max(1.75 * p.d50, 0.30),
+                                      rel=REL_FORMULA)
     assert p.longitud == pytest.approx(5.0, rel=REL_FORMULA)
     assert any("apron de HEC-14 NO se evaluo" in x for x in p.avisos)
     assert any("no es evaluable en este punto" in x and "Laushey" in x

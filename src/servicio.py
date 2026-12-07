@@ -285,7 +285,7 @@ from src.modulos import M10_espaciamiento as M10
 # los 19 submodulos de M11 al arranque. La agregacion de bloqueantes y la
 # memoria son de la Fase 11 y las consumen los adaptadores, no el servicio.
 from src.modulos import M5_verificaciones as M5
-from src.modulos.MD import disenar_punto
+from src.modulos.MD import disenar_punto, pasada_con_cartelas
 
 # Alcance de la corrida. Es una bifurcacion declarada, no una poda: con
 # "expediente" (el defecto) todo corre exactamente como siempre; con "perfil"
@@ -853,6 +853,10 @@ ETAPA_DEMANDA_MARCO = "demanda de la losa superior del marco (12.11.2)"
 # portico, y la demanda sigue.
 ETAPA_PORTICO_MARCO = ("analisis y armado del portico del marco (AASHTO LRFD "
                        "12.11 y Seccion 5)")
+# --- C6 --- La pasada con cartelas de la obra aceptada (`MD.pasada_con_
+# cartelas`), cuando el portico las adopta.
+ETAPA_PASADA_CON_CARTELAS = ("hidraulica con las cartelas del portico "
+                             "(pasada con cartelas, paso 4.C)")
 
 # --- T-6 --- La pendiente transversal de la plataforma en el cruce, cuando
 # la seccion tipica la da (m/m: 0.02 = 2 %). Son datos del TRAZO, opcionales
@@ -4170,12 +4174,54 @@ def _fase_diseno(informe: InformePunto, externos: DatosExternos,
         informe.resultado = _con_la_regla_del_transito(informe, correr,
                                                        transitar)
 
+    informe.resultado = _con_las_cartelas_del_portico(informe, alcance,
+                                                      verificar)
     if informe.resultado is not None and not informe.resultado.aceptado:
         informe.bloqueos.append(Bloqueo(
             fase=FASE_DISENO, etapa="material y diametro (bucle de MD)",
             tipo=TipoDeBloqueo.DISENO_NO_FACTIBLE,
             mensaje=informe.resultado.motivo_rechazo or "sin motivo declarado"))
     _seguir_la_alternativa(informe)
+
+
+def _con_las_cartelas_del_portico(informe: InformePunto, alcance: str,
+                                  verificar) -> Any:
+    """
+    --- C6 --- Si el portico del marco aceptado adopta cartelas
+    ('cartelas_portico'), la hidraulica de la obra se repite una vez con la
+    seccion que las descuenta (`MD.pasada_con_cartelas`, paso 4.C) y el
+    resultado de esa pasada reemplaza al del bucle: aceptado con la seccion
+    con cartelas, o NO aceptado con su motivo (la obra se bloquea; no se
+    vuelve a la seccion sin cartelas). Solo donde el portico corre (alcance
+    de expediente). El portico se diseña aqui con las mismas entradas que en
+    `_fase_8`, que lo vuelve a correr y registra sus pasos; si aqui no se
+    puede diseñar, la pasada no corre y `_fase_8` registra el bloqueo.
+    """
+    r = informe.resultado
+    if (r is None or not r.aceptado
+            or r.material.forma is not FormaSeccion.RECTANGULAR
+            or _difiere(alcance, "M8_estructural")):
+        return r
+    punto = informe.punto_de_calculo
+    try:
+        altura, altura_max = alturas_relleno_del_perfil(
+            punto=punto, material=r.material, seccion=r.seccion)
+        portico = disenar_portico(
+            punto=punto, material=r.material, seccion=r.seccion,
+            altura_relleno=altura,
+            altura_relleno_max=(None if punto.opciones.perfil_via is None
+                                else altura_max))
+    except ErrorProyecto:
+        return r
+    cartela = portico.geometria.cartela_m
+    if not cartela > 0:
+        return r
+    return _etapa(
+        informe.bloqueos, FASE_DISENO, ETAPA_PASADA_CON_CARTELAS,
+        lambda: pasada_con_cartelas(
+            punto, r, cartela=cartela, L=informe.longitud.valor,
+            TW=informe.tw.valor, verificar=verificar,
+            registrar=informe.traza.append))
 
 
 def _por_que_no_cierra(resultado: Any, bloqueos: List[Any]) -> str:

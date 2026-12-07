@@ -904,6 +904,19 @@ CENSO_VIA_POR_TIRANTE = {
     # exterior): fuera de ese intervalo la funcion no la llama.
     ("src/modulos/M8_estructural.py", "empuje_flotacion_bajo_el_nivel_kn_m",
      "area"),
+    # C6 (cartelas en la hidraulica del marco): con cartela el ancho de la
+    # lamina depende del tirante. La propia seccion lo lee por tirante en
+    # los dos sitios donde no hay `Geometria` que consultar: el T del
+    # parametro propio (que en el marco ES el tirante) y el techo del
+    # critico, que compara A^3 con Q^2 T en y = H antes de dejar el critico
+    # a Brent. Es el rectangulo: w(y) es lineal a trozos y no pasa por
+    # ninguna inversion mal condicionada como theta(y) en la circular.
+    ("src/modelos/conducto.py", "SeccionRectangular.ancho_superficial_en_llenado",
+     "ancho_superficial"),
+    ("src/modelos/conducto.py", "SeccionRectangular.llenado_critico_cerrado",
+     "ancho_superficial"),
+    ("src/modelos/conducto.py", "SeccionRectangular.llenado_critico_cerrado",
+     "area"),
 }
 
 

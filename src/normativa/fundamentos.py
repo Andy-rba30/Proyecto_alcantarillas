@@ -1185,6 +1185,31 @@ GEOMETRIA_ADOPTADA = _fundamento(
         "un numero que no se puede construir."),
 )
 
+# --- cierre C4 (auditoria del 2026-12-06, I3) --- El piso constructivo de
+# la capa de enrocado de salida, en todas las ramas de la regla.
+PISO_ENROCADO = _fundamento(
+    id="F6.PISO_ENROCADO",
+    fase=F6,
+    que_paso=("Piso constructivo de la proteccion de salida: espesor minimo "
+              "de la capa y piedra minima"),
+    por_que=(
+        "La regla de la proteccion da una piedra y un espesor que salen de "
+        "la velocidad de salida, y con velocidades bajas los dos bajan a "
+        "milimetros: una capa de 5 mm sobre piedra de 3 mm no es un "
+        "enrocado, no se puede colocar y no protege nada. La capa de "
+        "enrocado tiene un espesor por debajo del cual no se construye --la "
+        "fuente lo pone en 300 mm por razones de colocacion-- y la piedra "
+        "mas pequeña que un catalogo de aprons de salida ofrece es la de su "
+        "primera clase. Por eso, sea cual sea la rama de la regla, la "
+        "piedra y el espesor que rigen no bajan de esos pisos, y el paso "
+        "dice si alguno gobierna."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("HEC11.4.3#300_MM", "HEC14.10.2#T10_1"),
+    que_pasa_si_no_se_hace=(
+        "Las salidas lentas quedarian con capas de enrocado de milimetros, "
+        "que no se pueden construir ni presupuestar como enrocado."),
+)
+
 # --- VE-4g --- La poza de enrocado de HEC-14 Sec. 10.1.
 POZA = _fundamento(
     id="F6.POZA",
@@ -2407,6 +2432,39 @@ YC = _fundamento(
 
 # El nombre de Python anterior, para quien lo importaba: es el MISMO objeto.
 YC_RECT = YC
+
+
+# La pasada con cartelas del marco (`MD.pasada_con_cartelas`). Cita el
+# numeral que define area, perimetro mojado y radio hidraulico (el mismo de
+# F4.SECCION: la cartela cambia como se calculan, no que se calculen) y la
+# condicion de flujo critico, que con el ancho superficial variable ya no se
+# despeja y se resuelve sobre la seccion con cartelas. Las dos son DEFINICION.
+CARTELAS = _fundamento(
+    id="F4.CARTELAS",
+    fase=F4,
+    que_paso=("Hidraulica del marco con las cartelas que adopta el portico: "
+              "area, perimetro mojado, tirante critico y carga, otra vez"),
+    por_que=(
+        "Las cartelas que el portico del marco necesita para cerrar el "
+        "cortante ocupan las esquinas interiores de la celda, y el agua no "
+        "pasa por ese concreto. La seccion que se construye tiene menos area "
+        "llena y otro perimetro mojado que el rectangulo B x H con que se "
+        "eligio el escalon, y con lamina libre su ancho superficial cambia "
+        "dentro de las cartelas. Por eso, cuando la estructura adopta "
+        "cartelas, el tirante normal, el critico, los controles de entrada y "
+        "salida y las verificaciones de la obra se repiten una vez con la "
+        "seccion que de verdad se construye: si siguen cumpliendo, esa es la "
+        "hidraulica que se publica, y si alguna deja de cumplir la obra no "
+        "se acepta con una seccion que no es la suya."),
+    verbo=Verbo.DEFINE,
+    citas=("MC_HHD.4.1.1.3.6",          # DEFINICION: A, P y R = A/P
+           "HDS5_3ED.A.3.1#CRITICO"),   # DEFINICION: la condicion critica
+    que_pasa_si_no_se_hace=(
+        "La memoria publicaria la carga y las verificaciones de un "
+        "rectangulo que no se construye: la seccion real, con las cartelas, "
+        "tiene menos area y da mas carga a la entrada, y el margen de nivel "
+        "que se declara cumplido podria no serlo."),
+)
 
 
 # ===========================================================================

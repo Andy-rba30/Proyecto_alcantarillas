@@ -18485,7 +18485,10 @@ HEC11_4_3_300_MM = _cita(
                "que HEC-14 pone a la poza y al apron. El primer criterio de "
                "la misma Sec. 4.3 (no menos que el D100 ni que 1.5·D50) es "
                "solo comprobacion: con el D100 en el techo de la fila del "
-               "100 % de la Tabla 2 (1.7·D50) el 2·D50 lo domina."),
+               "100 % de la Tabla 2 (1.7·D50) el 2·D50 lo domina. Desde el "
+               "cierre C4 (decision del autor, 2026-12-06) el mismo piso, "
+               "como criterio 'espesor_min_practico_enrocado_m' [C], rige "
+               "en TODAS las ramas de la proteccion de salida (paso 6.6d)."),
         en_contra=("HEC-14 Sec. 10.1.3 (pag. impresa 10-4) remite a HEC 11 «or "
                    "the method provided in Section 10.3» para «sizing "
                    "riprap»: el TAMAÑO de la piedra, como alternativa a la "
@@ -18505,8 +18508,12 @@ HEC11_4_3_300_MM = _cita(
         "`HEC11_ENROCADO_ESPESOR_MIN_M` [C] aplicado por analogia (dictamen "
         "del consultor, 2026-11-24). Rige el espesor de la proteccion con el "
         "receptor alto (`M6.proteccion_tw_alto_hec14`), donde HEC-14 remite "
-        "a HEC 11 el tamaño de la piedra (HEC14.10.1.3#FIGURA_10_3), y no se "
-        "extiende al apron, a la poza ni a la regla manual."),
+        "a HEC 11 el tamaño de la piedra (HEC14.10.1.3#FIGURA_10_3), y "
+        "desde el cierre C4 (2026-12-06) es tambien el valor del criterio "
+        "'espesor_min_practico_enrocado_m', que `M6._piso_constructivo` "
+        "aplica despues de la regla declarada en todas sus ramas (apron, "
+        "poza, receptor alto, regla manual y HEC-14 no evaluable). Texto "
+        "contrastado con el PDF (hec11si.pdf, PDF 48) el 2026-12-06."),
 )
 
 HEC11_4_3_BAJO_AGUA = _cita(

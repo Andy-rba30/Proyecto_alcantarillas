@@ -813,6 +813,35 @@ class SeccionRectangular:
 
     B: float          # m - ancho interior de UNA celda
     H: float          # m - altura interior del barril
+    # --- cierre C6 (auditoria del 2026-12-06, I2) --- La cartela a 45
+    # grados de las cuatro esquinas de la celda (cateto c, m), la que el
+    # portico adopta por 'cartelas_portico' (`M8._con_la_cartela_que_cierra`).
+    # 0.0 (el valor de siempre) es el rectangulo puro y deja cada numero de
+    # esta clase como estaba, bit a bit. Con c > 0 el ancho de la lamina es
+    #
+    #     w(z) = B - 2 (c - z)          0 <= z <= c        (cartelas de abajo)
+    #     w(z) = B                      c <= z <= H - c
+    #     w(z) = B - 2 (z - (H - c))    H - c <= z <= H    (cartelas de arriba)
+    #
+    # y el area, el perimetro mojado y el ancho superficial salen de el
+    # (`area`, `perimetro`, `ancho_superficial`); la seccion llena pierde
+    # las cuatro, 2 c^2. La pone MD en la pasada con cartelas
+    # (`MD.pasada_con_cartelas`), nunca el catalogo.
+    cartela: float = 0.0
+
+    def __post_init__(self) -> None:
+        c = self.cartela
+        if isinstance(c, bool) or not isinstance(c, (int, float)) \
+                or not math.isfinite(c) or c < 0:
+            raise DatoInvalidoError(
+                "cartela", valor=c,
+                motivo="la cartela de la celda es un numero no negativo, m")
+        if c > 0 and not (2 * c < self.B and 2 * c < self.H):
+            raise DatoInvalidoError(
+                "cartela", valor=c,
+                motivo=f"las dos cartelas de una cara se tocan: 2 c tiene "
+                       f"que ser menor que B ({self.B!r} m) y que H "
+                       f"({self.H!r} m)")
 
     @property
     def altura(self) -> float:
@@ -864,8 +893,14 @@ class SeccionRectangular:
 
     @property
     def area_llena(self) -> float:
-        """A = B*H. La usan q* (Sec. 4.2) y el control de salida (Sec. 4.3)."""
-        return self.B * self.H
+        """
+        A = B*H - 2 c^2. La usan q* (Sec. 4.2) y el control de salida (Sec.
+        4.3). Con cartela (cierre C6) la seccion llena pierde las cuatro
+        esquinas, c^2/2 cada una; sin ella es B*H, como siempre.
+        """
+        if not self.cartela > 0:
+            return self.B * self.H
+        return self.B * self.H - 2 * self.cartela ** 2  # literal-ok: cuatro triangulos de c^2/2
 
     @property
     def radio_hidraulico_lleno(self) -> float:
@@ -874,17 +909,28 @@ class SeccionRectangular:
 
         El perimetro lleva la losa superior: a seccion llena el agua moja los
         cuatro lados. Es el de PRESION, no el de lamina libre; ver el
-        docstring de la clase.
+        docstring de la clase. Con cartela (cierre C6): A = B*H - 2 c^2 y
+        P = 2(B - 2c) + 2(H - 2c) + 4 c sqrt(2), las cuatro hipotenusas.
         """
-        return self.B * self.H / (2 * (self.B + self.H))
+        if not self.cartela > 0:
+            return self.B * self.H / (2 * (self.B + self.H))
+        c = self.cartela
+        P = (2 * (self.B - 2 * c) + 2 * (self.H - 2 * c)
+             + 4 * c * math.sqrt(2))  # literal-ok: hipotenusa de la cartela a 45 grados, c*sqrt(2)
+        return self.area_llena / P
 
     def etiqueta(self) -> str:
         """
         El rotulo que fija la §4.1 del plan: "marco 2.00 × 1.50 m", con las
         dimensiones declaradas sin redondear (`texto_de_dimension`, VE-1 H1).
+        Con cartela (cierre C6) lo dice: la hidraulica es la de esa seccion.
         """
-        return (f"marco {texto_de_dimension(self.B)} × "
-                f"{texto_de_dimension(self.H)} m")
+        rotulo = (f"marco {texto_de_dimension(self.B)} × "
+                  f"{texto_de_dimension(self.H)} m")
+        if self.cartela > 0:
+            rotulo += (f" con cartelas de {texto_de_dimension(self.cartela)}"
+                       " m")
+        return rotulo
 
     def exigir_dimensiones_positivas(self) -> None:
         """
@@ -927,6 +973,10 @@ class SeccionRectangular:
 
     def formula_geometria(self) -> str:
         """Las tres, escritas sobre el tirante, que es el parametro propio."""
+        if self.cartela > 0:
+            return ("A = integral de w(z) de 0 a y, P = B - 2c + 2 c sqrt(2) "
+                    "+ ... (fondo, cartelas a 45 grados y hastiales hasta y), "
+                    "R = A/P, con y el tirante y c la cartela")
         return "A = B*y, P = B + 2y, R = A/P, con y el tirante"
 
     # --- interfaz por TIRANTE (Sec. 4.1) -----------------------------------
@@ -935,17 +985,50 @@ class SeccionRectangular:
     # (regla vinculante #12) y el protocolo es uno solo para las dos.
 
     def area(self, y: float) -> float:
-        return self.B * y
+        """
+        A = B*y; con cartela (cierre C6), la integral de w(z) hasta y:
+        (B - 2c) y + y^2 bajo c, B y - c^2 entre las cartelas, y ademas
+        - (y - (H - c))^2 en las de arriba.
+        """
+        if not self.cartela > 0:
+            return self.B * y
+        c = self.cartela
+        if y <= c:
+            return (self.B - 2 * c) * y + y * y
+        A = self.B * y - c * c
+        sobre = y - (self.H - c)
+        if sobre > 0:
+            A -= sobre * sobre
+        return A
 
     def perimetro(self, y: float) -> float:
         """
         P = B + 2y: fondo y dos hastiales. NO lleva la losa superior, ni
         siquiera en y = H, porque este es el perimetro de LAMINA LIBRE.
+        Con cartela (cierre C6): el fondo es B - 2c y cada cartela moja su
+        hipotenusa c sqrt(2) (la parte bajo y), y los hastiales lo que queda
+        entre las cartelas.
         """
-        return self.B + 2 * y
+        if not self.cartela > 0:
+            return self.B + 2 * y
+        c, raiz = self.cartela, math.sqrt(2)  # literal-ok: hipotenusa de la cartela a 45 grados, c*sqrt(2)
+        bajo = min(y, c)
+        recto = min(max(y - c, 0.0), self.H - 2 * c)
+        arriba = max(y - (self.H - c), 0.0)
+        return self.B - 2 * c + 2 * raiz * (bajo + arriba) + 2 * recto
 
     def ancho_superficial(self, y: float) -> float:
-        """T = B, constante. Es lo que cierra el tirante critico."""
+        """
+        T = B, constante. Es lo que cierra el tirante critico. Con cartela
+        (cierre C6) es w(y): menor que B dentro de las cartelas.
+        """
+        if not self.cartela > 0:
+            return self.B
+        c = self.cartela
+        if y < c:
+            return self.B - 2 * (c - y)
+        if y > self.H - c:
+            return self.B - 2 * (y - (self.H - c))
         return self.B
 
     # --- parametrizacion propia: el propio tirante --------------------------
@@ -965,8 +1048,8 @@ class SeccionRectangular:
         return 0.0, self.H
 
     def ancho_superficial_en_llenado(self, llenado: float) -> float:
-        """El mismo B: el parametro propio ES el tirante."""
-        return self.B
+        """El mismo T(y): el parametro propio ES el tirante."""
+        return self.ancho_superficial(llenado)
 
     def geometria_en(self, llenado: float) -> "Geometria":
         """
@@ -1022,6 +1105,17 @@ class SeccionRectangular:
         ultima linea, y la razon la escribe la fuente, no el proyecto: ver el
         comentario junto a ella.
         """
+        # --- cierre C6 --- con cartela el ancho de la lamina no es constante
+        # y la condicion de energia minima ya no se despeja: None, y M4 la
+        # resuelve por Brent sobre (0, H) con `area` y `ancho_superficial`.
+        # Salvo si el critico pasaria de la clave: entonces es H, el mismo
+        # techo de HDS-5 3.3.3 que la forma cerrada pone abajo (y Brent no
+        # tendria cambio de signo en el intervalo).
+        if self.cartela > 0:
+            A_H, T_H = self.area(self.H), self.ancho_superficial(self.H)
+            if not g * A_H ** 3 > Q * Q * T_H:  # literal-ok: A^3 de la condicion de energia minima Q^2 T = g A^3
+                return self.H
+            return None
         q = Q / self.B
         try:
             q_al_cuadrado = q ** 2  # literal-ok: el cuadrado de q en y_c = (q^2/g)^(1/3)

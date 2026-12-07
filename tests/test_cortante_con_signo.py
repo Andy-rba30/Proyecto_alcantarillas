@@ -231,6 +231,53 @@ V_U_SAP2000 = {
     },
 }
 
+# --- cierre C5 (auditoria del 2026-12-06, I1) --- LO QUE LA APP DA HOY Y
+# POR QUE NO ES YA LO DE SAP2000. SAP2000 corrio la carga viva con los
+# MISMOS patrones de la app de entonces: el primer eje solo sobre [0, L].
+# Desde C5 la app mueve cada vehiculo por todo su recorrido (el eje trasero
+# solo sobre la losa, las huellas entrando y saliendo por los bordes) y pone
+# un borde de huella en cada seccion de la losa superior
+# (`M8.posiciones_de_la_carga_viva`); la envolvente solo puede crecer, y
+# crece: en 1+100 la pared un +2.6 % junto a la losa inferior y un +14.3 %
+# en su centro (el auditor del PR #52 lo midio: +2.6 % y +14 %), el centro de
+# la losa superior un +9.2 % y sus bordes un +0.1 %; en D1, que tiene 1.58 m
+# de relleno, solo el centro de la losa superior (+1.5 %) y los bordes de la
+# inferior (+0.1 %). Las demas secciones quedan iguales a SAP2000 dentro de
+# REL_SAP2000. Repetir SAP2000 con los patrones nuevos queda pendiente (rama
+# validacion-estructural, PR #48): mientras, el contraste se lee asi: la app
+# NO queda por debajo de SAP2000 en ninguna seccion, y donde lo supera es por
+# las posiciones nuevas; los valores de hoy quedan fijados aqui.
+V_U_APP_C5 = {
+    "1+100": {
+        "losa_superior_1_izquierda": 107.3692,     # SAP2000 +0.12 %
+        "losa_superior_1_centro": 16.5099,         # SAP2000 +9.22 %
+        "losa_superior_1_derecha": 107.3692,       # SAP2000 +0.12 %
+        "losa_inferior_1_derecha": 113.1176,
+        "losa_inferior_1_centro": 7.4983,          # SAP2000 +0.14 %
+        "losa_inferior_1_izquierda": 113.1176,
+        "pared_0_superior": 17.5612,
+        "pared_0_centro": 4.6074,                  # SAP2000 +14.30 %
+        "pared_0_inferior": 22.9824,               # SAP2000 +2.57 %
+        "pared_1_superior": 17.5612,
+        "pared_1_centro": 4.6074,                  # SAP2000 +14.30 %
+        "pared_1_inferior": 22.9824,               # SAP2000 +2.57 %
+    },
+    "D1": {
+        "losa_superior_1_izquierda": 212.7490,
+        "losa_superior_1_centro": 13.8159,         # SAP2000 +1.48 %
+        "losa_superior_1_derecha": 212.7490,
+        "losa_inferior_1_derecha": 252.7197,       # SAP2000 +0.11 %
+        "losa_inferior_1_centro": 6.4482,
+        "losa_inferior_1_izquierda": 252.7197,     # SAP2000 +0.11 %
+        "pared_0_superior": 84.1114,
+        "pared_0_centro": 8.8166,
+        "pared_0_inferior": 117.8198,
+        "pared_1_superior": 84.1114,
+        "pared_1_centro": 8.8166,
+        "pared_1_inferior": 117.8198,
+    },
+}
+
 CARPETAS = {"1+100": "obra_1100", "D1": "obra_D1"}
 
 # La obra que corrio SAP2000 (`modelo_sap2000_*.json` de la rama
@@ -318,7 +365,10 @@ def test_el_v_u_coincide_con_sap2000(obra, tmp_path):
     """En cada una de las 12 secciones: la V_u con que se arma (la mayor de
     las solicitaciones de Resistencia I de sus caras armadas, como la lee la
     validacion) y la de las envolventes de Resistencia I del portico
-    coinciden con SAP2000 (REL_SAP2000)."""
+    coinciden entre si y con los valores de hoy (`V_U_APP_C5`, REL_SAP2000),
+    y NO quedan por debajo de SAP2000 en ninguna seccion: desde el cierre C5
+    la carga viva recorre mas posiciones que las que corrio SAP2000 (ver
+    `V_U_APP_C5`)."""
     d = _exigir_la_obra_de_sap2000(obra, _corrida(obra, tmp_path))
     armados = {}
     for a in d.armados:
@@ -331,16 +381,19 @@ def test_el_v_u_coincide_con_sap2000(obra, tmp_path):
         V_env = max(e.V_kN_m for (_n, estado, filas) in d.envolventes
                     if estado == M8.ESTADO_RESISTENCIA
                     for e in filas if e.seccion == seccion)
-        assert V_arma == pytest.approx(V_sap, rel=REL_SAP2000), seccion
-        assert V_env == pytest.approx(V_sap, rel=REL_SAP2000), seccion
+        V_hoy = V_U_APP_C5[obra][seccion]
+        assert V_arma == pytest.approx(V_hoy, rel=REL_SAP2000), seccion
+        assert V_env == pytest.approx(V_hoy, rel=REL_SAP2000), seccion
+        assert V_arma >= V_sap * (1 - REL_SAP2000), seccion
 
 
 @pytest.mark.parametrize("obra", sorted(V_U_SAP2000))
 def test_la_memoria_imprime_el_v_u_con_signo(obra, tmp_path):
     """El paso F8.PORTICO_ANALISIS dice como se suma el cortante (formula,
-    nota y la Ec. 1.3.2.1-1 citada) e imprime en cada seccion la misma V_u
-    que SAP2000, con su signo, la combinacion que la da y donde esta la
-    carga viva."""
+    nota y la Ec. 1.3.2.1-1 citada) e imprime en cada seccion la V_u con
+    que se arma (la de SAP2000 salvo donde las posiciones del cierre C5 la
+    suben, `V_U_APP_C5`), con su signo, la combinacion que la da y donde
+    esta la carga viva."""
     d = _exigir_la_obra_de_sap2000(obra, _corrida(obra, tmp_path))
     (p,) = [p for p in d.pasos if p.codigo == M8.CODIGO_PASO_PORTICO_ANALISIS]
     assert "V_u = max |Σ" in p.formula and "con signo" in p.formula
@@ -352,7 +405,7 @@ def test_la_memoria_imprime_el_v_u_con_signo(obra, tmp_path):
     lecturas = (M8.LL_DEL_CORTANTE_EN_V_MAX, M8.LL_DEL_CORTANTE_EN_V_MIN,
                 M8.LL_DEL_CORTANTE_AUSENTE)
     procedencias = {m.simbolo: m.procedencia for m in p.sustitucion}
-    for seccion, V_sap in V_U_SAP2000[obra].items():
+    for seccion, V_sap in V_U_APP_C5[obra].items():
         texto = procedencias[f"M {seccion}"]
         V_impreso = float(texto.rsplit("V = ", 1)[1].split(" ")[0])
         assert V_impreso == pytest.approx(V_sap, abs=ABS_IMPRESO), seccion

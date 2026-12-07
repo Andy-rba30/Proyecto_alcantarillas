@@ -721,8 +721,9 @@ def test_h2_guardia_el_valor_de_archivo_de_todos_los_criterios_sigue_pasando():
     # 179 con los arreglos de fallas (punto 1): 'subrasante_referencia_v4'; 181
     # con el punto 2: 'cartelas_portico' y 'rango_cartelas_portico'; 184 con el
     # cierre C2: 'relleno_estructuras_sobre_clave_m', 'cama_marco' y
-    # 'revestimiento_talud_entrada'.
-    assert len(ca.CRITERIOS) == 184 and barridos > 100, (len(ca.CRITERIOS),
+    # 'revestimiento_talud_entrada'; 186 con el cierre C4:
+    # 'espesor_min_practico_enrocado_m' y 'clase_min_enrocado'.
+    assert len(ca.CRITERIOS) == 186 and barridos > 100, (len(ca.CRITERIOS),
                                                           barridos)
 
 

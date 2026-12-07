@@ -358,9 +358,14 @@ def test_n2_ningun_otro_criterio_declara_positivo():
     # desborde de V8 (ficha T7B-02): un caudal por metro de cresta que la
     # proteccion del terraplen admite; cero o negativo no es una proteccion
     # (cualquier desborde lo incumpliria y V8 no distinguiria nada).
+    # Y desde el cierre C4 los dos pisos del enrocado de salida: un espesor
+    # minimo de la capa y un numero de clase de la Tabla 10.1, que con cero
+    # o negativo no son un piso.
     con_signo = sorted(k for k, c in ca.CRITERIOS.items() if c.positivo)
     assert con_signo == ["capacidad_portante_adm",
                          "caudal_unitario_admisible_desborde_m2s",
+                         "clase_min_enrocado",
+                         "espesor_min_practico_enrocado_m",
                          CLAVE_SATURADO]
 
 
