@@ -7,7 +7,7 @@
 > Si difieren, lo que hay que corregir es el cálculo o el registro, no
 > este archivo.
 >
-> **Sello.** Fecha de generación: 2026-12-06 · Commit del árbol de origen: `884a905+cambios-sin-commit` · Suite: 9781 passed, 32 skipped
+> **Sello.** Fecha de generación: 2026-12-06 · Commit del árbol de origen: `2be2984+cambios-sin-commit` · Suite: 9500 passed, 29 skipped
 >
 > **Qué es una fila.** Una fórmula distinta que la corrida evaluó:
 > fase, módulo emisor (derivado del AST de `src/modulos/`, no de una
@@ -173,7 +173,7 @@ proyecto, y las dos de VE-7 no son un diseño válido.
   - A-08: Fase 11 - Metrados y compatibilidad rasante (M12) → metrado de relleno para estructuras (EG-2013 502.A): no medido (`TipoDeBloqueo.METODO_NO_EVALUABLE`).
   - A-08: Fase 11 - Metrados y compatibilidad rasante (M12) → metrado de revestimiento de la entrada (emboquillado): no medido (`TipoDeBloqueo.METODO_NO_EVALUABLE`).
 
-Pasos emitidos: **8440** · fórmulas distintas: **1964** · de 165 fundamentos: con paso **156**, por elección **6**, por el bloque fijo de umbrales **1**, sin ninguna puerta **2**.
+Pasos emitidos: **8440** · fórmulas distintas: **1964** · de 166 fundamentos: con paso **156**, por elección **6**, por el bloque fijo de umbrales **1**, sin ninguna puerta **3**.
 
 ## 2. Índice
 
@@ -2189,6 +2189,7 @@ es lo que impide leer el índice como cobertura.
 
 | Fundamento | Fase | Paso | Módulo emisor |
 |---|---|---|---|
+| `F4.CARTELAS` | Fase 4 - Dimensionamiento hidraulico | Hidraulica del marco con las cartelas que adopta el portico: area, perimetro mojado, tirante critico y carga, otra vez | `MD` |
 | `F6.TW_ALTO` | Fase 6 - Proteccion de entrada y salida | Proteccion aguas abajo con el tirante del receptor alto: atenuacion de la velocidad por la Figura 10.3 de HEC-14 y piedra por la Ec. (10.6) | `M6_proteccion` |
 | `FH.C_SUBAREAS` | Fase 1-bis - Hidrologia: caudal de diseño | Coeficiente de escorrentia de una cuenca con subareas de distinto coeficiente, ponderado por area | `MH_hidrologia` |
 

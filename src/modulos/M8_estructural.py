@@ -513,11 +513,15 @@ def peso_propio_conducto_kn_m(*, material: Material, seccion: Seccion,
                      "estabilizante, del lado conservador")
     gamma_c = ca.valor(CRITERIO_PESO_CONCRETO)
     area_pared = seccion.area_exterior(espesor) - seccion.area_llena
+    # --- C6 --- con la seccion de la pasada con cartelas, A_interior ya las
+    # descuenta y su concreto pesa.
+    cartelas = ("con las cartelas de la seccion" if getattr(
+        seccion, "cartela", 0.0) > 0 else "sin cartelas, del lado seguro")
     return gamma_c * area_pared, (
         f"peso propio del conducto de concreto: gamma_c = {gamma_c:g} kN/m3 "
         f"('{CRITERIO_PESO_CONCRETO}', AASHTO LRFD Tabla 3.5.1-1) por el "
         f"area de la pared, A_exterior - A_interior = {area_pared:.4f} m2 "
-        "(sin cartelas, del lado seguro); la fila V7 de la hoja de ruta lo "
+        f"({cartelas}); la fila V7 de la hoja de ruta lo "
         "suma con su gamma minimo")
 
 
@@ -6069,14 +6073,20 @@ def _con_la_cartela_que_cierra(d: DisenoPortico, *, punto: PuntoCritico,
     avisos = list(adoptado.avisos)
     n = adoptado.geometria.n_celdas
     area = n * c_adoptada ** 2
+    # --- C6 --- la seccion que llega ya lleva la cartela cuando la obra
+    # paso por la pasada con cartelas (`MD.pasada_con_cartelas`, paso 4.C).
+    descontada = abs(getattr(seccion, "cartela", 0.0)
+                     - c_adoptada) < TOL_UMBRAL_NORMATIVO
     avisos.append(
         f"Portico de {punto.id}: cartelas de {c_adoptada:.2f} m a 45 grados "
         f"en las cuatro esquinas de cada celda. Las dos de la losa inferior "
         f"le quitan al flujo {area:.4f} m2 ({n} celda(s) x c^2) con "
         f"cualquier tirante, y las cuatro {2 * area:.4f} m2 (2 x {n} x c^2) "
-        "con el flujo lleno o la entrada sumergida; la hidraulica (Fases 5 "
-        "a 7) NO lo descuenta: contrastar el margen de V5 y el tirante con "
-        "esa area menos.")
+        "con el flujo lleno o la entrada sumergida; "
+        + ("la hidraulica de las Fases 4 y 5 ya es la de la seccion con "
+           "cartelas (pasada con cartelas, paso 4.C)." if descontada else
+           "la hidraulica (Fases 5 a 7) NO lo descuenta: contrastar el "
+           "margen de V5 y el tirante con esa area menos."))
     cortos = sorted({a.clave for a in adoptado.armados
                      if not a.clave.split(".")[0].endswith(
                          "_" + SECCION_CENTRO)

@@ -636,6 +636,11 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # esta corrida no dimensiona ninguna (la razon de F6.LAUSHEY). Lo
         # miden tests/test_c4_piso_enrocado.py y test_t8_proteccion.py.
         "F6.PISO_ENROCADO",
+        # --- cierre C6 --- LA PASADA CON CARTELAS (paso 4.C): solo en un
+        # marco aceptado cuyo portico adopta cartelas, con el portico a
+        # expediente; esta corrida no dimensiona ningun marco. Lo mide
+        # tests/test_c6_cartelas_hidraulica.py.
+        "F4.CARTELAS",
         # --- N3 (plan 12) --- EL FILTRO GRANULAR de HEC-11 Sec. 4.4.1: solo
         # con el D85 y el D15 del lecho (`material_lecho_salida.D85_m` y
         # `.D15_m`), que esta corrida no trae. Lo miden

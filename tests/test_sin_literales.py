@@ -1056,7 +1056,7 @@ CENSO_DE_MARCAS = {
     # marcas son las MISMAS (5 + 2), repartidas por donde vive su tipo:
     # las cinco de la geometría de `SeccionRectangular`/`SeccionCircular` en
     # `conducto.py` y las dos de `CIFRAS_*` en `memoria.py`.
-    "src/modelos/conducto.py": 5,
+    "src/modelos/conducto.py": 7,   # C6: 2 c^2 y sqrt(2) de las cartelas
     "src/modelos/memoria.py": 2,
     # 3 -> 5 en S20, con la Sec. 1.3 ("TW se calcula, no se mide"): el 2 de
     # `perimetro_trapecial` (los DOS taludes de un trapecio), la semilla y la

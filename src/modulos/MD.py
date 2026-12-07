@@ -210,6 +210,7 @@ from src.modelos import (CondicionRasante, ControlGobernante,
                      Seccion,
                      TipoMaterial,
                      Verificacion)
+from src.modelos import CIFRAS_MAGNITUD, TipoDeVeredicto, Veredicto
 from src.modulos.M2_material import (CRITERIO_CALIBRE_TMC,
                                  CRITERIO_D_MAX_CATALOGO,
                                  CRITERIO_D_MAX_NORMA,
@@ -1298,6 +1299,130 @@ def disenar_material(punto: PuntoCritico, material: Material, *,
                       + "; los escalones mas bajos que quedaban no cierran")
     return None, _motivo_descarte(material, ultimo_motivo,
                                   por_fase_8=ultimo_por_fase_8)
+
+
+def pasada_con_cartelas(punto: PuntoCritico, aceptado: ResultadoPunto, *,
+                        cartela: float, L: float, TW: float,
+                        verificar: Verificador,
+                        registrar: Optional[Registrador] = None
+                        ) -> ResultadoPunto:
+    """
+    --- cierre C6 (auditoria del 2026-12-06, I2) --- LA PASADA CON CARTELAS.
+    Cuando la Fase 8 adopta cartelas en el portico del marco aceptado
+    ('cartelas_portico', `M8._con_la_cartela_que_cierra`), el barril que el
+    agua ve ya no es el rectangulo B x H: las cartelas a 45 grados le quitan
+    las cuatro esquinas. Aqui se repiten UNA vez las Fases 4 y 5 de esa obra
+    con la seccion con cartelas (`SeccionRectangular(B, H, cartela=c)`: area,
+    perimetro mojado y ancho superficial con las cartelas, y el tirante
+    critico por Brent):
+
+        M3  tirante normal (Manning) con Q/N
+        M4  controles de entrada y salida, con el mismo Q, S, L y TW
+        M5  la tabla entera de verificaciones (V1 a V9 y lo demas)
+
+    con el mismo material, el mismo caudal (el del resultado aceptado; con
+    transito por embalse, el que ya se adopto: no se vuelve a transitar) y la
+    misma pendiente. El paso 4.C (fundamento F4.CARTELAS) se antepone a los
+    de M4 y dice cuanto cambian el area y la carga.
+
+    Devuelve el `ResultadoPunto` de la pasada: ACEPTADO si la tabla entera
+    sigue cumpliendo, con la seccion con cartelas; si algo deja de cumplir
+    (V5, el margen de nivel, es lo que se espera ver), NO aceptado, con su
+    motivo, y la obra queda bloqueada: no se relaja nada ni se vuelve a la
+    seccion sin cartelas, que no es la que se construye. Un `ErrorProyecto`
+    de la Fase 5 queda en la traza y sube (el servicio lo registra como
+    bloqueo de la etapa).
+    """
+    material, seccion_0 = aceptado.material, aceptado.seccion
+    hid_0 = aceptado.resultado_hidraulico
+    seccion = dataclasses.replace(seccion_0, cartela=cartela)
+    Q, S = hid_0.Q, hid_0.S
+    Q_barril = _caudal_por_barril(Q, material)
+    normal = resolver_manning(seccion=seccion, Q=Q_barril, S=S,
+                              material=material)
+    if normal is None:
+        motivo = (_motivo_sin_flujo_libre(seccion, Q_barril, S, material)
+                  + " (pasada con cartelas, paso 4.C)")
+        _registrar(registrar, material, seccion, aceptado=False,
+                   motivo=motivo)
+        return ResultadoPunto(punto=punto, aceptado=False, material=material,
+                              seccion=seccion, motivo_rechazo=motivo,
+                              transito=aceptado.transito)
+    resultado = resolver_control(seccion=seccion, Q=Q, S=S, L=L, TW=TW,
+                                 material=material, normal=normal)
+    HW_0 = max(hid_0.HW_entrada, hid_0.HW_salida)
+    HW_1 = max(resultado.HW_entrada, resultado.HW_salida)
+    celdas = resultado.numero_celdas
+    p = paso(
+        "F4.CARTELAS",
+        codigo="4.C",
+        que="Pasada con cartelas: las Fases 4 y 5 de la obra se repiten con "
+            "la seccion que descuenta las cartelas del portico",
+        formula="A_llena = B*H - 2 c^2;  A(y), P(y) y T(y) con las cartelas "
+                "a 45 grados de cateto c;  y_c por Q^2 T = g A^3",
+        citas_textuales=("MC_HHD.4.1.1.3.6", "HDS5_3ED.A.3.1#CRITICO"),
+        sustitucion=(
+            *seccion.magnitudes_de_forma(),
+            Magnitud("c", cartela, "m", "cartela que adopta el portico "
+                     "(Fase 8, criterio 'cartelas_portico' [A])",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("A_llena sin cartelas", seccion_0.area_llena, "m2",
+                     "B*H de una celda", cifras=CIFRAS_MAGNITUD),
+            Magnitud("A_llena con cartelas", seccion.area_llena, "m2",
+                     "B*H - 2 c^2: las cuatro esquinas de la celda",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("HW sin cartelas", HW_0, "m",
+                     f"control de {hid_0.control_gobernante.value}, la "
+                     "pasada del bucle", cifras=CIFRAS_MAGNITUD)),
+        resultado=Magnitud(
+            "HW", HW_1, "m",
+            f"con cartelas, control de {resultado.control_gobernante.value}"
+            f" ({HW_1 - HW_0:+.3f} m frente a la seccion sin cartelas)",
+            cifras=CIFRAS_MAGNITUD),
+        veredicto=Veredicto(
+            tipo=TipoDeVeredicto.SIN_VEREDICTO,
+            explicacion="paso de calculo: lo juzga la tabla de la Fase 5 "
+                        "que sigue, con esta seccion"),
+        nota_del_proyecto=(
+            f"El portico de esta obra lleva cartelas de {cartela:.2f} m en "
+            f"las cuatro esquinas de {'cada celda' if celdas > 1 else 'la celda'}"
+            ", y el agua no ocupa ese concreto: con el flujo lleno o la "
+            "entrada sumergida faltan las cuatro (2 c^2 por celda), y con "
+            "lamina libre las dos de abajo. La hidraulica de la tabla de "
+            "diseño y las verificaciones de la Fase 5 que siguen son las de "
+            "esta seccion. Una sola pasada: el portico no depende de la "
+            "hidraulica, y la cartela que adopta es la misma."))
+    resultado = dataclasses.replace(resultado, pasos=(p,) + resultado.pasos)
+    try:
+        verificaciones = tuple(verificar(punto=punto, material=material,
+                                         seccion=seccion, resultado=resultado))
+    except ErrorProyecto as exc:
+        # Como en el bucle: la pasada que revento queda en la traza con la
+        # hidraulica que si se resolvio y lo que la Fase 5 alcanzo a evaluar.
+        _registrar(registrar, material, seccion, aceptado=False,
+                   motivo=_motivo_escalon_fallido(seccion, exc)
+                   + " (pasada con cartelas, paso 4.C)",
+                   verificaciones=getattr(exc, ATRIBUTO_COMPLETADAS, ()),
+                   resultado=resultado)
+        raise
+    if verificaciones and all(v.cumple for v in verificaciones):
+        _registrar(registrar, material, seccion, aceptado=True, motivo="",
+                   verificaciones=verificaciones, resultado=resultado)
+        return dataclasses.replace(aceptado, seccion=seccion,
+                                   resultado_hidraulico=resultado,
+                                   verificaciones=verificaciones)
+    motivo = (_motivo_incumplimiento(seccion, verificaciones)
+              + ". La seccion sin cartelas cumplia; con las cartelas que el "
+              "portico necesita, no (pasada con cartelas, paso 4.C). No se "
+              "relaja nada: declarar otra seccion, otro canto o "
+              "'cartelas_portico' = sin_cartelas con un canto que cierre el "
+              "cortante")
+    _registrar(registrar, material, seccion, aceptado=False, motivo=motivo,
+               verificaciones=verificaciones, resultado=resultado)
+    return ResultadoPunto(punto=punto, aceptado=False, material=material,
+                          seccion=seccion, resultado_hidraulico=resultado,
+                          verificaciones=verificaciones,
+                          motivo_rechazo=motivo, transito=aceptado.transito)
 
 
 def _plancha_que_pide_la_fase_8(punto: PuntoCritico, material: Material,

@@ -2434,6 +2434,39 @@ YC = _fundamento(
 YC_RECT = YC
 
 
+# La pasada con cartelas del marco (`MD.pasada_con_cartelas`). Cita el
+# numeral que define area, perimetro mojado y radio hidraulico (el mismo de
+# F4.SECCION: la cartela cambia como se calculan, no que se calculen) y la
+# condicion de flujo critico, que con el ancho superficial variable ya no se
+# despeja y se resuelve sobre la seccion con cartelas. Las dos son DEFINICION.
+CARTELAS = _fundamento(
+    id="F4.CARTELAS",
+    fase=F4,
+    que_paso=("Hidraulica del marco con las cartelas que adopta el portico: "
+              "area, perimetro mojado, tirante critico y carga, otra vez"),
+    por_que=(
+        "Las cartelas que el portico del marco necesita para cerrar el "
+        "cortante ocupan las esquinas interiores de la celda, y el agua no "
+        "pasa por ese concreto. La seccion que se construye tiene menos area "
+        "llena y otro perimetro mojado que el rectangulo B x H con que se "
+        "eligio el escalon, y con lamina libre su ancho superficial cambia "
+        "dentro de las cartelas. Por eso, cuando la estructura adopta "
+        "cartelas, el tirante normal, el critico, los controles de entrada y "
+        "salida y las verificaciones de la obra se repiten una vez con la "
+        "seccion que de verdad se construye: si siguen cumpliendo, esa es la "
+        "hidraulica que se publica, y si alguna deja de cumplir la obra no "
+        "se acepta con una seccion que no es la suya."),
+    verbo=Verbo.DEFINE,
+    citas=("MC_HHD.4.1.1.3.6",          # DEFINICION: A, P y R = A/P
+           "HDS5_3ED.A.3.1#CRITICO"),   # DEFINICION: la condicion critica
+    que_pasa_si_no_se_hace=(
+        "La memoria publicaria la carga y las verificaciones de un "
+        "rectangulo que no se construye: la seccion real, con las cartelas, "
+        "tiene menos area y da mas carga a la entrada, y el margen de nivel "
+        "que se declara cumplido podria no serlo."),
+)
+
+
 # ===========================================================================
 # El catalogo del cajon: los dos `Fundamento` que C5 emite (§15.7)
 # ===========================================================================

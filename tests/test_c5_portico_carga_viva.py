@@ -245,6 +245,22 @@ def test_las_posiciones_cubren_la_entrada_y_la_salida_de_cada_eje():
     assert max(pos) < L + 0.3 + paso
 
 
+def test_las_abscisas_criticas_son_los_ejes_y_las_secciones_de_la_losa():
+    g = _portico(2.0, 1.5, 0.30)
+    L = g.ejes_x_m[-1]
+    a = M8.abscisas_de_la_losa_superior(g)
+    assert list(a) == sorted(a)
+    # los dos ejes de pared y el centro de la losa superior
+    for x in (0.0, L / 2, L):
+        assert any(math.isclose(x, y, abs_tol=REL_ARITMETICA) for y in a)
+    assert all(-REL_ARITMETICA <= y <= L + REL_ARITMETICA for y in a)
+    # con cartela gana las abscisas donde se lee el cortante
+    gc = GeometriaPortico(n_celdas=1, luz_libre_m=2.0, altura_libre_m=1.5,
+                          t_losa_superior_m=0.30, t_losa_inferior_m=0.30,
+                          t_pared_m=0.30, t_tabique_m=0.30, cartela_m=0.15)
+    assert len(M8.abscisas_de_la_losa_superior(gc)) >= len(a)
+
+
 # ===========================================================================
 # 3. La reduccion de 3.11.7 solo en el M positivo (I8)
 # ===========================================================================
