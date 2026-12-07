@@ -1739,3 +1739,13 @@ fragmentos de cada archivo:
 
 **Diámetros, secciones, materiales, HW y veredictos movidos: ninguno.** VC3 de C-01 sigue
 en 1.023 frente a 1.200.
+## Regenerada con los canales excavados (2026-12-06, sobre `d90e273`): la huella y el recuento, ningún número de cálculo
+
+Dos criterios nuevos de la Fase 7 (complemento, `MC_canales`): `borde_libre_canal_excavado_m`
+([C], 0,5 pie, WSDOT HM 5-5) y `lectura_talud_referencial_corte` ([A], `extremo_tendido`).
+Esta línea base no declara ningún canal, así que ninguno de los dos se lee. Cambian sólo
+`criterios_sha1` en los cuatro JSON y en las cuatro memorias de la CLI, y en éstas el
+recuento del encabezado («181 criterios declarados» → «183 …»; los 28 sin valor no
+cambian). `cli_*.txt`, CSV y la memoria del cajón, idénticos.
+
+**Diámetros, secciones, materiales y HW movidos: ninguno.**

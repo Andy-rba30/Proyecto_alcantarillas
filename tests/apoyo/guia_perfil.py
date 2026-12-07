@@ -144,6 +144,9 @@ def tabla_externos() -> str:
             # paso 4: la caja reemplaza al cabezal de entrada; sin ella, la
             # boca es el cabezal, como siempre.
             si_falta = "es opcional: sin ella la boca de entrada es el cabezal"
+        elif clave in servicio.CLAVES_CANAL:
+            # canales excavados: sin el, la obra no tiene ese canal.
+            si_falta = "es opcional: sin él la obra no tiene ese canal"
         elif clave in servicio.CLAVES_T8:
             si_falta = "es opcional: sin ella la Fase 6 lo avisa"
         elif clave in servicio.CLAVES_DE_V5_Y_V8:

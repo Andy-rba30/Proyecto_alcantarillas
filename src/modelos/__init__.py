@@ -191,14 +191,20 @@ from src.modelos.metrados import (
     MOTIVO_METODO_NO_EVALUABLE_METRADO, RUBRO_CONDUCTO, RUBRO_EXCAVACION,
     RUBRO_CONCRETO, RUBRO_ACERO, RUBRO_LOSA, RUBRO_ENROCADO, RUBRO_GEOTEXTIL,
     RUBRO_RELLENO, RUBRO_CAMA, RUBRO_REEMPLAZO, RUBRO_REVESTIMIENTO,
+    RUBRO_CANAL,
     RUBROS_DE_METRADO, PARTIDA_DEL_EG2013, PARTIDA_ESPECIAL, RenglonDeMetrado,
     MetradoDelPunto, TotalDePartida, ESTADO_RASANTE_COMPATIBLE,
     ESTADO_RASANTE_SUBIR, ESTADO_RASANTE_SIN_TAMIZADO,
     FilaCompatibilidadRasante,
 )
+from src.modelos.canal import (
+    EXTREMO_CANAL_ENTRADA, EXTREMO_CANAL_SALIDA, EXTREMOS_CANAL,
+    REVESTIMIENTO_CANAL_NINGUNO, REVESTIMIENTO_CANAL_CONCRETO,
+    REVESTIMIENTOS_CANAL, CanalExcavado, ResultadoCanal,
+)
 
 
-_SUBMODULOS = (errores, base, memoria, conducto, hidraulica, rasante_espaciamiento, cabezal, proyecto, durabilidad, hidrologia, estructural, remanso, metrados,)
+_SUBMODULOS = (errores, base, memoria, conducto, hidraulica, rasante_espaciamiento, cabezal, proyecto, durabilidad, hidrologia, estructural, remanso, metrados, canal,)
 
 # `__module__` de las clases: las del paquete se declaran en `src.modelos`.
 for _sub in _SUBMODULOS:

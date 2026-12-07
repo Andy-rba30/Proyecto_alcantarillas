@@ -17,6 +17,7 @@ from src.criterios import proteccion
 from src.criterios import cabezal_base
 from src.criterios import cabezal_calculo
 from src.criterios import metrados
+from src.criterios import canales
 
 _DIR = Path(__file__).resolve().parent
 
@@ -31,6 +32,7 @@ MODULOS_DE_FICHAS: Tuple[Tuple[Path, Dict[str, Criterio]], ...] = (
     (_DIR / "cabezal_base.py", cabezal_base.CRITERIOS),
     (_DIR / "cabezal_calculo.py", cabezal_calculo.CRITERIOS),
     (_DIR / "metrados.py", metrados.CRITERIOS),
+    (_DIR / "canales.py", canales.CRITERIOS),
 )
 
 ARCHIVOS_DE_FICHAS: Tuple[Path, ...] = (

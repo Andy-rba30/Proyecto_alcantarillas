@@ -787,6 +787,14 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # «sin_almacenamiento». Los mide `tests/test_transito_embalse.py`,
         # que lee la memoria del punto (paso 1b.9 y 1b.10).
         "FH.HIDROGRAMA_DE_ENTRADA", "FH.TRANSITO_POR_EMBALSE",
+        # --- canales excavados --- los del canal de entrada y de salida
+        # solo salen con una obra que declare `canal_entrada_del_punto` o
+        # `canal_salida_del_punto`, y el fixture no tiene ninguna (y el
+        # metrado, ademas, cuelga del cabezal). Los mide
+        # `tests/test_MC_canales.py`, que lee el fundamento de cada
+        # paso.
+        "F7K.TIRANTES", "F7K.VELOCIDAD", "F7K.BORDE_LIBRE", "F7K.TALUD",
+        "F7K.EMPALME", "F7K.NIVEL_SALIDA", "F7K.LLEGADA", "F11.CANAL",
     }
     declarados = set(F.FUNDAMENTOS)
     huerfanos = declarados - emitidos - del_bloque_fijo - sin_alcanzar

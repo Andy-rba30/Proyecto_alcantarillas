@@ -129,6 +129,10 @@ diferencia importa porque se corrigen en sitios distintos:
       motivo}: la serie de marcos de la obra, que gana sobre
       'secciones_cajon_normalizadas' en esa obra; la memoria dice que la
       seccion es «declarada por la obra», con el motivo).
+      Y `canal_entrada_del_punto` y `canal_salida_del_punto` (objeto: el
+      canal excavado que lleva el agua a la boca de entrada o la saca de la
+      de salida, con su seccion trapecial, la pendiente, el n del terreno y
+      el perfil del terreno a lo largo del eje; Fase 7, complemento, MC).
   (b) COLUMNAS QUE UNA FAMILIA DEJA VACIAS POR TABLERO. `Q_m3s` y `S_cauce`.
       La columna existe y para la Familia C va vacia a proposito
       (`M0_carga._VACIAS_FAMILIA_C`): su valor no lo tiene quien escribe el
@@ -1420,6 +1424,10 @@ def _punto_json(informe: InformePunto) -> Dict[str, Any]:
     if informe.tramo_alivio_mayor is not None:
         salida["tramo_alivio_mayor"] = _tramo_alivio_json(
             informe.tramo_alivio_mayor)
+    # --- canales excavados --- Solo en el punto que declara un canal de
+    # entrada o de salida: los demas no cambian de forma.
+    if informe.canales:
+        salida["canales"] = [_canal_json(c) for c in informe.canales]
     if informe.aporte_alivio_mayor is not None:
         salida["aporte_alivio_mayor"] = _aporte_alivio_json(
             informe.aporte_alivio_mayor)
@@ -1591,6 +1599,27 @@ def _compatibilidad_json(f: Any) -> Dict[str, Any]:
             "cota_salida": _num(f.cota_salida),
             "provisional": f.provisional, "aviso": f.aviso,
             "motivo": f.motivo}
+
+
+def _canal_json(r: Any) -> Dict[str, Any]:
+    """--- canales excavados --- El canal de un extremo, calculado: su
+    seccion, tirantes, velocidad, revestimiento y lo que impone a la obra
+    (las verificaciones CE*/CS* viajan en `verificaciones`)."""
+    c = r.canal
+    return {"extremo": c.extremo, "longitud_m": _num(c.longitud_m),
+            "ancho_fondo_m": _num(c.ancho_fondo_m),
+            "talud_HV": _num(c.talud_HV),
+            "cota_fondo_inicio_msnm": _num(c.cota_fondo_inicio_msnm),
+            "cota_fondo_fin_msnm": _num(c.cota_fondo_fin_msnm),
+            "pendiente": _num(c.pendiente), "Q_m3s": _num(r.Q),
+            "revestimiento": r.revestimiento,
+            "revestimiento_decidido": r.revestimiento_decidido,
+            "n": _num(r.n), "y_n_m": _num(r.y_n), "y_c_m": _num(r.y_c),
+            "V_m_s": _num(r.V), "Fr": _num(r.Fr),
+            "V_admisible_m_s": _num(r.V_admisible),
+            "altura_corte_max_m": _num(r.altura_corte_max_m),
+            "longitud_encajonada_m": _num(r.longitud_encajonada_m),
+            "fuente": c.fuente, "avisos": list(r.avisos)}
 
 
 def _fase_11_json(informe: InformePunto) -> Dict[str, Any]:

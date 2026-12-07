@@ -361,8 +361,11 @@ def test_n2_ningun_otro_criterio_declara_positivo():
     # Y desde el cierre C4 los dos pisos del enrocado de salida: un espesor
     # minimo de la capa y un numero de clase de la Tabla 10.1, que con cero
     # o negativo no son un piso.
+    # Y con los canales excavados el borde libre del canal ([C] WSDOT 5-5):
+    # un borde libre nulo o negativo no es resguardo.
     con_signo = sorted(k for k, c in ca.CRITERIOS.items() if c.positivo)
-    assert con_signo == ["capacidad_portante_adm",
+    assert con_signo == ["borde_libre_canal_excavado_m",
+                         "capacidad_portante_adm",
                          "caudal_unitario_admisible_desborde_m2s",
                          "clase_min_enrocado",
                          "espesor_min_practico_enrocado_m",

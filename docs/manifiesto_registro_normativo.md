@@ -875,7 +875,9 @@ línea que se pueda romper.
 | `DG2018.304.07.02#INCREMENTO` | 304.07.02 | 304.07 Derecho de Vía o faja de dominio › «Ancho y aprobación del Derecho de Vía» | pág. impresa **199** · PDF 200 | exigencia | 2026-09-20 · ambos |
 | `DG2018.304.07.02#INCREMENTO_DRENAJE` | 304.07.02 | 304.07 Derecho de Vía o faja de dominio › «Ancho y aprobación del Derecho de Vía» | pág. impresa **199** · PDF 200 | exigencia | 2026-09-20 · ambos |
 | `DG2018.304.07.02#T304.09` | Tabla 304.09 | 304.07 Derecho de Vía o faja de dominio › «Anchos mínimos de Derecho de Vía» | pág. impresa **199** · PDF 200 | definicion | 2026-09-20 · ambos |
+| `DG2018.304.10` | 304.10 | «Taludes» | pág. impresa **202** · PDF 203 | exigencia | 2026-12-06 · ambos |
 | `DG2018.304.10#T304.11` | 304.10, Tabla 304.11 | «Taludes» | pág. impresa **208** · PDF 209 | definicion | 2026-09-20 · ambos |
+| `DG2018.304.10#T304_10` | 304.10, Tabla 304.10 | «Taludes» | pág. impresa **204** · PDF 205 | definicion | 2026-12-06 · ambos |
 | `DG2018.304.11` | 304.11 | «304.11 Cunetas» | pág. impresa **208** · PDF 209 | definicion | 2026-11-12 · texto |
 | `DG2018.304.11#DESAGUE` | 304.11 | «304.11 Cunetas» | pág. impresa **208** · PDF 209 | exigencia | 2026-11-13 · texto |
 
@@ -893,7 +895,11 @@ línea que se pueda romper.
 
 > **`DG2018.304.07.02#T304.09`** — CINCO FILAS Y DOS COLUMNAS, transcritas enteras en `tablas.DG2018_T304_09`: Autopistas Primera Clase 40, Autopistas Segunda Clase 30, Carretera Primera Clase 25, Carretera Segunda Clase 20, Carretera Tercera Clase 16 (m). La clase de la via de ESTE corredor es el dato de sitio 'clase_de_via', vacio hasta que el estudio de demanda cierre el IMDA; sin el, ninguna fila se elige y el piso no se aplica.
 
+> **`DG2018.304.10`** — Es lo que subordina la Tabla 304.10 (valores «referenciales») al estudio de suelos: el contraste de talud del canal (CE3/CS3) no reemplaza un analisis de estabilidad.
+
 > **`DG2018.304.10#T304.11`** — El numeral 304.10 abre en la impresa 202 (PDF 203) y la Tabla 304.11 esta en la 208 (PDF 209). Transcrita entera en `tablas.DG2018_T304_11`: tres materiales por tres alturas, en V:H. La fila «Gravas, limo arenoso y arcilla» da 1:1.5, 1:1.75 y 1:2 para menos de 5 m, 5 a 10 m y mas de 10 m, que es exactamente la ventana (1.5, 2.0) H:V que 'talud_terraplen' declaraba como «practica corriente» sin poder citarla. Sigue siendo [A]: la tabla es referencial y la seccion tipica del expediente es la que cierra el valor.
+
+> **`DG2018.304.10#T304_10`** — «Valores referenciales para taludes en corte (Relación H: V)», transcrita en `constantes_normativas.TALUD_CORTE_REFERENCIAL_DG2018` (la leyo la sesion por imagen, PDF 205 a 150 dpi): cinco materiales por tres alturas de corte (<5 m, 5-10 m, >10 m); «1:10» en roca fija, «1:6- 1:4» y «1:4- 1:2» en roca suelta, «1:1 - 1:3» en grava, «1:1» en limo arcilloso o arcilla y «2:1» en arenas bajo 5 m; las celdas «*» llaman a «(*) Requerimiento de banquetas y/o estudio de estabilidad». Que extremo de un intervalo rige es 'lectura_talud_referencial_corte' [A].
 
 > **`DG2018.304.11`** — La misma pagina: «Las dimensiones de las cunetas se deducen a partir de cálculos hidráulicos, teniendo en cuenta su pendiente longitudinal, intensidad de precipitaciones pluviales, área de drenaje y naturaleza del terreno, entre otros», «Las pendientes longitudinales mínimas absolutas serán 0.2%, para cunetas revestidas y 0.5% para cunetas sin revestir» y «Se limitará la longitud de las cunetas, conduciéndolas hacia los cauces naturales del terreno, obras de drenaje transversal o proyectando desagües dónde no existan». El talud de corte de referencia es la Tabla 304.10 (pag. impresa 204, PDF 205): de 1:10 (H:V, roca fija) a 2:1 (arenas) para cortes menores de 5 m; es la ventana del talud exterior en 'seccion_cuneta'.
 
@@ -1069,6 +1075,10 @@ línea que se pueda romper.
 |---|---|---|---|---|---|
 | `EG2013.205.12#COMPACTACION` | 205.12 c) 1 | «Compactación» | pág. impresa **193** · PDF 201 | exigencia | 2026-11-12 · texto |
 | `EG2013.205.12c1` | 205.12 c) 1. | «205.12 Criterio» | pág. impresa **193** · PDF 201 | exigencia | 2026-08-28 · texto |
+| `EG2013.208.01` | 208.01 | «Descripción» | pág. impresa **221** · PDF 229 | definicion | 2026-12-06 · texto |
+| `EG2013.208.05` | 208.05 | «Disposición de los materiales» | pág. impresa **222** · PDF 230 | exigencia | 2026-12-06 · texto |
+| `EG2013.208.09` | 208.09 | «Obras de encauzamiento de ríos y quebradas» | pág. impresa **224** · PDF 232 | exigencia | 2026-12-06 · texto |
+| `EG2013.209.04` | 209.04 | «Medición» | pág. impresa **230** · PDF 238 | exigencia | 2026-12-06 · texto |
 | `EG2013.501.01#CLASES` | 501.01 | «Excavación para estructuras» | pág. impresa **885** · PDF 893 | definicion | 2026-11-20 · texto |
 | `EG2013.501.04#CARAS` | 501.04 | «Requerimientos de construcción» | pág. impresa **886** · PDF 894 | exigencia | 2026-11-20 · texto |
 | `EG2013.501.04#ENCOFRADO` | 501.04 | «Requerimientos de construcción» | pág. impresa **886** · PDF 894 | permiso | 2026-11-20 · texto |
@@ -1104,6 +1114,7 @@ línea que se pueda romper.
 | `EG2013.508.07#COMPACTACION` | 508.07 | «Colocación del relleno alrededor de la estructura» | pág. impresa **984** · PDF 992 | exigencia | 2026-11-12 · texto |
 | `EG2013.508.07#RELLENO_MIN` | 508.07 | «Colocación del relleno alrededor de la estructura» | pág. impresa **984** · PDF 992 | exigencia | 2026-08-28 · texto |
 | `EG2013.508.11#LONGITUD` | 508.11 | «Medición» | pág. impresa **987** · PDF 995 | exigencia | 2026-11-20 · texto |
+| `EG2013.510.09` | 510.09 | «Medición» | pág. impresa **1005** · PDF 1013 | definicion | 2026-12-06 · texto |
 | `EG2013.511.05#T511_02_NOTA_5` | 511.05, Tabla 511-02, nota (5) | «511.05 Geotextiles usados en subdrenaje» | pág. impresa **1011** · PDF 1019 | definicion | 2026-11-12 · ambos |
 | `EG2013.511.08#EROSION` | 511.08 | «511.08 Geotextiles usados en control permanente de erosión» | pág. impresa **1014** · PDF 1022 | definicion | 2026-11-12 · texto |
 | `EG2013.511.08#NOTA_5A` | 511.08, Tabla 511-06, nota (5) a | «511.08 Geotextiles usados en control permanente de erosión» | pág. impresa **1015** · PDF 1023 | recomendacion | 2026-11-12 · texto |
@@ -1117,6 +1128,14 @@ línea que se pueda romper.
 > **`EG2013.205.12#COMPACTACION`** — Y «el 95% ... cuando se verifique la compactación de la corona del terraplén». La Seccion 502 (rellenos para estructuras) remite a estos mismos niveles (502.09(c)(1)).
 
 > **`EG2013.205.12c1`** — ES LA REMISION DE SEGUNDO NIVEL de tres de las cuatro fichas de cama y relleno: el «95 % MDS» que el expediente les atribuia no es literal de las Secciones 505, 506 ni 507 -- llega desde aqui, por remision. El valor es correcto; lo que faltaba era decir por que via llega, que es la diferencia entre una cita y una deduccion.
+
+> **`EG2013.208.01`** — Seccion 208 «Obras de Encauzamiento». Es la partida que mide el corte del canal excavado de entrada o de salida: profundizar el cauce para el funcionamiento de la obra de drenaje. Sigue: «Incluye la eliminación de huaycos o aluviones y materiales que resulten excedentes de las labores de encauzamiento.»
+
+> **`EG2013.208.05`** — Antes: el excedente «podrán ser utilizados con autorización del Supervisor, en el relleno de depresiones existentes del lecho o en el recubrimiento de riberas». El metrado no supone ese uso: todo el corte del canal va al DME (partida 209.A).
+
+> **`EG2013.208.09`** — Sigue: «Para efectos de pago, la construcción de obras de encauzamiento de ríos y quebradas, se identificará por metro cúbico (m3) de movimiento de tierra requerido». El metrado integra la seccion trapecial del canal entre el fondo y el terreno a lo largo del perfil declarado (sin esponjamiento).
+
+> **`EG2013.209.04`** — El volumen depositado y conformado se toma igual al volumen en corte: el metrado no aplica esponjamiento (CLAUDE.md, M12). El transporte se paga con la Seccion 700 (209.05) y no se mide aqui.
 
 > **`EG2013.501.01#CLASES`** — Las cuatro clases que siguen son las cuatro partidas de 501.10: roca en seco (501.A), roca bajo agua (501.B), material comun en seco (501.C) y material comun bajo agua (501.D). «Bajo agua» es «en donde la presencia permanente de agua dificulte los trabajos de excavación» (pag. impresa 886); roca, el material que se excava «mediante el uso sistemático de explosivos».
 
@@ -1187,6 +1206,8 @@ línea que se pueda romper.
 > **`EG2013.508.07#RELLENO_MIN`** — NOR-EG-01 / NOR-EG-02. La pagina impresa es la 984 (PDF 992). La 982 (PDF 990) trae 508.02 b), c) y d) -- calidad del tubo, muestreo y material para cama de asiento --, nada de altura de relleno. El desfase de este documento es +8, el mayor del corpus, y confundir impresa con PDF produce exactamente ese error. NO CONFUNDIR CON SU VECINA: el 508.08 (pag. impresa 985) tambien dice 0,30 m, pero es la exigencia de EJECUCION -- que el equipo pesado no circule antes de alcanzarla --, no la altura minima de diseño. Dos frases con el mismo numero en paginas contiguas.
 
 > **`EG2013.508.11#LONGITUD`** — Tuberia de polietileno de alta densidad; la partida 508.A se paga «según el diámetro de la tubería» (508.12) e incluye la cama de asiento.
+
+> **`EG2013.510.09`** — Seccion 510 «Cunetas revestidas de concreto». El canal excavado revestido se mide POR ANALOGIA como una cuneta revestida, en metros de canal; el metrado imprime ademas el area y el volumen del revestimiento (espesor del num. 4.1.2.1 e) del MC-HHD) para que el precio unitario se pueda armar.
 
 > **`EG2013.511.05#T511_02_NOTA_5`** — LA TABLA HERMANA de la 511-06, en la misma Seccion 511: misma fila «Tamaño de Abertura Aparente», mismas tres columnas por el pasante del tamiz N.º 200 y las mismas celdas 0,43 / 0,25 / 0,22. Aqui las dos notas llevan numeros DISTINTOS: el rotulo de la fila dice «Tamaño de Abertura Aparente (3) (4)», y la (4) es el diseño para un sitio especifico en suelos problematicos; la nota de los suelos cohesivos es la (5), que termina «es de 0.30 mm», y la lleva SOLO la celda «0,22 (5)» de la columna «>50». Leida por texto y por imagen. No se aplica al enrocado --es la tabla de subdrenaje--: se cita como el hecho de la propia fuente que sostiene la lectura de la nota (5) de la Tabla 511-06 (`Interpretacion` de EG2013.511.08#T511_06).
 
@@ -1531,6 +1552,8 @@ línea que se pueda romper.
 | `HEC14.11.1.3#SALIDA_COLGADA` | 11.1.3 | «11.1.3 Straight Drop Structure Design Features» | pág. impresa **11-8** · PDF 229 | definicion | 2026-11-20 · texto |
 | `HEC14.11.1.3#SUBCRITICO` | 11.1.3 | «11.1.3 Straight Drop Structure Design Features» | pág. impresa **11-8** · PDF 229 | definicion | 2026-11-20 · texto |
 | `HEC14.11.1.3#Y3` | 11.1.3 | «11.1.3 Straight Drop Structure Design Features» | pág. impresa **11-6** · PDF 227 | definicion | 2026-11-20 · ambos |
+| `HEC14.2.1.1#APROXIMACION` | 2.1.1 | «Channel Alignment and Approach Velocity» | pág. impresa **2-1** · PDF 28 | definicion | 2026-12-06 · texto |
+| `HEC14.2.1.2#DEPRIMIDA` | 2.1.2 | «Depressed Inlets» | pág. impresa **2-1** · PDF 28 | recomendacion | 2026-12-06 · texto |
 | `HEC14.3#CONTINUIDAD` | 3 | «CHAPTER 3: CULVERT OUTLET VELOCITY AND VELOCITY MODIFICATION» | pág. impresa **3-1** · PDF 32 | definicion | 2026-11-12 · texto |
 | `HEC14.3.1.3#BORDE` | 3.1.3 | «3.1.3 Unsubmerged Outlets (Brink Depth)» | pág. impresa **3-3** · PDF 34 | definicion | 2026-11-12 · texto |
 | `HEC14.3.1.3#FIGURAS` | 3.1.3 | «3.1.3 Unsubmerged Outlets (Brink Depth)» | pág. impresa **3-3** · PDF 34 | permiso | 2026-11-18 · texto |
@@ -1626,6 +1649,10 @@ línea que se pueda romper.
 > **`HEC14.11.1.3#SUBCRITICO`** — Paso 2; sigue «If not subcritical, repeat step 1.» El flujo de llegada supercritico solo lo trata la fuente con la rejilla del num. 11.1.2, que no se implementa. El programa lee el regimen del barril con la misma regla que M6 usa para todo: el tirante normal contra el critico.
 
 > **`HEC14.11.1.3#Y3`** — Las ecuaciones, por imagen: yc = (q²/g)^(1/3) (11.5), y3 = 2.15·yc (11.7), h2 = -(h - yo) (11.8, «Using the crest as the reference point, this distance is a negative number») y ho = h2 - y3 (11.9). yo es el tirante normal del cauce de aguas abajo.
+
+> **`HEC14.2.1.1#APROXIMACION`** — Termina: «Since depth of ponding at the inlet is less for smaller discharges, greater velocities may occur. This is especially true in channels with steep slopes where high velocity flow prevails.» Es el apoyo del aviso CE5: un canal de entrada de pendiente fuerte llega en regimen supercritico.
+
+> **`HEC14.2.1.2#DEPRIMIDA`** — Sostiene `DEPRESION_ENTRADA_USUAL_HEC14_M` (0.61 m): la entrada que queda mas hondo que eso bajo el terreno se AVISA, no se detiene (`MC_canales`, canal de entrada).
 
 > **`HEC14.3#CONTINUIDAD`** — Sigue: «The flow area, A, for determining outlet velocity is calculated using the culvert outlet depth that is consistent with the culvert flow type», y el num. 3.1.2 (pag. impresa 3-2, PDF 33) da la regla de HDS-5 que M4 aplica: «the higher of the tailwater or critical depth», o la seccion llena con la salida sumergida (3.1.1). Es la relacion con que M6 asigna a la velocidad de salida su area, A = Q/V, para el tirante equivalente del Froude; los procedimientos de HEC-14 hacen lo mismo («A = Q/Vo», pag. impresa 9-40, PDF 197).
 
@@ -1853,6 +1880,8 @@ línea que se pueda romper.
 | `MC_HHD.4.1.2.1d` | 4.1.2.1 d) | 4.1.2.1 Cunetas › «d) Desagüe de las cunetas» | pág. impresa **179** · PDF 182 | exigencia | 2026-08-28 · ambos |
 | `MC_HHD.4.1.2.1d#ALIVIO` | 4.1.2.1 d) | 4.1.2.1 Cunetas › «d) Desagüe de las cunetas» | pág. impresa **179** · PDF 182 | exigencia | 2026-11-13 · ambos |
 | `MC_HHD.4.1.2.1e` | 4.1.2.1 e) | 4.1.2.1 Cunetas › «e) Revestimiento de las cunetas» | pág. impresa **180** · PDF 183 | exigencia | 2026-11-12 · ambos |
+| `MC_HHD.4.1.2.2#RECUBRIMIENTO` | 4.1.2.2 | «Cunetas o zanjas de coronación» | pág. impresa **181** · PDF 184 | exigencia | 2026-12-06 · texto |
+| `MC_HHD.4.1.2.3` | 4.1.2.3 | «Zanjas de drenaje» | pág. impresa **182** · PDF 185 | definicion | 2026-12-06 · texto |
 | `MC_HHD.4.1.2a` | 4.1.2 a) | 4.1.2 DRENAJE LONGITUDINAL DE LA CARRETERA › «a) Período de retorno» | pág. impresa **171** · PDF 174 | definicion | 2026-11-12 · ambos |
 | `MC_HHD.4.1.2c` | 4.1.2 c) | 4.1.2 DRENAJE LONGITUDINAL DE LA CARRETERA › «c) Velocidad máxima del agua» | pág. impresa **172** · PDF 175 | exigencia | 2026-11-12 · ambos |
 | `MC_HHD.LAMINA_01` | Lámina Nº 01 | «UBICACIÓN TÍPICA DE ALCANTARILLAS» | pág. impresa **206** · PDF 209 | definicion | 2026-11-11 · imagen renderizada |
@@ -2052,6 +2081,10 @@ línea que se pueda romper.
 > **`MC_HHD.4.1.2.1d#ALIVIO`** — La primera frase del apartado d), antes de las dos longitudes maximas (MC_HHD.4.1.2.1d). El Manual nombra SOLO las alcantarillas de alivio como desagüe de la cuneta: que una obra de Familia A cierre el tramo lo sostiene el DG-2018 (DG2018.304.11#DESAGUE), no esta frase.
 
 > **`MC_HHD.4.1.2.1e`** — Sigue: «o cuando el terreno es muy permeable que permite la filtración hacia el pavimento ... Se recomienda un revestimiento de concreto f´c = 175 kg/cm2 y espesor de 0.075m.» Es lo que sostiene el valor «concreto» del criterio 'revestimiento_cuneta', junto al primer parrafo del num. 4.1.2.1 (las cunetas «serán de concreto vaciadas en el sitio, prefabricados o de otro material resistente a la erosión»).
+
+> **`MC_HHD.4.1.2.2#RECUBRIMIENTO`** — Sigue: «Para pendientes mayores, las zanjas deben ser escalonadas con emboquillado de piedra bajo la caída.» Es la zanja de coronacion; el canal excavado de la obra lo toma POR ANALOGIA (`MC_canales`, paso CE1/CS1): sobre el 2 % el canal se reviste. El numeral abre en la impresa 180 (PDF 183).
+
+> **`MC_HHD.4.1.2.3`** — Sigue: «Normalmente son de forma rectangular, pero también pueden ser trapezoidales, si se requiere una mayor dimensión.» Es la clase de canal mas cercana al canal excavado de entrada o de salida de una alcantarilla al pie del terraplen; el Manual no le fija seccion, borde libre ni talud, y por eso `MC_canales` toma la velocidad de las Tablas Nº 11 y Nº 33, el borde libre de WSDOT y el talud del DG-2018.
 
 > **`MC_HHD.4.1.2a`** — Remite a la Tabla Nº 02 (num. 3.6, pag. impresa 25, PDF 28: «VALORES MAXIMOS RECOMENDADOS DE RIESGO ADMISIBLE DE OBRAS DE DRENAJE»), que da RIESGO admisible en %, no periodo de retorno, y deja la vida util en su nota (**). Dos de sus filas tocan el agua de la cuneta: «Alcantarillas de paso quebradas menores y descarga de agua de cunetas», R 35 % con n = 15 años (T = 35.32 años por la ecuacion R = 1 − (1 − 1/T)^n), y «Drenaje de la plataforma (a nivel longitudinal)», R 40 % con n = 15 años (T = 29.87 años). La nota de la tabla: «El Propietario de una Obra es el que define el riesgo admisible de falla y la vida útil de las obras». Cual se usa para la cuneta es la `interpretacion` de esta cita.
 
@@ -2349,6 +2382,7 @@ línea que se pueda romper.
 | `WSDOT_HM.2-6.2#T2-2` | 2-6.2 | «Runoff Coefficients» | pág. impresa **2-9** · PDF 45 | definicion | 2026-11-11 · texto |
 | `WSDOT_HM.2-6.3#TC_MINIMO` | 2-6.3 | «Time of Concentration» | pág. impresa **2-10** · PDF 46 | exigencia | 2026-11-11 · texto |
 | `WSDOT_HM.3-3.5#10FTS` | 3-3.5 | «Velocities in Culverts: General» | pág. impresa **3-11** · PDF 76 | recomendacion | 2026-11-11 · texto |
+| `WSDOT_HM.5-5#BORDE_LIBRE` | 5-5 | «Roadside Ditch Design Criteria» | pág. impresa **5-9** · PDF 109 | exigencia | 2026-12-06 · texto |
 | `WSDOT_HM.8-3.1#CONCRETO` | 8-3.1 | «Concrete Pipe» | pág. impresa **8-10** · PDF 225 | permiso | 2026-11-11 · texto |
 | `WSDOT_HM.8-3.3#SEVERA` | 8-3.3 | «Thermoplastic Pipe: General» | pág. impresa **8-13** · PDF 228 | exigencia | 2026-11-11 · texto |
 | `WSDOT_HM.8-4.3#ZONA_III` | 8-4.3 | «Corrosion Zone III» | pág. impresa **8-17** · PDF 232 | permiso | 2026-11-11 · texto |
@@ -2363,6 +2397,8 @@ línea que se pueda romper.
 > **`WSDOT_HM.2-6.3#TC_MINIMO`** — El num. 2-6.4 «Rainfall Intensity» (pag. impresa 2-11, PDF 47) lo repite --«PEOs shall never use a time of concentration that is less than 5 minutes for intensity calculations»-- y da las dos razones: las curvas intensidad-duracion por debajo de ese tiempo son extrapolacion, y la lluvia tarda en generar escorrentia. Es una exigencia de WSDOT para SUS curvas; aqui cubre un vacio del Manual peruano (que no fija duracion minima, barrido entero) y entra como [C], no como norma.
 
 > **`WSDOT_HM.3-3.5#10FTS`** — 10 ft/s = 3.048 m/s ES UMBRAL DE CONSULTA, NO PROHIBICION. El mismo numeral dice antes que las alcantarillas con velocidades «in the range of 3 to 10 feet per second (ft/s) tend to have fewer operational problems» y que fuera de ese rango hay que tratarlo con el ingeniero regional; y despues, que «Corrugated metal culverts may be designed with extra thickness to account for possible abrasion». Es el PISO de la ventana de 'v_max_tmc' [A]: por debajo de el la propia fuente no ve problema de abrasion que justifique un techo mas bajo.
+
+> **`WSDOT_HM.5-5#BORDE_LIBRE`** — 0.5 ft = 0.1524 m. Sostiene 'borde_libre_canal_excavado_m' [C]: el MC-HHD no fija borde libre de canal. El mismo numeral admite menos en terreno plano: «In those cases where the grade is flat, preventing adequate freeboard, the depth of channel shall still be sufficient to remove the water without saturating the subgrade shoulder.» Por eso el borde libre del canal AVISA y no detiene. El periodo de retorno de WSDOT (10 años) no se toma: el canal se calcula con el caudal de diseño de la obra.
 
 > **`WSDOT_HM.8-3.1#CONCRETO`** — El numeral abre en la 8-9 (PDF 224) y la frase esta en la 8-10. Es lo que sostiene que la matriz de durabilidad NO excluya al concreto por pH ni por resistividad; lo que el concreto si recibe son REQUISITOS de mezcla y recubrimiento, y esos salen de la norma peruana (E.060 Tablas 4.2 y 4.4, Art. 4.4.2).
 
@@ -3806,6 +3842,7 @@ recomienda.
 | `F10.TRAMO` | Fase 10 - Alcantarillas de alivio: espaciamiento | Verificacion VB1: espaciamiento adoptado entre alcantarillas de alivio contra el espaciamiento maximo | **obliga** | `MC_HHD.4.1.2.1d`, `DG2018.304.11#DESAGUE`, `MC_HHD.4.1.2.1d#ALIVIO` |
 | `F11.ACERO` | Fase 11 - Entregables | Metrado del acero de refuerzo de los cabezales: peso de las barras propuestas por cara, con los pesos unitarios de la Tabla 504-01 | **obliga** | `EG2013.504.10`, `EG2013.504.01#PESOS` |
 | `F11.CAMA` | Fase 11 - Entregables | Metrado de la cama de apoyo del marco | **obliga** | `EG2013.506.07#ESPESOR` |
+| `F11.CANAL` | Fase 11 - Entregables | Metrado del canal excavado de entrada o de salida: volumen de corte, su disposicion en el DME y, si va revestido, la longitud de canal revestido | **obliga** | `EG2013.208.01`, `EG2013.208.09`, `EG2013.208.05`, `EG2013.209.04`, `EG2013.510.09`, `MC_HHD.4.1.2.1e` |
 | `F11.CONCRETO` | Fase 11 - Entregables | Metrado del concreto estructural de los cabezales: muro, zapata y aleros, con el vano del conducto descontado | **obliga** | `EG2013.503.12`, `EG2013.503.13#DESPERDICIOS`, `EG2013.503.04#T503_07` |
 | `F11.CONDUCTO` | Fase 11 - Entregables | Metrado del conducto: longitud entre las caras exteriores de los cabezales, a lo largo del eje y siguiendo la pendiente | **obliga** | `EG2013.506.14#LONGITUD`, `EG2013.507.12#LONGITUD`, `EG2013.508.11#LONGITUD`, `EG2013.503.12` |
 | `F11.ENROCADO` | Fase 11 - Entregables | Metrado del enrocado de salida y del geotextil bajo el: area en planta del apron con su abocinado y volumen con el espesor que rige | **permite** | `HEC14.10.2#ANCHO`, `EG2013.603.10`, `EG2013.511.13` |
@@ -3896,6 +3933,13 @@ recomienda.
 | `F7.REMANSO_CANAL` | Fase 7 - Compatibilidad geometrica | Sobreelevacion de la lamina del canal en el cruce y longitud del remanso aguas arriba (aviso) | **define** | `MC_HHD.4.1.1.3.6`, `HDS5_3ED.3.5#PERFIL`, `HDS5_3ED.3.1.4#HW_ENERGIA`, `HDS5_3ED.3.1.4#VELOCIDAD_LLEGADA` |
 | `F7.TUBOS_PARALELOS` | Fase 7 - Compatibilidad geometrica | Geometria de los tubos en paralelo: separacion entre sus superficies externas y ancho exterior del conjunto | **obliga** | `EG2013.506.08#MULTIPLES`, `MC_HHD.4.1.1.3.4a#SEPARACION` |
 | `F7.VC3` | Fase 7 - Compatibilidad geometrica | VC3: rasante hidraulica del canal -- sobreelevacion aguas arriba, con las perdidas de la obra frente al desnivel que el perfil del canal provee en el cruce | **recomienda** | `USBR_DSCS.2-6#CHECK`, `USBR_DSCS.2-6#F`, `HDS5_3ED.3.1.4#HW_ENERGIA`, `HDS5_3ED.3.1.4#VELOCIDADES`, `HDS5_3ED.3.1.4#PERDIDA_SALIDA`, `USBR_DSCS.2-5#PLANTILLA` |
+| `F7K.BORDE_LIBRE` | Fase 7 - Compatibilidad geometrica | Canal excavado: el terreno contiene el tirante normal mas el borde libre desde la boca hasta el empalme con el terreno | **obliga** | `WSDOT_HM.5-5#BORDE_LIBRE`, `MC_HHD.4.1.1.4.1e#RANGO` |
+| `F7K.EMPALME` | Fase 7 - Compatibilidad geometrica | Canal excavado: su fondo en la boca frente a la cota de fondo de la obra en ese extremo | **obliga** | `EG2013.503.11g#COTAS`, `MC_HHD.4.1.1.3.2` |
+| `F7K.LLEGADA` | Fase 7 - Compatibilidad geometrica | Canal de entrada: el regimen con que el agua llega a la boca y la profundidad de la entrada bajo el terreno | **define** | `HEC14.2.1.1#APROXIMACION`, `HDS5_3ED.A.3.1#CRITICO`, `HEC14.2.1.2#DEPRIMIDA` |
+| `F7K.NIVEL_SALIDA` | Fase 7 - Compatibilidad geometrica | Canal de salida: el nivel del agua que impone en la boca de salida frente al TW con que se diseño la obra | **obliga** | `EG2013.503.11g#COTAS`, `MC_HHD.4.1.1.3.2` |
+| `F7K.TALUD` | Fase 7 - Compatibilidad geometrica | Canal excavado: talud de corte frente al valor referencial de la Tabla 304.10 del DG-2018 para su material y su altura | **define** | `DG2018.304.10#T304_10`, `DG2018.304.10` |
+| `F7K.TIRANTES` | Fase 7 - Compatibilidad geometrica | Canal excavado de entrada o de salida: tirante normal por Manning y tirante critico con el caudal de diseño de la obra, velocidad y regimen | **define** | `MC_HHD.4.1.2.1a#MANNING`, `MC_HHD.4.1.2.1#T32`, `HDS5_3ED.A.3.1#CRITICO`, `MC_HHD.4.1.1.3.2`, `MC_HHD.4.1.2.3` |
+| `F7K.VELOCIDAD` | Fase 7 - Compatibilidad geometrica | Canal excavado: revestimiento y velocidad frente a la admisible del terreno (Tabla Nº 11) o del concreto (Tabla Nº 33) | **obliga** | `MC_HHD.4.1.1.3.6#T11`, `MC_HHD.4.1.2.1#T33`, `MC_HHD.4.1.2.1e`, `MC_HHD.4.1.2.2#RECUBRIMIENTO`, `MC_HHD.4.1.2.1#T32` |
 | `F8.CARGA_TIERRA` | Fase 8 - Verificacion estructural del conducto | Carga de tierra sobre el conducto: prisma de relleno y paquete estructural, con la interaccion suelo-estructura de su tipo | **obliga** | `AASHTO_LRFD_9.12.10.2.1#VAF`, `AASHTO_LRFD_9.12.10.2.1#PESO_MIN`, `AASHTO_LRFD_9.12.10.2.2`, `AASHTO_LRFD_9.C12.7.2.2`, `AASHTO_LRFD_9.12.11.2.2.1`, `MP.2.4.2.1#PESOS` |
 | `F8.CARGA_VIVA` | Fase 8 - Verificacion estructural del conducto | Carga viva HL-93 a la profundidad de la clave: presion vertical por la rueda distribuida a traves del relleno | **obliga** | `AASHTO_LRFD_9.3.6.1.2.6a#RELLENO`, `AASHTO_LRFD_9.3.6.1.2.6a#EJES`, `AASHTO_LRFD_9.3.6.1.2.6a#UN_CARRIL`, `AASHTO_LRFD_9.3.6.1.2.6a#DESPRECIABLE`, `AASHTO_LRFD_9.3.6.1.2.6a#VARIOS_VANOS`, `AASHTO_LRFD_9.3.6.1.2.6a#CONCRETO_SOMERO`, `AASHTO_LRFD_9.3.6.1.2.6a#UN_PIE`, `AASHTO_LRFD_9.3.6.1.2.6a#MENOS_DE_UN_PIE`, `AASHTO_LRFD_9.4.6.2.10.1`, `AASHTO_LRFD_9.4.6.2.10.2#UN_CARRIL`, `AASHTO_LRFD_9.4.6.2.10.2#FRANJA`, `AASHTO_LRFD_9.C4.6.2.10.2#E_SPAN`, `AASHTO_LRFD_9.12.11.2.1#SOMERO`, `AASHTO_LRFD_9.T3.6.1.2.6a-1`, `AASHTO_LRFD_9.3.6.1.2.6b#PL`, `AASHTO_LRFD_9.C3.6.1.2.6b`, `MP.2.4.3.2.2.2`, `MP.2.4.3.2.2.3`, `MP.2.4.3.2.2.5`, `MP.2.4.3.2.2.6`, `MP.2.4.3.3.2`, `AASHTO_LRFD_9.12.11.2.1#LL` |
 | `F8.CLASE_CONCRETO` | Fase 8 - Verificacion estructural del conducto | Clase del tubo de concreto reforzado por el metodo indirecto: D-load requerida frente a la D-load de la clase | **obliga** | `AASHTO_LRFD_9.12.10.4.3.1`, `AASHTO_LRFD_9.12.10.4.3.1#TIPO1`, `AASHTO_LRFD_9.12.10.4.3.1#DLOAD`, `AASHTO_LRFD_9.12.10.4.3.2a`, `AASHTO_LRFD_9.12.10.4.3.2c`, `AASHTO_LRFD_9.12.10.2.3`, `AASHTO_M170M.T2#DLOAD`, `AASHTO_M170M.T1#DIAMETROS`, `USACE_EM_1110_2_2902.B-7#C76`, `AASHTO_M170M.T4#LEGIBLE`, `AASHTO_M170M.T5#PARED_B`, `AASHTO_LRFD_9.T12.10.2.1-1`, `AASHTO_LRFD_9.T12.10.2.1-1#PROCTOR`, `EG2013.506.02#CLASE`, `EG2013.506.07`, `EG2013.506.10`, `EG2013.T205-01`, `EG2013.205.12#COMPACTACION` |
@@ -4130,7 +4174,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 740.
+Citas sin firma de verificación: **26** de 752.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`

@@ -20454,6 +20454,292 @@ CHOW_HA_T11_5_1 = _cita(
           "MC_HHD.3.7.1.6 con Cs < 0 (revision Fable de la LP3)."),
 )
 
+# ===========================================================================
+# --- canales excavados (Fase 7-bis, MC_canales) --- el canal de entrada y el
+# de salida de la obra: su definicion (la zanja de drenaje), su
+# revestimiento, su borde libre, su talud, la llegada del agua a la boca y su
+# metrado. Leidas por la propia sesion en la capa de texto de cada pagina; la
+# Tabla 304.10 del DG-2018 tambien por imagen (la celda «1:6- 1:4» se parte
+# en dos lineas en el texto).
+# ===========================================================================
+FECHA_CANALES = "2026-12-06"
+POR_CANALES = ("canales-excavados · lectura directa de la pagina por la "
+               "sesion")
+CANALES = (FECHA_CANALES, POR_CANALES)
+
+MC_HHD_4_1_2_2_RECUBRIMIENTO = _cita(
+    id="MC_HHD.4.1.2.2#RECUBRIMIENTO",
+    fuente_id="MC_HHD",
+    numeral="4.1.2.2",
+    titulo_numeral="Cunetas o zanjas de coronación",
+    pagina_impresa="181",
+    pagina_pdf=184,
+    pagina_pdf_titulo=183,
+    texto_literal=Verbatim(
+        texto=("Si la pendiente es mayor que 2%, es necesario que el canal "
+               "tenga recubrimiento de concreto simple o enrocado, teniendo "
+               "en cuenta además del área mojada y la rugosidad del canal."),
+        pagina_pdf=184),
+    caracter=Caracter.EXIGENCIA,
+    sesion=CANALES,
+    nota=("Sigue: «Para pendientes mayores, las zanjas deben ser escalonadas "
+          "con emboquillado de piedra bajo la caída.» Es la zanja de "
+          "coronacion; el canal excavado de la obra lo toma POR ANALOGIA "
+          "(`MC_canales`, paso CE1/CS1): sobre el 2 % el canal se reviste. El "
+          "numeral abre en la impresa 180 (PDF 183)."),
+)
+
+MC_HHD_4_1_2_3 = _cita(
+    id="MC_HHD.4.1.2.3",
+    fuente_id="MC_HHD",
+    numeral="4.1.2.3",
+    titulo_numeral="Zanjas de drenaje",
+    pagina_impresa="182",
+    pagina_pdf=185,
+    texto_literal=Verbatim(
+        texto=("Las zanjas de drenaje son canales que se construyen en la "
+               "parte inferior de los taludes de relleno en forma "
+               "longitudinal lateral o transversal al alineamiento de la "
+               "carretera, para recoger las aguas que bajan por el talud y "
+               "terrenos adyacentes para conducirlas hacia la quebrada o "
+               "descarga más próxima del sistema general de drenaje, "
+               "evitando de este modo la erosión del terreno."),
+        pagina_pdf=185),
+    caracter=Caracter.DEFINICION,
+    sesion=CANALES,
+    nota=("Sigue: «Normalmente son de forma rectangular, pero también pueden "
+          "ser trapezoidales, si se requiere una mayor dimensión.» Es la "
+          "clase de canal mas cercana al canal excavado de entrada o de "
+          "salida de una alcantarilla al pie del terraplen; el Manual no le "
+          "fija seccion, borde libre ni talud, y por eso `MC_canales` toma "
+          "la velocidad de las Tablas Nº 11 y Nº 33, el borde libre de WSDOT "
+          "y el talud del DG-2018."),
+)
+
+WSDOT_5_5_BORDE_LIBRE = _cita(
+    id="WSDOT_HM.5-5#BORDE_LIBRE",
+    fuente_id="WSDOT_HM",
+    numeral="5-5",
+    titulo_numeral="Roadside Ditch Design Criteria",
+    pagina_impresa="5-9",
+    pagina_pdf=109,
+    texto_literal=Verbatim(
+        texto=("Ditches shall be designed to convey the 10-year recurrence "
+               "interval with 0.5 foot of freeboard (from the ditch design "
+               "WSEL to the bottom of the pavement subgrade or ditch spill) "
+               "and a maximum side slope of 2H:1V"),
+        pagina_pdf=109),
+    caracter=Caracter.EXIGENCIA,
+    sesion=CANALES,
+    nota=("0.5 ft = 0.1524 m. Sostiene 'borde_libre_canal_excavado_m' [C]: "
+          "el MC-HHD no fija borde libre de canal. El mismo numeral admite "
+          "menos en terreno plano: «In those cases where the grade is flat, "
+          "preventing adequate freeboard, the depth of channel shall still "
+          "be sufficient to remove the water without saturating the subgrade "
+          "shoulder.» Por eso el borde libre del canal AVISA y no detiene. "
+          "El periodo de retorno de WSDOT (10 años) no se toma: el canal se "
+          "calcula con el caudal de diseño de la obra."),
+)
+
+DG2018_304_10 = _cita(
+    id="DG2018.304.10",
+    fuente_id="DG2018",
+    numeral="304.10",
+    titulo_numeral="Taludes",
+    pagina_impresa="202",
+    pagina_pdf=203,
+    texto_literal=Verbatim(
+        texto=("Los taludes para las secciones en corte, variarán de acuerdo "
+               "a las características geomecánicas del terreno; su altura, "
+               "inclinación y otros detalles de diseño o tratamiento, se "
+               "determinarán en función al estudio de mecánica de suelos o "
+               "geológicos correspondientes"),
+        pagina_pdf=203),
+    caracter=Caracter.EXIGENCIA,
+    metodo=AMBOS,
+    sesion=CANALES,
+    nota=("Es lo que subordina la Tabla 304.10 (valores «referenciales») al "
+          "estudio de suelos: el contraste de talud del canal (CE3/CS3) no "
+          "reemplaza un analisis de estabilidad."),
+)
+
+DG2018_304_10_T304_10 = _cita(
+    id="DG2018.304.10#T304_10",
+    fuente_id="DG2018",
+    numeral="304.10, Tabla 304.10",
+    titulo_numeral="Taludes",
+    pagina_impresa="204",
+    pagina_pdf=205,
+    pagina_pdf_titulo=203,
+    texto_literal=Verbatim(
+        texto=("La Tabla 304.10, muestra valores referenciales de taludes en "
+               "zonas de corte."),
+        pagina_pdf=205),
+    # DEFINICION, y la palabra es de la fuente: «referenciales».
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=CANALES,
+    nota=("«Valores referenciales para taludes en corte (Relación H: V)», "
+          "transcrita en `constantes_normativas.TALUD_CORTE_REFERENCIAL_"
+          "DG2018` (la leyo la sesion por imagen, PDF 205 a 150 dpi): cinco "
+          "materiales por tres alturas de corte (<5 m, 5-10 m, >10 m); «1:10» "
+          "en roca fija, «1:6- 1:4» y «1:4- 1:2» en roca suelta, «1:1 - 1:3» "
+          "en grava, «1:1» en limo arcilloso o arcilla y «2:1» en arenas "
+          "bajo 5 m; las celdas «*» llaman a «(*) Requerimiento de banquetas "
+          "y/o estudio de estabilidad». Que extremo de un intervalo rige es "
+          "'lectura_talud_referencial_corte' [A]."),
+)
+
+HEC14_2_1_1_APROXIMACION = _cita(
+    id="HEC14.2.1.1#APROXIMACION",
+    fuente_id="HEC14",
+    numeral="2.1.1",
+    titulo_numeral="Channel Alignment and Approach Velocity",
+    pagina_impresa="2-1",
+    pagina_pdf=28,
+    texto_literal=Verbatim(
+        texto=("At design discharge, water will normally pond at the culvert "
+               "inlet and flow from this pool will accelerate over a "
+               "relatively short distance."),
+        pagina_pdf=28),
+    caracter=Caracter.DEFINICION,
+    sesion=CANALES,
+    nota=("Termina: «Since depth of ponding at the inlet is less for smaller "
+          "discharges, greater velocities may occur. This is especially true "
+          "in channels with steep slopes where high velocity flow "
+          "prevails.» Es el apoyo del aviso CE5: un canal de entrada de "
+          "pendiente fuerte llega en regimen supercritico."),
+)
+
+HEC14_2_1_2_DEPRIMIDA = _cita(
+    id="HEC14.2.1.2#DEPRIMIDA",
+    fuente_id="HEC14",
+    numeral="2.1.2",
+    titulo_numeral="Depressed Inlets",
+    pagina_impresa="2-1",
+    pagina_pdf=28,
+    texto_literal=Verbatim(
+        texto=("However, the depression may result in progressive degradation "
+               "of the upstream channel unless resistant natural materials or "
+               "channel protection is provided. Culvert invert depressions of "
+               "0.30 or 0.61 m (1 to 2 ft) are usually adequate to obtain "
+               "minimum cover"),
+        pagina_pdf=28),
+    caracter=Caracter.RECOMENDACION,
+    sesion=CANALES,
+    nota=("Sostiene `DEPRESION_ENTRADA_USUAL_HEC14_M` (0.61 m): la entrada "
+          "que queda mas hondo que eso bajo el terreno se AVISA, no se "
+          "detiene (`MC_canales`, canal de entrada)."),
+)
+
+EG2013_208_01 = _cita(
+    id="EG2013.208.01",
+    fuente_id="EG2013",
+    numeral="208.01",
+    titulo_numeral="Descripción",
+    pagina_impresa="221",
+    pagina_pdf=229,
+    texto_literal=Verbatim(
+        texto=("Este trabajo consiste en alinear, acomodar, ampliar o "
+               "profundizar los cauces de ríos y quebradas, para facilitar el "
+               "flujo de cuerpos de agua, proteger la vía y mejorar el "
+               "funcionamiento de las obras de drenaje, complementarias y "
+               "puentes."),
+        pagina_pdf=229),
+    caracter=Caracter.DEFINICION,
+    sesion=CANALES,
+    nota=("Seccion 208 «Obras de Encauzamiento». Es la partida que mide el "
+          "corte del canal excavado de entrada o de salida: profundizar el "
+          "cauce para el funcionamiento de la obra de drenaje. Sigue: "
+          "«Incluye la eliminación de huaycos o aluviones y materiales que "
+          "resulten excedentes de las labores de encauzamiento.»"),
+)
+
+EG2013_208_05 = _cita(
+    id="EG2013.208.05",
+    fuente_id="EG2013",
+    numeral="208.05",
+    titulo_numeral="Disposición de los materiales",
+    pagina_impresa="222",
+    pagina_pdf=230,
+    texto_literal=Verbatim(
+        texto=("En caso contrario, los materiales excavados y no utilizados, "
+               "deberán transportarse, a depósitos de material excedente "
+               "autorizados, y disponerse de acuerdo a lo señalado en la "
+               "Sección 209"),
+        pagina_pdf=230),
+    caracter=Caracter.EXIGENCIA,
+    sesion=CANALES,
+    nota=("Antes: el excedente «podrán ser utilizados con autorización del "
+          "Supervisor, en el relleno de depresiones existentes del lecho o "
+          "en el recubrimiento de riberas». El metrado no supone ese uso: "
+          "todo el corte del canal va al DME (partida 209.A)."),
+)
+
+EG2013_208_09 = _cita(
+    id="EG2013.208.09",
+    fuente_id="EG2013",
+    numeral="208.09",
+    titulo_numeral="Obras de encauzamiento de ríos y quebradas",
+    pagina_impresa="224",
+    pagina_pdf=232,
+    pagina_pdf_titulo=231,
+    texto_literal=Verbatim(
+        texto=("La medición de los volúmenes de obras correspondiente a esta "
+               "partida se determinará geométricamente según los perfiles "
+               "del Proyecto"),
+        pagina_pdf=232),
+    caracter=Caracter.EXIGENCIA,
+    sesion=CANALES,
+    nota=("Sigue: «Para efectos de pago, la construcción de obras de "
+          "encauzamiento de ríos y quebradas, se identificará por metro "
+          "cúbico (m3) de movimiento de tierra requerido». El metrado integra "
+          "la seccion trapecial del canal entre el fondo y el terreno a lo "
+          "largo del perfil declarado (sin esponjamiento)."),
+)
+
+EG2013_209_04 = _cita(
+    id="EG2013.209.04",
+    fuente_id="EG2013",
+    numeral="209.04",
+    titulo_numeral="Medición",
+    pagina_impresa="230",
+    pagina_pdf=238,
+    texto_literal=Verbatim(
+        texto=("La medición de la adecuación y el manejo del lugar final del "
+               "depósito de materiales excedentes, se hará por metro cúbico "
+               "(m3) de material depositado y conformado."),
+        pagina_pdf=238),
+    caracter=Caracter.EXIGENCIA,
+    sesion=CANALES,
+    nota=("El volumen depositado y conformado se toma igual al volumen en "
+          "corte: el metrado no aplica esponjamiento (CLAUDE.md, M12). El "
+          "transporte se paga con la Seccion 700 (209.05) y no se mide aqui."),
+)
+
+EG2013_510_09 = _cita(
+    id="EG2013.510.09",
+    fuente_id="EG2013",
+    numeral="510.09",
+    titulo_numeral="Medición",
+    pagina_impresa="1005",
+    pagina_pdf=1013,
+    texto_literal=Verbatim(
+        texto=("La unidad de medida será el metro lineal (m), aproximado al "
+               "décimo de metro, de cuneta satisfactoriamente elaborada y "
+               "terminada, de acuerdo con la sección transversal, cotas y "
+               "alineamientos indicados en el Proyecto y aprobadas por el "
+               "Supervisor."),
+        pagina_pdf=1013),
+    caracter=Caracter.DEFINICION,
+    sesion=CANALES,
+    nota=("Seccion 510 «Cunetas revestidas de concreto». El canal excavado "
+          "revestido se mide POR ANALOGIA como una cuneta revestida, en "
+          "metros de canal; el metrado imprime ademas el area y el volumen "
+          "del revestimiento (espesor del num. 4.1.2.1 e) del MC-HHD) para "
+          "que el precio unitario se pueda armar."),
+)
+
 # --- arreglos de fallas (punto 2) --- Las cartelas del portico del marco:
 # la seccion de cortante a d_v pasada la cartela y el momento negativo donde
 # la cartela termina.

@@ -64,6 +64,9 @@ TEXTO_LICUEFACCION_BLOQUEADA = (
 TITULO_TRAZA_GEOMETRIA = "Desarrollo de la geometria del conducto (Sec. 7.B)"
 TITULO_TRAZA_GEOMETRIA_PREVIA = ("Longitud del conducto calculada antes del "
                                  "diseño (Sec. 7.B)")
+# --- canales excavados --- el paso 7K.1 de cada canal (tirantes y regimen);
+# sus verificaciones (CE*/CS*) van en la tabla del punto.
+TITULO_TRAZA_CANAL = "Desarrollo del canal excavado (tirantes y regimen)"
 # --- T-9 --- los pasos de la Fase 10: capacidad de la cuneta, caudal por
 # metro, longitud por capacidad y espaciamiento maximo.
 TITULO_TRAZA_ESPACIAMIENTO = ("Desarrollo del espaciamiento maximo entre "

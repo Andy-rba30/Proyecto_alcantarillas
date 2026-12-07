@@ -337,7 +337,10 @@ def test_las_ocho_claves_del_json_tienen_ficha_y_sale_del_censo():
                     "via_de_entrada_confina_embalse_del_punto",
                     # --- cierre C1 --- la serie de marcos de la obra:
                     # treinta y ocho.
-                    "secciones_cajon_del_punto"}
+                    "secciones_cajon_del_punto",
+                    # --- canales excavados --- el canal de entrada y el de
+                    # salida: cuarenta.
+                    "canal_entrada_del_punto", "canal_salida_del_punto"}
     for clave in seis:
         assert ve.variable(clave).poblacion is Poblacion.DATO_EXTERNO
 
