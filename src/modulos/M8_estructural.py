@@ -5839,7 +5839,9 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
         minimos=tuple(minimos), longitudinales=tuple(longitudinales),
         distribucion_obligatoria=obligatoria,
         distribucion=tuple(distribucion),
-        relleno_max_m=(None if cargas_max is None else cargas_max[0]))
+        relleno_max_m=(None if cargas_max is None else cargas_max[0]),
+        fc_mpa=M9.materiales_del_armado()["fc"],
+        fy_mpa=M9.materiales_del_armado()["fy"])
 
 
 def _distribucion_de_la_losa_superior(M9, *, g: GeometriaPortico, armados,

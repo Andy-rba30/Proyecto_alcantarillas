@@ -85,6 +85,7 @@ from src.constantes_normativas import (
     CLASE_CONCRETO_CICLOPEO_EG2013, CLASES_CONCRETO_EG2013_MPA,
     CITA_SEPARACION_SECCIONES_EG2013,
     CLASES_CONCRETO_REFORZADO_EG2013, ESPESOR_MIN_CAMA_EG2013_M,
+    PARTIDA_CONCRETO_ESPECIAL_FC,
     HEC14_APRON_ABOCINADO_POR_LONGITUD, HEC14_APRON_ANCHO_EN_LA_BOCA_EN_D,
     PARTIDA_ACERO_EG2013, PARTIDA_CONCRETO_EG2013, PARTIDA_EXCAVACION_EG2013,
     PARTIDA_CUNETA_REVESTIDA_EG2013, PARTIDA_DME_EG2013,
@@ -103,9 +104,9 @@ from src.modelos import (
     CIFRAS_MAGNITUD, ELEMENTO_ALEROS, ELEMENTO_PANTALLA, ELEMENTO_ZAPATA,
     ESTADO_RASANTE_COMPATIBLE, ESTADO_RASANTE_SIN_TAMIZADO,
     ESTADO_RASANTE_SUBIR, MOTIVO_METODO_NO_EVALUABLE_METRADO,
-    PARTIDA_ESPECIAL, RUBRO_ACERO, RUBRO_CAMA, RUBRO_CONCRETO,
-    RUBRO_CONDUCTO, RUBRO_ENROCADO, RUBRO_EXCAVACION, RUBRO_GEOTEXTIL,
-    RUBRO_LOSA, RUBRO_REEMPLAZO, RUBRO_RELLENO, RUBRO_REVESTIMIENTO,
+    PARTIDA_DEL_EG2013, PARTIDA_ESPECIAL, RUBRO_ACERO, RUBRO_CAMA,
+    RUBRO_CONCRETO, RUBRO_CONDUCTO, RUBRO_ENROCADO, RUBRO_EXCAVACION,
+    RUBRO_GEOTEXTIL, RUBRO_LOSA, RUBRO_REEMPLAZO, RUBRO_RELLENO, RUBRO_REVESTIMIENTO,
     DatoFaltanteError, DatoInvalidoError, FilaCompatibilidadRasante,
     REVESTIMIENTO_CANAL_CONCRETO, RUBRO_CANAL,
     FormaSeccion, Magnitud, MetodoNoEvaluableError, RenglonDeMetrado,
@@ -362,7 +363,8 @@ def _extremos(cabezal):
 # ===========================================================================
 
 def renglones_conducto(*, material, seccion, celdas: int, espesor: float,
-                       cabezal, S: float, cartela_m: float = 0.0
+                       cabezal, S: float, cartela_m: float = 0.0,
+                       fc_mpa: Optional[float] = None
                        ) -> Tuple[RenglonDeMetrado, ...]:
     """
     El conducto (EG-2013 506.14, 507.12, 508.11; 503.12 para el marco).
@@ -381,6 +383,11 @@ def renglones_conducto(*, material, seccion, celdas: int, espesor: float,
     --- arreglos de fallas (punto 2) --- `cartela_m` es la cartela a 45
     grados que el portico adopto (`DisenoPortico.geometria.cartela_m`): sus
     cuatro triangulos por celda se suman al concreto. Sin cartela, cero.
+
+    --- segunda auditoria Fable (M-08) --- `fc_mpa` es el f'c con que se
+    armo el portico (`DisenoPortico.fc_mpa`): la clase del marco sale de el
+    (`partida_del_concreto`). None si el portico no se armo: entonces
+    «Clase sin determinar», con ese motivo en el aviso.
     """
     L = cabezal.longitud_metrado
     if L is None:
@@ -401,7 +408,8 @@ def renglones_conducto(*, material, seccion, celdas: int, espesor: float,
         A_int = celdas * seccion.B * seccion.H
         A_cart = 4 * celdas * cartela_m ** 2 / 2   # literal-ok: cuatro triangulos de c^2/2 por celda
         V = (A_ext - A_int + A_cart) * L_eje
-        clase = "sin determinar"
+        pc = partida_del_concreto(fc_mpa, None, "marco",
+                                  "el portico del marco no se armo")
         p = paso(
             "F11.CONDUCTO", codigo=CODIGO_CONDUCTO,
             que="Metrado del marco vaciado en sitio: concreto estructural",
@@ -412,13 +420,15 @@ def renglones_conducto(*, material, seccion, celdas: int, espesor: float,
             sustitucion=sust + (
                 _m("Bc·B'c", A_ext, "m2", f"area exterior de {celdas} "
                    "celda(s) con el espesor de pared adoptado"),
-                _m("N·B·H", A_int, "m2", "area interior de las celdas"))
+                _m("N·B·H", A_int, "m2", "area interior de las celdas"),
+                _m("f'c", fc_mpa if fc_mpa is not None else "sin armado",
+                   "MPa", "con el que se armo el portico (Fase 8)"))
             + ((_m("c", cartela_m, "m", "cartela a 45 grados del portico "
                    "(F8.PORTICO_CARTELA)"),
                 _m("4·N·c^2/2", A_cart, "m2", "las cuatro cartelas de cada "
                    "celda")) if cartela_m > 0 else ()),
             resultado=_m("V", V, "m3", "concreto del marco, medido como "
-                         "estructura (503.12)"),
+                         f"estructura (503.12): {pc.rotulo}"),
             veredicto=_sin_veredicto("metrado: no se contrasta"),
             citas_textuales=("EG2013.503.12",),
             nota_del_proyecto=(
@@ -427,15 +437,12 @@ def renglones_conducto(*, material, seccion, celdas: int, espesor: float,
                 "Su acero se metra aparte, con los armados del portico (VE-7, "
                 "`renglones_acero_portico`), cuando el portico se arma. "
                 + NOTA_SIN_DESPERDICIO))
-        codigo, plantilla = PARTIDA_CONCRETO_EG2013
         return (RenglonDeMetrado(
             rubro=RUBRO_CONDUCTO, elemento="marco vaciado en sitio",
-            partida=codigo, descripcion=plantilla.format(clase=clase),
+            partida=pc.partida, descripcion=pc.descripcion,
+            etiqueta_partida=pc.etiqueta,
             unidad=UNIDAD_M3, cantidad=V, paso=p,
-            avisos=("marco: la clase de concreto no se determina, porque el "
-                    "armado de la seccion del marco esta fuera del alcance "
-                    "declarado (armado_seccion_marco); el volumen vale "
-                    "igual",),
+            avisos=(pc.aviso,) if pc.aviso else (),
             desglose=(("seccion de concreto por metro (m2)",
                        A_ext - A_int + A_cart),
                       ("longitud a lo largo del eje (m)", L_eje))),)
@@ -779,6 +786,57 @@ def clase_de_concreto(fc_mpa: Optional[float], tipo: Optional[str]
     return candidatas[0][1] if candidatas else None
 
 
+class PartidaDeConcreto(NamedTuple):
+    """--- segunda auditoria Fable (M-08) --- La partida del concreto de un
+    elemento: la clase de la Tabla 503-07 (503.A), la partida especial con
+    su f'c si el f'c supera la Clase C, o «Clase sin determinar» si no hay
+    f'c; `aviso` dice cual de los dos motivos (vacio con clase)."""
+    partida: str
+    descripcion: str
+    etiqueta: str
+    rotulo: str
+    aviso: str
+
+
+def partida_del_concreto(fc_mpa: Optional[float], tipo: Optional[str],
+                         elemento: str, sin_fc: str) -> PartidaDeConcreto:
+    """
+    --- segunda auditoria Fable (M-08) --- La partida del concreto de
+    `elemento` con el f'c con que se armo (`clase_de_concreto`):
+
+      con clase          503.A «Concreto Estructural (Clase X)»
+      f'c > Clase C      partida especial «Concreto estructural de f'c = ..
+                         MPa (partida especial)»: el reforzado de la Tabla
+                         503-07 llega a 28 MPa (las A y B son de pre y
+                         postensado)
+      sin f'c            503.A «Clase sin determinar», con `sin_fc` (por que
+                         no hay f'c) en el aviso
+
+    Los dos motivos van en avisos distintos: antes uno solo decia «el armado
+    no se evaluo o su f'c supera la Clase C».
+    """
+    codigo, plantilla = PARTIDA_CONCRETO_EG2013
+    clase = clase_de_concreto(fc_mpa, tipo)
+    if clase is not None:
+        return PartidaDeConcreto(codigo, plantilla.format(clase=clase),
+                                 PARTIDA_DEL_EG2013, f"Clase {clase}", "")
+    if fc_mpa is None:
+        return PartidaDeConcreto(
+            codigo, plantilla.format(clase="sin determinar"),
+            PARTIDA_DEL_EG2013, "Clase sin determinar",
+            f"{elemento}: la clase de concreto no se determina porque "
+            f"{sin_fc}; el volumen vale igual")
+    tope = max(CLASES_CONCRETO_EG2013_MPA[c]
+               for c in CLASES_CONCRETO_REFORZADO_EG2013)
+    return PartidaDeConcreto(
+        "", PARTIDA_CONCRETO_ESPECIAL_FC.format(fc=fc_mpa), PARTIDA_ESPECIAL,
+        f"f'c = {fc_mpa:g} MPa, partida especial",
+        f"{elemento}: el f'c del armado ({fc_mpa:g} MPa) supera la Clase C "
+        f"({tope:g} MPa), la mayor de concreto reforzado de la Tabla 503-07 "
+        "(las A y B son de concreto pre y postensado): va como partida "
+        "especial con su f'c")
+
+
 def volumen_cabezal(g, area_vano: float) -> Tuple[Tuple[str, float], ...]:
     """
     Las partes del concreto de UN cabezal, m3 (503.12):
@@ -822,13 +880,10 @@ def renglones_concreto_cabezales(*, cabezal, seccion, celdas: int,
         partes = volumen_cabezal(g, area_vano)
         V = sum(v for _p, v in partes)
         armado = armados.get(g.extremo)
-        clase = clase_de_concreto(armado.fc_mpa if armado else None, g.tipo)
-        avisos = ()
-        if clase is None:
-            avisos = (f"cabezal de {extremo}: la clase de concreto no se "
-                      "determina (el armado no se evaluo o su f'c supera la "
-                      "Clase C de la Tabla 503-07); el volumen vale igual",)
-        codigo, plantilla = PARTIDA_CONCRETO_EG2013
+        pc = partida_del_concreto(
+            armado.fc_mpa if armado else None, g.tipo,
+            f"cabezal de {extremo}", "el armado del cabezal no se evaluo")
+        avisos = (pc.aviso,) if pc.aviso else ()
         p = paso(
             "F11.CONCRETO", codigo=f"{CODIGO_CONCRETO}.{extremo[0]}",
             que=f"Metrado del concreto del cabezal de {extremo}",
@@ -847,19 +902,19 @@ def renglones_concreto_cabezales(*, cabezal, seccion, celdas: int,
                 _m("f'c", armado.fc_mpa if armado else "sin armado", "MPa",
                    "con el que se armo el cabezal (Fase 9)")) + tuple(
                 _m(parte, v, "m3", "parte del cabezal") for parte, v in partes),
-            resultado=_m("V", V, "m3", f"Clase {clase or 'sin determinar'} "
-                         "de la Tabla 503-07"),
+            resultado=_m("V", V, "m3", f"{pc.rotulo} (Tabla 503-07)"),
             veredicto=_sin_veredicto("metrado: no se contrasta"),
             citas_textuales=("EG2013.503.12", "EG2013.503.13#DESPERDICIOS",
                              "EG2013.503.04#T503_07"),
             nota_del_proyecto=(
                 "La clase es la de concreto reforzado de menor resistencia "
                 "que alcanza el f'c del armado; el cabezal de gravedad es "
-                "Clase G (ciclopeo). " + NOTA_SIN_DESPERDICIO))
+                "Clase G (ciclopeo); con un f'c mayor que la Clase C, "
+                "partida especial con su f'c. " + NOTA_SIN_DESPERDICIO))
         renglones.append(RenglonDeMetrado(
             rubro=RUBRO_CONCRETO, elemento=f"cabezal de {extremo}",
-            partida=codigo,
-            descripcion=plantilla.format(clase=clase or "sin determinar"),
+            partida=pc.partida, descripcion=pc.descripcion,
+            etiqueta_partida=pc.etiqueta,
             unidad=UNIDAD_M3, cantidad=V, paso=p, desglose=partes,
             avisos=avisos))
     return tuple(renglones)
@@ -1073,11 +1128,9 @@ def renglones_caja_entrada(*, cabezal, seccion, celdas: int
     area_vano = celdas * seccion.area_llena
     partes = volumen_caja_entrada(caja, area_vano)
     V = sum(v for _p, v in partes)
-    clase = clase_de_concreto(caja.fc_mpa, None)
-    avisos = () if clase is not None else (
-        "caja de entrada: la clase de concreto no se determina (su f'c "
-        "supera la Clase C de la Tabla 503-07); el volumen vale igual",)
-    codigo_c, plantilla = PARTIDA_CONCRETO_EG2013
+    pc = partida_del_concreto(caja.fc_mpa, None, "caja de entrada",
+                              "la caja no se armo")
+    avisos = (pc.aviso,) if pc.aviso else ()
     p_c = paso(
         "F11.CONCRETO", codigo=f"{CODIGO_CONCRETO}.c",
         que="Metrado del concreto de la caja de entrada",
@@ -1095,17 +1148,17 @@ def renglones_caja_entrada(*, cabezal, seccion, celdas: int
             _m("f'c", caja.fc_mpa, "MPa", "con el que se armo la caja (Fase "
                "9)")) + tuple(_m(parte, v, "m3", "parte de la caja")
                              for parte, v in partes),
-        resultado=_m("V", V, "m3", f"Clase {clase or 'sin determinar'} de "
-                     "la Tabla 503-07"),
+        resultado=_m("V", V, "m3", f"{pc.rotulo} (Tabla 503-07)"),
         veredicto=_sin_veredicto("metrado: no se contrasta"),
         citas_textuales=("EG2013.503.12", "EG2013.503.13#DESPERDICIOS",
                          "EG2013.503.04#T503_07"),
         nota_del_proyecto=("La clase es la de concreto reforzado de menor "
-                           "resistencia que alcanza el f'c del armado. " +
-                           NOTA_SIN_DESPERDICIO))
+                           "resistencia que alcanza el f'c del armado; con "
+                           "un f'c mayor que la Clase C, partida especial "
+                           "con su f'c. " + NOTA_SIN_DESPERDICIO))
     renglones = [RenglonDeMetrado(
-        rubro=RUBRO_CONCRETO, elemento="caja de entrada", partida=codigo_c,
-        descripcion=plantilla.format(clase=clase or "sin determinar"),
+        rubro=RUBRO_CONCRETO, elemento="caja de entrada", partida=pc.partida,
+        descripcion=pc.descripcion, etiqueta_partida=pc.etiqueta,
         unidad=UNIDAD_M3, cantidad=V, paso=p_c, desglose=partes,
         avisos=avisos)]
     i = ca.valor(CRITERIO_INCREMENTO_ACERO)
@@ -1305,19 +1358,24 @@ def renglones_acero_portico(*, portico, cabezal, S: float
             "5.10.6; y el longitudinal minimo de 5.10.6 corre a lo largo del "
             "barril. La distribucion de la losa superior (9.7.3.2) no se "
             "metra. " + NOTA_SIN_DESPERDICIO))
+    # --- segunda auditoria Fable (m-15) --- con el fy, como el acero de los
+    # cabezales, la caja y las losas: una sola fila 504.A en los totales.
+    fy = getattr(portico, "fy_mpa", None)
     return (RenglonDeMetrado(
         rubro=RUBRO_ACERO, elemento="portico del marco", partida=codigo,
-        descripcion=texto, unidad=UNIDAD_KG, cantidad=P, paso=p,
+        descripcion=f"{texto} (fy = {fy:.0f} MPa)" if fy else texto,
+        unidad=UNIDAD_KG, cantidad=P, paso=p,
         desglose=tuple((k, (1 + i) * v) for k, v in por_barra.items())),)
 
 
-# --- cierre C3 --- LA LOSA Y EL DENTELLON NO SE CRUZAN, y no hay cajeo que
-# descontar. La auditoria del cierre (C3) leyo h_d desde la cara SUPERIOR de
-# la losa y pidio restar b_d·e·ancho; la Fase 9 lo mide desde el TERRENO, que
-# es la cara inferior del paquete losa + relleno granular (convencion H3 de
-# T-7a, `LosaDeEntrega`), como la cota «0.80 min.» de la Lamina Nº 04. Con
-# esa convencion los dos solidos son disjuntos, y restar el cruce dejaria el
-# dentellon en h_d - e, bajo el minimo de la lamina.
+# --- cierre C3, corregido por la segunda auditoria Fable (M-07) --- El
+# cierre C3 tomo el terreno como cara inferior de la losa y sumo los dos
+# solidos sin cruce; con el terreno a la cota de la solera eso dejaba la losa
+# 0.30 m sobre la boca. La losa pone ahora su cara superior en la solera
+# (`LosaDeEntrega.cota_cara_superior`) y el dentellon sigue midiendose desde
+# el TERRENO hasta su base (convencion H3 de T-7a, la cota «0.80 min.» de la
+# Lamina Nº 04, que no cambia): los dos solidos se cruzan en el espesor de la
+# losa y el dentellon aporta solo lo que queda bajo ella (`cortes_de_la_losa`).
 NOTA_LOSA_Y_DENTELLON_SIN_CRUCE = (
     "La cara superior de la losa queda en la solera del extremo (segunda "
     "auditoria Fable, M-07: el agua pasa de la boca a la losa sin escalon). "
@@ -2630,8 +2688,8 @@ def renglones_losa_portante(*, losa_portante, portico
     n = d.n_losas
     id_punto = d.id_punto
     V = n * lo.longitud_m * lo.ancho_m * lo.espesor_m
-    clase = clase_de_concreto(d.fc_mpa, None)
-    codigo_c, plantilla = PARTIDA_CONCRETO_EG2013
+    pc = partida_del_concreto(d.fc_mpa, None, "losas de aproximacion",
+                              "las losas no se armaron")
     p_c = paso(
         "F11.CONCRETO", codigo=f"{CODIGO_LOSA_APROXIMACION}.c",
         que="Metrado del concreto de las losas de aproximacion",
@@ -2643,8 +2701,7 @@ def renglones_losa_portante(*, losa_portante, portico
                f"{lo.ancho_m:.3f} / {lo.espesor_m:.3f}", "m",
                "losa de aproximacion (Fase 8)"),
             _m("f'c", d.fc_mpa, "MPa", "con el que se armo")),
-        resultado=_m("V", V, "m3", f"Clase {clase or 'sin determinar'} de "
-                     "la Tabla 503-07"),
+        resultado=_m("V", V, "m3", f"{pc.rotulo} (Tabla 503-07)"),
         veredicto=_sin_veredicto("metrado: no se contrasta"),
         citas_textuales=("EG2013.503.12", "EG2013.503.04#T503_07"),
         nota_del_proyecto=("La viga de borde es la franja de la losa "
@@ -2652,9 +2709,9 @@ def renglones_losa_portante(*, losa_portante, portico
                            "concreto. " + NOTA_SIN_DESPERDICIO))
     renglones = [RenglonDeMetrado(
         rubro=RUBRO_CONCRETO, elemento="losas de aproximacion",
-        partida=codigo_c,
-        descripcion=plantilla.format(clase=clase or "sin determinar"),
-        unidad=UNIDAD_M3, cantidad=V, paso=p_c,
+        partida=pc.partida, descripcion=pc.descripcion,
+        etiqueta_partida=pc.etiqueta, unidad=UNIDAD_M3, cantidad=V,
+        paso=p_c, avisos=(pc.aviso,) if pc.aviso else (),
         desglose=(("losas de aproximacion", V),))]
     i = ca.valor(CRITERIO_INCREMENTO_ACERO)
     codigo_a, texto = PARTIDA_ACERO_EG2013
