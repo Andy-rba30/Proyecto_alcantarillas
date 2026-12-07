@@ -2501,6 +2501,7 @@ def advertencia_de_corredor_de(proyecto: str, contexto: ContextoCorrida) -> Opti
 # las cuenta y las nombra, cada una con el dato que la levanta.
 CONDICION_ESTABILIDAD_GLOBAL = "estabilidad_global"
 CONDICION_LICUEFACCION = "licuefaccion"
+CONDICION_TABLERO = "tablero"
 CONDICION_SOCAVACION = "socavacion_salida"
 CONDICION_VELOCIDAD_SALIDA = "velocidad_salida"
 CONDICION_VELOCIDAD_ENTRADA = "velocidad_entrada"
@@ -2509,6 +2510,8 @@ CONDICION_VELOCIDAD_ENTRADA = "velocidad_entrada"
 ROTULOS_DE_CONDICION: Dict[str, str] = {
     CONDICION_ESTABILIDAD_GLOBAL: "E4/E5 sin evaluar",
     CONDICION_LICUEFACCION: "licuefaccion con mitigacion no verificada",
+    CONDICION_TABLERO: "fila de criticidad maxima abierta en los tableros "
+                       "de la hoja de ruta",
     CONDICION_SOCAVACION: "socavacion a la salida sin estimar",
     CONDICION_VELOCIDAD_SALIDA: "velocidad de salida sin comparar con la "
                                 "Tabla Nº 11",
@@ -3004,8 +3007,8 @@ class InformePunto:
                 "sismicas E1 a E3 de los cabezales quedan condicionadas a "
                 "la mitigacion",
                 f"'{ML.CLAVE_LICUEFACCION_EMS}' con el resultado del EMS "
-                "sobre el terreno mitigado (o la verificacion de la "
-                "mitigacion)"))
+                "sobre el terreno mitigado, o la verificacion de la "
+                "mitigacion"))
         for pieza, donde, clase in (
                 (self.proteccion, "salida", CONDICION_VELOCIDAD_SALIDA),
                 (self.proteccion_entrada, "entrada",
@@ -3164,8 +3167,32 @@ class Informe:
         --- aud2 B-01 --- Todas las condiciones del cierre de la corrida, en
         el orden del CSV (`InformePunto.condiciones_del_cierre`).
         """
-        return tuple(c for i in self.puntos
-                     for c in i.condiciones_del_cierre())
+        de_los_puntos = tuple(c for i in self.puntos
+                              for c in i.condiciones_del_cierre())
+        return de_los_puntos + self._condiciones_de_los_tableros()
+
+    def _condiciones_de_los_tableros(self) -> Tuple[CondicionDelCierre, ...]:
+        """
+        --- aud2 M-09 --- Las filas de los Tableros 1 a 3 de la hoja de ruta
+        que, conciliadas con esta corrida, siguen abiertas con criticidad
+        maxima. La conciliacion es de la Fase 11 (`M11.conciliar_tableros`)
+        y se importa aqui, perezosa, por lo mismo que `sha1_de_bytes`: el
+        servicio no carga M11 al arrancar. Sin contexto de corrida (un
+        `Informe` armado a mano) no hay corrida que conciliar.
+        """
+        if self.contexto is None or not self.puntos:
+            return ()
+        from src.modulos.M11_reporte.tableros import (
+            filas_abiertas_de_criticidad_maxima)
+        return tuple(
+            CondicionDelCierre(
+                CONDICION_TABLERO, None,
+                f"fila {f.item} del Tablero {f.tablero} de la hoja de ruta "
+                f"({f.que}), abierta y de criticidad maxima"
+                + (f": {f.como}" if f.como else ""),
+                f"lo que pide la fila {f.item} del Tablero {f.tablero}"
+                + (f": {f.fuente}" if f.fuente else ""))
+            for f in filas_abiertas_de_criticidad_maxima(self))
 
     def condiciones_agrupadas(self) -> Tuple[Tuple[str, str, int], ...]:
         """

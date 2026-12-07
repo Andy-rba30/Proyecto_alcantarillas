@@ -22,9 +22,13 @@ from src.modulos.M11_reporte._base import (
     _esc,
     _etiqueta_html,
     _md_inline,
+    _md_texto,
     _valor_legible,
 )
 from src.modulos.M11_reporte.tableros import (
+    ESTADO_FILA_CERRADA,
+    ESTADO_FILA_NO_GOBIERNA,
+    ESTADO_FILA_RESUELTA,
     CriterioBloqueante,
     Tablero,
 )
@@ -40,11 +44,37 @@ from src.modulos.M11_reporte.sitio_criterios import (
 # 4. Bloque aparte de pendientes (Tableros 1, 2 y 3)
 # ===========================================================================
 
-def _tabla_tablero(tablero: Tablero) -> str:
-    """Un tablero de la hoja de ruta, tal cual lo publica."""
-    encabezado = "".join(f"<th>{_md_inline(c)}</th>" for c in tablero.encabezados)
+def _celda_de_la_corrida(f: Any) -> str:
+    """--- aud2 M-09 --- Lo que la corrida dice de una fila del tablero."""
+    if f is None:
+        return "&mdash;"
+    clase = ("cumple" if f.estado in (ESTADO_FILA_CERRADA, ESTADO_FILA_RESUELTA,
+                                      ESTADO_FILA_NO_GOBIERNA)
+             else "pendiente")
+    texto = f'<span class="{clase}"><b>{_esc(f.estado)}</b></span>'
+    if f.como:
+        texto += f"<br>{_esc(f.como)}"
+    if f.abierta and f.criticidad_maxima:
+        texto += ("<br><b>Condicion del cierre:</b> abierta con criticidad "
+                  "maxima")
+    return texto
+
+
+def _tabla_tablero(tablero: Tablero, conciliadas: Sequence[Any] = ()) -> str:
+    """
+    Un tablero de la hoja de ruta, tal cual lo publica, y --- aud2 M-09 ---
+    una ultima columna con lo que ESTA corrida dice de cada fila
+    (`conciliar_tableros`): la hoja no se toca, se concilia.
+    """
+    por_item = {f.item: f for f in conciliadas if f.tablero == tablero.numero}
+    columnas = list(tablero.encabezados) + (
+        ["En esta corrida"] if conciliadas else [])
+    encabezado = "".join(f"<th>{_md_inline(c)}</th>" for c in columnas)
     filas = "".join(
-        _fila([_td(_md_inline(celda)) for celda in fila])
+        _fila([_td(_md_inline(celda)) for celda in fila]
+              + ([_td(_celda_de_la_corrida(
+                  por_item.get(_md_texto(fila[0]) if fila else "")))]
+                 if conciliadas else []))
         for fila in tablero.filas)
     return (f'<div class="tablero"><h3>Tablero {_esc(tablero.numero)} '
             f"&mdash; {_md_inline(tablero.titulo)}</h3>"
@@ -56,7 +86,8 @@ def _tabla_tablero(tablero: Tablero) -> str:
 def bloque_pendientes(tableros: Sequence[Tablero],
                       bloqueantes: Sequence[CriterioBloqueante],
                       contexto: Any,
-                      alcance: str = ALCANCE_EXPEDIENTE) -> str:
+                      alcance: str = ALCANCE_EXPEDIENTE,
+                      conciliadas: Sequence[Any] = ()) -> str:
     """
     Bloque 5 del entregable: los pendientes de los Tableros 1, 2 y 3, mas los
     criterios que esta corrida dejo sin valor. Vacios, declarados, pisados y
@@ -95,7 +126,7 @@ def bloque_pendientes(tableros: Sequence[Tablero],
             "completo de los tres tableros, correr con "
             "<code>--alcance expediente</code>.</p></div>"]
     else:
-        partes = ["".join(_tabla_tablero(t) for t in tableros)]
+        partes = ["".join(_tabla_tablero(t, conciliadas) for t in tableros)]
 
     partes.append("<h3>Criterios declarados todavia sin valor</h3>")
     sin_valor = contexto.criterios_sin_valor

@@ -999,6 +999,7 @@ from src.modulos.M9_cabezal.estabilidad import (
     datos_del_cabezal_del_punto,
     integrar_estabilidad,
     condicionar_por_licuefaccion,
+    _origen_del_criterio,
     _carga_lineal_sobre_un_tramo,
 )
 from src.modulos.M9_cabezal import armado_secciones as _mod_armado_secciones

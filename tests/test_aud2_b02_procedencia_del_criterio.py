@@ -63,12 +63,18 @@ def test_declarado_en_sesion_con_procedencia_la_imprime():
     assert texto.endswith("; sin ensayo")
 
 
-def test_una_procedencia_de_ensayo_no_lleva_sin_ensayo(monkeypatch):
-    dec.declarar_valor(PHI, 34.0, nota="corte directo, informe LAB-01")
-    p = dec.procedencia_de(PHI)
-    monkeypatch.setitem(dec._PROCEDENCIAS, PHI, type(p)(  # noqa: SLF001
-        **{**p.__dict__, "modo": ModoDeResolucion.DE_ENSAYO.value}))
-    assert not dec.origen_del_criterio(PHI).endswith("; sin ensayo")
+def test_una_procedencia_de_ensayo_no_lleva_sin_ensayo():
+    """Por la puerta publica de la sesion, con `modo` = de_ensayo."""
+    r = dec.restaurar_sesion(
+        {"valores": {PHI: 34.0},
+         "procedencias": {PHI: {"fecha": "2026-12-07",
+                                "nota": "corte directo, informe LAB-01",
+                                "modo": ModoDeResolucion.DE_ENSAYO.value}}},
+        sustituir=False)
+    assert PHI in r.restaurados and not r.rechazados
+    texto = dec.origen_del_criterio(PHI)
+    assert not texto.endswith("; sin ensayo")
+    assert "corte directo, informe LAB-01" in texto
 
 
 def test_ningun_criterio_con_fuente_pendiente_afirma_un_ensayo():

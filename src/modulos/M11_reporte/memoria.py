@@ -38,6 +38,7 @@ from src.modulos.M11_reporte.trazabilidad import (
     trazabilidad,
 )
 from src.modulos.M11_reporte.tableros import (
+    conciliar_tableros,
     criterios_bloqueantes,
     tableros_pendientes,
 )
@@ -427,8 +428,9 @@ def memoria_html_por_partes(
         "bloque_datos_sitio": bloque_datos_sitio(contexto, solo_usados=True,
                                                  proyecto=proyecto),
         "bloque_criterios": bloque_criterios(contexto, solo_usados=True),
-        "bloque_pendientes": bloque_pendientes(tableros, bloqueantes, contexto,
-                                              alcance=informe.alcance),
+        "bloque_pendientes": bloque_pendientes(
+            tableros, bloqueantes, contexto, alcance=informe.alcance,
+            conciliadas=conciliar_tableros(tableros, informe)),
         "bloque_alcance": bloque_alcance(informe),
         "bloque_acotaciones": bloque_acotaciones(contexto,
                                                 alcance=informe.alcance),

@@ -40,23 +40,27 @@ def test_cerrado_no_cambia_de_semantica_y_las_condiciones_se_cuentan(informe):
     condiciones = informe.condiciones_del_cierre()
     # Las dos obras: licuefaccion con mitigacion no verificada (M-04),
     # velocidad de salida y de entrada, socavacion y E4/E5 de los dos
-    # cabezales, por obra.
-    assert len(condiciones) == 12
+    # cabezales, por obra; y la fila 3.2 de los tableros (M-09).
+    assert len(condiciones) == 13
     clases = {c.clase for c in condiciones}
     assert clases == {servicio.CONDICION_LICUEFACCION,
+                      servicio.CONDICION_TABLERO,
                       servicio.CONDICION_VELOCIDAD_SALIDA,
                       servicio.CONDICION_VELOCIDAD_ENTRADA,
                       servicio.CONDICION_SOCAVACION,
                       servicio.CONDICION_ESTABILIDAD_GLOBAL}
-    assert informe.resumen().condiciones == 12
+    assert informe.resumen().condiciones == 13
     for c in condiciones:
+        if c.clase == servicio.CONDICION_TABLERO:
+            assert c.punto is None
+            continue
         assert c.punto in {"0+200", "1+100"}
         assert c.dato.startswith("'"), c
 
 
 def test_el_titular_dice_si_con_n_condiciones_y_las_lista(informe):
     titular = informe.titular_del_cierre()
-    assert titular.startswith("si, con 12 condiciones (")
+    assert titular.startswith("si, con 13 condiciones (")
     assert "4 E4/E5 sin evaluar (falta 'estabilidad_global_declarada')" in titular
     assert "2 socavacion a la salida sin estimar" in titular
     assert "'tipo_terreno_receptor'" in titular
@@ -67,6 +71,8 @@ def test_el_titular_dice_si_con_n_condiciones_y_las_lista(informe):
 def test_sin_condiciones_el_titular_es_si_a_secas(informe, monkeypatch):
     monkeypatch.setattr(servicio.InformePunto, "condiciones_del_cierre",
                         lambda self: ())
+    monkeypatch.setattr(servicio.Informe, "_condiciones_de_los_tableros",
+                        lambda self: ())
     assert informe.titular_del_cierre() == "si"
     assert informe.resumen().condiciones == 0
     html = M11.bloque_alcance(informe)
@@ -75,19 +81,20 @@ def test_sin_condiciones_el_titular_es_si_a_secas(informe, monkeypatch):
 
 def test_con_condiciones_la_memoria_no_dice_sin_reservas(informe):
     html = M11.bloque_alcance(informe)
+    assert M11.bloque_condiciones(informe) in html
     assert "sin reservas de alcance" not in html
-    assert "con 12 condiciones" in html
+    assert "con 13 condiciones" in html
     assert "estabilidad_global_declarada" in html
     estado = M11.estado_del_expediente(informe, "los bloques 1 y 4")
-    assert "con 12 condiciones" in estado
+    assert "con 13 condiciones" in estado
 
 
 def test_el_bloque_de_la_cli_lista_cada_condicion_con_su_dato(informe):
     lineas = cli._lineas_condiciones(informe)
     assert lineas[1] == "CONDICIONES DEL CIERRE"
     cuerpo = [ln for ln in lineas if ln.startswith(cli.SANGRIA + "[")]
-    assert len(cuerpo) == 12
-    assert all("(falta '" in ln for ln in cuerpo)
+    assert len(cuerpo) == 13
+    assert all("(falta " in ln for ln in cuerpo)
 
 
 def test_el_json_lleva_el_titular_y_las_condiciones(informe):
@@ -95,7 +102,7 @@ def test_el_json_lleva_el_titular_y_las_condiciones(informe):
     exp = datos["expediente"]
     assert exp["cerrado"] is True
     assert exp["titular"] == informe.titular_del_cierre()
-    assert len(exp["condiciones_del_cierre"]) == 12
+    assert len(exp["condiciones_del_cierre"]) == 13
     assert {"punto", "clase", "que", "dato"} == set(
         exp["condiciones_del_cierre"][0])
     por_punto = {p["id"]: p["verificaciones_no_evaluadas"]
