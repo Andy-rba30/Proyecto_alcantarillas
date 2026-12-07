@@ -340,7 +340,10 @@ def test_las_ocho_claves_del_json_tienen_ficha_y_sale_del_censo():
                     "secciones_cajon_del_punto",
                     # --- canales excavados --- el canal de entrada y el de
                     # salida: cuarenta.
-                    "canal_entrada_del_punto", "canal_salida_del_punto"}
+                    "canal_entrada_del_punto", "canal_salida_del_punto",
+                    # --- aud2 (pre-vuelo de iter17) --- el origen de la
+                    # cota de fondo de entrada del CSV: cuarenta y uno.
+                    "origen_cota_fondo_entrada_del_punto"}
     for clave in seis:
         assert ve.variable(clave).poblacion is Poblacion.DATO_EXTERNO
 

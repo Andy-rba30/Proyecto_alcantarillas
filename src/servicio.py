@@ -99,6 +99,7 @@ from src.modelos import (Bloqueo, CaudalDeDiseno, Clasificacion,
                          MOTIVO_METODO_NO_EVALUABLE_CABEZAL,
                          Familia, MetodoNoEvaluableError, OpcionesDeObra, PerfilVia,
                          CajaEntrada, ALIMENTACIONES_CAJA,
+                         OrigenDeCotaDeEntrada, ORIGENES_COTA_DEL_CSV,
                          PasoDiseno,
                          ProteccionSalida, PuntoCritico, ResultadoPunto,
                          MaterialLecho, ProteccionEntrada, SocavacionSalida,
@@ -1104,6 +1105,15 @@ CAMPOS_CAJA_ENTRADA_OPCIONALES: Tuple[str, ...] = ("perimetro_vertedero_m",
 # y B; el paso de canal de la Familia C no tiene embocadura que reemplazar
 # (el pre-vuelo avisa de un dato que la familia no usa).
 FAMILIAS_QUE_USAN[CLAVE_CAJA_ENTRADA] = (Familia.A, Familia.B)
+# --- aud2 (pre-vuelo de iter17) --- De donde sale la `cota_fondo_entrada`
+# que la fila del CSV trae: un objeto con `tipo` («medida» o «de_proyecto»,
+# `ORIGENES_COTA_DEL_CSV`) y `fuente` (el documento, con su seccion). Sin el,
+# la columna es lo que su contrato dice: una nivelacion. Las tres familias.
+CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO = "origen_cota_fondo_entrada_del_punto"
+CLAVES_EXTERNAS += (CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO,)
+EXTERNOS_CON_VIA_ALTERNA += (CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO,)
+CLAVES_OBJETO += (CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO,)
+CAMPOS_ORIGEN_COTA_ENTRADA: Tuple[str, ...] = ("tipo", "fuente")
 # --- canales excavados --- El canal excavado de entrada y el de salida de la
 # obra: un objeto con su longitud, su seccion trapecial (solera y talud), las
 # cotas de fondo en sus dos extremos en el sentido del agua, el perfil del
@@ -1545,6 +1555,11 @@ def _dato_externo(clave: str, bruto: Any, origen: str) -> DatoDeclarado:
         return DatoDeclarado(nombre=clave,
                              valor=validar_caja_entrada(bruto, origen),
                              origen=origen)
+    if clave == CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO:
+        return DatoDeclarado(
+            nombre=clave,
+            valor=validar_origen_cota_fondo_entrada(bruto, origen),
+            origen=origen)
     if clave in EXTREMO_DE_LA_CLAVE_CANAL:
         # --- canales excavados --- el canal entra completo o no entra.
         return DatoDeclarado(
@@ -1856,6 +1871,41 @@ def validar_perfil_via(bruto: Any, origen: str = "") -> PerfilVia:
                            f"({puntos[-1][0]})")
         puntos.append((s, z))
     return PerfilVia(puntos=tuple(puntos))
+
+
+def validar_origen_cota_fondo_entrada(bruto: Any,
+                                      origen: str = "") -> OrigenDeCotaDeEntrada:
+    """
+    --- aud2 (pre-vuelo de iter17) --- El origen de la `cota_fondo_entrada`
+    del punto, validado en la puerta: un objeto con `tipo` («medida» o
+    «de_proyecto») y `fuente` (texto no vacio: la libreta o el levantamiento
+    de la nivelacion, o el informe o el plano de la cota de proyecto, con su
+    seccion). Entra completo o no entra: un campo que falta, uno que sobra,
+    un tipo fuera de los dos o una fuente vacia es `DatoInvalidoError`. Que
+    la fila traiga la cota lo comprueba `opciones_de_la_obra`, que la conoce.
+    """
+    def invalido(motivo: str) -> DatoInvalidoError:
+        return DatoInvalidoError(CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO,
+                                 valor=bruto,
+                                 motivo=f"{motivo}; origen: {origen}")
+
+    if not isinstance(bruto, dict):
+        raise invalido("tiene que ser un objeto con "
+                       + ", ".join(CAMPOS_ORIGEN_COTA_ENTRADA))
+    faltan = [c for c in CAMPOS_ORIGEN_COTA_ENTRADA if c not in bruto]
+    if faltan:
+        raise invalido(f"faltan los campos {faltan}")
+    sobran = [c for c in bruto if c not in CAMPOS_ORIGEN_COTA_ENTRADA]
+    if sobran:
+        raise invalido(f"campos desconocidos {sobran}")
+    if bruto["tipo"] not in ORIGENES_COTA_DEL_CSV:
+        raise invalido("'tipo' tiene que ser uno de "
+                       + ", ".join(ORIGENES_COTA_DEL_CSV))
+    if not isinstance(bruto["fuente"], str) or not bruto["fuente"].strip():
+        raise invalido("'fuente' tiene que ser texto no vacio: el documento "
+                       "de donde sale la cota")
+    return OrigenDeCotaDeEntrada(tipo=bruto["tipo"],
+                                 fuente=bruto["fuente"].strip())
 
 
 def validar_caja_entrada(bruto: Any, origen: str = "") -> CajaEntrada:
@@ -6573,9 +6623,33 @@ def opciones_de_la_obra(punto: PuntoCritico,
         via_de_entrada_confina_embalse=externos.valor(
             punto.id, CLAVE_VIA_CONFINA_EMBALSE),
         caja_entrada=_caja_de_la_obra(punto, de_la_familia, embocadura),
+        origen_cota_fondo_entrada=_origen_de_la_cota_de_entrada(
+            punto, externos.valor(punto.id,
+                                  CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO)),
         **_serie_de_la_obra(punto, de_la_familia(CLAVE_SECCIONES_DEL_PUNTO),
                             marco),
     )
+
+
+def _origen_de_la_cota_de_entrada(
+        punto: PuntoCritico,
+        declarado: Optional[OrigenDeCotaDeEntrada],
+) -> Optional[OrigenDeCotaDeEntrada]:
+    """
+    --- aud2 (pre-vuelo de iter17) --- El origen de la cota de la columna,
+    solo si la fila la trae: declarar de donde sale una cota que el CSV no
+    tiene (la que pondria la regla de 'origen_cota_fondo_entrada') es
+    `DatoInvalidoError` con el campo, porque esa cota no es de la columna.
+    """
+    if declarado is not None and punto.cota_fondo_entrada is None:
+        raise DatoInvalidoError(
+            CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO, valor=declarado.tipo,
+            id_punto=punto.id,
+            motivo="la fila no trae `cota_fondo_entrada`: el origen se "
+                   "declara para la cota de la columna, y sin ella la cota "
+                   "sale de la regla del criterio "
+                   f"'{M5.CRITERIO_ORIGEN_COTA_ENTRADA}'")
+    return declarado
 
 
 def _serie_de_la_obra(punto: PuntoCritico, declarada: Optional[Any],
@@ -6630,6 +6704,12 @@ def _avisar_opciones_de_la_obra(informe: InformePunto,
     """
     opciones = punto.opciones
     avisos = informe.avisos_de_expediente
+    if (opciones.origen_cota_fondo_entrada is not None
+            and opciones.origen_cota_fondo_entrada.de_proyecto):
+        avisos.append(
+            f"{punto.id}: la cota de fondo de entrada del CSV es de PROYECTO, "
+            f"no una nivelacion ('{CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO}': "
+            f"{opciones.origen_cota_fondo_entrada.fuente})")
     if opciones.conducto_marco:
         avisos.append(
             f"{punto.id}: prueba el marco de concreto en lugar de los "

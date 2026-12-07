@@ -2256,13 +2256,31 @@ def cota_de_entrada(punto: PuntoCritico) -> CotaDeEntrada:
     """
     medida = punto.cota_fondo_entrada
     if medida is not None:
+        # --- aud2 (pre-vuelo de iter17) --- la columna puede traer una cota
+        # DE PROYECTO, y el punto lo declara con su fuente
+        # (`OpcionesDeObra.origen_cota_fondo_entrada`); sin declaracion,
+        # rige el contrato de la columna: nivelacion.
+        origen = punto.opciones.origen_cota_fondo_entrada
+        fuente = "" if origen is None else origen.fuente
+        if origen is not None and origen.de_proyecto:
+            return CotaDeEntrada(
+                valor=medida, medida=True, de_proyecto=True, fuente=fuente,
+                procedencia="columna cota_fondo_entrada del CSV (Sec. 1.2), "
+                            "declarada COTA DE PROYECTO por el punto "
+                            f"(`origen_cota_fondo_entrada_del_punto`: "
+                            f"{fuente}). No es una nivelacion del fondo del "
+                            "cauce: es el fondo de la obra que el proyecto "
+                            "fija, y el criterio "
+                            f"'{CRITERIO_ORIGEN_COTA_ENTRADA}' no se aplica "
+                            "en este punto")
         return CotaDeEntrada(
-            valor=medida, medida=True,
+            valor=medida, medida=True, fuente=fuente,
             procedencia="columna cota_fondo_entrada del CSV (Sec. 1.2): "
-                        "nivelacion del fondo del cauce en el cruce. Es un "
-                        "dato MEDIDO y no una regla, de modo que el criterio "
-                        f"'{CRITERIO_ORIGEN_COTA_ENTRADA}' no se aplica en "
-                        "este punto")
+                        "nivelacion del fondo del cauce en el cruce"
+                        + (f" ({fuente})" if fuente else "")
+                        + ". Es un dato MEDIDO y no una regla, de modo que "
+                        f"el criterio '{CRITERIO_ORIGEN_COTA_ENTRADA}' no se "
+                        "aplica en este punto")
 
     origen = ca.valor(CRITERIO_ORIGEN_COTA_ENTRADA)
     if origen not in ORIGENES_COTA_ENTRADA:

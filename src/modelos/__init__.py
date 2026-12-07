@@ -72,6 +72,8 @@ from src.modelos.base import (
     EMBOCADURA_MITERED, EMBOCADURAS_DE_OBRA,
     CajaEntrada, ALIMENTACION_TERRENO, ALIMENTACION_CANAL_REVESTIDO,
     ALIMENTACIONES_CAJA,
+    ORIGEN_COTA_MEDIDA, ORIGEN_COTA_DE_PROYECTO, ORIGENES_COTA_DEL_CSV,
+    OrigenDeCotaDeEntrada,
 )
 from src.modelos.memoria import (
     EstadoDeVerificacion, Verificacion, CIFRAS_MAGNITUD, CIFRAS_FINA,

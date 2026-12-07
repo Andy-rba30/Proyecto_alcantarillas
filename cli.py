@@ -133,6 +133,10 @@ diferencia importa porque se corrigen en sitios distintos:
       canal excavado que lleva el agua a la boca de entrada o la saca de la
       de salida, con su seccion trapecial, la pendiente, el n del terreno y
       el perfil del terreno a lo largo del eje; Fase 7, complemento, MC).
+      Y `origen_cota_fondo_entrada_del_punto` (objeto {tipo, fuente}: si la
+      `cota_fondo_entrada` de la fila es una nivelacion o la cota de
+      PROYECTO del fondo de la obra, con su documento; la Fase 7 la rotula
+      asi).
   (b) COLUMNAS QUE UNA FAMILIA DEJA VACIAS POR TABLERO. `Q_m3s` y `S_cauce`.
       La columna existe y para la Familia C va vacia a proposito
       (`M0_carga._VACIAS_FAMILIA_C`): su valor no lo tiene quien escribe el
@@ -1090,6 +1094,10 @@ def _geometria_json(g: CompatibilidadGeometrica) -> Dict[str, Any]:
             "cota_entrada_origen": {
                 "rotulo": g.cota_entrada.rotulo,
                 "adoptada": not g.cota_entrada.medida,
+                # --- aud2 (pre-vuelo de iter17) --- la columna del CSV con
+                # la cota de PROYECTO, y la fuente que el punto declara.
+                "de_proyecto": g.cota_entrada.de_proyecto,
+                "fuente": g.cota_entrada.fuente,
                 "criterio": M5.CRITERIO_ORIGEN_COTA_ENTRADA,
                 "regla": g.cota_entrada.regla,
                 "procedencia": g.cota_entrada.procedencia,

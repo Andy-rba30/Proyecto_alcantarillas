@@ -230,7 +230,13 @@ def _bloques_fases_finales(informe: Any) -> str:
         # de verificaciones, con veredicto de indicador.
         # --- T-10 --- la nota la escribe el objeto (`CotaDeEntrada.nota`),
         # la misma que lleva el JSON.
-        if g.cota_entrada.medida:
+        # --- aud2 (pre-vuelo de iter17) --- o de PROYECTO, si el punto
+        # declara que la columna trae la cota del proyecto y no una
+        # nivelacion (`CotaDeEntrada.de_proyecto`).
+        if g.cota_entrada.medida and g.cota_entrada.de_proyecto:
+            origen_entrada = (f"<b>de proyecto</b>: "
+                              f"{_esc(g.cota_entrada.nota)}")
+        elif g.cota_entrada.medida:
             origen_entrada = f"<b>medida</b>: {_esc(g.cota_entrada.nota)}"
         else:
             origen_entrada = (

@@ -139,7 +139,10 @@ CAMPOS_CSV: Tuple[Tuple[str, str, str], ...] = (
     # tabla no imprimia (el JSON las nombraba entre los pendientes del punto
     # y la memoria no decia si venian vacias): la cota de fondo de la entrada
     # medida en el cauce y la coronacion del canal de la Familia C.
-    ("cota_fondo_entrada", "Cota de fondo de la entrada (medida)", "msnm"),
+    # --- aud2 (pre-vuelo de iter17) --- sin «(medida)»: la columna puede
+    # traer una cota de proyecto, y su rotulo con la fuente va en la Fase 7.
+    ("cota_fondo_entrada", "Cota de fondo de la entrada (su origen, en la "
+                           "Fase 7)", "msnm"),
     ("cota_coronacion_canal", "Cota de coronacion del canal", "msnm"),
 )
 
