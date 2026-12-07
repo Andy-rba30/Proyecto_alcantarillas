@@ -3522,20 +3522,19 @@ def _caudal_del_evento_extremo(informe: InformePunto,
     cuenca y la serie de la corrida y el periodo de retorno del criterio
     'TR_evento_extremo'.
 
-    None, sin calcular nada, si falta alguna de las tres cosas: la familia no
-    tiene caudal hidrologico, la corrida no trae la cuenca de la obra o el TR
-    no esta declarado. El TR se lee SIN registrar el uso
-    (`ca.criterio_efectivo`): quien lo registra es V8 cuando corre, y a perfil
-    V8 se difiere. Si el calculo se detiene, None y un aviso de expediente
-    con el motivo: V8 pedira entonces el caudal declarado, con su nombre.
+    None, sin calcular nada, si `caudal_extremo_calculable` dice que no: la
+    familia no tiene caudal hidrologico, la corrida no trae la cuenca de la
+    obra con la serie de su estacion, o el TR no esta declarado. El TR se lee
+    SIN registrar el uso (`ca.criterio_efectivo`): quien lo registra es V8
+    cuando corre, y a perfil V8 se difiere. Si el calculo se detiene, None y
+    un aviso de expediente con el motivo: V8 pedira entonces el caudal
+    declarado, con su nombre.
     """
     punto = informe.punto_de_calculo
-    if hidrologia is None or punto.familia not in FAMILIAS_CON_CAUDAL_HIDROLOGICO:
+    if not caudal_extremo_calculable(hidrologia, punto.id, punto.familia):
         return None
     cuenca = hidrologia.cuenca_de(punto.id)
     TR = ca.criterio_efectivo(M5.CRITERIO_EVENTO_EXTREMO).valor
-    if cuenca is None or TR is None:
-        return None
     calcular = (MH.caudal_de_aporte_cuneta if punto.familia is Familia.B
                 else MH.caudal_de_diseno)
     try:
@@ -4163,6 +4162,30 @@ def ids_con_caudal_calculable(hidrologia: Optional[EntradaHidrologica]) -> froze
     las tres no pueden discrepar sobre que celda vacia «detiene».
     """
     return frozenset() if hidrologia is None else hidrologia.ids_calculables()
+
+
+def caudal_extremo_calculable(hidrologia: Optional[EntradaHidrologica],
+                              id_punto: str,
+                              familia: Optional[Familia]) -> bool:
+    """
+    --- aud2 (pre-vuelo de iter17) --- True si la corrida CALCULA el caudal
+    del evento extremo de V8 de este punto con la Fase 1-bis cuando no se
+    declara (`_caudal_del_evento_extremo`): la familia tiene caudal
+    hidrologico, la corrida trae la cuenca de la obra con la serie de su
+    estacion (`ids_con_caudal_calculable`) y 'TR_evento_extremo' esta
+    declarado.
+
+    Es UN predicado para las dos puertas: la corrida lo consulta antes de
+    calcular y el pre-vuelo (`anticipo.datos_faltantes_por_punto`) antes de
+    anunciar `Q_evento_extremo_m3s` como falta que DETIENE. El pre-vuelo lo
+    anunciaba asi en las 21 obras A de iter17, que la iter16 cerro con V8
+    [OK] calculando ese caudal. No calcula nada ni registra el uso del
+    criterio.
+    """
+    return (familia in FAMILIAS_CON_CAUDAL_HIDROLOGICO
+            and id_punto in ids_con_caudal_calculable(hidrologia)
+            and ca.criterio_efectivo(M5.CRITERIO_EVENTO_EXTREMO).valor
+            is not None)
 
 
 def anticipar_fase_hidrologia(hidrologia: Optional[EntradaHidrologica],
