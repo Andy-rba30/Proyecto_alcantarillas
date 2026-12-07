@@ -2830,6 +2830,12 @@ class InformePunto:
         # verificacion (la entrada mas deprimida que lo usual).
         for canal in self.canales:
             avisos.extend(a for a in canal.avisos if a not in avisos)
+        # --- hidraulica-envolvente --- los de la hidraulica de la combinacion
+        # adoptada (el perfil no evaluable con la envolvente como metodo).
+        hidraulica = (None if self.resultado is None
+                      else self.resultado.resultado_hidraulico)
+        if hidraulica is not None:
+            avisos.extend(a for a in hidraulica.avisos if a not in avisos)
         for v in self.con_aviso():
             explicacion = (v.paso.veredicto.explicacion
                            if v.paso is not None and v.paso.veredicto is not None

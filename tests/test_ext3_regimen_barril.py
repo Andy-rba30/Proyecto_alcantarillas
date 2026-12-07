@@ -308,7 +308,12 @@ def test_b_el_paso_de_h_o_ya_no_dice_DIFERIDO():
     ho = next(p for p in r.pasos if p.fundamento_id == "F4.HO")
     assert ho.veredicto.tipo is TipoDeVeredicto.SIN_VEREDICTO
     assert modelos.MOTIVO_METODO_NO_EVALUABLE not in ho.veredicto.explicacion
-    assert "remanso" in ho.veredicto.explicacion
+    # --- hidraulica-envolvente --- con el valor de archivo (envolvente) el
+    # remanso no alcanza la entrada, la aproximacion no da carga (h_o bajo
+    # 0.75D) y rige el PERFIL con H + y_salida - S*L: la razon del perfil es
+    # la del paso 4.3e, que el texto nombra.
+    assert "rige el PERFIL" in ho.veredicto.explicacion
+    assert "4.3e" in ho.veredicto.explicacion
     assert r.regimen_barril is modelos.RegimenBarril.PARCIALMENTE_LLENO
 
 

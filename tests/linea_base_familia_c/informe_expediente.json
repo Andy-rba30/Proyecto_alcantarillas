@@ -3,7 +3,7 @@
     "csv": "tests/ejemplo_puntos.csv",
     "generado_utc": "<UTC>",
     "csv_sha1": "7ae59002159b228f3681ec0d34a4e8ae65052015",
-    "criterios_sha1": "10c8b6ba748ae5c3c8156db8b11425d7e2112aac",
+    "criterios_sha1": "3cb7a5cdd5c6131dbbf53754bc0126c702322f48",
     "corredor_del_proyecto": {
       "valor": "terraplen de ~5 km de la Fase 0-bis de la hoja de ruta, num. 150",
       "origen": "src/datos_sitio.py"
@@ -1362,9 +1362,9 @@
       {
         "clave": "metodo_control_salida",
         "etiqueta": "A",
-        "valor": "aproximacion_hds5",
+        "valor": "envolvente",
         "declarado_en_caliente": false,
-        "concepto": "Metodo de calculo del barril: la aproximacion h_o del HDS-5 (num. 3.3.3) para la carga de control de salida, o el perfil de la lamina en el barril como la opcion de perfiles de HY-8 (num. 3.5.3), que da esa carga y, bajo control de entrada, el tirante y la velocidad a la salida"
+        "concepto": "Metodo de calculo del barril: la aproximacion h_o del HDS-5 (num. 3.3.3) para la carga de control de salida, o el perfil de la lamina en el barril como la opcion de perfiles de HY-8 (num. 3.5.3), que da esa carga y, bajo control de entrada, el tirante y la velocidad a la salida; o la envolvente de las dos cargas de salida (la mayor)"
       },
       {
         "clave": "metodo_longitud_conducto",

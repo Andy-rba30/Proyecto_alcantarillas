@@ -403,7 +403,8 @@ from src.constantes_normativas import (FORMA_1, FORMA_2, K_MANNING_SI,
 from src.modelos import (CajaEntrada, INGRESO_POR_EL_CONDUCTO,
                          INGRESO_POR_ORIFICIO, INGRESO_POR_VERTEDERO,
                          IngresoACaja)
-from src.modelos import (CriterioPendienteError, PisoDeCargaEntrada,
+from src.modelos import (CriterioPendienteError, ErrorProyecto,
+                         PisoDeCargaEntrada,
                          CIFRAS_FACTOR, CIFRAS_FINA, CIFRAS_MAGNITUD,
                          cifras_de_dimension,
                      FormaSeccion, Geometria, Seccion,
@@ -412,7 +413,7 @@ from src.modelos import (CriterioPendienteError, PisoDeCargaEntrada,
                      ControlSalida, DatoInvalidoError, DisenoNoFactibleError,
                      LimiteNumericoError, Magnitud, Material,
                      METODO_SALIDA_APROXIMACION, METODO_SALIDA_PERFIL,
-                     METODOS_CONTROL_SALIDA,
+                     METODO_SALIDA_ENVOLVENTE, METODOS_CONTROL_SALIDA,
                      MetodoNoEvaluableError,
                      MOTIVO_METODO_NO_EVALUABLE, PerfilLamina, RegimenBarril,
                      RegimenEntrada,
@@ -459,8 +460,9 @@ PISO_ENERGIA_CRITICA = "energia_critica"
 PISO_DESCARTAR = "descartar"
 CRITERIO_FRACCION_LLENA = "fraccion_llena_mayor_parte"   # E-A, paso 4.3c
 # --- perfil-hy8 (fichas EA-03 y T11-04) --- que carga de control de salida
-# compite: la aproximacion h_o con las reglas de E-A (valor de archivo) o el
-# perfil de la lamina en todo el rango (`PerfilLamina.HW_efectivo_m`).
+# compite: la aproximacion h_o con las reglas de E-A, el perfil de la lamina
+# en todo el rango, o --hidraulica-envolvente-- la mayor de las dos
+# (`PerfilLamina.HW_efectivo_m`).
 CRITERIO_METODO_SALIDA = "metodo_control_salida"
 
 # EL BRACKET DE THETA SE FUE A `SeccionCircular.bracket_llenado()` en C1,
@@ -1340,9 +1342,10 @@ def metodo_control_salida() -> str:
     """
     --- perfil-hy8 (fichas EA-03 y T11-04) --- El valor del criterio
     'metodo_control_salida' [A]: `METODO_SALIDA_APROXIMACION` (la
-    aproximacion h_o con las reglas de E-A, valor de archivo) o
-    `METODO_SALIDA_PERFIL` (el perfil de la lamina en todo el rango; HDS-5
-    num. 3.5.3, pag. impresa 3.39, cita HDS5_3ED.3.5.3#OPCIONES). Se valida
+    aproximacion h_o con las reglas de E-A), `METODO_SALIDA_PERFIL` (el
+    perfil de la lamina en todo el rango; HDS-5 num. 3.5.3, pag. impresa
+    3.39, cita HDS5_3ED.3.5.3#OPCIONES) o, desde hidraulica-envolvente,
+    `METODO_SALIDA_ENVOLVENTE` (las dos y la mayor, paso 4.3e). Se valida
     aqui, en el consumidor, como el ke (EXT-V-02): la ventana defiende la
     puerta de declaracion y esta guardia lo que llegue por cualquier otra via.
     """
@@ -1350,8 +1353,8 @@ def metodo_control_salida() -> str:
     if valor not in METODOS_CONTROL_SALIDA:
         raise DatoInvalidoError(
             CRITERIO_METODO_SALIDA, valor=valor,
-            motivo="se espera uno de los dos metodos de control de salida "
-                   "que HY-8 ofrece (HDS-5 num. 3.5.3): "
+            motivo="se espera uno de los metodos de control de salida --los "
+                   "dos que HY-8 ofrece (HDS-5 num. 3.5.3) o su envolvente--: "
                    + ", ".join(METODOS_CONTROL_SALIDA))
     return valor
 
@@ -2635,7 +2638,8 @@ def _pasos_hidraulicos(*, seccion, Q, S, L, TW, material, normal, critico, entra
                        salida, control, gobierna_salida,
                        Q_celda: Optional[float] = None, celdas: int = 1,
                        regimen: Optional[_RegimenYSalida] = None,
-                       perfil: Optional[PerfilLamina] = None):
+                       perfil: Optional[PerfilLamina] = None,
+                       perfil_no_evaluable: Optional[ErrorProyecto] = None):
     """
     La traza de M3 + M4 para una combinacion, en orden de calculo.
 
@@ -2649,6 +2653,11 @@ def _pasos_hidraulicos(*, seccion, Q, S, L, TW, material, normal, critico, entra
     segunda lectura. Si no llega --los tests de la traza suelta-- se resuelve
     aqui con la misma funcion, que es la unica que existe. `perfil` (E-A) es
     la pieza 6, con el mismo contrato.
+
+    --- hidraulica-envolvente --- `perfil_no_evaluable` es la falla del
+    perfil con la envolvente como metodo (`resolver_control`): `perfil` llega
+    en None, no se rehace, los pasos 4.3c y 4.3d no se emiten y el 4.3e dice
+    que la carga de salida es SOLO la de la aproximacion, y por que.
     """
     if Q_celda is None:
         Q_celda = Q
@@ -2656,13 +2665,20 @@ def _pasos_hidraulicos(*, seccion, Q, S, L, TW, material, normal, critico, entra
         regimen = _regimen_y_salida(Q_celda=Q_celda, seccion=seccion, TW=TW,
                                     critico=critico, normal=normal,
                                     control=control)
-    if perfil is None:
+    if perfil is None and perfil_no_evaluable is None:
         perfil = perfil_lamina(Q_celda=Q_celda, seccion=seccion, S=S, L=L, TW=TW,
                                n=material.n_para_capacidad, ke=salida.ke,
                                critico=critico, HW_aproximado=salida.HW,
                                h_o_aproximado=salida.h_o)
-    HW_salida_efectivo = (perfil.HW_efectivo_m if perfil.HW_efectivo_m is not None
-                          else salida.HW)
+    sin_perfil = perfil is None
+    HW_salida_efectivo = (salida.HW if sin_perfil or perfil.HW_efectivo_m is None
+                          else perfil.HW_efectivo_m)
+    # --- hidraulica-envolvente --- las dos lecturas del perfil que los pasos
+    # 4.3 y 4.4 hacen, con el perfil no evaluable incluido: la carga es la
+    # del PERFIL (con `perfil_hy8`, o con la envolvente cuando el perfil
+    # pide mas) y la aproximacion esta bajo 0.75.
+    rige_perfil = not sin_perfil and perfil.rige_el_perfil
+    sustituye = not sin_perfil and perfil.sustituye_aproximacion
     # EL PASO DEL REPARTO, y va PRIMERO y solo en el marco: es lo primero que
     # un revisor necesita para rehacer el tirante normal de la celda, y en la
     # circular no hay reparto que contar -- un tubo es una celda por
@@ -3258,7 +3274,7 @@ def _pasos_hidraulicos(*, seccion, Q, S, L, TW, material, normal, critico, entra
         # 'metodo_control_salida') la aproximacion se imprime y no es la carga
         # de salida en ningun rango: sus condiciones de uso no se juzgan.
         veredicto=Veredicto(
-            tipo=(TipoDeVeredicto.SIN_VEREDICTO if perfil.usa_perfil
+            tipo=(TipoDeVeredicto.SIN_VEREDICTO if rige_perfil
                   else TipoDeVeredicto.NO_CUMPLE
                   if (gobierna_salida and salida.h_o_fuera_de_rango)
                   else TipoDeVeredicto.CUMPLE if gobierna_salida
@@ -3272,15 +3288,28 @@ def _pasos_hidraulicos(*, seccion, Q, S, L, TW, material, normal, critico, entra
                  "rango --la sustituye el perfil del paso 4.3d, como en la "
                  "opcion de perfiles de HY-8 (HDS-5 num. 3.5.3)--, y sus "
                  "condiciones de uso no se juzgan")
-                if perfil.usa_perfil else
+                if rige_perfil and perfil.usa_perfil else
+                (f"con la envolvente (criterio '{CRITERIO_METODO_SALIDA}' = "
+                 f"{perfil.metodo}) rige el PERFIL, que pide mas carga que la "
+                 "aproximacion de arriba (paso 4.3e): la aproximacion se "
+                 "imprime y NO es la carga de salida del punto, y sus "
+                 "condiciones de uso no se juzgan")
+                if rige_perfil else
                 ("gobierna el control de ENTRADA: el HW de salida no es la "
                  "carga de este punto y las condiciones de h_o no aplican, "
                  "que es como la fuente las condiciona"
                  + (". Y gobierna porque el remanso del paso 4.3d no alcanza "
                     "la entrada: la aproximacion de arriba esta ademas fuera "
                     "de su rango (HW/D < 0.75) y no compite"
-                    if perfil.sustituye_aproximacion else ""))
+                    if sustituye else ""))
                 if not gobierna_salida else
+                "HW/D por debajo de 0.75 bajo control de salida, donde la "
+                "fuente dice que la aproximacion de h_o no debe usarse, y el "
+                "perfil de la lamina que la sustituiria no es evaluable en "
+                "esta combinacion (paso 4.3e): el HW de arriba NO es un "
+                "resultado del metodo y el punto queda como metodo no "
+                "evaluable"
+                if salida.h_o_fuera_de_rango and sin_perfil else
                 "HW/D por debajo de 0.75 bajo control de salida, donde la "
                 "fuente dice que la aproximacion de h_o no debe usarse: el "
                 "HW de arriba NO es la carga del punto sino un numero fuera "
@@ -3424,6 +3453,19 @@ def _pasos_hidraulicos(*, seccion, Q, S, L, TW, material, normal, critico, entra
                     "HDS5_3ED.3.1.4#HW_REMANSO", "HDS5_3ED.3.1.4#0_75D",
                     "HDS5_3ED.3.5#PERFIL", "HDS5_3ED.3.5.1#S1",
                     "HDS5_3ED.3.5.1#TIPO7")
+    if sin_perfil:
+        # --- hidraulica-envolvente --- el perfil no es evaluable: ni 4.3c ni
+        # 4.3d, y el 4.3e dice que la carga es solo la de la aproximacion.
+        return material.pasos + de_reparto + (
+            de_seccion, de_manning, de_critico, de_forma, de_entrada,
+            de_salida, de_regimen,
+            _paso_envolvente(perfil=None, salida=salida,
+                             gobierna_salida=gobierna_salida,
+                             no_evaluable=perfil_no_evaluable),
+            _paso_gobernante(entrada=entrada, control=control,
+                             gobierna_salida=gobierna_salida,
+                             HW_salida_efectivo=HW_salida_efectivo,
+                             perfil=None))
     # --- perfil-hy8 --- la aproximacion no se usa si el metodo declarado es
     # el perfil o si esta bajo 0.75 (`PerfilLamina.aproximacion_descartada`).
     usa_aproximacion = gobierna_salida and not perfil.aproximacion_descartada
@@ -3554,6 +3596,10 @@ def _pasos_hidraulicos(*, seccion, Q, S, L, TW, material, normal, critico, entra
                     "metodo-- y su condicion de uso no aplica: la carga del "
                     "punto es la del paso 4.3d"
                     if perfil.usa_perfil else
+                    "la aproximacion del paso 4.3 no es la carga --con la "
+                    "envolvente rige el perfil, que pide mas (paso 4.3e)-- y "
+                    "su condicion de uso no aplica"
+                    if perfil.rige_el_perfil else
                     "la aproximacion del paso 4.3 no se usa --HW/D < 0.75-- "
                     "y su condicion de uso no aplica: la carga del punto es "
                     "la del remanso del paso 4.3d"))
@@ -3592,6 +3638,13 @@ def _pasos_hidraulicos(*, seccion, Q, S, L, TW, material, normal, critico, entra
                "entrada)" if perfil.tipo is TipoDePerfil.LLENA else ""),
             cifras=CIFRAS_MAGNITUD)
         explicacion_remanso = (
+            ("es la carga del metodo del PERFIL; con la envolvente (criterio "
+             f"'{CRITERIO_METODO_SALIDA}' = {perfil.metodo}) compite con la "
+             "de la aproximacion en el paso 4.3e y la carga de salida es la "
+             "mayor de las dos"
+             + ("" if gobierna_salida else
+                "; gobierna el control de ENTRADA"))
+            if perfil.es_envolvente else
             (f"es la carga del punto bajo control de SALIDA: el criterio "
              f"'{CRITERIO_METODO_SALIDA}' declara el perfil como metodo y el "
              "remanso sustituye a la aproximacion del paso 4.3 en todo el "
@@ -3626,6 +3679,14 @@ def _pasos_hidraulicos(*, seccion, Q, S, L, TW, material, normal, critico, entra
             "usa «if the S1 curve extends to the face of the culvert»)",
             cifras=None)
         explicacion_remanso = (
+            ("con la envolvente (criterio "
+             f"'{CRITERIO_METODO_SALIDA}' = {perfil.metodo}) y el barril "
+             "supercritico, la carga del metodo del PERFIL es H + y_salida - "
+             f"S*L = {_fmt_m(perfil.HW_tirante_salida_m)} m"
+             + ("" if perfil.HW_por_perfil_m is not None else
+                ", que no es positiva: el perfil no da carga de salida")
+             + "; compite con la de la aproximacion en el paso 4.3e")
+            if perfil.es_envolvente else
             (f"con el perfil como metodo (criterio "
              f"'{CRITERIO_METODO_SALIDA}') y el barril supercritico --la "
              "opcion de perfiles de HY-8 lo calcula en control de entrada, "
@@ -3660,7 +3721,9 @@ def _pasos_hidraulicos(*, seccion, Q, S, L, TW, material, normal, critico, entra
                 "A(y_max)",
         formula_cita_id="HDS5_3ED.3.1.4#HW_REMANSO",
         citas_textuales=citas_perfil + (("HDS5_3ED.3.5.3#OPCIONES",)
-                                        if perfil.usa_perfil else ()),
+                                        if (perfil.usa_perfil
+                                            or perfil.es_envolvente)
+                                        else ()),
         sustitucion=(
             (Magnitud("y_entrada", perfil.y_entrada_m, "m",
                       "tirante (o carga de presion) del perfil en la entrada "
@@ -3695,7 +3758,7 @@ def _pasos_hidraulicos(*, seccion, Q, S, L, TW, material, normal, critico, entra
                      "salida del metodo del perfil cuando el remanso no "
                      "alcanza la entrada",
                      cifras=CIFRAS_MAGNITUD),)
-           if perfil.usa_perfil else ()),
+           if (perfil.usa_perfil or perfil.es_envolvente) else ()),
         resultado=resultado_remanso,
         veredicto=Veredicto(tipo=TipoDeVeredicto.SIN_VEREDICTO,
                             explicacion=explicacion_remanso),
@@ -3706,11 +3769,51 @@ def _pasos_hidraulicos(*, seccion, Q, S, L, TW, material, normal, critico, entra
             "S*L del paso 4.3 con h_o = TW."),
     )
 
-    de_gobernante = paso(
+    de_gobernante = _paso_gobernante(entrada=entrada, control=control,
+                                     gobierna_salida=gobierna_salida,
+                                     HW_salida_efectivo=HW_salida_efectivo,
+                                     perfil=perfil)
+    # --- hidraulica-envolvente --- el paso 4.3e, solo con la envolvente.
+    de_envolvente = ((_paso_envolvente(perfil=perfil, salida=salida,
+                                       gobierna_salida=gobierna_salida),)
+                     if perfil.es_envolvente else ())
+
+    # LA TRAZA DE FASE 3 VA DELANTE, y no la emite M4: la trae el material.
+    # M2 decide en Fase 3 que tipo de estructura, que progresion de secciones,
+    # cuantas celdas y que fila de rugosidad, y emite un `PasoDeMemoria` por
+    # cada una. Llegan por aqui porque este es el canal que M11 imprime bajo
+    # «Fases 3 y 4»; abrir uno nuevo en el reporte es de otra sesion. En la
+    # circular la tupla viene VACIA y no se mueve nada: el tubo no elige en
+    # Fase 3 -- su fila y su carta son lectura directa de una tabla --.
+    return material.pasos + de_reparto + (de_seccion, de_manning, de_critico,
+                                          de_forma, de_entrada, de_salida,
+                                          de_regimen, de_perfil, de_remanso
+                                          ) + de_envolvente + (de_gobernante,)
+
+
+def _paso_gobernante(*, entrada: ControlEntrada, control: ControlGobernante,
+                     gobierna_salida: bool, HW_salida_efectivo: float,
+                     perfil: Optional[PerfilLamina]):
+    """
+    El paso 4.4 (F4.CONTROL): cual de los dos controles gobierna. Funcion
+    aparte desde hidraulica-envolvente porque lo emiten dos caminos de
+    `_pasos_hidraulicos` --con perfil y con el perfil no evaluable--; el
+    texto es el de siempre mas las dos ramas de la envolvente.
+    """
+    return paso(
         "F4.CONTROL",
         codigo="4.4",
         que="Cual de los dos controles gobierna",
-        formula=("HW = max(HW_entrada, HW_salida), con HW_salida la del "
+        formula=("HW = max(HW_entrada, HW_salida), con HW_salida la de la "
+                 "aproximacion (4.3): el perfil de la lamina no es evaluable "
+                 "en esta combinacion (4.3e)"
+                 if perfil is None else
+                 "HW = max(HW_entrada, HW_salida), con HW_salida la de la "
+                 "envolvente (4.3e, criterio metodo_control_salida = "
+                 "envolvente): la mayor de la aproximacion y del perfil; si "
+                 "ninguno da carga, gobierna la entrada"
+                 if perfil.es_envolvente else
+                 "HW = max(HW_entrada, HW_salida), con HW_salida la del "
                  "perfil (criterio metodo_control_salida = perfil_hy8): el "
                  "remanso (4.3d) si alcanza la entrada y, si no, H + y_salida "
                  "- S*L; si no es positiva, gobierna la entrada"
@@ -3730,6 +3833,16 @@ def _pasos_hidraulicos(*, seccion, Q, S, L, TW, material, normal, critico, entra
             Magnitud("HW_entrada", entrada.HW, "m", "pieza 4.2",
                      cifras=CIFRAS_MAGNITUD),
             Magnitud("HW_salida", HW_salida_efectivo, "m",
+                     "pieza 4.3, la aproximacion: el perfil no es evaluable "
+                     "y la envolvente no se puede formar (4.3e)"
+                     if perfil is None else
+                     (f"pieza 4.3e, la envolvente: rige "
+                      f"{perfil.rige_en_envolvente}, la mayor de las dos "
+                      "cargas de salida"
+                      if perfil.HW_efectivo_m is not None else
+                      "pieza 4.3, la aproximacion, y NINGUNO de los dos "
+                      "metodos da carga de salida (4.3e): NO compite")
+                     if perfil.es_envolvente else
                      ("pieza 4.3d, el remanso: el perfil es el metodo"
                       if perfil.alcanza_entrada else
                       "pieza 4.3d, H + y_salida - S*L: el perfil es el metodo "
@@ -3766,18 +3879,143 @@ def _pasos_hidraulicos(*, seccion, Q, S, L, TW, material, normal, critico, entra
             "mover el HW."),
     )
 
-    # LA TRAZA DE FASE 3 VA DELANTE, y no la emite M4: la trae el material.
-    # M2 decide en Fase 3 que tipo de estructura, que progresion de secciones,
-    # cuantas celdas y que fila de rugosidad, y emite un `PasoDeMemoria` por
-    # cada una. Llegan por aqui porque este es el canal que M11 imprime bajo
-    # «Fases 3 y 4»; abrir uno nuevo en el reporte es de otra sesion. En la
-    # circular la tupla viene VACIA y no se mueve nada: el tubo no elige en
-    # Fase 3 -- su fila y su carta son lectura directa de una tabla --.
-    return material.pasos + de_reparto + (de_seccion, de_manning, de_critico,
-                                          de_forma, de_entrada, de_salida,
-                                          de_regimen, de_perfil, de_remanso,
-                                          de_gobernante)
 
+def _paso_envolvente(*, perfil: Optional[PerfilLamina], salida: ControlSalida,
+                     gobierna_salida: bool,
+                     no_evaluable: Optional[ErrorProyecto] = None):
+    """
+    --- hidraulica-envolvente (2026-12-07) --- El paso 4.3e (F4.ENVOLVENTE):
+    la carga de control de salida por los DOS metodos que HDS-5 describe
+    para HY-8 (num. 3.5.3, pag. impresa 3.39) --la aproximacion h_o con las
+    reglas de E-A y el perfil de la lamina--, cual rige y la diferencia en
+    %, con el criterio 'metodo_control_salida' = envolvente.
+
+    Con `no_evaluable` el perfil fallo en esta combinacion (`resolver_control`):
+    la carga es SOLO la de la aproximacion del paso 4.3 y el paso lo dice con
+    el motivo, que ademas sube como aviso del punto
+    (`ResultadoHidraulico.avisos`). No se oculta: si la aproximacion tampoco
+    vale ahi (HW/D < 0.75 bajo control de salida) la compuerta de `servicio`
+    lo bloquea como «metodo no evaluable».
+    """
+    if perfil is None:
+        return paso(
+            "F4.ENVOLVENTE",
+            codigo="4.3e",
+            que="Carga de control de salida por los dos metodos y la mayor "
+                "(envolvente): el perfil NO es evaluable",
+            formula="HW_salida = max(HW_aprox, HW_perfil); sin HW_perfil, "
+                    "HW_salida = HW_aprox",
+            formula_cita_id="HDS5_3ED.3.5.3#OPCIONES",
+            citas_textuales=("HDS5_3ED.3.5.3#OPCIONES",
+                             "HDS5_3ED.3.3.3#HO_1_2D"),
+            sustitucion=(
+                Magnitud("HW_aprox", salida.HW, "m",
+                         "la carga del paso 4.3, h_o = max(TW, (y_c + D)/2), "
+                         "sin el remanso que la comprueba",
+                         cifras=CIFRAS_MAGNITUD),
+                Magnitud("HW_perfil", "no evaluable", "",
+                         f"el perfil de la lamina fallo: {no_evaluable}",
+                         cifras=None)),
+            resultado=Magnitud("HW_salida", salida.HW, "m",
+                               "la de la aproximacion, SIN contraste",
+                               cifras=CIFRAS_MAGNITUD),
+            veredicto=Veredicto(
+                tipo=TipoDeVeredicto.SIN_VEREDICTO,
+                explicacion=(
+                    "AVISO: la envolvente no se forma porque el perfil de la "
+                    "lamina no es evaluable en esta combinacion; la carga de "
+                    "salida es la de la aproximacion sola"
+                    + (" (gobierna la SALIDA: si HW/D < 0.75 la aproximacion "
+                       "tampoco vale y el punto queda bloqueado como metodo "
+                       "no evaluable)" if gobierna_salida else
+                       "; gobierna el control de ENTRADA"))),
+            nota_del_proyecto=(
+                "El perfil se resuelve por paso directo (4.3c) y solo falla "
+                "si la aritmetica no cierra; la falla se imprime y se avisa, "
+                "no se sustituye por un numero."),
+        )
+    aprox, por_perfil = perfil.HW_por_aproximacion_m, perfil.HW_por_perfil_m
+    rige = perfil.rige_en_envolvente
+    diferencia = perfil.diferencia_envolvente
+    efectiva = perfil.HW_efectivo_m
+
+    def _carga(nombre: str, hw: Optional[float], como: str) -> Magnitud:
+        if hw is None:
+            return Magnitud(nombre, "no da carga", "", como, cifras=None)
+        return Magnitud(nombre, hw, "m", como, cifras=CIFRAS_MAGNITUD)
+
+    como_aprox = (
+        "el remanso (4.3d): con HW_aprox/D < 0.75 la aproximacion no se usa"
+        if perfil.sustituye_aproximacion and aprox is not None else
+        "ninguna: con HW_aprox/D < 0.75 la aproximacion no se usa y el "
+        "remanso no alcanza la entrada"
+        if perfil.sustituye_aproximacion else
+        "el remanso (4.3d): en la banda de cautela la comprobacion pide mas "
+        "que la aproximacion y manda"
+        if perfil.comprobacion_manda else
+        "la aproximacion del paso 4.3, H + h_o - S*L")
+    como_perfil = (
+        "el remanso del paso 4.3d, que alcanza la entrada"
+        if perfil.alcanza_entrada else
+        "H + y_salida - S*L (4.3d): el remanso no alcanza la entrada"
+        if por_perfil is not None else
+        "ninguna: el remanso no alcanza la entrada y H + y_salida - S*L "
+        "no es positiva")
+    if rige is None:
+        explicacion = ("ninguno de los dos metodos da carga de salida: el "
+                       "control de salida no impone carga y gobierna la "
+                       "ENTRADA")
+    else:
+        otra = (por_perfil if rige == METODO_SALIDA_APROXIMACION else aprox)
+        coinciden = (otra is not None
+                     and abs(aprox - por_perfil) <= TOL_UMBRAL_NORMATIVO)
+        explicacion = (
+            ("los dos metodos dan la misma carga de salida "
+             f"({_fmt_m(efectiva)} m)")
+            if coinciden else
+            (f"rige {rige}: {_fmt_m(efectiva)} m, "
+             + (f"{diferencia * 100:+.{CIFRAS_FACTOR}f} % sobre los "  # literal-ok: 100 convierte la fraccion a porcentaje de presentacion
+                f"{_fmt_m(otra)} m del otro metodo"
+                if diferencia is not None else
+                "y el otro metodo no da carga")))
+        explicacion += (
+            ". Es la carga de salida del punto, y gobierna la SALIDA"
+            if gobierna_salida else
+            ". Es la carga de salida que compite; gobierna el control de "
+            "ENTRADA")
+    return paso(
+        "F4.ENVOLVENTE",
+        codigo="4.3e",
+        que="Carga de control de salida por los dos metodos de HY-8 "
+            "(aproximacion y perfil) y adopcion de la mayor (envolvente)",
+        formula="HW_salida = max(HW_aprox, HW_perfil); HW_aprox con las "
+                "reglas de la aproximacion (4.3, y el remanso de 4.3d bajo "
+                "0.75D y en la banda de cautela si pide mas); HW_perfil = el "
+                "remanso de 4.3d si alcanza la entrada, si no H + y_salida - "
+                "S*L si es positiva; el metodo que no da carga no compite; "
+                "diferencia = (mayor - menor) / menor",
+        formula_cita_id="HDS5_3ED.3.5.3#OPCIONES",
+        citas_textuales=("HDS5_3ED.3.5.3#OPCIONES", "HDS5_3ED.3.3.3#HO_1_2D"),
+        sustitucion=(
+            _carga("HW_aprox", aprox, como_aprox),
+            _carga("HW_perfil", por_perfil, como_perfil)),
+        resultado=(Magnitud("HW_salida", efectiva, "m",
+                            "la mayor de las dos: la carga de control de "
+                            "salida del punto", cifras=CIFRAS_MAGNITUD)
+                   if efectiva is not None else
+                   Magnitud("HW_salida", "no se forma", "",
+                            "ninguno de los dos metodos da carga de salida",
+                            cifras=None)),
+        veredicto=Veredicto(tipo=TipoDeVeredicto.SIN_VEREDICTO,
+                            explicacion=explicacion),
+        nota_del_proyecto=(
+            "La fuente describe las dos opciones de HY-8 sin elegir entre "
+            "ellas y pide comprobar la aproximacion con el remanso; la "
+            "envolvente no elige: adopta la que pide mas carga, del lado de "
+            "la inundacion, y deja impresa la otra. La velocidad de salida "
+            "bajo control de entrada sigue siendo la de la aproximacion "
+            "(tirante normal con n minimo)."),
+    )
 
 def caudal_por_celda(Q: float, material: Material) -> Tuple[float, int]:
     """
@@ -3901,10 +4139,11 @@ def hidraulica_a_presion(seccion: Seccion, Q: float, S: float, L: float,
     # habria gobernado sin la regla.
     aprox_gobernaria = salida.HW > entrada.HW + TOL_UMBRAL_NORMATIVO
     gobierna_salida = control is ControlGobernante.SALIDA
-    if perfil.usa_perfil:
+    if perfil.rige_el_perfil:
         # --- perfil-hy8 --- con el perfil como metodo la aproximacion no
         # compite en ningun rango: no hay condicion de uso de la que avisar,
-        # y la nota de abajo da la carga de salida efectiva.
+        # y la nota de abajo da la carga de salida efectiva. Y con la
+        # envolvente cuando rige el perfil (hidraulica-envolvente).
         pass
     elif perfil.sustituye_aproximacion and (aprox_gobernaria or gobierna_salida):
         avisos.append(
@@ -4138,7 +4377,9 @@ def _receptor_en_el_barril(*, Q_celda: float, seccion: Seccion, TW: float,
                            S: float, L: float, n: float,
                            critico: TiranteCritico,
                            normal: Union[TiranteNormal, SinTiranteNormal],
-                           control: ControlGobernante, perfil: PerfilLamina
+                           control: ControlGobernante,
+                           perfil: Optional[PerfilLamina],
+                           perfil_no_evaluable: Optional[ErrorProyecto] = None
                            ) -> Tuple[Optional[float], bool, bool,
                                       Optional[ResaltoHidraulico]]:
     """
@@ -4166,11 +4407,22 @@ def _receptor_en_el_barril(*, Q_celda: float, seccion: Seccion, TW: float,
 
     Bajo control de SALIDA, con barril horizontal o sin TW no aplica: V1 y
     V2 ya leen el perfil de la lamina (`M5._regimen_de_v1_v2`).
+
+    --- hidraulica-envolvente --- Sin perfil (no evaluable con la envolvente
+    como metodo) el resalto no se puede situar: la S1 del receptor es el
+    perfil. Aqui el perfil no es un metodo de la carga que la aproximacion
+    pueda sustituir, es la curva con que se situa el resalto; su falla
+    (`perfil_no_evaluable`) sube tal cual, como con los otros dos metodos,
+    y no se inventa un resalto. Que suba la MISMA excepcion mantiene a los
+    consumidores que ya la convierten (V8 y su tanteo, `M5`).
     """
     if (control is not ControlGobernante.ENTRADA
             or isinstance(normal, SinTiranteNormal) or TW is None):
         return None, False, False, None
     y_n = normal.geometria.y
+    if (y_n < critico.y_c - TOL_UMBRAL_NORMATIVO and perfil is None
+            and perfil_no_evaluable is not None):
+        raise perfil_no_evaluable
     if y_n < critico.y_c - TOL_UMBRAL_NORMATIVO:
         y_conj = tirante_conjugado_barril(Q=Q_celda, seccion=seccion, y=y_n,
                                           y_c=critico.y_c)
@@ -4461,10 +4713,23 @@ def resolver_control(seccion: Seccion, Q: float, S: float, L: float, TW: float,
     # LA PIEZA 6 (E-A): el perfil de la lamina, con el mismo n_max y el mismo
     # ke con que `control_salida` formo H. Decide, con `hw_gobernante`, cual
     # es el HW efectivo del control de salida y si ese control impone carga.
-    perfil = perfil_lamina(Q_celda=Q_celda, seccion=seccion, S=S, L=L, TW=TW,
-                           n=material.n_para_capacidad, ke=salida.ke,
-                           critico=critico, HW_aproximado=salida.HW,
-                           h_o_aproximado=salida.h_o)
+    # --- hidraulica-envolvente --- con la envolvente como metodo, un perfil
+    # que no se puede evaluar NO tumba la combinacion: la carga de salida
+    # queda en la aproximacion sola, y el paso 4.3e y el aviso lo dicen
+    # (`perfil_no_evaluable`). Con los otros dos metodos la falla sube como
+    # siempre: con `perfil_hy8` el perfil es el metodo, y con la aproximacion
+    # es su comprobacion (pag. impresa 3.24) y la carga bajo 0.75D.
+    metodo = metodo_control_salida()
+    perfil_no_evaluable: Optional[ErrorProyecto] = None
+    try:
+        perfil = perfil_lamina(Q_celda=Q_celda, seccion=seccion, S=S, L=L,
+                               TW=TW, n=material.n_para_capacidad, ke=salida.ke,
+                               critico=critico, HW_aproximado=salida.HW,
+                               h_o_aproximado=salida.h_o, metodo=metodo)
+    except (LimiteNumericoError, MetodoNoEvaluableError) as exc:
+        if metodo != METODO_SALIDA_ENVOLVENTE:
+            raise
+        perfil, perfil_no_evaluable = None, exc
     _, control = hw_gobernante(entrada, salida, perfil)
 
     # HDS-5 escribe las dos condiciones de uso de h_o condicionadas a que el
@@ -4479,7 +4744,7 @@ def resolver_control(seccion: Seccion, Q: float, S: float, L: float, TW: float,
     y_conjugado, resalto, receptor, situado = _receptor_en_el_barril(
         Q_celda=Q_celda, seccion=seccion, TW=TW, S=S, L=L,
         n=material.n_para_capacidad, critico=critico, normal=normal,
-        control=control, perfil=perfil)
+        control=control, perfil=perfil, perfil_no_evaluable=perfil_no_evaluable)
     # --- velocidad-salida-perfil --- con el criterio 'metodo_control_salida'
     # en `perfil_hy8` (`perfil.usa_perfil`, la misma lectura del criterio que
     # decidio la carga de salida) la seccion de salida bajo control de
@@ -4490,7 +4755,7 @@ def resolver_control(seccion: Seccion, Q: float, S: float, L: float, TW: float,
             material=material, critico=critico, normal=normal, salida=salida,
             perfil=perfil, resalto=situado, resalto_dentro=resalto)
         if (control is ControlGobernante.ENTRADA and not horizontal
-            and perfil.usa_perfil) else None)
+            and perfil is not None and perfil.usa_perfil) else None)
     regimen = _regimen_y_salida(Q_celda=Q_celda, seccion=seccion, TW=TW,
                                 critico=critico, normal=normal,
                                 control=control, por_el_perfil=por_el_perfil)
@@ -4500,8 +4765,15 @@ def resolver_control(seccion: Seccion, Q: float, S: float, L: float, TW: float,
     # aproximacion, rotulada en el perfil como lo que es (fuera de rango y
     # sin remanso que la sustituya), para que el tipo siga llevando un
     # numero y la memoria pueda imprimir los dos.
-    HW_salida_efectivo = (perfil.HW_efectivo_m if perfil.HW_efectivo_m is not None
-                          else salida.HW)
+    HW_salida_efectivo = (salida.HW if perfil is None
+                          or perfil.HW_efectivo_m is None
+                          else perfil.HW_efectivo_m)
+    avisos = (() if perfil_no_evaluable is None else (
+        "control de salida (criterio 'metodo_control_salida' = envolvente): "
+        "el perfil de la lamina NO es evaluable en esta combinacion "
+        f"({perfil_no_evaluable}); la carga de salida es SOLO la de la "
+        "aproximacion h_o del paso 4.3, sin el contraste que la envolvente "
+        "pide (paso 4.3e)",))
 
     return ResultadoHidraulico(
         # Sin tirante normal (barril horizontal) los tres van en None: no
@@ -4531,10 +4803,16 @@ def resolver_control(seccion: Seccion, Q: float, S: float, L: float, TW: float,
         # --- perfil-hy8 --- con el perfil como metodo la aproximacion no se
         # usa en ningun rango (`aproximacion_descartada`), y sus dos
         # condiciones de uso no se levantan: no hay de que advertir.
+        # --- hidraulica-envolvente --- con la envolvente, tampoco cuando
+        # rige el perfil (`rige_el_perfil`); y sin perfil (no evaluable) las
+        # dos banderas son las de la aproximacion sola: la compuerta de
+        # `servicio` bloquea el punto si la aproximacion tampoco vale.
         h_o_fuera_de_rango=(gobierna_salida and salida.h_o_fuera_de_rango
-                            and not perfil.aproximacion_descartada),
+                            and (perfil is None
+                                 or not perfil.aproximacion_descartada)),
         h_o_requiere_cautela=(gobierna_salida and salida.h_o_requiere_cautela
-                              and not perfil.usa_perfil),
+                              and (perfil is None
+                                   or not perfil.rige_el_perfil)),
         # El HW/D que esas dos banderas acotan, para que la memoria lo
         # imprima sin volver a dividir (C8, punto 2). Es el de SALIDA porque
         # es el que el num. 3.3.3 acota, y viaja siempre --- no solo cuando
@@ -4569,11 +4847,13 @@ def resolver_control(seccion: Seccion, Q: float, S: float, L: float, TW: float,
         receptor_en_el_barril=receptor,
         resalto=situado,
         salida_por_el_perfil=por_el_perfil,
+        avisos=avisos,
         pasos=_pasos_hidraulicos(
             seccion=seccion, Q=Q, S=S, L=L, TW=TW, material=material, normal=normal,
             critico=critico, entrada=entrada, salida=salida, control=control,
             gobierna_salida=gobierna_salida, Q_celda=Q_celda, celdas=celdas,
-            regimen=regimen, perfil=perfil)
+            regimen=regimen, perfil=perfil,
+            perfil_no_evaluable=perfil_no_evaluable)
         + ((_paso_resalto(resalto=situado, Q_celda=Q_celda, S=S, TW=TW,
                           y_c=critico.y_c, y_n=normal.geometria.y),)
            if situado is not None else ()),
@@ -4698,7 +4978,11 @@ def refinar_con_longitud_entre_cabezales(*, seccion: Seccion,
              "entre cabezales"),
         # --- perfil-hy8 --- con el perfil como metodo la carga de salida
         # de la pasada es la del perfil, no la de la aproximacion.
-        formula=(("HW_s = la carga de salida del perfil (paso 4.3d) con "
+        formula=(("HW_s = la mayor de las cargas de salida de la "
+                  "aproximacion y del perfil (paso 4.3e) con L_cab, criterio "
+                  "metodo_control_salida = envolvente;  "
+                  if refinado.perfil is not None and refinado.perfil.es_envolvente
+                  else "HW_s = la carga de salida del perfil (paso 4.3d) con "
                   "L_cab, criterio metodo_control_salida = perfil_hy8;  "
                   if refinado.perfil is not None and refinado.perfil.usa_perfil
                   else "HW_s = H(L_cab) + max(TW(L_cab), (y_c + D)/2) - "

@@ -1081,8 +1081,13 @@ CENSO_DE_MARCAS = {
     # a porcentaje en el TEXTO del paso 4.3c. 8 -> 9 en VE-4d: el exponente
     # 1.5 de la Ec. 3.9 del HDS-5 (`caudal_sobre_la_plataforma`). 9 -> 10
     # en el paso 4 (caja de entrada): las Ecs. 7.14 y 7.15 de HEC-22
-    # despejadas en `ingreso_a_la_caja` ((2g)^0.5, el 2/3 y el 2g).
-    "src/modulos/M4_control.py": 10,
+    # despejadas en `ingreso_a_la_caja` ((2g)^0.5, el 2/3 y el 2g). 10 -> 11
+    # en hidraulica-envolvente: el 100 que lleva la diferencia entre los dos
+    # metodos a porcentaje en el TEXTO del paso 4.3e.
+    "src/modulos/M4_control.py": 11,
+    # --- hidraulica-envolvente --- 0 -> 1: el mismo 100 de la diferencia
+    # entre los dos metodos, en la celda «Perfil» de la tabla de diseño.
+    "src/modulos/M11_reporte/tablas_diseno.py": 1,
     # 0 -> 9 con la Log Pearson III (2026-12-03): el 3 del tercer momento y
     # del s³ y el n < 3 del (n − 2) del coeficiente de asimetria, ec.
     # (11.3.7) de Chow (tres); y las potencias 3, 4 y 5 de k y las dos

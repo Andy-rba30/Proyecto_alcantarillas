@@ -3084,9 +3084,10 @@ cada una lleva su argumento y su símbolo.
   coinciden (`docs/validacion_hy8.md` §8).
 - **Cerrado en parte (velocidad-salida-perfil, 2026-12-05):** con `perfil_hy8`
   también la velocidad de salida bajo control de entrada (ficha T11-04).
-- **Abierto:** el valor de archivo sigue en `aproximacion_hds5` y la línea
-  base no cambia; pasarlo a `perfil_hy8` es decisión del dueño.
-- **Qué haría falta:** esa decisión (y, si se toma, regenerar la línea base).
+- **Cerrado en parte (hidraulica-envolvente):** valor de archivo
+  `envolvente`, la mayor carga (paso 4.3e; `docs/linea_base.md` §31).
+- **Abierto:** la velocidad de salida no tiene envolvente.
+- **Qué haría falta:** esa envolvente (M5 V3, Fase 6).
 - **Dónde vive:** `src/modelos/hidraulica.py::PerfilLamina` y
   `src/criterios/hidraulica.py::metodo_control_salida`
 

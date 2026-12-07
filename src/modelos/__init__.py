@@ -90,6 +90,7 @@ from src.modelos.hidraulica import (
     TiranteNormal, SinTiranteNormal, TiranteCritico, TransicionEntrada,
     ControlEntrada, PisoDeCargaEntrada, ControlSalida, PerfilLamina,
     METODO_SALIDA_APROXIMACION, METODO_SALIDA_PERFIL, METODOS_CONTROL_SALIDA,
+    METODO_SALIDA_ENVOLVENTE,
     ResaltoHidraulico, RamaDeSalidaPorElPerfil, SalidaPorElPerfil,
     FRONTERA_NORMAL, FRONTERA_S2, FRONTERA_RESALTO, FRONTERA_RECEPTOR,
     FRONTERA_SIN_S2, FRONTERAS_DE_SALIDA,

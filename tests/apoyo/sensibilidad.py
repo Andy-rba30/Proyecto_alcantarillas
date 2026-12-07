@@ -272,11 +272,15 @@ def ventana_legible(clave: str) -> Optional[Tuple[Any, ...]]:
 
 def barribles_del_censo() -> Tuple[str, ...]:
     """
-    Todo criterio con valor efectivo en el juego (el que el juego declara o
-    el de archivo) y ventana legible por maquina, en el orden del archivo.
+    Todo criterio [A] o [C] con valor efectivo en el juego (el que el juego
+    declara o el de archivo) y ventana legible por maquina, en el orden del
+    archivo. Un [N→] con ventana no se barre: su valor lo fija la analogia
+    con la norma, no una eleccion del proyectista (relleno con la geometria
+    real, 'separacion_secciones_relleno_m').
     """
     return tuple(k for k in ca.CRITERIOS
-                 if _efectivo(k) is not None and ventana_legible(k))
+                 if ca.CRITERIOS[k].etiqueta in ("A", "C")
+                 and _efectivo(k) is not None and ventana_legible(k))
 
 
 def _grupo(clave: str) -> str:
@@ -371,6 +375,15 @@ NO_BARRIBLES: Dict[str, str] = {
     "cama_marco": _R_POR_CAMPO,
     "espesor_min_practico_enrocado_m": _R_ANALOGIA,
     "clase_min_enrocado": _R_ANALOGIA,
+    # --- relleno con la geometria real --- [N→] (EG-2013 102.03 d., por
+    # analogia) con ventana 5 a 20 m: no es una eleccion que barrer, y solo
+    # lo lee el relleno 502.A (M12, paso 11.9), que se detiene antes sin
+    # 'relleno_estructuras_sobre_clave_m' [A], que el juego no declara.
+    "separacion_secciones_relleno_m": (
+        "[N→] por analogia con EG-2013 102.03 d.: su valor lo fija la norma "
+        "y no se barre; y el juego no lo lee (el relleno 502.A se detiene "
+        "antes sin 'relleno_estructuras_sobre_clave_m', lo mide "
+        "`tests/test_relleno_geometria_real.py`)"),
     # --- VE-4c --- la sobreelevacion admisible del perfil de remanso de V5
     # (0 a 0.30 m), que solo se lee con el metodo
     # «perfil_de_remanso_paso_a_paso», que el juego no declara.
@@ -587,15 +600,6 @@ NO_LEIDO_PORQUE: Dict[Tuple[str, str], str] = {
         "mide `tests/test_MC_canales.py`)")
        for clave in ("borde_libre_canal_excavado_m",
                      "lectura_talud_referencial_corte")},
-    # --- relleno con la geometria real --- la separacion de las secciones
-    # del relleno 502.A: solo la lee el renglon del relleno (M12, paso 11.9),
-    # que antes se detiene sin 'relleno_estructuras_sobre_clave_m' [A], y el
-    # juego no lo declara.
-    ("separacion_secciones_relleno_m", "juego"): (
-        "sólo lo lee el metrado del relleno para estructuras (M12, paso "
-        "11.9), que se detiene antes sin "
-        "'relleno_estructuras_sobre_clave_m' [A], y el juego no lo declara "
-        "(lo mide `tests/test_relleno_geometria_real.py`)"),
 }
 
 

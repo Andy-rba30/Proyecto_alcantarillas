@@ -328,14 +328,22 @@ def test_con_el_perfil_las_cuatro_cargas_de_salida_coinciden_con_hy8(
     incluida la de A-01, que con la aproximacion discrepa (la fila de arriba),
     y las de A-02 y B-01, que con la aproximacion no se forman. Las cifras de
     HY-8 son las del fixture del autor, no del programa.
+
+    --- hidraulica-envolvente --- con el valor de archivo (envolvente) A-02 y
+    B-01 ya no quedan en «no se forma»: la aproximacion no da carga, rige el
+    perfil y la columna del valor de archivo es la del perfil; en A-01 rige
+    la aproximacion (0.993 contra 0.863) y sigue discrepando de HY-8.
     """
     filas = {f["id"]: f for f in VE.comparacion_salida_con_perfil(
         juego, juego_perfil)}
     assert sorted(filas) == ["A-01", "A-02", "B-01", "C-01"]
     for id_punto, f in filas.items():
         assert f["juicio"] == VE.JUICIO_COINCIDE, (id_punto, f)
-    assert filas["A-02"]["base"] == "no se forma"
-    assert filas["B-01"]["base"] == "no se forma"
+    for id_punto in ("A-02", "B-01"):
+        assert filas[id_punto]["base"] == filas[id_punto]["perfil"]
+        assert filas[id_punto]["rige_base"] == "rige el perfil"
+    assert filas["A-01"]["rige_base"] == "rige la aproximación"
+    assert float(filas["A-01"]["base"]) > float(filas["A-01"]["perfil"])
     assert "no alcanza la entrada" in filas["A-01"]["como"]
     assert filas["C-01"]["como"].startswith("remanso")
 
@@ -412,7 +420,9 @@ def test_con_el_perfil_la_memoria_no_juzga_la_aproximacion(juego,
     aproximacion el paso 4.3 juzga su condicion de uso (NO CUMPLE: no debe
     usarse, y manda el remanso) y la bandera de cautela sube; con el perfil
     la aproximacion no es la carga en ningun rango y no se juzga. Y en A-01
-    el paso 4.3d imprime la carga H + y_salida - S*L.
+    el paso 4.3d imprime la carga H + y_salida - S*L, con el perfil y, desde
+    hidraulica-envolvente, tambien con la envolvente (el valor de archivo),
+    que la compara con la aproximacion en el paso 4.3e.
     """
     assert _hidraulica(juego, "C-01").h_o_requiere_cautela
     assert not _hidraulica(juego_perfil, "C-01").h_o_requiere_cautela
@@ -425,5 +435,8 @@ def test_con_el_perfil_la_memoria_no_juzga_la_aproximacion(juego,
     assert simbolos["H + y_salida - S*L"].valor == pytest.approx(
         _hidraulica(juego_perfil, "A-01").HW_salida, rel=REL_IDENTIDAD)
     assert "HDS5_3ED.3.5.3#OPCIONES" in remanso.citas_textuales
-    assert "H + y_salida - S*L" not in {
+    assert "H + y_salida - S*L" in {
         m.simbolo for m in _paso(juego, "A-01", "4.3d").sustitucion}
+    envolvente = {m.simbolo: m for m in _paso(juego, "A-01", "4.3e").sustitucion}
+    assert envolvente["HW_perfil"].valor == pytest.approx(
+        simbolos["H + y_salida - S*L"].valor, rel=REL_IDENTIDAD)

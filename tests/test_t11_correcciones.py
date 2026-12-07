@@ -50,6 +50,20 @@ def juego():
     return V.correr_juego()
 
 
+@pytest.fixture(scope="module")
+def juego_aproximacion():
+    """
+    --- hidraulica-envolvente --- H9 es una decision sobre la APROXIMACION
+    del HDS-5 (la que el perfil sustituye bajo 0.75D): el juego con el
+    criterio 'metodo_control_salida' declarado en `aproximacion_hds5`. Con
+    el valor de archivo (envolvente) el perfil da su carga, H + y_salida -
+    S*L, y la clave lleva un numero (`test_con_la_envolvente_...`).
+    """
+    j = V.juego_completo()
+    j.declaraciones["metodo_control_salida"] = "aproximacion_hds5"
+    return V.correr_juego(j)
+
+
 def _punto(informe, id_punto):
     return next(p for p in informe.puntos if p.punto.id == id_punto)
 
@@ -63,13 +77,15 @@ def _diseno(informe, id_punto):
 # H9 · `HW_salida_m` = null donde el control de salida no se forma
 # ===========================================================================
 
-def test_HW_salida_es_null_donde_el_perfil_no_alcanza_la_entrada(juego):
+def test_HW_salida_es_null_donde_el_perfil_no_alcanza_la_entrada(
+        juego_aproximacion):
     """
     A-02 y B-01 del juego: el perfil S1 sustituye a la aproximacion y no
     alcanza la entrada. La clave va `null`; el numero descartado sigue en
     `perfil_HW_aproximado_m` y es el de `ResultadoHidraulico.HW_salida`, que
     no cambio.
     """
+    juego = juego_aproximacion
     for id_punto in ("A-02", "B-01"):
         d = _diseno(juego, id_punto)
         h = _punto(juego, id_punto).resultado.resultado_hidraulico
@@ -105,14 +121,35 @@ def test_HW_salida_sigue_siendo_un_numero_donde_el_control_se_forma(juego):
         _punto(juego, "C-01").resultado.resultado_hidraulico)
 
 
-def test_la_linea_control_del_texto_dice_que_la_salida_no_se_forma(juego):
+def test_la_linea_control_del_texto_dice_que_la_salida_no_se_forma(
+        juego_aproximacion):
     lineas = {p.punto.id: next(l for l in cli._lineas_punto(p)
                                if "Control  :" in l)
-              for p in juego.puntos}
+              for p in juego_aproximacion.puntos}
     for id_punto in ("A-02", "B-01"):
         assert "salida no se forma" in lineas[id_punto], lineas[id_punto]
     for id_punto in ("A-01", "C-01"):
         assert "no se forma" not in lineas[id_punto], lineas[id_punto]
+
+
+def test_con_la_envolvente_HW_salida_es_la_carga_del_perfil(juego):
+    """
+    --- hidraulica-envolvente --- Con el valor de archivo, en A-02 y B-01 la
+    aproximacion no da carga y rige el PERFIL con H + y_salida - S*L (la
+    regla de HY-8): la clave lleva ese numero, la linea «Control» lo
+    imprime, y lo que gobierna (la entrada) no cambia.
+    """
+    for id_punto in ("A-02", "B-01"):
+        d = _diseno(juego, id_punto)
+        h = _punto(juego, id_punto).resultado.resultado_hidraulico
+        assert d["perfil_rige_envolvente"] == "perfil_hy8"
+        assert d["perfil_HW_por_aproximacion_m"] is None
+        assert d["HW_salida_m"] == pytest.approx(d["perfil_HW_por_perfil_m"],
+                                                 rel=REL_TRANSPORTE)
+        assert d["HW_salida_m"] < d["HW_entrada_m"]
+        assert d["control_gobernante"] == "entrada"
+        assert d["HW_gobernante_m"] == pytest.approx(h.HW, rel=REL_TRANSPORTE)
+        assert not cli.salida_no_se_forma(h)
 
 
 def test_el_comparador_lee_el_null_como_una_diferencia_y_no_se_rompe(juego):

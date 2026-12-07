@@ -965,10 +965,14 @@ CRITERIOS: Dict[str, Criterio] = {
     # Hasta perfil-hy8 la decision vivia cableada en `PerfilLamina.HW_efectivo_m`
     # (la lectura de la v8 §4.3 que hizo E-A). Las dos opciones son las dos que
     # HY-8 ofrece para el barril (nomograma o perfiles), y ninguna norma elige:
-    # es una eleccion del proyectista con ventana cerrada. El VALOR DE ARCHIVO
-    # es la conducta de siempre (`--declarar metodo_control_salida=perfil_hy8`).
+    # es una eleccion del proyectista con ventana cerrada. Hasta
+    # hidraulica-envolvente el VALOR DE ARCHIVO era la conducta de siempre
+    # (`aproximacion_hds5`); desde el 2026-12-07 es la ENVOLVENTE de las dos
+    # cargas de salida, porque el diseño definitivo no puede depender de una
+    # aproximacion sin contraste (la decision y la corrida de la candidata
+    # iter17 en `docs/decisiones_diferidas.md`, ficha EA-03).
     "metodo_control_salida": Criterio(
-        valor="aproximacion_hds5",
+        valor="envolvente",
         nivel=NIVEL_PERFIL,         # lo lee M4 (Fase 4) en toda corrida
         etiqueta="A",
         forma=FORMA_CATEGORIA,
@@ -979,12 +983,16 @@ CRITERIOS: Dict[str, Criterio] = {
         # comprobada por el en la banda de cautela (manda el mayor).
         # «perfil_hy8»: el perfil de la lamina sustituye a la aproximacion en
         # todo el rango, y da la velocidad de salida bajo control de entrada.
-        sensibilidad=("aproximacion_hds5", "perfil_hy8"),
+        # «envolvente» (hidraulica-envolvente, 2026-12-07): las dos cargas de
+        # salida, cada una con sus reglas, y la MAYOR (paso 4.3e); la
+        # velocidad de salida bajo control de entrada, la de la aproximacion.
+        sensibilidad=("aproximacion_hds5", "perfil_hy8", "envolvente"),
         concepto="Metodo de calculo del barril: la aproximacion h_o del "
                  "HDS-5 (num. 3.3.3) para la carga de control de salida, o el "
                  "perfil de la lamina en el barril como la opcion de perfiles "
                  "de HY-8 (num. 3.5.3), que da esa carga y, bajo control de "
-                 "entrada, el tirante y la velocidad a la salida",
+                 "entrada, el tirante y la velocidad a la salida; o la "
+                 "envolvente de las dos cargas de salida (la mayor)",
         justificacion="Decide que carga de control de salida compite con la "
                       "de entrada en `M4.hw_gobernante` y, desde "
                       "velocidad-salida-perfil, con que tirante sale el agua "
@@ -994,14 +1002,18 @@ CRITERIOS: Dict[str, Criterio] = {
                       "nomograma suponiendo el barril lleno --la aproximacion "
                       "h_o = max(TW, (d_c + D)/2) de la Sec. 4.3-- o calcular "
                       "el perfil de la lamina en el barril. "
-                      "«aproximacion_hds5», el valor del archivo, es la "
+                      "«aproximacion_hds5» es la "
                       "lectura de la v8 §4.3 que E-A implemento (la "
                       "aproximacion desde HW/D = 0.75, cita "
                       "HDS5_3ED.3.1.4#0_75D; el remanso debajo, y en la banda "
                       "0.75-1.2 manda el mayor), con la velocidad de salida "
                       "bajo control de entrada a tirante normal de n minimo "
-                      "(pag. impresa 3.24). Es la opcion conservadora en carga "
-                      "y en velocidad. «perfil_hy8» sustituye la aproximacion "
+                      "(pag. impresa 3.24). Es la conservadora en velocidad y "
+                      "casi siempre en carga, pero no siempre: sobre 1.2D el "
+                      "remanso puede pedir mas que h_o = (d_c + D)/2 y la "
+                      "aproximacion no lo ve (fue el valor de archivo hasta "
+                      "hidraulica-envolvente). «perfil_hy8» sustituye la "
+                      "aproximacion "
                       "por el perfil (ficha EA-03): el remanso cuando alcanza la "
                       "entrada (cita HDS5_3ED.3.1.4#REMANSO) y, si no, H + "
                       "y_salida - S·L con y_salida = max(TW, d_c); y bajo "
@@ -1015,7 +1027,25 @@ CRITERIOS: Dict[str, Criterio] = {
                       "Es [A] y no [C] porque la fuente ofrece las dos "
                       "opciones sin prescribir ninguna: cambiar de una a otra "
                       "mueve cargas, velocidades, la proteccion de salida y "
-                      "secciones, y esa decision es del proyectista",
+                      "secciones, y esa decision es del proyectista. "
+                      "«envolvente» (hidraulica-envolvente), el valor del "
+                      "archivo, no elige entre "
+                      "las dos: calcula la carga de salida con cada una --la "
+                      "aproximacion con las reglas de E-A y el perfil con las "
+                      "suyas-- y adopta la MAYOR, del lado de la inundacion, "
+                      "con las dos cifras, la que rige y su diferencia en % "
+                      "en la memoria (paso 4.3e, fundamento F4.ENVOLVENTE). "
+                      "Es la respuesta a que la aproximacion no tenga "
+                      "contraste: la pag. 3.24 pide comprobarla con el "
+                      "remanso (cita HDS5_3ED.3.3.3#HO_1_2D) y la diferencia "
+                      "entre las dos puede pasar el ±10 % que la fuente "
+                      "declara para su propio procedimiento (pag. impresa "
+                      "3.1, cita HDS5_3ED.3.1.1#PRECISION; A-01: 13 %). Si el "
+                      "perfil no es evaluable en una combinacion, la carga "
+                      "queda en la aproximacion sola con aviso. La velocidad "
+                      "de salida bajo control de entrada es la de la "
+                      "aproximacion (la del tirante normal con n minimo, la "
+                      "estimacion alta)",
         fuente="HDS-5 (FHWA) 3a ed., abril 2012: num. 3.5.3 «Outlet "
                "Control», pag. impresa 3.39 (PDF 121; cita "
                "HDS5_3ED.3.5.3#OPCIONES) --«HY-8 can duplicate the outlet "
@@ -1026,13 +1056,17 @@ CRITERIOS: Dict[str, Criterio] = {
                "(outlet control) profiles should be computed»--; Section 3.5, pag. impresa 3.36 (cita HDS5_3ED.3.5#PERFIL); num. 3.1.3, pag. impresa 3.2 (cita HDS5_3ED.3.1.3#CRITICO_EN_LA_ENTRADA); num. 3.3.3, "
                "pag. impresa 3.24 (citas HDS5_3ED.3.3.3#HO, HDS5_3ED.3.3.2#V_SALIDA_ENTRADA y "
                "HDS5_3ED.3.3.3#HO_1_2D), y pag. impresa 3.12 (citas "
-               "HDS5_3ED.3.1.4#REMANSO y HDS5_3ED.3.1.4#0_75D). Validacion: "
+               "HDS5_3ED.3.1.4#REMANSO y HDS5_3ED.3.1.4#0_75D); num. 3.1.1, "
+               "pag. impresa 3.1 (PDF 83; cita HDS5_3ED.3.1.1#PRECISION, la "
+               "envolvente). Validacion: "
                "corrida del autor con HY-8 8.0.1.2 "
                "(`tests/fixtures/corrida_hy8.py`)",
         resolucion=Libre(
             que_lo_fija="el proyectista: la fuente ofrece las dos opciones de "
                         "HY-8 para el barril (la carga de salida y, bajo "
-                        "control de entrada, la salida) y no prescribe ninguna",
+                        "control de entrada, la salida) y no prescribe "
+                        "ninguna; la envolvente de las dos cargas es la "
+                        "tercera lectura, la que no elige",
             dominio="declaracion del metodo; el conjunto cerrado de valores "
                     "admisibles viaja en `sensibilidad`",
         ),

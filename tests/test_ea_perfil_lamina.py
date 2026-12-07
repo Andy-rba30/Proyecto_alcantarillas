@@ -255,7 +255,14 @@ def test_en_la_banda_de_cautela_manda_la_comprobacion_cuando_pide_mas_carga():
     E-A): 0.75 <= HW_aprox/D < 1.2, y el remanso da +34 mm sobre la
     aproximacion. Del lado de la inundacion manda el mayor: HW_salida es el
     del remanso, y el paso 4.3d lo dice.
+
+    --- hidraulica-envolvente --- es la regla de E-A (la de la aproximacion
+    del HDS-5), y se declara: con la envolvente, el valor de archivo, la
+    cifra es la misma (rige el perfil, que da el remanso) y el texto del
+    4.3d remite al 4.3e (`test_envolvente_control_salida`).
     """
+    ca.establecer_valor_dinamico("metodo_control_salida",
+                                 modelos.METODO_SALIDA_APROXIMACION)
     r = _resuelto(Q=0.5, S=0.002, TW=0.666)
     p = r.perfil
     assert p.cautela_aproximacion and not p.sustituye_aproximacion
