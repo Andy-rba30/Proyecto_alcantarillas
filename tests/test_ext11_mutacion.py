@@ -336,8 +336,16 @@ MOTIVO_SIN_GIT = ("sin .git (una exportacion del entregable): el arnes de "
                   "mutacion copia el arbol con `git ls-files`")
 
 
+@pytest.mark.aislado
 def test_el_arnes_mata_de_verdad_un_mutante_conocido(tmp_path):
     """
+    --- aud2 m-16 (NMM-17 de la auditoria de la memoria, 07/12) --- Lleva la
+    marca `aislado`: su corrida de referencia en subproceso tiene el tope de
+    `mutacion.TIEMPO_LIMITE_S`, y con los dieciseis trabajadores de xdist
+    ocupados lo agoto en la suite completa sobre `9974994` (el «10062
+    passed» de ese sello fue compuesto, con esta prueba repetida sola). En
+    su paso sin `-n` mide lo que tiene que medir.
+
     De punta a punta y en subproceso: el par de n intercambiado en
     `resolver_manning` muere contra las propiedades. Es el unico test de
     aqui que corre pytest dentro de pytest; cuesta unos segundos.

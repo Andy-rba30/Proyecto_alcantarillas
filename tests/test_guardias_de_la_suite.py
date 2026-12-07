@@ -1479,6 +1479,10 @@ def test_a5_fixtures_pesados_en_scope_module_y_ci_completo_con_loadfile():
 TESTS_AISLADOS = {
     ("test_ext8_rendimiento_gui.py",
      "test_pc10_import_cli_cabe_en_el_presupuesto_sin_weasyprint"),
+    # --- aud2 m-16 --- el arnes de mutacion: su subproceso tiene tope de
+    # tiempo y bajo la carga de xdist lo agoto (bitacora, sello 9974994).
+    ("test_ext11_mutacion.py",
+     "test_el_arnes_mata_de_verdad_un_mutante_conocido"),
 }
 
 
