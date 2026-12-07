@@ -61,7 +61,7 @@
 | hidrología | `coeficiente_uniformidad_temez` | [A] | aplicar / no_aplicar | 'aplicar', 'no_aplicar' | juego | NO LO LEE LA CORRIDA | hidrología: sólo la lee el caudal calculado con Témez |
 | hidrología | `almacenamiento_aguas_arriba` | [A] | sin_almacenamiento / transito_por_embalse | 'sin_almacenamiento', 'transito_por_embalse' | juego | LEÍDO, SIN EFECTO MEDIBLE | — |
 | conducto | `columna_n_manning_concreto` | [A] | doble_n_minimo_maximo / columna_normal / n_unico_hds5 | 'doble_n_minimo_maximo', 'columna_normal', 'n_unico_hds5' | juego | LEÍDO, SIN EFECTO MEDIBLE | — |
-| conducto | `metodo_control_salida` | [A] | aproximacion_hds5 / perfil_hy8 | 'aproximacion_hds5', 'perfil_hy8' | juego | LEÍDO, SIN EFECTO MEDIBLE | — |
+| conducto | `metodo_control_salida` | [A] | aproximacion_hds5 / perfil_hy8 / envolvente | 'envolvente', 'aproximacion_hds5', 'perfil_hy8' | juego | LEÍDO, SIN EFECTO MEDIBLE | — |
 | conducto | `esviaje_max_grados` | [A] | 45.0–60.0 | 45.0, 60.0 | juego | LEÍDO, SIN EFECTO MEDIBLE | — |
 | conducto | `subrasante_referencia_v4` | [A] | cruce_con_el_eje / via_junto_al_embalse | 'via_junto_al_embalse', 'cruce_con_el_eje' | juego | LEÍDO, SIN EFECTO MEDIBLE | — |
 | conducto | `borde_libre_canal_m` | [A] | 0.3–0.5 | 0.5, 0.3 | juego | LEÍDO, SIN EFECTO MEDIBLE | — |
@@ -987,6 +987,10 @@ derivado del censo (valor efectivo y ventana legible por máquina; correcciones 
 
 | Valor | Punto | Material y sección | HW (m) | Control | Verificaciones que cambian frente al primer valor | Incumplidas o bloqueo si no dimensiona | Comparable |
 |---|---|---|---|---|---|---|---|
+| 'envolvente' | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
+| 'envolvente' | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
+| 'envolvente' | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
+| 'envolvente' | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
 | 'aproximacion_hds5' | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
 | 'aproximacion_hds5' | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
 | 'aproximacion_hds5' | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
@@ -2062,7 +2066,7 @@ derivado del censo (valor efectivo y ventana legible por máquina; correcciones 
 
 ## 5. Los criterios que no se barren, por nombre
 
-109 barridos sobre 107 criterios; estos 86 no se barren, y la razón:
+109 barridos sobre 107 criterios; estos 87 no se barren, y la razón:
 
 | Criterio | Etiqueta | Por qué no se barre |
 |---|---|---|
@@ -2093,6 +2097,7 @@ derivado del censo (valor efectivo y ventana legible por máquina; correcciones 
 | `cama_marco` | [N->] | ventana POR CAMPO de un dict: barrerlo exige elegir una esquina por campo, y no se hizo (NO SE MIDIÓ) |
 | `espesor_min_practico_enrocado_m` | [C] | valor de una fuente ([N→] o [C]) sin ventana: no hay rango que barrer |
 | `clase_min_enrocado` | [C] | valor de una fuente ([N→] o [C]) sin ventana: no hay rango que barrer |
+| `separacion_secciones_relleno_m` | [N->] | [N→] por analogia con EG-2013 102.03 d.: su valor lo fija la norma y no se barre; y el juego no lo lee (el relleno 502.A se detiene antes sin 'relleno_estructuras_sobre_clave_m', lo mide `tests/test_relleno_geometria_real.py`) |
 | `sobreelevacion_admisible_remanso_m` | [A] | sin valor de archivo y el juego no lo declara: no hay valor efectivo desde el que barrer; y el juego no lo lee (metodo de V5 sin perfil de remanso) |
 | `fila_phi_estabilidad_global` | [A] | sin valor de archivo y el juego no lo declara: no hay valor efectivo desde el que barrer; y el juego no lo lee (sin FS de E4/E5 declarado) |
 | `coeficientes_desborde_plataforma` | [C] | la Figura 3.11 del HDS-5 digitalizada (curvas por superficie); valor de una fuente ([N→] o [C]) sin ventana: no hay rango que barrer; y el juego no lo lee (umbral sin desborde) |

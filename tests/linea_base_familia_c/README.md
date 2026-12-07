@@ -1763,3 +1763,19 @@ diff de cada paso es exactamente el que cada PR traía sobre `main`:
   `informe_perfil_ancho.json`.
 
 **Diámetros, secciones, materiales, HW y veredictos movidos por la integración: ninguno.**
+
+## Regenerada al integrar el relleno con la geometría real, la envolvente, #62 y #63 en `claude/cierre-definitivo` (2026-12-07, sobre `be43459`): lo de cada rama, nada más
+
+Las dos primeras ramas salían de `a7b9193`; #62 de `07fba70` y #63 de `a7b9193`. Se regeneró
+después de cada unión y el diff de cada paso es el que cada rama traía:
+
+- **relleno con la geometría real** (`claude/relleno-geometria-real`): `criterios_sha1`, el
+  recuento 193 → 194 y, en la ficha de `talud_terraplen` de las memorias, «subrasante,» pasa a
+  «superficie del terraplen (la subrasante bajo la plataforma, el talud fuera de ella),». El
+  relleno por secciones no aparece: ninguna corrida declara `relleno_estructuras_sobre_clave_m`.
+- **envolvente** (`claude/hidraulica-envolvente`): el de su §31 de `docs/linea_base.md`, palabra
+  por palabra igual al que la rama traía sobre `a7b9193` (huellas aparte).
+- **#62 y #63**: solo validación; la línea base no se mueve.
+
+**Diámetros, secciones, materiales y veredictos movidos por la integración: ninguno; el único
+HW que cambia es el de salida del punto de la envolvente (§31), que no gobierna.**
