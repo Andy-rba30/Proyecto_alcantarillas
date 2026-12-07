@@ -68,8 +68,10 @@ from src.modelos.base import (
     RegimenBarril, TipoDePerfil, CondicionRasante, CondicionAnalisis,
     GobiernaEspaciamiento, RegimenEntrada, PuntoCritico, CotaDeEntrada,
     REGLA_FONDO_IGUAL_AL_TERRENO, AVISO_FONDO_ENTRADA_ADOPTADO,
-    OpcionesDeObra, EMBOCADURA_ESCUADRA, EMBOCADURA_BISEL, EMBOCADURA_ALETAS,
+    OpcionesDeObra, PerfilVia, EMBOCADURA_ESCUADRA, EMBOCADURA_BISEL, EMBOCADURA_ALETAS,
     EMBOCADURA_MITERED, EMBOCADURAS_DE_OBRA,
+    CajaEntrada, ALIMENTACION_TERRENO, ALIMENTACION_CANAL_REVESTIDO,
+    ALIMENTACIONES_CAJA,
 )
 from src.modelos.memoria import (
     EstadoDeVerificacion, Verificacion, CIFRAS_MAGNITUD, CIFRAS_FINA,
@@ -87,12 +89,18 @@ from src.modelos.conducto import (
 from src.modelos.hidraulica import (
     TiranteNormal, SinTiranteNormal, TiranteCritico, TransicionEntrada,
     ControlEntrada, PisoDeCargaEntrada, ControlSalida, PerfilLamina,
-    ResaltoHidraulico, SeccionReceptor, SECCION_RECEPTOR_MEDIDA,
+    METODO_SALIDA_APROXIMACION, METODO_SALIDA_PERFIL, METODOS_CONTROL_SALIDA,
+    ResaltoHidraulico, RamaDeSalidaPorElPerfil, SalidaPorElPerfil,
+    FRONTERA_NORMAL, FRONTERA_S2, FRONTERA_RESALTO, FRONTERA_RECEPTOR,
+    FRONTERA_SIN_S2, FRONTERAS_DE_SALIDA,
+    SeccionReceptor, SECCION_RECEPTOR_MEDIDA,
     SECCION_RECEPTOR_ADOPTADA, ORIGENES_SECCION_RECEPTOR,
     AVISO_SIN_ACCESO_DE_MANTENIMIENTO, AlcanceDeclarado, ALCANCE_DECLARADO,
     ViaDelTW, TWDeterminado, TiranteDeBorde, ResultadoHidraulico,
     ProteccionSalida, FroudeSalida, VelocidadAdmisible, ApronHEC14,
     ClaseHEC14, PozaDeEnrocado, ProteccionTWAlto, EstructuraDeCaida,
+    IngresoACaja, INGRESO_POR_VERTEDERO, INGRESO_POR_ORIFICIO,
+    INGRESO_POR_EL_CONDUCTO,
     RequisitoDeFiltro, RelacionesDeFiltro, FiltroGranularHEC11,
     ProteccionEntrada, TIPO_LECHO_NO_COHESIVO,
     TIPO_LECHO_COHESIVO, TIPOS_DE_LECHO, MaterialLecho, HoyaDeSocavacion,
@@ -101,7 +109,7 @@ from src.modelos.hidraulica import (
     FactoresFlotacion,
 )
 from src.modelos.rasante_espaciamiento import (
-    TamizadoRasante, CAPACIDAD_CUNETA_LLENA, CAPACIDAD_VELOCIDAD_LIMITE,
+    TamizadoRasante, PerfilDeCobertura, CAPACIDAD_CUNETA_LLENA, CAPACIDAD_VELOCIDAD_LIMITE,
     ORIGEN_L_DECLARADO, ORIGEN_L_CALCULADO, CODIGO_VB1, CODIGO_VB2,
     METODO_APORTE_TRAMO, METODO_APORTE_AREA, Espaciamiento, CapacidadCuneta,
     LongitudHidraulica, AporteDelAlivio, ExtremoDeTramo, TramoDeAlivio,
@@ -137,7 +145,7 @@ from src.modelos.cabezal import (
     SECCION_PANTALLA, SECCION_PUNTA, SECCION_TALON, SECCION_ALERO,
     SECCION_ALERO_MITAD, SECCION_TALON_ALERO, SECCIONES_DEL_ARMADO,
     BarraPropuesta, SolicitacionDeArmado, ArmadoDeSeccion, FilaDeArmado,
-    ArmadoDelCabezal,
+    ArmadoDelCabezal, DisenoCajaEntrada,
 )
 from src.modelos.proyecto import (
     PeriodoRetorno, PerfilFamilia, Clasificacion, GobiernoPorReceptor,
@@ -154,7 +162,10 @@ from src.modelos.hidrologia import (
     ORIGEN_CAUDAL_DECLARADO, ORIGEN_CAUDAL_CALCULADO,
     LEYENDA_CAUDAL_DECLARADO, LEYENDA_CAUDAL_CALCULADO, Cuenca,
     RegistroDeLluvia, SerieDeEstacion, EntradaHidrologica,
-    AjusteDeDistribucion, CaudalDeDiseno,
+    AjusteDeDistribucion, CaudalDeDiseno, ALMACENAMIENTO_SIN,
+    ALMACENAMIENTO_TRANSITO, METODOS_ALMACENAMIENTO, CLAVE_CURVA_COTA_VOLUMEN,
+    CurvaCotaVolumen,
+    HidrogramaDeEntrada, TransitoPorEmbalse,
 )
 from src.modelos.estructural import (
     CargaVivaEnterrada, DemandaMarco, GeometriaPortico, EsfuerzoDeSeccion,

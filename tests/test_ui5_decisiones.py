@@ -1379,7 +1379,18 @@ def test_4_el_barrido_cubre_los_141_y_censa_lo_que_no_barre(candidatos):
     # 174 desde generalizar-opciones-obra (2026-12-03):
     # 'busqueda_alternativas_obra' (desactivada | activa) y
     # 'n_barriles_max_obra' (3).
-    assert len(por_clave) == len(ca.CRITERIOS) == 174
+    # 175 desde perfil-hy8 (2026-12-05): 'metodo_control_salida'
+    # (aproximacion_hds5 | perfil_hy8; fichas EA-03 y T11-04).
+    # 177 desde almacenamiento-terraplen (2026-12-06):
+    # 'almacenamiento_aguas_arriba' (sin_almacenamiento |
+    # transito_por_embalse) y 'hietograma_de_transito' (paso y duracion,
+    # ventana por campo); ficha TPE-01.
+    # 178 al integrar Winkler (claude/winkler, paso 5):
+    # 'reaccion_suelo_portico'.
+    # 179 con los arreglos de fallas (punto 1): 'subrasante_referencia_v4'
+    # (cruce_con_el_eje | via_junto_al_embalse).
+    # 181 con el punto 2: 'cartelas_portico' y 'rango_cartelas_portico'.
+    assert len(por_clave) == len(ca.CRITERIOS) == 181
     assert fuera == FILAS_FUERA_DE_SU_VENTANA
     assert {k for k, cs in por_clave.items() if not cs} == SIN_NADA_QUE_BARRER
     # Y el barrido no es de juguete: cada valor de archivo esta, y mas.

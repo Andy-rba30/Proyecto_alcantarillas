@@ -271,8 +271,10 @@ def reduccion_por_almacenamiento() -> Dict[str, Dict[str, float]]:
     """
     La reduccion del pico que pasa por cada obra, con las dos perdidas
     (`CN` y `C`): 1 - Q salida / Q entrada del embalse de HMS. Es la cifra
-    que la ficha HMS-01 de `docs/decisiones_diferidas.md` propone convertir
-    en un criterio declarable de la app.
+    que la ficha HMS-01 de `docs/decisiones_diferidas.md` proponia convertir
+    en un criterio declarable de la app; el #54 lo implemento (criterio
+    `almacenamiento_aguas_arriba`, ficha TPE-01) y esta cifra queda como su
+    contraste externo.
     """
     salida: Dict[str, Dict[str, float]] = {}
     for clave, corrida, cuencas in (("CN", H.EMBALSES_CN, H.CUENCAS_CN),
@@ -374,7 +376,7 @@ def generar() -> str:
     w("")
 
     w("## 4. Tolerancia: criterio de esta validación, NO normativo "
-      "(propuesto; lo acepta o lo cambia el dueño)\n")
+      "(aceptado por el autor el 2026-12-06)\n")
     w("Ninguna norma fija cuánto puede diferir un caudal de diseño entre "
       "dos métodos. La diferencia se mide contra la app (HMS / app − 1).\n")
     w(f"1. **Hasta {100 * TOLERANCIA_HMS_COINCIDE:.0f} %: coincide.** Es el "
@@ -544,9 +546,12 @@ def generar() -> str:
       "encima de la cota de afectación declarada aguas arriba "
       "(`cota_afectacion_aguas_arriba_msnm`): un margen negativo es "
       "almacenamiento que el diseño vigente no admite, y una reducción "
-      "conseguida así no se puede aprovechar. La propuesta de criterio "
-      "está en la ficha HMS-01 de `docs/decisiones_diferidas.md`; la app "
-      "no cambia.\n")
+      "conseguida así no se puede aprovechar. El criterio que proponía la "
+      "ficha HMS-01 lo implementó el #54: `almacenamiento_aguas_arriba` "
+      "[A], con valor de archivo «sin_almacenamiento» (el diseño vigente "
+      "no cambia) y, declarado «transito_por_embalse», el tránsito de la "
+      "app con la cota de afectación como límite (ficha TPE-01 de "
+      "`docs/decisiones_diferidas.md`).\n")
     w("**Límites de la medición** (los que tienen sentido conocido "
       "apuntan a una reducción menor que la medida):\n")
     w("- La curva da por disponible toda la zona baja del tramo de la obra "
@@ -566,7 +571,8 @@ def generar() -> str:
     w("- La salida es la alcantarilla que la app dimensionó para el pico "
       "sin almacenamiento. Con la sección más chica que la reducción "
       "permitiría, el embalse sube más y la reducción cambia: el cálculo "
-      "es iterativo (ficha HMS-01).\n")
+      "es iterativo (la app, desde el #54, transita con cada sección que "
+      "prueba; ficha TPE-01).\n")
 
     w("## 7. Comprobaciones de la corrida\n")
     exc_ok = max(abs(f["exceso_cn"] - exceso_scs_mm(f["lluvia"], f["CN"]))
@@ -613,7 +619,8 @@ def generar() -> str:
     w(f"- **Almacenamiento:** {len(reales_c)} de {len(red)} obras con "
       f"embalse bajan el pico más del {100 * REDUCCION_REAL:.0f} % con el "
       "hidrograma de la app "
-      "(§6.2). Ficha HMS-01.")
+      "(§6.2). Ficha HMS-01, cerrada: el #54 implementó el tránsito "
+      "(ficha TPE-01).")
     w("- **Ninguna cifra del diseño vigente cambia** con esta validación.")
     return "\n".join(L) + "\n"
 

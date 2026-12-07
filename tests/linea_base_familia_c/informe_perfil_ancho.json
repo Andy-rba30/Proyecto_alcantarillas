@@ -3,7 +3,7 @@
     "csv": "tests/ejemplo_puntos.csv",
     "generado_utc": "<UTC>",
     "csv_sha1": "7ae59002159b228f3681ec0d34a4e8ae65052015",
-    "criterios_sha1": "1b41004b1b3676b44851228aaf89557fc1565d7d",
+    "criterios_sha1": "78c3aa2d6e8a6714ba42ca0a9d2277964fd3e6d7",
     "corredor_del_proyecto": {
       "valor": "terraplen de ~5 km de la Fase 0-bis de la hoja de ruta, num. 150",
       "origen": "src/datos_sitio.py"
@@ -2292,6 +2292,13 @@
         "concepto": "Como se resuelve el acceso de mantenimiento para limpieza del conducto en cada punto, que es la mitad [A] de la fila V2b de la Fase 5 y contenido de los PLANOS (Sec. 11, entregable 7)"
       },
       {
+        "clave": "almacenamiento_aguas_arriba",
+        "etiqueta": "A",
+        "valor": "sin_almacenamiento",
+        "declarado_en_caliente": false,
+        "concepto": "Almacenamiento aguas arriba del terraplen: el pico del racional entra entero al conducto, o se transita por el embalse que el terraplen forma al pie de la entrada (piscina nivelada, Puls modificado) y la seccion se elige con el caudal que sale"
+      },
+      {
         "clave": "angulo_aletas",
         "etiqueta": "A",
         "valor": {
@@ -2600,6 +2607,13 @@
         "concepto": "Longitud de la proteccion aguas abajo de la salida"
       },
       {
+        "clave": "metodo_control_salida",
+        "etiqueta": "A",
+        "valor": "aproximacion_hds5",
+        "declarado_en_caliente": false,
+        "concepto": "Metodo de calculo del barril: la aproximacion h_o del HDS-5 (num. 3.3.3) para la carga de control de salida, o el perfil de la lamina en el barril como la opcion de perfiles de HY-8 (num. 3.5.3), que da esa carga y, bajo control de entrada, el tirante y la velocidad a la salida"
+      },
+      {
         "clave": "metodo_longitud_conducto",
         "etiqueta": "A",
         "valor": "por_extremo",
@@ -2742,6 +2756,13 @@
         "concepto": "Progresion de secciones normalizadas del marco: ancho B y altura H interiores de UNA celda"
       },
       {
+        "clave": "subrasante_referencia_v4",
+        "etiqueta": "A",
+        "valor": "via_junto_al_embalse",
+        "declarado_en_caliente": false,
+        "concepto": "Contra que subrasante se mide el nivel del agua a la entrada en V4 cuando la obra declara el perfil de la via sobre el conducto: la del cruce con el eje (cruce_con_el_eje) o la mas baja entre el cruce y el borde de la calzada del lado de la entrada, salvo que la obra declare que esa calzada es otra via que confina el embalse (via_junto_al_embalse)"
+      },
+      {
         "clave": "sucs_fundacion_deficiente",
         "etiqueta": "A",
         "valor": [
@@ -2811,7 +2832,6 @@
       "exposicion_quimica_ems",
       "factores_idf_regional",
       "fila_phi_estabilidad_global",
-      "h_eq_bajo_altura_tabulada",
       "h_eq_banda_intermedia_borde",
       "homogeneidad_serie_fen",
       "incremento_acero_por_despiece",

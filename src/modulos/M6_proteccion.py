@@ -149,6 +149,11 @@ bajo control de salida y con el barril horizontal (S = 0, donde no hay
 tirante normal) es Q entre el area al tirante de salida. El Froude se forma
 con ESA velocidad y con el area que la continuidad le asigna, Q_celda / V,
 que bajo control de entrada es justamente el area del tirante de n_min.
+--- velocidad-salida-perfil --- Con el criterio 'metodo_control_salida' =
+perfil_hy8, bajo control de entrada la velocidad es la del perfil de la
+lamina en el barril (la S2 desde el critico de la entrada, con n_min, hasta
+la salida o el resalto; `ResultadoHidraulico.salida_por_el_perfil`), y el
+tirante de salida el de esa misma regla con n_max.
 
 DOS CASOS EN QUE ESA VELOCIDAD QUEDA CORTA, y se AVISAN sin tocar el numero,
 que es de M4: (1) control de salida con el TW bajo el critico: el tirante
@@ -222,7 +227,10 @@ from src.modelos import (
     RequisitoDeFiltro,
     ResultadoHidraulico, Seccion, SeccionCircular, SeccionRectangular,
     SocavacionSalida, TIPO_LECHO_NO_COHESIVO, TIPOS_DE_LECHO, TipoDeVeredicto,
-    Umbral, Veredicto, VelocidadAdmisible, paso)
+    Umbral, Veredicto, VelocidadAdmisible, paso,
+    FRONTERA_NORMAL, FRONTERA_RECEPTOR, FRONTERA_RESALTO, FRONTERA_S2,
+    RamaDeSalidaPorElPerfil)
+from src.modelos import CajaEntrada, IngresoACaja, Verificacion
 from src.dominios import PORCENTAJE_POR_UNIDAD
 from src.tolerancias import TOL_UMBRAL_NORMATIVO
 
@@ -594,7 +602,8 @@ def froude_salida(*, V: Magnitud, Q_celda: float, seccion: Seccion,
     de n maximo, y la continuidad era la unica forma de darle un area); con
     el area de continuidad el numero es el de la velocidad que de verdad
     entra a la proteccion, del lado ALTO. `y_salida` (el tirante a la salida
-    que M4 publica: bajo control de entrada, el normal de REGISTRO, n_max) y
+    que M4 publica: bajo control de entrada, el normal de REGISTRO, n_max,
+    o con el perfil como metodo el de la rama de registro del perfil) y
     `y_critico` sirven para el regimen y para decir si la salida va a
     seccion llena; no entran en la formula.
     """
@@ -810,7 +819,8 @@ def velocidad_admisible_del_cauce(*, V: Magnitud, tipo_terreno: str,
 
 def apron_hec14(*, Q_celda: float, seccion: Seccion, TW: float,
                 y_salida: Optional[float], y_critico: float,
-                numero_celdas: int = 1) -> ApronHEC14:
+                numero_celdas: int = 1,
+                origen_y_salida: Optional[str] = None) -> ApronHEC14:
     """
     Apron de enrocado por HEC-14 Sec. 10.2 (pags. impresas 10-16 a 10-19).
 
@@ -932,9 +942,11 @@ def apron_hec14(*, Q_celda: float, seccion: Seccion, TW: float,
                      f"D' = (D + yn)/2 de la Ec. (10.5), con D = {D:.3f} m e "
                      f"yn = {y_salida:.3f} m: el flujo es supercritico "
                      f"(y < yc = {y_critico:.3f} m, la misma regla del paso "
-                     "6.3). yn es el tirante normal de registro (n maximo, "
-                     "Sec. 4.1); con n minimo seria menor y el D50, algo "
-                     "mayor")
+                     "6.3). "
+                     + (origen_y_salida if origen_y_salida is not None else
+                        "yn es el tirante normal de registro (n maximo, "
+                        "Sec. 4.1); con n minimo seria menor y el D50, algo "
+                        "mayor"))
     procedencia_TW = (
         "tirante del cuerpo receptor del punto (Sec. 1.3)" if not acotado else
         f"el del punto es {TW:.3f} m, menor que "
@@ -2965,6 +2977,81 @@ def _poza_de_la_fase(*, V: Magnitud, resultado: ResultadoHidraulico,
         return None
 
 
+def _origen_del_tirante_de_salida(resultado: ResultadoHidraulico
+                                  ) -> Optional[str]:
+    """
+    --- velocidad-salida-perfil (2026-12-05) --- De donde sale el tirante de
+    salida que la Ec. (10.5) lee cuando M4 lo saco del perfil de la lamina
+    bajo control de entrada (`ResultadoHidraulico.salida_por_el_perfil`):
+    el de la rama de REGISTRO (n maximo), que no es el tirante normal. None
+    en los demas casos, donde rige el texto de siempre.
+    """
+    p = resultado.salida_por_el_perfil
+    if p is None:
+        return None
+    return (f"yn = {p.registro.y_salida_m:.3f} m es el tirante a la salida "
+            "que M4 saco del perfil de la lamina bajo control de entrada "
+            "(criterio 'metodo_control_salida' = perfil_hy8, paso 4.3b), con "
+            f"n maximo (Sec. 4.1): {_como_llega_a_la_salida(p.registro)}. "
+            f"Con n minimo es {p.diseno.y_salida_m:.3f} m; leerlo aqui es la "
+            "decision (i) diferida de VE2-B")
+
+
+def _como_llega_a_la_salida(rama: RamaDeSalidaPorElPerfil) -> str:
+    """--- velocidad-salida-perfil --- Como termina una rama del perfil de
+    M4 (`RamaDeSalidaPorElPerfil.frontera`), en pocas palabras."""
+    if rama.frontera == FRONTERA_S2:
+        return ("la S2 que baja desde el critico de la entrada, que en un "
+                "barril corto queda sobre el tirante normal")
+    if rama.frontera == FRONTERA_NORMAL:
+        return "la S2 alcanza el tirante normal antes de la salida"
+    if rama.frontera == FRONTERA_RESALTO:
+        return ("el resalto queda dentro del barril y la salida va al "
+                "tirante del receptor (llena si el TW pasa la clave)")
+    if rama.frontera == FRONTERA_RECEPTOR:
+        return ("la S1 del receptor llega a la entrada y la salida va al "
+                "tirante del receptor (llena si el TW pasa la clave)")
+    return ("sin S2 (el normal no queda bajo el critico): la seccion de "
+            "salida de HDS-5 3.1.6")
+
+
+def _aviso_ramas_de_salida_distintas(resultado: ResultadoHidraulico
+                                     ) -> Tuple[str, ...]:
+    """
+    --- velocidad-salida-perfil (2026-12-05) --- Con el perfil como metodo
+    (`ResultadoHidraulico.salida_por_el_perfil`) las dos ramas de la regla
+    de doble n pueden terminar DISTINTO a la salida: en una banda de TW, con
+    n maximo el resalto ya entra al barril y con n minimo todavia no; o con
+    n maximo el barril no es pronunciado y con n minimo si. La Fase 6 recibe
+    la VELOCIDAD de la rama de n minimo (la estimacion alta, Laushey, el
+    Froude, la Tabla Nº 11) y el TIRANTE de la de n maximo (el regimen, la
+    Ec. 10.5 de HEC-14, la poza), que es la convencion de VE2-B: este aviso
+    lo dice en el punto donde las dos ramas no describen la misma lamina,
+    con el tirante de n minimo, para que la decision (i) diferida de VE2-B
+    se tome con el caso a la vista. No cambia ningun numero.
+    """
+    p = resultado.salida_por_el_perfil
+    if p is None or p.diseno.frontera == p.registro.frontera:
+        return ()
+    regimen_min = flujo_supercritico(p.diseno.y_salida_m, p.y_critico_m)
+    regimen_max = flujo_supercritico(p.registro.y_salida_m, p.y_critico_m)
+    cambia = ("" if regimen_min == regimen_max else
+              " Con el de n minimo el regimen a la salida seria "
+              + ("SUPERCRITICO" if regimen_min else "subcritico")
+              + " y no " + ("supercritico" if regimen_max else "subcritico")
+              + ", y el D' de la Ec. 10.5 y el D50 de HEC-14 cambiarian.")
+    return ("Proteccion de salida: las dos ramas de n del perfil del barril "
+            "(criterio 'metodo_control_salida' = perfil_hy8, paso 4.3b) "
+            "terminan DISTINTO a la salida: con n minimo "
+            f"{_como_llega_a_la_salida(p.diseno)} (y = "
+            f"{p.diseno.y_salida_m:.3f} m, V = {p.diseno.V_salida_m_s:.3f} "
+            f"m/s); con n maximo {_como_llega_a_la_salida(p.registro)} (y = "
+            f"{p.registro.y_salida_m:.3f} m). La proteccion toma la velocidad "
+            "de n minimo y el tirante de n maximo (VE2-B)." + cambia
+            + " Que tirante lee la Ec. 10.5 es la decision (i) diferida de "
+            "VE2-B",)
+
+
 def proteccion_salida(*, V: Magnitud,
                       resultado: Optional[ResultadoHidraulico] = None,
                       seccion: Optional[Seccion] = None,
@@ -3038,6 +3125,7 @@ def proteccion_salida(*, V: Magnitud,
                                y_critico=resultado.y_critico)
         al_critico = _con_la_velocidad_al_critico(resultado)
         avisos.extend(_aviso_tirante_de_borde(resultado))
+        avisos.extend(_aviso_ramas_de_salida_distintas(resultado))
 
     admisible = None
     if tipo_terreno is not None and regimen_flujo is not None:
@@ -3091,7 +3179,8 @@ def proteccion_salida(*, V: Magnitud,
                     Q_celda=resultado.Q_celda_m3s, seccion=seccion,
                     TW=resultado.TW_m, y_salida=resultado.y_salida_m,
                     y_critico=resultado.y_critico,
-                    numero_celdas=resultado.numero_celdas)
+                    numero_celdas=resultado.numero_celdas,
+                    origen_y_salida=_origen_del_tirante_de_salida(resultado))
             except MetodoNoEvaluableError as error:
                 avisos.append(
                     f"Proteccion de salida: el apron de HEC-14 NO se evaluo "
@@ -4351,3 +4440,130 @@ def avisos_de_transcripcion(dato: Callable[[str], Any]) -> List[str]:
             f"'{CRITERIO_TECHOS_DE_TRANSCRIPCION}' [A]): revise la unidad del "
             "dato. Entra tal cual; ningun resultado cambia por este aviso")
     return avisos
+
+
+# ===========================================================================
+# --- caja de entrada (paso 4) --- La caida dentro de la caja
+# ===========================================================================
+CODIGO_CAJA_CAIDA = "CAJA.CAIDA"
+NUMERAL_CAJA_CAIDA = "HEC-14 num. 11.1.3, Ec. (11.12)"
+
+
+def verificar_caida_en_la_caja(*, caja: CajaEntrada, ingreso: IngresoACaja,
+                               id_punto: Optional[str] = None
+                               ) -> Verificacion:
+    """
+    --- caja de entrada (paso 4) --- La lamina que vierte sobre la cresta de
+    la pared de aguas arriba cae dentro de la caja: su alcance hasta el
+    fondo no pasa del largo libre de la caja (si pasara, el chorro golpearia
+    la pared del conducto o entraria a el sin disiparse). Es la longitud de
+    caida de la estructura de caida recta de HEC-14 (num. 11.1.3), con la
+    cresta en el borde y el piso en el fondo de la caja:
+
+        q  = Q / P;  yc = (q^2/g)^(1/3)                         Ec. (11.5)
+        ho = -(cota_borde - cota_fondo)
+        Lf = (-0.406 + (3.195 - 4.368·ho/yc)^0.5)·yc            Ec. (11.12)
+        cumple si Lf <= largo libre de la caja
+
+    Con la caja AHOGADA (el conducto la llena sobre su borde) no hay lamina
+    que caiga y la verificacion cumple con ese motivo. Fuera de los limites
+    de la fuente (caida de hasta 15 ft, relativa entre 1 y 15 yc y cresta de
+    mas de 1.5 yc) `MetodoNoEvaluableError`, como la estructura de caida de
+    la salida. Es una lectura del proyecto [N→]: HEC-14 da Lf para ubicar el
+    estanque de la caida recta; su caja de caida (num. 11.2, Box Inlet Drop
+    Structure) no esta implementada.
+
+    La evalua el servicio UNA vez, sobre el diseño adoptado (etapa
+    `servicio.ETAPA_CAIDA_CAJA`): no es un criterio para aceptar diametros, porque
+    alargar la caja la resuelve sin cambiar el conducto.
+    """
+    que = "longitud de caida dentro de la caja de entrada"
+    largo = caja.largo_interior_m
+    if ingreso.ahogada:
+        explicacion = (f"la caja queda ahogada (agua a {ingreso.nivel_caja:.3f}"
+                       f" msnm sobre el borde {ingreso.cota_borde:.3f}): no "
+                       "hay lamina que caiga")
+        Lf, yc, ho = None, None, None
+        cumple = True
+    else:
+        q = ingreso.Q / caja.perimetro
+        yc = math.cbrt(q * q / G)
+        ho = -(ingreso.cota_borde - ingreso.cota_fondo)
+        if not -ho < HEC14_CAIDA_HO_MAX_M - TOL_UMBRAL_NORMATIVO:
+            raise MetodoNoEvaluableError(
+                que, procedimiento="una caja escalonada u otro disipador",
+                motivo=f"la caida de {-ho:.3f} m pasa el limite de 15 ft = "
+                       f"{HEC14_CAIDA_HO_MAX_M:.3f} m (num. 11.1.3, "
+                       "condicion 1)",
+                rotulo=MOTIVO_METODO_NO_EVALUABLE_HEC14)
+        relativa = -ho / yc
+        if not (HEC14_CAIDA_HO_SOBRE_YC_MIN - TOL_UMBRAL_NORMATIVO < relativa
+                < HEC14_CAIDA_HO_SOBRE_YC_MAX + TOL_UMBRAL_NORMATIVO):
+            raise MetodoNoEvaluableError(
+                que, procedimiento="otra forma de disipar esta caida",
+                motivo=f"la caida relativa |ho|/yc es {relativa:.2f} y la "
+                       f"fuente limita el diseño a entre "
+                       f"{HEC14_CAIDA_HO_SOBRE_YC_MIN:g} y "
+                       f"{HEC14_CAIDA_HO_SOBRE_YC_MAX:g} (num. 11.1.3, "
+                       "condicion 2)",
+                rotulo=MOTIVO_METODO_NO_EVALUABLE_HEC14)
+        if not caja.perimetro > HEC14_CAIDA_WO_MIN_EN_YC * yc + TOL_UMBRAL_NORMATIVO:
+            raise MetodoNoEvaluableError(
+                que, procedimiento="una cresta mas larga",
+                motivo=f"la cresta ({caja.perimetro:.3f} m) no supera "
+                       f"{HEC14_CAIDA_WO_MIN_EN_YC:g}·yc = "
+                       f"{HEC14_CAIDA_WO_MIN_EN_YC * yc:.3f} m (num. 11.1.3, "
+                       "condicion 3)",
+                rotulo=MOTIVO_METODO_NO_EVALUABLE_HEC14)
+        Lf = _longitud_de_caida(ho, yc)
+        cumple = Lf <= largo + TOL_UMBRAL_NORMATIVO
+        explicacion = (f"la lamina cae a {Lf:.3f} m de la cresta, dentro del "
+                       f"largo libre de {largo:.3f} m" if cumple else
+                       f"la lamina cae a {Lf:.3f} m de la cresta, mas alla "
+                       f"del largo libre de {largo:.3f} m: alargar la caja")
+    sustitucion = (
+        Magnitud("Q", ingreso.Q, "m3/s", "caudal de diseño que entra a la "
+                 "caja", cifras=CIFRAS_MAGNITUD),
+        Magnitud("P", caja.perimetro, "m", "largo de cresta de la caja "
+                 "(`caja_entrada_del_punto`)", cifras=CIFRAS_MAGNITUD),
+        Magnitud("cota_borde", ingreso.cota_borde, "msnm", "cresta de la "
+                 f"caja; {caja.fuente or 'dato de la caja'}",
+                 cifras=CIFRAS_MAGNITUD),
+        Magnitud("cota_fondo", ingreso.cota_fondo, "msnm", "fondo de la caja "
+                 "= solera de entrada del conducto", cifras=CIFRAS_MAGNITUD),
+        Magnitud("nivel_caja", ingreso.nivel_caja, "msnm", "fondo + HW del "
+                 "conducto", cifras=CIFRAS_MAGNITUD)) + (
+        () if yc is None else (
+            Magnitud("yc", yc, "m", "Ec. (11.5) con q = Q/P",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("ho", ho, "m", "del borde al fondo, negativa hacia "
+                     "abajo, como en la fuente", cifras=CIFRAS_MAGNITUD)))
+    p = paso(
+        "F6.CAJA_CAIDA", codigo=CODIGO_CAJA_CAIDA,
+        que="Caja de entrada: la lamina cae dentro de la caja",
+        formula=("Lf = (-0.406 + (3.195 - 4.368·ho/yc)^0.5)·yc <= largo "
+                 "libre; con la caja ahogada no hay caida"),
+        formula_cita_id="HEC14.11.1.3#LONGITUD",
+        citas_textuales=("HEC14.11.1.3#LIMITES",),
+        sustitucion=sustitucion,
+        resultado=Magnitud("Lf", Lf if Lf is not None else 0.0, "m",
+                           "alcance de la lamina hasta el fondo"
+                           if Lf is not None else "sin caida: caja ahogada",
+                           cifras=CIFRAS_MAGNITUD),
+        umbral=Umbral(
+            descripcion="largo libre de la caja en el sentido del flujo",
+            valor=largo, unidad="m", cita_id="HEC14.11.1.3#LONGITUD",
+            caracter="recomendacion: la fuente da Lf para ubicar el estanque "
+                     "de la caida recta, no fija un limite para una caja",
+            aplicacion="lectura del proyecto [N→]: la lamina tiene que caer "
+                       "dentro de la caja; la caja de caida de HEC-14 11.2 "
+                       "(Box Inlet Drop Structure) no esta implementada"),
+        veredicto=Veredicto(
+            tipo=(TipoDeVeredicto.CUMPLE if cumple
+                  else TipoDeVeredicto.NO_CUMPLE),
+            margen=(largo - Lf) if Lf is not None else largo, unidad="m",
+            explicacion=explicacion))
+    return Verificacion(
+        cumple=cumple, numeral=NUMERAL_CAJA_CAIDA,
+        valor_obtenido=Lf if Lf is not None else 0.0, valor_admisible=largo,
+        criterio_aplicado=None, codigo=CODIGO_CAJA_CAIDA, paso=p)

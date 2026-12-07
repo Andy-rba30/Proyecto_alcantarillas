@@ -473,7 +473,10 @@ PERFIL = _fundamento(
     citas=("HDS5_3ED.3.1.4#REMANSO", "HDS5_3ED.3.1.4#EMPALME",
            "HDS5_3ED.3.1.4#HW_REMANSO", "HDS5_3ED.3.1.4#0_75D",
            "HDS5_3ED.3.5#PERFIL", "HDS5_3ED.3.5.1#S1",
-           "HDS5_3ED.3.5.1#TIPO7", "HDS5_3ED.3.3.3#HO"),
+           "HDS5_3ED.3.5.1#TIPO7", "HDS5_3ED.3.3.3#HO",
+           # perfil-hy8: las dos opciones de HY-8 para el control de salida,
+           # la ventana del criterio 'metodo_control_salida' [A].
+           "HDS5_3ED.3.5.3#OPCIONES"),
     que_pasa_si_no_se_hace=(
         "Lo que pasaba hasta E-A: V1 y V2 quedaban PENDIENTES por «metodo no "
         "evaluable» bajo control de salida parcialmente lleno, la carga con "
@@ -772,6 +775,31 @@ V4 = _fundamento(
     que_pasa_si_no_se_hace=(
         "La alcantarilla cumpliria hidraulicamente mientras arruina el "
         "pavimento que esta debajo del terraplen que la cubre."),
+)
+
+# --- caja de entrada (paso 4) --- El nivel aguas arriba de la caja de entrada.
+CAJA_INGRESO = _fundamento(
+    id="F5.CAJA_INGRESO",
+    fase=F5,
+    que_paso=("Caja de entrada: como entra el caudal y a que nivel queda el "
+              "agua aguas arriba"),
+    por_que=(
+        "Con caja de entrada el agua no llega al conducto por un cabezal: "
+        "entra a una caja abierta por su borde y cae al fondo. La boca de la "
+        "caja es una boca en punto bajo, por donde tiene que entrar todo el "
+        "caudal: vierte sobre su cresta con poco tirante y trabaja como "
+        "orificio con mas, y en la transicion se toma el resultado mas "
+        "conservador. Dentro, el agua sube hasta la carga del conducto. El "
+        "nivel aguas arriba es el mayor de los dos, y es el que juzgan V4 y "
+        "V5. Con la caja alimentada por un canal revestido, el canal tiene "
+        "que descargar libre: el agua de la caja no puede pasar su llegada."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("HEC22.7.3#REGIMEN", "HEC22.7.3#TRANSICION", "HEC22.7.3.1#CW",
+           "HEC22.7.3.1#CO", "HEC22.7.3.1#PERIMETRO"),
+    que_pasa_si_no_se_hace=(
+        "El embalse aguas arriba de la caja quedaria sin calcular: V4 y V5 "
+        "juzgarian el agua del conducto y no la que se apoya junto a la "
+        "via, que esta mas alta."),
 )
 
 # EL VERBO DECIA «OBLIGA» Y NINGUNA DE SUS CITAS HABLABA DE FLOTACION. Hasta
@@ -1271,6 +1299,27 @@ CAIDA = _fundamento(
     que_pasa_si_no_se_hace=(
         "La salida colgada quedaria sin medida que disipe la caida, y el "
         "desnivel que el conducto no sigue se lo llevaria el cauce."),
+)
+
+# --- caja de entrada (paso 4) --- La caida dentro de la caja de entrada.
+CAJA_CAIDA = _fundamento(
+    id="F6.CAJA_CAIDA",
+    fase=F6,
+    que_paso=("Caja de entrada: la lamina que vierte sobre la cresta cae "
+              "dentro de la caja"),
+    por_que=(
+        "En la caja de entrada el agua vierte sobre el borde y cae al fondo, "
+        "donde arranca el conducto. Si la lamina llega mas lejos que el "
+        "largo de la caja, golpea la pared del conducto o entra a el con la "
+        "energia de la caida sin disipar. HEC-14 da el alcance de la lamina "
+        "de una caida recta con el tirante critico sobre la cresta y la "
+        "altura de caida, dentro de los limites de la fuente."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("HEC14.11.1.3#LONGITUD", "HEC14.11.1.3#LIMITES",
+           "HEC14.11.1.3#EC_11_5"),
+    que_pasa_si_no_se_hace=(
+        "La caja podria quedar corta para su caida: el chorro saltaria al "
+        "conducto o socavaria la pared opuesta."),
 )
 
 CAIDA_ESTANQUE = _fundamento(
@@ -1944,6 +1993,85 @@ H_RM_CAUDAL = _fundamento(
         "declarado; con el racional simple extrapolado, la intensidad media "
         "sobre toda la cuenca y sin reduccion por area daria un caudal sin "
         "fuente."),
+)
+
+# --- almacenamiento-terraplen (2026-12-06) --- El hidrograma de entrada y el
+# transito por embalse al pie del terraplen, con
+# 'almacenamiento_aguas_arriba' = «transito_por_embalse» [A].
+H_HIDROGRAMA_DE_ENTRADA = _fundamento(
+    id="FH.HIDROGRAMA_DE_ENTRADA",
+    fase=FH,
+    que_paso=("Hidrograma de entrada al embalse del pie del terraplen: "
+              "hietograma de bloques alternos con la lluvia neta C·P, "
+              "convolucionado con el hidrograma unitario triangular del SCS"),
+    por_que=(
+        "El metodo racional da un caudal pico y no un volumen, y el "
+        "almacenamiento aguas arriba de la obra se juzga con volumen: hace "
+        "falta el hidrograma de la tormenta. Se arma con las dos piezas que "
+        "el Manual de Hidrologia describe para eso. La lluvia de cada "
+        "intervalo sale de la MISMA curva intensidad-duracion del caudal "
+        "racional simple (el modificado, que reduce la lluvia por area, no "
+        "se transita), ordenada en bloques alternos con el mayor al centro de la "
+        "tormenta; la lluvia neta de cada bloque es C·P, con el mismo C del "
+        "racional, de modo que el volumen de escorrentia es el que el "
+        "racional supone. El hidrograma unitario es el triangular del SCS, "
+        "con el retardo tp = 0.6·tc, el tiempo al pico Tp = D/2 + tp, la "
+        "recesion 1.67·Tp y el caudal pico de la formula (37). El pico del "
+        "hidrograma no se escala al del racional: escalarlo le quitaria "
+        "volumen al embalse, que es el lado inseguro."),
+    verbo=Verbo.DEFINE,
+    citas=("MC_HHD.3.10.1#INTERVALOS",      # DEFINICION
+           "MC_HHD.3.10.1#PROFUNDIDADES",   # DEFINICION
+           "MC_HHD.3.10.1#BLOQUES",         # DEFINICION
+           "MC_HHD.3.12.3.2a#PROPAGACION",  # DEFINICION
+           "MC_HHD.3.12.3.2a#CAUDAL_PICO",  # DEFINICION, formula (37)
+           "MC_HHD.3.12.3.2a#RETARDO",      # APROXIMACION
+           "MC_HHD.3.12.3.2a#TIEMPO_AL_PICO",  # DEFINICION, formula (38)
+           "MC_HHD.3.12.3.2a#RECESION",     # APROXIMACION
+           "MC_HHD.3.12.3.2a#AREA",         # el rango del metodo
+           "HEC22.10.6#HIDROGRAMA"),        # DEFINICION
+    que_pasa_si_no_se_hace=(
+        "Sin hidrograma no hay volumen que almacenar: el pico del racional "
+        "entra entero al conducto aunque el terreno aguas arriba guarde "
+        "parte de la tormenta, que es como el proyecto diseñaba hasta esta "
+        "rama (el nivel de aguas arriba fijo, criterio "
+        "'remanso_derecho_via')."),
+)
+
+H_TRANSITO_POR_EMBALSE = _fundamento(
+    id="FH.TRANSITO_POR_EMBALSE",
+    fase=FH,
+    que_paso=("Transito del hidrograma por el embalse al pie del terraplen "
+              "(piscina nivelada, indicacion de almacenamiento o Puls "
+              "modificado) con la curva cota-volumen de la obra y la curva "
+              "de descarga del conducto"),
+    por_que=(
+        "El terraplen de la via cierra el valle y el agua que la "
+        "alcantarilla no deja pasar se almacena aguas arriba: el caudal que "
+        "sale por el conducto es menor que el que llega. HEC-22 resuelve ese "
+        "almacenamiento con la ecuacion de continuidad discretizada (10.45), "
+        "la indicacion de almacenamiento o Puls modificado, con el "
+        "hidrograma de entrada, la relacion cota-volumen del embalse y la "
+        "relacion cota-caudal de la salida; el volumen maximo da la cota "
+        "maxima del agua. Aqui la salida es la propia alcantarilla: su "
+        "curva de descarga es la carga HW de M4 para cada caudal, con "
+        "descarga libre (sin tirante del receptor), que hace desaguar mas a "
+        "la obra y atenuar menos al embalse. La cota maxima se compara con "
+        "la cota de afectacion aguas arriba: una reduccion que inunde por "
+        "encima no se aprovecha. Y como el caudal que sale depende de la "
+        "seccion, el transito se repite con cada seccion que la progresion "
+        "prueba, que es el procedimiento iterativo que HEC-22 describe para "
+        "el diseño con detencion."),
+    verbo=Verbo.DEFINE,
+    citas=("HEC22.10.5#PULS",                    # DEFINICION
+           "HEC22.10.6#ALMACENAMIENTO_MAXIMO",   # DEFINICION
+           "HEC22.10.6#HIDROGRAMA",              # DEFINICION
+           "HDS5_3ED.2.2.5a#COTA_DE_DANO"),      # PERMISO: la cota de daño
+    que_pasa_si_no_se_hace=(
+        "El agua antes de la obra se trata como un nivel fijo y todo el pico "
+        "entra al conducto: la seccion sale de un caudal que el terreno no "
+        "deja llegar entero, que en la validacion con HEC-HMS sobrepasaba "
+        "el que sale del embalse en 17 de 18 obras por mas del 10 %."),
 )
 
 
@@ -3410,7 +3538,18 @@ PORTICO_MARCO = _fundamento(
            "AASHTO_LRFD_9.12.11.4",
            "AASHTO_LRFD_9.12.11.5.3.1",
            "AASHTO_LRFD_9.12.11.5.1#CORTANTE",
-           "AASHTO_LRFD_9.5.12.7.3"),
+           "AASHTO_LRFD_9.5.12.7.3",
+           "AASHTO_LRFD_9.12.11.2.1#DISTRIBUCION",   # paso 3
+           "AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION",
+           "AASHTO_LRFD_9.9.7.2.3#LUZ",
+           "AASHTO_LRFD_9.C12.11.2.3#REFINADO",      # paso 5: Winkler
+           "AASHTO_LRFD_9.C12.11.2.3#IN_SITU",
+           "AASHTO_LRFD_9.5.4.2.5",
+           "AASHTO_LRFD_9.C5.4.2.4#EC",
+           "MS.14.1.1#FIGURA_14_1",
+           "AASHTO_LRFD_9.C5.12.8.6.1#CARTELA",   # arreglos: cartelas
+           "AASHTO_LRFD_9.12.11.5.2",
+           "AASHTO_LRFD_9.5.7.2.8#DV"),
     que_pasa_si_no_se_hace=(
         "La Familia C sale sin acero: el expediente llegaba al "
         "dimensionamiento hidraulico del marco y a una demanda de "
@@ -3909,6 +4048,37 @@ LOSA_CABEZAL = _fundamento(
     que_pasa_si_no_se_hace=(
         "El borde de la losa quedaria colgado sobre la hoya, y la erosion "
         "avanzaria por debajo hacia el cabezal."),
+)
+
+# --- paso 4 --- La estructura de la caja de entrada: sus paredes como
+# voladizos empotrados en la losa de fondo y la losa con el momento de la
+# esquina; el armado de cada seccion lo verifica `M9.diseno_flexion_corte`
+# con sus propios fundamentos (A1 a A6).
+CAJA_ENTRADA_ESTRUCTURA = _fundamento(
+    id="F9.CAJA_ENTRADA",
+    fase=F9,
+    que_paso="Caja de entrada: cargas de sus paredes y de su losa de fondo",
+    por_que=(
+        "La caja de entrada es una estructura de concreto enterrada que "
+        "recibe el agua y la entrega al conducto. Sus paredes retienen el "
+        "suelo de alrededor con la sobrecarga del trafico cercano cuando la "
+        "caja esta vacia, y contienen el agua hasta el borde cuando esta "
+        "llena; las dos situaciones se combinan en el estado limite de "
+        "resistencia con los factores de la tabla de combinaciones, y la "
+        "pared que no se desplaza recibe el empuje en reposo. La losa de "
+        "fondo recibe en sus bordes el momento con que se empotran las "
+        "paredes, y el suelo la empuja hacia arriba con el peso de ellas."),
+    verbo=Verbo.OBLIGA,
+    citas=("AASHTO_LRFD_9.3.11.6.4",                  # EXIGENCIA
+           "MP.2.4.2.2#SOBRECARGA",
+           "AASHTO_LRFD_9.T3.11.6.4-1",
+           "AASHTO_LRFD_9.3.11.5.2#K0",
+           "AASHTO_LRFD_9.3.11.3",
+           "AASHTO_LRFD_9.T3.4.1-1",
+           "AASHTO_LRFD_9.T3.4.1-2"),
+    que_pasa_si_no_se_hace=(
+        "La caja que reemplaza al cabezal de entrada saldria sin armado: "
+        "sus paredes y su losa no tendrian con que construirse."),
 )
 
 LONGITUD_ENTRE_CABEZALES = _fundamento(

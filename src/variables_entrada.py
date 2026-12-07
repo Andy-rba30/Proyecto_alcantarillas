@@ -1255,6 +1255,96 @@ _EXTERNOS: Dict[str, _Externo] = {
         nota="Campo `OpcionesDeObra.conducto_marco` del punto; lo lee "
              "`M2._prueba_marco`",
     ),
+    "perfil_via_sobre_conducto": _Externo(
+        concepto="Perfil de la via sobre el eje del conducto: una lista de "
+                 "pares [distancia horizontal desde la boca de entrada, cota "
+                 "de la rasante] bajo la calzada, del diseño geometrico. Con "
+                 "el, la cobertura de la G1 se juzga en todos los puntos con "
+                 "la clave en su pendiente (rasante equivalente min(z + S s)), "
+                 "y la Fase 8 toma el relleno minimo y el maximo del perfil. "
+                 "Lista, opcional",
+        unidad="lista de pares (m, msnm)",
+        resolucion=Libre(
+            que_lo_fija="el diseño geometrico de la via (el modelo del "
+                        "corredor), punto a punto; sin el, la cobertura se "
+                        "juzga en el cruce con la rasante del CSV",
+            dominio="pares finitos, distancias >= 0 y estrictamente "
+                    "crecientes",
+        ),
+        fase_declarada=_FASE_DE_MODULO["M7_geometria"],
+        nota="Campo `OpcionesDeObra.perfil_via` del punto (`PerfilVia`, con "
+             "la pendiente del conducto que fija la Fase 7.B); lo leen "
+             "`M5.perfil_de_cobertura`, `M5.altura_relleno_sobre_clave` y "
+             "`M5.alturas_relleno_del_perfil`",
+    ),
+    "losa_portante_del_punto": _Externo(
+        concepto="Si la losa superior del marco de la obra soporta "
+                 "directamente el pavimento y la obra lleva losas de "
+                 "aproximacion: la clave puede entrar en el paquete (la G1 "
+                 "exige solo clave <= rasante) y V4 admite su excepcion "
+                 "CONDICIONADA cuando ademas el agua a la entrada queda bajo "
+                 "el techo interior (HW <= altura interior). Solo en un "
+                 "marco. Booleano, opcional",
+        unidad="booleano",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, punto a punto, con la losa y las "
+                        "losas de aproximacion en sus planos",
+            opciones=("true", "false"),
+        ),
+        fase_declarada=_FASE_DE_MODULO["M5_verificaciones"],
+        nota="Campo `OpcionesDeObra.losa_portante` del punto; lo leen "
+             "`M5.losa_portante_declarada`, `M5.excepcion_losa_portante`, "
+             "la G1 de M7 y el portico de M8 (`losa_portante_del_punto`)",
+    ),
+    "via_de_entrada_confina_embalse_del_punto": _Externo(
+        concepto="Si la calzada del extremo de entrada del perfil de la via "
+                 "es OTRA via (un ramal, una glorieta) que confina el agua "
+                 "embalsada, con el eje detras de su terraplen: V4 se mide "
+                 "contra la subrasante de esa calzada aunque sea mas alta que "
+                 "la del cruce, con tope en la del cruce (el agua nunca pasa "
+                 "la subrasante del eje). Sin ella V4 nunca se relaja por el "
+                 "perfil. Solo con `perfil_via_sobre_conducto`. Booleano, "
+                 "opcional",
+        unidad="booleano",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, punto a punto, con el plano de la "
+                        "obra: que calzada confina el embalse y que el agua "
+                        "no la rodea",
+            opciones=("true", "false"),
+        ),
+        fase_declarada=_FASE_DE_MODULO["M5_verificaciones"],
+        nota="Campo `OpcionesDeObra.via_de_entrada_confina_embalse` del "
+             "punto; lo leen `M5.subrasante_de_v4` (V4) y el tamizado de 7.A "
+             "(`M5.admisible_de_v4`)",
+    ),
+    "caja_entrada_del_punto": _Externo(
+        concepto="La caja de entrada de la obra, en lugar del cabezal con "
+                 "aleros de la boca de entrada: cota del borde, ancho y largo "
+                 "libres, espesor de pared y losa, y por donde llega el agua "
+                 "(«terreno»: la escorrentia sobre el terreno, que se embalsa "
+                 "junto a la via; «canal_revestido»: una cuneta o canal que "
+                 "entrega en el borde). El agua entra por vertedero o por "
+                 "orificio (HEC-22 7.3) y la caida se verifica con HEC-14 "
+                 "11.1.3. Objeto, opcional",
+        unidad="objeto (msnm, m, texto)",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, punto a punto, con la caja en sus "
+                        "planos; sin ella la boca de entrada es la del "
+                        "cabezal",
+            dominio="cota_borde_msnm, ancho_interior_m, largo_interior_m y "
+                    "espesor_m finitos (las tres medidas > 0); alimentacion "
+                    "«terreno» o «canal_revestido»; perimetro_vertedero_m > 0 "
+                    "y no mayor que 2 (ancho + largo), y fuente, opcionales; "
+                    "Familias A y B, y no con la embocadura «mitered»",
+        ),
+        fase_declarada=_FASE_DE_MODULO["M5_verificaciones"],
+        nota="Campo `OpcionesDeObra.caja_entrada` del punto (`CajaEntrada`); "
+             "lo leen `M4.ingreso_a_la_caja`, `M5.hw_aguas_arriba`, "
+             "`M5.tirante_aguas_arriba`, `M5.hw_del_resguardo`, "
+             "`M6.verificar_caida_en_la_caja` (en la Fase 6, sobre el "
+             "diseño adoptado), la Fase 9 (`M9_cabezal.caja`) y la Fase 11 "
+             "(`M12`)",
+    ),
     "n_barriles_del_punto": _Externo(
         concepto="Barriles de la obra: tubos en paralelo (Familias A y B) o "
                  "celdas del marco, de 1 al tope 'n_barriles_max_obra'; cada "
@@ -1774,6 +1864,13 @@ _META_SITIO: Dict[str, _Meta] = {
                        "perfil)",
         nota="Declarada en el triage de T2: `COND-PERFIL-SIN-INFO-SECUNDARIA` "
              "resolvia a esta clave y la clave no existia en ningun archivo."),
+    # --- paso 5 --- los dos CBR de los que sale el k de los resortes de
+    # Winkler del portico (Figura 14.1 del Manual de Suelos); los lee
+    # `M8.apoyos_del_portico`.
+    "cbr_fundacion_natural_min_pct": _Meta(
+        unidad="%", criterio_destino="reaccion_suelo_portico"),
+    "cbr_material_reemplazo_pct": _Meta(
+        unidad="%", criterio_destino="reaccion_suelo_portico"),
 }
 
 
@@ -1799,6 +1896,10 @@ _META_CRITERIOS: Dict[str, _Meta] = {
     # primera condicion de uso de h_o sobre la fraccion llena que el perfil
     # de la lamina mide. La consume M4 (`CRITERIO_FRACCION_LLENA`).
     "fraccion_llena_mayor_parte": _Meta(unidad="-"),
+    # perfil-hy8 (fichas EA-03 y T11-04): que carga de control de salida
+    # compite, la aproximacion h_o o el perfil de la lamina. La consume M4
+    # (`CRITERIO_METODO_SALIDA`).
+    "metodo_control_salida": _Meta(unidad="-"),
     "Mw_licuefaccion": _Meta(unidad="-"),   # VE-5: la consume ML_licuefaccion
     "N_cq_N_gammaq_meyerhof": _Meta(unidad="-"),
     "PERFIL_SUELO_PRESUNTO": _Meta(unidad="-"),   # VE-5: la consume ML_licuefaccion
@@ -1958,6 +2059,11 @@ _META_CRITERIOS: Dict[str, _Meta] = {
     "demanda_sismica_licuefaccion": _Meta(unidad="años"),   # VE-5: la consume ML_licuefaccion
     "distribucion_precipitacion_maxima": _Meta(unidad="-"),
     "duracion_minima_lluvia_min": _Meta(unidad="min"),
+    # almacenamiento-terraplen (ficha TPE-01): si el pico del racional se
+    # transita por el embalse al pie del terraplen, y con que hietograma. Los
+    # consume MH (`CRITERIO_ALMACENAMIENTO`, `CRITERIO_HIETOGRAMA_TRANSITO`).
+    "almacenamiento_aguas_arriba": _Meta(unidad="-"),
+    "hietograma_de_transito": _Meta(unidad="min y h"),
     "tc_fuera_de_la_poblacion_del_metodo": _Meta(unidad="-"),
     "coeficiente_uniformidad_temez": _Meta(unidad="-"),
     # VE-2 (d): multiplica la serie de 24 horas antes del ajuste.
@@ -2178,6 +2284,22 @@ _META_CRITERIOS: Dict[str, _Meta] = {
         nota="Solo con 'nivel_agua_diseno_v7' = 'nf_del_punto'. >= 0: lo "
              "que el freatico sube entre la lectura y su nivel mas alto"),
     "phi_relleno_trasdos": _Meta(unidad="grados"),
+    # --- paso 5 --- el apoyo de la losa inferior del portico (reaccion
+    # lineal, resortes de Winkler o la envolvente); lo lee
+    # `M8.apoyos_del_portico`.
+    "reaccion_suelo_portico": _Meta(unidad="-"),
+    # --- arreglos de fallas, punto 1 --- contra que subrasante mide V4 con
+    # el perfil de la via; lo leen `M5.subrasante_de_v4` (V4 y el tamizado
+    # de 7.A).
+    "subrasante_referencia_v4": _Meta(unidad="-"),
+    # --- arreglos de fallas, punto 2 --- las cartelas del portico del
+    # marco; las lee `M8.disenar_portico` (solo si el cortante de los bordes
+    # no cierra).
+    "cartelas_portico": _Meta(unidad="-"),
+    "rango_cartelas_portico": _Meta(
+        unidad="m (minima, maxima y paso)",
+        nota="Solo se lee con 'cartelas_portico' = si_el_cortante_no_cierra "
+             "y un portico que no cierra el cortante junto a los nudos"),
     "predimensionamiento_cabezal": _Meta(unidad="m y adimensional (reglas)"),
     "relleno_max_contraste_acpa_m": _Meta(
         unidad="m",

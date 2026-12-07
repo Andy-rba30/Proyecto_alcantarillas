@@ -543,8 +543,23 @@ def test_el_h_eq_bajo_la_primera_fila_de_la_tabla_se_detiene(monkeypatch):
     de donde salia.
     """
     _declarar_orientacion(monkeypatch, ORIENTACION_PERPENDICULAR_AL_TRAFICO)
-    with pytest.raises(CriterioPendienteError):
-        h_eq_sobrecarga_trasdos(altura_muro_total=1.20)
+    # --- arreglos de fallas (punto 4) --- el criterio tiene valor de archivo
+    # ('extrapolar_lineal', decision del autor del 2026-12-06): sin el, el
+    # calculo se detiene como antes.
+    import dataclasses
+    with monkeypatch.context() as m:
+        m.setitem(ca.CRITERIOS, "h_eq_bajo_altura_tabulada",
+                  dataclasses.replace(
+                      ca.CRITERIOS["h_eq_bajo_altura_tabulada"], valor=None))
+        with pytest.raises(CriterioPendienteError):
+            h_eq_sobrecarga_trasdos(altura_muro_total=1.20)
+    # Con el valor de archivo, la extrapolacion del primer tramo.
+    from src.constantes_normativas import H_EQ_ESTRIBO_PERPENDICULAR_FT
+    (a0, h0), (a1, h1) = sorted(H_EQ_ESTRIBO_PERPENDICULAR_FT.values())[:2]
+    a = 1.20 / PIE_EN_METROS
+    assert h_eq_sobrecarga_trasdos(altura_muro_total=1.20) == pytest.approx(
+        (h0 + (h1 - h0) * (a - a0) / (a1 - a0)) * PIE_EN_METROS,
+        rel=REL_TRANSPORTE)
     # La altura de la primera fila EXACTA no es laguna: la fila existe.
     assert h_eq_sobrecarga_trasdos(altura_muro_total=5.0 * PIE_EN_METROS) == \
         pytest.approx(4.0 * PIE_EN_METROS)

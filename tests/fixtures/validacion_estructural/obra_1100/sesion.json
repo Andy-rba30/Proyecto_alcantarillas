@@ -1,0 +1,56 @@
+{
+ "formato_version": 4,
+ "proyecto": "Vía de Evitamiento de La Unión (Piura) - alcantarillas",
+ "alcance": "expediente",
+ "criterios": {
+  "valores": {
+   "homogeneidad_serie_fen": "serie_completa",
+   "Mw_licuefaccion": 8.0,
+   "remanso_derecho_via": "cota_de_afectacion",
+   "categoria_refuerzo_aashto": "A",
+   "exposicion_quimica_ems": {
+    "so4_suelo_pct": 0.248,
+    "so4_agua_ppm": 1646,
+    "tabla_4_2": {
+     "baja_permeabilidad": true,
+     "congelamiento_deshielo": false,
+     "cloruros": true
+    }
+   },
+   "secciones_cajon_normalizadas": [
+    [
+     2.0,
+     0.9
+    ]
+   ],
+   "TR_evento_extremo": 100.0,
+   "umbral_no_colapso_evento_extremo": "sin_desborde_de_la_plataforma",
+   "talud_terraplen": 1.5,
+   "phi_relleno_trasdos": 34.0,
+   "peso_especifico_saturado_relleno_kn_m3": 22.0,
+   "fc_cabezal_mpa": 35.0,
+   "clase_concreto_losa_entrega": "C",
+   "espesor_pared_cajon": 0.3,
+   "incremento_acero_por_despiece": 0.1,
+   "factor_muro_eleccion": "reduccion_por_desplazamiento",
+   "regimen_resistencia_elementos_cabezal": "cedente",
+   "dimensionamiento_zapata_cabezal": {
+    "paso_m": 0.1,
+    "fraccion_ancho_max": 2.0
+   },
+   "acceso_mantenimiento_v2b": "camara_o_buzon_en_cabecera",
+   "distribucion_precipitacion_maxima": "log_pearson_3",
+   "factor_intervalo_fijo_p24": 1.13
+  },
+  "procedencias": {}
+ },
+ "sitio": {
+  "valores": {
+   "orientacion_muro_respecto_al_trafico": {
+    "valor": "perpendicular_al_trafico",
+    "trazabilidad": "Plano de planta del eje (EJE_LIMPIO): cabezales en el pie del talud; se toma la tabla de estribos (lado seguro, AASHTO C3.11.6.4)",
+    "fecha": "2026-12-03"
+   }
+  }
+ }
+}

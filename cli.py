@@ -114,6 +114,17 @@ diferencia importa porque se corrigen en sitios distintos:
       paralelo o celdas del marco, cada uno con Q/N) y
       `embocadura_conducto_del_punto` (texto: escuadra, bisel, aletas o
       mitered; el cabezal y la proteccion de entrada la siguen).
+      Y, desde el paso 3, `perfil_via_sobre_conducto` (lista de pares
+      [distancia_m, cota_rasante_msnm] desde la boca de entrada: la
+      cobertura se juzga en todos sus puntos con la clave en su pendiente)
+      y `losa_portante_del_punto` (booleano, solo marco: la losa superior
+      soporta el pavimento, con losas de aproximacion).
+      Y, desde el paso 4, `caja_entrada_del_punto` (objeto: la caja de
+      entrada en lugar del cabezal de la boca de entrada, con cota del borde,
+      ancho, largo, espesor y alimentacion «terreno» o «canal_revestido»).
+      Y `via_de_entrada_confina_embalse_del_punto` (booleano, con el perfil:
+      la calzada del extremo de entrada es otra via que confina el embalse;
+      V4 se mide contra su subrasante, con tope en la del cruce).
   (b) COLUMNAS QUE UNA FAMILIA DEJA VACIAS POR TABLERO. `Q_m3s` y `S_cauce`.
       La columna existe y para la Familia C va vacia a proposito
       (`M0_carga._VACIAS_FAMILIA_C`): su valor no lo tiene quien escribe el
@@ -552,7 +563,33 @@ def _diseno_con_alternativa_json(resultado: ResultadoPunto) -> Dict[str, Any]:
     if resultado.alternativas_descartadas:
         diseno["alternativas_descartadas"] = list(
             resultado.alternativas_descartadas)
+    # --- almacenamiento-terraplen (ficha TPE-01) --- el transito por
+    # embalse de la seccion adoptada. Solo cuando lo hay: sin el criterio
+    # declarado el JSON es el de siempre.
+    if resultado.transito is not None:
+        diseno["transito"] = _transito_json(resultado.transito)
     return diseno
+
+
+def _transito_json(t: Any) -> Dict[str, Any]:
+    """El transito por el embalse al pie del terraplen (`TransitoPorEmbalse`)."""
+    return {"Q_racional_m3s": _num(t.Q_racional_m3s),
+            "Q_entrada_pico_m3s": _num(t.Q_entrada_pico_m3s),
+            "Q_salida_pico_m3s": _num(t.Q_salida_pico_m3s),
+            "Q_adoptado_m3s": _num(t.Q_adoptado_m3s),
+            "reduccion": _num(t.reduccion),
+            "se_aprovecha": t.se_aprovecha, "motivo": t.motivo or None,
+            "cota_entrada_msnm": _num(t.cota_entrada_msnm),
+            "cota_maxima_msnm": _num(t.cota_maxima_msnm),
+            "cota_afectacion_msnm": _num(t.cota_afectacion_msnm),
+            "HW_maximo_m": _num(t.HW_maximo_m),
+            "HW_con_tw_m": _num(t.HW_con_tw_m),
+            "volumen_maximo_m3": _num(t.volumen_maximo_m3),
+            "volumen_entrada_m3": _num(t.volumen_entrada_m3),
+            "t_pico_entrada_min": _num(t.t_pico_entrada_min),
+            "t_pico_salida_min": _num(t.t_pico_salida_min),
+            "seccion": t.seccion, "avisos": list(t.avisos),
+            "pasos": [p.codigo for p in t.pasos]}
 
 
 def _diseno_json(resultado: ResultadoPunto) -> Dict[str, Any]:
@@ -1306,6 +1343,12 @@ def _punto_json(informe: InformePunto) -> Dict[str, Any]:
         "durabilidad": _durabilidad_json(informe.durabilidad),
         "diseno": (None if not informe.dimensionado
                    else _diseno_con_alternativa_json(informe.resultado)),
+        # --- arreglos de fallas (punto 3, regla TPE-01) --- el transito
+        # que se calculo y no se aplico; solo cuando lo hay.
+        **({"transito_no_aplicado": _transito_json(
+            informe.transito_no_aplicado)}
+           if getattr(informe, "transito_no_aplicado", None) is not None
+           else {}),
         "proteccion_salida": (None if informe.proteccion is None
                               else _proteccion_json(informe.proteccion)),
         # --- T-8 --- las otras dos piezas de la Fase 6.
@@ -1889,7 +1932,12 @@ def _lineas_punto(informe: InformePunto) -> List[str]:
             pf = h.perfil
             remanso = ("no alcanza la entrada" if not pf.alcanza_entrada
                        else f"{_fmt(pf.HW_remanso_m)} m")
-            papel = ("sustituye a la aproximacion (HW_aprox/D < 0.75)"
+            papel = (f"el perfil es el metodo (metodo_control_salida = "
+                     f"{pf.metodo}): carga de salida "
+                     + ("ninguna" if pf.HW_efectivo_m is None
+                        else f"{_fmt(pf.HW_efectivo_m)} m")
+                     if pf.usa_perfil
+                     else "sustituye a la aproximacion (HW_aprox/D < 0.75)"
                      if pf.sustituye_aproximacion
                      else "manda: la comprobacion pide mas carga que la aproximacion"
                      if pf.comprobacion_manda

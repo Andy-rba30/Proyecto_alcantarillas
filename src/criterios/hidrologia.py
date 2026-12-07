@@ -868,4 +868,162 @@ CRITERIOS: Dict[str, Criterio] = {
                   "fuente (cita WSDOT_HM.2-6.2#FRECUENCIA)",
         ),
     ),
+
+    # --- almacenamiento-terraplen (2026-12-06; ficha TPE-01) --- QUE PASA CON
+    # EL AGUA ANTES DE LA OBRA. Hasta esta rama el pico del racional entraba
+    # entero al conducto y el agua de aguas arriba era un nivel fijo (V5,
+    # 'remanso_derecho_via'). El VALOR DE ARCHIVO es esa conducta de siempre
+    # (la linea base no mueve ninguna cifra); el transito se declara
+    # (`--declarar almacenamiento_aguas_arriba=transito_por_embalse`).
+    "almacenamiento_aguas_arriba": Criterio(
+        valor="sin_almacenamiento",
+        nivel=NIVEL_PERFIL,         # lo lee el servicio antes del bucle de MD
+        etiqueta="A",
+        forma=FORMA_CATEGORIA,
+        # EL CONJUNTO CERRADO, que es la ventana entera (los nombres viven en
+        # `src.modelos.METODOS_ALMACENAMIENTO`, que MH valida al leerlo).
+        sensibilidad=("sin_almacenamiento", "transito_por_embalse"),
+        concepto="Almacenamiento aguas arriba del terraplen: el pico del "
+                 "racional entra entero al conducto, o se transita por el "
+                 "embalse que el terraplen forma al pie de la entrada "
+                 "(piscina nivelada, Puls modificado) y la seccion se elige "
+                 "con el caudal que sale",
+        justificacion="Decide con que caudal se dimensiona una obra de la "
+                      "Familia A cuyo caudal calcula la Fase 1-bis. Ninguna "
+                      "norma lo prescribe: el Manual de Hidrologia da el "
+                      "caudal pico (racional, num. 3.12.2) y describe el "
+                      "hietograma de bloques alternos (num. 3.10.1) y el "
+                      "hidrograma triangular del SCS (num. 3.12.3.2 a), y "
+                      "HEC-22 describe el transito por la indicacion de "
+                      "almacenamiento (num. 10.5, Ec. 10.45) y el diseño "
+                      "iterativo con detencion (num. 10.6). "
+                      "«sin_almacenamiento», el valor del archivo, es la "
+                      "conducta de siempre. «transito_por_embalse»: el pico "
+                      "sigue saliendo del racional con su C; el hidrograma de "
+                      "entrada es el equivalente al racional (lluvia neta "
+                      "C·P en bloques alternos sobre el hidrograma "
+                      "triangular, sin escalar el pico), se transita por la "
+                      "curva cota-volumen de la obra (`curva_cota_volumen`, "
+                      "dato [S] por obra) desde el embalse vacio sobre el "
+                      "fondo de entrada, con la curva de descarga del "
+                      "conducto de M4 en descarga libre (el lado seguro para "
+                      "el caudal), y el caudal transitado es el menor entre "
+                      "el que sale y el del racional; si el pico del "
+                      "hidrograma queda bajo el racional, el que sale se "
+                      "refiere al racional (O_max·Q_racional/I_max), porque "
+                      "lo que se aprovecha es la reduccion del embalse y no "
+                      "la forma del hidrograma. Solo en obras del racional "
+                      "simple (cuenca menor de 10 km2): el hidrograma es el "
+                      "de la lluvia sin reducir por area. Con cada seccion que la progresion prueba "
+                      "se repite el transito: una obra mas chica hace subir "
+                      "mas el agua y cambia la reduccion. Regla del autor "
+                      "para adoptarlo (ficha TPE-01): la obra se elige dos "
+                      "veces, con el pico del racional y con el transito, y "
+                      "el transito solo se aplica si cambia la obra a favor "
+                      "(el racional no cierra y el transito si, o el "
+                      "transito cierra con una obra de menor area llena); "
+                      "si da la misma obra, una mayor o ninguna, manda el "
+                      "racional y la memoria muestra el transito como "
+                      "calculado y no aplicado. LIMITE: si la cota "
+                      "maxima del embalse supera la cota de afectacion aguas "
+                      "arriba (`cota_afectacion_aguas_arriba_msnm`) o la "
+                      "curva cota-volumen, la reduccion no se aprovecha y "
+                      "esa seccion se juzga con el pico entero; la cota se "
+                      "juzga con el mayor de la carga en descarga libre y "
+                      "la de M4 con el caudal adoptado y el TW del punto, "
+                      "porque la descarga libre da la cota mas baja. Riesgos que "
+                      "la memoria declara: el volumen esta en parcelas fuera "
+                      "del derecho de via, y la cota de afectacion tiene que "
+                      "ser lo que de verdad se puede inundar; en terreno "
+                      "plano el volumen depende de centimetros del MDT (5 cm "
+                      "sobre una lamina de 1 ha son 500 m3), y el MDT fiable "
+                      "es SUPERFICIE_FINAL y no YDRAY-MDT; con Tc menor que "
+                      "la duracion minima de la lluvia el hidrograma queda "
+                      "mal resuelto (en la validacion con HEC-HMS el pico de "
+                      "4+080 salio 24 % sobre el racional). Una obra sin "
+                      "curva cota-volumen no se transita y lo dice. "
+                      "Sensibilidad: con el hidrograma de la app la "
+                      "validacion con HEC-HMS 4.12 midio reducciones de mas "
+                      "del 10 % en 17 de 18 obras de la iteracion 16 (la "
+                      "otra, E-03, sin volumen a la cota de diseño); con la "
+                      "perdida del CN con humedad antecedente III, que la "
+                      "tesis lleva solo como "
+                      "sensibilidad, el caudal que sale del embalse supera "
+                      "el del racional en cinco obras (E-03, 1+100, 1+822, "
+                      "E-10 y E-15)",
+        fuente="Manual de Hidrologia, Hidraulica y Drenaje (MTC), num. 3.10.1 "
+               "(pag. impresa 41; citas MC_HHD.3.10.1#INTERVALOS, "
+               "#PROFUNDIDADES y #BLOQUES) y num. 3.12.3.2 a), formulas (37) "
+               "y (38) (pags. impresas 55-56; citas "
+               "MC_HHD.3.12.3.2a#CAUDAL_PICO, #RETARDO, #TIEMPO_AL_PICO y "
+               "#RECESION); HEC-22 4a ed. (FHWA-HIF-24-006), num. 10.5 y "
+               "10.6 (pags. impresas 225-227; citas HEC22.10.5#PULS, "
+               "HEC22.10.6#HIDROGRAMA y HEC22.10.6#ALMACENAMIENTO_MAXIMO); "
+               "HDS-5 num. 2.2.5 a) para la cota de afectacion (cita "
+               "HDS5_3ED.2.2.5a#COTA_DE_DANO). Validacion: HEC-HMS 4.12, "
+               "corrida C de la iteracion 16 (rama validacion-hms, "
+               "`docs/validacion_hms.md` §6.2, ficha HMS-01)",
+        resolucion=Libre(
+            que_lo_fija="el proyectista: ninguna norma peruana fija si el "
+                        "almacenamiento aguas arriba de una alcantarilla se "
+                        "aprovecha; decidirlo pide la cota que de verdad se "
+                        "puede inundar y una topografia fiable del pie del "
+                        "terraplen",
+            dominio="declaracion del metodo; el conjunto cerrado de valores "
+                    "admisibles viaja en `sensibilidad`",
+        ),
+    ),
+
+    # --- almacenamiento-terraplen --- EL HIETOGRAMA DEL TRANSITO: con que
+    # intervalo y en que duracion total se arma la tormenta de bloques
+    # alternos (MC_HHD num. 3.10.1, que no fija ninguno de los dos). Solo lo
+    # lee la Fase 1-bis cuando 'almacenamiento_aguas_arriba' declara el
+    # transito y la obra trae su curva cota-volumen.
+    "hietograma_de_transito": Criterio(
+        valor={"paso_min": 1.0, "duracion_h": 24.0},
+        nivel=NIVEL_PERFIL,
+        etiqueta="A",
+        forma=FORMA_DICT_CON_CAMPOS,
+        # VENTANA POR CAMPO: el intervalo de 0.5 a 5 min (por encima, el
+        # triangulo de las cuencas de Tc corto queda con dos o tres
+        # ordenadas) y la duracion de 6 a 24 h (la relacion de Dick y Peschke
+        # reparte la lluvia de 24 horas y no va mas alla).
+        sensibilidad={"paso_min": (0.5, 5.0),
+                      "duracion_h": (6.0, 24.0)},
+        concepto="Hietograma de bloques alternos del transito por embalse: "
+                 "el intervalo de cada bloque (min) y la duracion total de "
+                 "la tormenta (h)",
+        justificacion="Fija la discretizacion de la tormenta de diseño con "
+                      "que se arma el hidrograma de entrada del transito. "
+                      "El num. 3.10.1 del Manual define el hietograma con n "
+                      "intervalos de duracion ∆t sobre Td = n·∆t y no fija "
+                      "ninguno. Se adoptan los de la validacion con HEC-HMS "
+                      "4.12 (bloques de 1 min en 24 h, el mayor al centro), "
+                      "para que el hidrograma de la app y el de HMS sean el "
+                      "mismo. El intervalo es tambien la duracion D de la "
+                      "lluvia unitaria del hidrograma triangular (formula "
+                      "38). Con Tc de pocos minutos un minuto sigue siendo "
+                      "grueso: el triangulo de 4+080 (Tc = 3.5 min) tiene un "
+                      "tiempo al pico de 2.6 min, y la memoria lo avisa. "
+                      "Sensibilidad: un intervalo mayor recorta el pico de "
+                      "la tormenta y una duracion menor quita volumen al "
+                      "final; las dos bajan el caudal que llega y suben la "
+                      "reduccion, que es el lado inseguro. La duracion no "
+                      "pasa de 24 h (las relaciones lluvia-duracion del "
+                      "proyecto llegan a la lluvia de 24 horas), y con la "
+                      "relacion de la Tabla N 04 ('relacion_intensidad_"
+                      "duracion') un intervalo menor de una hora no se "
+                      "evalua: el transito pide entonces Dick y Peschke o "
+                      "la regional",
+        fuente="Manual de Hidrologia, Hidraulica y Drenaje (MTC), num. 3.10.1, "
+               "pag. impresa 41 (cita MC_HHD.3.10.1#INTERVALOS): no fija ∆t "
+               "ni Td. Valores de la validacion con HEC-HMS 4.12 (rama "
+               "validacion-hms, `docs/validacion_hms.md` §2)",
+        resolucion=Libre(
+            que_lo_fija="el proyectista: el Manual define el hietograma y no "
+                        "su discretizacion",
+            dominio="paso_min > 0 en minutos; duracion_h > 0 en horas, "
+                    "multiplo del paso y no mayor que 24 h",
+        ),
+    ),
 }

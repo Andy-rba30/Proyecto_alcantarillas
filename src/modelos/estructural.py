@@ -182,6 +182,13 @@ class DisenoPortico:
     # superior (9.7.3.2) es obligatoria y no esta implementada.
     longitudinales: Tuple[Any, ...] = ()
     distribucion_obligatoria: bool = False
+    # --- paso 3 --- la distribucion de 9.7.3.2, una `FilaDeArmado` por celda
+    # (la cara interior longitudinal de la losa superior: la misma fila que
+    # reemplaza a la de `longitudinales`), vacia con 2.0 ft o mas; y el
+    # relleno MAXIMO del perfil de la via con que tambien se combino, None
+    # sin perfil.
+    distribucion: Tuple[Any, ...] = ()
+    relleno_max_m: Optional[float] = None
 
     @property
     def cumple(self) -> bool:

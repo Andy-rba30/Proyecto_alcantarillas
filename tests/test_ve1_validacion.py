@@ -712,7 +712,15 @@ def test_h2_guardia_el_valor_de_archivo_de_todos_los_criterios_sigue_pasando():
     # longitudinal', 'seccion_bordillo' y 'uso_max_capacidad_bordillo'.
     # 174 desde generalizar-opciones-obra (2026-12-03):
     # 'busqueda_alternativas_obra' y 'n_barriles_max_obra'.
-    assert len(ca.CRITERIOS) == 174 and barridos > 100, (len(ca.CRITERIOS),
+    # 175 desde perfil-hy8 (2026-12-05): 'metodo_control_salida' (fichas
+    # EA-03 y T11-04).
+    # 177 desde almacenamiento-terraplen (2026-12-06):
+    # 'almacenamiento_aguas_arriba' y 'hietograma_de_transito' (TPE-01).
+    # 178 al integrar Winkler (claude/winkler, paso 5):
+    # 'reaccion_suelo_portico'.
+    # 179 con los arreglos de fallas (punto 1): 'subrasante_referencia_v4'; 181
+    # con el punto 2: 'cartelas_portico' y 'rango_cartelas_portico'.
+    assert len(ca.CRITERIOS) == 181 and barridos > 100, (len(ca.CRITERIOS),
                                                           barridos)
 
 

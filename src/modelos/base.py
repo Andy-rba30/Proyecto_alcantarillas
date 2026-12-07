@@ -365,6 +365,83 @@ EMBOCADURAS_DE_OBRA: Tuple[str, ...] = (
 
 
 @dataclass(frozen=True)
+class PerfilVia:
+    """
+    --- cobertura a lo largo del conducto --- El perfil de la via sobre el
+    eje del conducto de UNA obra, que el proyectista declara en
+    --datos-externos (`perfil_via_sobre_conducto`): pares (distancia, cota de
+    rasante), con la distancia en planta desde la boca de ENTRADA y solo en
+    los puntos bajo la calzada (donde hay pavimento y trafico). Sale del
+    diseño geometrico (la superficie terminada del modelo), no de un ajuste.
+
+    `pendiente` es la S del conducto con que el perfil se refiere a la clave:
+    no se declara aqui --es la que el servicio adopta para el conducto
+    (`M7.pendiente_adoptada`)-- y el servicio la fija con `con_pendiente`
+    cuando la resuelve. Sin ella el perfil no se puede usar y la cobertura se
+    mide como siempre, en el cruce.
+    """
+
+    puntos: Tuple[Tuple[float, float], ...]
+    pendiente: Optional[float] = None
+
+    def con_pendiente(self, S: Optional[float]) -> "PerfilVia":
+        return PerfilVia(puntos=self.puntos, pendiente=S)
+
+
+# --- caja de entrada (paso 4) --- Por donde le llega el agua a la caja: sobre
+# el terreno natural (el embalse se apoya en el suelo junto a la via) o por un
+# canal revestido, como la cuneta (el agua corre dentro del concreto hasta la
+# caja). Decide que nivel lee V4 (`M5.v4_carga_entrada`).
+ALIMENTACION_TERRENO = "terreno"
+ALIMENTACION_CANAL_REVESTIDO = "canal_revestido"
+ALIMENTACIONES_CAJA = (ALIMENTACION_TERRENO, ALIMENTACION_CANAL_REVESTIDO)
+
+
+@dataclass(frozen=True)
+class CajaEntrada:
+    """
+    --- caja de entrada (paso 4) --- La embocadura de una obra que, en lugar
+    del cabezal con aleros, recibe el agua en una CAJA de concreto abierta
+    arriba: el agua entra por el borde, cae al fondo y sale por el conducto,
+    que arranca en la pared de aguas abajo de la caja con su arista a
+    escuadra. El fondo de la caja es la solera de entrada del conducto
+    (`cota_de_entrada`); la caja la declara el proyectista en --datos-externos
+    (`caja_entrada_del_punto`), con la fuente de sus medidas.
+
+    - `cota_borde`: cota de la cresta por donde el agua entra, msnm (el
+      terreno junto a la caja o la llegada del canal).
+    - `ancho_interior_m`: ancho libre W2, perpendicular al flujo.
+    - `largo_interior_m`: largo libre L1, en el sentido del flujo.
+    - `alimentacion`: una de `ALIMENTACIONES_CAJA`.
+    - `espesor_m`: espesor de las paredes y de la losa de fondo de la caja.
+    - `perimetro_vertedero_m`: largo de cresta por donde vierte el agua. None:
+      W2 + 2 L1, las tres paredes que no son la del conducto (HEC-14 Ec.
+      11.19; HEC-22 «L + 2W»).
+    - `fuente`: de donde salen las medidas (texto libre, a la memoria).
+    """
+
+    cota_borde: float
+    ancho_interior_m: float
+    largo_interior_m: float
+    alimentacion: str
+    espesor_m: float
+    perimetro_vertedero_m: Optional[float] = None
+    fuente: str = ""
+
+    @property
+    def perimetro(self) -> float:
+        """El largo de cresta del vertedero, m."""
+        return (self.ancho_interior_m + 2 * self.largo_interior_m  # literal-ok: tres paredes, HEC-14 Ec. 11.19
+                if self.perimetro_vertedero_m is None
+                else self.perimetro_vertedero_m)
+
+    @property
+    def area_abierta(self) -> float:
+        """El area libre de la boca de la caja, m2 (el orificio)."""
+        return self.ancho_interior_m * self.largo_interior_m
+
+
+@dataclass(frozen=True)
 class OpcionesDeObra:
     """
     Lo que el proyectista declara de UNA obra en --datos-externos
@@ -401,6 +478,22 @@ class OpcionesDeObra:
     - `carta_cajon_declarada`: la obra declara la carta y el ke de su marco
       (`embocadura_cajon_del_punto`, VE-7). Es la declaracion mas especifica
       y gana en el marco: ni `embocadura` ni la busqueda la cambian.
+    - `perfil_via`: el perfil de la via sobre el eje del conducto
+      (`PerfilVia`). Con el, la cobertura se revisa en todos sus puntos con
+      la clave a su pendiente; None, en el cruce con el eje, como siempre.
+    - `losa_portante`: True declara que la losa superior del marco SOPORTA
+      DIRECTAMENTE el pavimento y que la obra lleva losas de aproximacion.
+      Es la condicion de la excepcion de V4 (agua bajo el techo interior en
+      lugar del resguardo bajo la subrasante) y deja que la clave alcance la
+      subrasante. Solo en un marco; None o False, ninguna excepcion.
+    - `caja_entrada`: la caja de entrada de la obra (`CajaEntrada`), que
+      reemplaza al cabezal de entrada; None, cabezal con aleros, como
+      siempre.
+    - `via_de_entrada_confina_embalse`: True declara que la calzada del
+      extremo de entrada del perfil de la via es otra via (un ramal, una
+      glorieta) que confina el embalse: V4 se mide contra su subrasante,
+      con tope en la del cruce (`M5.subrasante_de_v4`). None o False: V4
+      nunca se relaja por el perfil.
     """
 
     conducto_marco: Optional[bool] = None
@@ -410,6 +503,10 @@ class OpcionesDeObra:
     borde_libre_canal_m: Optional[float] = None
     carga_velocidad_canal_m: Optional[float] = None
     carta_cajon_declarada: bool = False
+    perfil_via: Optional[PerfilVia] = None
+    losa_portante: Optional[bool] = None
+    caja_entrada: Optional[CajaEntrada] = None
+    via_de_entrada_confina_embalse: Optional[bool] = None
 
     @property
     def declaradas(self) -> Tuple[str, ...]:

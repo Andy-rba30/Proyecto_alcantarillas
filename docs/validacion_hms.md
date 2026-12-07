@@ -46,7 +46,7 @@ La corrida C emula la pérdida del racional en HMS: la parte impermeable de la s
 | 4+205 | 0.005572 | 94.9 | 0.75 | kirpich | 2.40 | 5.00 | 273.28 | — | 1.442 | 0.317 |
 | 4+396 | 0.013993 | 94.9 | 0.75 | kirpich | 4.55 | 5.00 | 273.28 | — | 2.729 | 0.797 |
 
-## 4. Tolerancia: criterio de esta validación, NO normativo (propuesto; lo acepta o lo cambia el dueño)
+## 4. Tolerancia: criterio de esta validación, NO normativo (aceptado por el autor el 2026-12-06)
 
 Ninguna norma fija cuánto puede diferir un caudal de diseño entre dos métodos. La diferencia se mide contra la app (HMS / app − 1).
 
@@ -220,7 +220,7 @@ HEC-HMS 4.12, corrida del 2026-12-05 (obligatorios). Tiempo al pico: minutos des
 | 3+920 | marco 1,50 × 0,90 | 6002 | 0.511 | 0.180 | 64.8 | 24 | 425 | 0.21 | 0.38 | +0.24 | +2.52 | 0.38 |
 | 4+080 | Ø 0,90 | 697 | 0.607 | 0.156 | 74.3 | 4 | 91 | 0.32 | 0.57 | +0.68 | +1.98 | 0.32 |
 
-**Lectura.** Una reducción cuenta como real si pasa el 10 % (la banda de «coincide»: lo que cabe en ella no se distingue de la diferencia entre métodos). Con el hidrograma equivalente al de la app (corrida C) la pasan 17 de 18 obras: 0+200, 0+320, 0+776, 1+100, 1+490, 1+552, 1+822, 1+979, 2+055, 2+576, 2+820, 3+480, 3+660, 3+920, 4+080, E-10, E-15; con el del CN, 18: 0+200, 0+320, 0+776, 1+100, 1+490, 1+552, 1+822, 1+979, 2+055, 2+576, 2+820, 3+480, 3+660, 3+920, 4+080, E-03, E-10, E-15. Con el hidrograma de la app el agua sube sobre el fondo de entrada entre 0.06 y 0.53 m (la app diseña con 0.30 a 0.61 m) y almacena de 1 a 3443 m³: la reducción sale de una lámina baja sobre el terreno casi plano del pie del terraplén, no de un embalse profundo. Las columnas de margen dicen si, al almacenar, el agua sube por encima de la cota de afectación declarada aguas arriba (`cota_afectacion_aguas_arriba_msnm`): un margen negativo es almacenamiento que el diseño vigente no admite, y una reducción conseguida así no se puede aprovechar. La propuesta de criterio está en la ficha HMS-01 de `docs/decisiones_diferidas.md`; la app no cambia.
+**Lectura.** Una reducción cuenta como real si pasa el 10 % (la banda de «coincide»: lo que cabe en ella no se distingue de la diferencia entre métodos). Con el hidrograma equivalente al de la app (corrida C) la pasan 17 de 18 obras: 0+200, 0+320, 0+776, 1+100, 1+490, 1+552, 1+822, 1+979, 2+055, 2+576, 2+820, 3+480, 3+660, 3+920, 4+080, E-10, E-15; con el del CN, 18: 0+200, 0+320, 0+776, 1+100, 1+490, 1+552, 1+822, 1+979, 2+055, 2+576, 2+820, 3+480, 3+660, 3+920, 4+080, E-03, E-10, E-15. Con el hidrograma de la app el agua sube sobre el fondo de entrada entre 0.06 y 0.53 m (la app diseña con 0.30 a 0.61 m) y almacena de 1 a 3443 m³: la reducción sale de una lámina baja sobre el terreno casi plano del pie del terraplén, no de un embalse profundo. Las columnas de margen dicen si, al almacenar, el agua sube por encima de la cota de afectación declarada aguas arriba (`cota_afectacion_aguas_arriba_msnm`): un margen negativo es almacenamiento que el diseño vigente no admite, y una reducción conseguida así no se puede aprovechar. El criterio que proponía la ficha HMS-01 lo implementó el #54: `almacenamiento_aguas_arriba` [A], con valor de archivo «sin_almacenamiento» (el diseño vigente no cambia) y, declarado «transito_por_embalse», el tránsito de la app con la cota de afectación como límite (ficha TPE-01 de `docs/decisiones_diferidas.md`).
 
 **Límites de la medición** (los que tienen sentido conocido apuntan a una reducción menor que la medida):
 
@@ -228,7 +228,7 @@ HEC-HMS 4.12, corrida del 2026-12-05 (obligatorios). Tiempo al pico: minutos des
 - En terreno casi plano el volumen depende de centímetros del MDT: un error vertical de 5 cm sobre una lámina de 1 ha son 500 m³.
 - Cada obra recibe solo su cuenca. Si el embalse del tramo recibe además agua de la plataforma o de la cuenca vecina por encima del reparto a mitad de distancia, se llena antes.
 - El embalse arranca lleno solo hasta el fondo de entrada: una lluvia previa que lo deje con agua le quita capacidad. La tormenta es una sola, de 24 h; no se modeló el evento de 5 días (TR 71, CN 92) del estudio de anegamiento (`anegamiento_por_obra.csv`), con el que el embalse llegaría al pico con parte de su volumen ocupado.
-- La salida es la alcantarilla que la app dimensionó para el pico sin almacenamiento. Con la sección más chica que la reducción permitiría, el embalse sube más y la reducción cambia: el cálculo es iterativo (ficha HMS-01).
+- La salida es la alcantarilla que la app dimensionó para el pico sin almacenamiento. Con la sección más chica que la reducción permitiría, el embalse sube más y la reducción cambia: el cálculo es iterativo (la app, desde el #54, transita con cada sección que prueba; ficha TPE-01).
 
 ## 7. Comprobaciones de la corrida
 
@@ -242,5 +242,5 @@ HEC-HMS 4.12, corrida del 2026-12-05 (obligatorios). Tiempo al pico: minutos des
 
 - **Corrida CN (método completo de HMS):** de 21 cuencas, coinciden 0, para explicar 0, discrepancias 21. HMS da entre ×1.32 y ×2.70 el caudal de la app; la causa es la pérdida (C de la Tabla N.º 08 frente a CN AMC III), cuantificada en §5.3.
 - **Corrida C (misma pérdida):** coinciden 19, para explicar 1, discrepancias 1: la transformación de la app (racional con el Tc de la app) reproduce la del hidrograma unitario del SCS salvo en las cuencas de Tc menor de 5 min.
-- **Almacenamiento:** 17 de 18 obras con embalse bajan el pico más del 10 % con el hidrograma de la app (§6.2). Ficha HMS-01.
+- **Almacenamiento:** 17 de 18 obras con embalse bajan el pico más del 10 % con el hidrograma de la app (§6.2). Ficha HMS-01, cerrada: el #54 implementó el tránsito (ficha TPE-01).
 - **Ninguna cifra del diseño vigente cambia** con esta validación.
