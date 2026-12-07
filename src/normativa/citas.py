@@ -17925,7 +17925,41 @@ EG2013_502_10_LINEAS = _cita(
     sesion=CIERRE_C2,
     nota=("Las lineas del relleno son las del proyecto: el metrado toma las "
           "de la excavacion (zanja y cimientos) y, sobre el terreno, el "
-          "prisma del conducto y el trasdos de los cabezales."),
+          "relleno del conducto hasta h_s sobre la clave sin pasar la "
+          "superficie del terraplen, y el trasdos de los cabezales."),
+)
+
+# --- relleno con la geometria real --- La separacion de las secciones con
+# que se integra el relleno a lo largo del conducto. Leida en la capa de
+# texto de la pagina 111 del PDF (impresa 103; el numeral abre en la 110).
+FECHA_RELLENO_GEO = "2026-12-07"
+POR_RELLENO_GEO = ("relleno-geometria-real · lectura directa de la pagina "
+                   "por la sesion")
+RELLENO_GEO = (FECHA_RELLENO_GEO, POR_RELLENO_GEO)
+
+EG2013_102_03D_SECCIONES = _cita(
+    id="EG2013.102.03d#SECCIONES",
+    fuente_id="EG2013",
+    numeral="102.03",
+    titulo_numeral="Requerimientos de construcción",
+    pagina_impresa="103",
+    pagina_pdf=111,
+    pagina_pdf_titulo=110,
+    texto_literal=Verbatim(
+        texto=("El espaciamiento entre secciones no deberá ser mayor de 20 m "
+               "en tramos en tangente y de 10 m en tramos de curvas. En caso "
+               "de quiebres en la topografía se tomarán secciones adicionales "
+               "por lo menos cada 5 m."),
+        pagina_pdf=111),
+    caracter=Caracter.EXIGENCIA,
+    sesion=RELLENO_GEO,
+    nota=("Literal d. «Sección transversal» de la Seccion 102 (Topografia y "
+          "georreferenciacion): la separacion de las secciones del terreno a "
+          "lo largo del eje de la via. El metrado la aplica POR ANALOGIA a "
+          "las secciones del relleno a lo largo del eje del conducto, con la "
+          "de los quiebres (5 m) porque la obra los tiene (los taludes y el "
+          "borde de la plataforma), y toma ademas una seccion en cada "
+          "quiebre."),
 )
 
 EG2013_503_12 = _cita(

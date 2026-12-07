@@ -5,6 +5,8 @@ Fichas de criterios adoptados del dominio: metrados.
 from typing import Dict
 from src.constantes_normativas import (
     ANCHO_ZANJA_EG2013, ESPESOR_MIN_CAMA_EG2013_M,
+    SEPARACION_SECCIONES_QUIEBRES_EG2013_M,
+    SEPARACION_SECCIONES_TANGENTE_EG2013_M,
     SOBREANCHO_MAX_ENCOFRADO_EG2013_M)
 from src.modelos import Libre
 from src.criterios._base import (
@@ -148,14 +150,21 @@ CRITERIOS: Dict[str, Criterio] = {
         sensibilidad=(0.0, 1.0),
         concepto="Altura sobre la clave exterior del conducto hasta la que "
                  "llega el relleno para estructuras (EG-2013 502.A) sobre el "
-                 "terreno, con el ancho de la zanja, sin pasar la subrasante, "
-                 "en m",
+                 "terreno, con el ancho de la zanja, sin pasar la superficie "
+                 "del terraplen (la subrasante bajo la plataforma, el talud "
+                 "fuera de ella), en m",
         justificacion="Decide la linea superior del relleno para "
                       "estructuras que el metrado mide sobre el terreno: el "
-                      "prisma del conducto, con el ancho de su zanja, hasta "
-                      "esta altura sobre la clave. Lo que queda encima es "
+                      "relleno del conducto, con el ancho de su zanja, hasta "
+                      "esta altura sobre la clave, seccion por seccion a lo "
+                      "largo del conducto ('separacion_secciones_relleno_m'). "
+                      "Lo que queda encima es "
                       "terraplen de la via (Seccion 205) y lo mide el "
-                      "movimiento de tierras de la via, no la alcantarilla. "
+                      "movimiento de tierras de la via (el corredor de Civil "
+                      "3D), no la alcantarilla; la memoria del paso 11.9 da "
+                      "la parte del relleno que queda sobre el terreno "
+                      "natural, que el corredor tiene que descontar de su "
+                      "terraplen para no medirla dos veces. "
                       "El EG-2013 mide el relleno compactado en su posicion "
                       "final y no mide nada fuera de las lineas del proyecto "
                       "(502.10, citas EG2013.502.10 y EG2013.502.10#LINEAS), "
@@ -172,6 +181,52 @@ CRITERIOS: Dict[str, Criterio] = {
         resolucion=Libre(
             que_lo_fija="el proyectista, con la seccion tipica del relleno",
             dominio="m, 0 a 1",
+        ),
+    ),
+
+    # --- relleno con la geometria real --- La separacion de las secciones
+    # con que el relleno se integra a lo largo del conducto.
+    "separacion_secciones_relleno_m": Criterio(
+        valor=SEPARACION_SECCIONES_QUIEBRES_EG2013_M,
+        nivel=NIVEL_EXPEDIENTE,
+        etiqueta="N->",
+        forma=FORMA_FLOAT,
+        positivo=True,
+        # VENTANA: de la de los quiebres (5 m) a la de la tangente (20 m),
+        # las dos de 102.03 d.
+        sensibilidad=(SEPARACION_SECCIONES_QUIEBRES_EG2013_M,
+                      SEPARACION_SECCIONES_TANGENTE_EG2013_M),
+        concepto="Separacion maxima entre las secciones transversales con "
+                 "que el metrado integra el relleno para estructuras (502.A) "
+                 "a lo largo del eje del conducto, en m",
+        justificacion="Decide donde se toman las secciones del relleno del "
+                      "conducto (paso 11.9): cada esta distancia desde el "
+                      "borde del talon de entrada, mas una seccion en cada "
+                      "quiebre de la geometria (el talud de cada extremo, "
+                      "los puntos del perfil de la via, el cruce de dos "
+                      "lineas), y el volumen sale por la regla del trapecio "
+                      "(area media entre secciones). El EG-2013 fija la "
+                      "separacion de las secciones del terreno a lo largo "
+                      "del eje de la via: no mayor de 20 m en tangente y, "
+                      "donde la topografia quiebra, secciones adicionales "
+                      "por lo menos cada 5 m (102.03 d., cita "
+                      "EG2013.102.03d#SECCIONES). Se aplica por analogia al "
+                      "eje del conducto, con la de los quiebres porque el "
+                      "relleno los tiene (los taludes y el borde de la "
+                      "plataforma). Con una seccion en cada quiebre las "
+                      "lineas son rectas entre secciones y el area del "
+                      "relleno, lineal: el trapecio es exacto y la "
+                      "separacion no cambia el volumen; si gobierna la parte "
+                      "del relleno sobre el terreno de un tubo, cuya seccion "
+                      "circular no es lineal, y la tabla de la memoria",
+        fuente="EG-2013 102.03 d., pag. impresa 103 (PDF 111), por analogia "
+               "(cita EG2013.102.03d#SECCIONES)",
+        reemplazado_por="Las secciones transversales del relleno en los "
+                        "planos del expediente",
+        resolucion=Libre(
+            que_lo_fija="EG-2013 102.03 d., aplicado por analogia al eje "
+                        "del conducto",
+            dominio="m, 5 a 20",
         ),
     ),
 

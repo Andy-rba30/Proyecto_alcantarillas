@@ -7,7 +7,7 @@
 > Si difieren, lo que hay que corregir es el cálculo o el registro, no
 > este archivo.
 >
-> **Sello.** Fecha de generación: 2026-12-07 · Commit del árbol de origen: `2e7d817` · Suite: 9664 passed, 36 skipped (suite rapida -m 'not lento' -n auto, Windows, Python 3.13, NORMAS_DIR si)
+> **Sello.** Fecha de generación: 2026-12-07 · Commit del árbol de origen: `be43459+cambios-sin-commit` · Suite: 9664 passed, 36 skipped (suite rapida medida sobre be43459; union sin medir)
 >
 > **Qué es una fila.** Una fórmula distinta que la corrida evaluó:
 > fase, módulo emisor (derivado del AST de `src/modulos/`, no de una
@@ -2184,7 +2184,7 @@ es lo que impide leer el índice como cobertura.
 | Fundamento | Fase | Paso | Módulo emisor |
 |---|---|---|---|
 | `F11.CANAL` | Fase 11 - Entregables | Metrado del canal excavado de entrada o de salida: volumen de corte, su disposicion en el DME y, si va revestido, la longitud de canal revestido | `M12_metrados` |
-| `F11.RELLENO` | Fase 11 - Entregables | Metrado del relleno para estructuras: la zanja y el prisma del conducto, los cimientos y el trasdos de los cabezales, compactado y en su posicion final | `M12_metrados` |
+| `F11.RELLENO` | Fase 11 - Entregables | Metrado del relleno para estructuras: la zanja y el relleno del conducto por secciones, los cimientos y el trasdos de los cabezales, compactado y en su posicion final | `M12_metrados` |
 | `F11.REVESTIMIENTO` | Fase 11 - Entregables | Metrado del revestimiento del talud de la entrada | `M12_metrados` |
 | `F4.CARTELAS` | Fase 4 - Dimensionamiento hidraulico | Hidraulica del marco con las cartelas que adopta el portico: area, perimetro mojado, tirante critico y carga, otra vez | `MD` |
 | `F6.TW_ALTO` | Fase 6 - Proteccion de entrada y salida | Proteccion aguas abajo con el tirante del receptor alto: atenuacion de la velocidad por la Figura 10.3 de HEC-14 y piedra por la Ec. (10.6) | `M6_proteccion` |

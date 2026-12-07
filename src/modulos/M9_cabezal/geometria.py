@@ -1570,7 +1570,8 @@ def predimensionar_cabezal(*, extremo: ExtremoDelConducto,
         cota_desplante=desplante, ancho_punta=punta, aleros=aleros,
         losa=losa, dimensiones=tuple(dims),
         orientacion_trafico=orientacion_trafico,
-        distancia_borde_calzada_m=distancia_borde)
+        distancia_borde_calzada_m=distancia_borde,
+        cota_relleno_retenido=coronacion - reglas["bordillo_m"])
 
 
 def _verificacion_cb(*, codigo: str, extremo: str, que: str, formula: str,

@@ -1122,6 +1122,7 @@ línea que se pueda romper.
 
 | id de la cita | Numeral | Título literal del numeral | Página | Carácter | Verificada |
 |---|---|---|---|---|---|
+| `EG2013.102.03d#SECCIONES` | 102.03 | «Requerimientos de construcción» | pág. impresa **103** · PDF 111 | exigencia | 2026-12-07 · texto |
 | `EG2013.205.12#COMPACTACION` | 205.12 c) 1 | «Compactación» | pág. impresa **193** · PDF 201 | exigencia | 2026-11-12 · texto |
 | `EG2013.205.12c1` | 205.12 c) 1. | «205.12 Criterio» | pág. impresa **193** · PDF 201 | exigencia | 2026-08-28 · texto |
 | `EG2013.208.01` | 208.01 | «Descripción» | pág. impresa **221** · PDF 229 | definicion | 2026-12-06 · texto |
@@ -1174,6 +1175,8 @@ línea que se pueda romper.
 | `EG2013.T301-01` | 301.02, Tabla 301-01 | «Tabla 301-01» | pág. impresa **238** · PDF 246 | exigencia | 2026-11-12 · texto |
 | `EG2013.T507-01` | 507.02 a), Tabla 507-01 | «Espesores Mínimos de Alcantarillas Circulares y Abovedadas» | pág. impresa **970** · PDF 978 | exigencia | 2026-11-12 · texto |
 
+> **`EG2013.102.03d#SECCIONES`** — Literal d. «Sección transversal» de la Seccion 102 (Topografia y georreferenciacion): la separacion de las secciones del terreno a lo largo del eje de la via. El metrado la aplica POR ANALOGIA a las secciones del relleno a lo largo del eje del conducto, con la de los quiebres (5 m) porque la obra los tiene (los taludes y el borde de la plataforma), y toma ademas una seccion en cada quiebre.
+
 > **`EG2013.205.12#COMPACTACION`** — Y «el 95% ... cuando se verifique la compactación de la corona del terraplén». La Seccion 502 (rellenos para estructuras) remite a estos mismos niveles (502.09(c)(1)).
 
 > **`EG2013.205.12c1`** — ES LA REMISION DE SEGUNDO NIVEL de tres de las cuatro fichas de cama y relleno: el «95 % MDS» que el expediente les atribuia no es literal de las Secciones 505, 506 ni 507 -- llega desde aqui, por remision. El valor es correcto; lo que faltaba era decir por que via llega, que es la diferencia entre una cita y una deduccion.
@@ -1200,7 +1203,7 @@ línea que se pueda romper.
 
 > **`EG2013.502.10`** — Compactado y en su posicion final: sin esponjamiento ni contraccion; el volumen del conducto y de los cabezales se descuenta.
 
-> **`EG2013.502.10#LINEAS`** — Las lineas del relleno son las del proyecto: el metrado toma las de la excavacion (zanja y cimientos) y, sobre el terreno, el prisma del conducto y el trasdos de los cabezales.
+> **`EG2013.502.10#LINEAS`** — Las lineas del relleno son las del proyecto: el metrado toma las de la excavacion (zanja y cimientos) y, sobre el terreno, el relleno del conducto hasta h_s sobre la clave sin pasar la superficie del terraplen, y el trasdos de los cabezales.
 
 > **`EG2013.503.01#ALCANCE`** — «ESTRUCTURAS DE DRENAJE» ES EL TERMINO DE ENCABEZAMIENTO y la lista que sigue es ENUNCIATIVA, no cerrada: un marco de concreto vaciado in situ es una estructura de drenaje y no esta nombrado ahi. Que si lo esta bajo esta Seccion lo prueba el 503.10 h), que le fija plazo de desencofrado a la «placa superior en alcantarillas de cajon». Por si sola esta cita NO dice que el marco se pague aqui: eso es ensamblaje del proyecto sobre las tres citas mas la ausencia de partida propia.
 
@@ -3903,7 +3906,7 @@ recomienda.
 | `F11.ENROCADO` | Fase 11 - Entregables | Metrado del enrocado de salida y del geotextil bajo el: area en planta del apron con su abocinado y volumen con el espesor que rige | **permite** | `HEC14.10.2#ANCHO`, `EG2013.603.10`, `EG2013.511.13` |
 | `F11.EXCAVACION` | Fase 11 - Entregables | Metrado de la excavacion para estructuras: la zanja del conducto y la de los cimientos de los cabezales, en volumen en su posicion original | **obliga** | `EG2013.501.09`, `EG2013.501.01#CLASES`, `EG2013.501.04#CARAS`, `EG2013.501.04#ENCOFRADO`, `EG2013.506.06#ZANJA`, `EG2013.507.05#ZANJA`, `EG2013.508.04#ZANJA`, `EG2013.506.07#ESPESOR`, `EG2013.508.05#CAMA` |
 | `F11.REEMPLAZO` | Fase 11 - Entregables | Metrado del material de reemplazo bajo el conducto que manda el estudio de suelos | **obliga** | `EG2013.502.10`, `E050.38.3` |
-| `F11.RELLENO` | Fase 11 - Entregables | Metrado del relleno para estructuras: la zanja y el prisma del conducto, los cimientos y el trasdos de los cabezales, compactado y en su posicion final | **obliga** | `EG2013.502.10`, `EG2013.502.10#LINEAS`, `EG2013.502.01` |
+| `F11.RELLENO` | Fase 11 - Entregables | Metrado del relleno para estructuras: la zanja y el relleno del conducto por secciones, los cimientos y el trasdos de los cabezales, compactado y en su posicion final | **obliga** | `EG2013.502.10`, `EG2013.502.10#LINEAS`, `EG2013.502.01`, `EG2013.102.03d#SECCIONES` |
 | `F11.REVESTIMIENTO` | Fase 11 - Entregables | Metrado del revestimiento del talud de la entrada | **recomienda** | `MC_HHD.4.1.1.3.7c#PROTECCION`, `MC_HHD.4.1.1.3.7c#REVESTIMIENTOS`, `HDS5_3ED.5.3.1#ENTRADA` |
 | `F2.LUZ` | Fase 2 - Clasificacion y periodo de retorno | Denominacion de la obra por su luz: alcantarilla o puente | **define** | `MC_HHD.4.1.1.3.1`, `MC_HHD.4.1.1.5.1`, `MP.GLOSARIO#OBRAS_DE_ARTE_MENORES`, `AASHTO_LRFD_9.1.2#BRIDGE`, `HDS5_3ED.1.2#NBIS` |
 | `F2.TR` | Fase 2 - Clasificacion y periodo de retorno | Periodo de retorno del caudal de diseno, obtenido del riesgo admisible y la vida util de la Tabla N 02 | **recomienda** | `MC_HHD.3.6` |
@@ -4233,7 +4236,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 771.
+Citas sin firma de verificación: **26** de 772.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`

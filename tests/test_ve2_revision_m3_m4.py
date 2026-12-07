@@ -380,6 +380,8 @@ def test_n2_ningun_otro_criterio_declara_positivo():
     # Y desde las losas de aproximacion (M8b), declarandolo: el largo de la
     # losa y su apoyo sobre el cabezal; una losa de largo cero no puentea nada
     # y un apoyo de cero no apoya (la reaccion no tiene donde bajar).
+    # Y desde el relleno con la geometria real, la separacion de las
+    # secciones del relleno: con cero no hay secciones que tomar.
     con_signo = sorted(k for k, c in ca.CRITERIOS.items() if c.positivo)
     assert con_signo == sorted(["borde_libre_canal_excavado_m",
                                 "capacidad_portante_adm",
@@ -388,7 +390,8 @@ def test_n2_ningun_otro_criterio_declara_positivo():
                                 "espesor_min_practico_enrocado_m",
                                 CLAVE_SATURADO,
                                 "longitud_losa_aproximacion_m",
-                                "apoyo_losa_aproximacion_m"])
+                                "apoyo_losa_aproximacion_m",
+                                "separacion_secciones_relleno_m"])
 
 
 @pytest.mark.parametrize("valor", [0, 0.0, -20.0])

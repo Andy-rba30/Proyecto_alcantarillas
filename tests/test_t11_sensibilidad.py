@@ -298,7 +298,10 @@ def test_los_juicios_del_anexo(medidas):
             # obra que declare losa portante; el juego no tiene ninguna.
             "longitud_losa_aproximacion_m", "apoyo_losa_aproximacion_m",
             "asentamiento_relleno_losa_aproximacion_m",
-            "cortante_losa_aproximacion"},
+            "cortante_losa_aproximacion",
+            # --- relleno con la geometria real --- solo lo lee el relleno
+            # 502.A, que se detiene sin la linea sobre la clave declarada.
+            "separacion_secciones_relleno_m"},
     }
 
 

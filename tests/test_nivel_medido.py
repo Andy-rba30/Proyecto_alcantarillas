@@ -332,6 +332,8 @@ DETRAS_DEL_CABEZAL = {
     "relleno_estructuras_sobre_clave_m": "M9_cabezal",
     "cama_marco": "M9_cabezal",
     "revestimiento_talud_entrada": "M9_cabezal",
+    # --- relleno con la geometria real --- las secciones del relleno.
+    "separacion_secciones_relleno_m": "M9_cabezal",
 }
 
 DE_UNA_ALTERNATIVA_NO_DE_ARCHIVO = {

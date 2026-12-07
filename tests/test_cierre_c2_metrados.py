@@ -182,14 +182,29 @@ def test_la_excavacion_del_reemplazo_a_mano():
 # Relleno para estructuras (11.9, 502.A)
 # ===========================================================================
 
-def _relleno(h_s=0.30, subrasante=103.0, **kw):
-    cab = _cabezal()
-    cab.entrada.cota_coronacion = 99.0 + 0.4 + 2.0
-    cab.salida.cota_coronacion = 98.0 + 0.4 + 2.0
+def _punto_relleno(subrasante=103.0, perfil=None, esviaje=0.0):
+    return _punto(cota_subrasante=subrasante, esviaje_grados=esviaje,
+                  opciones=SimpleNamespace(perfil_via=perfil))
+
+
+BORDILLO = 0.15                    # el de la regla de archivo del cabezal
+
+
+def _coronar(cab, entrada, salida):
+    """Coronacion de cada cabezal y el relleno que retiene, 0.15 m debajo
+    (lo que la Fase 9 pone en `cota_relleno_retenido`)."""
+    for g, c in ((cab.entrada, entrada), (cab.salida, salida)):
+        g.cota_coronacion, g.cota_relleno_retenido = c, c - BORDILLO
+    return cab
+
+
+def _relleno(h_s=0.30, subrasante=103.0, perfil=None, esviaje=0.0,
+             coronacion=(99.0 + 0.4 + 2.0, 98.0 + 0.4 + 2.0), **kw):
+    cab = _coronar(_cabezal(), *coronacion)
     ca.establecer_valor_dinamico(M12.CRITERIO_RELLENO_SOBRE_CLAVE, h_s)
     try:
         return M12.renglones_relleno_estructuras(
-            punto=_punto(cota_subrasante=subrasante),
+            punto=_punto_relleno(subrasante, perfil, esviaje),
             **_cotas(cabezal=cab, **kw))
     finally:
         ca.quitar_valor_dinamico(M12.CRITERIO_RELLENO_SOBRE_CLAVE)
@@ -198,12 +213,14 @@ def _relleno(h_s=0.30, subrasante=103.0, **kw):
 def test_sin_declarar_la_linea_sobre_la_clave_el_relleno_se_detiene():
     with pytest.raises(CriterioPendienteError):
         M12.renglones_relleno_estructuras(
-            punto=_punto(cota_subrasante=103.0), **_cotas())
+            punto=_punto_relleno(),
+            **_cotas(cabezal=_coronar(_cabezal(), 101.4, 101.0)))
 
 
 def test_relleno_del_tubo_a_mano():
     """
-    Con la subrasante alta, el tope es la clave exterior + 0.30 en toda la
+    Con la subrasante alta y los cabezales altos (el talud de cada extremo
+    no llega a cortar), el tope es la clave exterior + 0.30 en toda la
     zanja, y el relleno sube del fondo exterior una altura constante,
     Bc + 0.30 = 1.50 m (el terreno queda siempre debajo):
         zanja = W·1.50·L_zanja - A_ext·L_zanja
@@ -214,11 +231,11 @@ def test_relleno_del_tubo_a_mano():
         trasdos     1.5·(1.8·(101.4 - 100.0) - (A_ext - segmento))
     El fondo exterior en el borde del talon es 99.80 - 0.01·1.8.
     """
-    r = _relleno()
+    r = _relleno(coronacion=(101.4, 101.0))
     (renglon,) = r
     partes = dict(renglon.desglose)
     zanja = (BC + 0.60) * (BC + 0.30) * L_Z - A_EXT * L_Z
-    assert partes["zanja y prisma del conducto"] == pytest.approx(zanja,
+    assert partes[M12.PARTE_RELLENO_CONDUCTO] == pytest.approx(zanja,
                                                                   abs=TOL)
     bajo = _segmento(100.0 - (SOLERA_E - T - 0.01 * X_A))
     cim = 5.40 - (3.0 * 0.4 * 1.8 + 1.8 * 0.3 * 0.6 + bajo * 1.5)
@@ -235,11 +252,11 @@ def test_relleno_del_tubo_a_mano():
 def test_la_subrasante_corta_el_prisma_y_nunca_baja_de_la_clave():
     """Con la subrasante a 101.1 msnm el tope es min(clave + 0.30, 101.1),
     que corta el prisma; con h_s = 0 el tope es la clave misma."""
-    alto = dict(_relleno()[0].desglose)["zanja y prisma del conducto"]
+    alto = dict(_relleno()[0].desglose)[M12.PARTE_RELLENO_CONDUCTO]
     cortado = dict(_relleno(subrasante=101.1)[0].desglose)[
-        "zanja y prisma del conducto"]
+        M12.PARTE_RELLENO_CONDUCTO]
     assert cortado < alto
-    a_ras = dict(_relleno(h_s=0.0)[0].desglose)["zanja y prisma del conducto"]
+    a_ras = dict(_relleno(h_s=0.0)[0].desglose)[M12.PARTE_RELLENO_CONDUCTO]
     assert a_ras == pytest.approx(
         (BC + 0.60) * BC * L_Z - A_EXT * L_Z, abs=TOL)
 

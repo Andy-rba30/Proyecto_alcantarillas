@@ -727,8 +727,9 @@ def test_h2_guardia_el_valor_de_archivo_de_todos_los_criterios_sigue_pasando():
     # 'lectura_talud_referencial_corte'; 193 con las losas de aproximacion
     # (M8b): 'longitud_losa_aproximacion_m', 'espesor_losa_aproximacion',
     # 'apoyo_losa_aproximacion_m', 'asentamiento_relleno_losa_aproximacion_m'
-    # y 'cortante_losa_aproximacion'.
-    assert len(ca.CRITERIOS) == 193 and barridos > 100, (len(ca.CRITERIOS),
+    # y 'cortante_losa_aproximacion'; 194 con el relleno con la geometria
+    # real: 'separacion_secciones_relleno_m'.
+    assert len(ca.CRITERIOS) == 194 and barridos > 100, (len(ca.CRITERIOS),
                                                           barridos)
 
 

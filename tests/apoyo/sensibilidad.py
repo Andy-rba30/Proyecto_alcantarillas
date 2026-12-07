@@ -587,6 +587,15 @@ NO_LEIDO_PORQUE: Dict[Tuple[str, str], str] = {
         "mide `tests/test_MC_canales.py`)")
        for clave in ("borde_libre_canal_excavado_m",
                      "lectura_talud_referencial_corte")},
+    # --- relleno con la geometria real --- la separacion de las secciones
+    # del relleno 502.A: solo la lee el renglon del relleno (M12, paso 11.9),
+    # que antes se detiene sin 'relleno_estructuras_sobre_clave_m' [A], y el
+    # juego no lo declara.
+    ("separacion_secciones_relleno_m", "juego"): (
+        "sólo lo lee el metrado del relleno para estructuras (M12, paso "
+        "11.9), que se detiene antes sin "
+        "'relleno_estructuras_sobre_clave_m' [A], y el juego no lo declara "
+        "(lo mide `tests/test_relleno_geometria_real.py`)"),
 }
 
 

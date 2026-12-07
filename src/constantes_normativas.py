@@ -2255,6 +2255,16 @@ ESPESOR_MIN_CAMA_EG2013_M = {
 # dimensiones de la estructura» (EG2013.501.04#CARAS): cero.
 SOBREANCHO_MAX_ENCOFRADO_EG2013_M = 0.45
 
+# --- relleno con la geometria real --- La separacion de las secciones
+# transversales del terreno a lo largo del eje (102.03 d., pag. impresa 103;
+# cita EG2013.102.03d#SECCIONES): no mayor de 20 m en tangente y de 10 m en
+# curva, y «en caso de quiebres en la topografía», secciones adicionales «por
+# lo menos cada 5 m». El metrado del relleno aplica la de los quiebres por
+# analogia ('separacion_secciones_relleno_m' [N→]).
+SEPARACION_SECCIONES_TANGENTE_EG2013_M = 20.0
+SEPARACION_SECCIONES_QUIEBRES_EG2013_M = 5.0
+CITA_SEPARACION_SECCIONES_EG2013 = "EG2013.102.03d#SECCIONES"
+
 # Las partidas de pago, con su texto literal (501.10, 503.13, 504.11, 506.15,
 # 507.13, 508.12, 511.14) y la unidad de su medicion.
 UNIDAD_M = "m"

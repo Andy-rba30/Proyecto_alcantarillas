@@ -71,6 +71,7 @@ el metrado las necesita (cada paso las repite en su nota):
 
 from __future__ import annotations
 
+import bisect
 import math
 from collections import OrderedDict
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
@@ -82,6 +83,7 @@ from src.constantes_normativas import (
     ANCHO_ZANJA_EG2013, CITA_LONGITUD_TUBERIA_EG2013, CITA_PESO_BARRA_EG2013,
     CITA_SEPARACION_TUBOS_EG2013,
     CLASE_CONCRETO_CICLOPEO_EG2013, CLASES_CONCRETO_EG2013_MPA,
+    CITA_SEPARACION_SECCIONES_EG2013,
     CLASES_CONCRETO_REFORZADO_EG2013, ESPESOR_MIN_CAMA_EG2013_M,
     HEC14_APRON_ABOCINADO_POR_LONGITUD, HEC14_APRON_ANCHO_EN_LA_BOCA_EN_D,
     PARTIDA_ACERO_EG2013, PARTIDA_CONCRETO_EG2013, PARTIDA_EXCAVACION_EG2013,
@@ -92,7 +94,8 @@ from src.constantes_normativas import (
     REGLA_ZANJA_EXTERIOR_MAS, SIMBOLOS_SUCS,
     SIN_PARTIDA_ENROCADO_SALIDA_EG2013, UNIDAD_KG, UNIDAD_M, UNIDAD_M2,
     UNIDAD_M3)
-from src.dominios import MILIMETROS_POR_METRO
+from src.dominios import MILIMETROS_POR_METRO, PORCENTAJE_POR_UNIDAD
+from src.modulos.M7_geometria import factor_esviaje
 from src.modulos.M9_cabezal import TIPO_GRAVEDAD
 from src.modelos import SECCION_ALERO, SECCION_ALERO_MITAD  # --- VE-6 ---
 from src.modelos import ELEMENTO_ZAPATA_ALEROS  # --- VE-7 ---
@@ -118,6 +121,8 @@ CRITERIO_RELLENO_SOBRE_CLAVE = "relleno_estructuras_sobre_clave_m"
 CRITERIO_CAMA_MARCO = "cama_marco"
 CRITERIO_REVESTIMIENTO_ENTRADA = "revestimiento_talud_entrada"
 CRITERIO_TALUD_TERRAPLEN = "talud_terraplen"
+# --- relleno con la geometria real ---
+CRITERIO_SEPARACION_SECCIONES = "separacion_secciones_relleno_m"
 DATO_ESPESOR_REEMPLAZO = "espesor_reemplazo_bajo_alcantarilla_m"
 DATO_SOBREANCHO_REEMPLAZO = "sobreancho_reemplazo_bajo_alcantarilla_m"
 CITA_CAMA_MARCO = "EG2013.506.07#ESPESOR"
@@ -1594,46 +1599,278 @@ def reemplazo_bajo_el_conducto() -> Tuple[float, float]:
             ds.valor(DATO_SOBREANCHO_REEMPLAZO))
 
 
-def renglones_relleno_estructuras(*, punto, material, seccion, celdas: int,
-                                  espesor: float, cabezal,
-                                  cota_solera_entrada: float,
-                                  cota_solera_salida: float
-                                  ) -> Tuple[RenglonDeMetrado, ...]:
-    """
-    El relleno para estructuras (EG-2013 502.A): metro cubico de material
-    compactado en su posicion final, sin los volumenes de las estructuras y
-    sin rellenos fuera de las lineas del proyecto (502.10). Las lineas son
-    las de la excavacion (paso 11.2 y 11.3) y, sobre el terreno, el prisma
-    del conducto y el trasdos de los cabezales:
+# ===========================================================================
+# --- relleno con la geometria real --- El relleno del conducto seccion por
+# seccion: el fondo y la clave con la pendiente, la superficie del terraplen
+# (subrasante bajo la plataforma, el talud hacia cada cabezal) y el terreno.
+# ===========================================================================
 
-        zanja    W·∫(max(terreno, tope) - fondo) dx - A_ext·L_zanja,
-                 tope = max(min(clave + h_s, subrasante), clave)
-        cimientos   excavacion de zapatas y aleros - lo que la estructura
-                    ocupa bajo el terreno (zapatas, fustes, conducto sobre
-                    el talon); el dentellon llena su propia excavacion
-        trasdos  talon·L_c·(coronacion - terreno) - conducto sobre el
-                 terreno, sobre el talon
-        caja     el anillo del sobreancho alrededor de la caja de entrada
+# La parte del renglon 502.A que es la zanja y el relleno del conducto.
+PARTE_RELLENO_CONDUCTO = "zanja y relleno del conducto"
 
-    h_s es 'relleno_estructuras_sobre_clave_m' [A]: la linea del proyecto
-    sobre la clave; lo que queda encima es terraplen de la via (Seccion 205)
-    y no se mide aqui.
+
+class Polilinea(NamedTuple):
     """
-    if cabezal.longitud_metrado is None:
+    Una cota z(x) lineal a trozos a lo largo del eje del conducto, por sus
+    vertices (x estrictamente creciente, m desde la cara exterior del muro
+    de entrada). Fuera de ellos sigue con la cota del vertice extremo.
+    """
+
+    xs: Tuple[float, ...]
+    zs: Tuple[float, ...]
+
+    def en(self, x: float) -> float:
+        xs, zs = self.xs, self.zs
+        if x <= xs[0]:
+            return zs[0]
+        if x >= xs[-1]:
+            return zs[-1]
+        i = bisect.bisect_right(xs, x) - 1
+        x0, x1 = xs[i], xs[i + 1]
+        return zs[i] + (zs[i + 1] - zs[i]) * (x - x0) / (x1 - x0)
+
+
+def _recta(x0: float, z0: float, pendiente: float,
+           longitud: float) -> Polilinea:
+    """La recta z = z0 + pendiente·(x - x0), por sus valores en 0 y L (una
+    recta no tiene quiebres: dos vertices la dan entera en [0, L])."""
+    return Polilinea(xs=(0.0, longitud),
+                     zs=(z0 - pendiente * x0,
+                         z0 + pendiente * (longitud - x0)))
+
+
+def _coronacion(g) -> float:
+    """La coronacion del cabezal, msnm: la de la Fase 9 o, si no la trae,
+    desplante + zapata + pantalla."""
+    return (g.cota_coronacion if g.cota_coronacion is not None
+            else g.cota_desplante + g.espesor_zapata + g.H)
+
+
+def _relleno_retenido(g, punto) -> float:
+    """La superficie del relleno que el cabezal retiene contra su trasdos,
+    msnm (`GeometriaCabezal.cota_relleno_retenido`: coronacion - bordillo)."""
+    if g.cota_relleno_retenido is None:
         raise DatoFaltanteError(
-            "longitud_metrado", id_punto=punto.id,
+            "cota_relleno_retenido", id_punto=punto.id,
+            detalle=f"el cabezal de {g.extremo} no trae la superficie del "
+                    "relleno que retiene (coronacion - bordillo): sin ella "
+                    "no se sabe donde arranca el talud del terraplen")
+    return g.cota_relleno_retenido
+
+
+class SuperficieDelTerraplen(NamedTuple):
+    """La superficie del terraplen de la via sobre el eje del conducto (ver
+    `superficie_del_terraplen`)."""
+
+    subrasante: Polilinea
+    talud_entrada: Polilinea
+    talud_salida: Polilinea
+    procedencia_subrasante: str
+    procedencia_subrasante_valor: str
+    talud: float                  # H:V
+    factor_esviaje: float         # 1/cos(esviaje)
+    relleno_entrada: float        # msnm - coronacion - bordillo, entrada
+    relleno_salida: float         # msnm - en la salida
+
+    def en(self, x: float) -> float:
+        """La cota de la superficie en x: la mas baja de las tres lineas."""
+        return min(self.subrasante.en(x), self.talud_entrada.en(x),
+                   self.talud_salida.en(x))
+
+
+def superficie_del_terraplen(*, punto, cabezal) -> SuperficieDelTerraplen:
+    """
+    La superficie del terraplen de la via a lo largo del eje del conducto,
+    msnm: la linea sobre la que el relleno para estructuras ya es terraplen.
+
+      subrasante   bajo la plataforma. Con el perfil de la via declarado
+                   (`perfil_via_sobre_conducto`, pares (s, rasante) con s
+                   desde la boca de entrada), la rasante del perfil menos el
+                   paquete del punto (rasante - subrasante del cruce), con s
+                   = x; fuera de los puntos del perfil sigue con el extremo.
+                   Sin perfil, la subrasante del cruce en todo el largo.
+      taludes      desde el relleno que retiene cada cabezal (coronacion
+                   menos el bordillo de la regla del cabezal, Fase 9),
+                   contra su trasdos, sube el talud del terraplen: 1 m cada
+                   talud·k m a lo largo del conducto, con k = 1/cos(esviaje)
+                   (la misma convencion que da la longitud entre cabezales,
+                   M9 paso 9.0.5).
+
+    La superficie es la mas baja de las tres: bajo la plataforma manda la
+    subrasante; hacia los extremos, el talud. Es la seccion transversal del
+    cruce superpuesta al conducto, como la lee 7.B (HDS-5 3a ed., num. 2.2.4
+    b.), con la linea del relleno que fija EG-2013 502.10.
+    """
+    L = cabezal.longitud_metrado
+    # La guarda de `zanja_del_conducto`: sin la longitud entre cabezales
+    # (Fase 9 sin cerrar) los taludes no tienen donde arrancar.
+    if L is None:
+        raise DatoFaltanteError(
+            "longitud_metrado", id_punto=cabezal.id_punto,
             detalle="sin la longitud entre cabezales no se ubican los "
-                    "talones entre los que corre la zanja")
-    h_s = ca.valor(CRITERIO_RELLENO_SOBRE_CLAVE)
+                    "trasdos desde los que sube el talud del terraplen (" +
+                    (cabezal.motivo_sin_longitud or "sin motivo") + ")")
     subrasante = punto.exigir("cota_subrasante")
-    s = ca.valor_si_declarado(CRITERIO_SOBREANCHO)
-    s = 0.0 if s is None else s
-    z = zanja_del_conducto(material=material, seccion=seccion, celdas=celdas,
-                           espesor=espesor, cabezal=cabezal,
-                           cota_solera_entrada=cota_solera_entrada,
-                           cota_solera_salida=cota_solera_salida)
-    c = z.canto_exterior
-    L = z.L_zanja
+    perfil = punto.opciones.perfil_via
+    if perfil is not None and perfil.puntos:
+        e_paq = punto.cota_rasante - subrasante
+        xs = tuple(s for s, _z in perfil.puntos)
+        zs = tuple(z - e_paq for _s, z in perfil.puntos)
+        linea = Polilinea(xs=xs, zs=zs)
+        procedencia = (
+            f"perfil de la via ('perfil_via_sobre_conducto', "
+            f"{len(xs)} puntos de s = {xs[0]:.2f} a {xs[-1]:.2f} m desde la "
+            f"boca de entrada) menos el paquete del punto ({e_paq:.3f} m); "
+            "fuera del perfil, la cota de su extremo")
+        valor = f"{min(zs):.3f} a {max(zs):.3f}"
+    else:
+        linea = Polilinea(xs=(0.0, L), zs=(subrasante, subrasante))
+        procedencia = ("columna cota_subrasante del CSV, la del cruce, en "
+                       "todo el largo: la obra no declara el perfil de la "
+                       "via")
+        valor = f"{subrasante:.3f}"
+    talud = ca.valor(CRITERIO_TALUD_TERRAPLEN)
+    k = factor_esviaje(punto)
+    ent, sal = cabezal.entrada, cabezal.salida
+    rel_e, rel_s = (_relleno_retenido(g, punto) for g in (ent, sal))
+    pendiente = 1.0 / (talud * k)
+    return SuperficieDelTerraplen(
+        subrasante=linea,
+        talud_entrada=_recta(ent.espesor_base_muro, rel_e, pendiente, L),
+        talud_salida=_recta(L - sal.espesor_base_muro, rel_s, -pendiente, L),
+        procedencia_subrasante=procedencia,
+        procedencia_subrasante_valor=valor, talud=talud, factor_esviaje=k,
+        relleno_entrada=rel_e, relleno_salida=rel_s)
+
+
+def secciones_del_relleno(lineas: Sequence[Polilinea], x_a: float,
+                          x_b: float, separacion: float
+                          ) -> Tuple[float, ...]:
+    """
+    Las abscisas de las secciones del relleno entre los bordes de los
+    talones, m: cada `separacion` desde x_a, los vertices de cada linea y,
+    entre dos de esas abscisas (donde todas las lineas son rectas), el cruce
+    de cada par de lineas. Con ellas todo min y max de las lineas es lineal
+    entre dos secciones consecutivas y el trapecio integra sin error
+    (EG-2013 102.03 d.: secciones adicionales en los quiebres).
+    """
+    base = {x_a, x_b}
+    n = int(math.floor((x_b - x_a) / separacion))
+    for i in range(1, n + 1):
+        x = x_a + i * separacion
+        if x < x_b - TOL_UMBRAL_NORMATIVO:
+            base.add(x)
+    for linea in lineas:
+        base.update(x for x in linea.xs if x_a < x < x_b)
+    xs = sorted(base)
+    cruces = set()
+    for x0, x1 in zip(xs, xs[1:]):
+        v0 = [linea.en(x0) for linea in lineas]
+        v1 = [linea.en(x1) for linea in lineas]
+        for i in range(len(lineas)):
+            for j in range(i + 1, len(lineas)):
+                d0, d1 = v0[i] - v0[j], v1[i] - v1[j]
+                if d0 * d1 < 0:
+                    cruces.add(x0 + (x1 - x0) * d0 / (d0 - d1))
+    todas = sorted(base | cruces)
+    unicas = [todas[0]]
+    for x in todas[1:]:
+        if x - unicas[-1] > TOL_UMBRAL_NORMATIVO:
+            unicas.append(x)
+    return tuple(unicas)
+
+
+class RellenoPorSecciones(NamedTuple):
+    """El relleno del conducto por secciones (ver
+    `relleno_del_conducto_por_secciones`)."""
+
+    xs: Tuple[float, ...]             # m - abscisas de las secciones
+    areas: Tuple[float, ...]          # m2 - area de relleno en cada una
+    volumen: float                    # m3 - trapecio sobre todas
+    volumen_sobre_terreno: float      # m3 - la parte sobre el terreno
+    tabla: str                        # las secciones cada Δ, para la memoria
+
+
+def relleno_del_conducto_por_secciones(*, zanja, superficie, h_s: float,
+                                       separacion: float, seccion,
+                                       espesor: float, celdas: int
+                                       ) -> RellenoPorSecciones:
+    """
+    El relleno para estructuras de la zanja y del conducto, m3 (EG-2013
+    502.10), integrado a lo largo del eje con la regla del trapecio (area
+    media entre secciones) sobre las secciones de `secciones_del_relleno`
+    (102.03 d., por analogia). En cada seccion x:
+
+        A(x)  = W·(max(terreno, tope) - fondo) - A_ext
+        tope  = max(min(clave + h_s, superficie), clave)
+
+    con el fondo exterior y la clave siguiendo la pendiente del conducto, el
+    terreno lineal entre los pies de los cabezales y la superficie del
+    terraplen de `superficie_del_terraplen`. Debajo del tope, la zanja y el
+    relleno sobre el terreno; encima, terraplen de la via. La parte sobre el
+    terreno natural,
+
+        A_sobre(x) = W·(max(terreno, tope) - max(terreno, fondo))
+                     - (A_ext - area del conducto bajo el terreno),
+
+    es la que el corredor de la via mide dentro de su terraplen. A(x) es
+    lineal entre dos secciones (el trapecio es exacto); A_sobre no lo es en
+    un tubo, y ahi la separacion gobierna.
+    """
+    z = zanja
+    c, W, A_ext = z.canto_exterior, z.W, z.area_exterior
+    x_a, x_b = z.x_a, z.x_a + z.L_zanja
+    terreno = Polilinea(xs=(x_a, x_b), zs=(z.terreno_a, z.terreno_b))
+    fondo = Polilinea(xs=(x_a, x_b), zs=(z.fondo_a, z.fondo_b))
+    clave = Polilinea(xs=fondo.xs, zs=tuple(f + c for f in fondo.zs))
+    sobre = Polilinea(xs=fondo.xs, zs=tuple(f + c + h_s for f in fondo.zs))
+    lineas = (terreno, fondo, clave, sobre, superficie.subrasante,
+              superficie.talud_entrada, superficie.talud_salida)
+    xs = secciones_del_relleno(lineas, x_a, x_b, separacion)
+
+    def _tope(x: float) -> float:
+        k = clave.en(x)
+        return max(min(k + h_s, superficie.en(x)), k)
+
+    def _area(x: float) -> float:
+        return W * (max(terreno.en(x), _tope(x)) - fondo.en(x)) - A_ext
+
+    def _area_sobre(x: float) -> float:
+        t, f = terreno.en(x), fondo.en(x)
+        bajo = area_del_conducto_bajo(seccion, espesor, celdas, t - f)
+        return (W * max(0.0, max(t, _tope(x)) - max(t, f))
+                - (A_ext - bajo))
+
+    def _trapecio(valores: Sequence[float]) -> float:
+        return sum((a0 + a1) / 2 * (x1 - x0) for x0, x1, a0, a1
+                   in zip(xs, xs[1:], valores, valores[1:]))
+
+    areas = tuple(_area(x) for x in xs)
+    sobre_terreno = _trapecio([_area_sobre(x) for x in xs])
+    n = int(math.floor(z.L_zanja / separacion))
+    cada = [x_a + i * separacion for i in range(n + 1)
+            if x_a + i * separacion < x_b - TOL_UMBRAL_NORMATIVO] + [x_b]
+    tabla = "; ".join(f"{x:.2f}: {_tope(x):.3f} / {_area(x):.3f}"
+                      for x in cada)
+    return RellenoPorSecciones(xs=xs, areas=areas, volumen=_trapecio(areas),
+                               volumen_sobre_terreno=sobre_terreno,
+                               tabla=tabla)
+
+
+def relleno_del_conducto_en_prisma(*, zanja, h_s: float,
+                                   subrasante: float) -> float:
+    """
+    La COMPROBACION del relleno del conducto, m3 (EG-2013 502.10): el prisma
+    del cierre C2, con la subrasante del cruce en todo el largo y sin el
+    talud,
+
+        W·∫(max(terreno, tope) - fondo) dx - A_ext·L_zanja,
+        tope = max(min(clave + h_s, subrasante), clave),
+
+    integrado exacto entre los cruces de sus lineas.
+    """
+    z = zanja
+    c, L = z.canto_exterior, z.L_zanja
 
     def _lineal(a: float, b: float):
         return lambda u: a + (b - a) * u / L if L > 0 else a
@@ -1650,19 +1887,107 @@ def renglones_relleno_estructuras(*, punto, material, seccion, celdas: int,
                 (z.fondo_a + c, z.fondo_b + c),
                 (z.fondo_a + c + h_s, z.fondo_b + c + h_s),
                 (subrasante, subrasante))
-    V_zanja = (z.W * _integral_lineal_a_trozos(altura, extremos, L)
-               - z.area_exterior * L)
-    partes: List[Tuple[str, float]] = [("zanja y prisma del conducto",
-                                        V_zanja)]
+    return (z.W * _integral_lineal_a_trozos(altura, extremos, L)
+            - z.area_exterior * L)
+
+
+def renglones_relleno_estructuras(*, punto, material, seccion, celdas: int,
+                                  espesor: float, cabezal,
+                                  cota_solera_entrada: float,
+                                  cota_solera_salida: float
+                                  ) -> Tuple[RenglonDeMetrado, ...]:
+    """
+    El relleno para estructuras (EG-2013 502.A): metro cubico de material
+    compactado en su posicion final, sin los volumenes de las estructuras y
+    sin rellenos fuera de las lineas del proyecto (502.10). Las lineas son
+    las de la excavacion (paso 11.2 y 11.3) y, sobre el terreno, el relleno
+    del conducto y el trasdos de los cabezales:
+
+        zanja    Σ (A_i + A_i+1)/2·(x_i+1 - x_i) sobre las secciones de
+                 `secciones_del_relleno` (cada 'separacion_secciones_
+                 relleno_m' [N→] y en cada quiebre), con
+                 A(x) = W·(max(terreno, tope) - fondo) - A_ext,
+                 tope = max(min(clave + h_s, superficie), clave) y la
+                 superficie del terraplen de `superficie_del_terraplen`
+                 (subrasante bajo la plataforma, talud hacia los cabezales).
+                 El prisma del cierre C2 (subrasante del cruce en todo el
+                 largo, sin talud) queda como comprobacion en la memoria
+        cimientos   excavacion de zapatas y aleros - lo que la estructura
+                    ocupa bajo el terreno (zapatas, fustes, conducto sobre
+                    el talon); el dentellon llena su propia excavacion
+        trasdos  talon·L_c·(coronacion - terreno) - conducto sobre el
+                 terreno, sobre el talon
+        caja     el anillo del sobreancho alrededor de la caja de entrada
+
+    h_s es 'relleno_estructuras_sobre_clave_m' [A]: la linea del proyecto
+    sobre la clave; lo que queda encima es terraplen de la via (Seccion 205,
+    el corredor) y no se mide aqui. La parte de este relleno que queda sobre
+    el terreno natural la mide tambien el corredor dentro de su terraplen:
+    la memoria la da aparte para que el metrado de la via la descuente.
+    """
+    if cabezal.longitud_metrado is None:
+        raise DatoFaltanteError(
+            "longitud_metrado", id_punto=punto.id,
+            detalle="sin la longitud entre cabezales no se ubican los "
+                    "talones entre los que corre la zanja")
+    h_s = ca.valor(CRITERIO_RELLENO_SOBRE_CLAVE)
+    delta = ca.valor(CRITERIO_SEPARACION_SECCIONES)
+    s = ca.valor_si_declarado(CRITERIO_SOBREANCHO)
+    s = 0.0 if s is None else s
+    z = zanja_del_conducto(material=material, seccion=seccion, celdas=celdas,
+                           espesor=espesor, cabezal=cabezal,
+                           cota_solera_entrada=cota_solera_entrada,
+                           cota_solera_salida=cota_solera_salida)
+    sup = superficie_del_terraplen(punto=punto, cabezal=cabezal)
+    real = relleno_del_conducto_por_secciones(
+        zanja=z, superficie=sup, h_s=h_s, separacion=delta, seccion=seccion,
+        espesor=espesor, celdas=celdas)
+    V_prisma = relleno_del_conducto_en_prisma(
+        zanja=z, h_s=h_s, subrasante=punto.exigir("cota_subrasante"))
+    V_zanja = real.volumen
+    diferencia = (PORCENTAJE_POR_UNIDAD * (V_zanja - V_prisma) / V_prisma
+                  if V_prisma > TOL_UMBRAL_NORMATIVO else 0.0)
+    partes: List[Tuple[str, float]] = [(PARTE_RELLENO_CONDUCTO, V_zanja)]
     sust = [_m("W", z.W, "m", z.regla_ancho),
             _m("h_s", h_s, "m", f"'{CRITERIO_RELLENO_SOBRE_CLAVE}' [A]"),
-            _m("subrasante", subrasante, "msnm", "columna cota_subrasante "
-               "(tope del prisma)"),
+            _m("Δ", delta, "m", f"'{CRITERIO_SEPARACION_SECCIONES}' [N→] "
+               "(EG-2013 102.03 d., por analogia): separacion maxima de las "
+               "secciones"),
+            _m("terreno", f"{z.terreno_a:.3f} → {z.terreno_b:.3f}", "msnm",
+               "lineal entre los pies de los dos cabezales (Fase 9): la app "
+               "no tiene perfil del terreno a lo largo del conducto y lo "
+               "INTERPOLA LINEALMENTE"),
+            _m("subrasante", sup.procedencia_subrasante_valor, "msnm",
+               sup.procedencia_subrasante),
+            _m("talud / k", f"{sup.talud:g} / {sup.factor_esviaje:.4f}",
+               "H:V / -", f"'{CRITERIO_TALUD_TERRAPLEN}' [A] y factor de "
+               "esviaje (7.B.2): el talud baja 1 m cada talud·k m a lo largo "
+               "del conducto"),
+            _m("relleno retenido e / s",
+               f"{sup.relleno_entrada:.3f} / {sup.relleno_salida:.3f}",
+               "msnm", "coronacion de cada cabezal menos el bordillo "
+               "(Fase 9, `cota_relleno_retenido`), contra su trasdos: de "
+               "ahi sube el talud del terraplen (la convencion de la "
+               "longitud entre cabezales, 9.0.5)"),
             _m("A_ext", z.area_exterior, "m2", "seccion exterior del "
                "conducto (se descuenta)"),
-            _m("L_zanja", L, "m", "entre los bordes de los talones"),
-            _m("V_zanja", V_zanja, "m3", "zanja hasta el terreno y prisma "
-               "sobre el hasta el tope")]
+            _m("L_zanja", z.L_zanja, "m", "entre los bordes de los talones"),
+            _m("secciones", len(real.xs), "-",
+               f"cada {delta:g} m desde el borde del talon de entrada y en "
+               "cada quiebre (talud, perfil de la via, cruce de lineas)"),
+            _m("x: tope / A", real.tabla, "m: msnm / m2",
+               "las secciones cada Δ (x desde la cara exterior del muro de "
+               "entrada)"),
+            _m("V_zanja", V_zanja, "m3", "por secciones con la geometria "
+               "real: Σ (A_i + A_i+1)/2·(x_i+1 - x_i)"),
+            _m("V_sobre_terreno", real.volumen_sobre_terreno, "m3",
+               "parte del V_zanja sobre el terreno natural: el corredor de "
+               "la via la cuenta en su terraplen si no la descuenta"),
+            _m("V_prisma", V_prisma, "m3", "comprobacion: el prisma con la "
+               "subrasante del cruce en todo el largo y sin el talud"),
+            _m("diferencia", diferencia, "%", "(V_zanja - V_prisma) / "
+               "V_prisma")]
+    V_tras_total = 0.0
     for extremo, g in _extremos(cabezal):
         fondo_g = (z.fondo_a if g is cabezal.entrada else z.fondo_b)
         pie = _pie(g)
@@ -1687,10 +2012,10 @@ def renglones_relleno_estructuras(*, punto, material, seccion, celdas: int,
                                  + a.espesor * b
                                  + k * (b * h_media - b * b / 2))
         V_cim = max(0.0, excav - estructura)
-        cota_coronacion = (g.cota_coronacion if g.cota_coronacion is not None
-                           else g.cota_desplante + g.espesor_zapata + g.H)
+        cota_coronacion = _coronacion(g)
         V_tras = max(0.0, talon * (g.longitud * max(0.0, cota_coronacion - pie)
                                    - (z.area_exterior - bajo)))
+        V_tras_total += V_tras
         partes.append((f"cimientos del cabezal de {extremo}", V_cim))
         partes.append((f"trasdos del cabezal de {extremo}", V_tras))
         sust.append(_m(f"cimientos / trasdos ({extremo})",
@@ -1707,36 +2032,66 @@ def renglones_relleno_estructuras(*, punto, material, seccion, celdas: int,
                   - (a_i + 2 * e) * (l_i + 2 * e)) * D
         partes.append(("alrededor de la caja de entrada", V_caja))
     V = sum(v for _p, v in partes)
+    V_prisma_total = V - V_zanja + V_prisma
+    V_sobre = real.volumen_sobre_terreno + V_tras_total
     codigo, texto = PARTIDA_RELLENO_EG2013
     p = paso(
         "F11.RELLENO", codigo=CODIGO_RELLENO,
-        que="Metrado del relleno para estructuras: la zanja y el prisma del "
-            "conducto, los cimientos y el trasdos de los cabezales",
-        formula=("V = W·∫(max(terreno, tope) - fondo)dx - A_ext·L_zanja "
+        que="Metrado del relleno para estructuras: la zanja y el relleno del "
+            "conducto por secciones con la geometria real, los cimientos y "
+            "el trasdos de los cabezales",
+        formula=("V = Σ (A_i + A_i+1)/2·(x_i+1 - x_i) "
                  "+ Σ(excavacion de cimientos - estructura bajo el terreno) "
                  "+ Σ talon·(L_c·(coronacion - terreno) - conducto sobre el "
-                 "terreno);  tope = max(min(clave + h_s, subrasante), clave)"),
+                 "terreno);  A(x) = W·(max(terreno, tope) - fondo) - A_ext, "
+                 "tope = max(min(clave + h_s, superficie), clave), "
+                 "superficie = min(subrasante(x), talud de entrada(x), "
+                 "talud de salida(x))"),
         formula_cita_id="EG2013.502.10",
         sustitucion=tuple(sust) + tuple(
-            _m(parte, v, "m3", "parte del relleno") for parte, v in partes),
+            _m(parte, v, "m3", "parte del relleno") for parte, v in partes)
+        + (_m("V con el prisma", V_prisma_total, "m3", "comprobacion: el "
+              "mismo renglon con el prisma en lugar de las secciones"),
+           _m("V sobre el terreno", V_sobre, "m3", "relleno del conducto "
+              "sobre el terreno natural mas el trasdos de los cabezales: "
+              "queda dentro del terraplen que mide el corredor de la via")),
         resultado=_m("V", V, "m3", f"partida {codigo}, compactado en su "
                      "posicion final"),
         veredicto=_sin_veredicto("metrado: no se contrasta"),
-        citas_textuales=("EG2013.502.10", "EG2013.502.01"),
+        citas_textuales=("EG2013.502.10", "EG2013.502.01",
+                         CITA_SEPARACION_SECCIONES_EG2013),
         nota_del_proyecto=(
             "Las lineas del relleno son las de la excavacion (zanja de su "
             "Seccion, cimientos con su sobreancho) y, sobre el terreno, el "
-            "prisma del conducto con el ancho de la zanja hasta h_s sobre la "
-            "clave sin pasar la subrasante, y el trasdos de cada cabezal "
-            "sobre su talon hasta la coronacion. Lo que queda fuera es "
-            "terraplen de la via (Seccion 205) y no se mide aqui (502.10: no "
-            "hay medida fuera de las lineas del proyecto). Bajo el fondo "
+            "relleno del conducto con el ancho de la zanja hasta h_s sobre la "
+            "clave sin pasar la superficie del terraplen, y el trasdos de "
+            "cada cabezal sobre su talon hasta la coronacion. "
+            "GEOMETRIA REAL, SECCION POR SECCION: el fondo y la clave siguen "
+            "la pendiente del conducto; la superficie del terraplen es, bajo "
+            "la plataforma, la subrasante ("
+            + sup.procedencia_subrasante + ") y, hacia cada extremo, el "
+            "talud que sube desde el relleno retenido por el cabezal; el "
+            "terreno se INTERPOLA LINEALMENTE entre los pies de los dos "
+            "cabezales porque la app no tiene perfil del terreno a lo largo "
+            "del conducto (la cota del terreno en el eje no entra: es un solo "
+            "punto, y su relacion con el fondo del cauce no se declara). "
+            f"Secciones cada {delta:g} m y en cada quiebre: con ellas las "
+            "lineas son rectas entre secciones y el trapecio es exacto. "
+            f"Comprobacion: con el prisma (subrasante del cruce en todo el "
+            f"largo, sin talud) la zanja daria {V_prisma:.3f} m3, "
+            f"{diferencia:+.2f} % frente a las secciones. "
+            "LIMITE CON EL TERRAPLEN DE LA VIA: lo que queda sobre el tope "
+            "es terraplen del corredor (Seccion 205, el corredor de Civil "
+            "3D) y no se mide aqui (502.10: no hay medida fuera de las "
+            "lineas del proyecto). Pero el corredor mide su terraplen entre "
+            "el terreno natural y la subrasante, y ahi dentro quedan "
+            f"{V_sobre:.3f} m3 de este relleno (la parte sobre el terreno y "
+            "el trasdos), ademas del concreto de la obra sobre el terreno: "
+            "Metrados y presupuesto los descuenta del terraplen para no "
+            "medirlos dos veces. Bajo el fondo "
             "exterior del conducto van la cama o el solado y el reemplazo, "
-            "con su partida. El terreno y el fondo varian linealmente entre "
-            "los pies de los cabezales, y la subrasante es la del eje en el "
-            "punto, constante a lo largo del conducto; el conducto bajo el "
-            "muro va dentro "
-            "del fuste, y el dentellon llena su propia excavacion. "
+            "con su partida. El conducto bajo el muro va dentro del fuste, "
+            "y el dentellon llena su propia excavacion. "
             + NOTA_SIN_DESPERDICIO))
     return (RenglonDeMetrado(
         rubro=RUBRO_RELLENO, elemento="relleno para estructuras",
