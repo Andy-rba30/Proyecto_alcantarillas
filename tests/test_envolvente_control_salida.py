@@ -27,8 +27,8 @@ Lo que fijan estas pruebas:
      diferencia en %; con los otros dos metodos no aparece.
   5. El perfil NO evaluable con la envolvente: la carga queda en la
      aproximacion sola, con aviso y paso que lo dicen; con los otros
-     metodos la falla sube como siempre; y el resalto que necesita el
-     perfil es `MetodoNoEvaluableError`.
+     metodos la falla sube como siempre; y si el perfil hace falta para
+     situar el resalto, su falla sube tal cual con cualquier metodo.
 """
 
 import math
@@ -41,8 +41,7 @@ from src.constantes_fisicas import G
 from src.modelos import (ControlGobernante, FormaSeccion, LimiteNumericoError,
                          METODO_SALIDA_APROXIMACION, METODO_SALIDA_ENVOLVENTE,
                          METODO_SALIDA_PERFIL, METODOS_CONTROL_SALIDA,
-                         MetodoNoEvaluableError, SeccionCircular,
-                         SeccionRectangular, TipoMaterial)
+                         SeccionCircular, SeccionRectangular, TipoMaterial)
 from src.modulos import M4_control as M4
 from src.modulos.M2_material import catalogo
 from src.tolerancias import TOL_UMBRAL_NORMATIVO
@@ -407,12 +406,14 @@ def test_con_los_otros_metodos_la_falla_del_perfil_sube(metodo, monkeypatch):
                   material=_cajon())
 
 
-def test_sin_perfil_el_resalto_bajo_control_de_entrada_no_es_evaluable(
+def test_sin_perfil_el_resalto_bajo_control_de_entrada_sube_la_falla(
         envolvente, monkeypatch):
     """A-01 del juego: control de entrada en pendiente pronunciada; el
-    resalto se situa con la S1 del perfil, que no hay."""
+    resalto se situa con la S1 del perfil, que no hay. La falla del perfil
+    sube TAL CUAL, como con los otros metodos (V8 la convierte en su
+    tanteo): no se sustituye por nada ni se inventa un resalto."""
     _perfil_que_falla(monkeypatch)
-    with pytest.raises(MetodoNoEvaluableError, match="resalto"):
+    with pytest.raises(LimiteNumericoError, match="falla forzada"):
         _resolver(SeccionCircular(0.90), 1.167, 0.006, 18.467, 0.300)
 
 

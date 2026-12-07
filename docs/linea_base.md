@@ -1115,3 +1115,24 @@ mueve:
 Regenerada otra vez sobre `1b9aeb2`, con los cambios del dictamen del consultor: sólo las dos
 huellas (criterios y hoja de ruta) y, en la memoria completa, la ficha de
 `techos_de_transcripcion_fase_6`, que suma `'D85_m' (m)`. Ningún número se mueve.
+
+## 31. hidraulica-envolvente: el valor de archivo de `metodo_control_salida` pasa a `envolvente` (2026-12-07)
+
+Regenerada con `sh tests/linea_base_familia_c/regenerar.sh` (con `PYTHON` apuntando al Python 3.13
+del proyecto). La carga de control de salida se calcula con la aproximación y con el perfil y se
+adopta la mayor (paso 4.3e, fundamento F4.ENVOLVENTE). En los puntos de la línea base las dos
+reglas dan el mismo remanso o rige la aproximación, salvo el punto bajo control de entrada cuyo
+remanso S1 no alcanza la entrada: allí la aproximación no da carga y el perfil da H + y_salida −
+S·L. Lo que se mueve:
+
+- La huella `criterios_sha1` en los JSON y en las memorias, y la ficha del criterio
+  (`valor` = «envolvente», concepto y justificación).
+- `HW_salida_m` de ese punto: de `null` («no se forma») a 0.311 m, y su línea «Control» de la
+  CLI (`salida 0.311`). Gobierna la entrada igual (0.572 m).
+- El JSON suma `perfil_metodo`, `perfil_HW_por_aproximacion_m`, `perfil_HW_por_perfil_m`,
+  `perfil_rige_envolvente` y `perfil_diferencia_envolvente`; la línea «Perfil» de la CLI dice
+  las dos cargas y cuál rige.
+- Las memorias suman el paso 4.3e y el 4.3d imprime H + y_salida − S·L y cita
+  `HDS5_3ED.3.5.3#OPCIONES`.
+
+**Diámetros, secciones, materiales, HW gobernante, controles y verificaciones movidos: ninguno.**

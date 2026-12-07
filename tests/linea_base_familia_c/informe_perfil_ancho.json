@@ -3,7 +3,7 @@
     "csv": "tests/ejemplo_puntos.csv",
     "generado_utc": "<UTC>",
     "csv_sha1": "7ae59002159b228f3681ec0d34a4e8ae65052015",
-    "criterios_sha1": "7ee7c866e97fe23d971665fee34f263afa29ae41",
+    "criterios_sha1": "d9d80639061b1643e31292b31be1bab69a0b829d",
     "corredor_del_proyecto": {
       "valor": "terraplen de ~5 km de la Fase 0-bis de la hoja de ruta, num. 150",
       "origen": "src/datos_sitio.py"
@@ -389,6 +389,11 @@
         "perfil_longitud_llena_m": 0.0,
         "perfil_y_asintota_m": null,
         "perfil_comprobacion_manda": false,
+        "perfil_metodo": "envolvente",
+        "perfil_HW_por_aproximacion_m": 0.9924896843910613,
+        "perfil_HW_por_perfil_m": 0.8624747831474172,
+        "perfil_rige_envolvente": "aproximacion_hds5",
+        "perfil_diferencia_envolvente": 0.15074632184512404,
         "hw_entrada_piso": null,
         "hw_entrada_HW_sobre_D_formula": null,
         "hw_entrada_S_limite_m_m": null
@@ -1026,7 +1031,7 @@
         "y_normal_m": 0.3358338199114026,
         "y_critico_m": 0.4031436347123781,
         "HW_entrada_m": 0.5720081284009831,
-        "HW_salida_m": null,
+        "HW_salida_m": 0.311185725562849,
         "HW_gobernante_m": 0.5720081284009831,
         "Q_celda_m3s": 0.48,
         "numero_celdas": 1,
@@ -1053,6 +1058,11 @@
         "perfil_longitud_llena_m": 0.0,
         "perfil_y_asintota_m": null,
         "perfil_comprobacion_manda": false,
+        "perfil_metodo": "envolvente",
+        "perfil_HW_por_aproximacion_m": null,
+        "perfil_HW_por_perfil_m": 0.311185725562849,
+        "perfil_rige_envolvente": "perfil_hy8",
+        "perfil_diferencia_envolvente": null,
         "hw_entrada_piso": null,
         "hw_entrada_HW_sobre_D_formula": null,
         "hw_entrada_S_limite_m_m": null
@@ -2623,9 +2633,9 @@
       {
         "clave": "metodo_control_salida",
         "etiqueta": "A",
-        "valor": "aproximacion_hds5",
+        "valor": "envolvente",
         "declarado_en_caliente": false,
-        "concepto": "Metodo de calculo del barril: la aproximacion h_o del HDS-5 (num. 3.3.3) para la carga de control de salida, o el perfil de la lamina en el barril como la opcion de perfiles de HY-8 (num. 3.5.3), que da esa carga y, bajo control de entrada, el tirante y la velocidad a la salida"
+        "concepto": "Metodo de calculo del barril: la aproximacion h_o del HDS-5 (num. 3.3.3) para la carga de control de salida, o el perfil de la lamina en el barril como la opcion de perfiles de HY-8 (num. 3.5.3), que da esa carga y, bajo control de entrada, el tirante y la velocidad a la salida; o la envolvente de las dos cargas de salida (la mayor)"
       },
       {
         "clave": "metodo_longitud_conducto",

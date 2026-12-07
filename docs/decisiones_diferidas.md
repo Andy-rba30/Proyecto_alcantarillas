@@ -3077,28 +3077,10 @@ cada una lleva su argumento y su símbolo.
   coinciden (`docs/validacion_hy8.md` §8).
 - **Cerrado en parte (velocidad-salida-perfil, 2026-12-05):** con `perfil_hy8`
   también la velocidad de salida bajo control de entrada (ficha T11-04).
-- **Cerrado en parte (hidraulica-envolvente, 2026-12-07):** tercer valor,
-  `envolvente`, y es el **valor de archivo**. Calcula la carga de control de
-  salida con las dos reglas (`PerfilLamina.HW_por_aproximacion_m` y
-  `HW_por_perfil_m`) y adopta la mayor; el paso 4.3e (fundamento
-  F4.ENVOLVENTE, citas `HDS5_3ED.3.5.3#OPCIONES`, `HDS5_3ED.3.3.3#HO_1_2D` y
-  `HDS5_3ED.3.1.1#PRECISION`) imprime las dos, cuál rige y la diferencia en %.
-  Si el perfil no es evaluable, la carga queda en la aproximación sola con
-  aviso; el resalto que necesita el perfil es `MetodoNoEvaluableError`.
-  Corrida de la candidata iter17 (A, 29 obras, y las nueve del banco) con la
-  aproximación, con el perfil y con la envolvente: con la envolvente ninguna
-  obra cambia de carga gobernante, de sección ni de veredicto (en las 22 bajo
-  control de salida las dos reglas dan el mismo remanso; en 6 de las 7 bajo
-  control de entrada rige el perfil con H + y_salida − S·L, menor que la
-  carga de entrada, y en 4+205 ninguna da carga). Por eso se adoptó como
-  valor de archivo.
-- **Abierto:** la velocidad de salida bajo control de entrada con la
-  envolvente es la de la aproximación (tirante normal con n mínimo); en
-  pendiente suave sin S2 la del perfil puede ser mayor y la envolvente no la
-  toma. Pasar a `perfil_hy8` (velocidad y protección por el perfil) sigue
-  siendo decisión del dueño.
-- **Qué haría falta:** para la velocidad, una envolvente de la velocidad de
-  salida (M5 V3 y Fase 6), que no se hizo.
+- **Cerrado en parte (hidraulica-envolvente):** valor de archivo
+  `envolvente`, la mayor carga (paso 4.3e; `docs/linea_base.md` §31).
+- **Abierto:** la velocidad de salida no tiene envolvente.
+- **Qué haría falta:** esa envolvente (M5 V3, Fase 6).
 - **Dónde vive:** `src/modelos/hidraulica.py::PerfilLamina` y
   `src/criterios/hidraulica.py::metodo_control_salida`
 

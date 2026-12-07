@@ -18,7 +18,7 @@ A-01  |  progresiva 0+380  |  Familia A
           Longitud : L = 18.869 m (M7.longitud_conducto (Sec. 7.B, metodo por_extremo)) | TW = 0.300 m (datos externos (globales))
           Regimen  : parcialmente lleno | V_llena = 1.834 m/s | V_salida = 3.040 m/s (HDS-5 3.1.6, y_salida = 0.627 m)
           h_o      : 0.770 m (manda (y_c + D)/2; TW = 0.300 m) | HW_aprox/D = 1.103 | usa la aproximacion fuera de rango (< 0.75): no | cautela: no
-          Perfil   : S1 | lleno en 0.000 m de 18.869 m (fraccion 0.000) | HW por remanso = no alcanza la entrada (comprueba la aproximacion, que sigue siendo la carga) | y_max = 0.640 m, V_min = 2.412 m/s
+          Perfil   : S1 | lleno en 0.000 m de 18.869 m (fraccion 0.000) | HW por remanso = no alcanza la entrada (envolvente (metodo_control_salida = envolvente): aproximacion 0.992 m / perfil 0.862 m; rige aproximacion_hds5) | y_max = 0.640 m, V_min = 2.412 m/s
           S_cauce  : 0.0060 m/m (CSV Sec. 1.2, columna S_cauce)
   Verificaciones:
     [OK] Fase 2 4.1.1.3.1 / 4.1.1.5.1        obtenido 2.750 | admisible 6.000
@@ -92,12 +92,12 @@ A-02  |  progresiva 1+920  |  Familia A
           suelo de fundacion SP-SM: no esta entre los grupos SUCS declarados deficientes (OL, OH, PT; criterio 'sucs_fundacion_deficiente' [A]). Eso no lo califica como apto: este aviso no evalua capacidad portante, asentamientos ni licuacion; bajo el nivel freatico, la E.050 (Art. 38, pag. 51) manda evaluar la licuacion de los suelos granulares y de algunos con finos
   Fase 4  Material : Concreto reforzado (AASHTO M 170M-04 / ASTM C 76M-02 (metrica))
           Seccion  : Ø 0.90 m (interior)
-          Control  : entrada (HW = 0.572 m; entrada 0.572 / salida no se forma: el perfil no alcanza la entrada)
+          Control  : entrada (HW = 0.572 m; entrada 0.572 / salida 0.311)
           Hidraulica: y_n = 0.336 m, y_c = 0.403 m, V_erosion = 2.681 m/s (n min), V_sedimentacion = 2.218 m/s (n max), Q = 0.480 m3/s, S = 0.0080 m/m
           Longitud : L = 18.568 m (M7.longitud_conducto (Sec. 7.B, metodo por_extremo)) | TW = 0.300 m (datos externos (globales))
           Regimen  : parcialmente lleno | V_llena = 0.755 m/s | V_salida = 2.681 m/s (HDS-5 3.1.6, y_salida = 0.336 m)
           h_o      : 0.652 m (manda (y_c + D)/2; TW = 0.300 m) | HW_aprox/D = 0.622 | usa la aproximacion fuera de rango (< 0.75): no | cautela: no
-          Perfil   : S1 | lleno en 0.000 m de 18.568 m (fraccion 0.000) | HW por remanso = no alcanza la entrada (sustituye a la aproximacion (HW_aprox/D < 0.75)) | y_max = 0.403 m, V_min = 1.739 m/s
+          Perfil   : S1 | lleno en 0.000 m de 18.568 m (fraccion 0.000) | HW por remanso = no alcanza la entrada (envolvente (metodo_control_salida = envolvente): aproximacion ninguna / perfil 0.311 m; rige perfil_hy8) | y_max = 0.403 m, V_min = 1.739 m/s
           S_cauce  : 0.0080 m/m (CSV Sec. 1.2, columna S_cauce)
   Verificaciones:
     [OK] Fase 2 4.1.1.3.1 / 4.1.1.5.1        obtenido 2.750 | admisible 6.000
@@ -210,7 +210,7 @@ C-01  |  progresiva 3+100  |  Familia C
           Longitud : L = 21.445 m (M7.longitud_conducto (Sec. 7.B, metodo por_extremo)) | TW = 0.300 m (datos externos (globales))
           Regimen  : parcialmente lleno | V_llena = 0.787 m/s | V_salida = 2.189 m/s (HDS-5 3.1.6, y_salida = 0.371 m)
           h_o      : 0.636 m (manda (y_c + D)/2; TW = 0.300 m) | HW_aprox/D = 0.680 | usa la aproximacion fuera de rango (< 0.75): no | cautela: si
-          Perfil   : M2 | lleno en 0.000 m de 21.445 m (fraccion 0.000) | HW por remanso = 0.623 m (sustituye a la aproximacion (HW_aprox/D < 0.75)) | y_max = 0.421 m, V_min = 1.683 m/s
+          Perfil   : M2 | lleno en 0.000 m de 21.445 m (fraccion 0.000) | HW por remanso = 0.623 m (envolvente (metodo_control_salida = envolvente): aproximacion 0.623 m / perfil 0.623 m; rige aproximacion_hds5) | y_max = 0.421 m, V_min = 1.683 m/s
           S_cauce  : 0.0060 m/m (datos externos (punto C-01))
   Verificaciones:
     [OK] Fase 2 4.1.1.3.1 / 4.1.1.5.1        obtenido 2.750 | admisible 6.000

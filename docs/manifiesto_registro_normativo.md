@@ -1221,6 +1221,7 @@ línea que se pueda romper.
 | `HDS5_3ED.2.2.5a#COTA_DE_DANO` | 2.2.5 a. | «Allowable Headwater» | pág. impresa **2.10** · PDF 72 | permiso | 2026-11-13 · texto |
 | `HDS5_3ED.2.2.5b#AUMENTO` | 2.2.5 b. | «Allowable Headwater» | pág. impresa **2.10** · PDF 72 | definicion | 2026-11-20 · texto |
 | `HDS5_3ED.2.2.5d#AGENCIAS` | 2.2.5 d. | «Allowable Headwater» | pág. impresa **2.10** · PDF 72 | definicion | 2026-11-13 · texto |
+| `HDS5_3ED.3.1.1#PRECISION` | 3.1.1 | «General» | pág. impresa **3.1** · PDF 83 | aproximacion | 2026-12-07 · texto |
 | `HDS5_3ED.3.1.3#CRITICO_EN_LA_ENTRADA` | 3.1.3 | «3.1.3  Inlet Control» | pág. impresa **3.2** · PDF 84 | definicion | 2026-11-12 · texto |
 | `HDS5_3ED.3.1.3#SUMERGENCIA` | 3.1.3 | «Inlet Control» | pág. impresa **3.2** · PDF 84 | definicion | 2026-09-20 · texto |
 | `HDS5_3ED.3.1.3#TRANSICION` | 3.1.3 | «Inlet Control» | pág. impresa **3.4** · PDF 86 | aproximacion | 2026-08-28 · texto |
@@ -1303,6 +1304,8 @@ línea que se pueda romper.
 > **`HDS5_3ED.2.2.5b#AUMENTO`** — Inciso b. «Regulatory Constraints»: el limite es el del Programa Nacional de Seguros contra Inundaciones de EE. UU. (FEMA) sobre la cota de la crecida de 100 años, y la fuente lo DESCRIBE como practica regulatoria de su pais. Es el criterio de nivel que la nota de `HDS5_3ED.2.2.5a#COTA_DE_DANO` dejaba sin implementar: el AUMENTO de la lamina sobre la que hay sin la obra. V5, con el perfil de remanso, termina la curva donde la lamina baja a esa sobreelevacion sobre el tirante natural; el valor dentro de la banda 0 a 0.3 m es [A] ('sobreelevacion_admisible_remanso_m').
 
 > **`HDS5_3ED.2.2.5d#AGENCIAS`** — Item d. «Agency Constraints» del num. 2.2.5, pag. impresa 2.10 (PDF 72; el titulo del numeral esta en la PDF 71). La frase anterior del mismo item: «For example, the headwater depth may not be allowed to exceed the barrel height or some multiple of the barrel height, expressed as HW/D.» Es lo que sostiene que HW/D sea la magnitud de V4b y que la banda 1.0-1.5 sea practica de AGENCIAS de EE. UU.; el MTC no fija ninguna (NOR-HDS-02), y el tope del proyecto es el criterio [A] 'HW_D_max'.
+
+> **`HDS5_3ED.3.1.1#PRECISION`** — Cierra el parrafo que enumera las fuentes de error del procedimiento manual (ajuste de las ecuaciones, correlacion con los nomogramas, reproduccion de las cartas). Es la escala con que el paso 4.3e lee la diferencia entre la aproximacion h_o y el perfil de la lamina: una diferencia por encima del 10 % no es ruido del metodo. La cita la usaba ya `docs/validacion_hds5.md` como tolerancia de la fuente, sin registrarla.
 
 > **`HDS5_3ED.3.1.3#CRITICO_EN_LA_ENTRADA`** — Lo dice de las Figuras 3.1A y 3.1C, el Tipo 1 del USGS, con la entrada NO sumergida. Sostiene la velocidad que el proyecto lee en la boca cuando gobierna el control de entrada: la critica. Con la entrada sumergida (Figuras 3.1B y 3.1D) la boca trabaja como orificio y la fuente no da la velocidad en ella.
 
@@ -3816,6 +3819,7 @@ recomienda.
 | `F3.TIPO_MARCO` | Fase 3 - Tipo, material y durabilidad | Tipo de estructura del cruce: alcantarilla tipo marco de concreto de seccion rectangular | **recomienda** | `MC_HHD.4.1.1.3.4a#TIPOS`, `MC_HHD.4.1.1.3.4a#NIVELES`, `MC_HHD.4.1.1.3.4a#MARCO`, `MC_HHD.LAMINA_03` |
 | `F4.CARTELAS` | Fase 4 - Dimensionamiento hidraulico | Hidraulica del marco con las cartelas que adopta el portico: area, perimetro mojado, tirante critico y carga, otra vez | **define** | `MC_HHD.4.1.1.3.6`, `HDS5_3ED.A.3.1#CRITICO` |
 | `F4.CONTROL` | Fase 4 - Dimensionamiento hidraulico | Carga a la entrada HW por los dos controles del HDS-5, entrada y salida, y adopcion del mayor | **define** | `HDS5_3ED.A.2`, `HDS5_3ED.3.1.4#K`, `HDS5_3ED.3.3.5#GOBIERNA` |
+| `F4.ENVOLVENTE` | Fase 4 - Dimensionamiento hidraulico | Carga de control de salida por los dos metodos que HY-8 ofrece --la aproximacion h_o y el perfil de la lamina-- y adopcion de la mayor (envolvente) | **define** | `HDS5_3ED.3.5.3#OPCIONES`, `HDS5_3ED.3.3.3#HO_1_2D`, `HDS5_3ED.3.1.1#PRECISION` |
 | `F4.FORMA_HDS5` | Fase 4 - Dimensionamiento hidraulico | Forma de la ecuacion de control de entrada del HDS-5 que aplica a esta seccion, y por que | **define** | `HDS5_3ED.A.2`, `HDS5_3ED.TA.1`, `HDS5_3ED.A.3#FORMAS` |
 | `F4.HO` | Fase 4 - Dimensionamiento hidraulico | Altura de la linea de energia a la salida, h_o = max(TW, (d_c + D)/2) | **define** | `HDS5_3ED.3.3.3#HO`, `HDS5_3ED.3.3.3#HO_SUMERGIDA`, `HDS5_3ED.3.3.3#HO_1_2D`, `HDS5_3ED.3.1.4#0_75D` |
 | `F4.HORIZONTAL` | Fase 4 - Dimensionamiento hidraulico | Barril horizontal (S = 0): no hay tirante normal, y el regimen del conducto lo fija el extremo de aguas abajo | **permite** | `HDS5_3ED.3.3.4#HORIZONTAL`, `HDS5_3ED.3.3.4#KS`, `HDS5_3ED.3.3.4#H_SIN_AJUSTE`, `HDS5_3ED.3.5.1#H2` |
@@ -4115,7 +4119,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 735.
+Citas sin firma de verificación: **26** de 736.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`

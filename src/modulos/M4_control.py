@@ -4410,19 +4410,19 @@ def _receptor_en_el_barril(*, Q_celda: float, seccion: Seccion, TW: float,
 
     --- hidraulica-envolvente --- Sin perfil (no evaluable con la envolvente
     como metodo) el resalto no se puede situar: la S1 del receptor es el
-    perfil. Es `MetodoNoEvaluableError` y no un resalto inventado.
+    perfil. Aqui el perfil no es un metodo de la carga que la aproximacion
+    pueda sustituir, es la curva con que se situa el resalto; su falla
+    (`perfil_no_evaluable`) sube tal cual, como con los otros dos metodos,
+    y no se inventa un resalto. Que suba la MISMA excepcion mantiene a los
+    consumidores que ya la convierten (V8 y su tanteo, `M5`).
     """
     if (control is not ControlGobernante.ENTRADA
             or isinstance(normal, SinTiranteNormal) or TW is None):
         return None, False, False, None
     y_n = normal.geometria.y
-    if y_n < critico.y_c - TOL_UMBRAL_NORMATIVO and perfil is None:
-        raise MetodoNoEvaluableError(
-            "resalto en el barril", "el perfil de la lamina (HDS-5 Section "
-            "3.5) con que se situa el resalto por cantidad de movimiento",
-            f"bajo control de entrada en pendiente pronunciada el resalto se "
-            f"situa con la S1 del receptor, y el perfil no es evaluable en "
-            f"esta combinacion: {perfil_no_evaluable}")
+    if (y_n < critico.y_c - TOL_UMBRAL_NORMATIVO and perfil is None
+            and perfil_no_evaluable is not None):
+        raise perfil_no_evaluable
     if y_n < critico.y_c - TOL_UMBRAL_NORMATIVO:
         y_conj = tirante_conjugado_barril(Q=Q_celda, seccion=seccion, y=y_n,
                                           y_c=critico.y_c)

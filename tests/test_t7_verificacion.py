@@ -194,11 +194,23 @@ def test_p3_el_salto_del_borde_de_la_banda_lo_cubre_la_guardia_de_V8():
     (codigo de E-A, conforme; ficha T7V-01) y no se toca: lo cubre la
     guardia de `M5.v8_evento_extremo`, que con ese par acota la carga del
     evento a la de diseño y lo avisa.
+
+    --- hidraulica-envolvente --- el escalon es de la regla de E-A, y se
+    declara 'metodo_control_salida' = aproximacion_hds5. Con la envolvente
+    (el valor de archivo) el escalon NO aparece: sobre 1.2D compite el
+    perfil, que con Q_ext pide 1.1583 m, y la carga sube con el caudal
+    (medido al escribir hidraulica-envolvente; se fija al final).
     """
     seccion, material = _tubo_de_A01()
     caso = dict(S=0.006, L=18.869, TW=0.5)
     Q_lleno = _Q_lleno(seccion, material, caso["S"])
     Q_d, Q_ext = 0.91 * Q_lleno, 0.92 * Q_lleno
+    ca.establecer_valor_dinamico("metodo_control_salida",
+                                 modelos.METODO_SALIDA_ENVOLVENTE)
+    HW_d_env, _, _ = _carga(seccion, material, Q_d, **caso)
+    HW_ext_env, _, _ = _carga(seccion, material, Q_ext, **caso)
+    ca.establecer_valor_dinamico("metodo_control_salida",
+                                 modelos.METODO_SALIDA_APROXIMACION)
     HW_d, via_d, _ = _carga(seccion, material, Q_d, **caso)
     HW_ext, via_ext, _ = _carga(seccion, material, Q_ext, **caso)
     assert via_d == via_ext == "lamina libre"
@@ -209,6 +221,9 @@ def test_p3_el_salto_del_borde_de_la_banda_lo_cubre_la_guardia_de_V8():
                    HW_diseno=HW_d)
     assert v.valor_obtenido == pytest.approx(42.10 + HW_d, abs=TOL_ZAPATA)
     assert len(v.avisos) == 1 and "1.139 m" in v.avisos[0]
+    assert HW_d_env == pytest.approx(1.1507, abs=TOL_HW)
+    assert HW_ext_env == pytest.approx(1.1583, abs=TOL_HW)
+    assert HW_ext_env > HW_d_env
 
 
 def test_p3_bajo_0_75_la_aproximacion_no_se_usa_y_se_avisa():
@@ -312,9 +327,13 @@ def test_p3_los_avisos_de_una_verificacion_salen_por_avisos_del_punto():
     # lo trae vacio, como un `ResultadoPunto` sin ese gobierno.
     # Y desde almacenamiento-terraplen, `ResultadoPunto.transito` (los
     # avisos del transito por embalse): el doble lo trae vacio.
+    # Y desde hidraulica-envolvente, `ResultadoPunto.resultado_hidraulico`
+    # (sus avisos: el perfil no evaluable con la envolvente): el doble no la
+    # trae, como un punto sin hidraulica.
     informe.resultado = SimpleNamespace(verificaciones=(v, v), aceptado=True,
                                         gobierno_por_receptor=None,
-                                        transito=None)
+                                        transito=None,
+                                        resultado_hidraulico=None)
     assert [a for a in informe.avisos() if a.startswith("V8:")] == list(
         v.avisos)
 
