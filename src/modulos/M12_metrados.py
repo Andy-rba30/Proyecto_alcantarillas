@@ -1452,3 +1452,173 @@ def totales_por_partida(metrados: Sequence) -> Tuple[TotalDePartida, ...]:
                                 cantidad=c, puntos=tuple(ids),
                                 etiqueta_partida=et)
                  for (p, d, u, et), (c, ids) in suma.items())
+
+
+# ===========================================================================
+# --- losas de aproximacion (M8b) --- El concreto y el acero de las losas de
+# aproximacion y el acero de las vigas de borde de la losa portante
+# ===========================================================================
+ETAPA_METRADO_LOSA_PORTANTE = ("metrado de las losas de aproximacion y de las "
+                               "vigas de borde de la losa portante (EG-2013 "
+                               "503 y 504)")
+CODIGO_LOSA_APROXIMACION = "11.9"
+
+
+def _barra_del_portico_en_la_losa_superior(portico, cara: str):
+    """La barra con MAS acero por metro que el portico pone en la cara `cara`
+    de la losa superior (sus armados y, si no se tracciona, su minimo)."""
+    from src.modulos import M8_estructural as M8
+    candidatas = [a.barra for a in portico.armados
+                  if a.clave.startswith(M8.MIEMBRO_LOSA_SUPERIOR)
+                  and a.clave.endswith("." + cara) and a.barra is not None]
+    candidatas += [f.barra for f in portico.minimos
+                   if f.posicion.startswith(M8.MIEMBRO_LOSA_SUPERIOR)
+                   and f.posicion.split(":", 1)[0].endswith("." + cara)
+                   and f.barra is not None]
+    return max(candidatas, key=lambda b: b.As_provisto, default=None)
+
+
+def _exigir_barra(barra, donde: str, id_punto: str):
+    if barra is None:
+        raise DatoFaltanteError(
+            "barra del armado", id_punto=id_punto,
+            detalle=f"{donde}: sin barra del catalogo no hay peso que medir "
+                    "(504.10)")
+    if barra.designacion not in PESO_BARRA_KG_M_EG2013:
+        raise DatoInvalidoError(
+            "barra del armado", valor=barra.designacion, id_punto=id_punto,
+            motivo="la Tabla 504-01 del EG-2013 no tiene esa barra")
+    return PESO_BARRA_KG_M_EG2013[barra.designacion]
+
+
+def renglones_losa_portante(*, losa_portante, portico
+                            ) -> Tuple[RenglonDeMetrado, ...]:
+    """
+    --- losas de aproximacion (M8b) --- El concreto (503.12) de las dos
+    losas de aproximacion y su acero (504.10), y el acero de las dos vigas
+    de borde, el que su armado pide DE MAS sobre el del portico en la franja
+    (la viga es la franja de la losa superior con su canto: no lleva
+    concreto propio):
+
+        V = n_losas · longitud · W · t
+        P_losa = (1 + i) · n_losas · Σ (ancho/s) · largo · w
+        P_viga = (1 + i) · n_vigas · Σ_caras max(0, b_e/s_v · w_v
+                                             - b_e/s_p · w_p) · largo
+
+    con la barra que el armado propone en cada cara (la cara inferior en la
+    direccion del trafico; la distribucion en el fondo y el minimo arriba en
+    las dos direcciones), el largo de cada barra entre recubrimientos y el
+    incremento i de 'incremento_acero_por_despiece' [A].
+    """
+    d = losa_portante
+    lo = d.losa
+    n = d.n_losas
+    id_punto = d.id_punto
+    V = n * lo.longitud_m * lo.ancho_m * lo.espesor_m
+    clase = clase_de_concreto(d.fc_mpa, None)
+    codigo_c, plantilla = PARTIDA_CONCRETO_EG2013
+    p_c = paso(
+        "F11.CONCRETO", codigo=f"{CODIGO_LOSA_APROXIMACION}.c",
+        que="Metrado del concreto de las losas de aproximacion",
+        formula="V = n_losas · longitud · W · t",
+        formula_cita_id="EG2013.503.12",
+        sustitucion=(
+            _m("n_losas", n, "", "una a cada lado de la obra"),
+            _m("longitud / W / t", f"{lo.longitud_m:.3f} / "
+               f"{lo.ancho_m:.3f} / {lo.espesor_m:.3f}", "m",
+               "losa de aproximacion (Fase 8)"),
+            _m("f'c", d.fc_mpa, "MPa", "con el que se armo")),
+        resultado=_m("V", V, "m3", f"Clase {clase or 'sin determinar'} de "
+                     "la Tabla 503-07"),
+        veredicto=_sin_veredicto("metrado: no se contrasta"),
+        citas_textuales=("EG2013.503.12", "EG2013.503.04#T503_07"),
+        nota_del_proyecto=("La viga de borde es la franja de la losa "
+                           "superior del marco con su canto y no suma "
+                           "concreto. " + NOTA_SIN_DESPERDICIO))
+    renglones = [RenglonDeMetrado(
+        rubro=RUBRO_CONCRETO, elemento="losas de aproximacion",
+        partida=codigo_c,
+        descripcion=plantilla.format(clase=clase or "sin determinar"),
+        unidad=UNIDAD_M3, cantidad=V, paso=p_c,
+        desglose=(("losas de aproximacion", V),))]
+    i = ca.valor(CRITERIO_INCREMENTO_ACERO)
+    codigo_a, texto = PARTIDA_ACERO_EG2013
+    rec = lo.armado.recubrimiento_mm / MILIMETROS_POR_METRO
+    L_b, W_b = lo.longitud_m - 2 * rec, lo.ancho_m - 2 * rec
+    filas = (
+        ("cara inferior, direccion del trafico", lo.armado.barra,
+         lo.ancho_m, L_b),
+        ("fondo, direccion del ancho (distribucion)", lo.distribucion.barra,
+         lo.longitud_m, W_b),
+        ("cara superior, direccion del trafico", lo.temperatura.barra,
+         lo.ancho_m, L_b),
+        ("cara superior, direccion del ancho", lo.temperatura.barra,
+         lo.longitud_m, W_b))
+    por_barra: Dict[str, float] = OrderedDict()
+    sust = []
+    for donde, b, ancho, largo in filas:
+        w = _exigir_barra(b, f"losa de aproximacion, {donde}", id_punto)
+        peso = n * (ancho / b.espaciamiento) * largo * w
+        clave = f"Ø {b.designacion}\""
+        por_barra[clave] = por_barra.get(clave, 0.0) + peso
+        sust.append(_m(donde, peso, "kg",
+                       f"{b.texto}: {n}·({ancho:.3f}/{b.espaciamiento:.3f})"
+                       f"·{largo:.3f}·{w:.2f} kg/m"))
+    viga = d.viga_borde
+    if viga is not None:
+        rec_v = (viga.armado_positivo.recubrimiento_mm
+                 / MILIMETROS_POR_METRO)
+        largo_v = viga.largo_m - 2 * rec_v
+        for donde, armado, cara in (
+                ("viga de borde, cara inferior", viga.armado_positivo,
+                 "interior"),
+                ("viga de borde, cara superior", viga.armado_negativo,
+                 "exterior")):
+            b_v = armado.barra
+            w_v = _exigir_barra(b_v, donde, id_punto)
+            b_p = _barra_del_portico_en_la_losa_superior(portico, cara)
+            w_p = (0.0 if b_p is None else
+                   _exigir_barra(b_p, f"portico, losa superior {cara}",
+                                 id_punto))
+            kg_m_v = viga.ancho_m / b_v.espaciamiento * w_v
+            kg_m_p = (0.0 if b_p is None
+                      else viga.ancho_m / b_p.espaciamiento * w_p)
+            peso = d.n_vigas_borde * max(0.0, kg_m_v - kg_m_p) * largo_v
+            clave = f"Ø {b_v.designacion}\""
+            por_barra[clave] = por_barra.get(clave, 0.0) + peso
+            sust.append(_m(
+                donde, peso, "kg",
+                f"{b_v.texto} en lugar de "
+                f"{b_p.texto if b_p is not None else 'nada'} del portico: "
+                f"{d.n_vigas_borde}·max(0, {kg_m_v:.2f} - {kg_m_p:.2f})"
+                f"·{largo_v:.3f}"))
+    neto = sum(por_barra.values())
+    P = (1 + i) * neto
+    p_a = paso(
+        "F11.ACERO", codigo=f"{CODIGO_LOSA_APROXIMACION}.a",
+        que=("Metrado del acero de las losas de aproximacion y de las vigas "
+             "de borde"),
+        formula=("P = (1 + i)·[n_losas Σ (ancho/s)·largo·w + n_vigas Σ "
+                 "max(0, b_e/s_v·w_v - b_e/s_p·w_p)·largo]"),
+        formula_cita_id="EG2013.504.10",
+        sustitucion=tuple(sust) + (
+            _m("Σ", neto, "kg", "peso de las barras"),
+            _m("i", i, "", f"'{CRITERIO_INCREMENTO_ACERO}' [A]: anclajes, "
+               "ganchos y empalmes del despiece")),
+        resultado=_m("P", P, "kg", f"partida {codigo_a}"),
+        veredicto=_sin_veredicto("metrado: no se contrasta"),
+        citas_textuales=("EG2013.504.10", CITA_PESO_BARRA_EG2013),
+        nota_del_proyecto=(
+            "Cada barra mide su largo entre recubrimientos. La viga de borde "
+            "reemplaza en su franja la barra del portico de la misma cara de "
+            "la losa superior, que el metrado del portico ya cuenta en todo "
+            "el barril: aqui va solo lo que la viga pide de mas. "
+            + NOTA_SIN_DESPERDICIO))
+    renglones.append(RenglonDeMetrado(
+        rubro=RUBRO_ACERO, elemento="losas de aproximacion y vigas de borde",
+        partida=codigo_a,
+        descripcion=(f"{texto} (fy = {d.fy_mpa:.0f} MPa)"
+                     if d.fy_mpa else texto),
+        unidad=UNIDAD_KG, cantidad=P, paso=p_a,
+        desglose=tuple((k, (1 + i) * v) for k, v in por_barra.items())))
+    return tuple(renglones)

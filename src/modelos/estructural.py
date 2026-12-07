@@ -231,6 +231,101 @@ class ResultadoEstructural:
     # --- VE-5 (m8) --- El analisis y el armado del portico del marco (la
     # etapa `servicio.ETAPA_PORTICO_MARCO`, a expediente); None en los tubos.
     portico: Optional[DisenoPortico] = None
+    # --- losas de aproximacion (M8b) --- con la losa portante declarada, las
+    # losas de aproximacion y la viga de borde del extremo del barril
+    # (`M8b.disenar_losa_portante`); None sin losa portante o en los tubos.
+    # Sus verificaciones NO estan en `verificaciones` (no deciden la
+    # seccion): las cuenta `InformePunto.verificaciones`, como las del
+    # portico.
+    losa_portante: Optional["DisenoLosaPortante"] = None
+
+    @property
+    def cumple(self) -> bool:
+        return all(v.cumple for v in self.verificaciones)
+
+
+# ===========================================================================
+# --- losas de aproximacion y vigas de borde (M8b) --- Lo que exige la losa
+# portante: la losa de aproximacion a cada lado (C3.11.6.5) y la viga de
+# borde de la losa superior en los extremos del barril (C12.11.2.1 ->
+# 4.6.2.1.4), solo con menos de 2.0 ft de relleno.
+# ===========================================================================
+
+@dataclass(frozen=True)
+class DisenoLosaAproximacion:
+    """
+    Una losa de aproximacion (la misma a cada lado de la obra): franja
+    simplemente apoyada de luz `luz_m` (la longitud menos un ancho de apoyo,
+    4.6.2.1.6), de ancho `ancho_m` (la plataforma) y espesor `espesor_m`
+    (el primero de 'espesor_losa_aproximacion' con el que cumple). `armado`
+    es la cara inferior (`ArmadoDeSeccion`, A1 a A6); `distribucion` y
+    `temperatura` son las `FilaDeArmado` del fondo en la otra direccion
+    (9.7.3.2) y de la cara superior en las dos (5.10.6). Momentos en
+    kN·m/m y cortantes en kN/m, por metro de ancho.
+    """
+    longitud_m: float
+    luz_m: float
+    ancho_m: float
+    espesor_m: float
+    apoyo_m: float
+    pavimento_m: float
+    franja_interior_m: float
+    franja_borde_m: float
+    M_u: float
+    V_u: float
+    M_s: float
+    reaccion_u_kn_m: float
+    reaccion_s_kn_m: float
+    presion_relleno_kpa: float
+    quiebre_rad: float
+    armado: Any
+    distribucion: Any
+    temperatura: Any
+    espesores_probados: Tuple[float, ...] = ()
+    cumple_armado: bool = True
+
+
+@dataclass(frozen=True)
+class DisenoVigaBorde:
+    """
+    La viga de borde de la losa superior del marco en cada extremo del
+    barril (C12.11.2.1 -> 4.6.2.1.4b): la franja de ancho `ancho_m` y el
+    canto de la losa, que lleva una linea de ruedas. `armado_positivo` es la
+    cara interior (fondo, apoyos simples) y `armado_negativo` la exterior
+    (arriba, apoyos empotrados), por metro de ancho de la franja.
+    """
+    ancho_m: float
+    canto_m: float
+    luz_m: float
+    franja_interior_m: float
+    largo_m: float
+    M_u_positivo: float
+    M_u_negativo: float
+    V_u: float
+    armado_positivo: Any
+    armado_negativo: Any
+
+
+@dataclass(frozen=True)
+class DisenoLosaPortante:
+    """
+    --- losas de aproximacion (M8b) --- Lo que la losa portante exige: dos
+    losas de aproximacion iguales (`losa`) y, con menos de 2.0 ft de
+    relleno, la viga de borde en los dos extremos del barril (`viga_borde`,
+    None si C12.11.2.1 no la pide). `verificaciones` son las del armado y
+    la del quiebre angular; cuentan en el punto (FASE_ESTRUCTURAL).
+    """
+    id_punto: str
+    losa: DisenoLosaAproximacion
+    viga_borde: Optional[DisenoVigaBorde]
+    relleno_m: float
+    fc_mpa: float
+    fy_mpa: float
+    verificaciones: Tuple["Verificacion", ...]
+    pasos: Tuple["PasoDeMemoria", ...]
+    avisos: Tuple[str, ...] = ()
+    n_losas: int = 2
+    n_vigas_borde: int = 2
 
     @property
     def cumple(self) -> bool:

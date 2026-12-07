@@ -1428,6 +1428,48 @@ def _gobierno_por_receptor_json(g: Any) -> Dict[str, Any]:
     }
 
 
+def _losa_portante_json(d: Any) -> Optional[Dict[str, Any]]:
+    """--- losas de aproximacion (M8b) --- Las losas de aproximacion y las
+    vigas de borde de la losa portante, o None sin losa portante."""
+    if d is None:
+        return None
+
+    def _armado(a: Any) -> Dict[str, Any]:
+        return {"seccion": a.seccion, "cara": a.cara,
+                "M_u_kNm_m": _num(a.rige_flexion.M_u),
+                "V_u_kN_m": _num(a.rige_cortante.V_u),
+                "As_adoptado_mm2_m": _num(a.As_adoptado),
+                "barra": None if a.barra is None else a.barra.texto,
+                "cumple": all(v.cumple for v in a.verificaciones)}
+
+    def _fila(f: Any) -> Dict[str, Any]:
+        return {"posicion": f.posicion, "As_adoptado_mm2_m": _num(f.As_adoptado),
+                "barra": None if f.barra is None else f.barra.texto}
+
+    lo, v = d.losa, d.viga_borde
+    return {
+        "cumple": d.cumple, "relleno_m": _num(d.relleno_m),
+        "losas_de_aproximacion": {
+            "n": d.n_losas, "longitud_m": _num(lo.longitud_m),
+            "luz_m": _num(lo.luz_m), "ancho_m": _num(lo.ancho_m),
+            "espesor_m": _num(lo.espesor_m), "apoyo_m": _num(lo.apoyo_m),
+            "franja_interior_m": _num(lo.franja_interior_m),
+            "franja_borde_m": _num(lo.franja_borde_m),
+            "reaccion_u_kN_m": _num(lo.reaccion_u_kn_m),
+            "presion_relleno_kPa": _num(lo.presion_relleno_kpa),
+            "quiebre_rad": _num(lo.quiebre_rad),
+            "armado": _armado(lo.armado),
+            "distribucion": _fila(lo.distribucion),
+            "cara_superior": _fila(lo.temperatura)},
+        "vigas_de_borde": (None if v is None else {
+            "n": d.n_vigas_borde, "ancho_m": _num(v.ancho_m),
+            "canto_m": _num(v.canto_m), "luz_m": _num(v.luz_m),
+            "largo_m": _num(v.largo_m),
+            "armados": [_armado(v.armado_positivo),
+                        _armado(v.armado_negativo)]}),
+    }
+
+
 def _estructural_json(informe: InformePunto) -> Dict[str, Any]:
     """--- T-5 --- El bloque `estructural` del punto (INF-3.3.5)."""
     r = informe.estructural
@@ -1467,6 +1509,9 @@ def _estructural_json(informe: InformePunto) -> Dict[str, Any]:
                  "barra": None if a.barra is None else a.barra.texto,
                  "cumple": all(v.cumple for v in a.verificaciones)}
                 for a in r.portico.armados]}),
+        # --- losas de aproximacion (M8b) --- lo que la losa portante exige.
+        "losa_portante": _losa_portante_json(
+            None if r is None else getattr(r, "losa_portante", None)),
         "cama_apoyo": None, "sujecion_relleno_lateral": None, "numeral": None,
         # Lo que no se verifica DEL CONDUCTO DE ESTE PUNTO; la lista de
         # todos los materiales solo cuando el punto trae la cama y no el

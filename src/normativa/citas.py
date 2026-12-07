@@ -20297,4 +20297,423 @@ AASHTO_12_11_5_2 = _cita(
           "flexion donde la cartela termina (`M8.secciones_del_portico`)."),
 )
 
+# ===========================================================================
+# --- losas de aproximacion y vigas de borde (M8b) --- Lo que exige la losa
+# portante ('losa_portante_del_punto'): la losa de aproximacion a cada lado y,
+# con menos de 2.0 ft de relleno, la viga de borde del extremo del barril
+# (C12.11.2.1 -> 4.6.2.1.4). Leidas en la capa de texto de las paginas 3-22,
+# 3-25, 3-33, 3-34, 3-152, 4-25, 4-26, 4-48, 10-30 y 12-68 de AASHTO LRFD 9a
+# ed., y 170 (MP 2016) y 160 (MP 2018) del Manual de Puentes. El Manual de
+# Puentes NO trata la losa de aproximacion como elemento de diseño: solo su
+# 2.1.4.3.5.3 (cortinas) dice que el diente superior de la cortina del
+# estribo la soporta; su longitud, su espesor y su apoyo en el terraplen no
+# los fija ninguna de las dos fuentes (fichas [A] de src/criterios/
+# losa_aproximacion.py).
+# ===========================================================================
+FECHA_LA = "2026-12-06"
+POR_LA = "losas-aproximacion · lectura directa de la pagina por la sesion"
+LA = (FECHA_LA, POR_LA)
+
+AASHTO_C12_11_2_1_VIGAS_DE_BORDE = _cita(
+    id="AASHTO_LRFD_9.C12.11.2.1#VIGAS_DE_BORDE",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C12.11.2.1",
+    titulo_numeral="C12.11.2.1",
+    pagina_impresa="12-68",
+    pagina_pdf=1706,
+    texto_literal=Verbatim(
+        texto=("For cast-in-place box culverts, and for precast box culverts "
+               "with top slabs having span-to-thickness ratios (s/t) >18 or "
+               "segment lengths <4.0 ft, edge beams shall be provided as "
+               "specified in Article 4.6.2.1.4 as follows:"),
+        pagina_pdf=1706),
+    caracter=Caracter.RECOMENDACION,
+    sesion=LA,
+    nota=("Comentario, aunque escrito con «shall»: por eso RECOMENDACION, "
+          "como la cita #COMBINACIONES de la misma pagina. El marco del "
+          "proyecto es vaciado in situ, y la frase rige sin la condicion de "
+          "s/t. La auditoria del 2026-12-06 (decision 3) la pasa a "
+          "entregable de la losa portante."),
+)
+
+AASHTO_C12_11_2_1_EXTREMOS = _cita(
+    id="AASHTO_LRFD_9.C12.11.2.1#EXTREMOS",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C12.11.2.1",
+    titulo_numeral="C12.11.2.1",
+    pagina_impresa="12-68",
+    pagina_pdf=1706,
+    texto_literal=Verbatim(
+        texto=("At ends of culvert runs where wheel loads travel within "
+               "24.0 in. from the end of culvert,"),
+        pagina_pdf=1706),
+    caracter=Caracter.RECOMENDACION,
+    sesion=LA,
+    nota=("Primera vineta de la cita #VIGAS_DE_BORDE. La segunda («At "
+          "expansion joints of cast-in-place culverts where wheel loads "
+          "travel over or adjacent to the expansion joint») no se aplica: "
+          "la obra no declara juntas de dilatacion en el barril (limite "
+          "declarado de M8b)."),
+)
+
+AASHTO_C12_11_2_1_SOLO_SOMERO = _cita(
+    id="AASHTO_LRFD_9.C12.11.2.1#SOLO_SOMERO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C12.11.2.1",
+    titulo_numeral="C12.11.2.1",
+    pagina_impresa="12-68",
+    pagina_pdf=1706,
+    texto_literal=Verbatim(
+        texto=("The edge beam provisions are only applicable for culverts "
+               "with less than 2.0 ft of fill."),
+        pagina_pdf=1706),
+    caracter=Caracter.DEFINICION,
+    sesion=LA,
+    nota=("El relleno se mide como el H de 4.6.2.10.2, «depth of fill from "
+          "top of culvert to top of pavement»: el H_total de la Fase 8 (el "
+          "minimo del perfil de la via, si lo hay)."),
+)
+
+AASHTO_4_6_2_1_4B_UNA_LINEA = _cita(
+    id="AASHTO_LRFD_9.4.6.2.1.4b#UNA_LINEA",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="4.6.2.1.4b",
+    titulo_numeral="4.6.2.1.4b—Longitudinal Edges",
+    pagina_impresa="4-25",
+    pagina_pdf=276,
+    texto_literal=Verbatim(
+        texto=("Edge beams shall be assumed to support one line of wheels "
+               "and, where appropriate, a tributary portion of the design "
+               "lane load."),
+        pagina_pdf=276),
+    caracter=Caracter.EXIGENCIA,
+    sesion=LA,
+    nota=("El Manual de Puentes la transcribe en su 2.6.4.2.1.4b (citas "
+          "MP.2.6.4.2.1.4b y MP2018.2.6.4.2.1.4b), con «carga viva "
+          "distribuida» por «design lane load». En el marco la carga de "
+          "carril no entra (la losa superior lleva el EJE de 4.6.2.10.2, "
+          "cita #FRANJA); en la losa de aproximacion, si."),
+)
+
+AASHTO_4_6_2_1_4B_ANCHO = _cita(
+    id="AASHTO_LRFD_9.4.6.2.1.4b#ANCHO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="4.6.2.1.4b",
+    titulo_numeral="4.6.2.1.4b—Longitudinal Edges",
+    pagina_impresa="4-25",
+    pagina_pdf=276,
+    texto_literal=Verbatim(
+        texto=("Where decks span primarily in the direction of traffic, the "
+               "effective width of a strip, with or without an edge beam, "
+               "may be taken as the sum of the distance between the edge of "
+               "the deck and the inside face of the barrier, plus 12.0 in., "
+               "plus one-quarter of the strip width, specified in either "
+               "Article 4.6.2.1.3, Article 4.6.2.3, or Article 4.6.2.10, as "
+               "appropriate, but not exceeding either one-half the full "
+               "strip width or 72.0 in."),
+        pagina_pdf=276),
+    caracter=Caracter.PERMISO,
+    sesion=LA,
+    nota=("La losa superior del marco y la losa de aproximacion se "
+          "extienden en la direccion del trafico (Case 1 de 4.6.2.10.2). Sin "
+          "barrera sobre la obra la distancia al borde es cero (lectura del "
+          "proyecto). La 9a ed. añade «or Article 4.6.2.10», que el Manual "
+          "de Puentes (2016 y 2018) no trae: la franja del marco es la de "
+          "4.6.2.10 y se toma de AASHTO [C]."),
+)
+
+MP_2_6_4_2_1_4B = _cita(
+    id="MP.2.6.4.2.1.4b",
+    fuente_id="MP",
+    numeral="2.6.4.2.1.4b",
+    titulo_numeral="Bordes Longitudinales",
+    pagina_impresa="170",
+    pagina_pdf=171,
+    texto_literal=Verbatim(
+        texto=("Se asumirá que las vigas de borde soportan una línea de "
+               "ruedas, y donde sea apropiado, una porción tributaria de la "
+               "carga viva distribuida."),
+        pagina_pdf=171),
+    caracter=Caracter.EXIGENCIA,
+    corresponde_en=("MP2018.2.6.4.2.1.4b",),
+    sesion=LA,
+    nota=("Transcribe 4.6.2.1.4b de AASHTO. El ancho de la franja del borde "
+          "(«12.0 in (300 mm), más ¼ del ancho de franja ... pero no "
+          "excederá la mitad del ancho total de la franja o 72.0 in (1,800 "
+          "mm)») remite a 2.6.4.2.1.3 o 2.6.4.2.1.2a, no a 4.6.2.10."),
+)
+
+MP2018_2_6_4_2_1_4B = _cita(
+    id="MP2018.2.6.4.2.1.4b",
+    fuente_id="MP2018",
+    numeral="2.6.4.2.1.4b",
+    titulo_numeral="Bordes Longitudinales",
+    pagina_impresa="160",
+    pagina_pdf=164,
+    texto_literal=Verbatim(
+        texto=("Se asumirá que las vigas de borde soportan una línea de "
+               "ruedas, y donde sea apropiado, una porción tributaria de la "
+               "carga viva distribuida."),
+        pagina_pdf=164),
+    caracter=Caracter.EXIGENCIA,
+    corresponde_en=("MP.2.6.4.2.1.4b",),
+    sesion=LA,
+    nota=("IGUAL que en 2016 la frase de la linea de ruedas. El ancho de la "
+          "franja retira las equivalencias en mm y corrige la remision: "
+          "«2.6.4.2.1.3 (4.6.2.1.3 AASHTO) o 2.6.4.2.3 (4.6.2.3 AASHTO)»."),
+)
+
+AASHTO_4_6_2_1_6_FRANJAS = _cita(
+    id="AASHTO_LRFD_9.4.6.2.1.6#FRANJAS",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="4.6.2.1.6",
+    titulo_numeral="4.6.2.1.6—Calculation of Force Effects",
+    pagina_impresa="4-26",
+    pagina_pdf=277,
+    texto_literal=Verbatim(
+        texto=("The strips shall be treated as continuous beams or simply "
+               "supported beams as appropriate. Span length shall be taken "
+               "as the center-to-center distance between the supporting "
+               "components."),
+        pagina_pdf=277),
+    caracter=Caracter.EXIGENCIA,
+    sesion=LA,
+    nota=("La losa de aproximacion es una franja simplemente apoyada entre "
+          "sus dos apoyos (en la pared exterior del marco y en el relleno). "
+          "La viga de borde del marco se toma con las dos cotas de sus "
+          "apoyos: simple para el momento positivo y empotrada para el "
+          "negativo (lectura del proyecto, del lado seguro). C4.6.2.1.6 "
+          "permite modelar la rueda como carga concentrada."),
+)
+
+AASHTO_4_6_2_3_UN_CARRIL = _cita(
+    id="AASHTO_LRFD_9.4.6.2.3#UN_CARRIL",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="4.6.2.3",
+    titulo_numeral="4.6.2.3—Equivalent Strip Widths for Slab-Type Bridges",
+    pagina_impresa="4-48",
+    pagina_pdf=299,
+    texto_literal=Verbatim(
+        texto=("The equivalent width of longitudinal strips per lane for "
+               "both shear and moment with one lane, i.e., two lines of "
+               "wheels, loaded may be determined as:"),
+        pagina_pdf=299),
+    caracter=Caracter.PERMISO,
+    metodo=AMBOS,
+    sesion=LA,
+    nota=("Ecuacion leida RENDERIZADA (la capa de texto la parte): «E = "
+          "10.0 + 5.0 √(L1 W1)» (4.6.2.3-1), en in, con L1 la luz menor que "
+          "60.0 ft y W1 el ancho de borde a borde, no mayor que 30.0 ft para "
+          "un carril cargado. Es la franja de la losa de aproximacion, que "
+          "se calcula como una losa de un tramo (vista de calculo en "
+          "constantes_normativas, FRANJA_LOSA_*)."),
+)
+
+AASHTO_4_6_2_3_VARIOS_CARRILES = _cita(
+    id="AASHTO_LRFD_9.4.6.2.3#VARIOS_CARRILES",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="4.6.2.3",
+    titulo_numeral="4.6.2.3—Equivalent Strip Widths for Slab-Type Bridges",
+    pagina_impresa="4-48",
+    pagina_pdf=299,
+    texto_literal=Verbatim(
+        texto=("The equivalent width of longitudinal strips per lane for "
+               "both shear and moment with more than one lane loaded may be "
+               "determined as:"),
+        pagina_pdf=299),
+    caracter=Caracter.PERMISO,
+    metodo=AMBOS,
+    sesion=LA,
+    nota=("Ecuacion leida RENDERIZADA: «E = 84.0 + 1.44 √(L1 W1) ≤ 12.0 "
+          "W/N_L» (4.6.2.3-2), en in, con W1 no mayor que 60.0 ft, W el "
+          "ancho fisico de borde a borde (ft) y N_L el numero de carriles de "
+          "3.6.1.1.1. Gobierna la menor de las dos franjas (mas carga por "
+          "metro)."),
+)
+
+AASHTO_C4_6_2_3_PRESENCIA = _cita(
+    id="AASHTO_LRFD_9.C4.6.2.3#PRESENCIA",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C4.6.2.3",
+    titulo_numeral="C4.6.2.3",
+    pagina_impresa="4-48",
+    pagina_pdf=299,
+    texto_literal=Verbatim(
+        texto=("In Eq. 4.6.2.3-1, the strip width has been divided by 1.20 "
+               "to account for the multiple presence effect."),
+        pagina_pdf=299),
+    caracter=Caracter.DEFINICION,
+    sesion=LA,
+    nota=("Por eso la franja interior de la losa de aproximacion NO "
+          "multiplica por m: la presencia multiple ya esta en E. El borde, "
+          "que lleva una linea de ruedas en su propio ancho, si la lleva."),
+)
+
+AASHTO_3_6_1_2_4 = _cita(
+    id="AASHTO_LRFD_9.3.6.1.2.4",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="3.6.1.2.4",
+    titulo_numeral="3.6.1.2.4—Design Lane Load",
+    pagina_impresa="3-25",
+    pagina_pdf=79,
+    texto_literal=Verbatim(
+        texto=("The design lane load shall consist of a load of 0.64 klf "
+               "uniformly distributed in the longitudinal direction. "
+               "Transversely, the design lane load shall be assumed to be "
+               "uniformly distributed over a 10.0-ft width. The force effects "
+               "from the design lane load shall not be subject to a dynamic "
+               "load allowance."),
+        pagina_pdf=79),
+    caracter=Caracter.EXIGENCIA,
+    sesion=LA,
+    nota=("La losa de aproximacion no es una estructura enterrada: lleva el "
+          "HL-93 completo, camion o tandem mas la carga de carril "
+          "(3.6.1.3.1), y no la regla de los ejes de 3.6.1.2.6a, que es de "
+          "las alcantarillas."),
+)
+
+AASHTO_3_6_2_1_IM = _cita(
+    id="AASHTO_LRFD_9.3.6.2.1#IM",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="3.6.2.1",
+    titulo_numeral="3.6.2.1—General",
+    pagina_impresa="3-33",
+    pagina_pdf=87,
+    texto_literal=Verbatim(
+        texto=("the static effects of the design truck or tandem, other than "
+               "centrifugal and braking forces, shall be increased by the "
+               "percentage specified in Table 3.6.2.1-1 for dynamic load "
+               "allowance."),
+        pagina_pdf=87),
+    caracter=Caracter.EXIGENCIA,
+    sesion=LA,
+)
+
+AASHTO_T3_6_2_1_1 = _cita(
+    id="AASHTO_LRFD_9.T3.6.2.1-1",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="Table 3.6.2.1-1",
+    titulo_numeral="Table 3.6.2.1-1—Dynamic Load Allowance, IM",
+    pagina_impresa="3-34",
+    pagina_pdf=88,
+    texto_literal=Verbatim(
+        texto="Table 3.6.2.1-1—Dynamic Load Allowance, IM",
+        pagina_pdf=88),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=LA,
+    nota=("Fila leida RENDERIZADA: «All Other Components: ... All Other "
+          "Limit States 33%» (la capa de texto pone los dos porcentajes "
+          "juntos al final). Es el IM de la losa de aproximacion, que no "
+          "esta enterrada; el de la losa superior del marco sigue siendo el "
+          "de 3.6.2.2 con D_E = 0 (el mismo 33 %)."),
+)
+
+AASHTO_3_6_1_1_1_CARRILES = _cita(
+    id="AASHTO_LRFD_9.3.6.1.1.1#CARRILES",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="3.6.1.1.1",
+    titulo_numeral="3.6.1.1.1—Number of Design Lanes",
+    pagina_impresa="3-22",
+    pagina_pdf=76,
+    texto_literal=Verbatim(
+        texto=("The number of design lanes should be determined by taking "
+               "the integer part of the ratio w/12.0, where w is the clear "
+               "roadway width in feet between curbs, barriers, or both."),
+        pagina_pdf=76),
+    caracter=Caracter.RECOMENDACION,
+    sesion=LA,
+    nota=("Sobre la losa de aproximacion no hay bordillos ni barreras: w es "
+          "el ancho de la plataforma (columna ancho_plataforma del CSV), "
+          "lectura del proyecto."),
+)
+
+AASHTO_C3_11_6_5_LOSA_APROXIMACION = _cita(
+    id="AASHTO_LRFD_9.C3.11.6.5#LOSA_APROXIMACION",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C3.11.6.5",
+    titulo_numeral="C3.11.6.5",
+    pagina_impresa="3-152",
+    pagina_pdf=206,
+    texto_literal=Verbatim(
+        texto=("This Article relates primarily to approach slabs which are "
+               "supported at one edge by the backwall of an abutment, thus "
+               "transmitting load directly thereto."),
+        pagina_pdf=206),
+    caracter=Caracter.DEFINICION,
+    sesion=LA,
+    nota=("Es lo que AASHTO dice de la losa de aproximacion como elemento: "
+          "apoyada en un borde sobre la estructura, a la que transmite la "
+          "carga. El Manual de Puentes (2.1.4.3.5.3, cortinas) pone ese "
+          "apoyo en el diente superior de la cortina del estribo. En la "
+          "obra, el apoyo es la pared exterior del marco."),
+)
+
+AASHTO_C10_5_2_2_1_LOSA_APROXIMACION = _cita(
+    id="AASHTO_LRFD_9.C10.5.2.2.1#LOSA_APROXIMACION",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C10.5.2.2.1",
+    titulo_numeral="C10.5.2.2.1",
+    pagina_impresa="10-30",
+    pagina_pdf=1319,
+    texto_literal=Verbatim(
+        texto=("To address bridge rideability, the angular break caused by "
+               "differential settlement between either adjacent spans, or a "
+               "span and the approach slab, should be limited to 0.004 "
+               "radians."),
+        pagina_pdf=1319),
+    caracter=Caracter.RECOMENDACION,
+    sesion=LA,
+    nota=("Por analogia [N->]: entre la losa superior del marco (el tramo) "
+          "y la losa de aproximacion, el quiebre angular es el asentamiento "
+          "diferencial del relleno bajo el extremo libre de la losa dividido "
+          "por su luz. Es la regla que liga la longitud de la losa con el "
+          "asentamiento que tiene que cubrir."),
+)
+
+AASHTO_C5_12_2_1_CORTANTE = _cita(
+    id="AASHTO_LRFD_9.C5.12.2.1#CORTANTE",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C5.12.2.1",
+    titulo_numeral="C5.12.2.1",
+    pagina_impresa="5-205",
+    pagina_pdf=564,
+    texto_literal=Verbatim(
+        texto=("Slabs and slab bridges designed for moment in conformance "
+               "with Article 4.6.2.3 may be considered satisfactory for "
+               "shear."),
+        pagina_pdf=564),
+    caracter=Caracter.PERMISO,
+    sesion=LA,
+    nota=("Comentario de 5.12.2.1 (Cast-in-Place Solid Slab "
+          "Superstructures). La losa de aproximacion es una losa maciza "
+          "vaciada en sitio, armada en la direccion del trafico y calculada "
+          "por momento con las franjas de 4.6.2.3: el permiso la alcanza. "
+          "Tomarlo es la eleccion 'cortante_losa_aproximacion' [A]; con "
+          "«verificar_5_7» el cortante de 5.7 decide."),
+)
+
+AASHTO_5_12_7_3_SOMERO = _cita(
+    id="AASHTO_LRFD_9.5.12.7.3#SOMERO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="5.12.7.3",
+    titulo_numeral="5.12.7.3—Design for Shear in Slabs of Box Culverts",
+    pagina_impresa="5-249",
+    pagina_pdf=608,
+    pagina_pdf_titulo=607,
+    texto_literal=Verbatim(
+        texto=("The provisions of Articles 5.7 and 5.12.8.6 shall apply to "
+               "slabs of box culverts under less than 2.0 ft of fill and to "
+               "sidewalls."),
+        pagina_pdf=608),
+    caracter=Caracter.EXIGENCIA,
+    sesion=LA,
+    nota=("La viga de borde es la franja del borde de la losa superior del "
+          "marco con menos de 2.0 ft: su cortante es el de 5.7 (el del "
+          "armado, `M9.diseno_flexion_corte`), sin la Eq. 5.12.7.3-1 ni el "
+          "permiso de C5.12.2.1, que es de las losas de 4.6.2.3. La accion en "
+          "dos direcciones de 5.12.8.6 bajo la rueda no se verifica (limite "
+          "declarado de M8b, como en el portico)."),
+)
+
 CITAS: Dict[str, Cita] = {c.id: c for c in _TODAS}

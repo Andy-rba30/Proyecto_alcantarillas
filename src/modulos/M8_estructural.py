@@ -3789,6 +3789,23 @@ DIFERIDO_PORTICO = (
     "fuente PERMITE y el proyecto no toma (rige 5.7)")
 
 
+# El aviso del portico con menos de 2.0 ft que no lleva la viga de borde de
+# C12.11.2.1. Con la losa portante declarada, M8b la diseña y el servicio
+# retira el aviso (`servicio._fase_8_losa_portante`).
+AVISO_VIGAS_DE_BORDE_SIN_DISENO = (
+    "portico del marco con menos de 2.0 ft de relleno: en los extremos del "
+    "barril por donde la rueda pase a menos de 24.0 in del extremo, "
+    "C12.11.2.1 pide vigas de borde en el cajon vaciado in situ; el programa "
+    "no las diseña (las losas de aproximacion y el cabezal son del detalle "
+    "del expediente)")
+# Lo que `DIFERIDO_PORTICO` dice de las vigas de borde, y con que se
+# reemplaza cuando M8b las diseña.
+DIFERIDO_VIGAS_DE_BORDE = " y las vigas de borde de C12.11.2.1"
+DIFERIDO_VIGAS_DE_BORDE_DISENADAS = (
+    " (las vigas de borde de C12.11.2.1 y las losas de aproximacion de la "
+    "losa portante las diseña M8b)")
+
+
 # ---------------------------------------------------------------------------
 # El modelo: rigidez directa del portico cerrado
 # ---------------------------------------------------------------------------
@@ -5663,12 +5680,7 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
         nuevas = {f_.posicion.split(":", 1)[0]: f_ for f_ in distribucion}
         longitudinales = [nuevas.get(f_.posicion.split(":", 1)[0], f_)
                           for f_ in longitudinales]
-        avisos.append(
-            "portico del marco con menos de 2.0 ft de relleno: en los "
-            "extremos del barril por donde la rueda pase a menos de 24.0 in "
-            "del extremo, C12.11.2.1 pide vigas de borde en el cajon vaciado "
-            "in situ; el programa no las diseña (las losas de aproximacion y "
-            "el cabezal son del detalle del expediente)")
+        avisos.append(AVISO_VIGAS_DE_BORDE_SIN_DISENO)
     p_longitudinal = _paso_de_los_minimos(
         longitudinales, codigo=CODIGO_PASO_PORTICO_LONGITUDINAL,
         que=("Portico del marco: acero longitudinal minimo de retraccion y "
