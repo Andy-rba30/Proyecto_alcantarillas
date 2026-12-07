@@ -7,7 +7,7 @@
 > Si difieren, lo que hay que corregir es el cálculo o el registro, no
 > este archivo.
 >
-> **Sello.** Fecha de generación: 2026-12-07 · Commit del árbol de origen: `50caefe+cambios-sin-commit` · Suite: 9501 passed, 29 skipped (suite rapida -m 'not lento' con NORMAS_DIR; suite completa sin medir)
+> **Sello.** Fecha de generación: 2026-12-07 · Commit del árbol de origen: `7e038c5` · Suite: 9502 passed, 29 skipped (suite rapida -m 'not lento' con NORMAS_DIR; suite completa sin medir)
 >
 > **Qué es una fila.** Una fórmula distinta que la corrida evaluó:
 > fase, módulo emisor (derivado del AST de `src/modulos/`, no de una
