@@ -716,9 +716,12 @@ ETAPA_METRADOS_SIN_CABEZAL = "metrados del punto (sin cabezal de la Fase 9)"
 MENSAJE_METRADOS_SIN_CABEZAL = (
     "metrados no medidos: sin cabezal no hay longitud entre caras "
     "exteriores ni cimientos que medir")
+# --- aud2 M-02 --- Decia que el armado del marco estaba «fuera del alcance
+# declarado»; sale solo cuando el portico NO se armo en la corrida (su etapa
+# se bloqueo o no llego), y eso es lo que dice ahora.
 AVISO_ACERO_DEL_MARCO = (
-    "el acero del marco no se metra: el armado de la seccion del marco esta "
-    "fuera del alcance declarado (armado_seccion_marco, ficha T5-07)")
+    "el acero del marco no se metra: el portico del marco no se armo en esta "
+    "corrida (ver los bloqueos de su etapa)")
 
 CRITERIO_TW = "TW_receptor"
 # La seccion del receptor, que el paso 2 de Sec. 1.3 necesita.

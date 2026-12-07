@@ -962,14 +962,32 @@ ALCANCE_DECLARADO: Tuple[AlcanceDeclarado, ...] = (
         clave="armado_seccion_marco",
         # --- VE-5 (m8) --- Hasta VE-5 decia que el armado de la seccion del
         # marco no se diseñaba. Desde VE-5 el portico se analiza y se arma
-        # (`M8.disenar_portico`); lo que sigue fuera es lo de abajo.
-        texto=("El portico del marco de concreto se analiza y se arma con UN "
-               "canto, el de 'espesor_pared_cajon', en losas, paredes y "
-               "tabiques, y no se itera: los cantos separados de losa y "
-               "pared en la geometria del programa, el refuerzo de "
-               "distribucion y las vigas de borde de la losa con menos de "
-               "2.0 ft, el desarrollo y los empalmes y el agua exterior "
-               "quedan para quien lo arme"),
+        # (`M8.disenar_portico`).
+        # --- aud2 M-02 (auditoria de la memoria, 07/12) --- Hasta aqui
+        # decia que el portico «no se itera» y que la distribucion, las
+        # vigas de borde y el agua exterior «quedan para quien lo arme», y
+        # el codigo hacia las tres cosas y buscaba el canto. El texto se
+        # parte en lo que SE CALCULA y lo que SIGUE FUERA; la prueba de
+        # sincronia (`tests/test_aud2_m02_alcance_en_sincronia.py`) exige
+        # que cada paso que el portico emite este dicho en la primera parte.
+        texto=("El portico del marco de concreto SE CALCULA: se analiza por "
+               "rigidez directa y se arma por seccion y cara (A1 a A6), con "
+               "el agua exterior cuando el nivel freatico pasa del eje de la "
+               "losa inferior, el minimo de 5.10.6 en las caras que no se "
+               "traccionan, el acero longitudinal y, con menos de 2.0 ft de "
+               "relleno, el refuerzo de distribucion de 9.7.3.2; si no "
+               "cumple, prueba la cartela (si el proyecto la acepta) y busca "
+               "el menor canto uniforme de la grilla que lo cierra, y detiene "
+               "la corrida para que se declare (no lo adopta solo: el canto "
+               "mueve la clave, V4, V7 y G1). SIGUE FUERA: los cantos "
+               "separados de losa y pared en la geometria del programa "
+               "(losas, paredes y tabiques llevan 'espesor_pared_cajon'); "
+               "las vigas de borde de C12.11.2.1 cuando no se declara la losa "
+               "portante (con ella las diseña M8b); el desarrollo y los "
+               "empalmes de las barras (el metrado los cubre con "
+               "'incremento_acero_por_despiece'); y el V_c de la Eq. "
+               "5.12.7.3-1 en las losas con 2.0 ft o mas, que la fuente "
+               "permite y el proyecto no toma (rige 5.7)"),
         ficha="T5-07", simbolo="M8_estructural.disenar_portico"),
     AlcanceDeclarado(
         clave="cabezal_paralelo_a_la_via",
@@ -1028,6 +1046,23 @@ ALCANCE_DECLARADO: Tuple[AlcanceDeclarado, ...] = (
                "cota inferior y el contraste con la Tabla N 11 es un "
                "INDICADOR que no concluye"),
         ficha="T8-08", simbolo="M4_control.tirante_de_borde"),
+    # --- aud2 M-02 (EG-06 de la auditoria de la memoria, 07/12) --- El
+    # alcance callaba lo que el programa NO hace: «asentamiento» no salia en
+    # M8, en la estabilidad del cabezal ni aqui, y AASHTO LRFD 12.6.2.2.1
+    # manda determinarlo (pag. impresa 12-15; 12.6.3.1, pag. 12-19, la
+    # portante). Ficha AUD2-01.
+    AlcanceDeclarado(
+        clave="asentamientos_y_portante_bajo_el_conducto",
+        texto=("Los asentamientos del conducto (AASHTO LRFD 12.6.2.2: el "
+               "diferencial a lo largo del conducto, el del conducto frente "
+               "al relleno y el de las zapatas) y la capacidad portante del "
+               "suelo bajo el conducto (12.6.3.1) NO SE EVALUAN: son dato "
+               "del estudio de mecanica de suelos (EMS), fuera del alcance "
+               "del programa. La capacidad portante se verifica solo bajo la "
+               "zapata de los cabezales (fila E1, con 'suelo_fundacion'); "
+               "bajo la losa inferior del marco el suelo entra solo como la "
+               "reaccion con que se analiza el portico"),
+        ficha="AUD2-01", simbolo="M9_cabezal.ensamble_estabilidad"),
     # --- T-11 --- El escalon de la regla de E-A en HW/D = 1.2 (medido por
     # la verificacion de T-7, no corregido), que el dueño dejo fuera
     # (PRECISIONES_T-11, punto 4 (ii)).
