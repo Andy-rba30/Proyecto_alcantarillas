@@ -1396,6 +1396,11 @@ class ProteccionSalida:
     # --- VE-5 (lote m6) --- Con el TW sobre 1.0·D de un tubo de hasta 60
     # in: la Figura 10.3 y la Ec. (10.6). None en otro caso.
     tw_alto: Optional["ProteccionTWAlto"] = None
+    # --- cierre C4 --- True si el piso constructivo (paso 6.6d: piedra de
+    # la clase minima y espesor minimo practico, criterios
+    # 'clase_min_enrocado' y 'espesor_min_practico_enrocado_m' [C]) subio
+    # la piedra o el espesor que la regla dejaba.
+    rige_el_piso: bool = False
 
 
 # ---------------------------------------------------------------------------

@@ -187,6 +187,15 @@ def _bloques_fases_finales(informe: Any) -> str:
                 f"velocidad de SALIDA de HDS-5 3.1.6 V = "
                 f"{_num(p.V, FMT_2)} m/s (su procedencia, en el paso "
                 "6.1).</p>")
+        if p.rige_el_piso:
+            # --- cierre C4 --- la piedra o el espesor de arriba ya no son
+            # los de la regla: los subio el piso constructivo.
+            resumen += (
+                "<p>La piedra o el espesor de arriba los fija el PISO "
+                "CONSTRUCTIVO de la capa (paso 6.6d): piedra no menor que "
+                "la clase de <code>clase_min_enrocado</code> y espesor no "
+                "menor que <code>espesor_min_practico_enrocado_m</code>, "
+                "los dos [C].</p>")
         partes.append("<h4>Fase 6 &mdash; Proteccion de entrada y salida</h4>"
                       + resumen + avisos + _fase_6_ampliada(informe))
 

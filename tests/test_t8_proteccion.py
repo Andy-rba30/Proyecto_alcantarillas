@@ -250,7 +250,8 @@ def test_proteccion_salida_solo_con_V_no_añade_pasos_de_HEC14():
     p = M6.proteccion_salida(V=_V(2.0))
     assert p.d50 == pytest.approx(4.0 / (3.1 * 9.8), rel=REL_FORMULA)
     assert p.apron is None and p.froude is None
-    assert [x.codigo for x in p.pasos] == ["6.1", "6.2"]
+    # --- cierre C4 --- el piso constructivo (6.6d) sale en toda rama.
+    assert [x.codigo for x in p.pasos] == ["6.1", "6.2", "6.6d"]
 
 
 # ===========================================================================
@@ -853,7 +854,7 @@ def test_la_traza_de_la_fase_6_la_imprime_la_memoria(corrida_con_datos):
     assert emitidos == {"F6.LAUSHEY", "F6.GEOMETRIA_ADOPTADA", "F6.FROUDE",
                         "F6.V_ADMISIBLE", "F6.APRON", "F6.APRON_GEOMETRIA",
                         "F6.FILTRO", "F6.ENTRADA", "F6.SOCAVACION",
-                        "F6.SOCAVACION_DESPLANTE"}
+                        "F6.SOCAVACION_DESPLANTE", "F6.PISO_ENROCADO"}
 
 
 @pytest.mark.parametrize("bruto, campo, motivo", [

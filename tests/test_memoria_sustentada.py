@@ -631,6 +631,11 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # Lo mide tests/test_ve5_m6_figura_10_3.py, pieza a pieza y por la
         # Fase 6.
         "F6.TW_ALTO",
+        # --- cierre C4 --- EL PISO CONSTRUCTIVO DEL ENROCADO (paso 6.6d):
+        # se emite en todo punto cuya proteccion de salida se dimensiona, y
+        # esta corrida no dimensiona ninguna (la razon de F6.LAUSHEY). Lo
+        # miden tests/test_c4_piso_enrocado.py y test_t8_proteccion.py.
+        "F6.PISO_ENROCADO",
         # --- N3 (plan 12) --- EL FILTRO GRANULAR de HEC-11 Sec. 4.4.1: solo
         # con el D85 y el D15 del lecho (`material_lecho_salida.D85_m` y
         # `.D15_m`), que esta corrida no trae. Lo miden

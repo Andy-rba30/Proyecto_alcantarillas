@@ -297,7 +297,10 @@ SIN_VENTANA_EN_LA_VENTANA = frozenset({
     "incremento_acero_por_despiece", "factores_idf_regional",
     # --- VE-6 (ficha T7C-10) --- las cuantias minimas de muro del 14.3.1,
     # [N→] sin ventana: el valor es el de la norma aplicada por analogia.
-    "cuantia_minima_muro_e060"})
+    "cuantia_minima_muro_e060",
+    # --- cierre C4 --- los dos pisos constructivos del enrocado de salida,
+    # [C] sin ventana: el valor es el de la fuente tecnica.
+    "espesor_min_practico_enrocado_m", "clase_min_enrocado"})
 # Y de ellos, los que la puerta de la CLI (`barrido.verificar_valores`, la de
 # `cli.py --barrido`) SI deja barrer con el valor de su archivo: la divergencia
 # ventana/CLI, MEDIDA, que UI3-01 deja al dueño. La CLI no se cambia.
@@ -314,7 +317,9 @@ SIN_VENTANA_QUE_LA_CLI_BARRE = frozenset({
     # (un dict con campos: la puerta solo comprueba la forma).
     "coeficientes_desborde_plataforma",
     # --- VE-6 (ficha T7C-10) --- y las cuantias del 14.3.1, por lo mismo.
-    "cuantia_minima_muro_e060"})
+    "cuantia_minima_muro_e060",
+    # --- cierre C4 --- y los dos pisos del enrocado de salida.
+    "espesor_min_practico_enrocado_m", "clase_min_enrocado"})
 
 
 def test_a_la_regla_vive_en_src_y_la_ventana_solo_la_pinta(app, monkeypatch):

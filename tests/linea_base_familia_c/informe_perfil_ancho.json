@@ -3,7 +3,7 @@
     "csv": "tests/ejemplo_puntos.csv",
     "generado_utc": "<UTC>",
     "csv_sha1": "7ae59002159b228f3681ec0d34a4e8ae65052015",
-    "criterios_sha1": "78c3aa2d6e8a6714ba42ca0a9d2277964fd3e6d7",
+    "criterios_sha1": "235c20b58d698a1917f50588dac9525f4adef78e",
     "corredor_del_proyecto": {
       "valor": "terraplen de ~5 km de la Fase 0-bis de la hoja de ruta, num. 150",
       "origen": "src/datos_sitio.py"
@@ -2345,6 +2345,13 @@
         "concepto": "Que hace la Fase 8 con la carga viva cuando el relleno sobre el conducto supera 8.0 ft (2.44 m) y ademas la luz: conservarla, distribuida a traves del relleno como a cualquier otra profundidad, o despreciarla como la norma de diseño permite (AASHTO LRFD 3.6.1.2.6a)"
       },
       {
+        "clave": "clase_min_enrocado",
+        "etiqueta": "C",
+        "valor": 1,
+        "declarado_en_caliente": false,
+        "concepto": "Clase minima de la piedra de la proteccion de salida, por su numero en la Tabla 10.1 de HEC-14: la piedra que rige no baja del D50 de esa clase"
+      },
+      {
         "clave": "clases_producto_por_relleno",
         "etiqueta": "C",
         "valor": {
@@ -2475,6 +2482,13 @@
         "valor": "cajon_concreto_aletas_30_75",
         "declarado_en_caliente": false,
         "concepto": "Detalle de embocadura del marco: carta y escala de la Tabla A.1 de HDS-5 que le corresponde (aletas, chaflan, bisel, esviaje)"
+      },
+      {
+        "clave": "espesor_min_practico_enrocado_m",
+        "etiqueta": "C",
+        "valor": 0.3,
+        "declarado_en_caliente": false,
+        "concepto": "Espesor minimo constructivo de la capa de enrocado de la proteccion de salida, m: rige sobre lo que de la regla declarada, en todas sus ramas"
       },
       {
         "clave": "espesor_pared_conducto",

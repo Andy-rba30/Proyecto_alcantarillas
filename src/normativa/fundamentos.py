@@ -1185,6 +1185,31 @@ GEOMETRIA_ADOPTADA = _fundamento(
         "un numero que no se puede construir."),
 )
 
+# --- cierre C4 (auditoria del 2026-12-06, I3) --- El piso constructivo de
+# la capa de enrocado de salida, en todas las ramas de la regla.
+PISO_ENROCADO = _fundamento(
+    id="F6.PISO_ENROCADO",
+    fase=F6,
+    que_paso=("Piso constructivo de la proteccion de salida: espesor minimo "
+              "de la capa y piedra minima"),
+    por_que=(
+        "La regla de la proteccion da una piedra y un espesor que salen de "
+        "la velocidad de salida, y con velocidades bajas los dos bajan a "
+        "milimetros: una capa de 5 mm sobre piedra de 3 mm no es un "
+        "enrocado, no se puede colocar y no protege nada. La capa de "
+        "enrocado tiene un espesor por debajo del cual no se construye --la "
+        "fuente lo pone en 300 mm por razones de colocacion-- y la piedra "
+        "mas pequeña que un catalogo de aprons de salida ofrece es la de su "
+        "primera clase. Por eso, sea cual sea la rama de la regla, la "
+        "piedra y el espesor que rigen no bajan de esos pisos, y el paso "
+        "dice si alguno gobierna."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("HEC11.4.3#300_MM", "HEC14.10.2#T10_1"),
+    que_pasa_si_no_se_hace=(
+        "Las salidas lentas quedarian con capas de enrocado de milimetros, "
+        "que no se pueden construir ni presupuestar como enrocado."),
+)
+
 # --- VE-4g --- La poza de enrocado de HEC-14 Sec. 10.1.
 POZA = _fundamento(
     id="F6.POZA",

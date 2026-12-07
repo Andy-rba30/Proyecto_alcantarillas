@@ -488,13 +488,13 @@ hoja de ruta**, que es la fuente de verdad del proyecto.
 | `pendiente_relleno_trasdos_i = None` | Sección típica del expediente vial (**DG-2018**) o detalle de coronación del terraplén | [CA:755](src/criterios/sismo.py:755) | [A] |
 | `v_max_hdpe = 4.572` m/s | ↻ **cita cerrada** — WSDOT Hydraulics Manual, ver §10-bis. Antes: PPI/FHWA, fuente identificada y valores sin extraer | [CA:477](src/criterios/hidraulica.py:477) | [C] |
 | `v_max_tmc = 4.572` m/s (↻ T-4: `[A]`, no `[C]`) | ↻ **cita cerrada** — WSDOT Hydraulics Manual, ver §10-bis. Antes: PPI/FHWA, ídem | [CA:566](src/criterios/hidraulica.py:566) | [C] |
-| `longitud_proteccion_salida = None` | Práctica corriente de enrocado o **HEC-14** | [CA:63](src/criterios/proteccion.py:63) | [A] |
+| `longitud_proteccion_salida = None` | Práctica corriente de enrocado o **HEC-14** | [CA:65](src/criterios/proteccion.py:65) | [A] |
 | `homogeneidad_serie_fen = None` | Serie **SENAMHI** con longitud de registro, estación y años faltantes | [CA:22](src/criterios/hidrologia.py:22) | [A] |
 | `TW_receptor = None` | **ANA** / Junta de Usuarios del Bajo Piura | [CA:1541](src/criterios/hidraulica.py:1541) | [A] |
 | `Mw_licuefaccion = None` | Desagregación del peligro sísmico / sismo de subducción del norte peruano | [CA:322](src/criterios/geotecnia.py:322) | [A] |
 | ↻ `k_v` — ~~«Práctica corriente; no fijado por el Manual de Puentes»~~ **AFIRMACIÓN FALSA, RETIRADA.** El Manual **sí lo fija**, en el mismo numeral del que la cadena toma k_h0: «el coeficiente de aceleración sísmica vertical, kv, **se asumirá cero**… a no ser que…». El cero es `[N]`; lo que el criterio declara ahora es cuál de los dos regímenes rige (`NOR-PUE-08`, `MAT-O11`, `MAT-X4`) | 2.8.1.1.14.2.1, pág. impresa 254 (PDF 255) | [CA:606](src/criterios/sismo.py:606) | [A] (la declaración; el 0.0 es `[N]`) |
-| `espesor_proteccion_salida = 1.75`·d50 | "Práctica corriente de diseño de enrocado" (rango 1.5–2.0 d50) | [CA:21](src/criterios/proteccion.py:21) | [A] |
-| `angulo_aletas = None` | "Práctica corriente; no fijado por el Manual" | [CA:450](src/criterios/proteccion.py:450) | [A] |
+| `espesor_proteccion_salida = 1.75`·d50 | "Práctica corriente de diseño de enrocado" (rango 1.5–2.0 d50) | [CA:23](src/criterios/proteccion.py:23) | [A] |
+| `angulo_aletas = None` | "Práctica corriente; no fijado por el Manual" | [CA:528](src/criterios/proteccion.py:528) | [A] |
 | ↻ `N_cq_N_gammaq_meyerhof = None` — **retirado en VE-5 (VE5M9-03)**; lo sustituye `coeficiente_rcbc` | **Meyerhof (1957)**, vía las figuras del Manual de Puentes (ver §3) | [M9:725](src/modulos/M9_cabezal/estabilidad_base.py:725) | [A] |
 | `punto_aplicacion_incremento_sismico = None` | **Seed-Whitman** (≈0.6H), vía AASHTO (ver §8) | [CA:920](src/criterios/sismo.py:920) | [A] |
 
@@ -592,9 +592,9 @@ nivel freático dentro de `[A]` habría dicho que alguien los "adoptó".
 | `demanda_sismica_licuefaccion` | 1000 años | declarado | (475, 1000) | [CA:353](src/criterios/geotecnia.py:353) |
 | `peso_especifico_relleno_kn_m3` | `None` | **vacío — bloquea el término ΣW de V7** | (17.0, 20.0) kN/m³ | [CA:211](src/criterios/conducto.py:211) |
 | `talud_terraplen` | `None` | **vacío — bloquea la longitud del conducto en 7.B** | — | [CA:944](src/criterios/conducto.py:944) |
-| `espesor_proteccion_salida` | 1.75·d50 | declarado | (1.5, 2.0) | [CA:21](src/criterios/proteccion.py:21) |
-| `longitud_proteccion_salida` | `None` | **vacío — completa el diseño de la Fase 6** | — | [CA:63](src/criterios/proteccion.py:63) |
-| `angulo_aletas` | `None` | **vacío** | — | [CA:450](src/criterios/proteccion.py:450) |
+| `espesor_proteccion_salida` | 1.75·d50 | declarado | (1.5, 2.0) | [CA:23](src/criterios/proteccion.py:23) |
+| `longitud_proteccion_salida` | `None` | **vacío — completa el diseño de la Fase 6** | — | [CA:65](src/criterios/proteccion.py:65) |
+| `angulo_aletas` | `None` | **vacío** | — | [CA:528](src/criterios/proteccion.py:528) |
 | `origen_cota_fondo_entrada` | `None` | **vacío — bloquea V4, V7 y el tamizado 7.A**: la cota de fondo de entrada no es columna de §1.2 y hasta esta revisión M5 adoptaba `cota_terreno` dentro del código, sin criterio ni declaración (SIS-A-04) | — | [CA:33](src/criterios/verificaciones.py:33) |
 | ↻ `factores_carga_aashto` | **fila de γp elegida por estructura** (`concreto_reforzado`, `tmc`, `hdpe`, `cabezal`) | **Vuelve a la lista, y por un motivo distinto del que la sacó.** Esta fila decía «NO es `[A]`: es `[C]` y TIENE valor», y era cierto entonces. Con `NOR-PUE-04` el `[C]` se cayó —no había vacío que cubrir: el Manual de Puentes trae las dos tablas— y el criterio quedó con lo único que de verdad elige el proyectista: **qué fila** de la Tabla 2.4.5.3.1-2 describe a cada estructura. Los números son `[N]` y no están aquí | — (elección categórica: las seis filas de EV entre las que se eligió, en el campo `sensibilidad`) | [CA:41](src/criterios/cabezal_base.py:41) |
 | ⚠ `peso_especifico_concreto_kn_m3` | **23.56 kN/m³** | **NO es `[A]`: es `[C]` y TIENE valor.** Ídem | (23.5, 24.5) kN/m³ | [CA:266](src/criterios/cabezal_base.py:266) |

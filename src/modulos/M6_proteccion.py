@@ -244,6 +244,10 @@ CRITERIO_LECTURA_TABLAS = "lectura_coeficientes_socavacion_hec14"
 CRITERIO_REGLA = "regla_espesor_longitud_proteccion_salida"
 REGLA_MANUAL = "manual"
 REGLA_ENVOLVENTE = "envolvente_hec14"
+# --- cierre C4 --- El piso constructivo de la capa de enrocado de salida
+# (`_piso_constructivo`, paso 6.6d), en todas las ramas de la regla.
+CRITERIO_ESPESOR_MIN_PRACTICO = "espesor_min_practico_enrocado_m"
+CRITERIO_CLASE_MIN = "clase_min_enrocado"
 CRITERIO_REFERENCIA = "referencia_profundidad_socavacion"
 REFERENCIA_FONDO = "fondo_del_cauce_receptor"
 REFERENCIA_SOLERA = "solera_de_salida"
@@ -2574,6 +2578,7 @@ class _LoQueRige(NamedTuple):
     paso: Optional[PasoDeMemoria]   # 6.6c, solo si se formo la envolvente
     avisos: Tuple[str, ...]
     rige_la_envolvente: bool
+    piso: bool = False              # 6.6d: el piso constructivo gobierna
 
 
 def _avisos_de_la_poza(poza: PozaDeEnrocado, *, d50: float, espesor: float,
@@ -2914,6 +2919,109 @@ def _regla_de_la_proteccion(*, regla: str, d50_laushey: float,
                       (aviso,) + fuera, True)
 
 
+def _d50_de_la_clase_minima() -> Tuple[int, float]:
+    """
+    --- cierre C4 --- La clase minima de la piedra ('clase_min_enrocado'
+    [C]) y su D50, leido de la Tabla 10.1 de HEC-14 transcrita
+    (`HEC14_TABLA_10_1`). Una clase que la tabla no tiene es un dato
+    invalido: no se inventa su D50.
+    """
+    clase = ca.valor(CRITERIO_CLASE_MIN)
+    for n_clase, d50_clase, _kL, _ke in HEC14_TABLA_10_1:
+        if n_clase == clase:
+            return n_clase, d50_clase
+    raise DatoInvalidoError(
+        CRITERIO_CLASE_MIN, valor=clase,
+        motivo="no es una clase de la Tabla 10.1 de HEC-14, que cataloga "
+               "las clases " + ", ".join(str(f[0]) for f in HEC14_TABLA_10_1))
+
+
+def _piso_constructivo(rige: _LoQueRige, *, mult_espesor: float
+                       ) -> Tuple[_LoQueRige, PasoDeMemoria]:
+    """
+    --- cierre C4 (auditoria del 2026-12-06, I3) --- El piso constructivo
+    de la capa de enrocado de salida, DESPUES de la regla declarada y en
+    TODAS sus ramas (apron, poza, receptor alto, HEC-14 no evaluable y la
+    regla «manual»):
+
+        d50 = max(d50 que rige, D50 de la clase minima)
+        e   = max(e que rige, k·d50, e_min)
+
+    con la clase minima del criterio 'clase_min_enrocado' [C] (Tabla 10.1
+    de HEC-14: la Clase 1 tiene D50 = 0.125 m) y e_min el criterio
+    'espesor_min_practico_enrocado_m' [C] (HEC-11 Sec. 4.3: «It should not
+    be less than 300 mm for practical placement», por analogia). El k·d50
+    (criterio 'espesor_proteccion_salida') se vuelve a aplicar sobre la
+    piedra que sube, para que el espesor nunca quede bajo el multiplo
+    adoptado de la piedra que se pone. La longitud no cambia.
+
+    Devuelve lo que rige con el piso y el paso 6.6d, que se emite siempre y
+    dice si el piso gobierna la piedra, el espesor, los dos o ninguno.
+    """
+    e_min = ca.valor(CRITERIO_ESPESOR_MIN_PRACTICO)
+    if not (isinstance(e_min, (int, float)) and math.isfinite(e_min)
+            and e_min > 0):
+        raise DatoInvalidoError(
+            CRITERIO_ESPESOR_MIN_PRACTICO, valor=e_min,
+            motivo="el espesor minimo de la capa de enrocado tiene que ser "
+                   "un numero positivo, en metros")
+    clase, d50_min = _d50_de_la_clase_minima()
+    sube_piedra = d50_min > rige.d50 + TOL_UMBRAL_NORMATIVO
+    d50 = d50_min if sube_piedra else rige.d50
+    e_multiplo = mult_espesor * d50
+    espesor = max(rige.espesor, e_multiplo, e_min)
+    sube_espesor = espesor > rige.espesor + TOL_UMBRAL_NORMATIVO
+    if sube_piedra and sube_espesor:
+        rige_que = (f"rige el piso en la piedra (clase {clase}) y en el "
+                    "espesor")
+    elif sube_piedra:
+        rige_que = f"rige el piso en la piedra (clase {clase})"
+    elif sube_espesor:
+        rige_que = "rige el piso en el espesor"
+    else:
+        rige_que = ("el piso no gobierna: la regla ya da mas piedra y mas "
+                    "espesor")
+    paso_piso = paso(
+        "F6.PISO_ENROCADO",
+        codigo="6.6d",
+        que="Piso constructivo de la proteccion de salida: piedra no menor "
+            "que la clase minima y espesor no menor que el minimo practico",
+        formula="d50 = max(d50 de la regla, D50 de la clase minima);  "
+                "e = max(e de la regla, k * d50, e_min)",
+        citas_textuales=("HEC11.4.3#300_MM", "HEC14.10.2#T10_1"),
+        sustitucion=(
+            Magnitud("d50 regla", rige.d50, "m",
+                     "la piedra que deja la regla declarada "
+                     f"('{CRITERIO_REGLA}')", cifras=CIFRAS_MAGNITUD),
+            Magnitud("D50 clase min", d50_min, "m",
+                     f"clase {clase} de la Tabla 10.1 de HEC-14, criterio "
+                     f"'{CRITERIO_CLASE_MIN}' [C]", cifras=CIFRAS_MAGNITUD),
+            Magnitud("e regla", rige.espesor, "m",
+                     "el espesor que deja la regla declarada",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("k * d50", e_multiplo, "m",
+                     f"criterio '{CRITERIO_ESPESOR}' [A] (k = "
+                     f"{mult_espesor:g}) sobre la piedra con el piso",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("e_min", e_min, "m",
+                     "HEC-11 Sec. 4.3, «for practical placement», criterio "
+                     f"'{CRITERIO_ESPESOR_MIN_PRACTICO}' [C] aplicado por "
+                     "analogia", cifras=CIFRAS_MAGNITUD)),
+        resultado=Magnitud("e", espesor, "m",
+                           f"espesor que rige; piedra d50 = {d50:.3f} m: "
+                           f"{rige_que}", cifras=CIFRAS_MAGNITUD),
+        veredicto=Veredicto(
+            tipo=TipoDeVeredicto.SIN_VEREDICTO,
+            explicacion="piso constructivo [C]: en cada magnitud rige el "
+                        "mayor de la regla y del piso"),
+        nota_del_proyecto=(
+            "Decision del autor (2026-12-06): espesor no menor que "
+            f"{e_min:.2f} m y piedra no menor que la clase {clase} de la "
+            "Tabla 10.1. " + _lecturas("HEC11.4.3#300_MM")))
+    return rige._replace(d50=d50, espesor=espesor,
+                         piso=sube_piedra or sube_espesor), paso_piso
+
+
 def _remite_a_la_poza(seccion: Seccion, resultado: ResultadoHidraulico
                       ) -> bool:
     """
@@ -3237,6 +3345,12 @@ def proteccion_salida(*, V: Magnitud,
             # piedra que rige ya entro en el espesor y la longitud.
             avisos.extend(_avisos_de_la_piedra(
                 rige.clase, espesor=rige.espesor, longitud=rige.longitud))
+    # --- cierre C4 --- el piso constructivo (paso 6.6d), DESPUES del
+    # contraste: los avisos de arriba comparan lo que da la regla (Laushey y
+    # lo adoptado) con HEC-14, con sus nombres; lo que se construye, el
+    # filtro y el aviso del 2·D50 de abajo ya llevan el piso.
+    rige, paso_piso = _piso_constructivo(rige, mult_espesor=mult_espesor)
+    pasos.append(paso_piso)
     avisos.extend(_aviso_espesor_bajo_el_piso(rige.espesor, rige.d50))
     # El filtro SIN el pasante del tamiz N.º 200 no añade un aviso propio: lo
     # dice ya `ADVERTENCIA_FALTA_FILTRO`, que viaja con toda proteccion
@@ -3270,7 +3384,7 @@ def proteccion_salida(*, V: Magnitud,
         clase_de_la_piedra=rige.clase, regla_espesor_longitud=regla,
         espesor_adoptado=espesor_adoptado, longitud_adoptada=longitud_adoptada,
         d50_laushey=d50_laushey, rige_la_envolvente=rige.rige_la_envolvente,
-        poza=poza, tw_alto=tw_alto,
+        poza=poza, tw_alto=tw_alto, rige_el_piso=rige.piso,
     )
 
 
