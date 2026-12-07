@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import pytest
 
+from src.modelos import TipoDeVeredicto
 from src.normativa import fuentes as fu
 from src.normativa.extraccion import (PDF_NO_DISPONIBLE, pymupdf_disponible,
                                       texto_de_pagina)
@@ -26,6 +27,9 @@ from tests.apoyo import validacion_integral as V
 from tests.apoyo.aproximacion import REL_TRANSPORTE
 from tests.fixtures.casos_patron import CP_HDS5_DG1
 
+# La carga H + y_salida - S*L que el paso 4.3d imprime y la que el resultado
+# publica son el MISMO numero: solo la asociacion de la aritmetica.
+REL_IDENTIDAD = 1e-12
 # 1 - 1/sqrt(1 + S^2) frente a su primer termino de Taylor, S^2/2: con S =
 # 0.010 difieren en el orden de S^2 (relativo), 1e-4.
 REL_TAYLOR = 1e-3
@@ -34,6 +38,12 @@ REL_TAYLOR = 1e-3
 @pytest.fixture(scope="module")
 def juego():
     return V.correr_juego()
+
+
+@pytest.fixture(scope="module")
+def juego_perfil():
+    """El juego con 'metodo_control_salida' = perfil_hy8 (§8; perfil-hy8)."""
+    return V.correr_juego(VE.juego_con_perfil())
 
 
 # ===========================================================================
@@ -46,9 +56,9 @@ def test_validacion_hds5_esta_sincronizado():
         "python -m tests.apoyo.validacion_externa --escribir")
 
 
-def test_validacion_hy8_esta_sincronizado(juego):
+def test_validacion_hy8_esta_sincronizado(juego, juego_perfil):
     assert VE.DOCUMENTO_HY8.read_text(encoding="utf-8") == \
-        VE.generar_hy8(juego), (
+        VE.generar_hy8(juego, juego_perfil), (
         "docs/validacion_hy8.md no esta sincronizado: "
         "python -m tests.apoyo.validacion_externa --escribir")
 
@@ -304,3 +314,116 @@ def test_toda_fila_de_hy8_que_no_coincide_lleva_su_causa(juego):
 def test_la_velocidad_con_veredicto_de_hy8_coincide_en_c01(juego):
     c01 = {f["magnitud"]: f for f in VE.comparacion_hy8(juego)["C-01"]}
     assert c01["Velocidad a la salida (m/s)"]["juicio"] == VE.JUICIO_COINCIDE
+
+
+# ===========================================================================
+# HY-8 con el perfil como metodo (perfil-hy8; fichas EA-03 y T11-04, §8)
+# ===========================================================================
+
+def test_con_el_perfil_las_cuatro_cargas_de_salida_coinciden_con_hy8(
+        juego, juego_perfil):
+    """
+    Con 'metodo_control_salida' = perfil_hy8 la carga de control de salida de
+    los cuatro puntos coincide con la que HY-8 imprimio (§5, regla 1),
+    incluida la de A-01, que con la aproximacion discrepa (la fila de arriba),
+    y las de A-02 y B-01, que con la aproximacion no se forman. Las cifras de
+    HY-8 son las del fixture del autor, no del programa.
+    """
+    filas = {f["id"]: f for f in VE.comparacion_salida_con_perfil(
+        juego, juego_perfil)}
+    assert sorted(filas) == ["A-01", "A-02", "B-01", "C-01"]
+    for id_punto, f in filas.items():
+        assert f["juicio"] == VE.JUICIO_COINCIDE, (id_punto, f)
+    assert filas["A-02"]["base"] == "no se forma"
+    assert filas["B-01"]["base"] == "no se forma"
+    assert "no alcanza la entrada" in filas["A-01"]["como"]
+    assert filas["C-01"]["como"].startswith("remanso")
+
+
+def test_con_el_perfil_no_cambia_lo_que_gobierna_en_el_juego(juego,
+                                                             juego_perfil):
+    """En el juego la carga de salida de A-01 no gobierna y la de C-01 ya era
+    la del remanso: ni la carga que gobierna, ni el control, ni la seccion
+    cambian. Se mide, no se supone."""
+    for f in VE.comparacion_salida_con_perfil(juego, juego_perfil):
+        assert f["cambia"] == "no", f
+        assert f["seccion"] == f["seccion_base"], f
+
+
+def test_con_el_perfil_la_velocidad_de_salida_bajo_control_de_entrada_coincide_con_hy8(
+        juego, juego_perfil):
+    """
+    --- velocidad-salida-perfil (2026-12-05) --- Con 'metodo_control_salida'
+    = perfil_hy8 la velocidad a la salida de A-01, A-02 y B-01 (control de
+    entrada) sale del perfil del barril, y su rama de n MAXIMO --el n con
+    que el autor corrio HY-8-- coincide con la de HY-8 dentro del 3 % (§5,
+    reglas 1 y 4). Con el valor de archivo daba de 19 % a 72 % mas (§6, sin
+    veredicto). Las cifras de HY-8 son las del fixture del autor.
+    """
+    from tests.fixtures import corrida_hy8 as C
+    filas = {f["id"]: f for f in VE.comparacion_velocidad_con_perfil(
+        juego, juego_perfil)}
+    assert sorted(filas) == ["A-01", "A-02", "B-01"]
+    for id_punto, f in filas.items():
+        assert f["juicio"] == VE.JUICIO_COINCIDE, (id_punto, f)
+        rama = _hidraulica(juego_perfil, id_punto).salida_por_el_perfil
+        v_hy8 = (C.FILAS_DE_DISENO[id_punto]["velocidad_salida_ft_s"]
+                 * VE.M_POR_FT)
+        assert abs(v_hy8 / rama.registro.V_salida_m_s - 1) <= \
+            VE.TOLERANCIA_HY8_EXPLICAR
+    # B-01: HY-8 lo clasifica 1-JS1t (resalto en el barril) y el programa
+    # situa el resalto dentro con los dos n: la salida va al TW.
+    assert filas["B-01"]["como_registro"].startswith("resalto")
+    # La de diseño (n minimo) queda entre la de n maximo y la del normal de
+    # n minimo, que era la del valor de archivo.
+    for id_punto in filas:
+        sp = _hidraulica(juego_perfil, id_punto).salida_por_el_perfil
+        base = _hidraulica(juego, id_punto).V_salida.valor
+        assert sp.registro.V_salida_m_s <= sp.diseno.V_salida_m_s < base
+        # El cableado del servicio: la Fase 6 de la corrida entera recibe
+        # la velocidad de la rama de n minimo (con el valor de archivo, la
+        # del normal de n minimo).
+        def _proteccion(informe):
+            return next(p for p in informe.puntos
+                        if p.punto.id == id_punto).proteccion
+        assert _proteccion(juego_perfil).V == sp.diseno.V_salida_m_s
+        assert _proteccion(juego).V == base
+    # §6 (valor de archivo) sigue sin veredicto: el programa no la saca alli
+    # del mismo modo que HY-8.
+    assert VE.generar_hy8(juego).count(
+        "Velocidad a la salida (m/s) — sin veredicto") == 3
+
+
+def _paso(informe, id_punto, codigo):
+    p = next(p for p in informe.puntos if p.punto.id == id_punto)
+    return next(x for x in p.resultado.resultado_hidraulico.pasos
+                if x.codigo == codigo)
+
+
+def _hidraulica(informe, id_punto):
+    p = next(p for p in informe.puntos if p.punto.id == id_punto)
+    return p.resultado.resultado_hidraulico
+
+
+def test_con_el_perfil_la_memoria_no_juzga_la_aproximacion(juego,
+                                                           juego_perfil):
+    """
+    C-01 gobierna por la salida con HW_aprox/D bajo 0.75: con la
+    aproximacion el paso 4.3 juzga su condicion de uso (NO CUMPLE: no debe
+    usarse, y manda el remanso) y la bandera de cautela sube; con el perfil
+    la aproximacion no es la carga en ningun rango y no se juzga. Y en A-01
+    el paso 4.3d imprime la carga H + y_salida - S*L.
+    """
+    assert _hidraulica(juego, "C-01").h_o_requiere_cautela
+    assert not _hidraulica(juego_perfil, "C-01").h_o_requiere_cautela
+    assert _paso(juego, "C-01", "4.3").veredicto.tipo is         TipoDeVeredicto.NO_CUMPLE
+    paso = _paso(juego_perfil, "C-01", "4.3")
+    assert paso.veredicto.tipo is TipoDeVeredicto.SIN_VEREDICTO
+    assert "metodo_control_salida" in paso.veredicto.explicacion
+    remanso = _paso(juego_perfil, "A-01", "4.3d")
+    simbolos = {m.simbolo: m for m in remanso.sustitucion}
+    assert simbolos["H + y_salida - S*L"].valor == pytest.approx(
+        _hidraulica(juego_perfil, "A-01").HW_salida, rel=REL_IDENTIDAD)
+    assert "HDS5_3ED.3.5.3#OPCIONES" in remanso.citas_textuales
+    assert "H + y_salida - S*L" not in {
+        m.simbolo for m in _paso(juego, "A-01", "4.3d").sustitucion}

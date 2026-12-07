@@ -132,12 +132,18 @@ def tabla_externos() -> str:
                 else "objeto" if clave in servicio.CLAVES_OBJETO
                 or clave == servicio.CLAVE_MATERIAL_LECHO
                 else "booleano" if clave in servicio.CLAVES_BOOLEANAS
+                # paso 3: el perfil de la via es una lista de pares.
+                else "lista" if clave == servicio.CLAVE_PERFIL_VIA
                 else "número")
         familias = servicio.FAMILIAS_QUE_USAN.get(clave)
         usan = ("las tres" if familias is None
                 else ", ".join(f.value for f in familias))
         if clave in servicio.CLAVES_BOOLEANAS:
             si_falta = "es opcional: sin ella no se afirma nada"
+        elif clave == servicio.CLAVE_CAJA_ENTRADA:
+            # paso 4: la caja reemplaza al cabezal de entrada; sin ella, la
+            # boca es el cabezal, como siempre.
+            si_falta = "es opcional: sin ella la boca de entrada es el cabezal"
         elif clave in servicio.CLAVES_T8:
             si_falta = "es opcional: sin ella la Fase 6 lo avisa"
         elif clave in servicio.CLAVES_DE_V5_Y_V8:

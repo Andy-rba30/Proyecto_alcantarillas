@@ -2831,6 +2831,10 @@ def alternativas_de_la_obra(punto: PuntoCritico) -> Tuple[Alternativa, ...]:
         barriles = tuple(range(1, _barriles_validos(tope) + 1))
     else:
         barriles = (None,)
+    # --- caja de entrada (paso 4) --- con caja, el conducto entra por su
+    # pared, que hace de cabezal: la busqueda no prueba el extremo cortado al
+    # talud (el servicio rechaza declararlo, `_caja_de_la_obra`).
+    con_caja = opciones.caja_entrada is not None
     alternativas = []
     for forma in formas:
         embocaduras: Tuple[Optional[str], ...] = (
@@ -2839,7 +2843,9 @@ def alternativas_de_la_obra(punto: PuntoCritico) -> Tuple[Alternativa, ...]:
             (None,) if (forma is FormaSeccion.RECTANGULAR
                         and opciones.carta_cajon_declarada)
             else (opciones.embocadura,) if opciones.embocadura is not None
-            else ORDEN_DE_EMBOCADURAS[forma] if buscar else (None,))
+            else tuple(e for e in ORDEN_DE_EMBOCADURAS[forma]
+                       if not (con_caja and e == EMBOCADURA_MITERED))
+            if buscar else (None,))
         for n in barriles:
             for embocadura in embocaduras:
                 alternativas.append(Alternativa(forma, n, embocadura))

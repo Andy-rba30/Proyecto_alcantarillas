@@ -189,6 +189,52 @@ TOL_REL_PASO_DIRECTO_REMANSO = 1e-6
 # proyecto.
 TOL_ASINTOTA_PERFIL = 1e-12
 
+# --- velocidad-salida-perfil (2026-12-05) --- DESDE DONDE una S2 «va en el
+# tirante normal». La escalera de la S2 se acerca a la asintota sin llegar
+# (`_perfil_s2_desde_la_entrada`) y la x de su ultimo escalon depende del
+# numero de escalones: con 500, 2000, 10000 y 50000 la x donde «alcanza el
+# normal» salia 22, 28, 35 y 42 m en un mismo barril, con el tirante a menos
+# de 0.05 mm. Lo que se imprime es la primera estacion a menos de este
+# tirante del ultimo escalon: una tolerancia de PRESENTACION sobre el
+# tirante, no un umbral de proyecto. No mueve ninguna velocidad: la frontera
+# sigue siendo la del ultimo escalon y la velocidad, la del normal.
+TOL_TIRANTE_NORMAL_ALCANZADO_M = 1e-3
+
+# --- almacenamiento-terraplen (2026-12-06) --- CON CUANTOS CAUDALES se arma
+# la curva de descarga del conducto para el transito por embalse
+# (`MH._curva_de_descarga`): la carga HW de M4 en N caudales de 0 al DOBLE
+# del pico de entrada, espaciados con el cuadrado (mas densos abajo, donde
+# la curva HW-Q es mas curva), e interpolada linealmente entre ellos. Es una
+# DISCRETIZACION numerica, no un valor de proyecto. Medido sobre las 17 obras
+# que se transitan en la iteracion 16 (corridas enteras de la CLI): frente a
+# 96 puntos, con 48 el pico que sale difiere a lo mas 0.23 % y la cota
+# maxima 0.8 mm; con 24, hasta 1.75 % (1+490) y 4.5 mm; con 12, hasta 12 %.
+# El costo casi no cambia (410, 419 y 431 s la corrida entera con 24, 48 y
+# 96): manda el bucle de MD, no la curva.
+PUNTOS_CURVA_DESCARGA_TRANSITO = 48
+
+# --- almacenamiento-terraplen (auditoria en frio) --- Las tres
+# comparaciones del transito por embalse, cada una con su nombre (no la
+# del umbral normativo, que es de otra cosa). Las tres absorben solo el
+# ruido de punto flotante:
+#   * TOL_REL_ENTERO_HIETOGRAMA: Td/∆t es un entero (24 h / 1 min = 1440
+#     puede dar 1439.9999999999998);
+#   * TOL_REL_CAUDAL_TRANSITO: un caudal frente a otro del transito (la
+#     salida frente a la entrada, el adoptado frente al racional);
+#   * TOL_ABS_COTA_TRANSITO_M: la cota maxima del embalse frente a la de
+#     afectacion, en metros (una millonesima de milimetro).
+TOL_REL_ENTERO_HIETOGRAMA = 1e-9
+TOL_REL_CAUDAL_TRANSITO = 1e-9
+TOL_ABS_COTA_TRANSITO_M = 1e-9
+
+# --- almacenamiento-terraplen (auditoria en frio) --- HASTA DONDE un
+# tirante supercritico se confunde con el critico en el momentum del
+# barril (`M3._MomentoDelBarril.conjugado`): con y_n a 3e-5 m de y_c la
+# tabla del primer momento da M(y_c) por encima de M(y_n) en 1e-8
+# relativo, y el conjugado es el propio critico. Mas lejos que esto, un
+# M(y_c) que no baja de M(y1) ya no es ruido sino un error, y se lanza.
+TOL_CONJUGADO_CASI_CRITICO_M = 1e-3
+
 # ---------------------------------------------------------------------------
 # El comparador de dos `informe_json` (E-B, E14): cuando dos numeros de dos
 # volcados son "el mismo numero"
@@ -273,6 +319,13 @@ TRAMOS_BUSQUEDA_RELLENO_MAXIMO = 400
 # viva puede escaparse, del orden de (luz/posiciones)^2 en el momento.
 DIVISIONES_MIEMBRO_PORTICO = 24
 POSICIONES_CARGA_VIVA_POR_CELDA = 24
+# --- paso 5 --- La separacion de los resortes de Winkler bajo la losa
+# inferior (`M8.ApoyoWinkler`): un resorte por nudo, con su ancho tributario,
+# y la losa partida en tramos iguales de no mas de este largo. Es la misma
+# discretizacion que la del modelo de SAP2000 con que se contrasto (rama
+# validacion-estructural, `tests/apoyo/sap2000_portico.py`); el cortante leido
+# en un nudo con resorte depende de ella en lo que carga ese resorte.
+PASO_RESORTES_WINKLER_M = 0.10
 
 
 # ---------------------------------------------------------------------------

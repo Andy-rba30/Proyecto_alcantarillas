@@ -359,15 +359,22 @@ def test_iib_el_longitudinal_es_la_fila_de_reparto_con_el_ancho_real():
         pytest.approx(T_CIERRA, rel=REL_TRANSPORTE)
 
 
-def test_iib_con_menos_de_2_pies_la_distribucion_detiene(a01):
-    from src.modelos import MetodoNoEvaluableError
+def test_iib_con_menos_de_2_pies_la_distribucion_se_disena(a01):
+    """--- paso 3 --- Hasta el paso 3 la distribucion de 9.7.3.2 detenia el
+    portico con menos de 2.0 ft (`MetodoNoEvaluableError`); ahora el portico
+    la DISEÑA: una fila por celda, que reemplaza a la longitudinal de la
+    cara interior de la losa superior (la misma barra, que M12 mide una
+    vez), y la etapa ya no se detiene."""
     somero = _disenar(a01, H_rel=0.30)          # 0.30 + 0.15 < 0.6096 m
     assert somero.distribucion_obligatoria
-    with pytest.raises(MetodoNoEvaluableError) as exc:
-        M8.exigir_distribucion_del_portico(somero, a01.id)
-    assert "9.7.3.2" in str(exc.value)
+    assert len(somero.distribucion) == somero.geometria.n_celdas
+    for f in somero.distribucion:
+        assert "9.7.3.2" in f.posicion and f in somero.longitudinales
+        assert f.barra is not None
+    assert len(somero.longitudinales) == 8
+    M8.exigir_distribucion_del_portico(somero, a01.id)   # no levanta
     hondo = _disenar(a01, H_rel=1.0)
-    assert not hondo.distribucion_obligatoria
+    assert not hondo.distribucion_obligatoria and hondo.distribucion == ()
     M8.exigir_distribucion_del_portico(hondo, a01.id)    # no levanta
 
 
@@ -455,7 +462,8 @@ def test_d3_los_dos_casos_del_relleno_sumergido_a_mano(a01):
                                              rel=REL_CONVERSION)
     casos = dict(d.casos)
     assert M8.CASO_EV_SUM in casos and M8.CASO_WA_SUP in casos
-    sumergidas = [e for e in d.envolventes if e[0].endswith(M8.SUFIJO_SUMERGIDO)]
+    # --- paso 5 --- con los resortes, el sufijo del apoyo va detras.
+    sumergidas = [e for e in d.envolventes if M8.SUFIJO_SUMERGIDO in e[0]]
     assert len(sumergidas) == len(d.envolventes) // 2
 
 

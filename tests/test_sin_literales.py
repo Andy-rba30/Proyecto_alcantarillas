@@ -1020,7 +1020,9 @@ CENSO_DE_MARCAS = {
     # dimension declarada del cabezal (rechaza una cota tecleada por altura).
     # 12 -> 13 en T-7b: `ANCHO_DERECHO_VIA_MAX_M`, el techo fisico del ancho
     # del derecho de via declarado (rechaza un ancho tecleado en otra unidad).
-    "src/dominios.py": 13,
+    # 13 -> 15 en almacenamiento-terraplen (TPE-01): `SEGUNDOS_POR_MINUTO` y
+    # `MILIMETROS_POR_CM`, dos conversiones de unidad del hidrograma.
+    "src/dominios.py": 15,
     # UNA sola: `CIFRAS_MAGNITUD = 3`, los decimales con que la traza de la
     # memoria imprime una magnitud (§4.4). Es de la misma naturaleza que los
     # `FMT_*` de M11 --- cuantos decimales se escriben, no cuanto vale nada ---
@@ -1077,8 +1079,10 @@ CENSO_DE_MARCAS = {
     # del perfil (`_pendiente_friccion`, `_pendiente_friccion_llena`; dos
     # literales por linea, el 4 y el 3) y el 100 que lleva la fraccion llena
     # a porcentaje en el TEXTO del paso 4.3c. 8 -> 9 en VE-4d: el exponente
-    # 1.5 de la Ec. 3.9 del HDS-5 (`caudal_sobre_la_plataforma`).
-    "src/modulos/M4_control.py": 9,
+    # 1.5 de la Ec. 3.9 del HDS-5 (`caudal_sobre_la_plataforma`). 9 -> 10
+    # en el paso 4 (caja de entrada): las Ecs. 7.14 y 7.15 de HEC-22
+    # despejadas en `ingreso_a_la_caja` ((2g)^0.5, el 2/3 y el 2g).
+    "src/modulos/M4_control.py": 10,
     # 0 -> 9 con la Log Pearson III (2026-12-03): el 3 del tercer momento y
     # del s³ y el n < 3 del (n − 2) del coeficiente de asimetria, ec.
     # (11.3.7) de Chow (tres); y las potencias 3, 4 y 5 de k y las dos
@@ -1108,7 +1112,11 @@ CENSO_DE_MARCAS = {
     # forma de Hermite, el h^3/12 de la inercia, el centroide del trapecio y
     # el L^3/12 de la distribucion lineal, el 90 del angulo de friccion y el
     # 0.20 de F_e (12.11.2.2.1-2). Ninguno es un valor de proyecto.
-    "src/modulos/M8_estructural.py": 58,
+    # 59 -> 62 en el paso 5 (Winkler): el 12 del phi de la viga de
+    # Timoshenko (los coeficientes de la matriz siguen en una sola
+    # sentencia), el 5/6 del area de cortante del rectangulo y el
+    # G = 1/(2(1 + nu)) con E = 1.
+    "src/modulos/M8_estructural.py": 62,           # paso 3: % a fraccion de 9.7.3.2
     # 1 -> 0 en C7, y por eso desaparece del censo: el `pi/4` de la
     # subpresion se fue a `SeccionCircular.area_exterior`. M8 dejo de
     # saber que forma tiene el conducto, que es justo lo que se buscaba.
@@ -1133,6 +1141,10 @@ CENSO_DE_MARCAS = {
     # del cuerpo se fueron con el diagrama a `diagrama_del_suelo_sobre`,
     # que lo nombra con `LADOS_DEL_TRIANGULO`, como lo nuevo de H1 y H3.
     "src/modulos/M9_cabezal/_criterios.py": 1,
+    # --- paso 4 --- la caja de entrada: el angulo entre 0 y 90 grados, los
+    # tercios y la mitad de los diagramas triangular y rectangular del
+    # voladizo, la media losa hasta su eje y el qL^2/8 de la losa de fondo.
+    "src/modulos/M9_cabezal/caja.py": 6,
     "src/modulos/M9_cabezal/ciclopeo.py": 2,
     "src/modulos/M9_cabezal/empujes.py": 3,
     "src/modulos/M9_cabezal/estabilidad_base.py": 3,
@@ -1142,7 +1154,9 @@ CENSO_DE_MARCAS = {
     "src/modulos/M10_espaciamiento.py": 2,
     # --- VE-7 (dictamen Fable, abierto (c)) --- la media de h² con h lineal
     # a lo largo del alero de gravedad (el 3 de (h1² + h1·h2 + h2²)/3).
-    "src/modulos/M12_metrados.py": 1,
+    # 1 -> 2 en el paso 4: las caras y las dos direcciones del acero de la
+    # caja de entrada (`caras_de_la_caja`, `renglones_caja_entrada`).
+    "src/modulos/M12_metrados.py": 2,
     "src/normativa/extraccion/__main__.py": 5,
     "src/normativa/extraccion/pdf.py": 6,
     "src/normativa/manifiesto.py": 3,

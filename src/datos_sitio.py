@@ -1077,6 +1077,84 @@ DATOS_SITIO: Dict[str, DatoSitio] = {
                                  "donde esta archivada",
         ),
     ),
+
+    # --- paso 5 --- El suelo bajo la losa inferior del marco, para el
+    # portico sobre resortes de Winkler: el CBR del terreno natural MAS
+    # DEBIL del estudio y el del material de reemplazo sobre el que apoya la
+    # obra. De cada uno sale un k por la Figura 14.1 del Manual de Suelos
+    # (`M8.modulo_de_reaccion_del_cbr`); los dos son los extremos del rango
+    # de la envolvente ('reaccion_suelo_portico' [A]). Ninguno es un k medido.
+    "cbr_fundacion_natural_min_pct": DatoSitio(
+        valor=7.19,
+        concepto="CBR del terreno natural mas debil del corredor (95 % de "
+                 "la maxima densidad seca, 0.1 in de penetracion), en %",
+        procedimiento="Ensayo CBR de laboratorio sobre la muestra de la "
+                      "calicata, compactada al 95 % del Proctor modificado; "
+                      "el menor de las cinco calicatas del estudio",
+        fuente="Manual de Suelos (MTC): el CBR es el ensayo con que el "
+               "Manual entra en la Figura 14.1 (num. 14.1.1, cita "
+               "MS.14.1.1#FIGURA_14_1) y en la categoria de la sub rasante "
+               "(num. 4.4)",
+        trazabilidad=(
+            "Estudio de suelos del proyecto, calicata C-4 (progresiva 3+170; "
+            "reubicada a 60 m del eje, frente al PK 3+234), estrato de 0.15 "
+            "a 1.50 m, ML-CL (A-4), con el nivel freatico a 1.5 m: CBR 95 %, "
+            "0.1 in = 7.19 % (MDS 1.935 g/cm3, w_opt 11.00 %). Las otras "
+            "cuatro dan 14.96 (C-1), 15.36 (C-2), 8.72 (C-3) y 7.55 % (C-5). "
+            "Transcrito en D:/Modelado via/ESTUDIOS BASE/ESTUDIO DE SUELOS/"
+            "RESUMEN_RESULTADOS_ESTUDIO_DE_SUELOS.md, seccion 3, desde los "
+            "ensayos en PDF de esa carpeta. La humedad natural de C-4 pasa su "
+            "limite liquido (finos blandos y saturados): el suelo en sitio es "
+            "mas blando que la probeta compactada"),
+        ambito=AMBITO_CORREDOR,
+        reemplazado_por="Un ensayo de placa (ASTM D 1196 / AASHTO T 222, los "
+                        "que nombra el num. 14.1.1) en el fondo de excavacion "
+                        "de cada obra",
+        # nivel: lo consume el portico del marco (`M8.apoyos_del_portico`),
+        #        que es de expediente; la corrida de perfil no lo invoca.
+        nivel=NIVEL_EXPEDIENTE,
+        forma=FORMA_FLOAT,
+        positivo=True,
+        resolucion=DeEnsayo(
+            ensayo="CBR de laboratorio al 95 % de la MDS (Proctor "
+                   "modificado), 0.1 in, de las calicatas del estudio",
+            trazabilidad_exigida="la calicata, el estrato y el informe de "
+                                 "laboratorio del CBR menor",
+        ),
+    ),
+
+    "cbr_material_reemplazo_pct": DatoSitio(
+        valor=21.99,
+        concepto="CBR del material de reemplazo bajo cada alcantarilla (95 % "
+                 "de la maxima densidad seca, 0.1 in de penetracion), en %",
+        procedimiento="Ensayo CBR de laboratorio sobre el material de la "
+                      "cantera, compactado al 95 % del Proctor modificado",
+        fuente="Manual de Suelos (MTC): el CBR es el ensayo con que el "
+               "Manual entra en la Figura 14.1 (num. 14.1.1, cita "
+               "MS.14.1.1#FIGURA_14_1)",
+        trazabilidad=(
+            "Cantera Sojo-Sullana (GW, grava bien graduada; informe "
+            "«024-2025», marzo de 2026): CBR 95 %, 0.1 in = 21.99 % (MDS "
+            "2.106 g/cm3, w_opt 8.75 %). El estudio de suelos del proyecto "
+            "manda reemplazar 0.60 m del suelo bajo cada alcantarilla con ese "
+            "afirmado compactado al 95 % (mitigacion de la licuefaccion). "
+            "Transcrito en D:/Modelado via/ESTUDIOS BASE/ESTUDIO DE SUELOS/"
+            "RESUMEN_RESULTADOS_ESTUDIO_DE_SUELOS.md, secciones 3 y 5. Es "
+            "tambien el `cbr_subrasante` del CSV (la corona del terraplen)"),
+        ambito=AMBITO_CORREDOR,
+        reemplazado_por="Un ensayo de placa (ASTM D 1196 / AASHTO T 222) "
+                        "sobre el reemplazo compactado de cada obra",
+        # nivel: lo consume el portico del marco (`M8.apoyos_del_portico`),
+        #        que es de expediente; la corrida de perfil no lo invoca.
+        nivel=NIVEL_EXPEDIENTE,
+        forma=FORMA_FLOAT,
+        positivo=True,
+        resolucion=DeEnsayo(
+            ensayo="CBR de laboratorio al 95 % de la MDS (Proctor "
+                   "modificado), 0.1 in, del material de la cantera",
+            trazabilidad_exigida="la cantera y el informe de laboratorio",
+        ),
+    ),
 }
 
 

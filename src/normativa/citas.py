@@ -2613,6 +2613,47 @@ HDS5_3_5_1_TIPO7 = _cita(
           "no una lectura, y de los rotulos M1/M2 de `modelos.TipoDePerfil`."),
 )
 
+# --- perfil-hy8 (fichas EA-03 y T11-04, 2026-12-05) --- La sesion abrio la
+# pag. impresa 3.39 (PDF 121) por su capa de texto. Es la cita del criterio
+# 'metodo_control_salida' [A]: las dos opciones de HY-8 para el control de
+# salida, que son la ventana del criterio.
+FECHA_PERFIL_HY8 = "2026-12-05"
+POR_PERFIL_HY8 = "perfil-hy8 · lectura directa de la pagina por la sesion"
+PERFIL_HY8 = (FECHA_PERFIL_HY8, POR_PERFIL_HY8)
+
+HDS5_3_5_3_OPCIONES = _cita(
+    id="HDS5_3ED.3.5.3#OPCIONES",
+    fuente_id="HDS5_3ED",
+    numeral="3.5.3",
+    titulo_numeral="Outlet Control",
+    pagina_impresa="3.39",
+    pagina_pdf=121,
+    pagina_pdf_titulo=121,
+    texto_literal=Verbatim(
+        texto=("HY-8 can duplicate the outlet control nomograph solution "
+               "(USGS flow types 4 and 6) by assuming full flow in the "
+               "barrel. The nomograph or full flow solution will also apply "
+               "the approximate hydraulic gradeline if the tailwater is "
+               "below critical depth (USGS flow type 7). If water surface "
+               "profile option is used, normal depth is compared to critical "
+               "depth to determine if supercritical (inlet control) or "
+               "subcritical (outlet control) profiles should be computed."),
+        pagina_pdf=121),
+    caracter=Caracter.DEFINICION,
+    sesion=PERFIL_HY8,
+    nota=("Dos parrafos seguidos del num. 3.5.3. El primero es la "
+          "aproximacion de la Sec. 4.3 --barril lleno y, con el TW bajo el "
+          "critico, la «approximate hydraulic gradeline», h_o = (d_c + "
+          "D)/2--; el segundo, la opcion de perfiles. Son los dos valores del "
+          "criterio 'metodo_control_salida' [A], y la fuente no elige entre "
+          "ellos. El segundo dice ademas que con perfiles el barril "
+          "supercritico se calcula en control de entrada: por eso, con "
+          "«perfil_hy8», el remanso que no remonta hasta la entrada no da "
+          "carga de salida por si mismo y el programa usa H + y_salida - S·L, "
+          "que es la cifra que HY-8 imprime en esos puntos "
+          "(`docs/validacion_hy8.md`)."),
+)
+
 
 # ---------------------------------------------------------------------------
 # 3.1.6 Outlet Velocity -- con QUE AREA se mide la velocidad a la salida
@@ -8319,6 +8360,189 @@ MC_HHD_3_12_3_2B_AREA = _cita(
           "0.25-24 h."),
 )
 
+# --- almacenamiento-terraplen (2026-12-06) --- El hidrograma de entrada del
+# transito por embalse al pie del terraplen ('almacenamiento_aguas_arriba'
+# [A]): el hietograma de bloques alternos (num. 3.10.1) y el hidrograma
+# triangular del SCS (num. 3.12.3.2 a), que hasta esta rama solo se nombraba
+# por su rango de area. La sesion abrio las pags. impresas 41, 55 y 56 (PDF
+# 44, 58 y 59) por su capa de texto, y las formulas (37) y (38), que la capa
+# de texto rompe, en la imagen de la pagina.
+FECHA_ALMACENAMIENTO = "2026-12-06"
+POR_ALMACENAMIENTO = ("almacenamiento-terraplen · lectura directa de la pagina "
+                      "por la sesion")
+ALMACENAMIENTO = (FECHA_ALMACENAMIENTO, POR_ALMACENAMIENTO)
+
+MC_HHD_3_10_1_INTERVALOS = _cita(
+    id="MC_HHD.3.10.1#INTERVALOS",
+    fuente_id="MC_HHD",
+    numeral="3.10.1",
+    titulo_numeral="Método del Bloque Alterno",
+    pagina_impresa="41",
+    pagina_pdf=44,
+    pagina_pdf_titulo=44,
+    texto_literal=Verbatim(
+        texto=("El hietograma de diseño producido por este método "
+               "especifica la profundidad de precipitación en n intervalos "
+               "de tiempo sucesivos de duración ∆t, sobre una duración total "
+               "de Td=n.∆t."),
+        pagina_pdf=44),
+    caracter=Caracter.DEFINICION,
+    sesion=ALMACENAMIENTO,
+    nota=("El intervalo ∆t y la duracion total Td no los fija el numeral: "
+          "son el criterio 'hietograma_de_transito' [A] (1 min y 24 h, los "
+          "de la validacion con HEC-HMS)."),
+)
+
+MC_HHD_3_10_1_PROFUNDIDADES = _cita(
+    id="MC_HHD.3.10.1#PROFUNDIDADES",
+    fuente_id="MC_HHD",
+    numeral="3.10.1",
+    titulo_numeral="Método del Bloque Alterno",
+    pagina_impresa="41",
+    pagina_pdf=44,
+    pagina_pdf_titulo=44,
+    texto_literal=Verbatim(
+        texto=("Después de seleccionar el periodo de retorno de diseño, la "
+               "intensidad es leída en una curva IDF para cada una de las "
+               "duraciones ∆t, 2∆t, 3∆t, 4∆t,  y la profundidad de "
+               "precipitación correspondiente se encuentra al multiplicar la "
+               "intensidad y la duración."),
+        pagina_pdf=44),
+    caracter=Caracter.DEFINICION,
+    sesion=ALMACENAMIENTO,
+    nota=("La curva intensidad-duracion es la MISMA del caudal racional: la "
+          "del criterio 'relacion_intensidad_duracion' (Dick y Peschke en "
+          "el proyecto, num. 3.8.1, ec. 16) con la P24 del periodo de "
+          "retorno de diseño. La profundidad de cada duracion k·∆t sale "
+          "directamente de Pd; la diferencia entre dos sucesivas es el "
+          "bloque."),
+)
+
+MC_HHD_3_10_1_BLOQUES = _cita(
+    id="MC_HHD.3.10.1#BLOQUES",
+    fuente_id="MC_HHD",
+    numeral="3.10.1",
+    titulo_numeral="Método del Bloque Alterno",
+    pagina_impresa="41",
+    pagina_pdf=44,
+    pagina_pdf_titulo=44,
+    texto_literal=Verbatim(
+        texto=("Estos incrementos o bloques se reordenan en una secuencia "
+               "temporal de modo que la intensidad máxima ocurra en el "
+               "centro de la duración requerida Td y que los demás bloques "
+               "queden en orden descendente alternativamente hacia la "
+               "derecha y hacia la izquierda del bloque central para formar "
+               "el hietograma de diseño"),
+        pagina_pdf=44),
+    caracter=Caracter.DEFINICION,
+    sesion=ALMACENAMIENTO,
+    nota=("Con un numero par de bloques el «centro» es el bloque que "
+          "empieza en Td/2 (lectura del proyecto; HEC-HMS pone el mayor a "
+          "las 12:00 con Td = 24 h). El segundo va a la derecha, el tercero "
+          "a la izquierda, y asi."),
+)
+
+MC_HHD_3_12_3_2A_PROPAGACION = _cita(
+    id="MC_HHD.3.12.3.2a#PROPAGACION",
+    fuente_id="MC_HHD",
+    numeral="3.12.3.2 a)",
+    titulo_numeral="Hidrogramas sintéticos",
+    pagina_impresa="55",
+    pagina_pdf=58,
+    pagina_pdf_titulo=57,
+    texto_literal=Verbatim(
+        texto=("El volumen generado por la separación de la lluvia en neta "
+               "y abstracciones es propagado a través del río mediante el "
+               "uso del hidrograma unitario."),
+        pagina_pdf=58),
+    caracter=Caracter.DEFINICION,
+    sesion=ALMACENAMIENTO,
+    nota=("Apartado «a) Hidrograma sintético triangular del SCS». La lluvia "
+          "neta del proyecto es C·P por bloque, con el C del racional: el "
+          "hidrograma equivale al racional en perdida (la validacion con "
+          "HEC-HMS, corrida C, lo comprobo en 19 de 21 cuencas)."),
+)
+
+MC_HHD_3_12_3_2A_RECESION = _cita(
+    id="MC_HHD.3.12.3.2a#RECESION",
+    fuente_id="MC_HHD",
+    numeral="3.12.3.2 a)",
+    titulo_numeral="Hidrogramas sintéticos",
+    pagina_impresa="55",
+    pagina_pdf=58,
+    pagina_pdf_titulo=57,
+    texto_literal=Verbatim(
+        texto="El tiempo de recesión, tr, puede aproximarse a: tr = 1.67T",
+        pagina_pdf=58),
+    caracter=Caracter.APROXIMACION,
+    metodo=AMBOS,
+    sesion=ALMACENAMIENTO,
+    nota=("En la imagen de la pagina la formula es «tr = 1.67T» y el "
+          "subindice p de Tp no sale ni en el texto ni en la imagen; la "
+          "figura Nº 06 (pag. impresa 56) rotula la recesion desde Tp. La "
+          "base del triangulo es Tp + 1.67·Tp = 2.67·Tp."),
+)
+
+MC_HHD_3_12_3_2A_CAUDAL_PICO = _cita(
+    id="MC_HHD.3.12.3.2a#CAUDAL_PICO",
+    fuente_id="MC_HHD",
+    numeral="3.12.3.2 a), formula (37)",
+    titulo_numeral="Hidrogramas sintéticos",
+    pagina_impresa="55",
+    pagina_pdf=58,
+    pagina_pdf_titulo=57,
+    texto_literal=Verbatim(
+        texto=("Como el área bajo el HU debe ser igual a una escorrentía de "
+               "1 cm, puede demostrarse que:"),
+        pagina_pdf=58),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=ALMACENAMIENTO,
+    nota=("La formula (37) solo se lee en la imagen: qp = 2.08 A / Tp, con "
+          "«A : es el área de drenaje en Km2» y «Tp : es el tiempo de "
+          "ocurrencia del pico en horas», y el caudal «en m3/s.cm» (pag. "
+          "impresa 55). Por milimetro de lluvia neta es 0.208 A / Tp."),
+)
+
+MC_HHD_3_12_3_2A_RETARDO = _cita(
+    id="MC_HHD.3.12.3.2a#RETARDO",
+    fuente_id="MC_HHD",
+    numeral="3.12.3.2 a)",
+    titulo_numeral="Hidrogramas sintéticos",
+    pagina_impresa="55",
+    pagina_pdf=58,
+    pagina_pdf_titulo=57,
+    texto_literal=Verbatim(
+        texto=("Adicionalmente, un estudio de muchas cuencas ha demostrado "
+               "que: tp = 0,6tc"),
+        pagina_pdf=58),
+    caracter=Caracter.APROXIMACION,
+    sesion=ALMACENAMIENTO,
+    nota=("tp es el «Tiempo de retardo (entre el centroide del hietograma y "
+          "el pico de caudal) (h)» y tc el «Tiempo de concentración de la "
+          "cuenca». Es el retardo que la validacion con HEC-HMS uso (0.6 "
+          "Tc)."),
+)
+
+MC_HHD_3_12_3_2A_TIEMPO_AL_PICO = _cita(
+    id="MC_HHD.3.12.3.2a#TIEMPO_AL_PICO",
+    fuente_id="MC_HHD",
+    numeral="3.12.3.2 a), formula (38)",
+    titulo_numeral="Hidrogramas sintéticos",
+    pagina_impresa="55",
+    pagina_pdf=58,
+    pagina_pdf_titulo=57,
+    texto_literal=Verbatim(
+        texto="El tiempo de ocurrencia del pico, Tp, puede expresarse como:",
+        pagina_pdf=58),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=ALMACENAMIENTO,
+    nota=("La formula (38) esta en la pag. impresa 56 (PDF 59) y solo se lee "
+          "en la imagen: Tp = D/2 + tp, con «D: duración de la lluvia (h)». "
+          "En el hidrograma de entrada D es el intervalo del hietograma."),
+)
+
 MC_HHD_3_12_4 = _cita(
     id="MC_HHD.3.12.4",
     fuente_id="MC_HHD",
@@ -10352,6 +10576,84 @@ AASHTO_12_11_2_1_SOMERO = _cita(
 )
 
 # ===========================================================================
+# --- cobertura a lo largo del conducto y losa portante (paso 3) --- El
+# refuerzo de distribucion de la losa superior del marco con menos de 2.0 ft
+# de relleno: 12.11.2.1 manda «Requirements for bottom distribution
+# reinforcement in top slabs of such culverts shall be as specified in
+# Article 9.7.3.2 for mild steel» (pag. 12-68), y 9.7.3.2 toma su luz de
+# 9.7.2.3. Leidos en la capa de texto de las paginas 9-9 y 9-12.
+# ===========================================================================
+FECHA_COB = "2026-12-06"
+POR_COB = ("cobertura-losa-portante · lectura directa de la pagina por la "
+           "sesion")
+COB = (FECHA_COB, POR_COB)
+
+AASHTO_9_7_3_2_DISTRIBUCION = _cita(
+    id="AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="9.7.3.2",
+    titulo_numeral="9.7.3.2—Distribution Reinforcement",
+    pagina_impresa="9-12",
+    pagina_pdf=1251,
+    texto_literal=Verbatim(
+        texto=("Reinforcement shall be placed in the secondary direction in "
+               "the bottom of slabs as a percentage of the primary "
+               "reinforcement for positive moment as follows:"),
+        pagina_pdf=1251),
+    caracter=Caracter.EXIGENCIA,
+    metodo=AMBOS,
+    sesion=COB,
+    nota=("Las dos expresiones se leen RENDERIZADAS (la capa de texto las "
+          "parte: «100/ / 50percent / S ≤»): «For primary reinforcement "
+          "parallel to traffic: 100/√S ≤ 50 percent» y «For primary "
+          "reinforcement perpendicular to traffic: 220/√S ≤ 67 percent», con "
+          "S «the effective span length taken as equal to the effective "
+          "length specified in Article 9.7.2.3 (ft)». El proyecto toma la "
+          "primera: el acero principal de la losa superior cruza la celda, y "
+          "la carga viva del marco ya se lee con el trafico PARALELO al vano "
+          "(Case 1 de 4.6.2.10.2, cita #UN_CARRIL). 12.11.2.1 (pag. 12-68) "
+          "remite aqui la distribucion de la losa superior de los cajones con "
+          "menos de 2.0 ft de relleno."),
+)
+
+AASHTO_9_7_2_3_LUZ = _cita(
+    id="AASHTO_LRFD_9.9.7.2.3#LUZ",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="9.7.2.3",
+    titulo_numeral="9.7.2.3—Effective Length",
+    pagina_impresa="9-9",
+    pagina_pdf=1248,
+    texto_literal=Verbatim(
+        texto=("For slabs monolithic with walls or beams: the face-to-face "
+               "distance, and"),
+        pagina_pdf=1248),
+    caracter=Caracter.DEFINICION,
+    sesion=COB,
+    nota=("La luz S de 9.7.3.2 en la losa superior del marco, monolitica con "
+          "las paredes: la luz libre entre caras de una celda. «face-to-face» "
+          "va partido con guion a fin de renglon; la busqueda normalizada lo "
+          "reconstruye."),
+)
+
+AASHTO_12_11_2_1_DISTRIBUCION = _cita(
+    id="AASHTO_LRFD_9.12.11.2.1#DISTRIBUCION",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="12.11.2.1",
+    titulo_numeral="12.11.2.1—General",
+    pagina_impresa="12-68",
+    pagina_pdf=1706,
+    texto_literal=Verbatim(
+        texto=("Requirements for bottom distribution reinforcement in top "
+               "slabs of such culverts shall be as specified in Article "
+               "9.7.3.2 for mild steel reinforcement"),
+        pagina_pdf=1706),
+    caracter=Caracter.EXIGENCIA,
+    sesion=COB,
+    nota=("Sigue a la frase de la cita #SOMERO: «such culverts» son los de "
+          "menos de 2.0 ft de relleno."),
+)
+
+# ===========================================================================
 # --- VE-5 (m8), item 1 del censo --- El portico del marco: lo que AASHTO
 # LRFD 12.11 manda para analizarlo y armarlo, leido en la capa de texto de
 # sus paginas (12-12, 12-68, 12-71 a 12-73, 3-152 y 5-248).
@@ -10420,7 +10722,113 @@ AASHTO_12_11_2_3 = _cita(
           "la reaccion del suelo bajo la losa inferior de forma LINEAL "
           "(uniforme con la carga centrada, trapecial con la carga "
           "excentrica), que es la que equilibra fuerza y momento sin un "
-          "modulo del suelo que el proyecto no tiene: lectura del proyecto."),
+          "modulo del suelo: lectura del proyecto. Desde el paso 5 el "
+          "portico tambien se apoya en resortes de Winkler, con el k de la "
+          "correlacion del Manual de Suelos, y se arma con la envolvente "
+          "('reaccion_suelo_portico'; ver AASHTO_LRFD_9.C12.11.2.3#REFINADO)."),
+)
+
+# --- portico sobre resortes de Winkler (paso 5) --- El comentario de
+# 12.11.2.3, el Poisson del concreto (5.4.2.5) y la correlacion k-CBR del
+# Manual de Suelos (Figura 14.1). Leidos en la capa de texto de las paginas.
+FECHA_WINKLER = "2026-12-06"
+POR_WINKLER = "paso5-winkler · lectura directa de la pagina por la sesion"
+WINKLER = (FECHA_WINKLER, POR_WINKLER)
+
+AASHTO_C12_11_2_3_REFINADO = _cita(
+    id="AASHTO_LRFD_9.C12.11.2.3#REFINADO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C12.11.2.3",
+    titulo_numeral="C12.11.2.3",
+    pagina_impresa="12-71",
+    pagina_pdf=1709,
+    texto_literal=Verbatim(
+        texto=("While typical designs assume a uniform pressure distribution "
+               "across the bottom slab, a refined analysis that considers the "
+               "actual soil stiffness under box sections will result in "
+               "pressure distributions that reduce bottom slab shear and "
+               "moment forces (McGrath et al., 2004)."),
+        pagina_pdf=1709),
+    caracter=Caracter.DEFINICION,
+    sesion=WINKLER,
+    nota=("Comentario. Sigue en la pagina 12-72 (cita "
+          "AASHTO_LRFD_9.C12.11.2.3#IN_SITU): el analisis refinado pide las "
+          "propiedades del suelo IN SITU. El proyecto no las tiene (el "
+          "estudio de suelos no trae ensayo de placa: k sale del CBR por la "
+          "Figura 14.1 del Manual de Suelos), y por eso el diseño por "
+          "omision es la ENVOLVENTE de la reaccion lineal y de los resortes "
+          "con el k bajo y el alto ('reaccion_suelo_portico'): los resortes "
+          "no pueden bajar lo que la reaccion uniforme pide."),
+)
+
+AASHTO_C12_11_2_3_IN_SITU = _cita(
+    id="AASHTO_LRFD_9.C12.11.2.3#IN_SITU",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C12.11.2.3",
+    titulo_numeral="C12.11.2.3",
+    pagina_impresa="12-72",
+    pagina_pdf=1710,
+    pagina_pdf_titulo=1709,
+    texto_literal=Verbatim(
+        texto=("Such an analysis requires knowledge of in-situ soil "
+               "properties to select the appropriate stiffness for the "
+               "supporting soil."),
+        pagina_pdf=1710),
+    caracter=Caracter.EXIGENCIA,
+    sesion=WINKLER,
+    nota=("La frase que sigue: «A refined analysis taking this into account "
+          "may be beneficial when analyzing existing culverts.» Es la que "
+          "decide que, sin un k medido en el sitio, el portico NO se arma "
+          "solo con los resortes."),
+)
+
+AASHTO_5_4_2_5 = _cita(
+    id="AASHTO_LRFD_9.5.4.2.5",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="5.4.2.5",
+    titulo_numeral="5.4.2.5—Poisson’s Ratio",
+    pagina_impresa="5-20",
+    pagina_pdf=379,
+    texto_literal=Verbatim(
+        texto=("Unless determined by physical tests, Poisson’s ratio may be "
+               "assumed as 0.2 for lightweight concrete with design "
+               "compressive strengths up to 10.0 ksi and for normal weight "
+               "concrete with design compressive strengths up to 15.0 ksi."),
+        pagina_pdf=379),
+    caracter=Caracter.PERMISO,
+    sesion=WINKLER,
+    nota=("Da G = E/(2(1 + nu)) de la deformacion por cortante del portico "
+          "sobre resortes (`POISSON_CONCRETO_AASHTO`). El f'c del armado "
+          "('fc_cabezal_mpa') no pasa de 10.0 ksi: dentro del limite."),
+)
+
+MS_14_1_1_FIGURA_14_1 = _cita(
+    id="MS.14.1.1#FIGURA_14_1",
+    fuente_id="MS",
+    numeral="14.1.1",
+    titulo_numeral="Correlación CBR y Módulo de Reacción de la Sub rasante",
+    pagina_impresa="216",
+    pagina_pdf=217,
+    texto_literal=Verbatim(
+        texto=("para el presente Manual se utilizará la alternativa que da "
+               "AASHTO de utilizar correlaciones directas que permiten "
+               "obtener el coeficiente de reacción k en función de la "
+               "clasificación de suelos y el CBR; para el efecto se presenta "
+               "la siguiente figura."),
+        pagina_pdf=217),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=WINKLER,
+    nota=("El numeral es el 14.1.1 «Metodología de diseño AASHTO 93» (abre en "
+          "la pag. impresa 211, PDF 212), apartado «El suelo y el efecto de "
+          "las capas de apoyo (Kc)»; el titulo de la cita es el de la Figura "
+          "14.1, impreso en esta pagina. La figura es una IMAGEN (abaco de "
+          "escalas alineadas, PCA 1971): `FIGURA_14_1_MS_CBR_K_MPA_M` es su "
+          "lectura. La correlacion es del Manual para la sub rasante de un "
+          "pavimento rigido; el proyecto la aplica al suelo bajo la losa "
+          "inferior del marco por analogia [N->]. Mas abajo, en la misma "
+          "pagina, la placa: «El ensayo esta normado en ASTM D – 1196 y "
+          "AASHTO T – 222», que es la resolucion de un k medido."),
 )
 
 AASHTO_12_11_4 = _cita(
@@ -14923,8 +15331,9 @@ AASHTO_C5_4_2_4_EC = _cita(
     nota=("Sigue la ec. C5.4.2.4-1, leida por imagen: E_c = 2,500·(f'c)^0.33 "
           "(ksi). Es la ec. 5.4.2.4-1 (E_c = 120,000·K1·w_c^2.0·f'c^0.33) "
           "con K1 = 1.0 y w_c = 0.145 kcf, redondeada. En SI, "
-          "`EC_COEFICIENTE_AASHTO_SI`·f'c^0.33 = 9115·f'c^0.33 MPa. Solo "
-          "entra en la relacion modular de la fisuracion (5.6.7)."),
+          "`EC_COEFICIENTE_AASHTO_SI`·f'c^0.33 = 9115·f'c^0.33 MPa. Entra en "
+          "la relacion modular de la fisuracion (5.6.7) y, desde el paso 5, "
+          "en la rigidez relativa del portico y de los resortes de Winkler."),
 )
 
 # ---- E.060, el contraste [N→] ---------------------------------------------
@@ -19192,6 +19601,106 @@ HEC22_5_3_1_KU = _cita(
           "unidades inglesas y no entra al calculo."),
 )
 
+# --- caja de entrada (paso 4) --- La boca en punto bajo: vertedero y orificio.
+FECHA_CAJA = "2026-12-06"
+POR_CAJA = "paso4-caja-entrada · lectura directa de la pagina por la sesion"
+CAJA = (FECHA_CAJA, POR_CAJA)
+
+HEC22_7_3_REGIMEN = _cita(
+    id="HEC22.7.3#REGIMEN",
+    fuente_id="HEC22",
+    numeral="7.3",
+    titulo_numeral="7.3 Interception Capacity of Inlets in Sag Locations",
+    pagina_impresa="105",
+    pagina_pdf=137,
+    texto_literal=Verbatim(
+        texto=("Inlets in sag locations operate as weirs under low depth "
+               "conditions and as orifices at greater depths."),
+        pagina_pdf=137),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=CAJA,
+    nota=("La caja de entrada abierta arriba es una boca en punto bajo: todo "
+          "el caudal que llega tiene que entrar por ella. El proyecto la lee "
+          "como una reja sin barras: el perimetro de la cresta y el area "
+          "libre de la boca."),
+)
+
+HEC22_7_3_TRANSICION = _cita(
+    id="HEC22.7.3#TRANSICION",
+    fuente_id="HEC22",
+    numeral="7.3",
+    titulo_numeral="7.3 Interception Capacity of Inlets in Sag Locations",
+    pagina_impresa="105",
+    pagina_pdf=137,
+    texto_literal=Verbatim(
+        texto=("In the transition stage, designers estimate conditions "
+               "assuming both weir and orifice control and design using the "
+               "more conservative result."),
+        pagina_pdf=137),
+    caracter=Caracter.RECOMENDACION,
+    metodo=AMBOS,
+    sesion=CAJA,
+    nota=("El proyecto toma SIEMPRE el tirante mayor de los dos, que es el "
+          "resultado mas conservador en la transicion y el que gobierna "
+          "fuera de ella."),
+)
+
+HEC22_7_3_1_CW = _cita(
+    id="HEC22.7.3.1#CW",
+    fuente_id="HEC22",
+    numeral="7.3.1, Ec. (7.14)",
+    titulo_numeral="7.3.1 Grate Inlets in Sags",
+    pagina_impresa="106",
+    pagina_pdf=138,
+    texto_literal=Verbatim(
+        texto="Weir coefficient (typically equal to 0.37)",
+        pagina_pdf=138),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=CAJA,
+    nota=("Ec. (7.14): Qi = Cw (2g)^0.5 P d^1.5, con P el perimetro de la "
+          "reja sin el lado contra el bordillo y d el tirante medio. Cw es "
+          "adimensional (la ecuacion lleva g): `HEC22_CW_PUNTO_BAJO`."),
+)
+
+HEC22_7_3_1_PERIMETRO = _cita(
+    id="HEC22.7.3.1#PERIMETRO",
+    fuente_id="HEC22",
+    numeral="7.3.1, Figura 7.15",
+    titulo_numeral="7.3.1 Grate Inlets in Sags",
+    pagina_impresa="106",
+    pagina_pdf=138,
+    texto_literal=Verbatim(
+        texto="The perimeter for estimating weir flow is L + 2W.",
+        pagina_pdf=138),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=CAJA,
+    nota=("En la caja, el lado que no vierte es la pared del conducto: el "
+          "perimetro es el ancho libre mas dos veces el largo libre, el "
+          "mismo largo de cresta de la caja de entrada de HEC-14 (Ec. "
+          "11.19, Lc = W2 + 2 L1)."),
+)
+
+HEC22_7_3_1_CO = _cita(
+    id="HEC22.7.3.1#CO",
+    fuente_id="HEC22",
+    numeral="7.3.1, Ec. (7.15)",
+    titulo_numeral="7.3.1 Grate Inlets in Sags",
+    pagina_impresa="106",
+    pagina_pdf=138,
+    texto_literal=Verbatim(
+        texto="Orifice coefficient usually taken as 0.67",
+        pagina_pdf=138),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=CAJA,
+    nota=("Ec. (7.15): Qi = Co Ag (2 g d)^0.5, con Ag el area libre de la "
+          "reja; en la caja, el area libre de su boca (ancho por largo). Co "
+          "es adimensional: `HEC22_CO_PUNTO_BAJO`."),
+)
+
 HEC22_5_3_1_T5_3 = _cita(
     id="HEC22.5.3.1#T5_3",
     fuente_id="HEC22",
@@ -19320,6 +19829,83 @@ HEC22_5_1_1_T5_1 = _cita(
           "El ancho admisible de inundacion es eleccion del proyectista "
           "(criterio 'seccion_bordillo'); la Fase 10 lo imprime con esta "
           "cita para que se vea de que tipo de decision es."),
+)
+
+# --- almacenamiento-terraplen (2026-12-06) --- El transito por embalse al
+# pie del terraplen: el metodo de la indicacion de almacenamiento (Puls
+# modificado) del num. 10.5 y lo que el num. 10.6 pide de entrada y de
+# salida. Pags. impresas 225 a 227 (PDF 257 a 259); la ec. (10.45) solo se
+# lee en la imagen de la pag. impresa 226.
+HEC22_10_5_PULS = _cita(
+    id="HEC22.10.5#PULS",
+    fuente_id="HEC22",
+    numeral="10.5, Ec. (10.45)",
+    titulo_numeral="10.5 Storage Routing",
+    pagina_impresa="225",
+    pagina_pdf=257,
+    pagina_pdf_titulo=257,
+    texto_literal=Verbatim(
+        texto=("Most commonly, designers route the inflow hydrograph through "
+               "a detention pond using the storage-Indication or modified "
+               "Puls method. This method derives from the continuity "
+               "equation which states that the inflow minus the outflow "
+               "equals the change in storage. By taking the average of two "
+               "closely spaced inflows and two closely spaced outflows, the "
+               "discretized continuity equation is expressed by:"),
+        pagina_pdf=257),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=ALMACENAMIENTO,
+    nota=("La Ec. (10.45), en la imagen de la pag. impresa 226 (PDF 258): "
+          "ΔS/Δt = (I1 + I2)/2 − (O1 + O2)/2, con «Subscripts 1 and 2 refer "
+          "to the beginning and end of the time interval, respectively». La "
+          "lista de variables de la fuente rotula I y O en «ft3 (m3)»; son "
+          "caudales (la Figura 10.29 los grafica como «Flow»). Despejada "
+          "para el final del intervalo es la forma de la indicacion de "
+          "almacenamiento: 2S2/Δt + O2 = I1 + I2 + 2S1/Δt − O1."),
+)
+
+HEC22_10_6_HIDROGRAMA = _cita(
+    id="HEC22.10.6#HIDROGRAMA",
+    fuente_id="HEC22",
+    numeral="10.6",
+    titulo_numeral="10.6 Detention Design Procedure",
+    pagina_impresa="227",
+    pagina_pdf=259,
+    pagina_pdf_titulo=258,
+    texto_literal=Verbatim(
+        texto=("The design storm inflow hydrograph is usually the output "
+               "from the convolution of a rainfall-excess hyetograph and a "
+               "unit hydrograph"),
+        pagina_pdf=259),
+    caracter=Caracter.DEFINICION,
+    sesion=ALMACENAMIENTO,
+    nota=("Es la entrada del transito en este proyecto: el hietograma de "
+          "bloques alternos (MC_HHD num. 3.10.1) con la lluvia neta C·P, "
+          "convolucionado con el hidrograma triangular del SCS (MC_HHD num. "
+          "3.12.3.2 a)."),
+)
+
+HEC22_10_6_ALMACENAMIENTO_MAXIMO = _cita(
+    id="HEC22.10.6#ALMACENAMIENTO_MAXIMO",
+    fuente_id="HEC22",
+    numeral="10.6",
+    titulo_numeral="10.6 Detention Design Procedure",
+    pagina_impresa="227",
+    pagina_pdf=259,
+    pagina_pdf_titulo=258,
+    texto_literal=Verbatim(
+        texto=("The designer estimates required storage by the largest value "
+               "of storage associated with the outflow hydrograph. The "
+               "designer uses the maximum storage as input to the "
+               "stage-storage curve to estimate the depth of storage."),
+        pagina_pdf=259),
+    caracter=Caracter.DEFINICION,
+    sesion=ALMACENAMIENTO,
+    nota=("Con la curva cota-volumen de la obra el volumen maximo da la "
+          "cota maxima del embalse, que el proyecto compara con la cota de "
+          "afectacion aguas arriba: una reduccion que inunde por encima no "
+          "se aprovecha."),
 )
 
 # --- generalizar-opciones-obra --- (2026-12-03) · LOS TUBOS EN PARALELO de

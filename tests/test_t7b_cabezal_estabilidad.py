@@ -801,8 +801,10 @@ def test_las_tres_claves_de_V5_y_V8_son_datos_externos_por_punto():
     # con bordillo (2026-12-02): 31, con `Sx_bordillo` y `fin_tramo_cuneta_km`.
     # Opciones de la obra (generalizar-opciones-obra): 37, con las seis por
     # punto (borde libre y carga de velocidad del canal, conducto marco,
-    # canto del marco, barriles y embocadura).
-    assert len(servicio.CLAVES_EXTERNAS) == 37
+    # canto del marco, barriles y embocadura). Paso 3: 39, con el perfil de
+    # la via sobre el conducto y la losa portante (el paso 3 no subio este
+    # numero; se corrige aqui). Paso 4: 40, con la caja de entrada.
+    assert len(servicio.CLAVES_EXTERNAS) == 40
     assert "desnivel_perfil_canal_m" in servicio.CLAVES_EXTERNAS
     cota = "cota_afectacion_aguas_arriba_msnm"
     assert {f.value for f in servicio.FAMILIAS_QUE_USAN[cota]} == {"A", "B"}

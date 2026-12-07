@@ -157,6 +157,7 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.12.10.4.3.2c` | 12.10.4.3.2c | «12.10.4.3.2c—Live Load Bedding Factors» | pág. impresa **12-66** · PDF 1704 | exigencia | 2026-11-12 · texto |
 | `AASHTO_LRFD_9.12.11.1` | 12.11.1 | «General» | pág. impresa **12-68** · PDF 1706 | exigencia | 2026-09-20 · texto |
 | `AASHTO_LRFD_9.12.11.2.1#CARGAS` | 12.11.2.1 | «12.11.2.1—General» | pág. impresa **12-68** · PDF 1706 | exigencia | 2026-11-20 · texto |
+| `AASHTO_LRFD_9.12.11.2.1#DISTRIBUCION` | 12.11.2.1 | «12.11.2.1—General» | pág. impresa **12-68** · PDF 1706 | exigencia | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.12.11.2.1#LL` | 12.11.2.1 | «12.11.2.1—General» | pág. impresa **12-68** · PDF 1706 | exigencia | 2026-11-12 · texto |
 | `AASHTO_LRFD_9.12.11.2.1#SOMERO` | 12.11.2.1 | «12.11.2.1—General» | pág. impresa **12-68** · PDF 1706 | exigencia | 2026-11-20 · texto |
 | `AASHTO_LRFD_9.12.11.2.2.1` | 12.11.2.2.1 | «12.11.2.2.1—Embankment and Trench Conditions» | pág. impresa **12-69** · PDF 1707 | exigencia | 2026-11-12 · texto |
@@ -227,6 +228,7 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.5.10.6#TEMPERATURA` | 5.10.6 | «Shrinkage and Temperature Reinforcement» | pág. impresa **5-174** · PDF 533 | exigencia | 2026-11-13 · ambos |
 | `AASHTO_LRFD_9.5.12.7.3` | 5.12.7.3 | «5.12.7.3—Design for Shear in Slabs of Box Culverts» | pág. impresa **5-248** · PDF 607 | exigencia | 2026-11-20 · texto |
 | `AASHTO_LRFD_9.5.12.8.4#CARA` | 5.12.8.4 | «Moment in Footings» | pág. impresa **5-250** · PDF 609 | exigencia | 2026-11-13 · texto |
+| `AASHTO_LRFD_9.5.4.2.5` | 5.4.2.5 | «5.4.2.5—Poisson’s Ratio» | pág. impresa **5-20** · PDF 379 | permiso | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.5.4.2.6#FR` | 5.4.2.6 | «Modulus of Rupture» | pág. impresa **5-20** · PDF 379 | permiso | 2026-11-13 · ambos |
 | `AASHTO_LRFD_9.5.4.3.2#ES` | 5.4.3.2 | «Modulus of Elasticity» | pág. impresa **5-22** · PDF 381 | exigencia | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.5.5.4.2#CORTE` | 5.5.4.2 | «Resistance Factors» | pág. impresa **5-30** · PDF 389 | exigencia | 2026-11-13 · texto |
@@ -247,6 +249,8 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.5.7.3.4.2#MU` | 5.7.3.4.2 | «General Procedure» | pág. impresa **5-71** · PDF 430 | definicion | 2026-11-17 · texto |
 | `AASHTO_LRFD_9.5.7.3.4.2#SX` | 5.7.3.4.2 | «General Procedure» | pág. impresa **5-72** · PDF 431 | definicion | 2026-11-17 · texto |
 | `AASHTO_LRFD_9.5.7.3.4.2#SXE` | 5.7.3.4.2 | «General Procedure» | pág. impresa **5-71** · PDF 430 | definicion | 2026-11-17 · ambos |
+| `AASHTO_LRFD_9.9.7.2.3#LUZ` | 9.7.2.3 | «9.7.2.3—Effective Length» | pág. impresa **9-9** · PDF 1248 | definicion | 2026-12-06 · texto |
+| `AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION` | 9.7.3.2 | «9.7.3.2—Distribution Reinforcement» | pág. impresa **9-12** · PDF 1251 | exigencia | 2026-12-06 · ambos |
 | `AASHTO_LRFD_9.A11.3.1#KAE` | A11.3.1, ec. A11.3.1-1 | «Mononobe–Okabe Method» | pág. impresa **11-145** · PDF 1614 | aproximacion | 2026-08-28 · imagen renderizada |
 | `AASHTO_LRFD_9.C10.5.5.2.2#ASD` | C10.5.5.2.2 | «Spread Footings» | pág. impresa **10-42** · PDF 1331 | definicion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.C10.6.3.3#EQUIVALENCIA` | C10.6.3.3 | «Eccentric Load Limitations» | pág. impresa **10-84** · PDF 1373 | definicion | 2026-11-13 · texto |
@@ -263,6 +267,8 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.C11.6.5.4#H_MEDIOS` | C11.6.5.4 | «Calculation of Seismic Earth Pressure for Nonyielding Abutments and Walls» | pág. impresa **11-32** · PDF 1501 | recomendacion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.C11.6.5.4#K0` | C11.6.5.4 | «Calculation of Seismic Earth Pressure for Nonyielding Abutments and Walls» | pág. impresa **11-32** · PDF 1501 | recomendacion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.C12.11.2.1#COMBINACIONES` | C12.11.2.1 | «C12.11.2.1» | pág. impresa **12-68** · PDF 1706 | recomendacion | 2026-11-20 · texto |
+| `AASHTO_LRFD_9.C12.11.2.3#IN_SITU` | C12.11.2.3 | «C12.11.2.3» | pág. impresa **12-72** · PDF 1710 | exigencia | 2026-12-06 · texto |
+| `AASHTO_LRFD_9.C12.11.2.3#REFINADO` | C12.11.2.3 | «C12.11.2.3» | pág. impresa **12-71** · PDF 1709 | definicion | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.C12.12.2.2` | C12.12.2.2 | «C12.12.2.2» | pág. impresa **12-74** · PDF 1712 | recomendacion | 2026-11-12 · texto |
 | `AASHTO_LRFD_9.C12.12.3.2` | C12.12.3.2 | «C12.12.3.2» | pág. impresa **12-76** · PDF 1714 | definicion | 2026-11-12 · texto |
 | `AASHTO_LRFD_9.C12.6.2.3` | C12.6.2.3 | «Uplift» | pág. impresa **12-19** · PDF 1657 | recomendacion | 2026-08-28 · texto |
@@ -390,11 +396,13 @@ línea que se pueda romper.
 
 > **`AASHTO_LRFD_9.12.11.2.1#CARGAS`** — Las cargas del portico: DC, EV, EH, LS, WA y LL con su IM. Los factores se leen del Manual de Puentes (Tablas 2.4.5.3.1-1 y -2), que transcribe las de AASHTO.
 
+> **`AASHTO_LRFD_9.12.11.2.1#DISTRIBUCION`** — Sigue a la frase de la cita #SOMERO: «such culverts» son los de menos de 2.0 ft de relleno.
+
 > **`AASHTO_LRFD_9.12.11.2.1#SOMERO`** — Es el articulo del cajon de concreto armado (12.11), y es el que lleva el marco del catalogo a 4.6.2.10: la frase de 3.6.1.2.6a que remite a 4.6.2.10 nombra los marcos de tres lados y los arcos, no el cajon. El comentario C12.11.2.1 (misma pagina) añade las vigas de borde del cajon vaciado in situ con menos de 2.0 ft, que son del diseño del portico, diferido.
 
 > **`AASHTO_LRFD_9.12.11.2.2.1`** — W_E = F_e gamma_s B_c H con F_e = 1 + 0.20 H/B_c (Eqs. 12.11.2.2.1-1 y -2).
 
-> **`AASHTO_LRFD_9.12.11.2.3`** — Su comentario (misma pagina): «typical designs assume a uniform pressure distribution across the bottom slab». El proyecto reparte la reaccion del suelo bajo la losa inferior de forma LINEAL (uniforme con la carga centrada, trapecial con la carga excentrica), que es la que equilibra fuerza y momento sin un modulo del suelo que el proyecto no tiene: lectura del proyecto.
+> **`AASHTO_LRFD_9.12.11.2.3`** — Su comentario (misma pagina): «typical designs assume a uniform pressure distribution across the bottom slab». El proyecto reparte la reaccion del suelo bajo la losa inferior de forma LINEAL (uniforme con la carga centrada, trapecial con la carga excentrica), que es la que equilibra fuerza y momento sin un modulo del suelo: lectura del proyecto. Desde el paso 5 el portico tambien se apoya en resortes de Winkler, con el k de la correlacion del Manual de Suelos, y se arma con la envolvente ('reaccion_suelo_portico'; ver AASHTO_LRFD_9.C12.11.2.3#REFINADO).
 
 > **`AASHTO_LRFD_9.12.11.5.3.1`** — Sigue: «Shrinkage and temperature reinforcement shall be provided near the inside surfaces of walls and slabs in accordance with Article 5.10.6.» El armado del cabezal pone en cada cara armada el mayor de 5.6.3.3, 5.10.6 y E.060.
 
@@ -510,6 +518,8 @@ línea que se pueda romper.
 
 > **`AASHTO_LRFD_9.5.12.8.4#CARA`** — Es la seccion en que T-7b entrega el momento de la punta y del talon: la cara de la pantalla. El 5.12.8.2 manda que la zapata que soporta un muro «shall be assumed to act as a cantilever».
 
+> **`AASHTO_LRFD_9.5.4.2.5`** — Da G = E/(2(1 + nu)) de la deformacion por cortante del portico sobre resortes (`POISSON_CONCRETO_AASHTO`). El f'c del armado ('fc_cabezal_mpa') no pasa de 10.0 ksi: dentro del limite.
+
 > **`AASHTO_LRFD_9.5.4.2.6#FR`** — Sigue «0.24 λ √f'c» (ksi), leido por imagen. En MPa: 0.24·√6.894757 = 0.630·√f'c, que es `constantes_normativas.MODULO_ROTURA_AASHTO_SI`.
 
 > **`AASHTO_LRFD_9.5.4.3.2#ES`** — `ES_REFUERZO_AASHTO_MPA` = 29 000 ksi = 199 948 MPa.
@@ -550,6 +560,10 @@ línea que se pueda romper.
 
 > **`AASHTO_LRFD_9.5.7.3.4.2#SXE`** — Ec. 5.7.3.4.2-7, por imagen: s_xe = s_x·1.38 / (a_g + 0.63), con «12.0 in. ≤ s_xe ≤ 80.0 in.» (pag. 5-72, PDF 431).
 
+> **`AASHTO_LRFD_9.9.7.2.3#LUZ`** — La luz S de 9.7.3.2 en la losa superior del marco, monolitica con las paredes: la luz libre entre caras de una celda. «face-to-face» va partido con guion a fin de renglon; la busqueda normalizada lo reconstruye.
+
+> **`AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION`** — Las dos expresiones se leen RENDERIZADAS (la capa de texto las parte: «100/ / 50percent / S ≤»): «For primary reinforcement parallel to traffic: 100/√S ≤ 50 percent» y «For primary reinforcement perpendicular to traffic: 220/√S ≤ 67 percent», con S «the effective span length taken as equal to the effective length specified in Article 9.7.2.3 (ft)». El proyecto toma la primera: el acero principal de la losa superior cruza la celda, y la carga viva del marco ya se lee con el trafico PARALELO al vano (Case 1 de 4.6.2.10.2, cita #UN_CARRIL). 12.11.2.1 (pag. 12-68) remite aqui la distribucion de la losa superior de los cajones con menos de 2.0 ft de relleno.
+
 > **`AASHTO_LRFD_9.A11.3.1#KAE`** — El ENCABEZADO del articulo se imprime en la pag. impresa 11-144 (PDF 1613) y la ECUACION en la 11-145 (PDF 1614). La forma exacta del corchete -- «[1 + raiz(...)]» -- NO ES VERIFICABLE por extraccion de texto: la capa devuelve la formula rota. Se decide sobre la imagen renderizada, y por eso el metodo es IMAGEN. Las unidades de la fuente son imperiales (kcf, ft).
 
 > **`AASHTO_LRFD_9.C10.5.5.2.2#ASD`** — El comentario dice de donde salen los phi: de la calibracion contra los FS de tensiones admisibles. Los FS de E.050 (3,0 y 2,5 al portante; 1,5 al deslizamiento) son esos mismos, de modo que los dos marcos son dos escrituras de un nivel de seguridad parecido y por eso se pueden imprimir lado a lado SIN mezclar sus numeros.
@@ -582,6 +596,10 @@ línea que se pueda romper.
 
 > **`AASHTO_LRFD_9.C12.11.2.1#COMBINACIONES`** — Comentario. Las tres: vertical maximo con horizontal maximo, vertical maximo con horizontal minimo, vertical minimo con horizontal maximo; y «Controlling force effects with maximum horizontal loads may occur with live load surcharge (LS) present or absent. Both situations should be investigated.» (misma pagina): por eso cada combinacion de horizontal maximo se corre con LS y sin LS.
 
+> **`AASHTO_LRFD_9.C12.11.2.3#IN_SITU`** — La frase que sigue: «A refined analysis taking this into account may be beneficial when analyzing existing culverts.» Es la que decide que, sin un k medido en el sitio, el portico NO se arma solo con los resortes.
+
+> **`AASHTO_LRFD_9.C12.11.2.3#REFINADO`** — Comentario. Sigue en la pagina 12-72 (cita AASHTO_LRFD_9.C12.11.2.3#IN_SITU): el analisis refinado pide las propiedades del suelo IN SITU. El proyecto no las tiene (el estudio de suelos no trae ensayo de placa: k sale del CBR por la Figura 14.1 del Manual de Suelos), y por eso el diseño por omision es la ENVOLVENTE de la reaccion lineal y de los resortes con el k bajo y el alto ('reaccion_suelo_portico'): los resortes no pueden bajar lo que la reaccion uniforme pide.
+
 > **`AASHTO_LRFD_9.C12.12.3.2`** — Comentario. La frase empieza en la pag. 12-75: «Historically, AASHTO bridge specifications have contained minimum values for the moment of inertia and wall area of thermoplastic pipe; however, these values», y sigue en la 12-76: «... Thus, there is no way to provide meaningful generic information on section properties.» Son los minimos de la Tabla A12-11: con ellos el resultado es una COTA INFERIOR, no un veredicto sobre un producto (`M8.cota_inferior_hdpe`).
 
 > **`AASHTO_LRFD_9.C12.6.2.3`** — DICE «the culvert», NO «pipe», y eso importa: es de las pocas frases de la Sec. 12 sobre flotacion que no se restringe a tuberia. Pero es comentario y dice `should`: sostiene la FORMA de la comparacion -- peso de la clave contra empuje -- y no el criterio de aceptacion. Un factor de seguridad numerico NO sale de aqui, y atribuirselo seria inventarle una exigencia.
@@ -608,7 +626,7 @@ línea que se pueda romper.
 
 > **`AASHTO_LRFD_9.C5.12.8.6.1#TALON`** — En el talon el cortante se toma en la cara trasera de la pantalla, no a d_v de ella. En la punta la fuente (5.12.8.6.1 → 5.7.3.2) permite tomarlo a d_v de la cara cuando la reaccion comprime el extremo: el programa lo toma en la cara tambien alli, que es mas cortante (lado seguro, declarado).
 
-> **`AASHTO_LRFD_9.C5.4.2.4#EC`** — Sigue la ec. C5.4.2.4-1, leida por imagen: E_c = 2,500·(f'c)^0.33 (ksi). Es la ec. 5.4.2.4-1 (E_c = 120,000·K1·w_c^2.0·f'c^0.33) con K1 = 1.0 y w_c = 0.145 kcf, redondeada. En SI, `EC_COEFICIENTE_AASHTO_SI`·f'c^0.33 = 9115·f'c^0.33 MPa. Solo entra en la relacion modular de la fisuracion (5.6.7).
+> **`AASHTO_LRFD_9.C5.4.2.4#EC`** — Sigue la ec. C5.4.2.4-1, leida por imagen: E_c = 2,500·(f'c)^0.33 (ksi). Es la ec. 5.4.2.4-1 (E_c = 120,000·K1·w_c^2.0·f'c^0.33) con K1 = 1.0 y w_c = 0.145 kcf, redondeada. En SI, `EC_COEFICIENTE_AASHTO_SI`·f'c^0.33 = 9115·f'c^0.33 MPa. Entra en la relacion modular de la fisuracion (5.6.7) y, desde el paso 5, en la rigidez relativa del portico y de los resortes de Winkler.
 
 > **`AASHTO_LRFD_9.C5.6.7#CLASE_1`** — Es lo que sostiene que, SIN la clase declarada, la barra propuesta respete al menos la Clase 1: cualquier clase que el Propietario declare pide eso o mas. Sigue: «Areas that the Owner may consider for Class 2 exposure condition would include decks and substructures exposed to water».
 
@@ -1217,6 +1235,7 @@ línea que se pueda romper.
 | `HDS5_3ED.3.5.1#H2` | 3.5.1 | «USGS Flow Types and Water Surface Profiles» | pág. impresa **3.37** · PDF 119 | definicion | 2026-11-11 · texto |
 | `HDS5_3ED.3.5.1#S1` | 3.5.1 | «USGS Flow Types and Water Surface Profiles» | pág. impresa **3.37** · PDF 119 | definicion | 2026-09-21 · texto |
 | `HDS5_3ED.3.5.1#TIPO7` | 3.5.1 | «USGS Flow Types and Water Surface Profiles» | pág. impresa **3.38** · PDF 120 | definicion | 2026-09-21 · texto |
+| `HDS5_3ED.3.5.3#OPCIONES` | 3.5.3 | «Outlet Control» | pág. impresa **3.39** · PDF 121 | definicion | 2026-12-05 · texto |
 | `HDS5_3ED.5.3.1#ENTRADA` | 5.3.1 | «5.3.1  Scour at Inlets» | pág. impresa **5.9** · PDF 145 | definicion | 2026-11-12 · texto |
 | `HDS5_3ED.5.3.2#APRON` | 5.3.2 | «5.3.2  Scour at Outlets» | pág. impresa **5.11** · PDF 147 | definicion | 2026-11-12 · texto |
 | `HDS5_3ED.5.3.2#PRACTICA` | 5.3.2 | «5.3.2  Scour at Outlets» | pág. impresa **5.11** · PDF 147 | definicion | 2026-11-12 · texto |
@@ -1327,6 +1346,8 @@ línea que se pueda romper.
 > **`HDS5_3ED.3.5.1#S1`** — Parrafo «USGS Flow Type 1 (Inlet Control)». Es lo que sostiene `PerfilLamina.alcanza_entrada`: en pendiente pronunciada la S1 que arranca en el TW (o en y_c, con longitud cero) solo gobierna el HW si llega a la cara de entrada; si corta y_c antes, el control es de entrada y aguas arriba del resalto el flujo es supercritico. La fuente sigue con la localizacion del resalto por la profundidad secuente (JFt, JFf) y, en HY-8 7.3, por momentum: el proyecto NO situa el resalto --le basta saber que la S1 no llega-- y lo deja escrito en decisiones_diferidas.md.
 
 > **`HDS5_3ED.3.5.1#TIPO7`** — Parrafo «USGS Flow Type 7 (Outlet Control)»; el de los tipos 4 y 6, en la misma pagina, dice lo mismo para el barril lleno «for most of its length» (FFt/FFc) y que con «tailwater … higher than the culvert crown at the exit … the barrel flows full (FFf)». Es la fuente de que la fraccion llena sea un RESULTADO del perfil y no una lectura, y de los rotulos M1/M2 de `modelos.TipoDePerfil`.
+
+> **`HDS5_3ED.3.5.3#OPCIONES`** — Dos parrafos seguidos del num. 3.5.3. El primero es la aproximacion de la Sec. 4.3 --barril lleno y, con el TW bajo el critico, la «approximate hydraulic gradeline», h_o = (d_c + D)/2--; el segundo, la opcion de perfiles. Son los dos valores del criterio 'metodo_control_salida' [A], y la fuente no elige entre ellos. El segundo dice ademas que con perfiles el barril supercritico se calcula en control de entrada: por eso, con «perfil_hy8», el remanso que no remonta hasta la entrada no da carga de salida por si mismo y el programa usa H + y_salida - S·L, que es la cifra que HY-8 imprime en esos puntos (`docs/validacion_hy8.md`).
 
 > **`HDS5_3ED.5.3.1#ENTRADA`** — El parrafo anterior describe el mecanismo: al contraerse el flujo hacia el barril, vortices y zonas de alta velocidad atacan los taludes del terraplen junto a la boca, y a menudo se forma una hoya aguas arriba del piso del conducto. La fuente ENUMERA las medidas y no las dimensiona ni dice cual corresponde a que embocadura: la asignacion por tipo de embocadura es lectura del proyecto.
 
@@ -1633,13 +1654,27 @@ línea que se pueda romper.
 
 | id de la cita | Numeral | Título literal del numeral | Página | Carácter | Verificada |
 |---|---|---|---|---|---|
+| `HEC22.10.5#PULS` | 10.5, Ec. (10.45) | «10.5 Storage Routing» | pág. impresa **225** · PDF 257 | definicion | 2026-12-06 · ambos |
+| `HEC22.10.6#ALMACENAMIENTO_MAXIMO` | 10.6 | «10.6 Detention Design Procedure» | pág. impresa **227** · PDF 259 | definicion | 2026-12-06 · texto |
+| `HEC22.10.6#HIDROGRAMA` | 10.6 | «10.6 Detention Design Procedure» | pág. impresa **227** · PDF 259 | definicion | 2026-12-06 · texto |
 | `HEC22.5.1.1#T5_1` | 5.1.1, Tabla 5.1 | «5.1.1 Design Frequency and Spread» | pág. impresa **38** · PDF 70 | recomendacion | 2026-12-02 · texto |
 | `HEC22.5.2.2#PENDIENTE` | 5.2.2 | «5.2.2 Longitudinal Grade» | pág. impresa **40** · PDF 72 | recomendacion | 2026-12-02 · texto |
 | `HEC22.5.3.1#EC_5_2` | 5.3.1, Ec. (5.2) | «5.3.1 Capacity Relationship» | pág. impresa **47** · PDF 79 | definicion | 2026-12-02 · ambos |
 | `HEC22.5.3.1#KU` | 5.3.1, Ec. (5.2) | «5.3.1 Capacity Relationship» | pág. impresa **47** · PDF 79 | definicion | 2026-12-02 · ambos |
 | `HEC22.5.3.1#T5_3` | 5.3.1, Tabla 5.3 | «5.3.1 Capacity Relationship» | pág. impresa **47** · PDF 79 | definicion | 2026-12-02 · texto |
 | `HEC22.5.3.1#T5_3_SEDIMENTO` | 5.3.1, Tabla 5.3, nota «*» | «5.3.1 Capacity Relationship» | pág. impresa **47** · PDF 79 | recomendacion | 2026-12-02 · texto |
+| `HEC22.7.3#REGIMEN` | 7.3 | «7.3 Interception Capacity of Inlets in Sag Locations» | pág. impresa **105** · PDF 137 | definicion | 2026-12-06 · ambos |
+| `HEC22.7.3#TRANSICION` | 7.3 | «7.3 Interception Capacity of Inlets in Sag Locations» | pág. impresa **105** · PDF 137 | recomendacion | 2026-12-06 · ambos |
+| `HEC22.7.3.1#CO` | 7.3.1, Ec. (7.15) | «7.3.1 Grate Inlets in Sags» | pág. impresa **106** · PDF 138 | definicion | 2026-12-06 · ambos |
+| `HEC22.7.3.1#CW` | 7.3.1, Ec. (7.14) | «7.3.1 Grate Inlets in Sags» | pág. impresa **106** · PDF 138 | definicion | 2026-12-06 · ambos |
+| `HEC22.7.3.1#PERIMETRO` | 7.3.1, Figura 7.15 | «7.3.1 Grate Inlets in Sags» | pág. impresa **106** · PDF 138 | definicion | 2026-12-06 · ambos |
 | `HEC22.7.4.2#PASO_3` | 7.4.2, paso 3 | «7.4.2 Inlet Spacing on Continuous Grades» | pág. impresa **116** · PDF 148 | recomendacion | 2026-12-02 · texto |
+
+> **`HEC22.10.5#PULS`** — La Ec. (10.45), en la imagen de la pag. impresa 226 (PDF 258): ΔS/Δt = (I1 + I2)/2 − (O1 + O2)/2, con «Subscripts 1 and 2 refer to the beginning and end of the time interval, respectively». La lista de variables de la fuente rotula I y O en «ft3 (m3)»; son caudales (la Figura 10.29 los grafica como «Flow»). Despejada para el final del intervalo es la forma de la indicacion de almacenamiento: 2S2/Δt + O2 = I1 + I2 + 2S1/Δt − O1.
+
+> **`HEC22.10.6#ALMACENAMIENTO_MAXIMO`** — Con la curva cota-volumen de la obra el volumen maximo da la cota maxima del embalse, que el proyecto compara con la cota de afectacion aguas arriba: una reduccion que inunde por encima no se aprovecha.
+
+> **`HEC22.10.6#HIDROGRAMA`** — Es la entrada del transito en este proyecto: el hietograma de bloques alternos (MC_HHD num. 3.10.1) con la lluvia neta C·P, convolucionado con el hidrograma triangular del SCS (MC_HHD num. 3.12.3.2 a).
 
 > **`HEC22.5.1.1#T5_1`** — La Tabla 5.1 da EJEMPLOS, no exigencias: «Shoulder», «Shoulder + 3 ft» y «1/2 Driving Lane» segun la clase de via y la velocidad. El ancho admisible de inundacion es eleccion del proyectista (criterio 'seccion_bordillo'); la Fase 10 lo imprime con esta cita para que se vea de que tipo de decision es.
 
@@ -1652,6 +1687,16 @@ línea que se pueda romper.
 > **`HEC22.5.3.1#T5_3`** — Siete filas, transcritas en `HEC22_N_TABLA_5_3`: «Concrete gutter, troweled finish» 0.012; «Asphalt pavement: smooth texture» 0.013; «Asphalt pavement: rough texture» 0.016; «Asphalt pavement: smooth texture with concrete gutter» 0.013; «Asphalt pavement: rough texture with concrete gutter» 0.015; «Concrete pavement: float finished» 0.014; «Concrete pavement: broom finished» 0.016. Acota la ventana del n del criterio 'seccion_bordillo'; que fila describe el pavimento de la obra lo declara el proyectista con el n.
 
 > **`HEC22.5.3.1#T5_3_SEDIMENTO`** — Es la llamada de la columna «Manning’s n *». Sube el techo de la ventana del n de 'seccion_bordillo' de 0.016 a 0.018; si se aplica o no a la obra lo decide el proyectista al declarar el n (la fuente no dice desde que pendiente es «small»).
+
+> **`HEC22.7.3#REGIMEN`** — La caja de entrada abierta arriba es una boca en punto bajo: todo el caudal que llega tiene que entrar por ella. El proyecto la lee como una reja sin barras: el perimetro de la cresta y el area libre de la boca.
+
+> **`HEC22.7.3#TRANSICION`** — El proyecto toma SIEMPRE el tirante mayor de los dos, que es el resultado mas conservador en la transicion y el que gobierna fuera de ella.
+
+> **`HEC22.7.3.1#CO`** — Ec. (7.15): Qi = Co Ag (2 g d)^0.5, con Ag el area libre de la reja; en la caja, el area libre de su boca (ancho por largo). Co es adimensional: `HEC22_CO_PUNTO_BAJO`.
+
+> **`HEC22.7.3.1#CW`** — Ec. (7.14): Qi = Cw (2g)^0.5 P d^1.5, con P el perimetro de la reja sin el lado contra el bordillo y d el tirante medio. Cw es adimensional (la ecuacion lleva g): `HEC22_CW_PUNTO_BAJO`.
+
+> **`HEC22.7.3.1#PERIMETRO`** — En la caja, el lado que no vierte es la pared del conducto: el perimetro es el ancho libre mas dos veces el largo libre, el mismo largo de cresta de la caja de entrada de HEC-14 (Ec. 11.19, Lc = W2 + 2 L1).
 
 > **`HEC22.7.4.2#PASO_3`** — Sigue en la pag. impresa 117 (PDF 149): «If the calculated spread is near the allowable spread and the depth at the curb is less than the actual curb height, continue to step 4. Otherwise, move the inlet to expand or decrease the drainage area».
 
@@ -1676,6 +1721,9 @@ línea que se pueda romper.
 
 | id de la cita | Numeral | Título literal del numeral | Página | Carácter | Verificada |
 |---|---|---|---|---|---|
+| `MC_HHD.3.10.1#BLOQUES` | 3.10.1 | «Método del Bloque Alterno» | pág. impresa **41** · PDF 44 | definicion | 2026-12-06 · texto |
+| `MC_HHD.3.10.1#INTERVALOS` | 3.10.1 | «Método del Bloque Alterno» | pág. impresa **41** · PDF 44 | definicion | 2026-12-06 · texto |
+| `MC_HHD.3.10.1#PROFUNDIDADES` | 3.10.1 | «Método del Bloque Alterno» | pág. impresa **41** · PDF 44 | definicion | 2026-12-06 · texto |
 | `MC_HHD.3.11#T07` | 3.11 | «Precipitación total y efectiva» | pág. impresa **47** · PDF 50 | definicion | 2026-11-17 · texto |
 | `MC_HHD.3.12.2` | 3.12.2 | ESTIMACIÓN DE CAUDALES › «Método Racional» | pág. impresa **49** · PDF 52 | definicion | 2026-11-11 · ambos |
 | `MC_HHD.3.12.2#AREA` | 3.12.2 | ESTIMACIÓN DE CAUDALES › «Método Racional» | pág. impresa **49** · PDF 52 | aproximacion | 2026-11-11 · texto |
@@ -1688,6 +1736,11 @@ línea que se pueda romper.
 | `MC_HHD.3.12.2.1#P` | 3.12.2.1 | «Método Racional Modificado» | pág. impresa **52** · PDF 55 | definicion | 2026-11-17 · ambos |
 | `MC_HHD.3.12.2.1#TC` | 3.12.2.1 | «Método Racional Modificado» | pág. impresa **51** · PDF 54 | aproximacion | 2026-11-11 · ambos |
 | `MC_HHD.3.12.3.2a#AREA` | 3.12.3.2 a) | «Hidrogramas sintéticos» | pág. impresa **56** · PDF 59 | recomendacion | 2026-11-17 · texto |
+| `MC_HHD.3.12.3.2a#CAUDAL_PICO` | 3.12.3.2 a), formula (37) | «Hidrogramas sintéticos» | pág. impresa **55** · PDF 58 | definicion | 2026-12-06 · ambos |
+| `MC_HHD.3.12.3.2a#PROPAGACION` | 3.12.3.2 a) | «Hidrogramas sintéticos» | pág. impresa **55** · PDF 58 | definicion | 2026-12-06 · texto |
+| `MC_HHD.3.12.3.2a#RECESION` | 3.12.3.2 a) | «Hidrogramas sintéticos» | pág. impresa **55** · PDF 58 | aproximacion | 2026-12-06 · ambos |
+| `MC_HHD.3.12.3.2a#RETARDO` | 3.12.3.2 a) | «Hidrogramas sintéticos» | pág. impresa **55** · PDF 58 | aproximacion | 2026-12-06 · texto |
+| `MC_HHD.3.12.3.2a#TIEMPO_AL_PICO` | 3.12.3.2 a), formula (38) | «Hidrogramas sintéticos» | pág. impresa **55** · PDF 58 | definicion | 2026-12-06 · ambos |
 | `MC_HHD.3.12.3.2b#AREA` | 3.12.3.2 b) | «Hidrogramas sintéticos» | pág. impresa **58** · PDF 61 | aproximacion | 2026-11-17 · texto |
 | `MC_HHD.3.12.4` | 3.12.4 | «Sistema de Modelamiento Hidrológico (HMS-Hydrologic Modeling System)» | pág. impresa **58** · PDF 61 | definicion | 2026-11-17 · texto |
 | `MC_HHD.3.12.5#G` | 3.12.5 | «Otras Metodologías» | pág. impresa **63** · PDF 66 | definicion | 2026-08-28 · ambos |
@@ -1783,6 +1836,12 @@ línea que se pueda romper.
 | `MC_HHD.LAMINA_04#DENTELLON` | Anexos, Lámina Nº 04 | «DE ALIVIADERO CON DISIPADOR DE ENERGÍA» | pág. impresa **210** · PDF 213 | definicion | 2026-11-12 · ambos |
 | `MC_HHD.LAMINA_05` | Anexos, Lámina Nº 05 | «ALCANTARILLA  CON  ENROCADO» | pág. impresa **211** · PDF 214 | definicion | 2026-11-12 · ambos |
 
+> **`MC_HHD.3.10.1#BLOQUES`** — Con un numero par de bloques el «centro» es el bloque que empieza en Td/2 (lectura del proyecto; HEC-HMS pone el mayor a las 12:00 con Td = 24 h). El segundo va a la derecha, el tercero a la izquierda, y asi.
+
+> **`MC_HHD.3.10.1#INTERVALOS`** — El intervalo ∆t y la duracion total Td no los fija el numeral: son el criterio 'hietograma_de_transito' [A] (1 min y 24 h, los de la validacion con HEC-HMS).
+
+> **`MC_HHD.3.10.1#PROFUNDIDADES`** — La curva intensidad-duracion es la MISMA del caudal racional: la del criterio 'relacion_intensidad_duracion' (Dick y Peschke en el proyecto, num. 3.8.1, ec. 16) con la P24 del periodo de retorno de diseño. La profundidad de cada duracion k·∆t sale directamente de Pd; la diferencia entre dos sucesivas es el bloque.
+
 > **`MC_HHD.3.11#T07`** — Titulo de la Tabla Nº 07 (pag. impresa 47, PDF 50), que sigue: «(condiciones antecedentes de humedad II, Ia = 0.2s)». La remite la pag. impresa 46: «Los valores de CN para varios tipos de uso de la tierra en estos tipos de suelos se muestran en la Tabla Nº 07». El programa NO la transcribe: el numero de curva de cada cuenca es un dato del estudio hidrologico (columna CN del CSV de cuencas, [S]), leido en esta tabla por grupo hidrologico de suelo y uso de la tierra.
 
 > **`MC_HHD.3.12.2`** — Ecuacion (28). Las unidades estan en la pag. impresa 50 (PDF 53): Q «Descarga máxima de diseño (m3/s)», C «Coeficiente de escorrentía (Ver Tabla Nº 08)», I «Intensidad de precipitación máxima horaria (mm/h)», A «Área de la cuenca (Km2).» El 0,278 es 1/3.6, la conversion de mm/h·km² a m³/s: es el mismo cociente que el num. 4.1.2.1 b) escribe como C·I·A/3.6. El numeral NO trae ejemplo numerico.
@@ -1806,6 +1865,16 @@ línea que se pueda romper.
 > **`MC_HHD.3.12.2.1#TC`** — Ecuacion (30), apartado «A) Tiempo de Concentración (Tc)», vista en imagen: Tc = 0.3 · (L / S^0.25)^0.76, con «L= Longitud del cauce mayor (km)» y «S= Pendiente promedio del cauce mayor (m/m)»; Tc sale en HORAS (lo dicen el rango de arriba y el apartado B). Es la formula de Temez, y vive AQUI y no en la Tabla Nº 05. El rango de area y de Tc es el del metodo racional modificado entero, del que esta formula es una pieza. Por debajo de 10 km2 el proyecto toma SOLO la formula del tiempo de concentracion (y el K de MC_HHD.3.12.2.1#K, segun el criterio 'coeficiente_uniformidad_temez') y le aplica ese rango como validez; desde VE-2, de 10 a 770 km2 el caudal se calcula con el metodo ENTERO (ficha VE2-F) y este rango acota el metodo.
 
 > **`MC_HHD.3.12.3.2a#AREA`** — Apartado «a)  Hidrograma sintético triangular del SCS» (abre en la pag. impresa 55, PDF 58). El programa NO implementa este metodo: se nombra con su rango en el mensaje de una cuenca que el racional modificado no cubre.
+
+> **`MC_HHD.3.12.3.2a#CAUDAL_PICO`** — La formula (37) solo se lee en la imagen: qp = 2.08 A / Tp, con «A : es el área de drenaje en Km2» y «Tp : es el tiempo de ocurrencia del pico en horas», y el caudal «en m3/s.cm» (pag. impresa 55). Por milimetro de lluvia neta es 0.208 A / Tp.
+
+> **`MC_HHD.3.12.3.2a#PROPAGACION`** — Apartado «a) Hidrograma sintético triangular del SCS». La lluvia neta del proyecto es C·P por bloque, con el C del racional: el hidrograma equivale al racional en perdida (la validacion con HEC-HMS, corrida C, lo comprobo en 19 de 21 cuencas).
+
+> **`MC_HHD.3.12.3.2a#RECESION`** — En la imagen de la pagina la formula es «tr = 1.67T» y el subindice p de Tp no sale ni en el texto ni en la imagen; la figura Nº 06 (pag. impresa 56) rotula la recesion desde Tp. La base del triangulo es Tp + 1.67·Tp = 2.67·Tp.
+
+> **`MC_HHD.3.12.3.2a#RETARDO`** — tp es el «Tiempo de retardo (entre el centroide del hietograma y el pico de caudal) (h)» y tc el «Tiempo de concentración de la cuenca». Es el retardo que la validacion con HEC-HMS uso (0.6 Tc).
+
+> **`MC_HHD.3.12.3.2a#TIEMPO_AL_PICO`** — La formula (38) esta en la pag. impresa 56 (PDF 59) y solo se lee en la imagen: Tp = D/2 + tp, con «D: duración de la lluvia (h)». En el hidrograma de entrada D es el intervalo del hietograma.
 
 > **`MC_HHD.3.12.3.2b#AREA`** — Apartado «b) Método Hidrograma Unitario Sintético de Snyder» (abre en la pag. impresa 57, PDF 60). El programa NO lo implementa: se nombra con su rango en el mensaje de una cuenca de 770 km2 o mas, o con un tiempo de concentracion fuera de 0.25-24 h.
 
@@ -2157,6 +2226,7 @@ línea que se pueda romper.
 
 | id de la cita | Numeral | Título literal del numeral | Página | Carácter | Verificada |
 |---|---|---|---|---|---|
+| `MS.14.1.1#FIGURA_14_1` | 14.1.1 | «Correlación CBR y Módulo de Reacción de la Sub rasante» | pág. impresa **216** · PDF 217 | definicion | 2026-12-06 · ambos |
 | `MS.3.2.1` | 3.2.1 | «Terraplén» | pág. impresa **24** · PDF 25 | exigencia | 2026-08-28 · texto |
 | `MS.3.2.2` | 3.2.2 | «Corte» | pág. impresa **24** · PDF 25 | exigencia | 2026-08-28 · texto |
 | `MS.3.3` | 3.3 | «Sub rasante del camino» | pág. impresa **24** · PDF 25 | exigencia | 2026-08-28 · texto |
@@ -2167,6 +2237,8 @@ línea que se pueda romper.
 | `MS.4.5.4` | 4.5.4 | «Sub rasante» | pág. impresa **42** · PDF 43 | exigencia | 2026-08-28 · texto |
 | `MS.9.1.1` | 9.1, apartado 1) | «Criterios geotécnicos para establecer la estabilización de suelos» | pág. impresa **89** · PDF 90 | exigencia | 2026-08-28 · texto |
 | `MS.9.1.3` | 9.1, apartado 3) | «Criterios geotécnicos para establecer la estabilización de suelos» | pág. impresa **89** · PDF 90 | exigencia | 2026-08-28 · texto |
+
+> **`MS.14.1.1#FIGURA_14_1`** — El numeral es el 14.1.1 «Metodología de diseño AASHTO 93» (abre en la pag. impresa 211, PDF 212), apartado «El suelo y el efecto de las capas de apoyo (Kc)»; el titulo de la cita es el de la Figura 14.1, impreso en esta pagina. La figura es una IMAGEN (abaco de escalas alineadas, PCA 1971): `FIGURA_14_1_MS_CBR_K_MPA_M` es su lectura. La correlacion es del Manual para la sub rasante de un pavimento rigido; el proyecto la aplica al suelo bajo la losa inferior del marco por analogia [N->]. Mas abajo, en la misma pagina, la placa: «El ensayo esta normado en ASTM D – 1196 y AASHTO T – 222», que es la resolucion de un k medido.
 
 > **`MS.3.2.1`** — NOR-SUE-03: ES EL UNICO DE LOS CUATRO NUMERALES QUE EL REPOSITORIO CITABA QUE SOSTIENE LOS DOS VALORES. El 3.2.2 «Corte» y el 3.3 «Sub rasante del camino» traen un 95 % de OTRO elemento (fondo de excavacion escarificado, y ultimos 0.30 m bajo la subrasante) y ningun 90 %; el 9.1(1) no contiene ningun porcentaje de compactacion.
 
@@ -3732,12 +3804,13 @@ recomienda.
 | `F4.N_CAJON_IN_SITU` | Fase 4 - Dimensionamiento hidraulico | Coeficiente de rugosidad de Manning del cajon de concreto vaciado in situ, por el par de la especificacion del encofrado | **define** | `HDS5_3ED.B.3#CAJON_IN_SITU` |
 | `F4.N_CAJON_TB1` | Fase 4 - Dimensionamiento hidraulico | Coeficiente de rugosidad de Manning del cajon de concreto, por la fila del cajon de la Tabla B.1 del HDS-5 | **define** | `HDS5_3ED.TB.1`, `HDS5_3ED.B.3#CAJON_IN_SITU` |
 | `F4.N_CONCRETO` | Fase 4 - Dimensionamiento hidraulico | Coeficiente de rugosidad de Manning del tubo de concreto: de que columna de la Tabla N 09 sale el n de capacidad y el de velocidad | **define** | `MC_HHD.4.1.1.3.6`, `MC_HHD.4.1.1.3.6#T09`, `HDS5_3ED.3.1.4#N_TIPICO`, `HDS5_3ED.B.2#CONCRETO_CAMPO` |
-| `F4.PERFIL` | Fase 4 - Dimensionamiento hidraulico | Perfil de la lamina de agua por paso directo desde la salida hacia la entrada: longitud a seccion llena y carga a la entrada por remanso (HDS-5 pag. 3.12 y Section 3.5) | **define** | `HDS5_3ED.3.1.4#REMANSO`, `HDS5_3ED.3.1.4#EMPALME`, `HDS5_3ED.3.1.4#HW_REMANSO`, `HDS5_3ED.3.1.4#0_75D`, `HDS5_3ED.3.5#PERFIL`, `HDS5_3ED.3.5.1#S1`, `HDS5_3ED.3.5.1#TIPO7`, `HDS5_3ED.3.3.3#HO` |
+| `F4.PERFIL` | Fase 4 - Dimensionamiento hidraulico | Perfil de la lamina de agua por paso directo desde la salida hacia la entrada: longitud a seccion llena y carga a la entrada por remanso (HDS-5 pag. 3.12 y Section 3.5) | **define** | `HDS5_3ED.3.1.4#REMANSO`, `HDS5_3ED.3.1.4#EMPALME`, `HDS5_3ED.3.1.4#HW_REMANSO`, `HDS5_3ED.3.1.4#0_75D`, `HDS5_3ED.3.5#PERFIL`, `HDS5_3ED.3.5.1#S1`, `HDS5_3ED.3.5.1#TIPO7`, `HDS5_3ED.3.3.3#HO`, `HDS5_3ED.3.5.3#OPCIONES` |
 | `F4.PISO_HW` | Fase 4 - Dimensionamiento hidraulico | Carga de control de entrada cuando la correccion por pendiente Ks·S la deja nula o negativa: el piso adoptado (`hw_entrada_fuera_de_rango`) | **define** | `HDS5_3ED.A.2.1#FORMA_1`, `HDS5_3ED.A.2.1#KS`, `HDS5_3ED.A.3#PENDIENTE_2` |
 | `F4.REGIMEN` | Fase 4 - Dimensionamiento hidraulico | Regimen del barril y velocidad a la salida, con el area que HDS-5 3.1.6 asigna a cada caso | **define** | `HDS5_3ED.3.1.6#V_SALIDA`, `HDS5_3ED.3.1.6#V_SALIDA_TW`, `HDS5_3ED.3.3.2#V_SALIDA_ENTRADA`, `HDS5_3ED.3.1.3#SUMERGENCIA`, `HEC14.3.1.3#BORDE`, `HEC14.3.1.3#FIGURAS`, `HEC14.3.1.3#OTRAS_FORMAS` |
 | `F4.RESALTO` | Fase 4 - Dimensionamiento hidraulico | Resalto hidraulico dentro del barril bajo control de entrada, situado por cantidad de movimiento (HEC-14 Cap. 6) | **define** | `HEC14.6.2#MOMENTUM`, `HEC14.6.2.2#LLENO`, `HEC14.6.2.2#FROUDE`, `HEC14.6#V_TRAS_RESALTO`, `HDS5_3ED.3.1.3#SUMERGENCIA` |
 | `F4.SECCION` | Fase 4 - Dimensionamiento hidraulico | Area, perimetro mojado y radio hidraulico de la seccion, para el tirante de trabajo | **define** | `MC_HHD.4.1.1.3.6` |
 | `F4.YC` | Fase 4 - Dimensionamiento hidraulico | Tirante critico de la seccion, y la energia critica H_c | **define** | `HDS5_3ED.3.3.3#HO`, `HDS5_3ED.A.2`, `HDS5_3ED.A.3.1#CRITICO` |
+| `F5.CAJA_INGRESO` | Fase 5 - Verificaciones | Caja de entrada: como entra el caudal y a que nivel queda el agua aguas arriba | **recomienda** | `HEC22.7.3#REGIMEN`, `HEC22.7.3#TRANSICION`, `HEC22.7.3.1#CW`, `HEC22.7.3.1#CO`, `HEC22.7.3.1#PERIMETRO` |
 | `F5.V1` | Fase 5 - Verificaciones | V1 - Borde libre: y no mayor que la relacion de llenado adoptada (por defecto 0.75 de la altura, diametro o flecha de la estructura, el complemento del 25 % recomendado) | **recomienda** | `MC_HHD.4.1.1.3.7b`, `MC_HHD.4.1.1.3.7b#LLENA` |
 | `F5.V1.RECEPTOR` | Fase 5 - Verificaciones | Diametro gobernado por el nivel del receptor: el que bastaria por la hidraulica sola y el descenso del tirante del receptor con el que cumpliria el borde libre | **recomienda** | `MC_HHD.4.1.1.3.7b` |
 | `F5.V10` | Fase 5 - Verificaciones | V10 - Pendiente del conducto dentro de la banda adoptada: no menor que la minima ni mayor que la maxima | **define** | `MC_HHD.4.1.1.3.3`, `HDS5_3ED.3.3.4#HORIZONTAL`, `HDS5_3ED.5.4.4#PENDIENTE_10`, `HDS5_3ED.5.4.4#PENDIENTE_20`, `HDS5_3ED.A.3#PENDIENTE_2` |
@@ -3761,6 +3834,7 @@ recomienda.
 | `F6.APRON_GEOMETRIA` | Fase 6 - Proteccion de entrada y salida | Clase de enrocado, longitud, profundidad y ancho del apron por la Tabla 10.1 de HEC-14 | **recomienda** | `HEC14.10.2#T10_1`, `HEC14.10.2#ANCHO`, `MC_HHD.LAMINA_05`, `MC_HHD.4.1.1.3.7c#ALIVIADERO`, `MC_HHD.LAMINA_04`, `HDS5_3ED.5.3.2#APRON` |
 | `F6.CAIDA` | Fase 6 - Proteccion de entrada y salida | Cotas de la estructura de caida recta de HEC-14 en la salida colgada: tirante critico, nivel del receptor y piso del estanque | **recomienda** | `HEC14.11.1.3#SALIDA_COLGADA`, `HEC14.11.1.3#LIMITES`, `HEC14.11.1.3#SUBCRITICO`, `HEC14.11.1.3#Y3`, `HEC14.11.1.3#EC_11_5`, `HEC14.11.1.3#EC_11_6`, `HEC14.11.1.3#ANCHO_APROXIMACION` |
 | `F6.CAIDA_ESTANQUE` | Fase 6 - Proteccion de entrada y salida | Longitud del estanque, bloques, umbral, muros y aproximacion revestida de la estructura de caida recta | **recomienda** | `HEC14.11.1.3#LONGITUD`, `HEC14.11.1.3#BLOQUES` |
+| `F6.CAJA_CAIDA` | Fase 6 - Proteccion de entrada y salida | Caja de entrada: la lamina que vierte sobre la cresta cae dentro de la caja | **recomienda** | `HEC14.11.1.3#LONGITUD`, `HEC14.11.1.3#LIMITES`, `HEC14.11.1.3#EC_11_5` |
 | `F6.ENTRADA` | Fase 6 - Proteccion de entrada y salida | Proteccion de la entrada: velocidad en la boca y revestimiento del cauce y del talud | **recomienda** | `MC_HHD.4.1.1.3.7c#PROTECCION`, `MC_HHD.4.1.1.3.7c#REVESTIMIENTOS`, `HDS5_3ED.5.3.1#ENTRADA`, `HDS5_3ED.3.1.3#CRITICO_EN_LA_ENTRADA`, `MC_HHD.LAMINA_02` |
 | `F6.FILTRO` | Fase 6 - Proteccion de entrada y salida | Filtro entre el enrocado y el suelo: requisitos del geotextil de control permanente de erosion | **recomienda** | `MC_HHD.LAMINA_05`, `HEC14.10.2#FILTRO`, `EG2013.511.08#EROSION`, `EG2013.511.08#T511_06`, `EG2013.511.08#NOTA_5A`, `EG2013.511.05#T511_02_NOTA_5` |
 | `F6.FILTRO_GRANULAR` | Fase 6 - Proteccion de entrada y salida | Filtro granular entre el enrocado y el suelo: si la piedra puede apoyarse directo sobre el lecho, y la ventana de tamaños de una manta de grava de una capa | **recomienda** | `HEC14.10.2#FILTRO`, `HEC11.4.4#FUNCION`, `HEC11.4.4.1#RELACION_5`, `HEC11.4.4.1#D15_D15`, `HEC11.4.4.1#EC_14`, `HEC11.4.4.1#INTERFACES`, `HEC11.4.2#T2` |
@@ -3795,7 +3869,7 @@ recomienda.
 | `F8.HDPE_FF` | Fase 8 - Verificacion estructural del conducto | Tuberia de polietileno corrugado: factor de flexibilidad para el manejo y la instalacion | **obliga** | `AASHTO_LRFD_9.12.5.6.3`, `AASHTO_LRFD_9.12.12.3.6`, `AASHTO_LRFD_9.TA12-11` |
 | `F8.HDPE_PANDEO` | Fase 8 - Verificacion estructural del conducto | Tuberia de polietileno corrugado: pandeo general del anillo | **obliga** | `AASHTO_LRFD_9.12.12.3.10.1e`, `AASHTO_LRFD_9.12.12.3.3#PANDEO`, `AASHTO_LRFD_9.12.12.3.10.1c#EP`, `AASHTO_LRFD_9.T12.12.3.5-1`, `AASHTO_LRFD_9.12.5.5` |
 | `F8.MARCO_DEMANDA` | Fase 8 - Verificacion estructural del conducto | Marco de concreto: cargas sobre la losa superior y momento de referencia; el diseño de la seccion se difiere | **obliga** | `AASHTO_LRFD_9.12.11.2.2.1`, `AASHTO_LRFD_9.12.11.2.1#LL` |
-| `F8.PORTICO` | Fase 8 - Verificacion estructural del conducto | Marco de concreto: analisis del portico cerrado y armado de sus losas, paredes y tabiques | **obliga** | `AASHTO_LRFD_9.12.11.5.1`, `AASHTO_LRFD_9.12.11.2.1#CARGAS`, `AASHTO_LRFD_9.12.11.2.3`, `AASHTO_LRFD_9.C12.11.2.1#COMBINACIONES`, `AASHTO_LRFD_9.3.11.5.2#K0`, `AASHTO_LRFD_9.3.11.7`, `AASHTO_LRFD_9.3.11.6.4#APLICA`, `AASHTO_LRFD_9.T3.11.6.4-1`, `AASHTO_LRFD_9.T12.5.5-1#CAJON_IN_SITU`, `AASHTO_LRFD_9.12.5.5`, `AASHTO_LRFD_9.12.11.4`, `AASHTO_LRFD_9.12.11.5.3.1`, `AASHTO_LRFD_9.12.11.5.1#CORTANTE`, `AASHTO_LRFD_9.5.12.7.3` |
+| `F8.PORTICO` | Fase 8 - Verificacion estructural del conducto | Marco de concreto: analisis del portico cerrado y armado de sus losas, paredes y tabiques | **obliga** | `AASHTO_LRFD_9.12.11.5.1`, `AASHTO_LRFD_9.12.11.2.1#CARGAS`, `AASHTO_LRFD_9.12.11.2.3`, `AASHTO_LRFD_9.C12.11.2.1#COMBINACIONES`, `AASHTO_LRFD_9.3.11.5.2#K0`, `AASHTO_LRFD_9.3.11.7`, `AASHTO_LRFD_9.3.11.6.4#APLICA`, `AASHTO_LRFD_9.T3.11.6.4-1`, `AASHTO_LRFD_9.T12.5.5-1#CAJON_IN_SITU`, `AASHTO_LRFD_9.12.5.5`, `AASHTO_LRFD_9.12.11.4`, `AASHTO_LRFD_9.12.11.5.3.1`, `AASHTO_LRFD_9.12.11.5.1#CORTANTE`, `AASHTO_LRFD_9.5.12.7.3`, `AASHTO_LRFD_9.12.11.2.1#DISTRIBUCION`, `AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION`, `AASHTO_LRFD_9.9.7.2.3#LUZ`, `AASHTO_LRFD_9.C12.11.2.3#REFINADO`, `AASHTO_LRFD_9.C12.11.2.3#IN_SITU`, `AASHTO_LRFD_9.5.4.2.5`, `AASHTO_LRFD_9.C5.4.2.4#EC`, `MS.14.1.1#FIGURA_14_1` |
 | `F8.RECUBRIMIENTO` | Fase 8 - Verificacion estructural del conducto | Recubrimiento del refuerzo, por la regla del mayor entre E.060 y AASHTO | **obliga** | `E060.7.7.1`, `AASHTO_LRFD_9.T5.10.1-1` |
 | `F8.TMC_AREA` | Fase 8 - Verificacion estructural del conducto | Tuberia metalica corrugada: empuje de anillo mayorado frente a la resistencia de la pared, con el pandeo | **obliga** | `AASHTO_LRFD_9.12.7.2.2`, `AASHTO_LRFD_9.C12.7.2.2`, `AASHTO_LRFD_9.12.7.2.3`, `AASHTO_LRFD_9.12.7.2.4`, `AASHTO_LRFD_9.12.5.4`, `AASHTO_LRFD_9.1.3.5`, `AASHTO_LRFD_9.12.5.5`, `AASHTO_LRFD_9.TA12-9`, `MP.2.3.2.5`, `ASTM_A796.9.1`, `ASTM_A796.T5`, `EG2013.T507-01` |
 | `F8.TMC_ASD` | Fase 8 - Verificacion estructural del conducto | Tuberia metalica corrugada: contraste por tensiones admisibles (ASTM A796, num. 8), que no rige | **permite** | `ASTM_A796.7.1`, `ASTM_A796.8.1.1.2#SELECCION`, `ASTM_A796.6.2.2.1` |
@@ -3815,6 +3889,7 @@ recomienda.
 | `F9.ARM_REGIMEN` | Fase 9 - Cabezal y aletas | Empuje con que se arma cada elemento: en reposo o activo, y las solicitaciones factoradas que resultan | **recomienda** | `AASHTO_LRFD_9.C3.11.1#REPOSO`, `AASHTO_LRFD_9.C11.6.5.4#K0`, `AASHTO_LRFD_9.3.11.5.2#K0`, `AASHTO_LRFD_9.C3.11.5.2#ACTIVO`, `AASHTO_LRFD_9.11.6.5.4#NO_CEDENTE`, `AASHTO_LRFD_9.C11.6.5.4#H_MEDIOS` |
 | `F9.ARM_TABLA` | Fase 9 - Cabezal y aletas | Tabla de armado del cabezal: acero requerido, minimo y propuesto por elemento | **obliga** | `AASHTO_LRFD_9.5.6.3.2.1#MR`, `AASHTO_LRFD_9.5.6.3.3#MINIMO`, `AASHTO_LRFD_9.5.10.6#TEMPERATURA` |
 | `F9.ARM_ZAPATA` | Fase 9 - Cabezal y aletas | Secciones criticas de la zapata: la punta y el talon en la cara de la pantalla | **obliga** | `AASHTO_LRFD_9.5.12.8.4#CARA`, `AASHTO_LRFD_9.10.6.5#LINEAL`, `AASHTO_LRFD_9.11.6.1.2#TALON`, `AASHTO_LRFD_9.C5.12.8.6.1#TALON` |
+| `F9.CAJA_ENTRADA` | Fase 9 - Cabezal y aletas | Caja de entrada: cargas de sus paredes y de su losa de fondo | **obliga** | `AASHTO_LRFD_9.3.11.6.4`, `MP.2.4.2.2#SOBRECARGA`, `AASHTO_LRFD_9.T3.11.6.4-1`, `AASHTO_LRFD_9.3.11.5.2#K0`, `AASHTO_LRFD_9.3.11.3`, `AASHTO_LRFD_9.T3.4.1-1`, `AASHTO_LRFD_9.T3.4.1-2` |
 | `F9.CICLOPEO` | Fase 9 - Cabezal y aletas | Cabezal de gravedad en concreto ciclopeo: posicion de la resultante en la base y en el cuerpo, y limites del material | **obliga** | `E060.22.10.2#CICLOPEO`, `E060.22.10.2.2#VOLADIZO`, `E060.22.10.2.3#PHI`, `E060.22.5.3#TRACCION`, `E060.22.5.4#CORTANTE`, `E060.22.4.7#JUNTAS`, `E060.22.6.3#TERCIO`, `E060.22.6.3#EXCENTRICIDAD`, `E060.22.6.6.5#ABERTURAS`, `E060.22.4.8#PERALTE`, `EG2013.503.04#T503_07` |
 | `F9.COMBINACIONES` | Fase 9 - Cabezal y aletas | Cargas del cabezal con sus brazos y combinaciones de cada marco: factoradas (LRFD) y de servicio (ASD) | **obliga** | `AASHTO_LRFD_9.11.6.3.2#PORTANTE`, `AASHTO_LRFD_9.C11.5.6#FIGURAS`, `AASHTO_LRFD_9.C11.5.6#SOBRECARGA`, `MP.T2.4.5.3.1-2`, `E050.17.1#SERVICIO` |
 | `F9.CORONACION` | Fase 9 - Cabezal y aletas | Coronacion y altura del cabezal: sobre la clave exterior y sobre el nivel de agua del extremo | **obliga** | `HDS5_3ED.3.3.5#ENCAJE` |
@@ -3842,6 +3917,7 @@ recomienda.
 | `FH.C_SUBAREAS` | Fase 1-bis - Hidrologia: caudal de diseño | Coeficiente de escorrentia de una cuenca con subareas de distinto coeficiente, ponderado por area | **define** | `MC_HHD.3.12.2`, `MC_HHD.3.12.2#T08` |
 | `FH.FACTOR_P24` | Fase 1-bis - Hidrologia: caudal de diseño | Factor de intervalo fijo de la serie de 24 horas: por cuanto se multiplica cada maximo anual antes del ajuste | **define** | `MC_HHD.3.8.1#P24`, `MC_HHD.3.8.1#T04` |
 | `FH.FEN` | Fase 1-bis - Hidrologia: caudal de diseño | Contraste del tratamiento de los años FEN: la lluvia de diseño adoptada frente a la de la serie completa y la de la serie sin los años FEN | **obliga** | `MC_HHD.3.4#FEN`, `MC_HHD.3.12.5#PIURA` |
+| `FH.HIDROGRAMA_DE_ENTRADA` | Fase 1-bis - Hidrologia: caudal de diseño | Hidrograma de entrada al embalse del pie del terraplen: hietograma de bloques alternos con la lluvia neta C·P, convolucionado con el hidrograma unitario triangular del SCS | **define** | `MC_HHD.3.10.1#INTERVALOS`, `MC_HHD.3.10.1#PROFUNDIDADES`, `MC_HHD.3.10.1#BLOQUES`, `MC_HHD.3.12.3.2a#PROPAGACION`, `MC_HHD.3.12.3.2a#CAUDAL_PICO`, `MC_HHD.3.12.3.2a#RETARDO`, `MC_HHD.3.12.3.2a#TIEMPO_AL_PICO`, `MC_HHD.3.12.3.2a#RECESION`, `MC_HHD.3.12.3.2a#AREA`, `HEC22.10.6#HIDROGRAMA` |
 | `FH.INTENSIDAD` | Fase 1-bis - Hidrologia: caudal de diseño | Intensidad de la lluvia de diseño para una duracion igual al tiempo de concentracion, desde la precipitacion maxima en 24 horas | **permite** | `MC_HHD.3.8.1#DICK_PESCHKE`, `MC_HHD.3.8.1#T04`, `MC_HHD.3.8.1#DURACION`, `WSDOT_HM.2-6.3#TC_MINIMO` |
 | `FH.KS` | Fase 1-bis - Hidrologia: caudal de diseño | Prueba de bondad de ajuste de Kolmogorov-Smirnov: D = max |Fo(xm) − F(xm)| contra el valor critico d de la Tabla Nº 03 | **define** | `MC_HHD.3.7.2b`, `MC_HHD.3.7.2b#T03`, `MC_HHD.3.7.2b#ELIGE` |
 | `FH.Q_ESPECIFICO` | Fase 1-bis - Hidrologia: caudal de diseño | Caudal especifico Q/A del caudal de diseño, como contraste de plausibilidad | **define** | `MC_HHD.3.13`, `MC_HHD.3.12.2` |
@@ -3851,6 +3927,7 @@ recomienda.
 | `FH.RM_INTENSIDAD` | Fase 1-bis - Hidrologia: caudal de diseño | Intensidad del metodo racional modificado: factor reductor por area, precipitacion corregida sobre la cuenca y ecuacion (34) | **define** | `MC_HHD.3.12.2.1#METODO`, `MC_HHD.3.12.2.1#KA`, `MC_HHD.3.12.2.1#P`, `MC_HHD.3.12.2.1#I` |
 | `FH.SERIE` | Fase 1-bis - Hidrologia: caudal de diseño | Serie de precipitacion maxima en 24 horas de la estacion: longitud de registro, años FEN que contiene y como se tratan | **obliga** | `MC_HHD.3.4#FEN`, `MC_HHD.3.4#REGISTRO`, `MC_HHD.3.12.5#PIURA` |
 | `FH.TC` | Fase 1-bis - Hidrologia: caudal de diseño | Tiempo de concentracion de la cuenca, por el metodo declarado en el CSV de cuencas | **define** | `MC_HHD.3.9#T05`, `MC_HHD.3.9#T05_KIRPICH`, `MC_HHD.3.9#T05_CALIFORNIA`, `MC_HHD.3.9#T05_FAA`, `MC_HHD.3.9#T05_SCS`, `MC_HHD.3.12.2.1#TC` |
+| `FH.TRANSITO_POR_EMBALSE` | Fase 1-bis - Hidrologia: caudal de diseño | Transito del hidrograma por el embalse al pie del terraplen (piscina nivelada, indicacion de almacenamiento o Puls modificado) con la curva cota-volumen de la obra y la curva de descarga del conducto | **define** | `HEC22.10.5#PULS`, `HEC22.10.6#ALMACENAMIENTO_MAXIMO`, `HEC22.10.6#HIDROGRAMA`, `HDS5_3ED.2.2.5a#COTA_DE_DANO` |
 
 ## 7. Discrepancias declaradas
 
@@ -4017,7 +4094,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 706.
+Citas sin firma de verificación: **26** de 730.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`

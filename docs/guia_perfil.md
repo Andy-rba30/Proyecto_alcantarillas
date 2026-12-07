@@ -163,6 +163,9 @@ si no se declara:
 | `borde_libre_canal_del_punto_m` | no | número | — | C | el programa la resuelve por otra vía |
 | `carga_velocidad_canal_m` | no | número | — | C | el programa la resuelve por otra vía |
 | `conducto_marco_del_punto` | no | booleano | — | A, B | es opcional: sin ella no se afirma nada |
+| `perfil_via_sobre_conducto` | no | lista | — | las tres | el programa la resuelve por otra vía |
+| `losa_portante_del_punto` | no | booleano | — | las tres | es opcional: sin ella no se afirma nada |
+| `caja_entrada_del_punto` | no | objeto | — | A, B | es opcional: sin ella la boca de entrada es el cabezal |
 | `espesor_pared_cajon_del_punto_m` | no | número | — | las tres | el programa la resuelve por otra vía |
 | `n_barriles_del_punto` | no | número | — | las tres | el programa la resuelve por otra vía |
 | `embocadura_conducto_del_punto` | no | texto | — | las tres | el programa la resuelve por otra vía |
@@ -298,6 +301,8 @@ declara:
 | `zona_sismica_aashto` | int | expediente | sí | — |
 | `precipitacion_anual_corredor_mm` | float | perfil | sí | — |
 | `existe_informacion_secundaria_tramo` | categoria | perfil | sí | `si`, `no` |
+| `cbr_fundacion_natural_min_pct` | float | expediente | sí | — |
+| `cbr_material_reemplazo_pct` | float | expediente | sí | — |
 <!-- fin: sitio -->
 
 La forma se exige en la puerta: `"0.30"` (texto) no es un `float`, `true` no es
