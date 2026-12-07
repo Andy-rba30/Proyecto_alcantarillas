@@ -473,7 +473,9 @@ def test_la_memoria_del_punto_imprime_el_FS_declarado_con_su_documento(
     for pieza in ("E4 (LRFD), estabilidad global del muro",
                   "E4 (ASD), estabilidad global del muro",
                   TRAZA["documento"], "no lo calcula este programa",
-                  "E5, estabilidad del talud", "diferida al expediente"):
+                  "E5, estabilidad del talud",
+                  "diferida al estudio de suelos (fuera del alcance del "
+                  "programa)"):
         assert pieza in html, pieza
     for e in a01.cabezal.estabilidad:
         assert [p[0] for p in e.pendientes] == ["E5"]

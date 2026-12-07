@@ -4664,7 +4664,7 @@ GLOBAL_CABEZAL = _fundamento(
     id="F9.GLOBAL",
     fase=F9,
     que_paso=("E4 y E5: estabilidad global del muro y del talud, diferidas "
-              "al expediente"),
+              "al estudio de suelos (fuera del alcance del programa)"),
     por_que=(
         "La fuente manda evaluar la estabilidad global del muro, del talud "
         "que retiene y del terreno de fundacion con metodos de equilibrio "

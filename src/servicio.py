@@ -184,6 +184,7 @@ from src.modulos.M2_material import (CRITERIO_BUSQUEDA_ALTERNATIVAS,
                                      clave_del_canto, matriz_durabilidad,
                                      numero_de_barriles)
 from src.modulos.M6_proteccion import (avisos_de_transcripcion,
+                                       exigir_proteccion_dentro_de_la_tabla,
                                        proteccion_entrada, proteccion_salida,
                                        socavacion_salida)
 from src.modulos import M3_hidraulica as M3
@@ -1374,7 +1375,8 @@ NOTA_ESTABILIDAD_CABEZAL = (
     "La excentricidad bajo sismo, que antes era la fila suelta E6, es la "
     "fila E2 del marco LRFD en condicion sismica. E4 y E5 -- estabilidad "
     "global del muro y del talud -- NO las calcula este programa: quedan "
-    "diferidas al expediente con el estudio de suelos, y cada punto lo dice, "
+    "diferidas al estudio de suelos (fuera del alcance del programa), y "
+    "cada punto lo dice, "
     "salvo que el punto declare el factor de seguridad del analisis externo "
     "(`estabilidad_global_declarada`, con su documento), que se contrasta "
     "en los dos marcos (VE-4a). Detras de "
@@ -2484,6 +2486,56 @@ def advertencia_de_corredor_de(proyecto: str, contexto: ContextoCorrida) -> Opti
 # --. Se reexporta desde aqui para quien lo importaba como `cli.Bloqueo`.
 
 
+# ===========================================================================
+# --- aud2 B-01 --- Condiciones del cierre
+# ===========================================================================
+# «Expediente cerrado: si» significaba «todos dimensionados, 0 incumplidas,
+# 0 bloqueos», y convivia con verificaciones que la corrida NO evaluo por
+# falta de un dato: E4/E5 sin el FS del analisis de equilibrio limite, la
+# socavacion a la salida sin el material del lecho, la velocidad sin el
+# terreno de la Tabla Nº 11. Ninguna es un bloqueo --el diseño no depende
+# de ellas para cerrar--, ni un incumplimiento, ni algo diferido por
+# alcance; y la memoria remataba «se lee sin reservas de alcance». La
+# semantica de `Informe.cerrado` NO cambia: lo que cambia es que el titular
+# las cuenta y las nombra, cada una con el dato que la levanta.
+CONDICION_ESTABILIDAD_GLOBAL = "estabilidad_global"
+CONDICION_SOCAVACION = "socavacion_salida"
+CONDICION_VELOCIDAD_SALIDA = "velocidad_salida"
+CONDICION_VELOCIDAD_ENTRADA = "velocidad_entrada"
+
+# El rotulo de cada clase en la lista agrupada del titular.
+ROTULOS_DE_CONDICION: Dict[str, str] = {
+    CONDICION_ESTABILIDAD_GLOBAL: "E4/E5 sin evaluar",
+    CONDICION_SOCAVACION: "socavacion a la salida sin estimar",
+    CONDICION_VELOCIDAD_SALIDA: "velocidad de salida sin comparar con la "
+                                "Tabla Nº 11",
+    CONDICION_VELOCIDAD_ENTRADA: "velocidad de entrada sin comparar con la "
+                                 "Tabla Nº 11",
+}
+
+
+@dataclass(frozen=True)
+class CondicionDelCierre:
+    """
+    --- aud2 B-01 --- Una verificacion que esta corrida NO evaluo porque
+    falta un dato que el programa no puede deducir. No es un bloqueo (el
+    punto cierra sin ella), ni un incumplimiento, ni una etapa diferida por
+    alcance: es una CONDICION del cierre, y el titular la cuenta.
+
+    `dato` nombra lo que la levanta, tal como se declara (la clave del dato
+    externo del punto, o la decision que falta).
+    """
+
+    clase: str                     # una de ROTULOS_DE_CONDICION
+    punto: Optional[str]           # None = de proyecto
+    que: str
+    dato: str
+
+    def como_texto(self) -> str:
+        donde = self.punto if self.punto is not None else "proyecto"
+        return f"[{donde}] {self.que} (falta {self.dato})"
+
+
 @dataclass
 class InformePunto:
     """Lo que la corrida pudo establecer de un punto, y lo que la freno."""
@@ -2928,6 +2980,57 @@ class InformePunto:
         """
         return tuple(b for b in self.bloqueos if not b.diferido_por_alcance)
 
+    def condiciones_del_cierre(self) -> Tuple[CondicionDelCierre, ...]:
+        """
+        --- aud2 B-01 --- Las verificaciones del punto que la corrida no
+        evaluo por falta de un dato, en el orden de la memoria: la velocidad
+        contra el terreno (Fase 6, salida y entrada), la socavacion a la
+        salida (Fase 6) y la estabilidad global de cada cabezal (Fase 9).
+        Lo que ya es un bloqueo (E4 pendiente de la fila de phi, una etapa
+        detenida) no se repite aqui: ese cuenta como bloqueo.
+        """
+        condiciones: List[CondicionDelCierre] = []
+        id_punto = self.punto.id
+        for pieza, donde, clase in (
+                (self.proteccion, "salida", CONDICION_VELOCIDAD_SALIDA),
+                (self.proteccion_entrada, "entrada",
+                 CONDICION_VELOCIDAD_ENTRADA)):
+            faltan = (() if pieza is None
+                      else tuple(pieza.faltan_para_el_contraste))
+            if faltan:
+                condiciones.append(CondicionDelCierre(
+                    clase, id_punto,
+                    f"velocidad de {donde} sin comparar con la maxima "
+                    "admisible del terreno (Tabla Nº 11 del Manual)",
+                    " y ".join(f"'{d}'" for d in faltan)))
+        if self.socavacion is not None \
+                and self.socavacion.profundidad_para_desplante is None:
+            condiciones.append(CondicionDelCierre(
+                CONDICION_SOCAVACION, id_punto,
+                "socavacion a la salida sin estimar (HEC-14 Cap. 5): el "
+                "desplante del cabezal de salida queda sin profundidad de "
+                "socavacion",
+                f"'{CLAVE_MATERIAL_LECHO}' o "
+                f"'{CLAVE_SOCAVACION_DECLARADA}'"))
+        if self.cabezal is not None:
+            por_extremo: Dict[str, set] = {}
+            for e in self.cabezal.estabilidad:
+                por_criterio = {c for c, _ in e.pendientes_por_criterio}
+                codigos = {c for c, _ in e.pendientes} - por_criterio
+                if codigos:
+                    por_extremo.setdefault(e.extremo, set()).update(codigos)
+            for extremo, codigos in por_extremo.items():
+                condiciones.append(CondicionDelCierre(
+                    CONDICION_ESTABILIDAD_GLOBAL, id_punto,
+                    f"{' y '.join(sorted(codigos))} del cabezal de {extremo} "
+                    "(estabilidad global del muro y del talud, AASHTO LRFD "
+                    "11.6.3.7; E.050 39.13.6 b y Art. 30.3) sin evaluar: "
+                    "diferidas al estudio de suelos, fuera del alcance del "
+                    "programa; se levantan con el FS del analisis de "
+                    "equilibrio limite con el EMS",
+                    f"'{CLAVE_ESTABILIDAD_GLOBAL_DECLARADA}'"))
+        return tuple(condiciones)
+
 
 @dataclass
 class InformeCabezal:
@@ -2972,6 +3075,9 @@ class ResumenDeCorrida:
     cerrado: bool
     con_aviso: int = 0       # T-2: verificaciones con veredicto INDICADOR;
                              # T-1: y los pasos de la Fase 1-bis que lo llevan
+    # --- aud2 B-01 --- las verificaciones no evaluadas por falta de un
+    # dato (`Informe.condiciones_del_cierre`); no cambian `cerrado`.
+    condiciones: int = 0
 
 
 @dataclass
@@ -3035,7 +3141,50 @@ class Informe:
             # sin detener el punto.
             con_aviso=sum(len(i.con_aviso()) + len(i.indicadores_de_hidrologia())
                           + len(i.indicadores_de_proteccion())
-                          for i in self.puntos))
+                          for i in self.puntos),
+            condiciones=len(self.condiciones_del_cierre()))
+
+    def condiciones_del_cierre(self) -> Tuple[CondicionDelCierre, ...]:
+        """
+        --- aud2 B-01 --- Todas las condiciones del cierre de la corrida, en
+        el orden del CSV (`InformePunto.condiciones_del_cierre`).
+        """
+        return tuple(c for i in self.puntos
+                     for c in i.condiciones_del_cierre())
+
+    def condiciones_agrupadas(self) -> Tuple[Tuple[str, str, int], ...]:
+        """
+        --- aud2 B-01 --- (rotulo, dato, cuantas) por clase y dato, en el
+        orden en que aparecen: la lista del titular.
+        """
+        cuenta: Dict[Tuple[str, str], int] = {}
+        for c in self.condiciones_del_cierre():
+            llave = (ROTULOS_DE_CONDICION.get(c.clase, c.clase), c.dato)
+            cuenta[llave] = cuenta.get(llave, 0) + 1
+        return tuple((rotulo, dato, n) for (rotulo, dato), n in cuenta.items())
+
+    def titular_del_cierre(self) -> str:
+        """
+        --- aud2 B-01 --- El titular del cierre, UNA redaccion para la CLI,
+        el JSON, la memoria y la GUI:
+
+            no                                     (no cierra)
+            si                                     (cierra sin condiciones)
+            si, con N condiciones (lista)          (cierra con condiciones)
+
+        La lista agrupa por clase y dato faltante: «58 E4/E5 sin evaluar
+        (falta 'estabilidad_global_declarada' ...)». `cerrado` no cambia de
+        semantica; lo que se añade es lo que el «si» no dice.
+        """
+        if not self.cerrado:
+            return "no"
+        grupos = self.condiciones_agrupadas()
+        if not grupos:
+            return "si"
+        n = sum(k for _, _, k in grupos)
+        lista = "; ".join(f"{k} {rotulo} (falta {dato})"
+                          for rotulo, dato, k in grupos)
+        return (f"si, con {n} condicion{'es' if n != 1 else ''} ({lista})")
 
     @property
     def cerrado(self) -> bool:
@@ -5344,9 +5493,12 @@ def _fase_6(informe: InformePunto,
     lecho = dato(CLAVE_MATERIAL_LECHO)
     regimen = dato(CLAVE_REGIMEN_FLUJO)
     seccion = informe.resultado.seccion
+    # --- aud2 B-01 --- una piedra fuera de la Tabla 10.1 de HEC-14 ya no
+    # es un aviso («la salida pide un disipador»): detiene la etapa como
+    # metodo no evaluable, que cuenta para el cierre.
     informe.proteccion = _etapa(
         informe.bloqueos, FASE_PROTECCION, "d50, espesor y longitud",
-        lambda: proteccion_salida(
+        lambda: exigir_proteccion_dentro_de_la_tabla(proteccion_salida(
             V=resultado.V_salida, resultado=resultado, seccion=seccion,
             tipo_terreno=dato(CLAVE_TERRENO_RECEPTOR), regimen_flujo=regimen,
             pasa_200_pct=None if lecho is None else lecho.pasa_200_pct,
@@ -5358,7 +5510,7 @@ def _fase_6(informe: InformePunto,
             tipo_lecho=None if lecho is None else lecho.tipo,
             # --- N3 --- la granulometria del lecho para el filtro granular.
             D85_lecho=None if lecho is None else lecho.D85_m,
-            D15_lecho=None if lecho is None else lecho.D15_m))
+            D15_lecho=None if lecho is None else lecho.D15_m), id_punto))
     # --- T-7a --- LA EMBOCADURA DEL PUNTO, ya no la adoptada para todo el
     # proyecto (ficha T8-03): la resolvio `_fase_embocadura` antes del bucle
     # de MD, y un punto dimensionado la tiene siempre.

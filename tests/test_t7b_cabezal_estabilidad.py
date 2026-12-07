@@ -3496,7 +3496,8 @@ def test_la_memoria_del_punto_imprime_la_estabilidad_de_cada_cabezal(tmp_path):
                   "Servicio (volteo y deslizamiento)",
                   "E1 (LRFD), capacidad portante", "E2 (LRFD), excentricidad",
                   "E3 (LRFD), deslizamiento", "E4 y E5",
-                  "diferidas al expediente"):
+                  "diferidas al estudio de suelos (fuera del alcance del "
+                  "programa)"):
         assert pieza in html, pieza
     # Las filas del marco que no rige y fallan van como aviso, no como fallo.
     assert "Este marco NO rige" in html

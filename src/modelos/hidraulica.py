@@ -1528,6 +1528,26 @@ class ProteccionSalida:
     # 'clase_min_enrocado' y 'espesor_min_practico_enrocado_m' [C]) subio
     # la piedra o el espesor que la regla dejaba.
     rige_el_piso: bool = False
+    # --- aud2 B-01 --- Los datos externos del punto que faltaron para
+    # comparar la velocidad con la admisible del terreno (Tabla Nº 11):
+    # vacio si el contraste se hizo. Es una condicion del cierre que el
+    # titular cuenta, con el nombre del dato que la levanta.
+    faltan_para_el_contraste: Tuple[str, ...] = ()
+
+    @property
+    def fuera_de_la_tabla_10_1(self) -> bool:
+        """
+        --- aud2 B-01 --- True si la piedra que pide HEC-14 (Ec. 10.4) o la
+        que rige no cabe en la Tabla 10.1: la tabla no da clase, profundidad
+        ni longitud para ella y la salida pide un disipador, que este
+        programa no diseña. Son exactamente los casos en que M6 escribia el
+        aviso «la salida pide un disipador»; desde la segunda auditoria no
+        son un aviso sino un metodo no evaluable
+        (`M6.exigir_proteccion_dentro_de_la_tabla`).
+        """
+        return ((self.apron is not None and self.apron.clase is None)
+                or (self.clase_de_la_piedra is not None
+                    and self.clase_de_la_piedra.clase is None))
 
 
 # ---------------------------------------------------------------------------
@@ -1905,6 +1925,8 @@ class ProteccionEntrada:
     velocidad_admisible: Optional["VelocidadAdmisible"] = None
     pasos: Tuple["PasoDeMemoria", ...] = ()
     avisos: Tuple[str, ...] = ()
+    # --- aud2 B-01 --- como en `ProteccionSalida`.
+    faltan_para_el_contraste: Tuple[str, ...] = ()
 
 
 TIPO_LECHO_NO_COHESIVO = "no_cohesivo"

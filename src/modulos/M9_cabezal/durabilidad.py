@@ -1237,7 +1237,7 @@ FUNCIONES_SIN_CONSUMIDOR = {
         "(F9.SOBRECARGA) dice lo mismo en su nota"),
     "verificar_estabilidad_global / verificar_talud": (
         "E4 y E5. El ensamble NO las llama: las imprime como diferidas al "
-        "expediente con el EMS (`PENDIENTES_E4_E5`). Llamadas a mano se "
+        "estudio de suelos (`PENDIENTES_E4_E5`). Llamadas a mano se "
         "detienen en 'metodo_estabilidad_global' y, declarado este, con "
         "«metodo no evaluable»: el analisis de superficies de falla no esta "
         "en este programa (hasta T-7b terminaban en un AssertionError)"),

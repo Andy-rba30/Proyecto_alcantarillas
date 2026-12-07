@@ -3648,9 +3648,13 @@ class ExpedienteApp:
         self.lbl_resumen["Etapas bloqueadas"].configurar(
             str(r.bloqueadas),
             comp.INSIGNIA_AVISO if r.bloqueadas else comp.INSIGNIA_OK)
+        # --- aud2 B-01 --- el «si» con condiciones las cuenta, como la CLI
+        # y la memoria; la lista entera esta en el JSON y en la memoria.
         self.lbl_resumen["Expediente cerrado"].configurar(
-            "si" if r.cerrado else "no",
-            comp.INSIGNIA_OK if r.cerrado else comp.INSIGNIA_ERROR)
+            ("si" if not r.condiciones else
+             f"si, con {r.condiciones} condiciones") if r.cerrado else "no",
+            (comp.INSIGNIA_OK if not r.condiciones else comp.INSIGNIA_AVISO)
+            if r.cerrado else comp.INSIGNIA_ERROR)
 
         for item in self.tree_criterios.get_children():
             self.tree_criterios.delete(item)

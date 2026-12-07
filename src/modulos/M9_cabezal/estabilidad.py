@@ -1621,9 +1621,11 @@ def _tiene(cargas: tuple, codigo: str) -> bool:
 PENDIENTES_E4_E5 = (
     ("E4", "estabilidad global del muro: analisis de equilibrio limite con "
            "la estratigrafia del EMS (AASHTO LRFD 11.6.3.7; E.050 39.13.6 "
-           "b). Diferida al expediente: el programa no la evalua"),
+           "b). Diferida al estudio de suelos (fuera del alcance del "
+           "programa): el programa no la evalua"),
     ("E5", "estabilidad del talud que soporta al cabezal (E.050 Art. 30.3). "
-           "Diferida al expediente con el EMS: el programa no la evalua"),
+           "Diferida al estudio de suelos (fuera del alcance del "
+           "programa): el programa no la evalua"),
 )
 
 
@@ -1877,7 +1879,8 @@ def _paso_y_aviso_de_las_diferidas(entorno: EntornoDelCabezal,
     if dos:
         que = (f"E4 y E5, estabilidad global y del talud {de_quien}: "
                f"cabezal de {entorno.extremo}")
-        estado = "diferidas al expediente con el EMS"
+        estado = ("diferidas al estudio de suelos (fuera del alcance del "
+                  "programa)")
         nota = ("No son un cumplimiento: el cabezal queda verificado en E1 "
                 "a E3 y PENDIENTE en estas dos, que necesitan la "
                 "estratigrafia completa y un analisis de superficies de "
@@ -1885,14 +1888,16 @@ def _paso_y_aviso_de_las_diferidas(entorno: EntornoDelCabezal,
         aviso = (f"Cabezal de {entorno.extremo} de {entorno.id_punto}: E4 y "
                  "E5 (estabilidad global del muro y del talud) "
                  f"{de_quien} NO se "
-                 "evaluan; quedan diferidas al expediente con el estudio de "
-                 "suelos (AASHTO LRFD 11.6.3.7; E.050 39.13.6 b y Art. 30.3)")
+                 "evaluan; quedan diferidas al estudio de suelos (fuera del "
+                 "alcance del programa; AASHTO LRFD 11.6.3.7; E.050 "
+                 "39.13.6 b y Art. 30.3)")
     else:
         codigo = codigos[0]
         otro = next(c for c in CODIGOS_GLOBALES if c != codigo)
         que = (f"{codigo}, {NOMBRE_DE_LA_GLOBAL[codigo]} {de_quien}: "
                f"cabezal de {entorno.extremo}")
-        estado = "diferida al expediente con el EMS"
+        estado = ("diferida al estudio de suelos (fuera del alcance del "
+                  "programa)")
         nota = (f"No es un cumplimiento: el cabezal queda verificado en E1 "
                 f"a E3 y con el FS declarado en {otro}, y PENDIENTE en esta, "
                 "que necesita la estratigrafia completa y un analisis de "
@@ -1900,8 +1905,9 @@ def _paso_y_aviso_de_las_diferidas(entorno: EntornoDelCabezal,
         aviso = (f"Cabezal de {entorno.extremo} de {entorno.id_punto}: "
                  f"{codigo} ({NOMBRE_DE_LA_GLOBAL[codigo]}) {de_quien} NO "
                  "se evalua; "
-                 "queda diferida al expediente con el estudio de suelos "
-                 f"({NUMERAL_DE_LA_GLOBAL[codigo]}); {otro} se contrasta "
+                 "queda diferida al estudio de suelos (fuera del alcance "
+                 f"del programa; {NUMERAL_DE_LA_GLOBAL[codigo]}); {otro} se "
+                 "contrasta "
                  "con el FS declarado del analisis externo")
     p = paso(
         "F9.GLOBAL", codigo=f"9.3.g.{entorno.extremo[0]}", que=que,

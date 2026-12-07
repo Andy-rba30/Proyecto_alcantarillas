@@ -1420,7 +1420,11 @@ def _punto_json(informe: InformePunto) -> Dict[str, Any]:
         # Desde S20 la lista esta VACIA -- V4b se cableo en S14 y V2b en S20
         # --, y la clave se conserva por lo mismo que la funcion: su forma es
         # la del conjunto, no la de su contenido de hoy.
-        "verificaciones_no_evaluadas": list(M5.verificaciones_no_evaluadas()),
+        # --- aud2 B-01 --- y, detras, las condiciones del cierre del punto:
+        # las verificaciones que la corrida no evaluo por falta de un dato.
+        "verificaciones_no_evaluadas": (
+            list(M5.verificaciones_no_evaluadas())
+            + [c.como_texto() for c in informe.condiciones_del_cierre()]),
         "bloqueos": [_bloqueo_json(b) for b in informe.bloqueos],
     }
     # --- T-5 --- La Fase 8: lo que eligio y su relleno maximo (los dos
@@ -1792,7 +1796,14 @@ def _informe_json_base(informe: Informe, bloqueantes: Any,
                 "origen": contexto.dato_efectivo("corredor_del_proyecto").origen},
             "puntos": len(informe.puntos),
             "dimensionados": informe.dimensionados,
-            "cerrado": informe.cerrado},
+            "cerrado": informe.cerrado,
+            # --- aud2 B-01 --- el titular y las condiciones del cierre: lo
+            # que el «cerrado» no evalua, con el dato que lo levanta.
+            "titular": informe.titular_del_cierre(),
+            "condiciones_del_cierre": [
+                {"punto": c.punto, "clase": c.clase, "que": c.que,
+                 "dato": c.dato}
+                for c in informe.condiciones_del_cierre()]},
         # Constancia del alcance de la corrida (no cosmetica: es la
         # declaracion que la memoria necesita). "cerrado" de arriba se lee AL
         # ALCANCE declarado aqui: lo diferido no cuenta como bloqueo, pero
@@ -2707,6 +2718,27 @@ def _lineas_alcance(informe: Informe) -> List[str]:
     return out
 
 
+def _lineas_condiciones(informe: Informe) -> List[str]:
+    """
+    --- aud2 B-01 --- Las condiciones del cierre, una por linea y con el
+    dato que la levanta: lo que el «si» del titular no evalua. Sin ninguna,
+    la constancia positiva.
+    """
+    out = _titulo("CONDICIONES DEL CIERRE")
+    condiciones = informe.condiciones_del_cierre()
+    if not condiciones:
+        out.append("Ninguna: esta corrida evaluo todas las verificaciones "
+                   "que el programa implementa.")
+        return out
+    out.append(f"{len(condiciones)} verificacion(es) que esta corrida NO "
+               "evaluo por falta de un dato. No son bloqueos ni "
+               "incumplimientos y no cambian el cierre; cada una nombra el "
+               "dato que la levanta:")
+    for c in condiciones:
+        out.append(f"{SANGRIA}{c.como_texto()}")
+    return out
+
+
 def _lineas_resumen(informe: Informe) -> List[str]:
     # Las cifras salen de `Informe.resumen`, la misma que leen la GUI y la
     # memoria (EXT-G-02): aqui no se cuenta nada.
@@ -2725,7 +2757,13 @@ def _lineas_resumen(informe: Informe) -> List[str]:
     if r.diferidas:
         out.append(f"Diferidas por alcance   : {r.diferidas} (ver ALCANCE DE "
                    "LA CORRIDA; no cuentan para el cierre)")
-    out.append(f"Expediente cerrado      : {'si' if r.cerrado else 'no'}")
+    # --- aud2 B-01 --- el titular cuenta y nombra las condiciones del
+    # cierre (`Informe.titular_del_cierre`, la misma frase del JSON y la
+    # memoria); con el expediente abierto se dicen en su propia linea.
+    out.append(f"Expediente cerrado      : {informe.titular_del_cierre()}")
+    if not informe.cerrado and r.condiciones:
+        out.append(f"Condiciones del cierre  : {r.condiciones} (ver "
+                   "CONDICIONES DEL CIERRE)")
     if not informe.cerrado:
         out.append("")
         if r.bloqueadas or not r.incumplidas:
@@ -2793,6 +2831,7 @@ def volcar(informe: Informe, con_criterios: bool = False) -> str:
     lineas.extend(_lineas_alcance(informe))
     lineas.append("")
     lineas.extend(_lineas_criterios_bloqueantes(informe))
+    lineas.extend(_lineas_condiciones(informe))   # --- aud2 B-01 ---
     lineas.extend(_lineas_resumen(informe))
     if con_criterios:
         # La foto de la corrida, no el registro vivo del proceso (EXT-4).

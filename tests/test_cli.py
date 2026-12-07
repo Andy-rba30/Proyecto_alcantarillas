@@ -1063,7 +1063,7 @@ def test_la_memoria_de_expediente_conserva_el_volcado_de_tableros(tmp_path):
     # medida del vehiculo; la rama "ninguna etapa" la ejercita
     # `test_el_bloque_de_alcance_declara_que_no_difirio_nada_sin_familia_c`.
     assert "Alcance declarado de la corrida" in html
-    assert "Etapas diferidas al expediente" in html
+    assert "Etapas diferidas por alcance" in html
 
 
 # ---------------------------------------------------------------------------
