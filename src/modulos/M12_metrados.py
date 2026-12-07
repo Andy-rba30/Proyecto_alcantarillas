@@ -994,7 +994,10 @@ def volumen_caja_entrada(caja, area_vano: float
     declarada llega a la cara de la caja y no la atraviesa, y un marco puede
     ser mas ancho por fuera que la caja (sus paredes topan contra la de la
     caja). Se acota a la cara de la pared: no se descuenta mas concreto del
-    que hay.
+    que hay. Con las cartelas del portico (cierre C6) el area interior es la
+    de la seccion con cartelas, B·H - 2c^2 por celda: las cuatro esquinas
+    son concreto del marco y no abren la pared (`renglones_caja_entrada` la
+    toma de `SeccionRectangular.area_llena`).
     """
     a, l, e = (caja.caja.ancho_interior_m, caja.caja.largo_interior_m,
                caja.espesor_m)
@@ -1042,7 +1045,9 @@ def renglones_caja_entrada(*, cabezal, seccion, celdas: int
                f"{caja.altura_libre_m:.3f}", "m", "caja declarada y su "
                "altura libre (Fase 9)"),
             _m("N·A_int", area_vano, "m2", "area interior del conducto: la "
-               "abertura en la pared de la caja (vano)"),
+               "abertura en la pared de la caja (vano)"
+               + (", descontadas las cartelas del portico"
+                  if getattr(seccion, "cartela", 0.0) > 0 else "")),
             _m("f'c", caja.fc_mpa, "MPa", "con el que se armo la caja (Fase "
                "9)")) + tuple(_m(parte, v, "m3", "parte de la caja")
                              for parte, v in partes),

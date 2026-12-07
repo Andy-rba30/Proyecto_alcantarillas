@@ -145,6 +145,22 @@ def test_el_modelo_igual_coincide_en_todos_los_cortantes_de_diseno(sap):
 
 
 @lento
+def test_la_app_no_arma_por_debajo_de_sap2000(sap):
+    """Cierre definitivo (C5 x #48): la app se juzga contra SAP2000 con los
+    mismos patrones de carga viva (los tests de arriba), y la cifra con que
+    ARMA -- desde C5, con todo el recorrido del vehiculo -- no queda por
+    debajo de la de SAP2000 en ninguna seccion; donde la supera es por esas
+    posiciones (la causa lo dice)."""
+    for obra in VE.OBRAS:
+        for f in VE.filas_diseno(obra, sap):
+            assert f["dif_diseno"] <= VE.TOLERANCIA_MISMO_MODELO, (obra, f)
+            if not VE.dentro_de(VE.diferencia(f["app"], f["app_igual"]),
+                                VE.TOLERANCIA_MISMO_MODELO):
+                assert f["app"] > f["app_igual"], (obra, f)
+                assert "cierre C5" in f["causa"], (obra, f)
+
+
+@lento
 def test_el_acero_coincide_donde_manda_la_resistencia(sap):
     for obra in VE.OBRAS:
         for f in VE.filas_acero(obra, sap):

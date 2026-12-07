@@ -149,19 +149,49 @@ class CorridaDeObra:
     cabezal: dict       # lo que la hoja de GEO5 y la comparacion leen
 
 
-_CACHE: Dict[str, CorridaDeObra] = {}
+_CACHE: Dict[Tuple[str, bool], CorridaDeObra] = {}
 
 
-def correr_obra(obra: str) -> CorridaDeObra:
+def _rejilla_de_sap2000(L: float, n_pos: int, l_w: float, ejes,
+                        abscisas=()) -> Tuple[float, ...]:
+    """--- cierre definitivo (C5 x #48) --- Las posiciones del primer eje
+    con que corrio SAP2000: la rejilla L·k/n, k = 0..n, la de la app antes
+    del cierre C5 y la que escribe `modelo_sap2000` (patrones LL_*). Con
+    ella la app resuelve EL MISMO MODELO que SAP2000; desde C5 la app arma
+    con `M8.posiciones_de_la_carga_viva` (todo el recorrido del vehiculo y
+    un borde de huella en cada seccion de la losa superior), que la
+    contiene y por eso solo puede dar mas."""
+    return tuple(L * k / n_pos for k in range(n_pos + 1))
+
+
+@contextlib.contextmanager
+def _con_los_patrones_de_sap2000():
+    from src.modulos import M8_estructural as M8
+    propia = M8.posiciones_de_la_carga_viva
+    M8.posiciones_de_la_carga_viva = _rejilla_de_sap2000
+    try:
+        yield
+    finally:
+        M8.posiciones_de_la_carga_viva = propia
+
+
+def correr_obra(obra: str, patrones_de_sap2000: bool = False
+                ) -> CorridaDeObra:
     """La corrida de la app de UNA obra, en proceso (una vez por proceso),
     con el modelo de SAP2000 y los datos del cabezal ya extraidos mientras
-    los criterios de la sesion siguen declarados."""
-    if obra in _CACHE:
-        return _CACHE[obra]
+    los criterios de la sesion siguen declarados. Con `patrones_de_sap2000`
+    la carga viva recorre solo las posiciones que corrio SAP2000
+    (`_rejilla_de_sap2000`): es la corrida del MODELO IGUAL, contra la que
+    se juzga la diferencia; la de diseño es la otra."""
+    clave = (obra, patrones_de_sap2000)
+    if clave in _CACHE:
+        return _CACHE[clave]
     import cli
     from src import servicio
     with tempfile.TemporaryDirectory(prefix="val_estr_") as tmp, \
-            _estado_aislado():
+            _estado_aislado(), \
+            (_con_los_patrones_de_sap2000() if patrones_de_sap2000
+             else contextlib.nullcontext()):
         ses = cli.cargar_sesion_serializada(_sesion_de(obra, Path(tmp)))
         cli.aplicar_sesion_serializada(ses)
         cli.aplicar_sitio_de_sesion(ses)
@@ -182,7 +212,7 @@ def correr_obra(obra: str) -> CorridaDeObra:
         punto = next(p for p in informe.puntos if p.punto.id == obra)
         corrida = CorridaDeObra(obra, punto, modelo_sap2000(punto),
                                 datos_del_cabezal(punto))
-    _CACHE[obra] = corrida
+    _CACHE[clave] = corrida
     return corrida
 
 
@@ -539,9 +569,13 @@ def filas_casos(obra: str, sap: dict) -> List[dict]:
 
 def filas_diseno(obra: str, sap: dict) -> List[dict]:
     """Por seccion y cara: M_u de la app (la que arma), del modelo igual y
-    de los de Winkler; y V_u."""
+    de los de Winkler; y V_u. Las diferencias se juzgan con la app corrida
+    con los MISMOS patrones de carga viva que SAP2000 (`igual`, el mismo
+    modelo); `app` es la cifra con que la app arma, que desde el cierre C5
+    recorre mas posiciones y no puede quedar por debajo de SAP2000."""
     co = correr_obra(obra)
     arm = _armados(co.punto)
+    arm_igual = _armados(correr_obra(obra, patrones_de_sap2000=True).punto)
     modelos = sap["obras"][obra]["modelos"]
     ks_central = f"winkler_{KS_CENTRAL_KN_M3 / 1000:.0f}"
     filas = []
@@ -549,10 +583,15 @@ def filas_diseno(obra: str, sap: dict) -> List[dict]:
         armados_sec = [arm[f"{s['nombre']}.{c}"] for c, _ in CARAS
                        if f"{s['nombre']}.{c}" in arm]
         V_app = max(sol.V_u for a in armados_sec for sol in a.solicitaciones)
+        V_igual = max(sol.V_u for c, _ in CARAS
+                      if f"{s['nombre']}.{c}" in arm_igual
+                      for sol in arm_igual[f"{s['nombre']}.{c}"].solicitaciones)
         phi_Vc = min(a.V_r for a in armados_sec)
         for cara, signo in CARAS:
             a = arm.get(f"{s['nombre']}.{cara}")
             M_app = a.rige_flexion.M_u if a is not None else 0.0
+            a_igual = arm_igual.get(f"{s['nombre']}.{cara}")
+            M_igual = a_igual.rige_flexion.M_u if a_igual is not None else 0.0
             M_sap = {k: _mu_sap(v["combinaciones"], s, signo)
                      for k, v in modelos.items()}
             if not (M_app > UMBRAL_ESFUERZO_MINIMO
@@ -561,19 +600,27 @@ def filas_diseno(obra: str, sap: dict) -> List[dict]:
             filas.append({
                 "seccion": s["nombre"], "descripcion": s["descripcion"],
                 "cara": cara, "magnitud": "M_u", "app": M_app,
-                "sap_igual": M_sap["app"], "sap_winkler": M_sap[ks_central],
+                "app_igual": M_igual, "sap_igual": M_sap["app"], "sap_winkler": M_sap[ks_central],
                 "rango": (min(M_sap[k] for k in M_sap if k != "app"),
                           max(M_sap[k] for k in M_sap if k != "app"))})
         V_sap = {k: _vu_sap(v["combinaciones"], s) for k, v in modelos.items()}
         filas.append({
             "seccion": s["nombre"], "descripcion": s["descripcion"],
-            "cara": "—", "magnitud": "V_u", "app": V_app, "phi_Vc": phi_Vc,
+            "cara": "—", "magnitud": "V_u", "app": V_app, "app_igual": V_igual,
+            "phi_Vc": phi_Vc,
             "sap_igual": V_sap["app"], "sap_winkler": V_sap[ks_central],
             "rango": (min(V_sap[k] for k in V_sap if k != "app"),
                       max(V_sap[k] for k in V_sap if k != "app"))})
     for f in filas:
-        f["dif_igual"] = diferencia(f["app"], f["sap_igual"])
-        f["dif_winkler"] = diferencia(f["app"], f["sap_winkler"])
+        f["dif_igual"] = diferencia(f["app_igual"], f["sap_igual"])
+        f["dif_winkler"] = diferencia(f["app_igual"], f["sap_winkler"])
+        # La cifra con que la app ARMA frente a la de SAP2000: negativa es
+        # la app por encima (del lado seguro).
+        f["dif_diseno"] = diferencia(f["app"], f["sap_igual"])
+        # Y cuanto la supera, sobre la de SAP2000 (como la cuenta
+        # tests/test_cortante_con_signo.py, `V_U_APP_C5`).
+        f["sobre_sap"] = ((f["app"] - f["sap_igual"])
+                          / max(abs(f["sap_igual"]), UMBRAL_ESFUERZO_MINIMO))
         # Desde el #52 (ficha VE-EST-01, cerrada) la app suma el cortante
         # con signo, como SAP2000: en el modelo igual, M_u y V_u se juzgan
         # con la misma tolerancia de mismo modelo.
@@ -596,6 +643,16 @@ def _causa_diseno(f: dict) -> str:
             "(las dos suman con signo desde el #52, ficha VE-EST-01): "
             "DEFECTO DE MODELO, la app queda "
             + ("por encima" if f["dif_igual"] < 0 else "por debajo"))
+    if not dentro_de(diferencia(f["app"], f["app_igual"]),
+                     TOLERANCIA_MISMO_MODELO):
+        causas.append(
+            f"la app arma con {f['magnitud']} = {f['app']:.1f}, "
+            f"{f['sobre_sap']:+.1%} sobre SAP2000: las posiciones de la "
+            "carga viva del cierre C5 (todo el recorrido del vehiculo y un "
+            "borde de huella en cada seccion de la losa superior), que el "
+            "modelo de SAP2000 no lleva; "
+            + ("del lado seguro" if f["dif_diseno"] < TOLERANCIA_MISMO_MODELO
+               else "DEFECTO: la app queda por debajo de SAP2000"))
     if not dentro_de(f["dif_winkler"], TOLERANCIA_COINCIDE):
         lado = ("la reaccion lineal queda del lado seguro"
                 if f["dif_winkler"] < 0 else
@@ -943,15 +1000,23 @@ def generar() -> str:
           "combinaciones; M_u en la cara que tracciona, V_u en la sección). "
           "«Winkler» es ks = "
           f"{KS_CENTRAL_KN_M3 / 1000:.0f} MN/m³, y el rango, el de ks = "
-          f"{KS_WINKLER_KN_M3[0] / 1000:.0f} a {KS_WINKLER_KN_M3[-1] / 1000:.0f}.")
+          f"{KS_WINKLER_KN_M3[0] / 1000:.0f} a {KS_WINKLER_KN_M3[-1] / 1000:.0f}. "
+          "«App» es la app con los mismos patrones de carga viva que corrió "
+          "SAP2000 (el modelo igual, contra el que se juzga); donde la cifra "
+          "con que la app arma es otra, va entre paréntesis («arma con»): "
+          "desde el cierre C5 la carga viva recorre más posiciones.")
         A("")
         A("| Sección | Cara | | App | SAP2000 igual | Dif. | Juicio | "
           "SAP2000 Winkler | Dif. | Juicio | Rango Winkler | Causa |")
         A("|---|---|---|---|---|---|---|---|---|---|---|---|")
         for f in filas_diseno(obra, sap):
             unidad = "kN·m/m" if f["magnitud"] == "M_u" else "kN/m"
+            app = _n(f["app_igual"])
+            if not dentro_de(diferencia(f["app"], f["app_igual"]),
+                             TOLERANCIA_MISMO_MODELO):
+                app += f" (arma con {_n(f['app'])})"
             A(f"| {f['descripcion']} | {f['cara']} | {f['magnitud']} "
-              f"({unidad}) | {_n(f['app'])} | {_n(f['sap_igual'])} | "
+              f"({unidad}) | {app} | {_n(f['sap_igual'])} | "
               f"{_pct(f['dif_igual'])} | {f['juicio_igual']} | "
               f"{_n(f['sap_winkler'])} | {_pct(f['dif_winkler'])} | "
               f"{f['juicio_winkler']} | {_n(f['rango'][0])} a "
@@ -1017,6 +1082,29 @@ def generar() -> str:
           f"{abs(peor['dif_igual']):.1%} ({peor['descripcion']}). Las dos "
           "suman con signo desde el #52 (ficha VE-EST-01): la diferencia es "
           "un defecto de modelo y pide causa.")
+    mas = [(o, f) for o, (_c, d, _a) in todas.items() for f in d
+           if not dentro_de(diferencia(f["app"], f["app_igual"]),
+                            TOLERANCIA_MISMO_MODELO)]
+    bajo = [(o, f) for o, (_c, d, _a) in todas.items() for f in d
+            if f["dif_diseno"] > TOLERANCIA_MISMO_MODELO]
+    if bajo:
+        A("- **DEFECTO: la app arma por debajo de SAP2000** en "
+          + ", ".join(f"{o} {f['descripcion']} ({f['magnitud']}, "
+                      f"{f['sobre_sap']:+.1%})" for o, f in bajo) + ".")
+    elif mas:
+        peor_o, peor = max(mas, key=lambda of: of[1]["sobre_sap"])
+        A("- **Con la carga viva del cierre C5 la app arma por encima de "
+          "SAP2000, nunca por debajo.** Desde C5 la app mueve cada vehículo "
+          "por todo su recorrido (el eje trasero solo sobre la losa, las "
+          "huellas entrando y saliendo por los bordes) y pone un borde de "
+          "huella en cada sección de la losa superior "
+          "(`M8.posiciones_de_la_carga_viva`); SAP2000 corrió la rejilla de "
+          "antes (L·k/n, que la nueva contiene). En "
+          f"{len(mas)} cifras la de diseño sube, hasta "
+          f"{peor['sobre_sap']:+.1%} ({peor_o}, {peor['descripcion']}, "
+          f"{peor['magnitud']}); con los mismos patrones la app coincide con "
+          "SAP2000 (columna «App»). Repetir SAP2000 con las posiciones "
+          "nuevas queda pendiente; el contraste sigue del lado seguro.")
     w = [f for _c, d, _a in todas.values() for f in d if f["magnitud"] == "M_u"]
     abajo = [f for f in w if f["dif_winkler"] < -TOLERANCIA_COINCIDE]
     arriba = [f for f in w if f["dif_winkler"] > TOLERANCIA_COINCIDE]
