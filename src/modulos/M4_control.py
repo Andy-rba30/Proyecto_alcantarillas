@@ -3056,11 +3056,38 @@ def _pasos_hidraulicos(*, seccion, Q, S, L, TW, material, normal, critico, entra
         Magnitud("q*", entrada.q_estrella, "",
                  "caudal adimensional Ku*Q/(A_llena*D^0.5); decide la "
                  "rama", cifras=CIFRAS_MAGNITUD)]
+    # --- aud2 m-05 (H-06 de la auditoria de la memoria, 07/12) --- Las
+    # constantes de la rama y la pendiente: sin ellas el HW/D impreso no se
+    # rehace con la sustitucion sola (K y M estaban solo en el paso de la
+    # forma; H_c, c, Y y S no estaban).
+    hds5 = material.hds5
+    con_rama_libre = entrada.regimen is not RegimenEntrada.SUMERGIDO
+    con_rama_sumergida = entrada.regimen is not RegimenEntrada.NO_SUMERGIDO
+    if con_rama_libre:
+        magnitudes.extend((
+            Magnitud("K", hds5.K, "", "constante de la carta (Tabla A.1), "
+                     f"Forma {hds5.forma}", cifras=CIFRAS_FINA),
+            Magnitud("M", hds5.M, "", "exponente de la carta (Tabla A.1), "
+                     f"Forma {hds5.forma}", cifras=CIFRAS_FINA)))
+        if hds5.forma == FORMA_1 and entrada.piso is None:
+            magnitudes.append(
+                Magnitud("H_c", entrada.critico.H_c, "m",
+                         "energia especifica critica del paso 4.2.1 (el H_c "
+                         "de la ec. (A.1))", cifras=CIFRAS_MAGNITUD))
+    if con_rama_sumergida:
+        magnitudes.extend((
+            Magnitud("c", hds5.c, "", "constante de la rama sumergida "
+                     "(Tabla A.1, ec. (A.3))", cifras=CIFRAS_FINA),
+            Magnitud("Y", hds5.Y, "", "constante de la rama sumergida "
+                     "(Tabla A.1, ec. (A.3))", cifras=CIFRAS_FINA)))
     if ks_participa:
         magnitudes.append(
             Magnitud("Ks", material.hds5.Ks, "",
                      "correccion por pendiente de la formulacion del HDS-5; "
                      "NO figura en la Tabla A.1", cifras=CIFRAS_FACTOR))
+        magnitudes.append(
+            Magnitud("S", S, "m/m", "pendiente del conducto con que corre el "
+                     "control (la del termino Ks*S)", cifras=CIFRAS_FINA))
     # EL D QUE CIERRA LA DIMENSION, y hasta PD no estaba: las ecuaciones de
     # arriba dan HW/D, adimensional, y el resultado del paso es HW_entrada en
     # metros. Sin el D en la sustitucion el paso no cerraba por si solo (lo
