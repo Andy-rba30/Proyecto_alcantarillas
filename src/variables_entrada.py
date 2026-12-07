@@ -2049,6 +2049,7 @@ _META_CRITERIOS: Dict[str, _Meta] = {
     # --- cierre C2 --- el relleno, la cama del marco y el revestimiento de
     # la entrada (los consume M12).
     "relleno_estructuras_sobre_clave_m": _Meta(unidad="m"),
+    "separacion_secciones_relleno_m": _Meta(unidad="m"),
     "cama_marco": _Meta(unidad="m"),
     "revestimiento_talud_entrada": _Meta(unidad="m"),
     "momento_talon_cabezal": _Meta(unidad="-"),

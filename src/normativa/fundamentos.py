@@ -5230,19 +5230,23 @@ METRADO_ENROCADO = _fundamento(
 METRADO_RELLENO = _fundamento(
     id="F11.RELLENO",
     fase=F11,
-    que_paso=("Metrado del relleno para estructuras: la zanja y el prisma "
-              "del conducto, los cimientos y el trasdos de los cabezales, "
-              "compactado y en su posicion final"),
+    que_paso=("Metrado del relleno para estructuras: la zanja y el relleno "
+              "del conducto por secciones, los cimientos y el trasdos de los "
+              "cabezales, compactado y en su posicion final"),
     por_que=(
         "El relleno para obras de concreto y drenaje se mide en metros "
         "cubicos de material compactado en su posicion final, sin el volumen "
         "que ocupan las estructuras y los tubos, y sin nada fuera de las "
         "lineas del proyecto. Las lineas son las de la excavacion que ya se "
         "mide (la zanja y los cimientos) y, sobre el terreno, las que el "
-        "proyecto declara para el prisma del conducto y el trasdos de los "
-        "cabezales; lo demas es terraplen de la via."),
+        "proyecto declara para el relleno del conducto y el trasdos de los "
+        "cabezales; lo demas es terraplen de la via. El relleno del conducto "
+        "se mide en secciones a lo largo de su eje, con la separacion que la "
+        "especificacion pide a las secciones del terreno y una seccion "
+        "adicional en cada quiebre."),
     verbo=Verbo.OBLIGA,
-    citas=("EG2013.502.10", "EG2013.502.10#LINEAS", "EG2013.502.01"),
+    citas=("EG2013.502.10", "EG2013.502.10#LINEAS", "EG2013.502.01",
+           "EG2013.102.03d#SECCIONES"),
     que_pasa_si_no_se_hace=(
         "El relleno alrededor de la obra quedaria sin cantidad, y el "
         "expediente sin la partida 502.A que lo paga."),

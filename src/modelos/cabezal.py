@@ -154,6 +154,12 @@ class GeometriaCabezal:
     # la planta del cruce, que viaja con la geometria del cabezal.
     orientacion_trafico: Optional[str] = None
     distancia_borde_calzada_m: Optional[float] = None
+    # --- relleno con la geometria real --- la superficie del relleno que el
+    # muro retiene contra su trasdos, msnm: la coronacion menos el bordillo
+    # de la regla (ficha T6-01; la misma que da `longitud_entre_cabezales`).
+    # Desde ahi sube el talud del terraplen; la lee el metrado del relleno
+    # (M12). None en una geometria armada sin la regla.
+    cota_relleno_retenido: Optional[float] = None
 
     def exigir_ancho_talon(self) -> float:
         """
