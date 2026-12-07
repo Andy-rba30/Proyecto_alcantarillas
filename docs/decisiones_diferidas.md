@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **426** fichas del documento (`90` cerradas, `159` abiertas/parciales, `177` diferidas/declaradas).
+> Tabla derivada automáticamente de las **426** fichas del documento (`91` cerradas, `158` abiertas/parciales, `177` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -455,7 +455,7 @@ registro.
 | VE7B-05 | El largo del área cargada sobre el tubo de concreto somero: el del neumático, valor de archivo (VE4F-01) | abierta / parcial |
 | VE7B-06 | El coeficiente de escorrentía ponderado por subáreas (cierre de VE5-MH-01) | abierta / parcial |
 | VE7B-07 | La región pluvial de la Tabla Nº 34 como [S] opcional (cierre de VE5-CAT-02) | abierta / parcial |
-| VE7B-08 | Lo que la Fase 11 no metra sale como renglón «no medido» (VE5-MET-01) | abierta / parcial |
+| VE7B-08 | Lo que la Fase 11 no metra sale como renglón «no medido» (VE5-MET-01) | cerrada |
 | VE7B-09 | Las caras del pórtico que no se traccionan llevan el mínimo de 5.10.6 (T5-07 (3)) | abierta / parcial |
 | VE7B-10 | El agua exterior del pórtico con el freático sobre la losa inferior (T5-07 (5)) | abierta / parcial |
 | VE7B-11 | El pórtico que no cumple dice qué canto declarar, y no se lo auto-adopta (T5-07 (1)) | abierta / parcial |
@@ -10159,11 +10159,16 @@ Fable (triaje VE-7, 2026-11-20): Fable decidió QUÉ hacer; estas fichas dicen c
 - **Revisado por Fable (dictamen del consultor, 2026-11-20): defecto 7, aplicado.** En una tubería
   la cama la paga la partida del tubo (nota del paso 11.1): el «no medido» de la cama sale sólo en el
   marco. Desde (ii-b.3), también el de la distribución de la losa superior cuando es obligatoria.
-- **Abierto:** a expediente el punto con cabezal ya no queda sin bloqueos de la Fase 11 mientras
-  estas partes no se metren: es lo que la decisión pide decir. Su medición sigue sin hacerse.
-- **Qué haría falta:** la sección del relleno y de la cama de los planos; la geometría del
-  zampeado y del dentellón de la entrada (ficha T8-03).
-- **Dónde vive:** `src/modulos/M12_metrados.py::renglon_no_medido`
+- **Cerrado (cierre C2, 2026-12-06):** las tres partes se miden (pasos 11.9 a 11.12: relleno
+  502.A, cama del marco con el [N→] `cama_marco`, reemplazo del estudio de suelos con dos [S], y
+  revestimiento del talud; el piso es la losa de 11.6). En la lista de no medidos queda la
+  distribución del marco sin armar (VE7B-12). Guardia: `tests/test_cierre_expediente.py`.
+- **Por qué se cierra así:** el «no medido» era un bloqueo real y ningún expediente cerraba. Lo
+  que ninguna fuente fija es [A] sin valor (`relleno_estructuras_sobre_clave_m`,
+  `revestimiento_talud_entrada`): sin declararlo el renglón se detiene como criterio pendiente.
+- **Qué haría falta para sustituirlo:** la sección típica del relleno, la cama y el emboquillado de
+  los planos del expediente, que reemplazan a los dos [A] y al [N→].
+- **Dónde vive:** `src/modulos/M12_metrados.py::renglones_relleno_estructuras`
 
 ## VE7B-09 · Las caras del pórtico que no se traccionan llevan el mínimo de 5.10.6 (T5-07 (3))
 

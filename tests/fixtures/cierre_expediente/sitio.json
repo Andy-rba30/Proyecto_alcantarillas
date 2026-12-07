@@ -1,0 +1,7 @@
+{
+ "orientacion_muro_respecto_al_trafico": {
+  "valor": "perpendicular_al_trafico",
+  "trazabilidad": "Plano de planta del eje (EJE_LIMPIO): cabezales en el pie del talud; se toma la tabla de estribos (lado seguro, AASHTO C3.11.6.4)",
+  "fecha": "2026-12-03"
+ }
+}

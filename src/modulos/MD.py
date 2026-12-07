@@ -219,6 +219,7 @@ from src.modulos.M2_material import (CRITERIO_CALIBRE_TMC,
                                  materiales_de_la_alternativa,
                                  siguiente_seccion)
 from src.modulos.M2_material import material_con_plancha_tmc
+from src.modulos.M2_material import clave_de_la_serie   # --- cierre C1 ---
 from src.modulos.M3_hidraulica import resolver_manning
 from src.modulos.M8_estructural import CODIGO_AREA as CODIGO_AREA_FASE_8
 from src.modulos.M8_estructural import plancha_requerida_tmc
@@ -542,7 +543,7 @@ def _motivo_descarte(material: Material, ultimo_motivo: str,
         # que negar. «NO es un tope de AASHTO M 170M-04» para un marco era
         # falso dos veces: el marco no es tuberia y M 170M no lo rige.
         origen = (f"tope de la serie declarada {material.D_max:.2f} m, "
-                  f"criterio '{CRITERIO_SECCIONES_CAJON}'; no hay norma de "
+                  f"'{clave_de_la_serie(material)}'; no hay norma de "
                   "producto que tope la altura de un marco vaciado in situ "
                   f"({material.norma_producto}): el tope es el de la serie "
                   "declarada")
@@ -1345,7 +1346,7 @@ def _exigir_progreso(material: Material, seccion: Seccion,
     """
     if not any(_mismo_escalon(seccion, v) for v in visitadas):
         return
-    clave = (CRITERIO_SECCIONES_CAJON
+    clave = (clave_de_la_serie(material)
              if material.forma is FormaSeccion.RECTANGULAR
              else "diametros_normalizados")
     raise DatoInvalidoError(

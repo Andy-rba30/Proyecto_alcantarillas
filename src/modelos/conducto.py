@@ -249,6 +249,14 @@ class Material:
     carta_hds5: str = ""
     ke_fila_c2: str = ""
     alternativa: str = ""
+    # --- cierre C1 --- LA SERIE DE MARCOS QUE LA OBRA DECLARA
+    # (`OpcionesDeObra.secciones_cajon`, dato `secciones_cajon_del_punto`,
+    # validado en la puerta) y su motivo. Vacia: rige el criterio
+    # 'secciones_cajon_normalizadas'. Viaja en el material, como el canto,
+    # para que ningun otro punto de la corrida la vea; la lee
+    # `M2.progresion_de_cajon`, que es la unica lectura de la serie.
+    secciones_cajon: Tuple[Tuple[float, float], ...] = ()
+    motivo_secciones_cajon: str = ""
 
     def __post_init__(self) -> None:
         # EL PAR ES UN PAR (PC-01): n_min <= n_max, o la regla de doble n se

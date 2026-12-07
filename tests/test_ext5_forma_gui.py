@@ -130,7 +130,9 @@ SEIS_EXTERNAS = ("luz_m", "TW_m", "longitud_m", "S_conducto",
                  "caja_entrada_del_punto",
                  # --- arreglos de fallas, punto 1 --- la calzada que confina
                  # el embalse.
-                 "via_de_entrada_confina_embalse_del_punto")
+                 "via_de_entrada_confina_embalse_del_punto",
+                 # --- cierre C1 --- la serie de marcos de la obra.
+                 "secciones_cajon_del_punto")
 
 
 def _formas_de(clave):

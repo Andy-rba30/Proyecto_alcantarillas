@@ -294,6 +294,7 @@ from src.modulos.M2_material import (CRITERIO_CALIBRE_TMC,
                                  CRITERIO_N_CELDAS_CAJON,
                                  CRITERIO_SECCIONES_CAJON, CRITERIO_V_MAX,
                                  ancho_exterior_de_tubos,
+                                 clave_de_la_serie,
                                  diametro_designado,
                                  espesor_pared,
                                  numero_de_barriles,
@@ -5095,7 +5096,7 @@ def v9_disponibilidad_diametro(*, D: float, material: Material) -> Verificacion:
     un punto rechazado por V9 no lo rechaza la norma.
     """
     de_cajon = material.forma is FormaSeccion.RECTANGULAR
-    criterio = (CRITERIO_SECCIONES_CAJON if de_cajon
+    criterio = (clave_de_la_serie(material) if de_cajon
                 else material.D_max_criterio or CRITERIO_D_MAX_NORMA)
     # --- VE-5 (lote m45, item 24; ficha VE2-G) --- CON LA SERIE INGLESA SE
     # COMPARA EL DESIGNADO: el tubo de 108 in (2.7432 m) es el designado de
@@ -5115,8 +5116,11 @@ def v9_disponibilidad_diametro(*, D: float, material: Material) -> Verificacion:
     # tabla del punto --- porque esos topes no tienen numeral.
     cita_tope = (None if de_cajon else
                  CITA_DEL_TOPE_V9.get((material.tipo, criterio)))
-    rotulo = ("progresion de marcos del criterio "
-              f"'{CRITERIO_SECCIONES_CAJON}' [A]" if de_cajon
+    rotulo = (("serie de marcos declarada por la obra "
+               f"'{clave_de_la_serie(material)}'"
+               if material.secciones_cajon else
+               "progresion de marcos del criterio "
+               f"'{CRITERIO_SECCIONES_CAJON}' [A]") if de_cajon
               else (getattr(material, "D_max_de_catalogo", "") or
                     f"criterio '{criterio}'"))
     umbral = None if cita_tope is None else Umbral(

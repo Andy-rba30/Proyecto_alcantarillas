@@ -125,6 +125,10 @@ diferencia importa porque se corrigen en sitios distintos:
       Y `via_de_entrada_confina_embalse_del_punto` (booleano, con el perfil:
       la calzada del extremo de entrada es otra via que confina el embalse;
       V4 se mide contra su subrasante, con tope en la del cruce).
+      Y, desde el cierre C1, `secciones_cajon_del_punto` (objeto {serie,
+      motivo}: la serie de marcos de la obra, que gana sobre
+      'secciones_cajon_normalizadas' en esa obra; la memoria dice que la
+      seccion es «declarada por la obra», con el motivo).
   (b) COLUMNAS QUE UNA FAMILIA DEJA VACIAS POR TABLERO. `Q_m3s` y `S_cauce`.
       La columna existe y para la Familia C va vacia a proposito
       (`M0_carga._VACIAS_FAMILIA_C`): su valor no lo tiene quien escribe el
@@ -563,6 +567,17 @@ def _diseno_con_alternativa_json(resultado: ResultadoPunto) -> Dict[str, Any]:
     if resultado.alternativas_descartadas:
         diseno["alternativas_descartadas"] = list(
             resultado.alternativas_descartadas)
+    # --- cierre C1 --- la seccion que declara la obra
+    # (`secciones_cajon_del_punto`), con su motivo. Solo cuando la hay: sin
+    # ella el JSON es el de siempre.
+    if material.secciones_cajon:
+        diseno["seccion_declarada"] = {
+            "origen": M2.origen_de_la_seccion(material),
+            "serie": [list(par) for par in material.secciones_cajon],
+            "motivo": material.motivo_secciones_cajon,
+            "texto": M2.texto_de_la_serie_declarada(
+                material.secciones_cajon, material.motivo_secciones_cajon),
+        }
     # --- almacenamiento-terraplen (ficha TPE-01) --- el transito por
     # embalse de la seccion adoptada. Solo cuando lo hay: sin el criterio
     # declarado el JSON es el de siempre.

@@ -1476,7 +1476,7 @@ def siguiente_seccion(material: Material,
     con `CriterioPendienteError`, que es lo que tiene que pasar.
     """
     if material.forma is FormaSeccion.RECTANGULAR:
-        return _siguiente_seccion_cajon(actual)
+        return _siguiente_seccion_cajon(actual, material)
     D = siguiente_diametro(material.tipo,
                            None if actual is None else actual.altura)
     return None if D is None else SeccionCircular(D)
@@ -1498,7 +1498,9 @@ def _misma_seccion(a: Seccion, b: Seccion) -> bool:
             and abs(a.altura - b.altura) <= TOL_UMBRAL_NORMATIVO)
 
 
-def _siguiente_seccion_cajon(actual: Optional[Seccion]) -> Optional[Seccion]:
+def _siguiente_seccion_cajon(actual: Optional[Seccion],
+                             material: Optional[Material] = None
+                             ) -> Optional[Seccion]:
     """
     Siguiente par (B, H) de la progresion declarada, en el orden en que el
     criterio la declara.
@@ -1509,7 +1511,8 @@ def _siguiente_seccion_cajon(actual: Optional[Seccion]) -> Optional[Seccion]:
     y cual conviene depende de la rasante y del canal --. El orden es parte de
     lo que el proyectista declara, y este bucle lo respeta tal cual.
     """
-    secciones = [SeccionRectangular(B, H) for B, H in progresion_de_cajon()]
+    secciones = [SeccionRectangular(B, H)
+                 for B, H in progresion_de_cajon(material)]
     if actual is None:
         return secciones[0] if secciones else None
     for anterior, siguiente in zip(secciones, secciones[1:]):
@@ -1520,7 +1523,7 @@ def _siguiente_seccion_cajon(actual: Optional[Seccion]) -> Optional[Seccion]:
     raise DatoInvalidoError(
         "seccion", valor=(actual.B, actual.H),
         motivo=f"no pertenece a la progresion declarada en "
-               f"'{CRITERIO_SECCIONES_CAJON}': este catalogo no reconoce "
+               f"'{clave_de_la_serie(material)}': este catalogo no reconoce "
                f"secciones fuera de la serie que el expediente declara",
     )
 
@@ -1727,9 +1730,15 @@ def numero_de_barriles(material: Material) -> int:
     return _barriles_validos(material.n_barriles)
 
 
-def progresion_de_cajon() -> tuple:
+def progresion_de_cajon(material: Optional[Material] = None) -> tuple:
     """
     La serie (B, H) que 'secciones_cajon_normalizadas' declara, validada.
+
+    --- cierre C1 --- O LA DE LA OBRA: si el `material` lleva la serie que su
+    obra declara (`Material.secciones_cajon`, dato `secciones_cajon_del_punto`
+    de --datos-externos, ya validado en la puerta), es esa y el criterio no
+    se lee. Viaja en el material como el canto (`con_canto_de_la_obra`), de
+    modo que ningun otro punto de la corrida la ve: el criterio no se toca.
 
     SIN ESTA GUARDIA, UN ESCALAR DECLARADO DESDE LA GUI REVIENTA CON
     `TypeError`. Es exactamente el modo de fallo que este mismo modulo ya
@@ -1741,9 +1750,22 @@ def progresion_de_cajon() -> tuple:
     explica por que en dos dimensiones «el siguiente» no es una relacion que
     el programa pueda deducir --.
     """
-    progresion = ca.valor(CRITERIO_SECCIONES_CAJON)
+    if material is not None and material.secciones_cajon:
+        return material.secciones_cajon
+    return pares_de_cajon(ca.valor(CRITERIO_SECCIONES_CAJON),
+                          CRITERIO_SECCIONES_CAJON)
+
+
+def pares_de_cajon(progresion: Any, campo: str) -> tuple:
+    """
+    Una serie de pares (B, H) validada: pares de numeros POSITIVOS y sin
+    escalones repetidos. La comparten el criterio del proyecto
+    ('secciones_cajon_normalizadas') y la serie que declara una obra
+    (`secciones_cajon_del_punto`, en la puerta de --datos-externos); `campo`
+    es la clave que nombra el `DatoInvalidoError`.
+    """
     forma_mala = DatoInvalidoError(
-        CRITERIO_SECCIONES_CAJON, valor=progresion,
+        campo, valor=progresion,
         motivo="se espera una serie de pares (B, H) en metros -- por ejemplo "
                "((1.50, 1.20), (2.00, 1.50)) --, con B y H interiores de UNA "
                "celda y los dos POSITIVOS. No es un escalar ni un solo par: "
@@ -1756,11 +1778,12 @@ def progresion_de_cajon() -> tuple:
         raise forma_mala from None
     if not pares or any(not (B > 0 and H > 0) for B, H in pares):
         raise forma_mala
-    _exigir_sin_repetidos(pares)
+    _exigir_sin_repetidos(pares, campo)
     return pares
 
 
-def _exigir_sin_repetidos(pares: tuple) -> None:
+def _exigir_sin_repetidos(pares: tuple,
+                          campo: str = CRITERIO_SECCIONES_CAJON) -> None:
     """
     Ningun par (B, H) puede coincidir con uno anterior dentro de
     TOL_UMBRAL_NORMATIVO (EXT-A-03).
@@ -1784,7 +1807,7 @@ def _exigir_sin_repetidos(pares: tuple) -> None:
             if (abs(B - B_prev) <= TOL_UMBRAL_NORMATIVO
                     and abs(H - H_prev) <= TOL_UMBRAL_NORMATIVO):
                 raise DatoInvalidoError(
-                    CRITERIO_SECCIONES_CAJON, valor=pares,
+                    campo, valor=pares,
                     motivo=f"el par ({B}, {H}) en la posicion {i} REPITE un "
                            f"escalon anterior de la serie (dentro de "
                            f"TOL_UMBRAL_NORMATIVO = {TOL_UMBRAL_NORMATIVO}). "
@@ -1833,7 +1856,9 @@ def _par_de_manning(clave: str, par: Any) -> Tuple[Optional[float],
 
 
 def catalogo(material: MaterialLike,
-             forma: FormaSeccion = FormaSeccion.CIRCULAR) -> Material:
+             forma: FormaSeccion = FormaSeccion.CIRCULAR, *,
+             serie_de_la_obra: Tuple[Tuple[float, float], ...] = (),
+             motivo_de_la_serie: str = "") -> Material:
     """
     Reune en un `Material` todo lo que la Fase 4 y la Fase 5 necesitan de ese
     material: doble n de Manning, tope de diametro (Sec. 3.2), constantes
@@ -1881,8 +1906,17 @@ def catalogo(material: MaterialLike,
     De modo que para un marco esta funcion LEVANTA `CriterioPendienteError` en
     el primer criterio sin declarar, y eso es lo correcto: el revisor tiene
     que ver que le falta antes de que el programa dimensione nada.
+
+    --- cierre C1 --- `serie_de_la_obra` es la serie de marcos que la obra
+    declara (`secciones_cajon_del_punto`, ya validada en la puerta) y
+    `motivo_de_la_serie` su motivo. Con ella el marco no lee
+    'secciones_cajon_normalizadas': su tope, su paso de memoria y su
+    progresion salen de la serie de la obra (`catalogo_de_la_obra`). En un
+    tubo no se usa.
     """
     tipo = _tipo_material(material)
+    serie_de_la_obra = (tuple(serie_de_la_obra)
+                        if forma is FormaSeccion.RECTANGULAR else ())
 
     if forma is FormaSeccion.RECTANGULAR:
         # EL ORDEN DE ESTAS DOS LECTURAS DECIDE QUE CRITERIO VE EL REVISOR
@@ -1937,7 +1971,16 @@ def catalogo(material: MaterialLike,
     # `D_max` prestado del tubo habria dado a V9 un umbral verdadero en
     # numero y falso en procedencia, que es la clase de defecto que
     # NOR-PRO-01 cerro para el circular.
-    if forma is FormaSeccion.RECTANGULAR:
+    if serie_de_la_obra:
+        D_max = max(H for _, H in serie_de_la_obra)
+        D_max_rotulo = (
+            "TOPE DE LA SERIE DECLARADA POR LA OBRA, NO DE NORMA: mayor "
+            "altura interior de la serie que la obra declara en "
+            f"'{DATO_SECCIONES_CAJON_DE_LA_OBRA}' (motivo: "
+            f"{motivo_de_la_serie}). Esa obra no usa la serie del proyecto "
+            f"('{CRITERIO_SECCIONES_CAJON}')")
+        D_max_criterio = DATO_SECCIONES_CAJON_DE_LA_OBRA
+    elif forma is FormaSeccion.RECTANGULAR:
         D_max = max(H for _, H in progresion_de_cajon())
         D_max_rotulo = (
             "TOPE DE CATALOGO, NO DE NORMA: mayor altura interior de la "
@@ -1991,11 +2034,16 @@ def catalogo(material: MaterialLike,
                         if forma is FormaSeccion.RECTANGULAR
                         else SECCION_EG2013[tipo.value]),
         forma=forma,
-        pasos=(_pasos_del_marco() if forma is FormaSeccion.RECTANGULAR
+        pasos=(_pasos_del_marco(serie_de_la_obra=serie_de_la_obra,
+                                motivo_de_la_serie=motivo_de_la_serie)
+               if forma is FormaSeccion.RECTANGULAR
                else _pasos_del_tubo_de_concreto(n_min, n_max)
                if tipo is TipoMaterial.CONCRETO_REFORZADO
                else _pasos_de_selva_alta(tipo)),
         D_max_criterio=D_max_criterio,
+        secciones_cajon=serie_de_la_obra,
+        motivo_secciones_cajon=(motivo_de_la_serie if serie_de_la_obra
+                                else ""),
     )
 
 
@@ -2153,7 +2201,10 @@ def _pasos_del_tubo_de_concreto(n_min: float,
 
 def _pasos_del_marco(*, celdas: Optional[int] = None,
                      carta: Optional[str] = None,
-                     alternativa: str = "") -> Tuple[PasoDeMemoria, ...]:
+                     alternativa: str = "",
+                     serie_de_la_obra: Tuple[Tuple[float, float], ...] = (),
+                     motivo_de_la_serie: str = ""
+                     ) -> Tuple[PasoDeMemoria, ...]:
     """
     La traza de Fase 3 del marco: las CINCO decisiones que lo definen, cada
     una con su fundamento, su cita y la eleccion que la resolvio.
@@ -2177,14 +2228,22 @@ def _pasos_del_marco(*, celdas: Optional[int] = None,
     ALTERNATIVA de la obra (`variante`), cuando la obra las declara o la
     busqueda las prueba; `alternativa` es su rotulo. Sin ellas, las de los
     criterios 'n_celdas_cajon' y 'embocadura_cajon'.
+
+    --- cierre C1 --- `serie_de_la_obra` y `motivo_de_la_serie`: la serie
+    que la obra declara (`secciones_cajon_del_punto`). Con ella el paso de
+    la progresion dice que la seccion es DECLARADA POR LA OBRA, con su
+    motivo, y no lee el criterio del proyecto.
     """
     # TUPLA Y NO LISTA (T-3): la progresion viaja en una
     # `EleccionDeProyecto`, que es un dataclass congelado y se hashea cuando
     # la memoria junta los pasos de una corrida (`M11.pasos_del_informe`).
     # Con una lista, el primer marco que dimensionaba sin declarar nada en
     # caliente -- el de los valores de archivo de T-3 -- tumbaba ese hash.
-    progresion = tuple((float(B), float(H))
-                       for B, H in ca.valor(CRITERIO_SECCIONES_CAJON))
+    de_la_obra = bool(serie_de_la_obra)
+    progresion = (tuple((float(B), float(H)) for B, H in serie_de_la_obra)
+                  if de_la_obra else
+                  tuple((float(B), float(H))
+                        for B, H in ca.valor(CRITERIO_SECCIONES_CAJON)))
     celdas_de_la_obra = celdas is not None
     if celdas is None:
         celdas = ca.valor(CRITERIO_N_CELDAS_CAJON)
@@ -2233,16 +2292,33 @@ def _pasos_del_marco(*, celdas: Optional[int] = None,
         citas_textuales=("MC_HHD.4.1.1.3.4a",),
         sustitucion=(
             Magnitud("escalones", len(progresion), "",
-                     f"pares (B, H) que declara el criterio "
-                     f"'{CRITERIO_SECCIONES_CAJON}', en el orden en que el "
-                     f"bucle de diseno los recorre", cifras=None),),
+                     (f"pares (B, H) que declara la OBRA en "
+                      f"'{DATO_SECCIONES_CAJON_DE_LA_OBRA}'" if de_la_obra
+                      else f"pares (B, H) que declara el criterio "
+                      f"'{CRITERIO_SECCIONES_CAJON}'")
+                     + ", en el orden en que el bucle de diseno los recorre",
+                     cifras=None),),
         resultado=Magnitud(
             "progresion", " ; ".join(f"{B:.2f} x {H:.2f}" for B, H in progresion),
-            "m", "serie adoptada de anchos por alturas interiores de UNA "
-            "celda", cifras=None),
+            "m", (texto_de_la_serie_declarada(progresion, motivo_de_la_serie)
+                  if de_la_obra else
+                  "serie adoptada de anchos por alturas interiores de UNA "
+                  "celda"), cifras=None),
         veredicto=Veredicto(tipo=TipoDeVeredicto.SIN_VEREDICTO,
                             explicacion="adopcion, no verificacion"),
         elecciones=(EleccionDeProyecto(
+            que_se_adopto="la serie de secciones del marco DECLARADA POR LA "
+                          "OBRA",
+            valor=progresion,
+            entre=("la serie del proyecto "
+                   f"('{CRITERIO_SECCIONES_CAJON}'), de la que el bucle "
+                   "toma la menor que cumple",
+                   "una serie o seccion propia de la obra, con su motivo"),
+            de_donde=f"declaracion de la obra "
+                     f"('{DATO_SECCIONES_CAJON_DE_LA_OBRA}')",
+            por_que=motivo_de_la_serie,
+            cita_id="MC_HHD.4.1.1.3.4a"),) if de_la_obra else (
+            EleccionDeProyecto(
             que_se_adopto="la progresion de secciones normalizadas del marco",
             valor=progresion,
             entre=("cualquier serie creciente de pares (B, H) que respete la "
@@ -2258,7 +2334,10 @@ def _pasos_del_marco(*, celdas: Optional[int] = None,
             "El marco NO hereda el piso de 0.90 m, y no porque el proyecto "
             "decida saltarselo: lo levanta el mismo numeral que lo fija, en "
             "la misma oracion. Por eso esta progresion es un criterio "
-            "declarado y no una lectura de la norma."),
+            "declarado y no una lectura de la norma."
+            + (" " + texto_de_la_serie_declarada(progresion,
+                                                 motivo_de_la_serie)
+               if de_la_obra else "")),
     )
 
     mantenimiento = paso(
@@ -2608,9 +2687,68 @@ def materiales_candidatos(
     excluidos = () if durabilidad is None else durabilidad.excluidos
     forma = (FormaSeccion.RECTANGULAR if _prueba_marco(punto)
              else FormaSeccion.CIRCULAR)
-    return tuple(con_canto_de_la_obra(catalogo(tipo, forma=forma), punto)
+    return tuple(catalogo_de_la_obra(tipo, forma, punto)
                  for tipo in tipos_candidatos(punto)
                  if tipo not in excluidos)
+
+
+def catalogo_de_la_obra(tipo: MaterialLike, forma: FormaSeccion,
+                        punto: PuntoCritico) -> Material:
+    """
+    --- cierre C1 --- El material del catalogo con lo que la obra declara de
+    su marco: la serie de secciones (`OpcionesDeObra.secciones_cajon`, dato
+    `secciones_cajon_del_punto`) y el canto (`con_canto_de_la_obra`). Sin
+    nada declarado, o en un tubo, es `catalogo(tipo, forma)` tal cual.
+    """
+    opciones = punto.opciones
+    serie = (opciones.secciones_cajon or ()
+             if forma is FormaSeccion.RECTANGULAR else ())
+    base = (catalogo(tipo, forma=forma, serie_de_la_obra=serie,
+                     motivo_de_la_serie=opciones.motivo_secciones_cajon or "")
+            if serie else catalogo(tipo, forma=forma))
+    return con_canto_de_la_obra(base, punto)
+
+
+# --- cierre C1 --- El nombre del dato de la obra que declara su serie de
+# marcos, y los dos origenes posibles de la seccion de un marco, para la
+# memoria, el JSON y la columna `origen_seccion` del resumen.
+DATO_SECCIONES_CAJON_DE_LA_OBRA = "secciones_cajon_del_punto"
+ORIGEN_SERIE_DEL_PROYECTO = "serie del proyecto"
+ORIGEN_DECLARADA_POR_LA_OBRA = "declarada por la obra"
+
+
+def clave_de_la_serie(material: Optional[Material]) -> str:
+    """
+    De donde sale la serie de ESE marco: el dato de la obra si la declara, o
+    el criterio 'secciones_cajon_normalizadas'. Lo usan los mensajes que
+    nombran la serie (el escalon fuera de ella, el descarte por tope).
+    """
+    if material is not None and material.secciones_cajon:
+        return DATO_SECCIONES_CAJON_DE_LA_OBRA
+    return CRITERIO_SECCIONES_CAJON
+
+
+def origen_de_la_seccion(material: Material) -> str:
+    """
+    El origen de la seccion adoptada: «declarada por la obra» si su marco
+    sale de la serie de la obra; si no, «serie del proyecto» (la de los
+    criterios: la serie de marcos o la progresion de diametros del tubo).
+    """
+    return (ORIGEN_DECLARADA_POR_LA_OBRA if material.secciones_cajon
+            else ORIGEN_SERIE_DEL_PROYECTO)
+
+
+def texto_de_la_serie_declarada(serie: Tuple[Tuple[float, float], ...],
+                                motivo: str) -> str:
+    """
+    La linea que la memoria y la tabla de diseño imprimen cuando la seccion
+    del marco la declara la obra: cuantos pares, de que dato y el motivo.
+    """
+    return (f"Seccion DECLARADA por la obra (serie de {len(serie)} "
+            f"par{'es' if len(serie) != 1 else ''}, "
+            f"'{DATO_SECCIONES_CAJON_DE_LA_OBRA}'): {motivo}. La "
+            "verificacion es completa; no es la menor de la serie del "
+            "proyecto")
 
 
 def con_canto_de_la_obra(material: Material, punto: PuntoCritico) -> Material:
@@ -2902,8 +3040,10 @@ def variante(material: Material, *, n_barriles: Optional[int] = None,
     rotulo = rotulo_de_alternativa(material.forma, n_barriles, embocadura)
     cambios.update(alternativa=rotulo, nombre=f"{material.nombre} ({rotulo})")
     if material.forma is FormaSeccion.RECTANGULAR:
-        cambios["pasos"] = _pasos_del_marco(celdas=n_barriles, carta=carta,
-                                            alternativa=rotulo)
+        cambios["pasos"] = _pasos_del_marco(
+            celdas=n_barriles, carta=carta, alternativa=rotulo,
+            serie_de_la_obra=material.secciones_cajon,
+            motivo_de_la_serie=material.motivo_secciones_cajon)
     return dataclasses.replace(material, **cambios), ""
 
 
@@ -2927,8 +3067,7 @@ def materiales_de_la_alternativa(
     for tipo in tipos:
         if tipo in excluidos:
             continue
-        base = con_canto_de_la_obra(catalogo(tipo, forma=alternativa.forma),
-                                    punto)
+        base = catalogo_de_la_obra(tipo, alternativa.forma, punto)
         material, por_que = variante(base, n_barriles=alternativa.n_barriles,
                                      embocadura=alternativa.embocadura)
         candidatos.append(f"{base.nombre}: {por_que}" if material is None

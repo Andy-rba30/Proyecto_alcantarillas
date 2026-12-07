@@ -1272,6 +1272,10 @@ SIN_NADA_QUE_BARRER = {
     # de los cabezales, sin valor de archivo y sin ventana (ninguna fuente
     # del repositorio la fija: la da el despiece de los planos).
     "incremento_acero_por_despiece",
+    # cierre C2: las dimensiones del emboquillado de la entrada, sin valor
+    # de archivo; su ventana es por campo y sin valor no hay un punto de
+    # partida del que mover un campo a la vez.
+    "revestimiento_talud_entrada",
     # VE-5 (mh, ficha T1-05): los factores K, m, n de la ecuacion (17), [S]
     # sin valor de archivo: un dato de un estudio regional no tiene ventana.
     "factores_idf_regional",
@@ -1390,7 +1394,9 @@ def test_4_el_barrido_cubre_los_141_y_censa_lo_que_no_barre(candidatos):
     # 179 con los arreglos de fallas (punto 1): 'subrasante_referencia_v4'
     # (cruce_con_el_eje | via_junto_al_embalse).
     # 181 con el punto 2: 'cartelas_portico' y 'rango_cartelas_portico'.
-    assert len(por_clave) == len(ca.CRITERIOS) == 181
+    # 184 con el cierre C2: 'relleno_estructuras_sobre_clave_m',
+    # 'cama_marco' y 'revestimiento_talud_entrada'.
+    assert len(por_clave) == len(ca.CRITERIOS) == 184
     assert fuera == FILAS_FUERA_DE_SU_VENTANA
     assert {k for k, cs in por_clave.items() if not cs} == SIN_NADA_QUE_BARRER
     # Y el barrido no es de juguete: cada valor de archivo esta, y mas.

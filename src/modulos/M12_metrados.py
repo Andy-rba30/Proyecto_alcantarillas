@@ -40,6 +40,14 @@ Las reglas de medicion que se aplican, con su cita del registro:
                  por metro lineal)
     geotextil    m2, el area en planta del enrocado, traslapes incluidos
                  (511.13)
+    relleno      m3 compactado en su posicion final, sin las estructuras y
+                 dentro de las lineas del proyecto (502.10, partida 502.A)
+    cama         m3, la cama del marco (506.07 por analogia; 'cama_marco')
+    reemplazo    m3, el afirmado bajo cada alcantarilla que manda el estudio
+                 de suelos (dos [S]); su excavacion, en la de la zanja
+    revestimiento  m3, el talud de la entrada en dos franjas hasta HW mas
+                 un resguardo ('revestimiento_talud_entrada' [A]); el piso
+                 es la losa de entrega, que ya se mide
 
 Ningun factor de desperdicio ni de esponjamiento: el EG-2013 mide la
 excavacion en su posicion original y el concreto colocado, y pone el
@@ -65,9 +73,10 @@ from __future__ import annotations
 
 import math
 from collections import OrderedDict
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from src import criterios_adoptados as ca
+from src import datos_sitio as ds
 from src.modulos.M2_material import separacion_entre_tubos
 from src.constantes_normativas import (
     ANCHO_ZANJA_EG2013, CITA_LONGITUD_TUBERIA_EG2013, CITA_PESO_BARRA_EG2013,
@@ -76,7 +85,8 @@ from src.constantes_normativas import (
     CLASES_CONCRETO_REFORZADO_EG2013, ESPESOR_MIN_CAMA_EG2013_M,
     HEC14_APRON_ABOCINADO_POR_LONGITUD, HEC14_APRON_ANCHO_EN_LA_BOCA_EN_D,
     PARTIDA_ACERO_EG2013, PARTIDA_CONCRETO_EG2013, PARTIDA_EXCAVACION_EG2013,
-    PARTIDA_GEOTEXTIL_EG2013, PARTIDA_TUBERIA_EG2013, PESO_BARRA_KG_M_EG2013,
+    PARTIDA_GEOTEXTIL_EG2013, PARTIDA_RELLENO_EG2013, PARTIDA_TUBERIA_EG2013,
+    PESO_BARRA_KG_M_EG2013,
     REGLA_ZANJA_EXTERIOR_MAS, SIMBOLOS_SUCS,
     SIN_PARTIDA_ENROCADO_SALIDA_EG2013, UNIDAD_KG, UNIDAD_M, UNIDAD_M2,
     UNIDAD_M3)
@@ -88,9 +98,10 @@ from src.modelos import (
     CIFRAS_MAGNITUD, ELEMENTO_ALEROS, ELEMENTO_PANTALLA, ELEMENTO_ZAPATA,
     ESTADO_RASANTE_COMPATIBLE, ESTADO_RASANTE_SIN_TAMIZADO,
     ESTADO_RASANTE_SUBIR, MOTIVO_METODO_NO_EVALUABLE_METRADO,
-    PARTIDA_ESPECIAL, RUBRO_ACERO, RUBRO_CONCRETO,
+    PARTIDA_ESPECIAL, RUBRO_ACERO, RUBRO_CAMA, RUBRO_CONCRETO,
     RUBRO_CONDUCTO, RUBRO_ENROCADO, RUBRO_EXCAVACION, RUBRO_GEOTEXTIL,
-    RUBRO_LOSA, DatoFaltanteError, DatoInvalidoError, FilaCompatibilidadRasante,
+    RUBRO_LOSA, RUBRO_REEMPLAZO, RUBRO_RELLENO, RUBRO_REVESTIMIENTO,
+    DatoFaltanteError, DatoInvalidoError, FilaCompatibilidadRasante,
     FormaSeccion, Magnitud, MetodoNoEvaluableError, RenglonDeMetrado,
     SeccionRectangular, TipoDeVeredicto, TotalDePartida, Veredicto, paso)
 from src.tolerancias import TOL_UMBRAL_NORMATIVO
@@ -99,6 +110,14 @@ from src.tolerancias import TOL_UMBRAL_NORMATIVO
 CRITERIO_SOBREANCHO = "sobreancho_excavacion_estructuras_m"
 CRITERIO_INCREMENTO_ACERO = "incremento_acero_por_despiece"
 CRITERIO_CLASE_LOSA = "clase_concreto_losa_entrega"
+# --- cierre C2 ---
+CRITERIO_RELLENO_SOBRE_CLAVE = "relleno_estructuras_sobre_clave_m"
+CRITERIO_CAMA_MARCO = "cama_marco"
+CRITERIO_REVESTIMIENTO_ENTRADA = "revestimiento_talud_entrada"
+CRITERIO_TALUD_TERRAPLEN = "talud_terraplen"
+DATO_ESPESOR_REEMPLAZO = "espesor_reemplazo_bajo_alcantarilla_m"
+DATO_SOBREANCHO_REEMPLAZO = "sobreancho_reemplazo_bajo_alcantarilla_m"
+CITA_CAMA_MARCO = "EG2013.506.07#ESPESOR"
 
 # Los codigos de paso de la Fase 11 (`PasoDeMemoria.codigo`).
 CODIGO_CONDUCTO = "11.1"
@@ -448,8 +467,10 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
 
     ZANJA. Ancho W de la Seccion del tubo (506.06: Bc + 0.60 m; 507.05:
     1.5·D; 508.04: 2·D) o, en un marco, su ancho exterior mas el sobreancho
-    de 501.04. Fondo bajo el fondo exterior del conducto con el solado o la
-    cama minima (15 cm; el marco, sin solado). Corre entre los bordes de los
+    de 501.04 o, si es mayor, el de su cama. Fondo bajo el fondo exterior
+    del conducto con el solado o la cama minima (15 cm; el marco, su cama,
+    'cama_marco'). Debajo, el reemplazo del estudio de suelos, con su ancho
+    (paso 11.2.r). Corre entre los bordes de los
     talones, y su profundidad d(x) = terreno(x) - fondo(x) es lineal:
 
         V = W · ∫ max(0, d(x)) dx       V_agua = W · ∫ max(0, d(x) - NF) dx
@@ -478,57 +499,21 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
                     "talones entre los que corre la zanja")
 
     # --- zanja del conducto ------------------------------------------------
-    tipo = material.tipo.value
-    citas_de_tubos: Tuple[str, ...] = ()
-    if material.forma is FormaSeccion.RECTANGULAR:
-        W = _ancho_exterior(seccion, espesor, celdas) + 2 * s
-        regla_ancho = (f"Bc + 2s = {_ancho_exterior(seccion, espesor, celdas):.3f}"
-                       f" + 2·{s:.3f} (501.04, el marco como estructura)")
-        cama, cita_ancho, cita_cama = 0.0, "EG2013.501.04#CARAS", ""
-    else:
-        regla, valor, cita_ancho = ANCHO_ZANJA_EG2013[tipo]
-        if regla == REGLA_ZANJA_EXTERIOR_MAS:
-            W = seccion.ancho_exterior(espesor) + valor
-            regla_ancho = (f"Bc + {valor:.2f} = "
-                           f"{seccion.ancho_exterior(espesor):.3f} + "
-                           f"{valor:.2f}")
-        else:
-            W = valor * seccion.D
-            regla_ancho = f"{valor:g}·D = {valor:g}·{seccion.D:.3f}"
-        if celdas > 1:
-            # --- generalizar-opciones-obra --- LA ZANJA DE n TUBOS EN
-            # PARALELO: la de un tubo mas (n - 1) tubos y sus separaciones,
-            # W_n = W_1 + (n - 1)·(Bc + s). En el concreto es la regla de
-            # 506.06 leida con todos los tubos («el diametro exterior de los
-            # tubos mas 60 cm»: n·Bc + (n - 1)·s + 0.60); en el TMC y el
-            # HDPE, el ancho de un tubo de 507.05 / 508.04 ensanchado por
-            # los demas. s es la separacion de 506.08 y del Manual
-            # (`M2.separacion_entre_tubos`).
-            Bc = seccion.ancho_exterior(espesor)
-            s_tubos, procedencia_s = separacion_entre_tubos(material,
-                                                            seccion.D)
-            W = W + (celdas - 1) * (Bc + s_tubos)
-            regla_ancho = (f"{regla_ancho} + ({celdas} - 1)·(Bc + s) = "
-                           f"{W:.3f}, con {celdas} tubos en paralelo y "
-                           f"{procedencia_s}")
-            citas_de_tubos = (CITA_SEPARACION_TUBOS_EG2013,)
-        cama, cita_cama = ESPESOR_MIN_CAMA_EG2013_M[tipo]
-    fondo_e = cota_solera_entrada - espesor - cama
-    fondo_s = cota_solera_salida - espesor - cama
+    # --- cierre C2 --- la geometria la comparte con la cama, el reemplazo y
+    # el relleno (`zanja_del_conducto`).
+    z = zanja_del_conducto(material=material, seccion=seccion, celdas=celdas,
+                           espesor=espesor, cabezal=cabezal,
+                           cota_solera_entrada=cota_solera_entrada,
+                           cota_solera_salida=cota_solera_salida)
+    W, regla_ancho, cama, L_zanja = z.W, z.regla_ancho, z.cama, z.L_zanja
+    es_marco = material.forma is FormaSeccion.RECTANGULAR
     pie_e, pie_s = _pie(ent), _pie(sal)
-    x_a = ent.espesor_base_muro + (ent.ancho_talon or 0.0)
-    x_b = L_met - sal.espesor_base_muro - (sal.ancho_talon or 0.0)
-    L_zanja = x_b - x_a
-
-    def _en(x: float, a: float, b: float) -> float:
-        return a + (b - a) * x / L_met
-
-    d_a = _en(x_a, pie_e, pie_s) - _en(x_a, fondo_e, fondo_s)
-    d_b = _en(x_b, pie_e, pie_s) - _en(x_b, fondo_e, fondo_s)
+    d_a = z.terreno_a - (z.fondo_a - cama)
+    d_b = z.terreno_b - (z.fondo_b - cama)
     V_zanja = W * integral_positiva(d_a, d_b, L_zanja)
     V_zanja_agua = W * integral_positiva(d_a - NF, d_b - NF, L_zanja)
-    citas_zanja = tuple(c for c in ("EG2013.501.09", cita_ancho,
-                                    *citas_de_tubos, cita_cama,
+    citas_zanja = tuple(c for c in ("EG2013.501.09", z.cita_ancho,
+                                    *z.citas_de_tubos, z.cita_cama,
                                     "EG2013.501.01#CLASES") if c)
     p = paso(
         "F11.EXCAVACION", codigo=CODIGO_ZANJA,
@@ -539,8 +524,9 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
         sustitucion=(
             _m("W", W, "m", regla_ancho),
             _m("t", espesor, "m", "espesor de pared adoptado (Fase 3)"),
-            _m("cama", cama, "m", "solado o cama minima de la Seccion del "
-               "tubo" if cama else "el marco sin solado"),
+            _m("cama", cama, "m", f"cama del marco ('{CRITERIO_CAMA_MARCO}' "
+               "[N→])" if es_marco else "solado o cama minima de la Seccion "
+               "del tubo"),
             _m("terreno_e / terreno_s", f"{pie_e:.3f} / {pie_s:.3f}", "msnm",
                "pie de cada cabezal (Fase 9)"),
             _m("solera_e / solera_s", f"{cota_solera_entrada:.3f} / "
@@ -564,6 +550,44 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
     renglones.extend(_renglones_por_agua(
         punto=punto, en_roca=en_roca, elemento="zanja del conducto",
         V=V_zanja, V_agua=V_zanja_agua, paso_=p))
+
+    # --- cierre C2 --- la excavacion del REEMPLAZO bajo la zanja: la capa de
+    # espesor e_r, con su ancho W_r, bajo el fondo de la zanja.
+    e_r, s_r = reemplazo_bajo_el_conducto()
+    W_r = z.ancho_exterior + 2 * s_r
+    V_r = W_r * (integral_positiva(d_a + e_r, d_b + e_r, L_zanja)
+                 - integral_positiva(d_a, d_b, L_zanja))
+    V_r_agua = W_r * (integral_positiva(d_a + e_r - NF, d_b + e_r - NF,
+                                        L_zanja)
+                      - integral_positiva(d_a - NF, d_b - NF, L_zanja))
+    p = paso(
+        "F11.EXCAVACION", codigo=f"{CODIGO_ZANJA}.r",
+        que="Metrado de la excavacion del reemplazo bajo el conducto",
+        formula="V = W_r·[∫max(0, d + e_r)dx - ∫max(0, d)dx];  "
+                "W_r = Bc + 2·s_r",
+        formula_cita_id="EG2013.501.09",
+        sustitucion=(
+            _m("Bc", z.ancho_exterior, "m", "ancho exterior del conducto"),
+            _m("e_r", e_r, "m", f"'{DATO_ESPESOR_REEMPLAZO}' [S]"),
+            _m("s_r", s_r, "m", f"'{DATO_SOBREANCHO_REEMPLAZO}' [S]"),
+            _m("W_r", W_r, "m", "ancho del reemplazo"),
+            _m("d_a / d_b", f"{d_a:.3f} / {d_b:.3f}", "m", "profundidad del "
+               "fondo de la zanja en los bordes de los talones"),
+            _m("NF", NF, "m", "profundidad del nivel freatico del punto")),
+        resultado=_m("V", V_r, "m3", f"de ellos {V_r_agua:.3f} m3 bajo el "
+                     "nivel freatico"),
+        veredicto=_sin_veredicto("metrado: no se contrasta"),
+        citas_textuales=("EG2013.501.09", "EG2013.501.01#CLASES"),
+        nota_del_proyecto=(
+            "El estudio de suelos manda reemplazar el suelo bajo cada "
+            "alcantarilla: la capa va bajo el fondo de la zanja, con su "
+            "propio ancho. Solo se excava la parte que queda bajo el "
+            "terreno; con el conducto en relleno, el reemplazo va sobre el "
+            "terreno y no se excava. En su posicion original: sin "
+            "esponjamiento."))
+    renglones.extend(_renglones_por_agua(
+        punto=punto, en_roca=en_roca, elemento="reemplazo bajo el conducto",
+        V=V_r, V_agua=V_r_agua, paso_=p))
 
     # --- cimientos de los cabezales ---------------------------------------
     for extremo, g in _extremos(cabezal):
@@ -1238,6 +1262,20 @@ def renglones_acero_portico(*, portico, cabezal, S: float
         desglose=tuple((k, (1 + i) * v) for k, v in por_barra.items())),)
 
 
+# --- cierre C3 --- LA LOSA Y EL DENTELLON NO SE CRUZAN, y no hay cajeo que
+# descontar. La auditoria del cierre (C3) leyo h_d desde la cara SUPERIOR de
+# la losa y pidio restar b_d·e·ancho; la Fase 9 lo mide desde el TERRENO, que
+# es la cara inferior del paquete losa + relleno granular (convencion H3 de
+# T-7a, `LosaDeEntrega`), como la cota «0.80 min.» de la Lamina Nº 04. Con
+# esa convencion los dos solidos son disjuntos, y restar el cruce dejaria el
+# dentellon en h_d - e, bajo el minimo de la lamina.
+NOTA_LOSA_Y_DENTELLON_SIN_CRUCE = (
+    "El dentellon se mide desde el terreno junto a el, que es la cara "
+    "inferior de la losa (convencion H3 de la Fase 9, la de la cota «0.80 "
+    "min.» de la Lamina Nº 04): la losa y el dentellon no se cruzan, y los "
+    "dos volumenes se suman sin descuento.")
+
+
 def renglones_losa_entrega(*, cabezal) -> Tuple[RenglonDeMetrado, ...]:
     """
     El concreto de la losa de entrega y su dentellon (503.12), con la clase
@@ -1281,8 +1319,9 @@ def renglones_losa_entrega(*, cabezal) -> Tuple[RenglonDeMetrado, ...]:
             citas_textuales=("EG2013.503.12", "EG2013.503.04#T503_07"),
             nota_del_proyecto=(
                 "La losa ocupa el espacio entre los aleros; cada alero se "
-                "abre L·sen(alfa) desde el extremo del cabezal. " +
-                NOTA_SIN_DESPERDICIO))
+                "abre L·sen(alfa) desde el extremo del cabezal. "
+                + NOTA_LOSA_Y_DENTELLON_SIN_CRUCE + " "
+                + NOTA_SIN_DESPERDICIO))
         renglones.append(RenglonDeMetrado(
             rubro=RUBRO_LOSA, elemento=f"losa de entrega y dentellon del "
             f"cabezal de {extremo}", partida=codigo,
@@ -1372,38 +1411,504 @@ def renglones_proteccion_salida(*, proteccion, seccion, celdas: int
 # Totales del expediente
 # ===========================================================================
 
+# ===========================================================================
+# --- cierre C2 --- Lo que hasta aqui salia «no medido»: el relleno para
+# estructuras (502.A), la cama del marco, el material de reemplazo bajo el
+# conducto (estudio de suelos) y el revestimiento del talud de la entrada.
+# ===========================================================================
+
+CODIGO_RELLENO = "11.9"
+CODIGO_CAMA = "11.10"
+CODIGO_REEMPLAZO = "11.11"
+CODIGO_REVESTIMIENTO = "11.12"
+
+
+def _integral_lineal_a_trozos(f, extremos, longitud: float) -> float:
+    """
+    ∫_0^L f(x) dx, EXACTA, de una funcion lineal a trozos armada con min,
+    max y recortes de funciones LINEALES cuyos valores en x = 0 y x = L da
+    `extremos` ((v0, v1), ...). Sus quiebres solo caen donde dos de ellas se
+    cruzan: se corta alli y cada tramo se integra con el trapecio, que en un
+    tramo lineal es exacto.
+    """
+    if not longitud > 0:
+        return 0.0
+    cortes = {0.0, longitud}
+    for i, (a0, a1) in enumerate(extremos):
+        for b0, b1 in extremos[i + 1:]:
+            d0, d1 = a0 - b0, a1 - b1
+            if d0 * d1 < 0:
+                cortes.add(longitud * d0 / (d0 - d1))
+    xs = sorted(cortes)
+    return sum((f(x0) + f(x1)) / 2 * (x1 - x0)
+               for x0, x1 in zip(xs, xs[1:]))
+
+
+def area_del_conducto_bajo(seccion, espesor: float, celdas: int,
+                           altura: float) -> float:
+    """
+    El area de la seccion EXTERIOR del conducto (todas sus celdas o tubos)
+    que queda por debajo de un plano horizontal a `altura` sobre su fondo
+    exterior: el rectangulo del marco o los segmentos circulares de los
+    tubos, R²·acos((R - h)/R) - (R - h)·sqrt(2Rh - h²).
+    """
+    if isinstance(seccion, SeccionRectangular):
+        canto = seccion.canto_exterior(espesor)
+        return (seccion.ancho_exterior_de_celdas(espesor, celdas)
+                * min(max(altura, 0.0), canto))
+    R = seccion.ancho_exterior(espesor) / 2
+    h = min(max(altura, 0.0), 2 * R)
+    segmento = (R * R * math.acos((R - h) / R)
+                - (R - h) * math.sqrt(max(0.0, 2 * R * h - h * h)))
+    return celdas * segmento
+
+
+class _Zanja(NamedTuple):
+    """La zanja del conducto (ver `zanja_del_conducto`)."""
+
+    W: float                  # m - ancho de la zanja
+    regla_ancho: str
+    cama: float               # m - solado o cama bajo el fondo exterior
+    cita_ancho: str
+    cita_cama: str
+    citas_de_tubos: Tuple[str, ...]
+    x_a: float                # m - borde del talon de entrada
+    L_zanja: float            # m - entre los bordes de los talones
+    terreno_a: float          # msnm - en x_a
+    terreno_b: float          # msnm - en x_b
+    fondo_a: float            # msnm - fondo EXTERIOR del conducto en x_a
+    fondo_b: float            # msnm - en x_b
+    ancho_exterior: float     # m - de todas las celdas o tubos (y sus separaciones)
+    canto_exterior: float     # m - del fondo exterior a la clave exterior
+    area_exterior: float      # m2 - la seccion exterior del conducto
+
+
+def zanja_del_conducto(*, material, seccion, celdas: int, espesor: float,
+                       cabezal, cota_solera_entrada: float,
+                       cota_solera_salida: float) -> _Zanja:
+    """
+    La geometria de la zanja del conducto que comparten la excavacion, la
+    cama, el reemplazo y el relleno (paso 11.2): su ancho W (Bc + 0.60 m del
+    506.06, 1.5·D del 507.05, 2·D del 508.04, con los tubos en paralelo; el
+    marco, su ancho exterior mas el sobreancho de 501.04 o, si es mayor, el
+    de su cama), la cama bajo el fondo exterior, y las cotas del terreno y
+    del fondo exterior en los bordes de los dos talones, entre los que corre.
+    """
+    s = ca.valor_si_declarado(CRITERIO_SOBREANCHO)
+    s = 0.0 if s is None else s
+    ent, sal = cabezal.entrada, cabezal.salida
+    L_met = cabezal.longitud_metrado
+    tipo = material.tipo.value
+    citas_de_tubos: Tuple[str, ...] = ()
+    if material.forma is FormaSeccion.RECTANGULAR:
+        cama_marco = cama_del_marco()
+        Bc = _ancho_exterior(seccion, espesor, celdas)
+        lado = max(2 * s, cama_marco["sobreancho_m"])
+        W = Bc + lado
+        regla_ancho = (f"Bc + max(2s, sobreancho de la cama) = {Bc:.3f} + "
+                       f"max(2·{s:.3f}, {cama_marco['sobreancho_m']:.2f}) "
+                       "(501.04, el marco como estructura; la zanja no es "
+                       "mas angosta que su cama, 506.07 por analogia)")
+        cama, cita_ancho = cama_marco["espesor_m"], "EG2013.501.04#CARAS"
+        cita_cama = CITA_CAMA_MARCO
+        ancho_ext = Bc
+    else:
+        regla, valor, cita_ancho = ANCHO_ZANJA_EG2013[tipo]
+        Bc = seccion.ancho_exterior(espesor)
+        if regla == REGLA_ZANJA_EXTERIOR_MAS:
+            W = Bc + valor
+            regla_ancho = f"Bc + {valor:.2f} = {Bc:.3f} + {valor:.2f}"
+        else:
+            W = valor * seccion.D
+            regla_ancho = f"{valor:g}·D = {valor:g}·{seccion.D:.3f}"
+        ancho_ext = Bc
+        if celdas > 1:
+            # --- generalizar-opciones-obra --- LA ZANJA DE n TUBOS EN
+            # PARALELO: la de un tubo mas (n - 1) tubos y sus separaciones,
+            # W_n = W_1 + (n - 1)·(Bc + s). En el concreto es la regla de
+            # 506.06 leida con todos los tubos («el diametro exterior de los
+            # tubos mas 60 cm»: n·Bc + (n - 1)·s + 0.60); en el TMC y el
+            # HDPE, el ancho de un tubo de 507.05 / 508.04 ensanchado por
+            # los demas. s es la separacion de 506.08 y del Manual
+            # (`M2.separacion_entre_tubos`).
+            s_tubos, procedencia_s = separacion_entre_tubos(material,
+                                                            seccion.D)
+            W = W + (celdas - 1) * (Bc + s_tubos)
+            ancho_ext = Bc + (celdas - 1) * (Bc + s_tubos)
+            regla_ancho = (f"{regla_ancho} + ({celdas} - 1)·(Bc + s) = "
+                           f"{W:.3f}, con {celdas} tubos en paralelo y "
+                           f"{procedencia_s}")
+            citas_de_tubos = (CITA_SEPARACION_TUBOS_EG2013,)
+        cama, cita_cama = ESPESOR_MIN_CAMA_EG2013_M[tipo]
+    fondo_e = cota_solera_entrada - espesor
+    fondo_s = cota_solera_salida - espesor
+    pie_e, pie_s = _pie(ent), _pie(sal)
+    x_a = ent.espesor_base_muro + (ent.ancho_talon or 0.0)
+    x_b = L_met - sal.espesor_base_muro - (sal.ancho_talon or 0.0)
+
+    def _en(x: float, a: float, b: float) -> float:
+        return a + (b - a) * x / L_met
+
+    canto = (seccion.canto_exterior(espesor)
+             if isinstance(seccion, SeccionRectangular)
+             else seccion.ancho_exterior(espesor))
+    return _Zanja(
+        W=W, regla_ancho=regla_ancho, cama=cama, cita_ancho=cita_ancho,
+        cita_cama=cita_cama, citas_de_tubos=citas_de_tubos, x_a=x_a,
+        L_zanja=x_b - x_a, terreno_a=_en(x_a, pie_e, pie_s),
+        terreno_b=_en(x_b, pie_e, pie_s), fondo_a=_en(x_a, fondo_e, fondo_s),
+        fondo_b=_en(x_b, fondo_e, fondo_s), ancho_exterior=ancho_ext,
+        canto_exterior=canto,
+        area_exterior=area_exterior_del_conducto(seccion, espesor, celdas))
+
+
+def cama_del_marco() -> dict:
+    """La cama del marco ('cama_marco' [N→]): espesor y sobreancho, m."""
+    return ca.valor(CRITERIO_CAMA_MARCO)
+
+
+def reemplazo_bajo_el_conducto() -> Tuple[float, float]:
+    """
+    El material de reemplazo bajo cada alcantarilla que manda el estudio de
+    suelos: (espesor, sobreancho a cada lado), m, los dos [S] de corredor.
+    """
+    return (ds.valor(DATO_ESPESOR_REEMPLAZO),
+            ds.valor(DATO_SOBREANCHO_REEMPLAZO))
+
+
+def renglones_relleno_estructuras(*, punto, material, seccion, celdas: int,
+                                  espesor: float, cabezal,
+                                  cota_solera_entrada: float,
+                                  cota_solera_salida: float
+                                  ) -> Tuple[RenglonDeMetrado, ...]:
+    """
+    El relleno para estructuras (EG-2013 502.A): metro cubico de material
+    compactado en su posicion final, sin los volumenes de las estructuras y
+    sin rellenos fuera de las lineas del proyecto (502.10). Las lineas son
+    las de la excavacion (paso 11.2 y 11.3) y, sobre el terreno, el prisma
+    del conducto y el trasdos de los cabezales:
+
+        zanja    W·∫(max(terreno, tope) - fondo) dx - A_ext·L_zanja,
+                 tope = max(min(clave + h_s, subrasante), clave)
+        cimientos   excavacion de zapatas y aleros - lo que la estructura
+                    ocupa bajo el terreno (zapatas, fustes, conducto sobre
+                    el talon); el dentellon llena su propia excavacion
+        trasdos  talon·L_c·(coronacion - terreno) - conducto sobre el
+                 terreno, sobre el talon
+        caja     el anillo del sobreancho alrededor de la caja de entrada
+
+    h_s es 'relleno_estructuras_sobre_clave_m' [A]: la linea del proyecto
+    sobre la clave; lo que queda encima es terraplen de la via (Seccion 205)
+    y no se mide aqui.
+    """
+    if cabezal.longitud_metrado is None:
+        raise DatoFaltanteError(
+            "longitud_metrado", id_punto=punto.id,
+            detalle="sin la longitud entre cabezales no se ubican los "
+                    "talones entre los que corre la zanja")
+    h_s = ca.valor(CRITERIO_RELLENO_SOBRE_CLAVE)
+    subrasante = punto.exigir("cota_subrasante")
+    s = ca.valor_si_declarado(CRITERIO_SOBREANCHO)
+    s = 0.0 if s is None else s
+    z = zanja_del_conducto(material=material, seccion=seccion, celdas=celdas,
+                           espesor=espesor, cabezal=cabezal,
+                           cota_solera_entrada=cota_solera_entrada,
+                           cota_solera_salida=cota_solera_salida)
+    c = z.canto_exterior
+    L = z.L_zanja
+
+    def _lineal(a: float, b: float):
+        return lambda u: a + (b - a) * u / L if L > 0 else a
+
+    terreno = _lineal(z.terreno_a, z.terreno_b)
+    fondo = _lineal(z.fondo_a, z.fondo_b)
+
+    def altura(u: float) -> float:
+        clave = fondo(u) + c
+        tope = max(min(clave + h_s, subrasante), clave)
+        return max(terreno(u), tope) - fondo(u)
+
+    extremos = ((z.terreno_a, z.terreno_b), (z.fondo_a, z.fondo_b),
+                (z.fondo_a + c, z.fondo_b + c),
+                (z.fondo_a + c + h_s, z.fondo_b + c + h_s),
+                (subrasante, subrasante))
+    V_zanja = (z.W * _integral_lineal_a_trozos(altura, extremos, L)
+               - z.area_exterior * L)
+    partes: List[Tuple[str, float]] = [("zanja y prisma del conducto",
+                                        V_zanja)]
+    sust = [_m("W", z.W, "m", z.regla_ancho),
+            _m("h_s", h_s, "m", f"'{CRITERIO_RELLENO_SOBRE_CLAVE}' [A]"),
+            _m("subrasante", subrasante, "msnm", "columna cota_subrasante "
+               "(tope del prisma)"),
+            _m("A_ext", z.area_exterior, "m2", "seccion exterior del "
+               "conducto (se descuenta)"),
+            _m("L_zanja", L, "m", "entre los bordes de los talones"),
+            _m("V_zanja", V_zanja, "m3", "zanja hasta el terreno y prisma "
+               "sobre el hasta el tope")]
+    for extremo, g in _extremos(cabezal):
+        fondo_g = (z.fondo_a if g is cabezal.entrada else z.fondo_b)
+        pie = _pie(g)
+        bajo = area_del_conducto_bajo(seccion, espesor, celdas, pie - fondo_g)
+        talon = g.ancho_talon or 0.0
+        excav = (g.B + 2 * s) * (g.longitud + 2 * s) * g.D_f
+        estructura = g.B * g.espesor_zapata * g.longitud
+        h0 = max(0.0, g.D_f - g.espesor_zapata)
+        estructura += g.longitud * (g.espesor_base_muro * h0 - (
+            g.espesor_base_muro - g.espesor_corona) * h0 * h0 / (2 * g.H))
+        estructura += bajo * talon
+        for _nombre, L_i, _alfa in _aleros(g):
+            if not L_i > TOL_UMBRAL_NORMATIVO:
+                continue
+            a = g.aleros
+            excav += (a.ancho_zapata + 2 * s) * (L_i + 2 * s) * g.D_f
+            b = max(0.0, g.D_f - a.espesor_zapata)
+            k = ((g.espesor_base_muro - g.espesor_corona) / g.H
+                 if g.tipo == TIPO_GRAVEDAD else 0.0)
+            h_media = _altura_media_alero(g)
+            estructura += L_i * (a.ancho_zapata * a.espesor_zapata
+                                 + a.espesor * b
+                                 + k * (b * h_media - b * b / 2))
+        V_cim = max(0.0, excav - estructura)
+        cota_coronacion = (g.cota_coronacion if g.cota_coronacion is not None
+                           else g.cota_desplante + g.espesor_zapata + g.H)
+        V_tras = max(0.0, talon * (g.longitud * max(0.0, cota_coronacion - pie)
+                                   - (z.area_exterior - bajo)))
+        partes.append((f"cimientos del cabezal de {extremo}", V_cim))
+        partes.append((f"trasdos del cabezal de {extremo}", V_tras))
+        sust.append(_m(f"cimientos / trasdos ({extremo})",
+                       f"{V_cim:.3f} / {V_tras:.3f}", "m3",
+                       f"excavacion {excav:.3f} - estructura bajo el terreno "
+                       f"{estructura:.3f}; talon {talon:.3f} m de la zapata "
+                       f"a la coronacion {cota_coronacion:.3f}"))
+    caja = getattr(cabezal, "caja_entrada", None)
+    if caja is not None:
+        a_i, l_i, e = (caja.caja.ancho_interior_m, caja.caja.largo_interior_m,
+                       caja.espesor_m)
+        D = caja.altura_libre_m + e
+        V_caja = ((a_i + 2 * e + 2 * s) * (l_i + 2 * e + 2 * s)
+                  - (a_i + 2 * e) * (l_i + 2 * e)) * D
+        partes.append(("alrededor de la caja de entrada", V_caja))
+    V = sum(v for _p, v in partes)
+    codigo, texto = PARTIDA_RELLENO_EG2013
+    p = paso(
+        "F11.RELLENO", codigo=CODIGO_RELLENO,
+        que="Metrado del relleno para estructuras: la zanja y el prisma del "
+            "conducto, los cimientos y el trasdos de los cabezales",
+        formula=("V = W·∫(max(terreno, tope) - fondo)dx - A_ext·L_zanja "
+                 "+ Σ(excavacion de cimientos - estructura bajo el terreno) "
+                 "+ Σ talon·(L_c·(coronacion - terreno) - conducto sobre el "
+                 "terreno);  tope = max(min(clave + h_s, subrasante), clave)"),
+        formula_cita_id="EG2013.502.10",
+        sustitucion=tuple(sust) + tuple(
+            _m(parte, v, "m3", "parte del relleno") for parte, v in partes),
+        resultado=_m("V", V, "m3", f"partida {codigo}, compactado en su "
+                     "posicion final"),
+        veredicto=_sin_veredicto("metrado: no se contrasta"),
+        citas_textuales=("EG2013.502.10", "EG2013.502.01"),
+        nota_del_proyecto=(
+            "Las lineas del relleno son las de la excavacion (zanja de su "
+            "Seccion, cimientos con su sobreancho) y, sobre el terreno, el "
+            "prisma del conducto con el ancho de la zanja hasta h_s sobre la "
+            "clave sin pasar la subrasante, y el trasdos de cada cabezal "
+            "sobre su talon hasta la coronacion. Lo que queda fuera es "
+            "terraplen de la via (Seccion 205) y no se mide aqui (502.10: no "
+            "hay medida fuera de las lineas del proyecto). Bajo el fondo "
+            "exterior del conducto van la cama o el solado y el reemplazo, "
+            "con su partida. El terreno y el fondo varian linealmente entre "
+            "los pies de los cabezales, y la subrasante es la del eje en el "
+            "punto, constante a lo largo del conducto; el conducto bajo el "
+            "muro va dentro "
+            "del fuste, y el dentellon llena su propia excavacion. "
+            + NOTA_SIN_DESPERDICIO))
+    return (RenglonDeMetrado(
+        rubro=RUBRO_RELLENO, elemento="relleno para estructuras",
+        partida=codigo, descripcion=texto, unidad=UNIDAD_M3, cantidad=V,
+        paso=p, desglose=tuple(partes)),)
+
+
+def renglones_cama_y_reemplazo(*, material, seccion, celdas: int,
+                               espesor: float, cabezal,
+                               cota_solera_entrada: float,
+                               cota_solera_salida: float
+                               ) -> Tuple[RenglonDeMetrado, ...]:
+    """
+    La cama del marco y el material de reemplazo bajo el conducto, a lo
+    largo de la zanja (entre los bordes de los talones):
+
+        cama del marco   (Bc + sobreancho) · e_cama · L_zanja
+                         ('cama_marco' [N→]: EG-2013 506.07 por analogia)
+        reemplazo        (Bc + 2·s_r) · e_r · L_zanja
+                         (los dos [S] del estudio de suelos)
+
+    En un tubo la cama (el solado) la paga la partida del tubo (paso 11.1)
+    y no se mide aqui; el reemplazo, si. Su excavacion es la del paso 11.2.
+    """
+    z = zanja_del_conducto(material=material, seccion=seccion, celdas=celdas,
+                           espesor=espesor, cabezal=cabezal,
+                           cota_solera_entrada=cota_solera_entrada,
+                           cota_solera_salida=cota_solera_salida)
+    renglones = []
+    if material.forma is FormaSeccion.RECTANGULAR:
+        cama = cama_del_marco()
+        W_c = z.ancho_exterior + cama["sobreancho_m"]
+        V = W_c * cama["espesor_m"] * z.L_zanja
+        p = paso(
+            "F11.CAMA", codigo=CODIGO_CAMA,
+            que="Metrado de la cama de apoyo del marco",
+            formula="V = (Bc + sobreancho)·e_cama·L_zanja",
+            formula_cita_id=CITA_CAMA_MARCO,
+            sustitucion=(
+                _m("Bc", z.ancho_exterior, "m", "ancho exterior del marco"),
+                _m("sobreancho / e_cama", f"{cama['sobreancho_m']:.2f} / "
+                   f"{cama['espesor_m']:.2f}", "m",
+                   f"'{CRITERIO_CAMA_MARCO}' [N→]"),
+                _m("L_zanja", z.L_zanja, "m", "entre los bordes de los "
+                   "talones")),
+            resultado=_m("V", V, "m3", "partida especial del proyecto"),
+            veredicto=_sin_veredicto("metrado: no se contrasta"),
+            citas_textuales=(CITA_CAMA_MARCO,),
+            nota_del_proyecto=(
+                "El marco se apoya en la misma cama que el EG-2013 pide al "
+                "tubo (506.07: subbase granular de 15 cm compactada, ancho "
+                "exterior mas 60 cm), por analogia: es la que la Fase 8 ya "
+                "declara para el marco. El EG-2013 no tiene partida de cama "
+                "de un marco; se entrega en volumen para una partida "
+                "especial. " + NOTA_SIN_DESPERDICIO))
+        renglones.append(RenglonDeMetrado(
+            rubro=RUBRO_CAMA, elemento="cama de apoyo del marco",
+            partida="", descripcion=("Cama de subbase granular del marco "
+                                     "(partida especial)"),
+            unidad=UNIDAD_M3, cantidad=V, paso=p,
+            etiqueta_partida=PARTIDA_ESPECIAL,
+            desglose=(("ancho (m)", W_c), ("espesor (m)", cama["espesor_m"]),
+                      ("longitud (m)", z.L_zanja))))
+    e_r, s_r = reemplazo_bajo_el_conducto()
+    W_r = z.ancho_exterior + 2 * s_r
+    V_r = W_r * e_r * z.L_zanja
+    p = paso(
+        "F11.REEMPLAZO", codigo=CODIGO_REEMPLAZO,
+        que="Metrado del material de reemplazo bajo el conducto (estudio "
+            "de suelos)",
+        formula="V = (Bc + 2·s_r)·e_r·L_zanja",
+        formula_cita_id="EG2013.502.10",
+        sustitucion=(
+            _m("Bc", z.ancho_exterior, "m", "ancho exterior del conducto"),
+            _m("e_r", e_r, "m", f"'{DATO_ESPESOR_REEMPLAZO}' [S]"),
+            _m("s_r", s_r, "m", f"'{DATO_SOBREANCHO_REEMPLAZO}' [S]"),
+            _m("L_zanja", z.L_zanja, "m", "entre los bordes de los talones")),
+        resultado=_m("V", V_r, "m3", "partida especial del proyecto"),
+        veredicto=_sin_veredicto("metrado: no se contrasta"),
+        citas_textuales=("EG2013.502.10", "E050.38.3"),
+        nota_del_proyecto=(
+            "El estudio de suelos manda reemplazar el suelo bajo cada "
+            "alcantarilla por afirmado compactado al 95 % del Proctor "
+            "modificado, mas ancho que la obra a cada lado (mitigacion de "
+            "la licuefaccion). Va bajo la cama o el solado, a lo largo de la "
+            "zanja; bajo las zapatas de los cabezales no se mide aqui. Su "
+            "excavacion esta en el paso 11.2. " + NOTA_SIN_DESPERDICIO))
+    renglones.append(RenglonDeMetrado(
+        rubro=RUBRO_REEMPLAZO, elemento="reemplazo bajo el conducto",
+        partida="", descripcion=("Material de reemplazo bajo la alcantarilla "
+                                 "(afirmado; partida especial)"),
+        unidad=UNIDAD_M3, cantidad=V_r, paso=p,
+        etiqueta_partida=PARTIDA_ESPECIAL,
+        avisos=("reemplazo: se mide bajo el conducto, a lo largo de la "
+                "zanja; bajo las zapatas de los cabezales lo fijan los "
+                "planos",),
+        desglose=(("ancho (m)", W_r), ("espesor (m)", e_r),
+                  ("longitud (m)", z.L_zanja))))
+    return tuple(renglones)
+
+
+def renglones_revestimiento_entrada(*, proteccion_entrada, cabezal,
+                                    HW: float) -> Tuple[RenglonDeMetrado, ...]:
+    """
+    El revestimiento de la entrada que la Fase 6 enumera
+    (`ProteccionEntrada.elementos`):
+
+      * el piso (zampeado) con su uña es la LOSA DE ENTREGA del cabezal de
+        entrada con su dentellon, ya medida en concreto (paso 11.6.e): no se
+        duplica;
+      * el talud del terraplen, en dos franjas, una a cada lado, desde el
+        pie del cabezal hasta HW + resguardo, por la pendiente del talud:
+
+            V = 2·a·(HW + r)·sqrt(1 + talud²)·e
+
+    con a, e y r de 'revestimiento_talud_entrada' [A] y el talud de
+    'talud_terraplen'. Con caja de entrada no aplica: la caja reemplaza al
+    cabezal, sus aleros y su piso (`_extremos`).
+    """
+    if getattr(cabezal, "caja_entrada", None) is not None:
+        return ()
+    ent = cabezal.entrada
+    if ent.losa is None:
+        raise MetodoNoEvaluableError(
+            "revestimiento del piso de la entrada", id_punto=cabezal.id_punto,
+            procedimiento="la geometria del piso de la entrada en los planos",
+            motivo="el cabezal de entrada no tiene losa de entrega: el piso "
+                   "entre los aleros que la Fase 6 pide proteger no tiene "
+                   "dimensiones en el programa",
+            rotulo=MOTIVO_METODO_NO_EVALUABLE_METRADO)
+    rev = ca.valor(CRITERIO_REVESTIMIENTO_ENTRADA)
+    talud = ca.valor(CRITERIO_TALUD_TERRAPLEN)
+    a, e, r = (rev["ancho_franja_m"], rev["espesor_m"],
+               rev["resguardo_sobre_hw_m"])
+    altura = HW + r
+    L_incl = altura * math.sqrt(1 + talud * talud)
+    A = 2 * a * L_incl
+    V = A * e
+    p = paso(
+        "F11.REVESTIMIENTO", codigo=CODIGO_REVESTIMIENTO,
+        que="Metrado del revestimiento del talud de la entrada",
+        formula="V = 2·a·(HW + r)·sqrt(1 + talud^2)·e",
+        formula_cita_id="MC_HHD.4.1.1.3.7c#REVESTIMIENTOS",
+        sustitucion=(
+            _m("HW", HW, "m", "carga a la entrada del diseño (Fase 4)"),
+            _m("a / e / r", f"{a:.2f} / {e:.2f} / {r:.2f}", "m",
+               f"'{CRITERIO_REVESTIMIENTO_ENTRADA}' [A]"),
+            _m("talud", talud, "H:V", f"'{CRITERIO_TALUD_TERRAPLEN}'"),
+            _m("L_incl", L_incl, "m", "por la pendiente del talud, del pie "
+               "a HW + r")),
+        resultado=_m("V", V, "m3", f"{A:.3f} m2 de revestimiento "
+                     f"({proteccion_entrada.revestimiento}); partida especial"),
+        veredicto=_sin_veredicto("metrado: no se contrasta"),
+        citas_textuales=("MC_HHD.4.1.1.3.7c#PROTECCION",
+                         "MC_HHD.4.1.1.3.7c#REVESTIMIENTOS",
+                         "HDS5_3ED.5.3.1#ENTRADA"),
+        nota_del_proyecto=(
+            "La Fase 6 enumera lo que se protege en la entrada: "
+            + "; ".join(proteccion_entrada.elementos) + ". El piso es la "
+            "losa de entrega del cabezal de entrada con su dentellon, ya "
+            "medida en concreto (paso 11.6.e): no se duplica. El talud se "
+            "reviste en dos franjas, una a cada lado, desde el pie hasta el "
+            "nivel del agua de diseño mas el resguardo. El EG-2013 no tiene "
+            "partida de emboquillado; se entrega en volumen para una "
+            "partida especial. " + NOTA_SIN_DESPERDICIO))
+    return (RenglonDeMetrado(
+        rubro=RUBRO_REVESTIMIENTO, elemento="revestimiento del talud de la "
+        "entrada", partida="",
+        descripcion=(f"Revestimiento de la entrada "
+                     f"({proteccion_entrada.revestimiento}; partida "
+                     "especial)"),
+        unidad=UNIDAD_M3, cantidad=V, paso=p,
+        etiqueta_partida=PARTIDA_ESPECIAL,
+        desglose=(("area (m2)", A), ("espesor (m)", e))),)
+
+
 # ---------------------------------------------------------------------------
 # --- VE-7 lote B, B7 (VE5-MET-01; decision del consultor Fable, triaje VE-7,
-# 2026-11-20) --- LO QUE NO SE METRA, DICHO RENGLON POR RENGLON. Tres partes
-# de la obra no se miden y hasta VE-7 el cuadro las omitia en silencio: cada
-# una sale como `Bloqueo` de la fase de los metrados («no medido») con su
-# motivo, como cualquier renglon que no se pudo medir (`MetradoDelPunto`).
+# 2026-11-20) --- LO QUE NO SE METRA, DICHO RENGLON POR RENGLON. Lo que la
+# obra no mide no se omite en silencio: sale como `Bloqueo` de la fase de los
+# metrados («no medido») con su motivo, como cualquier renglon que no se pudo
+# medir (`MetradoDelPunto`). Desde el cierre C2 el relleno (502.A), la cama
+# del marco y el revestimiento de la entrada SE MIDEN (pasos 11.9 a 11.12) y
+# salen de esta lista; queda la distribucion del marco sin armar.
 # ---------------------------------------------------------------------------
-NO_MEDIDO_RELLENO = "relleno para estructuras (EG-2013 502.A)"
-NO_MEDIDO_CAMA = "cama de apoyo del conducto"
-NO_MEDIDO_EMBOQUILLADO = "revestimiento de la entrada (emboquillado)"
 NO_MEDIDO_DISTRIBUCION = ("acero de distribucion de la losa superior del "
                           "marco (9.7.3.2)")
 
 # (que se omite, que haria falta para medirlo, por que no se mide hoy)
 RENGLONES_NO_MEDIDOS: Dict[str, Tuple[str, str]] = OrderedDict((
-    (NO_MEDIDO_RELLENO, (
-        "la seccion del relleno compactado alrededor del conducto y del "
-        "trasdos de los cabezales, de los planos del expediente",
-        "el programa no tiene la seccion del relleno: la Fase 9 da el "
-        "cabezal y la 7.B la cota del conducto, no las lineas del relleno")),
-    (NO_MEDIDO_CAMA, (
-        "el espesor y el ancho de la cama del marco de la seccion tipica del "
-        "plano",
-        "la cama del marco vaciado en sitio no tiene renglon propio en el "
-        "cuadro (en una tuberia la paga la partida del tubo: nota del paso "
-        "11.1)")),
-    (NO_MEDIDO_EMBOQUILLADO, (
-        "la geometria del zampeado y del dentellon de la entrada (planos del "
-        "expediente; ficha T8-03)",
-        "la proteccion de la entrada declara la CLASE de revestimiento "
-        "('tipo_proteccion_entrada') y ninguna fuente del repositorio le da "
-        "dimensiones")),
     (NO_MEDIDO_DISTRIBUCION, (
         "el refuerzo de distribucion de AASHTO LRFD 9.7.3.2 con una barra "
         "del catalogo que lo cubra",

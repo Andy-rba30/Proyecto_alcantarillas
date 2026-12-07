@@ -327,6 +327,10 @@ DETRAS_DEL_CABEZAL = {
     "sobreancho_excavacion_estructuras_m": "M9_cabezal",
     "incremento_acero_por_despiece": "M9_cabezal",
     "clase_concreto_losa_entrega": "M9_cabezal",
+    # --- cierre C2 --- el relleno, la cama del marco y el revestimiento.
+    "relleno_estructuras_sobre_clave_m": "M9_cabezal",
+    "cama_marco": "M9_cabezal",
+    "revestimiento_talud_entrada": "M9_cabezal",
 }
 
 DE_UNA_ALTERNATIVA_NO_DE_ARCHIVO = {

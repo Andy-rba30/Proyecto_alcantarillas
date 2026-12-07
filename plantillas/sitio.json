@@ -63,5 +63,15 @@
     "valor": 21.99,
     "trazabilidad": "PLANTILLA — Reemplazar con el CBR (95 % de la MDS, 0.1 in) del material de reemplazo bajo las obras, de su ensayo de cantera (%). Da el k alto de los resortes del portico.",
     "fecha": "2026-12-06"
+  },
+  "espesor_reemplazo_bajo_alcantarilla_m": {
+    "valor": 0.6,
+    "trazabilidad": "PLANTILLA — Reemplazar con el espesor del reemplazo bajo cada alcantarilla que manda el estudio de suelos (m). Lo mide la Fase 11.",
+    "fecha": "2026-12-06"
+  },
+  "sobreancho_reemplazo_bajo_alcantarilla_m": {
+    "valor": 0.5,
+    "trazabilidad": "PLANTILLA — Reemplazar con lo que el reemplazo sobresale a cada lado de la obra, segun el estudio de suelos (m). Lo mide la Fase 11.",
+    "fecha": "2026-12-06"
   }
 }

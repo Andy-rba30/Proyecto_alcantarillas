@@ -1,0 +1,325 @@
+"""
+tests/test_cierre_c2_metrados.py
+================================
+Cierre C2 (informe de la auditoria del cierre, seccion 4.A): lo que hasta el
+cierre salia «no medido» en la Fase 11 SE MIDE --el relleno para estructuras
+(502.A), la cama del marco, el reemplazo bajo el conducto que manda el
+estudio de suelos y el revestimiento del talud de la entrada--, y el cierre
+C3: la losa de entrega y su dentellon no se cruzan.
+
+Los numeros esperados se escriben A MANO, con la regla de medicion de cada
+renglon, sobre la geometria de prueba de `tests/test_M12_metrados.py` (un
+tubo de 1.00 m de pared 0.10 m entre dos cabezales a 12 m) y un marco de
+1.50 x 0.90 m de pared 0.20 m sobre los mismos cabezales.
+"""
+
+import math
+from types import SimpleNamespace
+
+import pytest
+
+from src import criterios_adoptados as ca
+from src import datos_sitio as ds
+from src.modelos import (CriterioPendienteError, FormaSeccion,
+                         MetodoNoEvaluableError, PARTIDA_ESPECIAL,
+                         SeccionCircular, SeccionRectangular, TipoMaterial)
+from src.modulos import M12_metrados as M12
+from tests.test_M12_metrados import (D, L_MET, NF, SOLERA_E, SOLERA_S, T,
+                                     _cabezal, _material, _punto)
+
+TOL = 1e-6
+
+BC = D + 2 * T                     # 1.20 m
+R = BC / 2
+A_EXT = math.pi * BC ** 2 / 4
+X_A, X_B = 0.3 + 1.5, L_MET - 0.3 - 1.5   # bordes de los talones
+L_Z = X_B - X_A                    # 8.40 m
+E_R, S_R = 0.60, 0.50              # el reemplazo del estudio de suelos
+B_M, H_M, T_M = 1.5, 0.9, 0.20     # el marco de prueba
+BC_M = B_M + 2 * T_M               # 1.90 m
+
+
+def _cotas(**kw):
+    datos = dict(material=_material(), seccion=SeccionCircular(D=D),
+                 celdas=1, espesor=T, cabezal=_cabezal(),
+                 cota_solera_entrada=SOLERA_E, cota_solera_salida=SOLERA_S)
+    datos.update(kw)
+    return datos
+
+
+def _marco():
+    return dict(material=_material(forma=FormaSeccion.RECTANGULAR),
+                seccion=SeccionRectangular(B=B_M, H=H_M), espesor=T_M)
+
+
+def _por_rubro(renglones):
+    return {r.rubro: r for r in renglones}
+
+
+def _positiva(d0, d1, L):
+    """∫ max(0, d) con d lineal, escrita aparte de `M12.integral_positiva`."""
+    if d0 >= 0 and d1 >= 0:
+        return (d0 + d1) / 2 * L
+    if d0 <= 0 and d1 <= 0:
+        return 0.0
+    p, n = (d0, d1) if d0 > 0 else (d1, d0)
+    return p * (L * p / (p - n)) / 2
+
+
+def _segmento(h):
+    """Area de un segmento circular de altura h en el tubo exterior."""
+    return (R * R * math.acos((R - h) / R)
+            - (R - h) * math.sqrt(2 * R * h - h * h))
+
+
+# ===========================================================================
+# Los datos que el metrado lee: dos [S], el [N→] de la cama del marco
+# ===========================================================================
+
+def test_el_reemplazo_es_el_del_estudio_de_suelos():
+    assert M12.reemplazo_bajo_el_conducto() == pytest.approx((E_R, S_R),
+                                                             abs=TOL)
+    assert ds.DATOS_SITIO[M12.DATO_ESPESOR_REEMPLAZO].etiqueta == "S"
+
+
+def test_la_cama_del_marco_es_la_del_tubo_de_concreto_por_analogia():
+    cama = M12.cama_del_marco()
+    assert cama["espesor_m"] == pytest.approx(0.15, abs=TOL)
+    assert cama["sobreancho_m"] == pytest.approx(0.60, abs=TOL)
+    assert ca.CRITERIOS[M12.CRITERIO_CAMA_MARCO].etiqueta == "N->"
+
+
+def test_solo_queda_no_medida_la_distribucion_del_marco():
+    assert set(M12.RENGLONES_NO_MEDIDOS) == {M12.NO_MEDIDO_DISTRIBUCION}
+
+
+# ===========================================================================
+# La zanja que comparten la excavacion, la cama, el reemplazo y el relleno
+# ===========================================================================
+
+def test_la_zanja_del_tubo_no_cambia():
+    z = M12.zanja_del_conducto(**_cotas())
+    assert z.W == pytest.approx(BC + 0.60, abs=TOL)
+    assert z.cama == pytest.approx(0.15, abs=TOL)
+    assert z.L_zanja == pytest.approx(L_Z, abs=TOL)
+    # fondo EXTERIOR del tubo en el borde del talon de entrada
+    assert z.fondo_a == pytest.approx(SOLERA_E - T - 0.01 * X_A, abs=TOL)
+    assert z.area_exterior == pytest.approx(A_EXT, abs=TOL)
+
+
+def test_la_zanja_del_marco_se_ensancha_a_su_cama_y_baja_por_ella():
+    """Sin sobreancho declarado (s = 0): W = Bc + max(0, 0.60) y el fondo
+    de la zanja 0.15 m bajo el fondo exterior del marco."""
+    z = M12.zanja_del_conducto(**_cotas(**_marco()))
+    assert z.W == pytest.approx(BC_M + 0.60, abs=TOL)
+    assert z.cama == pytest.approx(0.15, abs=TOL)
+    assert z.cita_cama == M12.CITA_CAMA_MARCO
+    assert z.canto_exterior == pytest.approx(H_M + 2 * T_M, abs=TOL)
+
+
+def test_el_area_del_conducto_bajo_un_plano():
+    sec = SeccionCircular(D=D)
+    assert M12.area_del_conducto_bajo(sec, T, 1, 0.3) == pytest.approx(
+        _segmento(0.3), abs=TOL)
+    assert M12.area_del_conducto_bajo(sec, T, 1, 5.0) == pytest.approx(
+        A_EXT, abs=TOL)
+    assert M12.area_del_conducto_bajo(sec, T, 1, -1.0) == pytest.approx(
+        0.0, abs=TOL)
+    marco = SeccionRectangular(B=B_M, H=H_M)
+    assert M12.area_del_conducto_bajo(marco, T_M, 1, 0.5) == pytest.approx(
+        BC_M * 0.5, abs=TOL)
+
+
+# ===========================================================================
+# Cama del marco y reemplazo (11.10, 11.11)
+# ===========================================================================
+
+def test_en_el_tubo_solo_el_reemplazo():
+    """La cama del tubo la paga su partida (paso 11.1): solo el reemplazo,
+    (Bc + 2·0.50)·0.60·L_zanja."""
+    r = _por_rubro(M12.renglones_cama_y_reemplazo(**_cotas()))
+    assert set(r) == {"reemplazo"}
+    esperado = (BC + 2 * S_R) * E_R * L_Z
+    assert r["reemplazo"].cantidad == pytest.approx(esperado, abs=TOL)
+    assert r["reemplazo"].etiqueta_partida == PARTIDA_ESPECIAL
+    assert r["reemplazo"].paso.fundamento_id == "F11.REEMPLAZO"
+
+
+def test_en_el_marco_la_cama_y_el_reemplazo():
+    r = _por_rubro(M12.renglones_cama_y_reemplazo(**_cotas(**_marco())))
+    assert r["cama del marco"].cantidad == pytest.approx(
+        (BC_M + 0.60) * 0.15 * L_Z, abs=TOL)
+    assert r["reemplazo"].cantidad == pytest.approx(
+        (BC_M + 2 * S_R) * E_R * L_Z, abs=TOL)
+    assert r["cama del marco"].paso.fundamento_id == "F11.CAMA"
+
+
+def test_la_excavacion_del_reemplazo_a_mano():
+    """
+    El fondo de la zanja del tubo baja 0.15 bajo el fondo exterior; su
+    profundidad d(x) = 0.35 - (1/12 - 0.01)·x (`test_zanja_del_conducto_a_
+    mano`). El reemplazo se excava de d a d + 0.60 con su ancho, Bc + 1.00:
+        V = W_r·[∫max(0, d + 0.60) - ∫max(0, d)]
+    y bajo agua lo mismo con d - NF.
+    """
+    p = 1 / 12 - 0.01
+    d_a, d_b = 0.35 - p * X_A, 0.35 - p * X_B
+    W_r = BC + 2 * S_R
+    V = W_r * (_positiva(d_a + E_R, d_b + E_R, L_Z) - _positiva(d_a, d_b, L_Z))
+    V_agua = W_r * (_positiva(d_a + E_R - NF, d_b + E_R - NF, L_Z)
+                    - _positiva(d_a - NF, d_b - NF, L_Z))
+    r = {x.elemento: x for x in M12.renglones_excavacion(
+        punto=_punto(), **_cotas())}
+    seco = r["reemplazo bajo el conducto, en seco"]
+    agua = r["reemplazo bajo el conducto, bajo agua (bajo el nivel "
+             "freatico)"]
+    assert seco.cantidad == pytest.approx(V - V_agua, abs=TOL)
+    assert agua.cantidad == pytest.approx(V_agua, abs=TOL)
+    assert (seco.partida, agua.partida) == ("501.C", "501.D")
+
+
+# ===========================================================================
+# Relleno para estructuras (11.9, 502.A)
+# ===========================================================================
+
+def _relleno(h_s=0.30, subrasante=103.0, **kw):
+    cab = _cabezal()
+    cab.entrada.cota_coronacion = 99.0 + 0.4 + 2.0
+    cab.salida.cota_coronacion = 98.0 + 0.4 + 2.0
+    ca.establecer_valor_dinamico(M12.CRITERIO_RELLENO_SOBRE_CLAVE, h_s)
+    try:
+        return M12.renglones_relleno_estructuras(
+            punto=_punto(cota_subrasante=subrasante),
+            **_cotas(cabezal=cab, **kw))
+    finally:
+        ca.quitar_valor_dinamico(M12.CRITERIO_RELLENO_SOBRE_CLAVE)
+
+
+def test_sin_declarar_la_linea_sobre_la_clave_el_relleno_se_detiene():
+    with pytest.raises(CriterioPendienteError):
+        M12.renglones_relleno_estructuras(
+            punto=_punto(cota_subrasante=103.0), **_cotas())
+
+
+def test_relleno_del_tubo_a_mano():
+    """
+    Con la subrasante alta, el tope es la clave exterior + 0.30 en toda la
+    zanja, y el relleno sube del fondo exterior una altura constante,
+    Bc + 0.30 = 1.50 m (el terreno queda siempre debajo):
+        zanja = W·1.50·L_zanja - A_ext·L_zanja
+    Cabezal de entrada (sin aleros, pie 100.0, talon 1.5, sin sobreancho):
+        excavacion  3.0·1.8·1.0 = 5.40
+        estructura  zapata 3.0·0.4·1.8 + fuste 1.8·0.3·0.6
+                    + segmento del tubo bajo el pie · talon
+        trasdos     1.5·(1.8·(101.4 - 100.0) - (A_ext - segmento))
+    El fondo exterior en el borde del talon es 99.80 - 0.01·1.8.
+    """
+    r = _relleno()
+    (renglon,) = r
+    partes = dict(renglon.desglose)
+    zanja = (BC + 0.60) * (BC + 0.30) * L_Z - A_EXT * L_Z
+    assert partes["zanja y prisma del conducto"] == pytest.approx(zanja,
+                                                                  abs=TOL)
+    bajo = _segmento(100.0 - (SOLERA_E - T - 0.01 * X_A))
+    cim = 5.40 - (3.0 * 0.4 * 1.8 + 1.8 * 0.3 * 0.6 + bajo * 1.5)
+    assert partes["cimientos del cabezal de entrada"] == pytest.approx(
+        cim, abs=TOL)
+    tras = 1.5 * (1.8 * (101.4 - 100.0) - (A_EXT - bajo))
+    assert partes["trasdos del cabezal de entrada"] == pytest.approx(
+        tras, abs=TOL)
+    assert renglon.cantidad == pytest.approx(sum(partes.values()), abs=TOL)
+    assert (renglon.partida, renglon.unidad) == ("502.A", "m3")
+    assert renglon.paso.fundamento_id == "F11.RELLENO"
+
+
+def test_la_subrasante_corta_el_prisma_y_nunca_baja_de_la_clave():
+    """Con la subrasante a 101.1 msnm el tope es min(clave + 0.30, 101.1),
+    que corta el prisma; con h_s = 0 el tope es la clave misma."""
+    alto = dict(_relleno()[0].desglose)["zanja y prisma del conducto"]
+    cortado = dict(_relleno(subrasante=101.1)[0].desglose)[
+        "zanja y prisma del conducto"]
+    assert cortado < alto
+    a_ras = dict(_relleno(h_s=0.0)[0].desglose)["zanja y prisma del conducto"]
+    assert a_ras == pytest.approx(
+        (BC + 0.60) * BC * L_Z - A_EXT * L_Z, abs=TOL)
+
+
+def test_la_integral_lineal_a_trozos_es_exacta():
+    """max(x, 1 - x) en [0, 1]: dos trapecios que se cortan en 0.5, 0.75."""
+    f = lambda x: max(x, 1 - x)   # noqa: E731
+    assert M12._integral_lineal_a_trozos(
+        f, ((0.0, 1.0), (1.0, 0.0)), 1.0) == pytest.approx(0.75, abs=TOL)
+
+
+# ===========================================================================
+# Revestimiento del talud de la entrada (11.12)
+# ===========================================================================
+
+PROTECCION = SimpleNamespace(revestimiento="emboquillado de piedra",
+                             elementos=("piso entre aleros",
+                                        "talud del terraplen"))
+REV = {"ancho_franja_m": 1.0, "espesor_m": 0.20,
+       "resguardo_sobre_hw_m": 0.30}
+
+
+def _revestimiento(cabezal=None, HW=1.2):
+    ca.establecer_valor_dinamico(M12.CRITERIO_REVESTIMIENTO_ENTRADA, REV)
+    try:
+        return M12.renglones_revestimiento_entrada(
+            proteccion_entrada=PROTECCION, cabezal=cabezal or _cabezal(),
+            HW=HW)
+    finally:
+        ca.quitar_valor_dinamico(M12.CRITERIO_REVESTIMIENTO_ENTRADA)
+
+
+def test_revestimiento_a_mano():
+    """V = 2·a·(HW + r)·sqrt(1 + talud²)·e, el piso es la losa (11.6)."""
+    talud = ca.valor(M12.CRITERIO_TALUD_TERRAPLEN)
+    (r,) = _revestimiento()
+    esperado = 2 * 1.0 * (1.2 + 0.30) * math.sqrt(1 + talud ** 2) * 0.20
+    assert r.cantidad == pytest.approx(esperado, abs=TOL)
+    assert r.etiqueta_partida == PARTIDA_ESPECIAL
+    assert r.paso.fundamento_id == "F11.REVESTIMIENTO"
+
+
+def test_con_caja_de_entrada_no_hay_revestimiento():
+    cab = _cabezal()
+    cab.caja_entrada = SimpleNamespace()
+    assert _revestimiento(cabezal=cab) == ()
+
+
+def test_sin_losa_de_entrega_el_piso_no_tiene_dimensiones():
+    cab = _cabezal()
+    cab.entrada.losa = None
+    with pytest.raises(MetodoNoEvaluableError):
+        _revestimiento(cabezal=cab)
+
+
+def test_sin_declarar_el_revestimiento_se_detiene():
+    with pytest.raises(CriterioPendienteError):
+        M12.renglones_revestimiento_entrada(
+            proteccion_entrada=PROTECCION, cabezal=_cabezal(), HW=1.2)
+
+
+# ===========================================================================
+# Cierre C3: la losa de entrega y el dentellon no se cruzan
+# ===========================================================================
+
+def test_la_losa_y_el_dentellon_se_suman_sin_descuento():
+    """
+    El dentellon se mide desde el terreno, que es la cara inferior de la
+    losa (convencion H3 de la Fase 9): V = e·A_losa + b_d·h_d·ancho, sin
+    restar b_d·e·ancho. Restarlo dejaria el dentellon de 0.80 m en 0.50 m,
+    bajo el minimo de la Lamina Nº 04.
+    """
+    ca.establecer_valor_dinamico(M12.CRITERIO_CLASE_LOSA, "E")
+    try:
+        renglones = M12.renglones_losa_entrega(cabezal=_cabezal())
+    finally:
+        ca.quitar_valor_dinamico(M12.CRITERIO_CLASE_LOSA)
+    entrada = next(r for r in renglones if "entrada" in r.elemento)
+    # entrada sin aleros: ancho 1.8 en toda la losa de 1.5 m
+    esperado = 0.30 * 1.8 * 1.5 + 0.40 * 0.80 * 1.8
+    assert entrada.cantidad == pytest.approx(esperado, abs=TOL)
+    assert M12.NOTA_LOSA_Y_DENTELLON_SIN_CRUCE in \
+        entrada.paso.nota_del_proyecto

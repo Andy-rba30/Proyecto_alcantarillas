@@ -1,0 +1,3 @@
+id,progresiva_km,familia,Q_m3s,area_ha,S_cauce,cota_terreno,cota_rasante,cota_subrasante,cbr_subrasante,esviaje_grados,ancho_plataforma,cota_fondo_receptor,Q_receptor_m3s,cota_TW,sucs_fundacion,NF_profundidad_m,cota_fondo_entrada,cota_coronacion_canal
+0+200,0+200,A,,1.1156,0.00400,11.990,14.000,13.375,21.99,0.0,25.75,11.899,,12.182,SP,1.4,11.990,
+1+100,1+100,A,,32.2969,0.00365,11.700,13.700,13.075,21.99,0.0,13.20,11.180,,11.728,SP,1.4,11.300,
