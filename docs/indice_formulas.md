@@ -7,7 +7,7 @@
 > Si difieren, lo que hay que corregir es el cálculo o el registro, no
 > este archivo.
 >
-> **Sello.** Fecha de generación: 2026-12-06 · Commit del árbol de origen: `5114bad` · Suite: 9781 passed, 32 skipped
+> **Sello.** Fecha de generación: 2026-12-07 · Commit del árbol de origen: `2edd7df` · Suite: 9520 passed, 33 skipped (suite rapida -m 'not lento', NORMAS_DIR si)
 >
 > **Qué es una fila.** Una fórmula distinta que la corrida evaluó:
 > fase, módulo emisor (derivado del AST de `src/modulos/`, no de una
@@ -173,7 +173,7 @@ proyecto, y las dos de VE-7 no son un diseño válido.
   - A-08: Fase 11 - Metrados y compatibilidad rasante (M12) → metrado de relleno para estructuras (EG-2013 502.A): no medido (`TipoDeBloqueo.METODO_NO_EVALUABLE`).
   - A-08: Fase 11 - Metrados y compatibilidad rasante (M12) → metrado de revestimiento de la entrada (emboquillado): no medido (`TipoDeBloqueo.METODO_NO_EVALUABLE`).
 
-Pasos emitidos: **8421** · fórmulas distintas: **1963** · de 164 fundamentos: con paso **155**, por elección **6**, por el bloque fijo de umbrales **1**, sin ninguna puerta **2**.
+Pasos emitidos: **8421** · fórmulas distintas: **1963** · de 172 fundamentos: con paso **155**, por elección **6**, por el bloque fijo de umbrales **1**, sin ninguna puerta **10**.
 
 ## 2. Índice
 
@@ -2188,6 +2188,14 @@ es lo que impide leer el índice como cobertura.
 
 | Fundamento | Fase | Paso | Módulo emisor |
 |---|---|---|---|
+| `F11.CANAL` | Fase 11 - Entregables | Metrado del canal excavado de entrada o de salida: volumen de corte, su disposicion en el DME y, si va revestido, la longitud de canal revestido | `M12_metrados` |
 | `F6.TW_ALTO` | Fase 6 - Proteccion de entrada y salida | Proteccion aguas abajo con el tirante del receptor alto: atenuacion de la velocidad por la Figura 10.3 de HEC-14 y piedra por la Ec. (10.6) | `M6_proteccion` |
+| `F7K.BORDE_LIBRE` | Fase 7 - Compatibilidad geometrica | Canal excavado: el terreno contiene el tirante normal mas el borde libre desde la boca hasta el empalme con el terreno | `MC_canales` |
+| `F7K.EMPALME` | Fase 7 - Compatibilidad geometrica | Canal excavado: su fondo en la boca frente a la cota de fondo de la obra en ese extremo | `MC_canales` |
+| `F7K.LLEGADA` | Fase 7 - Compatibilidad geometrica | Canal de entrada: el regimen con que el agua llega a la boca y la profundidad de la entrada bajo el terreno | `MC_canales` |
+| `F7K.NIVEL_SALIDA` | Fase 7 - Compatibilidad geometrica | Canal de salida: el nivel del agua que impone en la boca de salida frente al TW con que se diseño la obra | `MC_canales` |
+| `F7K.TALUD` | Fase 7 - Compatibilidad geometrica | Canal excavado: talud de corte frente al valor referencial de la Tabla 304.10 del DG-2018 para su material y su altura | `MC_canales` |
+| `F7K.TIRANTES` | Fase 7 - Compatibilidad geometrica | Canal excavado de entrada o de salida: tirante normal por Manning y tirante critico con el caudal de diseño de la obra, velocidad y regimen | `MC_canales` |
+| `F7K.VELOCIDAD` | Fase 7 - Compatibilidad geometrica | Canal excavado: revestimiento y velocidad frente a la admisible del terreno (Tabla Nº 11) o del concreto (Tabla Nº 33) | `MC_canales` |
 | `FH.C_SUBAREAS` | Fase 1-bis - Hidrologia: caudal de diseño | Coeficiente de escorrentia de una cuenca con subareas de distinto coeficiente, ponderado por area | `MH_hidrologia` |
 
