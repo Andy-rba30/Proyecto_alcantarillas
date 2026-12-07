@@ -176,6 +176,7 @@ M12: Any = _ModuloPerezoso(_cargar_m12)             # --- VE-5 met ---
 # --- VE-5 (lote catlic) --- la Fase 0-bis: licuefaccion declarada del EMS.
 from src.modulos import ML_licuefaccion as ML
 from src.modulos.M1_clasificacion import clasificar, exigir_alcance
+from src.modulos import M2_material as M2              # --- cierre C1 ---
 from src.modulos.M2_material import (CRITERIO_BUSQUEDA_ALTERNATIVAS,
                                      CRITERIO_N_BARRILES_MAX,
                                      busqueda_activa,
@@ -1103,6 +1104,21 @@ CLAVES_EXTERNAS += (CLAVE_EMBOCADURA_DEL_PUNTO,)
 CLAVES_TEXTO += (CLAVE_EMBOCADURA_DEL_PUNTO,)
 EXTERNOS_CON_VIA_ALTERNA += (CLAVE_N_BARRILES_DEL_PUNTO,
                              CLAVE_EMBOCADURA_DEL_PUNTO)
+# --- cierre C1 --- La serie de marcos de la obra: un objeto
+# {"serie": [[B, H], ...], "motivo": "..."}, con el motivo obligatorio; un
+# solo par es una seccion declarada. Gana sobre
+# 'secciones_cajon_normalizadas' SOLO en esa obra (M2, `catalogo_de_la_obra`)
+# y la memoria dice que la seccion es «declarada por la obra», con el
+# motivo. Las tres familias: en la A y la B exige el marco declarado
+# (`conducto_marco_del_punto` = true), porque una serie de marcos en una obra
+# de tubos no se aplicaria. Opcional: sin ella rige la serie del proyecto.
+CLAVE_SECCIONES_DEL_PUNTO = M2.DATO_SECCIONES_CAJON_DE_LA_OBRA
+CAMPOS_SECCIONES_DEL_PUNTO: Tuple[str, ...] = ("serie", "motivo")
+CLAVES_EXTERNAS += (CLAVE_SECCIONES_DEL_PUNTO,)
+CLAVES_OBJETO += (CLAVE_SECCIONES_DEL_PUNTO,)
+EXTERNOS_CON_VIA_ALTERNA += (CLAVE_SECCIONES_DEL_PUNTO,)
+FAMILIAS_QUE_USAN[CLAVE_SECCIONES_DEL_PUNTO] = (Familia.A, Familia.B,
+                                                Familia.C)
 # --- VE-5 (lote m45, item 18; fichas EXT-2-01 y T3-05) --- V6: SI EL CAUCE
 # DEL PUNTO ARRASTRA palizada, troncos o material de cauce. El Manual (num.
 # 4.1.1.3.4 a), pag. impresa 72, PDF 75; cita MC_HHD.4.1.1.3.4a#MULTIPLES)
@@ -1456,6 +1472,8 @@ def _dato_externo(clave: str, bruto: Any, origen: str) -> DatoDeclarado:
         return _canto_de_la_obra_externo(bruto, origen)
     if clave == CLAVE_N_BARRILES_DEL_PUNTO:
         return _barriles_de_la_obra_externo(bruto, origen)
+    if clave == CLAVE_SECCIONES_DEL_PUNTO:
+        return _secciones_de_la_obra_externo(bruto, origen)
     if clave == CLAVE_EMBOCADURA_DEL_PUNTO:
         return _embocadura_de_la_obra_externo(bruto, origen)
     if clave == CLAVE_ESTABILIDAD_GLOBAL_DECLARADA:
@@ -1510,6 +1528,52 @@ def _canto_de_la_obra_externo(bruto: Any, origen: str) -> DatoDeclarado:
                    f"banda del criterio '{CRITERIO_ESPESOR_PARED_CAJON}': "
                    f"{exc}; origen: {origen}") from exc
     return dato
+
+
+def _secciones_de_la_obra_externo(bruto: Any,
+                                  origen: str) -> DatoDeclarado:
+    """
+    --- cierre C1 --- La serie de marcos de la obra
+    (`secciones_cajon_del_punto`): un objeto con `serie` --pares (B, H) en
+    metros, positivos y sin repetidos, con la MISMA guardia que el criterio
+    del proyecto (`M2.pares_de_cajon`)-- y `motivo`, texto no vacio: una
+    seccion que no es la menor de la serie del proyecto se adopta por una
+    razon, y la memoria la tiene que poder decir. Viaja normalizada:
+    {"serie": ((B, H), ...), "motivo": "..."}.
+    """
+    clave = CLAVE_SECCIONES_DEL_PUNTO
+    if not isinstance(bruto, dict) or set(bruto) - set(
+            CAMPOS_SECCIONES_DEL_PUNTO):
+        raise DatoInvalidoError(
+            clave, valor=bruto,
+            motivo='se espera un objeto {"serie": [[B, H], ...], "motivo": '
+                   '"..."} sin otros campos; origen: ' + origen)
+    if "serie" not in bruto:
+        raise DatoInvalidoError(
+            clave, valor=bruto,
+            motivo=f"falta el campo 'serie' (pares [B, H] del marco de la "
+                   f"obra); origen: {origen}")
+    motivo = bruto.get("motivo")
+    if not isinstance(motivo, str) or not motivo.strip():
+        raise DatoInvalidoError(
+            clave, valor=bruto,
+            motivo=f"falta el campo 'motivo', o esta vacio: la obra que no "
+                   f"usa la serie del proyecto tiene que decir por que, y la "
+                   f"memoria lo imprime; origen: {origen}")
+    if isinstance(bruto["serie"], (str, bytes)):
+        raise DatoInvalidoError(
+            clave, valor=bruto["serie"],
+            motivo=f"'serie' tiene que ser una lista de pares [B, H]; "
+                   f"origen: {origen}")
+    try:
+        serie = M2.pares_de_cajon(bruto["serie"], clave)
+    except DatoInvalidoError as exc:
+        raise DatoInvalidoError(
+            clave, valor=bruto["serie"],
+            motivo=f"{exc.motivo}; origen: {origen}") from exc
+    return DatoDeclarado(nombre=clave,
+                         valor={"serie": serie, "motivo": motivo.strip()},
+                         origen=origen)
 
 
 def _barriles_de_la_obra_externo(bruto: Any, origen: str) -> DatoDeclarado:
@@ -6164,7 +6228,31 @@ def opciones_de_la_obra(punto: PuntoCritico,
         via_de_entrada_confina_embalse=externos.valor(
             punto.id, CLAVE_VIA_CONFINA_EMBALSE),
         caja_entrada=_caja_de_la_obra(punto, de_la_familia, embocadura),
+        **_serie_de_la_obra(punto, de_la_familia(CLAVE_SECCIONES_DEL_PUNTO),
+                            marco),
     )
+
+
+def _serie_de_la_obra(punto: PuntoCritico, declarada: Optional[Any],
+                      marco: Optional[Any]) -> dict:
+    """
+    --- cierre C1 --- La serie de marcos de la obra para `OpcionesDeObra`.
+    En las Familias A y B exige el marco declarado
+    (`conducto_marco_del_punto` = true): sin el, la obra prueba tubos y la
+    serie no se aplicaria a nada, que es un dato que no se usa y que la
+    memoria no podria explicar. `DatoInvalidoError` con el campo.
+    """
+    if declarada is None:
+        return {}
+    if punto.familia is not Familia.C and marco is not True:
+        raise DatoInvalidoError(
+            CLAVE_SECCIONES_DEL_PUNTO, valor=declarada, id_punto=punto.id,
+            motivo=f"la obra declara una serie de MARCOS y es de la Familia "
+                   f"{punto.familia.value} sin '{CLAVE_CONDUCTO_MARCO}' = "
+                   "true: con tubos la serie no se aplica. Declarar el "
+                   "marco o quitar la serie")
+    return {"secciones_cajon": declarada["serie"],
+            "motivo_secciones_cajon": declarada["motivo"]}
 
 
 def _caja_de_la_obra(punto: PuntoCritico, de_la_familia,
@@ -6217,6 +6305,14 @@ def _avisar_opciones_de_la_obra(informe: InformePunto,
             f"{punto.id}: espesor de pared del marco declarado por punto "
             f"('{CLAVE_ESPESOR_PARED_DEL_PUNTO}' = "
             f"{opciones.espesor_pared_cajon_m:.2f} m)")
+    if opciones.secciones_cajon is not None:
+        avisos.append(
+            f"{punto.id}: la obra declara su serie de marcos "
+            f"('{CLAVE_SECCIONES_DEL_PUNTO}' = "
+            + " ; ".join(f"{B:.2f} x {H:.2f}"
+                         for B, H in opciones.secciones_cajon)
+            + f"), en lugar de la serie del proyecto: "
+            f"{opciones.motivo_secciones_cajon}")
     if opciones.n_barriles is not None:
         avisos.append(
             f"{punto.id}: la obra declara sus barriles "

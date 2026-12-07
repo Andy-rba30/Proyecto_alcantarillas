@@ -494,6 +494,13 @@ class OpcionesDeObra:
       glorieta) que confina el embalse: V4 se mide contra su subrasante,
       con tope en la del cruce (`M5.subrasante_de_v4`). None o False: V4
       nunca se relaja por el perfil.
+    - `secciones_cajon` y `motivo_secciones_cajon` (cierre C1): la serie de
+      pares (B, H) del marco que la OBRA declara
+      (`secciones_cajon_del_punto`), con su motivo obligatorio; un solo par
+      es una seccion declarada. Gana sobre 'secciones_cajon_normalizadas'
+      solo en esa obra (`M2.catalogo_de_la_obra`). La verificacion es la
+      misma: si la serie no cumple, la obra no cae a la del proyecto.
+      None: rige el criterio.
     """
 
     conducto_marco: Optional[bool] = None
@@ -507,6 +514,8 @@ class OpcionesDeObra:
     losa_portante: Optional[bool] = None
     caja_entrada: Optional[CajaEntrada] = None
     via_de_entrada_confina_embalse: Optional[bool] = None
+    secciones_cajon: Optional[Tuple[Tuple[float, float], ...]] = None
+    motivo_secciones_cajon: Optional[str] = None
 
     @property
     def declaradas(self) -> Tuple[str, ...]:

@@ -260,7 +260,10 @@ def _filas_combinacion_adoptada(informe: Any) -> Tuple[str, ...]:
                _td(f"{_esc(resultado.seccion.etiqueta())} (interior) "
                    f"&mdash; dimension maxima de CATALOGO adoptada: "
                    f"{_num(material.D_max, FMT_2)} m &mdash; "
-                   f"{_esc(material.D_max_de_catalogo)}")]),
+                   f"{_esc(material.D_max_de_catalogo)}"
+                   # --- cierre C1 --- la seccion que declara la obra.
+                   + (f" &mdash; <b>{_esc(_M2.texto_de_la_serie_declarada(material.secciones_cajon, material.motivo_secciones_cajon))}</b>"
+                      if material.secciones_cajon else ""))]),
         # Q y S son los del DISEÑO, no los de la columna del CSV: la Familia B
         # y la C traen su propio caudal (Sec. 2.3) y el punto que no sigue el
         # cauce declara su pendiente. La S iba SIN imprimir y la memoria

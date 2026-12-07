@@ -1380,6 +1380,30 @@ _EXTERNOS: Dict[str, _Externo] = {
         nota="Campo `OpcionesDeObra.embocadura` del punto; la traducen "
              "`M2.EMBOCADURAS_DEL_TUBO` y `M2.EMBOCADURAS_DEL_MARCO`",
     ),
+    "secciones_cajon_del_punto": _Externo(
+        concepto="La serie (o la seccion, con un solo par) de marcos de ESA "
+                 "obra, con su motivo: gana sobre 'secciones_cajon_normalizadas'"
+                 " solo en esa obra, para la que el proyectista fija otra "
+                 "seccion que la menor de la serie del proyecto (margen de "
+                 "nivel, relleno sobre la losa, camara de limpieza). La "
+                 "verificacion es la misma; si la serie no cumple, la obra no "
+                 "cae a la del proyecto. Objeto, opcional",
+        unidad="objeto (pares [B, H] en m, texto)",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, punto a punto, con el motivo que "
+                        "la memoria imprime",
+            dominio="serie: pares [B, H] en m, los dos > 0 y sin repetidos; "
+                    "motivo: texto no vacio; en las Familias A y B, con "
+                    "conducto_marco_del_punto = true",
+        ),
+        criterio_destino="secciones_cajon_normalizadas",
+        fase_declarada=_FASE_DE_MODULO["M2_material"],
+        nota="Campos `OpcionesDeObra.secciones_cajon` y "
+             "`motivo_secciones_cajon` del punto, validados en la carga con "
+             "la guardia del criterio (`M2.pares_de_cajon`); el marco los "
+             "lleva en `Material.secciones_cajon` y los lee "
+             "`M2.progresion_de_cajon`",
+    ),
     "espesor_pared_cajon_del_punto_m": _Externo(
         concepto="Canto del marco de ESA obra, m: gana sobre el criterio "
                  "'espesor_pared_cajon' en esa obra, para que el marco grande "

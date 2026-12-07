@@ -170,6 +170,7 @@ si no se declara:
 | `espesor_pared_cajon_del_punto_m` | no | número | — | las tres | el programa la resuelve por otra vía |
 | `n_barriles_del_punto` | no | número | — | las tres | el programa la resuelve por otra vía |
 | `embocadura_conducto_del_punto` | no | texto | — | las tres | el programa la resuelve por otra vía |
+| `secciones_cajon_del_punto` | no | objeto | — | A, B, C | el programa la resuelve por otra vía |
 | `arrastre_de_solidos` | no | booleano | — | las tres | es opcional: sin ella no se afirma nada |
 <!-- fin: externos -->
 
@@ -599,7 +600,7 @@ corrida usó, no el estado del proceso al exportar.
   por punto, con estas columnas (`M11.COLUMNAS_RESUMEN_CSV`):
 
   <!-- generado: csv_resumen -->
-`id`, `progresiva`, `familia`, `TR_anios`, `tipo_hidraulico`, `material`, `norma_producto`, `seccion`, `V_erosion_ms`, `V_sedimentacion_ms`, `y_sobre_D`, `HW_m`, `control_gobernante`, `proteccion_d50_m`, `proteccion_espesor_m`, `proteccion_longitud_m`, `tipo_cabezal`
+`id`, `progresiva`, `familia`, `TR_anios`, `tipo_hidraulico`, `material`, `norma_producto`, `seccion`, `V_erosion_ms`, `V_sedimentacion_ms`, `y_sobre_D`, `HW_m`, `control_gobernante`, `proteccion_d50_m`, `proteccion_espesor_m`, `proteccion_longitud_m`, `tipo_cabezal`, `origen_seccion`
 <!-- fin: csv_resumen -->
 
 - **Sesión.** La escribe la ventana (`python -m gui.app`, botón «Guardar
