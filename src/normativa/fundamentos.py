@@ -489,6 +489,42 @@ PERFIL = _fundamento(
 )
 
 
+# --- hidraulica-envolvente (2026-12-07) --- el paso 4.3e: las dos cargas de
+# control de salida y la mayor, con el criterio 'metodo_control_salida' =
+# envolvente.
+ENVOLVENTE = _fundamento(
+    id="F4.ENVOLVENTE",
+    fase=F4,
+    que_paso=("Carga de control de salida por los dos metodos que HY-8 "
+              "ofrece --la aproximacion h_o y el perfil de la lamina-- y "
+              "adopcion de la mayor (envolvente)"),
+    por_que=(
+        "Para el control de salida la fuente describe dos caminos y no elige "
+        "entre ellos: repetir la solucion del nomograma con el barril lleno "
+        "y la aproximacion h_o, o calcular el perfil de la lamina en el "
+        "barril. La aproximacion es rapida pero es una aproximacion: con la "
+        "carga bajo 1.2D la fuente pide comprobarla con el remanso, y su "
+        "propio procedimiento manual se declara exacto solo dentro de un "
+        "diez por ciento en la carga. Y los dos caminos pueden separarse "
+        "mas que eso, en uno u otro sentido: donde la "
+        "aproximacion supone el barril lleno y no lo esta pide de mas, y "
+        "donde el remanso sube mas de lo que (d_c + D)/2 supone pide de "
+        "menos. La envolvente no apuesta por ninguno: calcula los dos, "
+        "adopta el que pide mas carga --que es el lado de la inundacion, el "
+        "que V4 y V5 juzgan-- y deja impresa la otra cifra y la diferencia, "
+        "para que el diseño no dependa de una aproximacion sin contraste."),
+    verbo=Verbo.DEFINE,
+    citas=("HDS5_3ED.3.5.3#OPCIONES", "HDS5_3ED.3.3.3#HO_1_2D",
+           "HDS5_3ED.3.1.1#PRECISION"),
+    que_pasa_si_no_se_hace=(
+        "La carga de salida seria la de un solo metodo sin contraste: con la "
+        "aproximacion sola, un punto con el barril parcialmente lleno podria "
+        "quedar por debajo de lo que el remanso pide; con el perfil solo, el "
+        "diseño dependeria de un calculo que el revisor no puede rehacer a "
+        "mano con el nomograma."),
+)
+
+
 RESALTO = _fundamento(
     id="F4.RESALTO",
     fase=F4,

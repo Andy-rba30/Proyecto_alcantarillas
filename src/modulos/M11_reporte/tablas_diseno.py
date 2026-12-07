@@ -432,6 +432,23 @@ def _tabla_diseno_con_perfil(hidraulica: Any, filas: List[str]) -> str:
                      f"aproximacion (HW<sub>aprox</sub> = "
                      f"{_num(perfil.HW_aproximado_m)} m) no compite"
                      + ("" if gobierna_salida else "; gobierna la entrada"))
+        elif perfil.es_envolvente:
+            # --- hidraulica-envolvente --- las dos cargas y la mayor (paso
+            # 4.3e). Se dice, no se decide: todo sale del `PerfilLamina`.
+            def _hw(v):
+                return "no da carga" if v is None else f"{_num(v)} m"
+            rige = perfil.rige_en_envolvente
+            dif = perfil.diferencia_envolvente
+            papel = (" &mdash; <b>envolvente</b> (criterio "
+                     "<code>metodo_control_salida</code> = "
+                     f"{_esc(perfil.metodo)}, paso 4.3e): aproximacion "
+                     f"{_hw(perfil.HW_por_aproximacion_m)}, perfil "
+                     f"{_hw(perfil.HW_por_perfil_m)}; "
+                     + ("ninguno da carga de salida" if rige is None else
+                        f"rige {_esc(rige)}"
+                        + ("" if dif is None else
+                           f" ({_num(dif * 100, FMT_2)} % sobre el otro)"))  # literal-ok: 100 convierte la fraccion a porcentaje de presentacion
+                     + ("" if gobierna_salida else "; gobierna la entrada"))
         elif perfil.sustituye_aproximacion and gobierna_salida:
             papel = (" &mdash; <b>sustituye</b> a la aproximacion "
                      f"(HW<sub>aprox</sub> = {_num(perfil.HW_aproximado_m)} m, "

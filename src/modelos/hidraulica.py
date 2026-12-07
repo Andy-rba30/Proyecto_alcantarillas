@@ -15,6 +15,7 @@ from enum import Enum
 from typing import TYPE_CHECKING, Optional, Tuple
 
 from src.modelos.base import ControlGobernante, RegimenBarril
+from src.tolerancias import TOL_UMBRAL_NORMATIVO
 
 if TYPE_CHECKING:  # solo anotaciones (cadenas con `from __future__`)
     from src.modelos.base import RegimenEntrada, TipoDePerfil
@@ -361,7 +362,15 @@ class ControlSalida:
 # reglas de E-A-- o calcular el perfil de la lamina en el barril.
 METODO_SALIDA_APROXIMACION = "aproximacion_hds5"
 METODO_SALIDA_PERFIL = "perfil_hy8"
-METODOS_CONTROL_SALIDA = (METODO_SALIDA_APROXIMACION, METODO_SALIDA_PERFIL)
+# --- hidraulica-envolvente (2026-12-07) --- EL TERCER VALOR: las dos cargas
+# de salida, cada una con sus reglas (`PerfilLamina.HW_por_aproximacion_m` y
+# `PerfilLamina.HW_por_perfil_m`), y la MAYOR. No es una tercera opcion de
+# HY-8: es no elegir entre las dos que la fuente ofrece sin preferir ninguna
+# (num. 3.5.3) y quedarse del lado de la inundacion, con la diferencia
+# impresa (paso 4.3e).
+METODO_SALIDA_ENVOLVENTE = "envolvente"
+METODOS_CONTROL_SALIDA = (METODO_SALIDA_APROXIMACION, METODO_SALIDA_PERFIL,
+                          METODO_SALIDA_ENVOLVENTE)
 
 
 @dataclass(frozen=True)
@@ -466,9 +475,24 @@ class PerfilLamina:
             imprime en esos puntos (corrida del autor, A-01, A-02 y B-01:
             `docs/validacion_hy8.md`); no impone carga si no es positiva.
 
+        `METODO_SALIDA_ENVOLVENTE` (hidraulica-envolvente)
+            las DOS cargas, cada una con sus reglas --`HW_por_aproximacion_m`
+            (las de E-A) y `HW_por_perfil_m` (las del perfil)--, y la MAYOR
+            (`rige_en_envolvente`). La fuente describe las dos opciones de
+            HY-8 sin elegir (num. 3.5.3, pag. impresa 3.39) y pide comprobar
+            la aproximacion con el remanso (pag. impresa 3.24); la envolvente
+            no elige: adopta la que pide mas carga, del lado de la
+            inundacion, y el paso 4.3e imprime las dos y su diferencia. Si
+            una de las dos no da carga (la aproximacion descartada bajo 0.75
+            sin remanso que alcance la entrada, o H + y_salida - S·L no
+            positiva) vale la otra; si ninguna, el control de salida no
+            impone carga. La velocidad de salida bajo control de entrada NO
+            cambia con la envolvente: es la de la aproximacion (tirante
+            normal con n minimo), `usa_perfil` es False.
+
     `HW_tirante_salida_m` viaja siempre que se calcula (la memoria la
     imprime con los dos metodos); solo la lee `HW_efectivo_m` con el del
-    perfil.
+    perfil o con la envolvente.
     """
 
     tipo: TipoDePerfil
@@ -503,10 +527,12 @@ class PerfilLamina:
             raise ValueError(
                 f"PerfilLamina: metodo de control de salida desconocido "
                 f"({self.metodo!r}); se espera uno de {METODOS_CONTROL_SALIDA}")
-        if self.usa_perfil and self.HW_tirante_salida_m is None:
+        if ((self.usa_perfil or self.es_envolvente)
+                and self.HW_tirante_salida_m is None):
             raise ValueError(
-                "PerfilLamina: con el metodo del perfil hace falta la carga "
-                "H + y_salida - S·L del barril que el remanso no remonta")
+                "PerfilLamina: con el metodo del perfil (o la envolvente) hace "
+                "falta la carga H + y_salida - S·L del barril que el remanso "
+                "no remonta")
         if not 0 <= self.fraccion_llena <= 1:
             raise ValueError(
                 f"PerfilLamina: la fraccion llena ({self.fraccion_llena!r}) no "
@@ -532,6 +558,98 @@ class PerfilLamina:
         return self.metodo == METODO_SALIDA_PERFIL
 
     @property
+    def es_envolvente(self) -> bool:
+        """
+        --- hidraulica-envolvente --- True con el criterio
+        'metodo_control_salida' en `METODO_SALIDA_ENVOLVENTE`: la carga de
+        salida es la MAYOR de la aproximacion (reglas de E-A) y del perfil.
+        """
+        return self.metodo == METODO_SALIDA_ENVOLVENTE
+
+    @property
+    def HW_por_aproximacion_m(self) -> Optional[float]:
+        """
+        --- hidraulica-envolvente --- La carga de control de salida con las
+        reglas de E-A, sea cual sea el metodo declarado: el remanso bajo
+        HW_aprox/D = 0.75 (la aproximacion «should not be used», HDS-5 pag.
+        impresa 3.24; `None` si el remanso no alcanza la entrada), el mayor de
+        aproximacion y remanso en la banda de cautela, y la aproximacion por
+        encima. Es `HW_efectivo_m` con `METODO_SALIDA_APROXIMACION`.
+        """
+        if self.sustituye_aproximacion:
+            return self.HW_remanso_m
+        if (self.cautela_aproximacion and self.HW_remanso_m is not None
+                and self.HW_remanso_m > self.HW_aproximado_m):
+            return self.HW_remanso_m
+        return self.HW_aproximado_m
+
+    @property
+    def HW_por_perfil_m(self) -> Optional[float]:
+        """
+        --- hidraulica-envolvente --- La carga de control de salida con las
+        reglas del perfil (la opcion de perfiles de HY-8, HDS-5 num. 3.5.3),
+        sea cual sea el metodo declarado: el remanso si alcanza la entrada;
+        si no, H + y_salida - S·L cuando es positiva; `None` si no lo es.
+        `None` tambien si el perfil no trae esa carga (un constructor de
+        antes de perfil-hy8). Es `HW_efectivo_m` con `METODO_SALIDA_PERFIL`.
+        """
+        if self.HW_remanso_m is not None:
+            return self.HW_remanso_m
+        if (self.HW_tirante_salida_m is not None
+                and self.HW_tirante_salida_m > 0):
+            return self.HW_tirante_salida_m
+        return None
+
+    @property
+    def rige_en_envolvente(self) -> Optional[str]:
+        """
+        --- hidraulica-envolvente --- Cual de los dos metodos da la carga
+        mayor: `METODO_SALIDA_PERFIL` si el perfil pide mas por encima de
+        `TOL_UMBRAL_NORMATIVO` (o es el unico que da carga),
+        `METODO_SALIDA_APROXIMACION` en el resto, y `None` si ninguno da
+        carga. EL EMPATE ES DE LA APROXIMACION, con la misma tolerancia y la
+        misma razon que `M4.hw_gobernante` da al de la entrada: con la linea
+        de energia llena de punta a punta el remanso ES la aproximacion con
+        h_o = TW, y las dos cifras difieren en el ultimo bit; el rotulo no
+        puede depender de ese bit. Se calcula con cualquier metodo (la
+        memoria lo imprime); solo decide la carga con la envolvente.
+        """
+        aprox, perfil = self.HW_por_aproximacion_m, self.HW_por_perfil_m
+        if aprox is None and perfil is None:
+            return None
+        if aprox is None or (perfil is not None
+                             and perfil > aprox + TOL_UMBRAL_NORMATIVO):
+            return METODO_SALIDA_PERFIL
+        return METODO_SALIDA_APROXIMACION
+
+    @property
+    def diferencia_envolvente(self) -> Optional[float]:
+        """
+        --- hidraulica-envolvente --- (HW mayor - HW menor) / HW menor, en
+        fraccion (el paso 4.3e la imprime en %): cuanto pide de MAS el metodo
+        que rige frente al otro. `None` si alguno de los dos no da carga o
+        si la menor no es positiva (no hay base para el cociente).
+        """
+        aprox, perfil = self.HW_por_aproximacion_m, self.HW_por_perfil_m
+        if aprox is None or perfil is None:
+            return None
+        mayor, menor = max(aprox, perfil), min(aprox, perfil)
+        if not menor > 0:
+            return None
+        return (mayor - menor) / menor
+
+    @property
+    def rige_el_perfil(self) -> bool:
+        """
+        --- hidraulica-envolvente --- True cuando la carga de salida del
+        punto es la del PERFIL: con `perfil_hy8` siempre, y con la envolvente
+        cuando el perfil pide mas (`rige_en_envolvente`).
+        """
+        return self.usa_perfil or (
+            self.es_envolvente
+            and self.rige_en_envolvente == METODO_SALIDA_PERFIL)
+
+    @property
     def aproximacion_descartada(self) -> bool:
         """
         --- perfil-hy8 --- True cuando la aproximacion h_o NO es la carga de
@@ -540,8 +658,11 @@ class PerfilLamina:
         como metodo, HW_aprox/D < 0.75 (`sustituye_aproximacion`, pag. 3.24).
         Es lo que leen las banderas de h_o y el paso 4.3c, que juzgan la
         aproximacion solo cuando se usa.
+
+        --- hidraulica-envolvente --- Con la envolvente, tambien cuando rige
+        el perfil (`rige_el_perfil`): la carga del punto no es la de h_o.
         """
-        return self.usa_perfil or self.sustituye_aproximacion
+        return self.rige_el_perfil or self.sustituye_aproximacion
 
     @property
     def comprobacion_manda(self) -> bool:
@@ -579,16 +700,14 @@ class PerfilLamina:
         cuando es positiva, y `None` si no lo es.
         """
         if self.usa_perfil:
-            if self.HW_remanso_m is not None:
-                return self.HW_remanso_m
-            if self.HW_tirante_salida_m > 0:
-                return self.HW_tirante_salida_m
-            return None
-        if self.sustituye_aproximacion:
-            return self.HW_remanso_m
-        if self.comprobacion_manda:
-            return self.HW_remanso_m
-        return self.HW_aproximado_m
+            return self.HW_por_perfil_m
+        if self.es_envolvente:
+            # --- hidraulica-envolvente --- la MAYOR de las dos que dan carga:
+            # la del metodo que rige (el empate, de la aproximacion).
+            if self.rige_en_envolvente == METODO_SALIDA_PERFIL:
+                return self.HW_por_perfil_m
+            return self.HW_por_aproximacion_m
+        return self.HW_por_aproximacion_m
 
     @property
     def salida_no_se_forma(self) -> bool:
@@ -605,8 +724,11 @@ class PerfilLamina:
 
         --- perfil-hy8 --- Con el metodo del perfil, cuando ni el remanso
         alcanza la entrada ni H + y_salida - S·L es positiva.
+
+        --- hidraulica-envolvente --- Con la envolvente, cuando ninguno de
+        los dos metodos da carga.
         """
-        if self.usa_perfil:
+        if self.usa_perfil or self.es_envolvente:
             return self.HW_efectivo_m is None
         return self.sustituye_aproximacion and self.HW_remanso_m is None
 
@@ -1272,6 +1394,11 @@ class ResultadoHidraulico:
     # diseño) y la validacion con HY-8 (la rama de registro). None con el
     # valor de archivo de 'metodo_control_salida'.
     salida_por_el_perfil: Optional[SalidaPorElPerfil] = None
+    # --- hidraulica-envolvente (2026-12-07) --- lo que la hidraulica de la
+    # combinacion tiene que decir en voz alta sin detenerse: hoy, que con la
+    # envolvente como metodo el perfil no fue evaluable y la carga de salida
+    # quedo en la aproximacion sola. Suben a `InformePunto.avisos()`.
+    avisos: Tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if self.Q_celda_m3s is None:

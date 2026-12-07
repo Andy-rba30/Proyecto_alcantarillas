@@ -2772,6 +2772,12 @@ class InformePunto:
         # punto y delante de los indicadores (G3, el de esviaje, es uno de
         # ellos y sale en el bucle de abajo).
         avisos.extend(self.avisos_de_geometria())
+        # --- hidraulica-envolvente --- los de la hidraulica de la combinacion
+        # adoptada (el perfil no evaluable con la envolvente como metodo).
+        hidraulica = (None if self.resultado is None
+                      else self.resultado.resultado_hidraulico)
+        if hidraulica is not None:
+            avisos.extend(a for a in hidraulica.avisos if a not in avisos)
         for v in self.con_aviso():
             explicacion = (v.paso.veredicto.explicacion
                            if v.paso is not None and v.paso.veredicto is not None

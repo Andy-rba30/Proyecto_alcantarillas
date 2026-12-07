@@ -541,6 +541,10 @@ CLAVES_DISENO_JSON = (
     "perfil_y_entrada_m", "perfil_y_max_m", "perfil_V_min_m_s",
     "perfil_fraccion_llena", "perfil_longitud_llena_m",
     "perfil_y_asintota_m", "perfil_comprobacion_manda",
+    # --- hidraulica-envolvente --- el metodo de control de salida, la carga
+    # de salida por cada uno, cual rige en la envolvente y la diferencia.
+    "perfil_metodo", "perfil_HW_por_aproximacion_m", "perfil_HW_por_perfil_m",
+    "perfil_rige_envolvente", "perfil_diferencia_envolvente",
     # EL PISO DE LA CARGA A LA ENTRADA (PF-1, PC-03): que opcion del criterio
     # `hw_entrada_fuera_de_rango` se adopto (None cuando la ecuacion entrego
     # carga por si sola, que es todo el corredor), el HW/D que la ecuacion
@@ -703,6 +707,20 @@ def _diseno_json(resultado: ResultadoPunto) -> Dict[str, Any]:
                 perfil, lambda p: _num(p.y_asintota_m)),
             "perfil_comprobacion_manda": _campo_del_perfil(
                 perfil, lambda p: p.comprobacion_manda),
+            # --- hidraulica-envolvente --- el metodo de control de salida
+            # con que se resolvio, la carga de salida por cada uno (con sus
+            # reglas; null si ese metodo no da carga), cual rige en la
+            # envolvente y la diferencia (fraccion, mayor/menor - 1). Se
+            # publican con cualquier metodo: solo deciden con la envolvente.
+            "perfil_metodo": _campo_del_perfil(perfil, lambda p: p.metodo),
+            "perfil_HW_por_aproximacion_m": _campo_del_perfil(
+                perfil, lambda p: _num(p.HW_por_aproximacion_m)),
+            "perfil_HW_por_perfil_m": _campo_del_perfil(
+                perfil, lambda p: _num(p.HW_por_perfil_m)),
+            "perfil_rige_envolvente": _campo_del_perfil(
+                perfil, lambda p: p.rige_en_envolvente),
+            "perfil_diferencia_envolvente": _campo_del_perfil(
+                perfil, lambda p: _num(p.diferencia_envolvente)),
             "hw_entrada_piso": (None if hidraulica.piso_hw_entrada is None
                                 else hidraulica.piso_hw_entrada.adoptado),
             "hw_entrada_HW_sobre_D_formula": (
@@ -1952,6 +1970,16 @@ def _lineas_punto(informe: InformePunto) -> List[str]:
                      + ("ninguna" if pf.HW_efectivo_m is None
                         else f"{_fmt(pf.HW_efectivo_m)} m")
                      if pf.usa_perfil
+                     else (f"envolvente (metodo_control_salida = {pf.metodo}): "
+                           f"aproximacion "
+                           + ("ninguna" if pf.HW_por_aproximacion_m is None
+                              else f"{_fmt(pf.HW_por_aproximacion_m)} m")
+                           + " / perfil "
+                           + ("ninguna" if pf.HW_por_perfil_m is None
+                              else f"{_fmt(pf.HW_por_perfil_m)} m")
+                           + "; rige "
+                           + (pf.rige_en_envolvente or "ninguno"))
+                     if pf.es_envolvente
                      else "sustituye a la aproximacion (HW_aprox/D < 0.75)"
                      if pf.sustituye_aproximacion
                      else "manda: la comprobacion pide mas carga que la aproximacion"

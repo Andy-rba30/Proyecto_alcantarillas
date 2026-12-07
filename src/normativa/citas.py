@@ -2655,6 +2655,39 @@ HDS5_3_5_3_OPCIONES = _cita(
 )
 
 
+# --- hidraulica-envolvente (2026-12-07) --- La sesion abrio la pag. impresa
+# 3.1 (PDF 83) por su capa de texto. Es la cota de precision que la propia
+# fuente pone a su procedimiento manual: el fundamento F4.ENVOLVENTE la usa
+# para leer la diferencia entre la aproximacion y el perfil.
+FECHA_ENVOLVENTE = "2026-12-07"
+POR_ENVOLVENTE = ("hidraulica-envolvente · lectura directa de la pagina por la "
+                  "sesion")
+ENVOLVENTE = (FECHA_ENVOLVENTE, POR_ENVOLVENTE)
+
+HDS5_3_1_1_PRECISION = _cita(
+    id="HDS5_3ED.3.1.1#PRECISION",
+    fuente_id="HDS5_3ED",
+    numeral="3.1.1",
+    titulo_numeral="General",
+    pagina_impresa="3.1",
+    pagina_pdf=83,
+    pagina_pdf_titulo=83,
+    texto_literal=Verbatim(
+        texto=("Therefore, it should be assumed that the results of the "
+               "procedure are accurate to within plus or minus ten percent, "
+               "in terms of headwater elevation."),
+        pagina_pdf=83),
+    caracter=Caracter.APROXIMACION,
+    sesion=ENVOLVENTE,
+    nota=("Cierra el parrafo que enumera las fuentes de error del "
+          "procedimiento manual (ajuste de las ecuaciones, correlacion con "
+          "los nomogramas, reproduccion de las cartas). Es la escala con que "
+          "el paso 4.3e lee la diferencia entre la aproximacion h_o y el "
+          "perfil de la lamina: una diferencia por encima del 10 % no es "
+          "ruido del metodo. La cita la usaba ya `docs/validacion_hds5.md` "
+          "como tolerancia de la fuente, sin registrarla."),
+)
+
 # ---------------------------------------------------------------------------
 # 3.1.6 Outlet Velocity -- con QUE AREA se mide la velocidad a la salida
 # ---------------------------------------------------------------------------
