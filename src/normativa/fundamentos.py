@@ -3647,56 +3647,80 @@ REMANSO_CANAL = _fundamento(
     id="F7.REMANSO_CANAL",
     fase=F7,
     que_paso=("Sobreelevacion de la lamina del canal en el cruce y longitud "
-              "minima del remanso aguas arriba (aviso)"),
+              "del remanso aguas arriba (aviso)"),
     por_que=(
         "La Sec. 2.3 de la hoja de ruta prohibe que un cruce altere la "
-        "rasante hidraulica del canal, y VC1 solo mide el nivel contra la "
-        "coronacion EN EL CRUCE. Cuanto levanta la obra la lamina se mide "
-        "contra la que el canal tendria sin ella, su tirante normal, que "
-        "sale de Manning sobre la seccion medida del canal -- la formula que "
-        "el Manual da para canales abiertos y tuberias --. Desde el cruce, el "
-        "embalse se extiende aguas arriba: la lamina horizontal del embalse "
-        "corta la lamina normal a sobreelevacion / S, y el perfil real llega "
-        "mas lejos, de modo que esa distancia es una cota inferior. El "
-        "perfil se calcula por paso directo, el metodo con que el HDS-5 "
-        "calcula la lamina en el barril, aplicado al canal: en un canal de "
-        "pendiente fuerte la S1 llega hasta el resalto, donde el tirante baja "
-        "al conjugado del normal; en uno suave la M1 es asintotica al normal "
-        "y su longitud se da hasta donde el proyectista declare. No hay "
-        "umbral en ninguna fuente: el numero se publica para que el "
-        "proyecto lo contraste con la coronacion del canal aguas arriba."),
+        "rasante hidraulica del canal, y eso lo juzga VC3: las perdidas de la "
+        "obra frente al desnivel que el perfil del canal provee. Este paso "
+        "publica la LAMINA que corresponde a la misma energia y, si sube, "
+        "hasta donde llega. La lamina sin obra es el tirante normal del "
+        "canal, que sale de Manning sobre su seccion medida -- la formula que "
+        "el Manual da para canales abiertos y tuberias --. La lamina con obra "
+        "sale de la carga a la entrada, que el HDS-5 define como la "
+        "profundidad hasta la linea de energia y en la que admite contar la "
+        "velocidad de llegada: en un canal esa velocidad es la del propio "
+        "canal, y la lamina en la boca es la energia menos su carga de "
+        "velocidad. Si la lamina sube, el embalse se extiende aguas arriba: "
+        "la lamina horizontal del embalse corta la lamina normal a "
+        "sobreelevacion / S, y el perfil real llega mas lejos, de modo que "
+        "esa distancia es una cota inferior. El perfil se calcula por paso "
+        "directo, el metodo con que el HDS-5 calcula la lamina en el barril, "
+        "aplicado al canal: en un canal de pendiente fuerte la S1 llega hasta "
+        "el resalto, donde el tirante baja al conjugado del normal; en uno "
+        "suave la M1 es asintotica al normal y su longitud se da hasta donde "
+        "el proyectista declare."),
     verbo=Verbo.DEFINE,
-    citas=("MC_HHD.4.1.1.3.6", "HDS5_3ED.3.5#PERFIL"),
+    citas=("MC_HHD.4.1.1.3.6", "HDS5_3ED.3.5#PERFIL",
+           "HDS5_3ED.3.1.4#HW_ENERGIA", "HDS5_3ED.3.1.4#VELOCIDAD_LLEGADA"),
     que_pasa_si_no_se_hace=(
         "Un cruce que cumple VC1 con holgura puede haber levantado la lamina "
         "del canal varios decimetros y embalsado decenas de metros aguas "
         "arriba, donde la coronacion puede ser mas baja, sin que la memoria "
-        "lo diga: es el hueco 2 de §13 de docs/ruta_familia_c.md."),
+        "lo diga: es el hueco 2 de §13 de docs/ruta_familia_c.md. Y leer el "
+        "HW como una lamina hace decir a la memoria que la obra levanta el "
+        "canal cuando VC3, que compara energias, dice que no."),
 )
 
 
 # --- VE-3.6 --- VC3: la rasante hidraulica del canal en un paso de canal.
+# --- Familia C, rasante hidraulica (2026-12-06) --- el mismo criterio, dicho
+# como lo que es: la sobreelevacion del canal aguas arriba frente a su perfil
+# sin obra, con limite cero, y con las dos lecturas de «rasante».
 VC3_RASANTE_CANAL = _fundamento(
     id="F7.VC3",
     fase=F7,
-    que_paso=("VC3: perdidas de la obra frente al desnivel que el perfil del "
-              "canal provee en el cruce"),
+    que_paso=("VC3: rasante hidraulica del canal -- sobreelevacion aguas "
+              "arriba, con las perdidas de la obra frente al desnivel que el "
+              "perfil del canal provee en el cruce"),
     por_que=(
         "La Sec. 2.3 de la hoja de ruta prohibe que un paso de canal altere "
         "la rasante hidraulica del canal. El USBR, en el diseño de un cruce "
         "de camino sobre un canal, da el criterio con que se juzga: el "
         "perfil del canal provee entre aguas arriba y aguas abajo del cruce "
         "un desnivel de su lamina normal, F, y el diseño es adecuado si las "
-        "perdidas calculadas de la obra no lo superan. Si las superan, la "
-        "lamina aguas arriba queda por encima de la normal del canal: la "
-        "obra altero la rasante. F es un dato del proyecto del canal."),
+        "perdidas calculadas de la obra no lo superan. Es lo mismo que decir "
+        "que la obra no eleva el canal aguas arriba sobre el perfil que "
+        "tendria sin ella: la sobreelevacion, perdidas menos F, no puede ser "
+        "positiva, y no hay tolerancia que la admita. La energia con la obra "
+        "es la cota de entrada mas la carga a la entrada, que el HDS-5 define "
+        "como la profundidad hasta la linea de energia; contar la velocidad "
+        "del canal aguas abajo es la forma que el HDS-5 da para incluir las "
+        "velocidades de llegada y de salida, con la perdida de salida "
+        "funcion del cambio de velocidad. En un canal suave la lamina sube si "
+        "y solo si sube la energia. La otra lectura de la rasante, el fondo "
+        "del canal, la cubre la geometria: la obra arranca en la plantilla "
+        "del canal y empalma con ella a la salida, y el USBR no admite "
+        "hundirla mas de medio diametro. F es un dato del proyecto del "
+        "canal."),
     verbo=Verbo.RECOMIENDA,
-    citas=("USBR_DSCS.2-6#CHECK", "USBR_DSCS.2-6#F"),
+    citas=("USBR_DSCS.2-6#CHECK", "USBR_DSCS.2-6#F",
+           "HDS5_3ED.3.1.4#HW_ENERGIA", "HDS5_3ED.3.1.4#VELOCIDADES",
+           "HDS5_3ED.3.1.4#PERDIDA_SALIDA", "USBR_DSCS.2-5#PLANTILLA"),
     que_pasa_si_no_se_hace=(
         "La obra puede cumplir VC1 -- el nivel bajo la coronacion menos el "
         "borde libre -- y aun asi levantar la lamina del canal por encima de "
         "la que su proyecto preve, que es lo que la Sec. 2.3 prohibe: es la "
-        "mitad abierta de la ficha VC1-01."),
+        "mitad que la ficha VC1-01 dejaba abierta."),
 )
 
 
