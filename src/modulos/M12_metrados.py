@@ -2030,9 +2030,11 @@ def renglones_relleno_estructuras(*, punto, material, seccion, celdas: int,
                  largo, sin talud) queda como comprobacion en la memoria
         cimientos   excavacion de zapatas y aleros - lo que la estructura
                     ocupa bajo el terreno (zapatas, fustes, conducto sobre
-                    el talon); el dentellon llena su propia excavacion
-        trasdos  talon·L_c·(coronacion - terreno) - conducto sobre el
-                 terreno, sobre el talon
+                    el talon); la losa de entrega y el dentellon llenan
+                    su propia excavacion (cajeo y zanja, M-07)
+        trasdos  talon·L_c·(relleno retenido - terreno) - conducto sobre
+                 el terreno, sobre el talon; el relleno retenido es la
+                 coronacion menos el bordillo (m-11)
         caja     el anillo del sobreancho alrededor de la caja de entrada
 
     h_s es 'relleno_estructuras_sobre_clave_m' [A]: la linea del proyecto
@@ -2128,8 +2130,12 @@ def renglones_relleno_estructuras(*, punto, material, seccion, celdas: int,
                                  + a.espesor * b
                                  + k * (b * h_media - b * b / 2))
         V_cim = max(0.0, excav - estructura)
-        cota_coronacion = _coronacion(g)
-        V_tras = max(0.0, talon * (g.longitud * max(0.0, cota_coronacion - pie)
+        # --- segunda auditoria Fable (m-11) --- el trasdos se llena hasta
+        # la superficie del relleno que el muro retiene (coronacion menos el
+        # bordillo, `GeometriaCabezal.cota_relleno_retenido`), no hasta la
+        # coronacion: el bordillo es muro, no relleno.
+        cota_retenido = _relleno_retenido(g, punto)
+        V_tras = max(0.0, talon * (g.longitud * max(0.0, cota_retenido - pie)
                                    - (z.area_exterior - bajo)))
         V_tras_total += V_tras
         partes.append((f"cimientos del cabezal de {extremo}", V_cim))
@@ -2138,7 +2144,7 @@ def renglones_relleno_estructuras(*, punto, material, seccion, celdas: int,
                        f"{V_cim:.3f} / {V_tras:.3f}", "m3",
                        f"excavacion {excav:.3f} - estructura bajo el terreno "
                        f"{estructura:.3f}; talon {talon:.3f} m de la zapata "
-                       f"a la coronacion {cota_coronacion:.3f}"))
+                       f"al relleno retenido {cota_retenido:.3f}"))
     caja = getattr(cabezal, "caja_entrada", None)
     if caja is not None:
         a_i, l_i, e = (caja.caja.ancho_interior_m, caja.caja.largo_interior_m,
@@ -2158,8 +2164,8 @@ def renglones_relleno_estructuras(*, punto, material, seccion, celdas: int,
             "el trasdos de los cabezales",
         formula=("V = Σ (A_i + A_i+1)/2·(x_i+1 - x_i) "
                  "+ Σ(excavacion de cimientos - estructura bajo el terreno) "
-                 "+ Σ talon·(L_c·(coronacion - terreno) - conducto sobre el "
-                 "terreno);  A(x) = W·(max(terreno, tope) - fondo) - A_ext, "
+                 "+ Σ talon·(L_c·(relleno retenido - terreno) - conducto "
+                 "sobre el terreno);  A(x) = W·(max(terreno, tope) - fondo) - A_ext, "
                  "tope = max(min(clave + h_s, superficie), clave), "
                  "superficie = min(subrasante(x), talud de entrada(x), "
                  "talud de salida(x))"),

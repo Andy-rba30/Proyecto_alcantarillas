@@ -228,7 +228,9 @@ def test_relleno_del_tubo_a_mano():
         excavacion  3.0·1.8·1.0 = 5.40
         estructura  zapata 3.0·0.4·1.8 + fuste 1.8·0.3·0.6
                     + segmento del tubo bajo el pie · talon
-        trasdos     1.5·(1.8·(101.4 - 100.0) - (A_ext - segmento))
+        trasdos     1.5·(1.8·(101.25 - 100.0) - (A_ext - segmento)), hasta
+                    el relleno retenido (101.40 - bordillo de 0.15; segunda
+                    auditoria Fable, m-11), no hasta la coronacion
     El fondo exterior en el borde del talon es 99.80 - 0.01·1.8.
     """
     r = _relleno(coronacion=(101.4, 101.0))
@@ -241,7 +243,7 @@ def test_relleno_del_tubo_a_mano():
     cim = 5.40 - (3.0 * 0.4 * 1.8 + 1.8 * 0.3 * 0.6 + bajo * 1.5)
     assert partes["cimientos del cabezal de entrada"] == pytest.approx(
         cim, abs=TOL)
-    tras = 1.5 * (1.8 * (101.4 - 100.0) - (A_EXT - bajo))
+    tras = 1.5 * (1.8 * (101.4 - BORDILLO - 100.0) - (A_EXT - bajo))
     assert partes["trasdos del cabezal de entrada"] == pytest.approx(
         tras, abs=TOL)
     assert renglon.cantidad == pytest.approx(sum(partes.values()), abs=TOL)
