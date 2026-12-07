@@ -35,6 +35,7 @@ from src.modulos.M11_reporte.trazas import (
     TITULO_TRAZA_HIDRAULICA,
     TITULO_TRAZA_HIDRAULICA_ULTIMO,
     TITULO_TRAZA_HIDROLOGIA,
+    TITULO_TRAZA_TRANSITO,
     TITULO_TRAZA_LICUEFACCION,
     TITULO_TRAZA_TW,
     traza_clasificacion,
@@ -178,6 +179,38 @@ def _bloque_hidrologia(informe: Any) -> str:
     partes.extend(f'<div class="aviso"><p>{_esc(aviso)}</p></div>'
                   for aviso in caudal.avisos)
     partes.append(bloque_pasos(caudal.pasos, TITULO_TRAZA_HIDROLOGIA))
+    # --- almacenamiento-terraplen (ficha TPE-01) --- lo que el transito
+    # por embalse dijo antes del bucle (la obra sin curva), y el transito de
+    # la seccion adoptada: el caudal con que se dimensiono y hasta donde
+    # sube el agua. Todo llega hecho; este bloque no calcula.
+    partes.extend(f'<div class="aviso"><p>{_esc(aviso)}</p></div>'
+                  for aviso in getattr(informe, "avisos_de_almacenamiento",
+                                       ()))
+    resultado = getattr(informe, "resultado", None)
+    transito = None if resultado is None else resultado.transito
+    if transito is not None:
+        clase = "nota" if transito.se_aprovecha else "aviso"
+        partes.append(
+            f'<div class="{clase}"><p><b>Caudal de diseño con el transito '
+            f"por embalse ({_esc(transito.seccion)})</b>: Q = "
+            f"{_num(transito.Q_adoptado_m3s)} m³/s frente a "
+            f"{_num(transito.Q_racional_m3s)} m³/s del racional"
+            + (f" &mdash; {_esc(transito.motivo)}" if transito.motivo else "")
+            + ".</p></div>")
+        partes.append(bloque_pasos(transito.pasos, TITULO_TRAZA_TRANSITO))
+    # --- arreglos de fallas (punto 3, regla TPE-01) --- el transito que se
+    # calculo y no se aplico (no cambia la obra a favor): se muestra, con su
+    # traza, como descartado; el aviso de arriba dice por que.
+    descartado = getattr(informe, "transito_no_aplicado", None)
+    if descartado is not None:
+        partes.append(
+            f'<div class="aviso"><p><b>Transito por embalse calculado y no '
+            f"aplicado ({_esc(descartado.seccion)})</b>: daria Q = "
+            f"{_num(descartado.Q_adoptado_m3s)} m³/s frente a "
+            f"{_num(descartado.Q_racional_m3s)} m³/s del racional; se "
+            "dimensiona con el racional.</p></div>")
+        partes.append(bloque_pasos(descartado.pasos,
+                                   TITULO_TRAZA_TRANSITO + " (no aplicado)"))
     return "".join(partes)
 
 

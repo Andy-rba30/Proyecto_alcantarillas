@@ -34,6 +34,47 @@ if TYPE_CHECKING:  # solo anotaciones (cadenas con `from __future__`)
 # ===========================================================================
 
 @dataclass(frozen=True)
+class PerfilDeCobertura:
+    """
+    --- cobertura a lo largo del conducto --- El perfil de la via sobre el
+    eje del conducto (`PerfilVia`) referido a la clave de ENTRADA con la
+    pendiente S del conducto (`M5.perfil_de_cobertura`).
+
+    La clave a la distancia s de la boca de entrada esta S s mas baja que la
+    de la entrada, de modo que la cobertura en s es
+
+        cobertura(s) = z(s) - e_paq - (clave_entrada - S s)
+                     = [z(s) + S s] - e_paq - clave_entrada,
+
+    y la condicion «cobertura(s) >= h en todos los puntos» es la de siempre
+    escrita con la RASANTE EQUIVALENTE R = min(z(s) + S s) en lugar de la
+    rasante del cruce. `rasante_equivalente` es ese minimo (gobierna la
+    cobertura minima y el relleno minimo) y `rasante_equivalente_max` el
+    maximo (el relleno maximo, que gobierna la carga de tierra); `ajuste_m`
+    es lo que la rasante del cruce supera a R.
+    """
+
+    puntos: Tuple[Tuple[float, float], ...]   # (s m, cota de rasante msnm)
+    pendiente: float                          # m/m - la del conducto
+    rasante_cruce: float                      # msnm - cota_rasante del CSV
+    rasante_equivalente: float                # msnm - min(z(s) + S s)
+    s_gobierna: float                         # m  - s del minimo
+    rasante_equivalente_max: float            # msnm - max(z(s) + S s)
+    s_max: float                              # m  - s del maximo
+
+    @property
+    def ajuste_m(self) -> float:
+        """Rasante del cruce menos la equivalente: lo que el perfil quita (o
+        da, si es negativo) a la rasante con que se mide la cobertura."""
+        return self.rasante_cruce - self.rasante_equivalente
+
+    @property
+    def z_gobierna(self) -> float:
+        """La cota de rasante del punto que gobierna."""
+        return dict(self.puntos)[self.s_gobierna]
+
+
+@dataclass(frozen=True)
 class TamizadoRasante:
     """
     Salida del tamizado previo de Sec. 7.A: la cota de rasante minima que el
@@ -91,6 +132,7 @@ class TamizadoRasante:
     cota_por_recubrimiento: float         # msnm - cota clave + h_rec + e_paq
     cota_por_resguardo: float             # msnm - cota entrada + HW
                                           #        + resguardo(CBR) + e_paq
+                                          #        + ajuste_resguardo_m
     condicion_gobernante: CondicionRasante
     cota_entrada: float                   # msnm - fondo de la entrada
     cota_clave: float                     # msnm - cota entrada + D + espesor de pared
@@ -141,6 +183,38 @@ class TamizadoRasante:
     cobertura_como_aviso: bool = False
     cota_por_cobertura_exigible: Optional[float] = None
     alcanza_cobertura_adoptada: bool = True
+    # --- cobertura a lo largo del conducto --- Con el perfil de la via
+    # (`M5.perfil_de_cobertura`), las condiciones de cobertura se cumplen en
+    # TODOS sus puntos con la clave a la pendiente del conducto, y se
+    # expresan en la rasante del cruce sumandoles `ajuste_perfil_m` = rasante
+    # del cruce - min(rasante(s) + S s): la rasante del cruce con la que, al
+    # subir la via entera lo mismo, el punto peor del perfil alcanza. Sin
+    # perfil, `perfil` es None y el ajuste es cero: la cobertura se mide en el
+    # cruce con la clave de la entrada, como siempre.
+    perfil: Optional["PerfilDeCobertura"] = None
+    ajuste_perfil_m: float = 0.0
+    # --- losa portante --- La excepcion condicionada de V4
+    # (`M5.excepcion_losa_portante`): con la losa superior del marco
+    # soportando el pavimento, losas de aproximacion y el agua a la entrada
+    # bajo el techo interior, el resguardo bajo la subrasante no se exige y
+    # no entra en la rasante minima; y la clave puede alcanzar la subrasante
+    # (la cobertura exigible es la clave bajo la rasante). `losa_portante`
+    # dice que la obra la declara; `resguardo_exceptuado`, que la excepcion
+    # rige (el agua queda bajo el techo interior).
+    losa_portante: bool = False
+    resguardo_exceptuado: bool = False
+    # --- arreglos de fallas, punto 1 --- La subrasante contra la que V4 mide
+    # el agua ('subrasante_referencia_v4' [A], `M5.subrasante_de_v4`): con
+    # el perfil de la via, la mas baja entre el cruce y el borde de entrada,
+    # o la calzada que la obra declara que confina el embalse, con tope en
+    # el cruce. La condicion del resguardo se expresa en la rasante del
+    # cruce sumandole `ajuste_resguardo_m` = (subrasante del cruce -
+    # resguardo) - limite de V4 (`M5.admisible_de_v4`): cero sin perfil o
+    # con «cruce_con_el_eje»; positivo si el borde de entrada es mas bajo;
+    # negativo solo con la declaracion. Es el mismo limite que V4.
+    ajuste_resguardo_m: float = 0.0
+    subrasante_v4: Optional[float] = None
+    procedencia_subrasante_v4: str = ""
 
     @property
     def delta_rasante_cm(self) -> float:

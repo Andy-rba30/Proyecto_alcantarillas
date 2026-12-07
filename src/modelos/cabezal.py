@@ -477,6 +477,14 @@ class CabezalDelPunto:
     # estabilidad PROBO (el primero, el de partida: el de la zapata del
     # cabezal). Vacio = no se dimensiono.
     intentos_de_zapata_aleros: Tuple["IntentoDeZapata", ...] = ()
+    # --- paso 4 --- La caja de entrada (`DisenoCajaEntrada`) cuando la obra
+    # la declara (`OpcionesDeObra.caja_entrada`): sus verificaciones (A1 a A6
+    # de la pared y de la losa de fondo) viajan TAMBIEN en `verificaciones`,
+    # y sus pasos y avisos en los de aqui. La Fase 9 sigue proponiendo y
+    # verificando el cabezal de entrada (de el salen la longitud entre
+    # cabezales y el refinamiento), pero el metrado mide la caja en su lugar
+    # (M12). None sin caja.
+    caja_entrada: Optional["DisenoCajaEntrada"] = None
 
     @property
     def geometrias(self) -> Tuple[GeometriaCabezal, GeometriaCabezal]:
@@ -1553,6 +1561,39 @@ class ArmadoDeSeccion:
     verificaciones: Tuple["Verificacion", ...] = ()
     pasos: Tuple["PasoDeMemoria", ...] = ()
     avisos: Tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class DisenoCajaEntrada:
+    """
+    --- paso 4 --- La estructura de la caja de entrada (Fase 9,
+    `M9.disenar_caja_entrada`): cada pared como voladizo empotrado en la losa
+    de fondo, con el empuje en reposo y la sobrecarga por fuera (caja vacia)
+    y el agua hasta el borde por dentro (caja llena y sin relleno), y la losa
+    de fondo con el momento de la esquina. Por metro de pared.
+    """
+
+    id_punto: str
+    caja: Any                       # `CajaEntrada` (src.modelos.base)
+    cota_fondo: float               # msnm, fondo interior (entrada del conducto)
+    altura_libre_m: float           # borde - fondo
+    altura_pared_m: float           # del eje de la losa de fondo al borde
+    k_o: float
+    h_eq_m: float
+    armados: Tuple[ArmadoDeSeccion, ...]
+    fc_mpa: Optional[float] = None
+    fy_mpa: Optional[float] = None
+    verificaciones: Tuple["Verificacion", ...] = ()
+    pasos: Tuple["PasoDeMemoria", ...] = ()
+    avisos: Tuple[str, ...] = ()
+
+    @property
+    def espesor_m(self) -> float:
+        return self.caja.espesor_m
+
+    def armado(self, clave: str) -> Optional[ArmadoDeSeccion]:
+        """El armado de la seccion y cara `clave`, o None."""
+        return next((a for a in self.armados if a.clave == clave), None)
 
 
 @dataclass(frozen=True)

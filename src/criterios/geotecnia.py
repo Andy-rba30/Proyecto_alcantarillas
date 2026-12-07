@@ -47,6 +47,167 @@ CRITERIOS: Dict[str, Criterio] = {
         ),
     ),
 
+    # --- paso 5 --- Como se apoya la losa inferior del portico del marco:
+    # la reaccion lineal de siempre, los resortes de Winkler o la envolvente
+    # de los dos. Lo consume `M8.apoyos_del_portico`, de expediente.
+    "reaccion_suelo_portico": Criterio(
+        valor="envolvente",
+        nivel=NIVEL_EXPEDIENTE,
+        etiqueta="A",
+        forma=FORMA_CATEGORIA,
+        #   rigida       la reaccion del suelo LINEAL bajo la losa inferior,
+        #       que equilibra fuerza y momento (uniforme con la carga
+        #       centrada): «typical designs assume a uniform pressure
+        #       distribution» (C12.11.2.3) y el ejemplo de MnDOT §12.5. Es el
+        #       portico hasta el paso 4.
+        #   envolvente   el portico se arma con la envolvente de la reaccion
+        #       lineal y de los resortes de Winkler con el k bajo y el k alto
+        #       (cada combinacion de C12.11.2.1 se corre con los tres apoyos).
+        #   winkler      solo los resortes, con el k bajo y el alto: el
+        #       «refined analysis» de C12.11.2.3, que pide las propiedades
+        #       del suelo IN SITU.
+        sensibilidad=("rigida", "envolvente", "winkler"),
+        concepto="Como se apoya la losa inferior del portico del marco: la "
+                 "reaccion lineal del suelo (rigida), los resortes de "
+                 "Winkler con el k bajo y el alto (winkler) o la envolvente "
+                 "de los tres apoyos (envolvente)",
+        justificacion="Decide con que apoyo se analiza y se arma el portico "
+                      "del marco. AASHTO dice que el diseño tipico supone "
+                      "una presion uniforme bajo la losa inferior y que un "
+                      "analisis refinado con la rigidez real del suelo da "
+                      "presiones que bajan el cortante y el momento de esa "
+                      "losa (C12.11.2.3, cita "
+                      "AASHTO_LRFD_9.C12.11.2.3#REFINADO), pero que ese "
+                      "analisis pide las propiedades del suelo in situ "
+                      "(cita AASHTO_LRFD_9.C12.11.2.3#IN_SITU). El proyecto "
+                      "no las tiene: el estudio de suelos no trae ensayo de "
+                      "placa ni capacidad admisible, y el k sale del CBR por "
+                      "la correlacion del Manual de Suelos (Figura 14.1, "
+                      "cita MS.14.1.1#FIGURA_14_1), aplicada por analogia "
+                      "[N->] al suelo bajo la losa: el k bajo con el terreno "
+                      "natural mas debil ('cbr_fundacion_natural_min_pct' "
+                      "[S], C-4) y el k alto con el reemplazo de cantera "
+                      "('cbr_material_reemplazo_pct' [S]). Es un k de placa "
+                      "de 30 in, sin la correccion por el ancho de la losa, "
+                      "de un CBR de laboratorio compactado al 95 %, y en C-3 "
+                      "y C-4 el suelo en sitio esta sobre su limite liquido: "
+                      "el k real puede estar por debajo del bajo. Por eso el "
+                      "proyecto adopta la envolvente: la reaccion lineal es "
+                      "el limite de los resortes cuando k tiende a cero "
+                      "(sin la deformacion por cortante, que no lleva) y "
+                      "cubre ese tramo, y los resortes cubren las secciones "
+                      "donde la reaccion concentrada bajo las paredes pide "
+                      "mas que la uniforme (el momento en el centro de las "
+                      "paredes y en las caras de la losa superior, y el "
+                      "cortante en la cabeza de las paredes, con el modelo "
+                      "contrastado con SAP2000). Con la envolvente los "
+                      "resortes no pueden bajar ningun armado: solo subirlo",
+        fuente="AASHTO LRFD 9a ed., C12.11.2.3, pag. impresa 12-71 y 12-72 "
+               "(PDF 1709 y 1710; citas AASHTO_LRFD_9.C12.11.2.3#REFINADO y "
+               "#IN_SITU); Manual de Suelos (MTC), num. 14.1.1, Figura 14.1, "
+               "pag. impresa 216 (PDF 217; cita MS.14.1.1#FIGURA_14_1)",
+        reemplazado_por="Un k medido en el fondo de excavacion de cada obra "
+                        "(ensayo de placa, ASTM D 1196 / AASHTO T 222), con "
+                        "el que «winkler» es el analisis refinado que "
+                        "C12.11.2.3 admite",
+        resolucion=Libre(
+            que_lo_fija="el proyectista: es la hipotesis con que se apoya el "
+                        "portico, y la fuente solo dice que el analisis "
+                        "refinado pide el suelo in situ",
+            dominio="una de las tres opciones de la ventana",
+        ),
+    ),
+
+    # --- arreglos de fallas (punto 2) --- Las cartelas a 45 grados en las
+    # esquinas del portico del marco: si el programa las prueba cuando el
+    # cortante (A2) no cierra en las secciones junto a los nudos, y entre que
+    # tamaños. Lo consume `M8.disenar_portico`, de expediente.
+    "cartelas_portico": Criterio(
+        valor="sin_cartelas",
+        nivel=NIVEL_EXPEDIENTE,
+        etiqueta="A",
+        forma=FORMA_CATEGORIA,
+        #   sin_cartelas              el portico de siempre: canto uniforme;
+        #       si no cierra, la busqueda del canto que cerraria.
+        #   si_el_cortante_no_cierra  cuando lo que no cierra es el cortante
+        #       de las secciones junto a los nudos, el programa prueba
+        #       cartelas de la grilla de 'rango_cartelas_portico' antes de
+        #       buscar el canto.
+        sensibilidad=("sin_cartelas", "si_el_cortante_no_cierra"),
+        concepto="Si el portico del marco prueba cartelas a 45 grados en "
+                 "sus esquinas cuando el cortante de las secciones junto a "
+                 "los nudos no cierra (si_el_cortante_no_cierra) o se queda "
+                 "con el canto uniforme (sin_cartelas)",
+        justificacion="Decide la salida del portico cuando lo que falla es "
+                      "el cortante junto a los nudos. Sin cartelas la "
+                      "salida es mas canto en las cuatro caras, que mueve "
+                      "la clave fisica, V4, V7 y G1. Con cartelas a 45 "
+                      "grados el canto crece solo en la esquina: la seccion "
+                      "de cortante puede tomarse a d_v pasada la cartela "
+                      "(cita AASHTO_LRFD_9.C5.12.8.6.1#CARTELA, por analogia "
+                      "[N->] desde las zapatas, como el ejemplo de MnDOT "
+                      "§12.5) y el acero negativo con el momento donde la "
+                      "cartela termina (cita AASHTO_LRFD_9.12.11.5.2). El "
+                      "precio es el concreto de las cartelas, que el metrado "
+                      "mide, el encofrado de la esquina, y el area que las "
+                      "cartelas le quitan al flujo, que la memoria declara "
+                      "y la hidraulica no descuenta. Sin cartela el programa "
+                      "lee el cortante en la cara de la pared, sin el "
+                      "corrimiento d_v de 5.7.3.2: parte de lo que la "
+                      "cartela gana es ese corrimiento",
+        fuente="AASHTO LRFD 9a ed., C5.12.8.6.1, pag. impresa 5-251 (PDF "
+               "610; cita AASHTO_LRFD_9.C5.12.8.6.1#CARTELA) y 12.11.5.2, "
+               "pag. impresa 12-73 (PDF 1711; cita AASHTO_LRFD_9.12.11.5.2). "
+               "Ninguna de las dos obliga a poner cartelas: las dos son "
+               "permisos para cuando el proyecto las especifica",
+        reemplazado_por="El plano de encofrado del marco de cada obra, con "
+                        "la cartela que el proyectista especifique",
+        resolucion=Libre(
+            que_lo_fija="el proyectista: si prefiere cartelas o mas canto "
+                        "cuando el cortante de las esquinas no cierra",
+            dominio="una de las dos opciones de la ventana",
+        ),
+    ),
+
+    # --- arreglos de fallas (punto 2) --- VALOR DE ARCHIVO POR DECISION DEL
+    # AUTOR (2026-12-06): cartelas de 0.15 a 0.30 m en escalones de 0.05 m.
+    "rango_cartelas_portico": Criterio(
+        valor={"minima_m": 0.15, "maxima_m": 0.30, "paso_m": 0.05},
+        nivel=NIVEL_EXPEDIENTE,
+        etiqueta="A",
+        # Los tres campos son NUMEROS: los valida el consumidor en segunda
+        # linea (`M8._rango_de_cartelas`), como 'dimensionamiento_zapata_
+        # cabezal'.
+        forma=FORMA_DICT_CON_CAMPOS,
+        # VENTANA POR CAMPO, del autor y no de una fuente: de una cartela
+        # minima de encofrado (0.10 m) a una que ya es media pared (0.40 m).
+        sensibilidad={"minima_m": (0.10, 0.20),
+                      "maxima_m": (0.20, 0.40),
+                      "paso_m": (0.025, 0.10)},
+        concepto="Las cartelas que prueba el portico del marco con "
+                 "'cartelas_portico' = si_el_cortante_no_cierra: el lado "
+                 "minimo y el maximo de la cartela a 45 grados (m) y el "
+                 "paso de la grilla (m)",
+        justificacion="Decide entre que cartelas se busca la menor con la "
+                      "que el portico cumple. La minima es la que el "
+                      "encofrado de una esquina admite con sentido; la "
+                      "maxima, donde la cartela deja de ser un refuerzo de "
+                      "esquina y empieza a quitarle al conducto un area que "
+                      "la hidraulica no descuenta. Si ninguna de la grilla "
+                      "cierra, el portico sigue con la busqueda del canto "
+                      "uniforme, como sin cartelas",
+        fuente="Decision del autor del proyecto (2026-12-06): de 0.15 a "
+               "0.30 m. Ninguna fuente de normas/ fija el tamaño: AASHTO "
+               "LRFD 12.11.5.2 solo dice que la cartela es a 45 grados (cita "
+               "AASHTO_LRFD_9.12.11.5.2)",
+        reemplazado_por="La cartela del plano de encofrado del marco",
+        resolucion=Libre(
+            que_lo_fija="el proyectista: el encofrado de la esquina y el "
+                        "area que acepta quitarle al conducto",
+            dominio="0 < minima_m <= maxima_m en m; paso_m > 0 en m",
+        ),
+    ),
+
     "c_phi_fundacion": Criterio(
         # --- T-7b --- TIENE CONSUMIDOR: `M9.ensamble_estabilidad` (portante
         # y deslizamiento). Sigue VACIO: son datos del estudio de suelos y el
@@ -1742,8 +1903,13 @@ CRITERIOS: Dict[str, Criterio] = {
     # Y NO ERA INOCUO. Con muro paralelo, borde 0.20 m y altura total 1.20 m
     # las dos lagunas se apilan y la funcion devolvia 1.524 m -- 2.54 veces el
     # piso del Manual -- sin decir de donde salia. Ahora se detiene.
+    #
+    # --- arreglos de fallas (punto 4) --- VALOR DE ARCHIVO POR DECISION DEL
+    # AUTOR (2026-12-06): extrapolar el primer tramo, la lectura con el h_eq
+    # mayor de las dos (la mas conservadora). Sigue siendo [A]: la fuente no
+    # se pronuncia bajo 5.0 ft.
     "h_eq_bajo_altura_tabulada": Criterio(
-        valor=None,                 # VACIO: bloquea h_eq bajo 5.0 ft
+        valor="extrapolar_lineal",
         nivel=NIVEL_EXPEDIENTE,
         etiqueta="A",
         forma=FORMA_STR,
@@ -1751,8 +1917,8 @@ CRITERIOS: Dict[str, Criterio] = {
                  "por debajo de la primera fila de las Tablas 3.11.6.4-1 y "
                  "-2 de AASHTO: 'primera_fila' o 'extrapolar_lineal'",
         justificacion="Decide que hacer con un muro por debajo de la primera "
-                      "fila tabulada de altura equivalente de suelo, y hoy es "
-                      "un vacio declarado. La fuente (Tablas 3.11.6.4-1 y -2 "
+                      "fila tabulada de altura equivalente de suelo. La "
+                      "fuente (Tablas 3.11.6.4-1 y -2 "
                       "de AASHTO, transcritas como AASHTO_LRFD_9.T3.11.6.4-1 "
                       "y -2 en el registro con su regla de interpolacion) "
                       "arranca en 5.0 ft (1.524 m) y manda interpolar solo "
@@ -1763,8 +1929,10 @@ CRITERIOS: Dict[str, Criterio] = {
                       "fila tampoco lo dice, aunque va del lado conservador "
                       "porque h_eq decrece con la altura. Las dos lecturas "
                       "son elecciones del proyectista y por eso esto es [A] y "
-                      "no [N]; se deja vacio hasta que se declare una, y sus "
-                      "numeros estan en el campo `sensibilidad`. El caso es "
+                      "no [N]; sus numeros estan en el campo `sensibilidad`. "
+                      "El autor adopta extrapolar_lineal: de las "
+                      "dos es la que da el h_eq mayor, y por eso la mas "
+                      "conservadora del empuje de la sobrecarga. El caso es "
                       "alcanzable en este expediente: un cabezal de "
                       "alcantarilla pequeña con H mas espesor de zapata menor "
                       "de 1.524 m cae aqui, y el corredor tiene puntos de "
@@ -1774,7 +1942,9 @@ CRITERIOS: Dict[str, Criterio] = {
                "'5.0' y su regla de interpolacion es literal: 'Linear "
                "interpolation shall be used for intermediate wall heights'. "
                "Laguna registrada en normativa/tablas.py, tablas "
-               "AASHTO_LRFD_9.T3.11.6.4-1 y -2",
+               "AASHTO_LRFD_9.T3.11.6.4-1 y -2. Valor de archivo "
+               "extrapolar_lineal por decision del autor del proyecto "
+               "(2026-12-06)",
         sensibilidad=("primera_fila (h_eq = 5.0 ft = 1.524 m para muro "
                       "paralelo con borde 0.0, o 4.0 ft = 1.219 m para "
                       "estribo perpendicular) frente a extrapolar_lineal "

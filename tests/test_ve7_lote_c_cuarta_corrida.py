@@ -93,6 +93,26 @@ SIN_EJERCITAR = {
 # (`valores_previos_ve3_15`, «peso_entero»). Lo fija
 # `test_ic_el_peralte_sin_puerta_es_por_el_metodo_del_talon`.
 # Trinquete: SOLO DECRECE. El dictamen fijo 5 como tope; medido, 2.
+# almacenamiento-terraplen (ficha TPE-01): +2, los dos fundamentos del
+# transito por embalse, de un [A] de perfil sin declarar (una corrida de
+# referencia que lo declarara dejaria de medir el caudal del racional
+# que mide hoy).
+# --- paso 4 --- SUBE a 5 (el tope del dictamen) con los tres de la caja de
+# entrada, un dato opcional por obra que ninguna corrida de referencia
+# declara; cada uno con el test que lo mide. Darles puerta se intento y no
+# cabe sin rehacer otra cosa (medido): en la quinta, el desborde admitido de
+# V8 vale para toda la corrida y con caja V8 no es evaluable (el punto no
+# llega a la Fase 9); la cuarta la leen cinco tests mas. Bajara cuando una
+# corrida de referencia declare una caja. Al unir con el transito por el
+# embalse (#54, dos mas) el censo pasa el tope del dictamen: lo decide el
+# autor.
+# INTEGRACION (claude/integracion-precision): los dos juntos dan 7, POR
+# ENCIMA del tope 5 del dictamen, declarandolo; volver bajo el tope es
+# decision del autor (una corrida de referencia con caja y otra con el
+# transito declarado).
+# --- arreglos de fallas (punto 5) --- BAJA a 2, lo medido: la sexta corrida
+# (`caja_y_transito`) da puerta a los tres de la caja y a los dos del
+# transito (`EJERCITA_LA_SEXTA`).
 MAX_SIN_EJERCITAR = 2
 
 
@@ -109,10 +129,10 @@ def emitidos():
     return por_corrida
 
 
-def test_C6_hay_cinco_corridas_y_la_cuarta_es_de_prueba_rotulada():
+def test_C6_hay_seis_corridas_y_la_cuarta_es_de_prueba_rotulada():
     nombres = [c.nombre for c in ind.CORRIDAS_DE_REFERENCIA]
     assert nombres == ["perfil_guia", "expediente_cabezal",
-                       "hidrologia_calculada", NOMBRE, QUINTA]
+                       "hidrologia_calculada", NOMBRE, QUINTA, SEXTA]
     cuarta = ind.CORRIDAS_DE_REFERENCIA[3]
     assert cuarta.alcance == "expediente"
     assert cuarta.rotulo.startswith("DATOS DE PRUEBA, NO DEL PROYECTO")
@@ -126,11 +146,46 @@ def test_C6_hay_cinco_corridas_y_la_cuarta_es_de_prueba_rotulada():
 
 
 def test_C6_la_cuarta_ejercita_lo_que_las_tres_primeras_no(emitidos):
+    # Las TRES primeras: la quinta y la sexta (que parte de la tercera) son
+    # posteriores.
     otras = set().union(*(e for n, (e, _el, _i) in emitidos.items()
-                          if n not in (NOMBRE, QUINTA)))
+                          if n not in (NOMBRE, QUINTA, "caja_y_transito")))
     propios, _el, _i = emitidos[NOMBRE]
     assert EJERCITA_LA_CUARTA <= propios
     assert EJERCITA_LA_CUARTA & otras == TAMBIEN_LA_TERCERA
+
+
+# --- arreglos de fallas (punto 5) --- LA SEXTA (`caja_y_transito`): la caja
+# de entrada y el transito por embalse, que ninguna de las cinco declara.
+SEXTA = "caja_y_transito"
+EJERCITA_LA_SEXTA = frozenset({
+    "F5.CAJA_INGRESO", "F6.CAJA_CAIDA", "F9.CAJA_ENTRADA",
+    "FH.HIDROGRAMA_DE_ENTRADA", "FH.TRANSITO_POR_EMBALSE"})
+
+
+def test_la_sexta_es_de_prueba_y_ejercita_la_caja_y_el_transito(emitidos):
+    sexta = ind.CORRIDAS_DE_REFERENCIA[5]
+    assert sexta.nombre == SEXTA and sexta.alcance == "expediente"
+    assert sexta.rotulo.startswith(
+        "DATOS DE PRUEBA, NO DEL PROYECTO, NO ES UN DISEÑO VÁLIDO")
+    leeme = sexta.carpeta.joinpath("LEEME.md").read_text(encoding="utf-8")
+    assert leeme.startswith("# DATOS DE PRUEBA, NO DEL PROYECTO")
+    for f in EJERCITA_LA_SEXTA:
+        assert f in leeme, f
+    propios, _el, informe = emitidos[SEXTA]
+    assert EJERCITA_LA_SEXTA <= propios
+    otras = set().union(*(e for n, (e, _el, _i) in emitidos.items()
+                          if n != SEXTA))
+    assert not (EJERCITA_LA_SEXTA & otras)
+    por_id = {p.punto.id: p for p in informe.puntos}
+    # A-08: el transito no cambia la obra; la regla TPE-01 lo deja como
+    # calculado y no aplicado.
+    a08 = por_id["A-08"]
+    assert a08.dimensionado and a08.resultado.transito is None
+    assert a08.transito_no_aplicado is not None
+    assert any("NO aplicado" in a for a in a08.avisos_de_almacenamiento)
+    assert por_id["A-09"].dimensionado
+    assert por_id["A-09"].punto_de_calculo.opciones.caja_entrada is not None
 
 
 def test_ic_la_quinta_es_de_prueba_y_ejercita_lo_que_las_cuatro_no(emitidos):
@@ -199,7 +254,8 @@ def test_C6_los_que_quedan_sin_ejercitar_son_los_censados(emitidos):
     Eran 39 de 154 sin paso con las tres de VE-6; 17 con la cuarta. Desde el
     dictamen Fable el indice cuenta las tres puertas (i-a) y hay una quinta
     corrida (i-c): cinco entran como eleccion, uno por el bloque fijo, y
-    quedan DOS sin ninguna puerta, censados con su razon medida.
+    quedan DOS sin ninguna puerta, censados con su razon medida (cinco
+    desde el paso 4: los tres de la caja de entrada).
     """
     reg = _registro.construir()
     pasos = set().union(*(e for e, _el, _i in emitidos.values()))

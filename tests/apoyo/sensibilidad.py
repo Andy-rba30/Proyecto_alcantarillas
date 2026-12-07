@@ -350,6 +350,11 @@ NO_BARRIBLES: Dict[str, str] = {
     "dimensionamiento_zapata_cabezal": (
         "valor de archivo del dueño (paso 0.10 m, tope 1.5·H_c, VE-3.9); "
         + _R_POR_CAMPO),
+    # --- arreglos de fallas (punto 2) --- la grilla de las cartelas del
+    # portico: un dict con ventana por campo.
+    "rango_cartelas_portico": (
+        "valor de archivo del autor (0.15 a 0.30 m en pasos de 0.05 m, "
+        "2026-12-06); " + _R_POR_CAMPO),
     "TR_evento_extremo": ("el juego lo declara (500 años) pero la ficha no "
                           "tiene ventana: el TR del evento extremo lo fija el "
                           "Propietario con el estudio hidrológico"),
@@ -402,7 +407,9 @@ NO_BARRIBLES: Dict[str, str] = {
     "D_max_catalogo": _R_OPCIONAL,
     "cobertura_minima_aashto": _R_TABLA,
     "cobertura_minima_cajon": _R_PROSA,
-    "h_eq_bajo_altura_tabulada": (_R_SIN_VALOR + "; condicional que el juego "
+    # --- arreglos de fallas (punto 4) --- con valor de archivo
+    # ('extrapolar_lineal', decision del autor); su ventana es prosa.
+    "h_eq_bajo_altura_tabulada": (_R_PROSA + "; condicional que el juego "
                                   "no dispara (muro de menos de 1.524 m)"),
     "h_eq_banda_intermedia_borde": (_R_SIN_VALOR + "; condicional que el juego "
                                     "no dispara (trasdós a menos de 0.3048 m "
@@ -414,6 +421,10 @@ NO_BARRIBLES: Dict[str, str] = {
     "suelo_agresivo_acero_lrfd": _R_TABLA,
     "clases_producto_por_relleno": _R_TABLA,
     "parametros_diseno_hdpe": _R_POR_CAMPO,
+    # --- almacenamiento-terraplen (TPE-01) --- el paso y la duracion del
+    # hietograma del transito por embalse: ventana por campo, y el juego no
+    # declara el transito (su caudal es declarado: no hay tormenta).
+    "hietograma_de_transito": _R_POR_CAMPO,
     "perfil_hdpe_fabricante": _R_OPCIONAL,
     # --- Fase 10 con bordillo (2026-12-02) --- el juego es de cuneta: el
     # tipo de drenaje y el uso maximo son opcionales sin valor, y la seccion
@@ -476,6 +487,13 @@ NO_BARRIBLES: Dict[str, str] = {
 # Por que la corrida no lee una clave. El test exige que estas sean
 # EXACTAMENTE las claves (y bases) que la medida da como no leidas.
 NO_LEIDO_PORQUE: Dict[Tuple[str, str], str] = {
+    # --- arreglos de fallas, punto 2 --- la cartela solo se busca cuando el
+    # portico falla y solo por cortante en los bordes de losa.
+    ("cartelas_portico", "juego"): (
+        "el marco de C-01 cierra A2 sin cartelas: la búsqueda de la cartela "
+        "sólo se pide cuando el pórtico no cierra y lo único que falla es el "
+        "cortante en los bordes de losa, y ninguna corrida del juego llega "
+        "ahí"),
     ("agua_del_relleno_bajo_sismo", "juego"): (
         "el trasdós del juego es drenado (valor de archivo desde VE-3.16) y "
         "su freático queda bajo las zapatas: no hay agua en el plano de empuje bajo sismo, que es lo "

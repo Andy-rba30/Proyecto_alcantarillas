@@ -931,6 +931,7 @@ from src.modulos.M9_cabezal.geometria import (
     NOTA_EMBOCADURA_DECLARADA_POR_PUNTO,
     validar_embocadura_cajon_del_punto,
     extremos_del_conducto,
+    ancho_exterior_del_conducto,
     _reglas,
     _desplante_minimo,
     _margen_socavacion,
@@ -1076,6 +1077,20 @@ from src.modulos.M9_cabezal.armado import (
     _armado_con_el_otro_regimen,
 )
 from src.modulos.M9_cabezal import ciclopeo as _mod_ciclopeo
+# --- paso 4 --- la estructura de la caja de entrada.
+from src.modulos.M9_cabezal.caja import (
+    CARA_EXTERIOR_CAJA,
+    CARA_INTERIOR_CAJA,
+    CODIGO_PASO_CAJA_CARGAS,
+    ELEMENTO_CAJA_ENTRADA,
+    SECCION_LOSA_CAJA,
+    SECCION_PARED_CAJA,
+    ancho_del_conducto_en_la_caja,
+    disenar_caja_entrada,
+    esfuerzos_de_la_pared,
+    k_o_del_relleno,
+    reaccion_bajo_las_paredes,
+)
 from src.modulos.M9_cabezal.ciclopeo import (
     armado_del_cabezal,
     acciones_sobre_una_seccion,

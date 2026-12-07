@@ -1,0 +1,5 @@
+# DATOS DE PRUEBA, NO DEL PROYECTO. Una cuenca SINTETICA pequeña (25 ha),
+# inventada para la obra A-08 de la sexta corrida de referencia, con la
+# serie sintetica de tests/test_t1_hidrologia.py (ver LEEME.md).
+id,area_km2,L_cauce_m,S_cauce_cuenca,S_terreno,cobertura,suelo,estacion,metodo_tc,H_desnivel_m,ajuste_kirpich,CN
+A-08,0.25,700,0.02,0.03,pastos_vegetacion_ligera,semipermeable,PRUEBA-SINTETICA,temez,,,

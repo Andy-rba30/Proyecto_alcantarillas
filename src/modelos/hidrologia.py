@@ -216,3 +216,115 @@ class CaudalDeDiseno:
     @property
     def calculado(self) -> bool:
         return self.origen == ORIGEN_CAUDAL_CALCULADO
+
+
+# ===========================================================================
+# --- almacenamiento-terraplen (2026-12-06; ficha TPE-01) --- El transito por
+# embalse al pie del terraplen
+# ===========================================================================
+# El criterio 'almacenamiento_aguas_arriba' [A] elige entre los dos metodos.
+# Son rotulos de la ficha y de la memoria, no valores de proyecto.
+ALMACENAMIENTO_SIN = "sin_almacenamiento"
+ALMACENAMIENTO_TRANSITO = "transito_por_embalse"
+METODOS_ALMACENAMIENTO = (ALMACENAMIENTO_SIN, ALMACENAMIENTO_TRANSITO)
+# La clave de --datos-externos de la curva cota-volumen de cada obra: la leen
+# `servicio` (que carga MH bajo demanda) y MH, y vive aqui para no ser dos.
+CLAVE_CURVA_COTA_VOLUMEN = "curva_cota_volumen"
+
+
+@dataclass(frozen=True)
+class CurvaCotaVolumen:
+    """
+    La curva cota-volumen del embalse que el terraplen forma aguas arriba de
+    UNA obra: dato de sitio [S] por punto (`curva_cota_volumen` de
+    --datos-externos), con su trazabilidad. Cotas en msnm, estrictamente
+    crecientes; volumenes en m3, no decrecientes. El volumen de cada cota es
+    el que el terraplen CREA (sobre la superficie natural sin la via), del
+    lado de entrada, en el tramo de la obra y unido al pie de su entrada: es
+    lo que la curva tiene que decir, y lo dice su `trazabilidad`. La valida
+    `MH.validar_curva_cota_volumen` al cargar.
+    """
+
+    cotas_msnm: Tuple[float, ...]
+    volumenes_m3: Tuple[float, ...]
+    trazabilidad: str
+    fecha: str = ""
+
+
+@dataclass(frozen=True)
+class HidrogramaDeEntrada:
+    """
+    El hidrograma de la tormenta de diseño que llega al embalse de UNA obra
+    (`MH.hidrograma_de_entrada`): ordenadas cada `paso_s` segundos desde el
+    inicio de la tormenta, en m3/s. Se arma una vez por obra y lo consume el
+    transito de cada escalon; no viaja en el informe (solo su paso de
+    memoria, dentro del `TransitoPorEmbalse` adoptado).
+    """
+
+    paso_s: float
+    caudales_m3s: Tuple[float, ...]
+    Q_pico_m3s: float
+    t_pico_min: float
+    volumen_m3: float
+    tc_min: float
+    pasos: Tuple["PasoDeMemoria", ...] = ()
+    avisos: Tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class TransitoPorEmbalse:
+    """
+    El transito del hidrograma de entrada de UNA obra por su embalse, con
+    UNA seccion del conducto (la que la progresion de MD estaba probando):
+    lo que entra, lo que sale y hasta donde sube el agua. Lo arma
+    `MH.transitar_por_embalse`; MD lo pide para cada escalon y el
+    `ResultadoPunto` aceptado lleva el de su seccion.
+
+        Q_racional_m3s        el pico del racional (Fase 1-bis)
+        Q_entrada_pico_m3s    el pico del hidrograma de entrada (sin escalar)
+        Q_salida_pico_m3s     el pico que sale por el conducto; None si el
+                              transito no se pudo completar (`motivo`)
+        Q_adoptado_m3s        el caudal con que se dimensiona el escalon:
+                              min(Q_salida·max(1, Q_racional/Q_entrada),
+                              Q_racional) si la reduccion se aprovecha (la
+                              salida se refiere al racional cuando el pico
+                              del hidrograma queda bajo el: se aprovecha la
+                              reduccion del embalse, no la de la forma del
+                              hidrograma); el racional si no
+        se_aprovecha          False si el embalse supera la cota de
+                              afectacion o la curva cota-volumen, o la
+                              curva de descarga no alcanza
+        cota_maxima_msnm      cota de entrada + HW_maximo_m; None sin
+                              transito completo
+        HW_maximo_m           el mayor de: el HW en descarga libre del pico
+                              que sale (envolvente superior) y, con
+                              reduccion, `HW_con_tw_m`
+        HW_con_tw_m           HW de M4 con el caudal adoptado y el TW del
+                              punto: la cota del embalse con el receptor
+                              (cota tope del transito con TW); None sin
+                              reduccion que juzgar
+    """
+
+    Q_racional_m3s: float
+    Q_entrada_pico_m3s: float
+    Q_salida_pico_m3s: Optional[float]
+    Q_adoptado_m3s: float
+    se_aprovecha: bool
+    motivo: str
+    cota_entrada_msnm: float
+    cota_afectacion_msnm: float
+    cota_maxima_msnm: Optional[float]
+    HW_maximo_m: Optional[float]
+    volumen_maximo_m3: Optional[float]
+    volumen_entrada_m3: float
+    t_pico_entrada_min: float
+    t_pico_salida_min: Optional[float]
+    seccion: str
+    pasos: Tuple["PasoDeMemoria", ...] = ()
+    avisos: Tuple[str, ...] = ()
+    HW_con_tw_m: Optional[float] = None
+
+    @property
+    def reduccion(self) -> float:
+        """1 − Q_adoptado / Q_racional: lo que el embalse le quita al pico."""
+        return 1.0 - self.Q_adoptado_m3s / self.Q_racional_m3s

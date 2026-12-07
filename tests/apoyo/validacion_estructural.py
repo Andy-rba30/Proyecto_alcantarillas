@@ -165,6 +165,15 @@ def correr_obra(obra: str) -> CorridaDeObra:
         ses = cli.cargar_sesion_serializada(_sesion_de(obra, Path(tmp)))
         cli.aplicar_sesion_serializada(ses)
         cli.aplicar_sitio_de_sesion(ses)
+        # --- paso 5 (#56) --- el modelo de SAP2000 «igual a la app» es el
+        # de la reaccion lineal del suelo, como en
+        # tests/test_cortante_con_signo.py: la envolvente con los resortes
+        # de Winkler (valor de archivo de 'reaccion_suelo_portico') se
+        # contrasta aparte, en tests/test_winkler_portico.py.
+        from src import criterios_adoptados as ca
+        from src.modulos import M8_estructural as M8
+        ca.establecer_valor_dinamico(M8.CRITERIO_REACCION_SUELO,
+                                     M8.REACCION_RIGIDA)
         externos = servicio.cargar_datos_externos(ses.datos_externos,
                                                   ses.banderas)
         hidro = servicio.cargar_hidrologia(ses.cuencas, ses.estacion)
@@ -565,9 +574,10 @@ def filas_diseno(obra: str, sap: dict) -> List[dict]:
     for f in filas:
         f["dif_igual"] = diferencia(f["app"], f["sap_igual"])
         f["dif_winkler"] = diferencia(f["app"], f["sap_winkler"])
-        f["juicio_igual"] = (juicio_mismo_modelo(f["dif_igual"])
-                             if f["magnitud"] == "M_u"
-                             else juicio(f["dif_igual"]))
+        # Desde el #52 (ficha VE-EST-01, cerrada) la app suma el cortante
+        # con signo, como SAP2000: en el modelo igual, M_u y V_u se juzgan
+        # con la misma tolerancia de mismo modelo.
+        f["juicio_igual"] = juicio_mismo_modelo(f["dif_igual"])
         f["juicio_winkler"] = juicio(f["dif_winkler"])
         f["causa"] = _causa_diseno(f)
     return filas
@@ -582,18 +592,18 @@ def _causa_diseno(f: dict) -> str:
     if f["magnitud"] == "V_u" and not dentro_de(f["dif_igual"],
                                                 TOLERANCIA_MISMO_MODELO):
         causas.append(
-            "la app suma el |V| de cada caso con su factor "
-            "(`M8._envolvente_de_la_combinacion`) y SAP2000 suma con signo: "
-            "en el mismo modelo la app queda "
-            + ("por encima (conservador; ficha VE-EST-01)"
-               if f["dif_igual"] < 0 else "por debajo"))
+            "en el mismo modelo la V_u de la app se separa de la de SAP2000 "
+            "(las dos suman con signo desde el #52, ficha VE-EST-01): "
+            "DEFECTO DE MODELO, la app queda "
+            + ("por encima" if f["dif_igual"] < 0 else "por debajo"))
     if not dentro_de(f["dif_winkler"], TOLERANCIA_COINCIDE):
-        lado = ("la app queda del lado seguro"
+        lado = ("la reaccion lineal queda del lado seguro"
                 if f["dif_winkler"] < 0 else
-                "la app queda por debajo de Winkler")
+                "la reaccion lineal queda por debajo de Winkler")
         causas.append(
-            "reaccion del suelo: la app la toma lineal (rigida) y Winkler la "
-            "concentra bajo las paredes; " + lado + " (ficha VE-EST-02)")
+            "reaccion del suelo: el modelo igual la toma lineal (rigida) y "
+            "Winkler la concentra bajo las paredes; " + lado + " (ficha "
+            "VE-EST-02: desde el #56 la app arma con la envolvente)")
     return "; ".join(causas)
 
 
@@ -988,38 +998,49 @@ def generar() -> str:
          "(0.0 %)." if not defectos else
          "DEFECTO: " + ", ".join(f"{o} {c}" for o, c in defectos)))
     vs = [f for _c, d, _a in todas.values() for f in d
-          if f["magnitud"] == "V_u" and f["dif_igual"] < -TOLERANCIA_MISMO_MODELO]
-    if vs:
-        peor = min(vs, key=lambda f: f["dif_igual"])
-        A("- **El cortante de la app es conservador en las paredes.** La app "
-          "suma el |V| de cada caso con su factor; SAP2000 suma con signo. En "
-          f"{len(vs)} secciones la V_u de la app queda por encima, hasta "
-          f"{-peor['dif_igual']:.0%} ({peor['descripcion']}). En los bordes "
-          "de las losas, donde el cortante decide, la diferencia es de "
-          f"{min(-f['dif_igual'] for f in vs if 'losa' in f['seccion']):.0%} a "
-          f"{max(-f['dif_igual'] for f in vs if 'losa' in f['seccion']):.0%}"
-          if any("losa" in f["seccion"] for f in vs) else
-          f"{len(vs)} secciones")
-        A("  (o nula). Exceso de conservadurismo, sin efecto en el acero "
-          "(el marco no lleva estribos y V_u < phi V_c): ficha VE-EST-01.")
+          if f["magnitud"] == "V_u"
+          and not dentro_de(f["dif_igual"], TOLERANCIA_MISMO_MODELO)]
+    vu = [f for _c, d, _a in todas.values() for f in d
+          if f["magnitud"] == "V_u"]
+    if not vs:
+        A("- **El cortante de la app coincide con SAP2000.** Desde el #52 la "
+          "app suma el cortante de cada combinación con signo (AASHTO 1.3.2.1, "
+          "`M8._esfuerzos_con_signo`), como SAP2000: en el modelo igual las "
+          f"{len(vu)} V_u de diseño coinciden (diferencia máxima "
+          f"{max(abs(f['dif_igual']) for f in vu):.1e}). Antes la app sumaba "
+          "el |V| de cada caso y quedaba por encima, hasta 46 % en el centro "
+          "de las paredes: ficha VE-EST-01, cerrada.")
+    else:
+        peor = max(vs, key=lambda f: abs(f["dif_igual"]))
+        A("- **DEFECTO: el cortante de la app se separa del de SAP2000 en el "
+          f"modelo igual** en {len(vs)} secciones, hasta "
+          f"{abs(peor['dif_igual']):.1%} ({peor['descripcion']}). Las dos "
+          "suman con signo desde el #52 (ficha VE-EST-01): la diferencia es "
+          "un defecto de modelo y pide causa.")
     w = [f for _c, d, _a in todas.values() for f in d if f["magnitud"] == "M_u"]
     abajo = [f for f in w if f["dif_winkler"] < -TOLERANCIA_COINCIDE]
     arriba = [f for f in w if f["dif_winkler"] > TOLERANCIA_COINCIDE]
     A("- **La reacción lineal frente a Winkler (ks = "
       f"{KS_CENTRAL_KN_M3 / 1000:.0f} MN/m³).** "
-      + (f"La app queda del lado seguro en {len(abajo)} M_u (hasta "
+      + (f"La reacción lineal queda del lado seguro en {len(abajo)} M_u (hasta "
          f"{-min(f['dif_winkler'] for f in abajo):.0%}, en la losa inferior "
          "y el pie de las paredes de D1, donde los resortes concentran la "
          "reacción bajo las paredes)" if abajo else "Sin diferencias del "
          "lado seguro fuera de la banda")
       + (f"; por debajo en {len(arriba)} (hasta "
          f"+{max(f['dif_winkler'] for f in arriba):.0%})" if arriba else
-         "; ningún M_u de Winkler supera al de la app en más de "
+         "; ningún M_u de Winkler supera al de la reacción lineal en más de "
          f"{TOLERANCIA_COINCIDE:.0%}")
       + ". Con ks = "
       f"{KS_WINKLER_KN_M3[-1] / 1000:.0f} MN/m³ (suelo denso) el efecto crece "
-      "(ver el rango). Donde Winkler da más que la app, el acero de esa cara "
-      "lo fija el mínimo, con holgura: ficha VE-EST-02.")
+      "(ver el rango). Donde Winkler da más que la reacción lineal, el acero "
+      "de esa cara lo fija el mínimo, con holgura. Desde el #56 la app ya no "
+      "arma solo con la reacción lineal: el valor de archivo de "
+      "`reaccion_suelo_portico` es la envolvente de la reacción lineal y de "
+      "los resortes con el k bajo y el k alto (`M8.ApoyoWinkler`, contrastado "
+      "con estas mismas corridas de SAP2000 en "
+      "`tests/test_winkler_portico.py`); la comparación de arriba fija la "
+      "reacción lineal para tener el modelo igual: ficha VE-EST-02, cerrada.")
     malos = [f for _c, _d, a in todas.values() for f in a
              if f["juicio"] == JUICIO_DISCREPANCIA]
     A("- **El acero.** Donde manda la resistencia, SAP2000 da el mismo acero "
@@ -1212,13 +1233,16 @@ def generar() -> str:
       "B mínima de GEO5 no tiene por qué igualar la de la app: lo que se "
       "juzga es que la B de la app **cumpla** en GEO5.")
     A("")
-    A("## 7. Fichas abiertas en `docs/decisiones_diferidas.md`")
+    A("## 7. Fichas en `docs/decisiones_diferidas.md`")
     A("")
-    A("- **VE-EST-01**: el cortante del pórtico suma |V| por caso.")
-    A("- **VE-EST-02**: la reacción lineal del suelo frente a Winkler.")
-    A("- **VE-EST-03**: la estabilidad del cabezal en ASD queda por debajo de "
-      "GEO5 (sobrecarga sobre el talón, inclinación del empuje, empuje de la "
-      "sobrecarga y agua de delante).")
+    A("- **VE-EST-01** (cerrada, #52): el cortante del pórtico se suma con "
+      "signo y coincide con SAP2000.")
+    A("- **VE-EST-02** (cerrada, #56): la losa inferior sobre resortes de "
+      "Winkler, y el armado con la envolvente de los dos apoyos.")
+    A("- **VE-EST-03** (diferida): la estabilidad del cabezal en ASD queda por "
+      "debajo de GEO5 (sobrecarga sobre el talón, inclinación del empuje, "
+      "empuje de la sobrecarga y agua de delante). El análisis [3] de GEO5 "
+      "con los supuestos de la app se hará después de la corrida definitiva.")
     A("")
     A("## 8. Cómo se regenera")
     A("")

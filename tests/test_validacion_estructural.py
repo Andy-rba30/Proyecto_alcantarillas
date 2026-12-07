@@ -9,8 +9,10 @@ Lo que se comprueba:
   2. el modelo que se le dio a SAP2000 SIGUE SIENDO el de la app: si la app
      cambia las cargas, la geometria o las combinaciones, la huella cambia y
      hay que volver a correr SAP2000 (las lecturas serian de otro modelo);
-  3. el modelo igual a la app coincide en todos los casos y en todos los
-     M_u (es el mismo sistema lineal: una diferencia es un defecto);
+  3. el modelo igual a la app (con la reaccion lineal) coincide en todos los
+     casos, en todos los M_u y, desde el #52 (cortante con signo, VE-EST-01),
+     en todas las V_u (es el mismo sistema lineal: una diferencia es un
+     defecto);
   4. donde manda la resistencia, el acero de SAP2000 coincide con el de la
      app; y toda fila fuera de la banda lleva su causa;
   5. la plantilla de GEO5 tiene las dos obras y los dos muros, y sin la
@@ -132,12 +134,14 @@ def test_el_modelo_igual_coincide_en_todos_los_momentos_de_diseno(sap):
 
 
 @lento
-def test_el_cortante_de_la_app_nunca_queda_por_debajo_del_modelo_igual(sap):
-    """VE-EST-01: la suma de |V| es conservadora; nunca menor."""
+def test_el_modelo_igual_coincide_en_todos_los_cortantes_de_diseno(sap):
+    """VE-EST-01, cerrada por el #52: la app suma el cortante con signo, como
+    SAP2000, y en el modelo igual la V_u coincide (antes la suma de |V| la
+    dejaba hasta 46 % por encima en las paredes)."""
     for obra in VE.OBRAS:
         for f in VE.filas_diseno(obra, sap):
             if f["magnitud"] == "V_u":
-                assert f["dif_igual"] <= VE.TOLERANCIA_MISMO_MODELO, (obra, f)
+                assert f["juicio_igual"] == VE.JUICIO_COINCIDE, (obra, f)
 
 
 @lento

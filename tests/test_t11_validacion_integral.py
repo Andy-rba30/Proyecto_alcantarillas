@@ -801,6 +801,16 @@ def test_la_hidrologia_calculada_entra_al_indice_de_formulas():
                   for e in p.elecciones if e.fundamento_id}
     assert "FH.FACTOR_P24" in elecciones
     cuadro_4 = cuadro_4.replace("`FH.FACTOR_P24`", "")
+    # Y almacenamiento-terraplen (ficha TPE-01), declarandolo: el
+    # hidrograma de entrada y el transito por embalse solo salen con
+    # 'almacenamiento_aguas_arriba' = «transito_por_embalse», [A] de perfil
+    # sin declarar. CAMBIADO EN arreglos-fallas, declarandolo: la sexta
+    # corrida de referencia (`caja_y_transito`) lo declara, asi que los dos
+    # fundamentos tienen paso en §2 y salen del cuadro 4. Los mide tambien
+    # `tests/test_transito_embalse.py`.
+    for f in ("`FH.HIDROGRAMA_DE_ENTRADA`", "`FH.TRANSITO_POR_EMBALSE`"):
+        assert f in cuerpo, f
+        assert f not in cuadro_4, f
     assert "`FH." not in cuadro_4
 
 

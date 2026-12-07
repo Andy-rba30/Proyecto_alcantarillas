@@ -53,5 +53,15 @@
     "valor": "no",
     "trazabilidad": "PLANTILLA — Reemplazar ('si' o 'no') segun inventario de estudios geotecnicos previos del tramo.",
     "fecha": "2026-11-22"
+  },
+  "cbr_fundacion_natural_min_pct": {
+    "valor": 7.19,
+    "trazabilidad": "PLANTILLA — Reemplazar con el menor CBR (95 % de la MDS, 0.1 in) del terreno natural bajo las obras, del EMS (%). Da el k bajo de los resortes del portico (Figura 14.1 del Manual de Suelos).",
+    "fecha": "2026-12-06"
+  },
+  "cbr_material_reemplazo_pct": {
+    "valor": 21.99,
+    "trazabilidad": "PLANTILLA — Reemplazar con el CBR (95 % de la MDS, 0.1 in) del material de reemplazo bajo las obras, de su ensayo de cantera (%). Da el k alto de los resortes del portico.",
+    "fecha": "2026-12-06"
   }
 }

@@ -190,6 +190,7 @@ from src.modelos import (CondicionRasante, ControlGobernante,
                      CriterioPendienteError,
                      EleccionDeProyecto,
                      GobiernoPorReceptor,
+                     TransitoPorEmbalse,
                      Magnitud,
                      paso,
                      DatoFaltanteError,
@@ -329,6 +330,53 @@ class Verificador(Protocol):
 # existe solo para que M11 publique las iteraciones (Fase 11, entregable 1).
 # Sin observador, MD se comporta exactamente igual que antes.
 Registrador = Callable[[PasoDiseno], None]
+
+# --- almacenamiento-terraplen (2026-12-06; ficha TPE-01) --- El transito
+# por el embalse al pie del terraplen, que el servicio arma para la obra
+# (`MH.transitar_por_embalse` cerrado sobre su hidrograma, su curva
+# cota-volumen y sus cotas) cuando 'almacenamiento_aguas_arriba' lo declara.
+# MD lo llama en CADA escalon con la seccion que prueba y la curva de
+# descarga de esa seccion (`_carga_en_descarga_libre`), y dimensiona el
+# escalon con el caudal adoptado: con una obra mas chica el agua sube mas y
+# la reduccion cambia, y asi la seccion se vuelve a elegir con el caudal ya
+# reducido. Recibe dos curvas de carga de esa seccion --en descarga libre,
+# con la que se transita, y con el TW del punto, con la que se juzga la cota
+# de afectacion-- y el `Q` con que MD corre (el pico del racional): el
+# caudal que el transito reduce es el mismo que MD dimensionaria sin el.
+# Sin transito (`None`), MD se comporta exactamente igual que antes.
+CargaDeDescarga = Callable[[float], Optional[float]]
+Transitador = Callable[[Seccion, Material, CargaDeDescarga, CargaDeDescarga,
+                        float], TransitoPorEmbalse]
+
+
+def _carga_en_descarga_libre(seccion: Seccion, material: Material, *,
+                             S: float, L: float) -> CargaDeDescarga:
+    """
+    La curva de descarga del conducto para el transito por embalse: la carga
+    HW de M4 (`resolver_control`, la del control que gobierna) para un
+    caudal, con descarga LIBRE (TW = 0, HDS-5: «TW = 0 es salida libre»).
+    Sin tirante del receptor la obra desagua mas y el embalse atenua menos,
+    que es el lado seguro para la reduccion; la verificacion del escalon
+    con el caudal adoptado si lleva el TW del punto. None si el conducto no
+    lleva ese caudal en lamina libre.
+    """
+    return _carga_con_tw(seccion, material, S=S, L=L, TW=0)
+
+
+def _carga_con_tw(seccion: Seccion, material: Material, *, S: float,
+                  L: float, TW: float) -> CargaDeDescarga:
+    """
+    La carga HW de M4 (`resolver_control`) de esa seccion para un caudal,
+    con el tirante `TW` del receptor: con el TW del punto es la que juzga la
+    cota de afectacion del transito por embalse (`MH.transitar_por_embalse`),
+    porque la descarga libre da la cota mas baja. None si el conducto no
+    lleva ese caudal en lamina libre.
+    """
+    def carga(Q: float) -> Optional[float]:
+        resultado = resolver_control(seccion=seccion, Q=Q, S=S, L=L, TW=TW,
+                                     material=material)
+        return None if resultado is None else resultado.HW
+    return carga
 
 
 def _registrar(registrador: Optional[Registrador], material: Material,
@@ -591,7 +639,9 @@ def _delta_de_7A(punto: PuntoCritico, material: Material, seccion: Seccion,
     tamizado_rasante = import_module(MODULO_GEOMETRIA).tamizado_rasante
     try:
         t = tamizado_rasante(punto=punto, material=material, seccion=seccion,
-                             HW=resultado.HW)
+                             HW=import_module(MODULO_VERIFICACIONES)
+                             .hw_del_resguardo(punto=punto,
+                                               resultado=resultado))
     except ErrorProyecto as exc:
         return None, ("No se da delta de rasante para ese escalon: el "
                       "tamizado de 7.A no se pudo calcular -- "
@@ -607,7 +657,10 @@ def _delta_de_7A(punto: PuntoCritico, material: Material, seccion: Seccion,
     # Gobierna el recubrimiento: rasante minima = clave + exigible + paquete.
     # En un tubo el exigible es h_rec; en un marco, cero (T-3, H5: su
     # cobertura adoptada avisa y no bloquea).
-    exigible = t.cota_rasante_min - t.cota_clave - t.espesor_paquete
+    # --- paso 3 --- con el perfil de la via la rasante minima lleva ademas
+    # el ajuste del punto bajo (rasante del cruce - equivalente).
+    exigible = (t.cota_rasante_min - t.cota_clave - t.espesor_paquete
+                - t.ajuste_perfil_m)
     provisional = f". PROVISIONAL: {t.aviso}" if t.provisional else ""
     # --- VE-3.11 (H3 b) --- EL DELTA DE 7.A NO CONTIENE V7, y ese escalon no
     # la tiene evaluada (no cabia: no habia relleno que pesar). Si con la
@@ -621,7 +674,10 @@ def _delta_de_7A(punto: PuntoCritico, material: Material, seccion: Seccion,
         f"Delta de rasante de 7.A para ese escalon: {t.delta_rasante_m:.3f} m "
         f"(clave {t.cota_clave:.3f} msnm + recubrimiento exigible "
         f"{exigible:.4f} m + paquete "
-        f"{t.espesor_paquete:.3f} m = rasante minima {t.cota_rasante_min:.3f} "
+        f"{t.espesor_paquete:.3f} m"
+        + (f" + ajuste del perfil de la via {t.ajuste_perfil_m:+.3f} m"
+           if t.perfil is not None else "")
+        + f" = rasante minima {t.cota_rasante_min:.3f} "
         f"msnm; la actual es {t.cota_rasante_actual:.3f}). Es geometria -- no "
         "depende del HW -- y es COTA INFERIOR para ese escalon, no el remedio "
         "verificado del punto: con la rasante nueva la corrida se repite, "
@@ -660,7 +716,10 @@ def _delta_del_resguardo_bajo_salida(punto: PuntoCritico, material: Material,
     tamizado_rasante = import_module(MODULO_GEOMETRIA).tamizado_rasante
     try:
         t = tamizado_rasante(punto=punto, material=material, seccion=seccion,
-                             HW=resultado.HW_entrada)
+                             HW=import_module(MODULO_VERIFICACIONES)
+                             .hw_del_resguardo(punto=punto,
+                                               resultado=resultado,
+                                               HW=resultado.HW_entrada))
     except ErrorProyecto as exc:
         return None, (f"{MENSAJE_SIN_DELTA_BAJO_SALIDA}; y el tamizado con el "
                       "HW de entrada no se pudo calcular -- "
@@ -672,7 +731,11 @@ def _delta_del_resguardo_bajo_salida(punto: PuntoCritico, material: Material,
         f"Delta de rasante de 7.A para ese escalon: {t.delta_rasante_m:.3f} m, "
         "cota inferior con el HW de entrada (gobierna la condicion "
         f"{t.condicion_gobernante.value}: entrada {t.cota_entrada:.3f} msnm + "
-        f"HW_entrada {t.HW:.3f} m + resguardo {t.resguardo:.3f} m + paquete "
+        + ("HW_entrada" if getattr(getattr(punto, "opciones", None),
+                                   "caja_entrada", None) is None
+           else "carga del resguardo con caja de entrada (con el "
+                "HW_entrada)")
+        + f" {t.HW:.3f} m + resguardo {t.resguardo:.3f} m + paquete "
         f"{t.espesor_paquete:.3f} m = rasante minima {t.cota_rasante_min:.3f} "
         f"msnm; la actual es {t.cota_rasante_actual:.3f}). El escalon solo "
         "incumplia V4 y gobierna el control de SALIDA, cuyo HW cambia con la "
@@ -725,7 +788,9 @@ def _escalon_sin_cobertura(punto: PuntoCritico, material: Material,
     """
     try:
         t = import_module(MODULO_GEOMETRIA).tamizado_rasante(
-            punto=punto, material=material, seccion=seccion, HW=resultado.HW)
+            punto=punto, material=material, seccion=seccion,
+            HW=import_module(MODULO_VERIFICACIONES).hw_del_resguardo(
+                punto=punto, resultado=resultado))
     except ErrorProyecto:
         return None
     # SOLO LA COBERTURA: el resguardo es V4, que ya es de la Fase 5. En un
@@ -746,10 +811,11 @@ def _escalon_sin_cobertura(punto: PuntoCritico, material: Material,
             "con la rasante actual, y mas relleno no empeora ninguna de ellas; "
             "con la rasante nueva la corrida se repite porque la longitud "
             f"cambia (VE-6){provisional}")
-    return EscalonSinCabida(cota_clave=t.cota_clave,
-                            cota_subrasante=punto.cota_subrasante,
-                            delta_rasante_m=t.delta_rasante_m, nota=nota,
-                            por_cobertura=True)
+    return EscalonSinCabida(
+        cota_clave=t.cota_clave,
+        cota_subrasante=import_module(
+            MODULO_VERIFICACIONES).subrasante_de_cobertura(punto),
+        delta_rasante_m=t.delta_rasante_m, nota=nota, por_cobertura=True)
 
 
 def _relleno_que_pide_v7(material: Material, seccion: Seccion
@@ -792,7 +858,7 @@ def _rotulo_v7_del_delta(punto: PuntoCritico, material: Material,
     if h_v7 is None:
         return (f". V7 no se pudo pesar para ese escalon ({por_que}): el "
                 "delta no la contiene")
-    delta_v7 = (t.cota_clave + h_v7 + t.espesor_paquete
+    delta_v7 = (t.cota_clave + h_v7 + t.espesor_paquete + t.ajuste_perfil_m
                 - t.cota_rasante_actual)
     if not delta_v7 > t.delta_rasante_m + TOL_UMBRAL_NORMATIVO:
         return ""
@@ -827,18 +893,21 @@ def _escalon_sin_cabida(punto: PuntoCritico, material: Material,
         return None
     if resultado is None:
         return None
+    m5 = import_module(MODULO_VERIFICACIONES)
     try:
-        clave = import_module(MODULO_VERIFICACIONES).cota_clave(
-            punto=punto, material=material, seccion=seccion)
+        clave = m5.cota_clave(punto=punto, material=material, seccion=seccion)
     except ErrorProyecto:
         return None
-    cabe = punto.cota_subrasante - clave > TOL_UMBRAL_NORMATIVO
+    # --- paso 3 --- con el perfil de la via, la subrasante del punto bajo
+    # (la equivalente con la clave en su pendiente), la misma con que V7 se
+    # detuvo: comparar con la del cruce dejaba la queja como dato invalido.
+    subrasante = m5.subrasante_de_cobertura(punto)
+    cabe = subrasante - clave > TOL_UMBRAL_NORMATIVO
     if cabe:
         return None
     delta, nota = _delta_de_7A(punto, material, seccion, completadas,
                                resultado)
-    return EscalonSinCabida(cota_clave=clave,
-                            cota_subrasante=punto.cota_subrasante,
+    return EscalonSinCabida(cota_clave=clave, cota_subrasante=subrasante,
                             delta_rasante_m=delta, nota=nota)
 
 
@@ -950,7 +1019,8 @@ def _motivo_descarte_por_rasante(seccion: Seccion,
 def disenar_material(punto: PuntoCritico, material: Material, *,
                      Q: float, S: float, L: float, TW: float,
                      verificar: Verificador,
-                     registrar: Optional[Registrador] = None
+                     registrar: Optional[Registrador] = None,
+                     transitar: Optional[Transitador] = None
                      ) -> Tuple[Optional[ResultadoPunto], str]:
     """
     Recorre el catalogo de Sec. 3.2 para UN material, de menor a mayor, y
@@ -975,6 +1045,12 @@ def disenar_material(punto: PuntoCritico, material: Material, *,
     `registrar` es un observador opcional: recibe un `PasoDiseno` por cada
     escalon probado, en orden. Es lo que M11 necesita para publicar las
     iteraciones (Fase 11, entregable 1). No altera el diseño ni el retorno.
+
+    `transitar` (almacenamiento-terraplen, ficha TPE-01): con el transito por
+    embalse declarado, cada escalon se dimensiona con el caudal que sale del
+    embalse CON ESA SECCION (`TransitoPorEmbalse.Q_adoptado_m3s`), no con
+    `Q`, y el `ResultadoPunto` aceptado lleva su transito. `Q` sigue siendo
+    el pico del racional.
     """
     # EL BUCLE RECORRE SECCIONES, NO DIAMETROS (C5). Pedia
     # `siguiente_diametro(material.tipo)` y construia `SeccionCircular(D)` con
@@ -1035,13 +1111,23 @@ def disenar_material(punto: PuntoCritico, material: Material, *,
         # V5 siga sin `ancho_derecho_via_m` (§4.4, y la leccion de
         # NOR-MEM-01: el codigo lo calcula y el producto no lo muestra).
         resultado = None
+        transito = None
+        Q_escalon, Q_barril_escalon = Q, Q_barril
         try:
-            normal = resolver_manning(seccion=seccion, Q=Q_barril, S=S,
-                                      material=material)
+            if transitar is not None:
+                transito = transitar(
+                    seccion, material,
+                    _carga_en_descarga_libre(seccion, material, S=S, L=L),
+                    _carga_con_tw(seccion, material, S=S, L=L, TW=TW), Q)
+                Q_escalon = transito.Q_adoptado_m3s
+                Q_barril_escalon = _caudal_por_barril(Q_escalon,
+                                                      material_del_catalogo)
+            normal = resolver_manning(seccion=seccion, Q=Q_barril_escalon,
+                                      S=S, material=material)
 
             if normal is None:
-                ultimo_motivo = _motivo_sin_flujo_libre(seccion, Q_barril, S,
-                                                        material)
+                ultimo_motivo = _motivo_sin_flujo_libre(
+                    seccion, Q_barril_escalon, S, material)
                 ultimo_por_fase_8 = False
                 _registrar(registrar, material, seccion, aceptado=False,
                            motivo=ultimo_motivo)
@@ -1050,8 +1136,8 @@ def disenar_material(punto: PuntoCritico, material: Material, *,
                 # resuelto, y ese es el unico caso en que M4 devuelve None.
                 # `Q` es el del PUNTO: M4 reparte por dentro con el mismo
                 # `caudal_por_celda`, y `normal` es el de Q/N (su contrato).
-                resultado = resolver_control(seccion=seccion, Q=Q, S=S,
-                                             L=L, TW=TW,
+                resultado = resolver_control(seccion=seccion, Q=Q_escalon,
+                                             S=S, L=L, TW=TW,
                                              material=material, normal=normal)
                 verificaciones = tuple(verificar(punto=punto,
                                                  material=material,
@@ -1117,6 +1203,7 @@ def disenar_material(punto: PuntoCritico, material: Material, *,
                         resultado_hidraulico=resultado,
                         verificaciones=verificaciones,
                         aceptado=True,
+                        transito=transito,
                     ), ""
 
                 else:
@@ -1347,6 +1434,7 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
                   verificar: Optional[Verificador] = None,
                   registrar: Optional[Registrador] = None,
                   durabilidad: Optional[DictamenDurabilidad] = None,
+                  transitar: Optional[Transitador] = None,
                   ) -> ResultadoPunto:
     """
     Diseño hidraulico completo de un punto critico: recorre los materiales
@@ -1375,6 +1463,10 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
             3.3; T-4). Los materiales que excluye no entran en el bucle; sin
             dictamen, o con uno no aplicado por falta de ensayos, los
             candidatos son los de siempre.
+    transitar   el transito por el embalse al pie del terraplen (ver
+            `disenar_material`; almacenamiento-terraplen, ficha TPE-01):
+            con el, cada escalon de cada material se dimensiona con el
+            caudal que sale del embalse con esa seccion. None: el de siempre.
     registrar   observador opcional del bucle (ver `disenar_material`). Recibe
             los escalones de TODOS los materiales recorridos, en orden, tambien
             cuando la llamada termina en DisenoNoFactibleError: la traza de un
@@ -1545,7 +1637,7 @@ def disenar_punto(punto: PuntoCritico, *, L: float, TW: float,
                 raise candidato.error
             resultado, motivo = disenar_material(
                 punto, material, Q=Q, S=S, L=L, TW=TW, verificar=verificar,
-                registrar=_anota)
+                registrar=_anota, transitar=transitar)
         except CriterioPendienteError as exc:
             # Bloqueo, no descarte: este material no se evaluo, y "no se
             # evaluo" no es "no cumple". Se anota aparte de `fallos` porque
