@@ -7113,3 +7113,66 @@ PARTIDA_ENCAUZAMIENTO_EG2013 = ("208.A", "Obras de encauzamiento de ríos y "
                                          "quebradas")
 PARTIDA_DME_EG2013 = ("209.A", "Depósito de Materiales Excedentes (DME)")
 PARTIDA_CUNETA_REVESTIDA_EG2013 = ("510.A", "Cunetas revestidas en concreto")
+# ---- [C] Losas de aproximacion y vigas de borde de la losa portante (M8b) ---
+# AASHTO LRFD 9a ed. (el Manual de Puentes transcribe 4.6.2.1.4b en su
+# 2.6.4.2.1.4b; lo demas se lee de AASHTO). Las cifras en la unidad que la
+# fuente imprime, convertidas a SI una sola vez con los factores exactos.
+#
+# 3.6.1.2.4 (pag. 3-25, PDF 79; cita AASHTO_LRFD_9.3.6.1.2.4): la carga de
+# carril, 0.64 klf repartida en 10.0 ft de ancho, sin IM.
+CARGA_CARRIL_HL93_KLF = 0.64
+ANCHO_CARGA_CARRIL_PIE = 10.0
+CARGA_CARRIL_HL93_KN_M = CARGA_CARRIL_HL93_KLF * KIP_EN_KN / PIE_EN_METROS
+ANCHO_CARGA_CARRIL_M = ANCHO_CARGA_CARRIL_PIE * PIE_EN_METROS
+# Tabla 3.6.2.1-1 (pag. 3-34, PDF 88; cita AASHTO_LRFD_9.T3.6.2.1-1): «All
+# Other Components ... All Other Limit States 33%». La losa de aproximacion no
+# esta enterrada: no es el IM de 3.6.2.2.
+IM_OTROS_COMPONENTES_PCT = 33.0
+# 3.6.1.1.1 (pag. 3-22, PDF 76; cita AASHTO_LRFD_9.3.6.1.1.1#CARRILES): el
+# numero de carriles es la parte entera de w/12.0 (w en ft).
+ANCHO_CARRIL_DISENO_PIE = 12.0
+ANCHO_CARRIL_DISENO_M = ANCHO_CARRIL_DISENO_PIE * PIE_EN_METROS
+# 4.6.2.3 (pag. 4-48, PDF 299; citas AASHTO_LRFD_9.4.6.2.3#UN_CARRIL y
+# #VARIOS_CARRILES), leidas renderizadas:
+#     E = 10.0 + 5.0 √(L1 W1)              (in; L1, W1 en ft)  (4.6.2.3-1)
+#     E = 84.0 + 1.44 √(L1 W1) <= 12.0 W/N_L                    (4.6.2.3-2)
+# con L1 <= 60.0 ft, W1 <= 30.0 ft con un carril y <= 60.0 ft con varios.
+# En SI con L1 y W1 en m: √(L1 W1) en ft = √(L1 W1) en m / 0.3048, y el
+# coeficiente en in por ft se pasa a m por m multiplicando por 0.0254/0.3048.
+FRANJA_LOSA_UN_CARRIL_BASE_PULG = 10.0
+FRANJA_LOSA_UN_CARRIL_COEF_PULG_POR_PIE = 5.0
+FRANJA_LOSA_VARIOS_BASE_PULG = 84.0
+FRANJA_LOSA_VARIOS_COEF_PULG_POR_PIE = 1.44
+FRANJA_LOSA_TOPE_PULG_POR_PIE = 12.0          # 12.0 W/N_L, W en ft -> in
+FRANJA_LOSA_L1_MAX_PIE = 60.0
+FRANJA_LOSA_W1_MAX_UN_CARRIL_PIE = 30.0
+FRANJA_LOSA_W1_MAX_VARIOS_PIE = 60.0
+FRANJA_LOSA_UN_CARRIL_BASE_M = FRANJA_LOSA_UN_CARRIL_BASE_PULG * _M_POR_PULG
+FRANJA_LOSA_UN_CARRIL_COEF_SI = (FRANJA_LOSA_UN_CARRIL_COEF_PULG_POR_PIE
+                                 * _M_POR_PULG / PIE_EN_METROS)
+FRANJA_LOSA_VARIOS_BASE_M = FRANJA_LOSA_VARIOS_BASE_PULG * _M_POR_PULG
+FRANJA_LOSA_VARIOS_COEF_SI = (FRANJA_LOSA_VARIOS_COEF_PULG_POR_PIE
+                              * _M_POR_PULG / PIE_EN_METROS)
+FRANJA_LOSA_TOPE_SI = FRANJA_LOSA_TOPE_PULG_POR_PIE * _M_POR_PULG / PIE_EN_METROS
+FRANJA_LOSA_L1_MAX_M = FRANJA_LOSA_L1_MAX_PIE * PIE_EN_METROS
+FRANJA_LOSA_W1_MAX_UN_CARRIL_M = FRANJA_LOSA_W1_MAX_UN_CARRIL_PIE * PIE_EN_METROS
+FRANJA_LOSA_W1_MAX_VARIOS_M = FRANJA_LOSA_W1_MAX_VARIOS_PIE * PIE_EN_METROS
+# 4.6.2.1.4b (pag. 4-25, PDF 276; cita AASHTO_LRFD_9.4.6.2.1.4b#ANCHO): el
+# ancho de la franja del borde, la distancia del borde a la barrera + 12.0 in
+# + 1/4 de la franja, sin pasar de 1/2 de la franja ni de 72.0 in.
+FRANJA_BORDE_SUMANDO_PULG = 12.0
+FRANJA_BORDE_FRACCION_DE_LA_FRANJA = 0.25
+FRANJA_BORDE_TOPE_FRACCION_DE_LA_FRANJA = 0.50
+FRANJA_BORDE_TOPE_PULG = 72.0
+FRANJA_BORDE_SUMANDO_M = FRANJA_BORDE_SUMANDO_PULG * _M_POR_PULG
+FRANJA_BORDE_TOPE_M = FRANJA_BORDE_TOPE_PULG * _M_POR_PULG
+# C12.11.2.1 (pag. 12-68, PDF 1706; cita AASHTO_LRFD_9.C12.11.2.1#EXTREMOS):
+# vigas de borde en los extremos del barril por donde la rueda pase a menos
+# de 24.0 in del extremo; solo con menos de 2.0 ft de relleno (#SOLO_SOMERO,
+# `RELLENO_MIN_METODO_TUBO_CONCRETO_M`).
+DISTANCIA_RUEDA_AL_EXTREMO_PULG = 24.0
+DISTANCIA_RUEDA_AL_EXTREMO_M = DISTANCIA_RUEDA_AL_EXTREMO_PULG * _M_POR_PULG
+# C10.5.2.2.1 (pag. 10-30, PDF 1319; cita
+# AASHTO_LRFD_9.C10.5.2.2.1#LOSA_APROXIMACION): el quiebre angular entre el
+# tramo y la losa de aproximacion, «should be limited to 0.004 radians».
+QUIEBRE_ANGULAR_MAX_RAD = 0.004

@@ -3,7 +3,7 @@
     "csv": "tests/ejemplo_puntos.csv",
     "generado_utc": "<UTC>",
     "csv_sha1": "7ae59002159b228f3681ec0d34a4e8ae65052015",
-    "criterios_sha1": "640369cdb02c0860ee5286c95600cd9bf686ed79",
+    "criterios_sha1": "75829682df74d6df35ed5c331fee1f6baf10edfa",
     "corredor_del_proyecto": {
       "valor": "terraplen de ~5 km de la Fase 0-bis de la hoja de ruta, num. 150",
       "origen": "src/datos_sitio.py"
@@ -642,6 +642,7 @@
         ],
         "demanda_marco": null,
         "portico": null,
+        "losa_portante": null,
         "cama_apoyo": null,
         "sujecion_relleno_lateral": null,
         "numeral": null,
@@ -1306,6 +1307,7 @@
         ],
         "demanda_marco": null,
         "portico": null,
+        "losa_portante": null,
         "cama_apoyo": null,
         "sujecion_relleno_lateral": null,
         "numeral": null,

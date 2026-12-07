@@ -5503,3 +5503,127 @@ METRADO_REVESTIMIENTO = _fundamento(
         "La proteccion de la entrada quedaria en una clase de revestimiento "
         "sin cantidad."),
 )
+
+# ===========================================================================
+# --- losas de aproximacion y vigas de borde (M8b) --- Lo que la losa
+# portante exige y la obra declara ('losa_portante_del_punto'): la losa de
+# aproximacion a cada lado (C3.11.6.5) y, con menos de 2.0 ft de relleno, la
+# viga de borde del extremo del barril (C12.11.2.1 -> 4.6.2.1.4). El armado
+# de cada seccion lo verifica `M9.diseno_flexion_corte` con sus fundamentos
+# (A1 a A6).
+# ===========================================================================
+LOSA_APROXIMACION = _fundamento(
+    id="F8.LOSA_APROXIMACION",
+    fase=F8,
+    que_paso=("Losa de aproximacion: luz, franja equivalente, cargas y "
+              "esfuerzos de la losa que lleva el pavimento del terraplen a la "
+              "losa portante"),
+    por_que=(
+        "Cuando la losa superior del marco soporta directamente el "
+        "pavimento, a cada lado de la obra el pavimento pasa del terraplen, "
+        "que se asienta, al concreto, que no se asienta. La losa de "
+        "aproximacion salva ese paso: apoyada en un borde sobre la obra y en "
+        "el otro sobre el relleno, lleva la carga del trafico a la "
+        "estructura sin que la rueda caiga en el escalon. Se calcula como "
+        "una franja de losa de un tramo, simplemente apoyada entre sus dos "
+        "apoyos, con la carga viva de diseño completa (camion o tandem con su "
+        "incremento dinamico, mas la carga de carril) repartida en el ancho "
+        "equivalente de las losas, y con la franja del borde, que lleva una "
+        "linea de ruedas en un ancho menor."),
+    verbo=Verbo.OBLIGA,
+    citas=("AASHTO_LRFD_9.4.6.2.1.6#FRANJAS",          # EXIGENCIA
+           "AASHTO_LRFD_9.C3.11.6.5#LOSA_APROXIMACION",
+           "AASHTO_LRFD_9.4.6.2.3#UN_CARRIL",
+           "AASHTO_LRFD_9.4.6.2.3#VARIOS_CARRILES",
+           "AASHTO_LRFD_9.C4.6.2.3#PRESENCIA",
+           "AASHTO_LRFD_9.3.6.1.1.1#CARRILES",
+           "AASHTO_LRFD_9.3.6.1.2.4",
+           "AASHTO_LRFD_9.3.6.2.1#IM",
+           "AASHTO_LRFD_9.T3.6.2.1-1",
+           "AASHTO_LRFD_9.4.6.2.1.4b#UNA_LINEA",
+           "AASHTO_LRFD_9.4.6.2.1.4b#ANCHO",
+           "MP.2.4.3.2.2.2",
+           "MP.2.4.3.2.2.3",
+           "MP.2.4.3.2.2.6"),
+    que_pasa_si_no_se_hace=(
+        "La excepcion de la losa portante descansaria en una losa que nadie "
+        "dimensiono: la condicion (b) de V4 seria una declaracion sin plano, "
+        "y el pavimento junto a la obra quedaria sin con que construirse."),
+)
+
+LOSA_APROXIMACION_QUIEBRE = _fundamento(
+    id="F8.LOSA_APROX_QUIEBRE",
+    fase=F8,
+    que_paso=("Losa de aproximacion: quiebre angular por el asentamiento del "
+              "relleno bajo su extremo libre"),
+    por_que=(
+        "El relleno bajo el extremo libre de la losa de aproximacion se "
+        "asienta y la obra no: la losa gira y el pavimento hace un quiebre "
+        "en la junta con la obra. Para que el paso de los vehiculos sea "
+        "comodo ese quiebre se limita; con un asentamiento dado, la losa mas "
+        "larga gira menos, y por eso este es el control de su longitud."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("AASHTO_LRFD_9.C10.5.2.2.1#LOSA_APROXIMACION",),
+    que_pasa_si_no_se_hace=(
+        "La longitud de la losa de aproximacion quedaria sin control: una "
+        "losa corta sobre un relleno que se asienta deja un escalon en la "
+        "rasante junto a la obra."),
+)
+
+VIGA_DE_BORDE = _fundamento(
+    id="F8.VIGA_BORDE",
+    fase=F8,
+    que_paso=("Viga de borde de la losa superior del marco en los extremos "
+              "del barril: ancho de la franja, cargas y esfuerzos"),
+    por_que=(
+        "Con poco relleno la rueda llega casi directa a la losa superior del "
+        "marco, y en el extremo del barril la losa termina en un borde "
+        "libre: alli la carga no se reparte a los dos lados y la franja que "
+        "la resiste es mas angosta que la del interior. La norma pide en ese "
+        "borde una viga que lleve una linea de ruedas en un ancho reducido, "
+        "y solo cuando el relleno es menor de dos pies; con mas relleno la "
+        "carga ya llega repartida."),
+    verbo=Verbo.OBLIGA,
+    citas=("AASHTO_LRFD_9.4.6.2.1.4b#UNA_LINEA",       # EXIGENCIA
+           "MP.2.6.4.2.1.4b",
+           "MP2018.2.6.4.2.1.4b",
+           "AASHTO_LRFD_9.4.6.2.1.4b#ANCHO",
+           "AASHTO_LRFD_9.C12.11.2.1#VIGAS_DE_BORDE",
+           "AASHTO_LRFD_9.C12.11.2.1#EXTREMOS",
+           "AASHTO_LRFD_9.C12.11.2.1#SOLO_SOMERO",
+           "AASHTO_LRFD_9.4.6.2.1.6#FRANJAS",
+           "AASHTO_LRFD_9.4.6.2.10.2#FRANJA",
+           "AASHTO_LRFD_9.4.6.2.10.2#UN_CARRIL",
+           "AASHTO_LRFD_9.T3.6.1.2.6a-1",
+           "AASHTO_LRFD_9.5.12.7.3#SOMERO",
+           "MP.2.4.3.2.2.2",
+           "MP.2.4.3.2.2.3",
+           "MP.2.4.3.2.2.6",
+           "MP.2.4.3.3.2"),
+    que_pasa_si_no_se_hace=(
+        "El extremo del barril bajo la calzada quedaria armado como la "
+        "franja interior, que reparte la rueda en un ancho que el borde no "
+        "tiene."),
+)
+
+
+LOSA_APROXIMACION_CORTANTE = _fundamento(
+    id="F8.LOSA_APROX_CORTANTE",
+    fase=F8,
+    que_paso=("Losa de aproximacion: el cortante de una losa calculada por "
+              "momento con las franjas de las losas"),
+    por_que=(
+        "En una losa maciza de un tramo corto la carga de la rueda se "
+        "reparte en las dos direcciones, y la experiencia con los puentes "
+        "losa muestra que, dimensionada por flexion con el ancho equivalente "
+        "de las losas, la losa no falla por cortante. La franja del borde, "
+        "que concentra una linea de ruedas en un ancho angosto, da un "
+        "cortante por metro que la losa real reparte; por eso la norma "
+        "permite dar el cortante por cumplido en esas losas."),
+    verbo=Verbo.PERMITE,
+    citas=("AASHTO_LRFD_9.C5.12.2.1#CORTANTE",),
+    que_pasa_si_no_se_hace=(
+        "La losa de aproximacion se engrosaria por un cortante de franja que "
+        "la losa real no tiene, o se declararia que no cumple con cualquier "
+        "espesor razonable."),
+)

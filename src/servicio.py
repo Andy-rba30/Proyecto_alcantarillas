@@ -214,6 +214,7 @@ from src.modulos.M8_estructural import (CODIGOS_FASE_8,
                                         exigir_distribucion_del_portico,
                                         seleccionar_clase_calibre,
                                         verificar_conducto_en_el_perfil)
+from src.modulos import M8b_losa_aproximacion as M8b  # --- losas de aproximacion ---
 from src.modulos.M9_cabezal import (ancho_del_conducto_en_la_caja,  # --- paso 4 ---
                                     disenar_caja_entrada)
 from src.modulos.M9_cabezal import (aviso_ambiente_corrosivo,
@@ -327,7 +328,10 @@ MODULOS_DIFERIDOS_POR_ALCANCE: Dict[str, Tuple[str, ...]] = {
     # --- VE-5 (catlic) --- la Fase 0-bis (licuefaccion) es de expediente:
     # a nivel de perfil se declara el condicionante y la solucion se remite
     # al expediente (v8, Fase 0-bis, punto 3).
-    ALCANCE_PERFIL: ("M8_estructural", "M9_cabezal", "ML_licuefaccion"),
+    # --- losas de aproximacion --- M8b corre dentro de la Fase 8
+    # (`_fase_8_losa_portante`), que el perfil difiere con M8.
+    ALCANCE_PERFIL: ("M8_estructural", "M8b_losa_aproximacion", "M9_cabezal",
+                     "ML_licuefaccion"),
 }
 
 # LAS VERIFICACIONES QUE CADA ALCANCE DIFIERE, como dato y no como prosa.
@@ -2679,6 +2683,10 @@ class InformePunto:
                 self.estructural.portico is not None:
             filas.extend((FASE_ESTRUCTURAL, v)
                          for v in self.estructural.portico.verificaciones)
+        # --- losas de aproximacion (M8b) --- las de la losa portante.
+        if self.estructural is not None and                 self.estructural.losa_portante is not None:
+            filas.extend((FASE_ESTRUCTURAL, v) for v in
+                         self.estructural.losa_portante.verificaciones)
         # --- T-9 --- Las dos de la Fase 10, y las dos pueden fallar: VB2, el
         # caudal de aporte contra la capacidad de la cuneta (la condicion
         # literal del Manual, H1 de la auditoria), y VB1, el espaciamiento
@@ -5608,9 +5616,47 @@ def _fase_8(informe: InformePunto) -> None:
                 _etapa(informe.bloqueos, FASE_ESTRUCTURAL, ETAPA_PORTICO_MARCO,
                        lambda: exigir_distribucion_del_portico(portico,
                                                               punto.id))
+                _fase_8_losa_portante(informe)
     informe.cama_apoyo = _etapa(informe.bloqueos, FASE_ESTRUCTURAL,
                                 "cama de apoyo y relleno lateral (item 4)",
                                 lambda: cama_apoyo_relleno_lateral(material))
+
+
+def _fase_8_losa_portante(informe: InformePunto) -> None:
+    """
+    --- losas de aproximacion (M8b) --- Con la losa portante declarada
+    ('losa_portante_del_punto', `M5.losa_portante_declarada`), las losas de
+    aproximacion y, con menos de 2.0 ft de relleno, las vigas de borde de
+    los extremos del barril (`M8b.disenar_losa_portante`), sobre el portico
+    ya armado. Viajan en `ResultadoEstructural.losa_portante`: sus pasos y
+    avisos se suman a los de la Fase 8 y sus verificaciones las cuenta
+    `InformePunto.verificaciones`. Diseñadas, el aviso del portico que decia
+    que el programa no diseña las vigas de borde (y las losas) se retira, y
+    lo diferido lo dice. Sin losa portante, nada.
+    """
+    from src.modulos import M8_estructural as M8
+    from src.modulos.M5_verificaciones import losa_portante_declarada
+    e = informe.estructural
+    punto = informe.punto_de_calculo
+    if e is None or e.portico is None or not losa_portante_declarada(
+            punto, informe.resultado.material):
+        return
+    diseno = _etapa(informe.bloqueos, FASE_ESTRUCTURAL, M8b.ETAPA_LOSA_PORTANTE,
+                    lambda: M8b.disenar_losa_portante(
+                        punto=punto, portico=e.portico,
+                        relleno_m=e.H_total_m))
+    if diseno is None:
+        return
+    sin_aviso = M8.AVISO_VIGAS_DE_BORDE_SIN_DISENO
+    informe.estructural = replace(
+        e, losa_portante=diseno, pasos=e.pasos + diseno.pasos,
+        avisos=tuple(a for a in e.avisos if a != sin_aviso)
+        + tuple(a for a in diseno.avisos if a not in e.avisos),
+        diferido=tuple(d.replace(M8.DIFERIDO_VIGAS_DE_BORDE,
+                                 M8.DIFERIDO_VIGAS_DE_BORDE_DISENADAS)
+                       for d in e.diferido),
+        portico=replace(e.portico, avisos=tuple(
+            a for a in e.portico.avisos if a != sin_aviso)))
 
 
 def _fase_10(informe: InformePunto, externos: DatosExternos,
@@ -6690,6 +6736,12 @@ def _fase_11_metrados(informe: InformePunto) -> None:
                lambda: M12.renglones_revestimiento_entrada(
                    proteccion_entrada=informe.proteccion_entrada, cabezal=c,
                    HW=r.resultado_hidraulico.HW))
+    # --- losas de aproximacion (M8b) --- su concreto y su acero.
+    losa_portante = getattr(informe.estructural, "losa_portante", None)
+    if losa_portante is not None:
+        _rubro(M12.ETAPA_METRADO_LOSA_PORTANTE,
+               lambda: M12.renglones_losa_portante(
+                   losa_portante=losa_portante, portico=portico))
     # --- VE-7 lote B, B7 --- lo que no se metra, renglon por renglon; desde
     # el cierre C2, solo la distribucion del marco sin armar.
     for elemento in M12.RENGLONES_NO_MEDIDOS:

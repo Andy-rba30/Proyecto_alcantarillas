@@ -7,7 +7,7 @@
 > Si difieren, lo que hay que corregir es el cálculo o el registro, no
 > este archivo.
 >
-> **Sello.** Fecha de generación: 2026-12-07 · Commit del árbol de origen: `a15e24f+cambios-sin-commit` · Suite: sin medir (integracion #59/#60/#61 en curso; se re-sella al cerrar)
+> **Sello.** Fecha de generación: 2026-12-07 · Commit del árbol de origen: `645212a+cambios-sin-commit` · Suite: sin medir (integracion #59/#60/#61 en curso; se re-sella al cerrar)
 >
 > **Qué es una fila.** Una fórmula distinta que la corrida evaluó:
 > fase, módulo emisor (derivado del AST de `src/modulos/`, no de una
@@ -164,7 +164,7 @@ proyecto, y las dos de VE-7 no son un diseño válido.
   - A-08: Fase 11 - Metrados y compatibilidad rasante (M12) → metrado del relleno para estructuras (EG-2013 502) (`TipoDeBloqueo.CRITERIO_PENDIENTE`).
   - A-08: Fase 11 - Metrados y compatibilidad rasante (M12) → metrado del revestimiento de la entrada (`TipoDeBloqueo.CRITERIO_PENDIENTE`).
 
-Pasos emitidos: **8473** · fórmulas distintas: **1967** · de 178 fundamentos: con paso **158**, por elección **6**, por el bloque fijo de umbrales **1**, sin ninguna puerta **13**.
+Pasos emitidos: **8473** · fórmulas distintas: **1967** · de 182 fundamentos: con paso **158**, por elección **6**, por el bloque fijo de umbrales **1**, sin ninguna puerta **17**.
 
 ## 2. Índice
 
@@ -2195,5 +2195,9 @@ es lo que impide leer el índice como cobertura.
 | `F7K.TALUD` | Fase 7 - Compatibilidad geometrica | Canal excavado: talud de corte frente al valor referencial de la Tabla 304.10 del DG-2018 para su material y su altura | `MC_canales` |
 | `F7K.TIRANTES` | Fase 7 - Compatibilidad geometrica | Canal excavado de entrada o de salida: tirante normal por Manning y tirante critico con el caudal de diseño de la obra, velocidad y regimen | `MC_canales` |
 | `F7K.VELOCIDAD` | Fase 7 - Compatibilidad geometrica | Canal excavado: revestimiento y velocidad frente a la admisible del terreno (Tabla Nº 11) o del concreto (Tabla Nº 33) | `MC_canales` |
+| `F8.LOSA_APROXIMACION` | Fase 8 - Verificacion estructural del conducto | Losa de aproximacion: luz, franja equivalente, cargas y esfuerzos de la losa que lleva el pavimento del terraplen a la losa portante | `M8b_losa_aproximacion` |
+| `F8.LOSA_APROX_CORTANTE` | Fase 8 - Verificacion estructural del conducto | Losa de aproximacion: el cortante de una losa calculada por momento con las franjas de las losas | `M8b_losa_aproximacion` |
+| `F8.LOSA_APROX_QUIEBRE` | Fase 8 - Verificacion estructural del conducto | Losa de aproximacion: quiebre angular por el asentamiento del relleno bajo su extremo libre | `M8b_losa_aproximacion` |
+| `F8.VIGA_BORDE` | Fase 8 - Verificacion estructural del conducto | Viga de borde de la losa superior del marco en los extremos del barril: ancho de la franja, cargas y esfuerzos | `M8b_losa_aproximacion` |
 | `FH.C_SUBAREAS` | Fase 1-bis - Hidrologia: caudal de diseño | Coeficiente de escorrentia de una cuenca con subareas de distinto coeficiente, ponderado por area | `MH_hidrologia` |
 

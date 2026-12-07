@@ -724,8 +724,11 @@ def test_h2_guardia_el_valor_de_archivo_de_todos_los_criterios_sigue_pasando():
     # 'revestimiento_talud_entrada'; 186 con el cierre C4:
     # 'espesor_min_practico_enrocado_m' y 'clase_min_enrocado'; 188 con
     # los canales excavados: 'borde_libre_canal_excavado_m' y
-    # 'lectura_talud_referencial_corte'.
-    assert len(ca.CRITERIOS) == 188 and barridos > 100, (len(ca.CRITERIOS),
+    # 'lectura_talud_referencial_corte'; 193 con las losas de aproximacion
+    # (M8b): 'longitud_losa_aproximacion_m', 'espesor_losa_aproximacion',
+    # 'apoyo_losa_aproximacion_m', 'asentamiento_relleno_losa_aproximacion_m'
+    # y 'cortante_losa_aproximacion'.
+    assert len(ca.CRITERIOS) == 193 and barridos > 100, (len(ca.CRITERIOS),
                                                           barridos)
 
 

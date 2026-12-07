@@ -54,6 +54,7 @@ sobrevivia ---, y el superviviente fue justamente uno de esos ocho (los
 que habia entonces).
 """
 
+import re
 from pathlib import Path
 
 import pytest
@@ -521,8 +522,11 @@ def test_los_modulos_diferidos_coinciden_con_lo_que_la_corrida_difiere():
     assert cli.FASE_CABEZAL in fases
     # El modulo que nombra cada fase diferida sale del rotulo, que es donde
     # `cli` lo escribe: "Fase 8 - Estructural del conducto (M8)".
+    # Un submodulo de fase lleva la sigla de su fase con una letra
+    # minuscula detras: M8b (losas de aproximacion) corre dentro de la Fase 8
+    # y su rotulo es el de M8.
     for modulo in cli.MODULOS_DIFERIDOS_POR_ALCANCE[cli.ALCANCE_PERFIL]:
-        sigla = modulo.split("_")[0]
+        sigla = re.match(r"M[0-9A-Z]+", modulo.split("_")[0]).group(0)
         assert any(f"({sigla})" in fase for fase in fases), (
             f"'{modulo}' figura como diferido a perfil y ninguna fase diferida "
             "de la corrida lo nombra")

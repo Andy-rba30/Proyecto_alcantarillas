@@ -448,3 +448,25 @@ TOL_ABS_TIRANTE_TANTEO_DESBORDE_M = 1e-6
 # `TRAMOS_CUNA_DE_TANTEO`: no es un valor normativo ni una eleccion del
 # proyecto entre opciones de una fuente, y no entra en ninguna formula.
 FRACCIONES_DE_ESTABILIDAD_DEL_ALERO = (0, 1 / 4, 1 / 2, 3 / 4, 1)
+
+
+# ---------------------------------------------------------------------------
+# --- losas de aproximacion (M8b) --- La carga movil sobre una viga de un
+# tramo y la serie de espesores que se prueban
+# ---------------------------------------------------------------------------
+# `M8b.momento_maximo_empotrado` y `momento_maximo_simple` recorren las
+# posiciones del grupo de cargas en tantos pasos (mas las posiciones exactas
+# de los extremos y del teorema de Barre): con 2000 pasos en una luz de 3 m
+# el paso es de 1.5 mm y el maximo que se escapa es del orden de 1e-6 de la
+# escala. Es una DISCRETIZACION, no un valor de proyecto.
+DIVISIONES_CARGA_MOVIL = 2000
+# Los espesores de 'espesor_losa_aproximacion' se generan como minimo +
+# k·paso y se redondean a estos decimales para que 0.20 + 2·0.025 sea 0.25 y
+# no 0.25000000000000006 (aritmetica binaria). No es un valor de proyecto.
+DECIMALES_SERIE_DE_ESPESORES = 6
+# La huella de una rueda repartida paralela al vano (E_span de 4.6.2.10.2-2,
+# viga de borde de M8b) se recorre como estas cargas puntuales iguales, cada
+# una en el centro de su tramo. Con 20 el momento de la huella centrada
+# difiere de P(2L - c)/8 en menos de c^2/(32·20^2) por unidad de P: una
+# DISCRETIZACION, no un valor de proyecto.
+DIVISIONES_HUELLA_DE_RUEDA = 20

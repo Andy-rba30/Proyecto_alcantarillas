@@ -291,7 +291,12 @@ def test_los_juicios_del_anexo(medidas):
             # (su razon, en `S.NO_LEIDO_PORQUE`).
             "carga_viva_tubo_concreto_somero",
             "empuje_sismico_muro_que_no_cede",
-            "intervalos_de_clase_chi_cuadrado"},
+            "intervalos_de_clase_chi_cuadrado",
+            # --- losas de aproximacion (M8b) --- solo los lee M8b, con una
+            # obra que declare losa portante; el juego no tiene ninguna.
+            "longitud_losa_aproximacion_m", "apoyo_losa_aproximacion_m",
+            "asentamiento_relleno_losa_aproximacion_m",
+            "cortante_losa_aproximacion"},
     }
 
 

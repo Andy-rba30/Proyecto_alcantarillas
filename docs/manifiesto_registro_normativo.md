@@ -207,6 +207,8 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.3.11.6.4#ALTURA` | 3.11.6.4 | «Live Load Surcharge (LS)» | pág. impresa **3-151** · PDF 205 | exigencia | 2026-08-28 · ambos |
 | `AASHTO_LRFD_9.3.11.6.4#APLICA` | 3.11.6.4 | «Live Load Surcharge (LS)» | pág. impresa **3-151** · PDF 205 | exigencia | 2026-08-28 · ambos |
 | `AASHTO_LRFD_9.3.11.7` | 3.11.7 | «3.11.7—Reduction Due to Earth Pressure» | pág. impresa **3-152** · PDF 206 | permiso | 2026-11-20 · texto |
+| `AASHTO_LRFD_9.3.6.1.1.1#CARRILES` | 3.6.1.1.1 | «3.6.1.1.1—Number of Design Lanes» | pág. impresa **3-22** · PDF 76 | recomendacion | 2026-12-06 · texto |
+| `AASHTO_LRFD_9.3.6.1.2.4` | 3.6.1.2.4 | «3.6.1.2.4—Design Lane Load» | pág. impresa **3-25** · PDF 79 | exigencia | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.3.6.1.2.6a#CONCRETO_SOMERO` | 3.6.1.2.6a | «3.6.1.2.6a—General» | pág. impresa **3-26** · PDF 80 | exigencia | 2026-11-12 · texto |
 | `AASHTO_LRFD_9.3.6.1.2.6a#DESPRECIABLE` | 3.6.1.2.6a | «3.6.1.2.6a—General» | pág. impresa **3-26** · PDF 80 | permiso | 2026-11-12 · texto |
 | `AASHTO_LRFD_9.3.6.1.2.6a#EJES` | 3.6.1.2.6a | «3.6.1.2.6a—General» | pág. impresa **3-26** · PDF 80 | exigencia | 2026-11-12 · texto |
@@ -216,11 +218,17 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.3.6.1.2.6a#UN_PIE` | 3.6.1.2.6a | «3.6.1.2.6a—General» | pág. impresa **3-26** · PDF 80 | exigencia | 2026-11-20 · texto |
 | `AASHTO_LRFD_9.3.6.1.2.6a#VARIOS_VANOS` | 3.6.1.2.6a | «3.6.1.2.6a—General» | pág. impresa **3-26** · PDF 80 | permiso | 2026-11-12 · texto |
 | `AASHTO_LRFD_9.3.6.1.2.6b#PL` | 3.6.1.2.6b | «3.6.1.2.6b—Traffic Parallel to the Culvert Span» | pág. impresa **3-28** · PDF 82 | exigencia | 2026-11-12 · texto |
+| `AASHTO_LRFD_9.3.6.2.1#IM` | 3.6.2.1 | «3.6.2.1—General» | pág. impresa **3-33** · PDF 87 | exigencia | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.3.7.1#NIVEL_DE_DISENO` | 3.7.1 | «Static Pressure» | pág. impresa **3-45** · PDF 99 | exigencia | 2026-11-17 · texto |
 | `AASHTO_LRFD_9.3.7.2` | 3.7.2 | «Buoyancy» | pág. impresa **3-45** · PDF 99 | exigencia | 2026-08-28 · texto |
+| `AASHTO_LRFD_9.4.6.2.1.4b#ANCHO` | 4.6.2.1.4b | «4.6.2.1.4b—Longitudinal Edges» | pág. impresa **4-25** · PDF 276 | permiso | 2026-12-06 · texto |
+| `AASHTO_LRFD_9.4.6.2.1.4b#UNA_LINEA` | 4.6.2.1.4b | «4.6.2.1.4b—Longitudinal Edges» | pág. impresa **4-25** · PDF 276 | exigencia | 2026-12-06 · texto |
+| `AASHTO_LRFD_9.4.6.2.1.6#FRANJAS` | 4.6.2.1.6 | «4.6.2.1.6—Calculation of Force Effects» | pág. impresa **4-26** · PDF 277 | exigencia | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.4.6.2.10.1` | 4.6.2.10.1 | «4.6.2.10.1—General» | pág. impresa **4-65** · PDF 316 | exigencia | 2026-11-20 · texto |
 | `AASHTO_LRFD_9.4.6.2.10.2#FRANJA` | 4.6.2.10.2 | «4.6.2.10.2—Case 1: Traffic Travels Parallel to Span» | pág. impresa **4-65** · PDF 316 | exigencia | 2026-11-20 · ambos |
 | `AASHTO_LRFD_9.4.6.2.10.2#UN_CARRIL` | 4.6.2.10.2 | «4.6.2.10.2—Case 1: Traffic Travels Parallel to Span» | pág. impresa **4-65** · PDF 316 | exigencia | 2026-11-20 · texto |
+| `AASHTO_LRFD_9.4.6.2.3#UN_CARRIL` | 4.6.2.3 | «4.6.2.3—Equivalent Strip Widths for Slab-Type Bridges» | pág. impresa **4-48** · PDF 299 | permiso | 2026-12-06 · ambos |
+| `AASHTO_LRFD_9.4.6.2.3#VARIOS_CARRILES` | 4.6.2.3 | «4.6.2.3—Equivalent Strip Widths for Slab-Type Bridges» | pág. impresa **4-48** · PDF 299 | permiso | 2026-12-06 · ambos |
 | `AASHTO_LRFD_9.5.10.1` | 5.10.1 | «Concrete Cover» | pág. impresa **5-167** · PDF 526 | exigencia | 2026-08-28 · ambos |
 | `AASHTO_LRFD_9.5.10.1#ESTRIBOS` | 5.10.1 | «Concrete Cover» | pág. impresa **5-168** · PDF 527 | permiso | 2026-08-28 · ambos |
 | `AASHTO_LRFD_9.5.10.1#PISO` | 5.10.1 | «Concrete Cover» | pág. impresa **5-168** · PDF 527 | exigencia | 2026-08-28 · ambos |
@@ -228,6 +236,7 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.5.10.6#ESPACIAMIENTO` | 5.10.6 | «Shrinkage and Temperature Reinforcement» | pág. impresa **5-175** · PDF 534 | exigencia | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.5.10.6#TEMPERATURA` | 5.10.6 | «Shrinkage and Temperature Reinforcement» | pág. impresa **5-174** · PDF 533 | exigencia | 2026-11-13 · ambos |
 | `AASHTO_LRFD_9.5.12.7.3` | 5.12.7.3 | «5.12.7.3—Design for Shear in Slabs of Box Culverts» | pág. impresa **5-248** · PDF 607 | exigencia | 2026-11-20 · texto |
+| `AASHTO_LRFD_9.5.12.7.3#SOMERO` | 5.12.7.3 | «5.12.7.3—Design for Shear in Slabs of Box Culverts» | pág. impresa **5-249** · PDF 608 | exigencia | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.5.12.8.4#CARA` | 5.12.8.4 | «Moment in Footings» | pág. impresa **5-250** · PDF 609 | exigencia | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.5.4.2.5` | 5.4.2.5 | «5.4.2.5—Poisson’s Ratio» | pág. impresa **5-20** · PDF 379 | permiso | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.5.4.2.6#FR` | 5.4.2.6 | «Modulus of Rupture» | pág. impresa **5-20** · PDF 379 | permiso | 2026-11-13 · ambos |
@@ -253,6 +262,7 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.9.7.2.3#LUZ` | 9.7.2.3 | «9.7.2.3—Effective Length» | pág. impresa **9-9** · PDF 1248 | definicion | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION` | 9.7.3.2 | «9.7.3.2—Distribution Reinforcement» | pág. impresa **9-12** · PDF 1251 | exigencia | 2026-12-06 · ambos |
 | `AASHTO_LRFD_9.A11.3.1#KAE` | A11.3.1, ec. A11.3.1-1 | «Mononobe–Okabe Method» | pág. impresa **11-145** · PDF 1614 | aproximacion | 2026-08-28 · imagen renderizada |
+| `AASHTO_LRFD_9.C10.5.2.2.1#LOSA_APROXIMACION` | C10.5.2.2.1 | «C10.5.2.2.1» | pág. impresa **10-30** · PDF 1319 | recomendacion | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.C10.5.5.2.2#ASD` | C10.5.5.2.2 | «Spread Footings» | pág. impresa **10-42** · PDF 1331 | definicion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.C10.6.3.3#EQUIVALENCIA` | C10.6.3.3 | «Eccentric Load Limitations» | pág. impresa **10-84** · PDF 1373 | definicion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.C11.5.6#FIGURAS` | C11.5.6, Figuras C11.5.6-1 y C11.5.6-2 | «Load Combinations and Load Factors» | pág. impresa **11-13** · PDF 1482 | definicion | 2026-11-13 · ambos |
@@ -268,6 +278,9 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.C11.6.5.4#H_MEDIOS` | C11.6.5.4 | «Calculation of Seismic Earth Pressure for Nonyielding Abutments and Walls» | pág. impresa **11-32** · PDF 1501 | recomendacion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.C11.6.5.4#K0` | C11.6.5.4 | «Calculation of Seismic Earth Pressure for Nonyielding Abutments and Walls» | pág. impresa **11-32** · PDF 1501 | recomendacion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.C12.11.2.1#COMBINACIONES` | C12.11.2.1 | «C12.11.2.1» | pág. impresa **12-68** · PDF 1706 | recomendacion | 2026-11-20 · texto |
+| `AASHTO_LRFD_9.C12.11.2.1#EXTREMOS` | C12.11.2.1 | «C12.11.2.1» | pág. impresa **12-68** · PDF 1706 | recomendacion | 2026-12-06 · texto |
+| `AASHTO_LRFD_9.C12.11.2.1#SOLO_SOMERO` | C12.11.2.1 | «C12.11.2.1» | pág. impresa **12-68** · PDF 1706 | definicion | 2026-12-06 · texto |
+| `AASHTO_LRFD_9.C12.11.2.1#VIGAS_DE_BORDE` | C12.11.2.1 | «C12.11.2.1» | pág. impresa **12-68** · PDF 1706 | recomendacion | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.C12.11.2.3#IN_SITU` | C12.11.2.3 | «C12.11.2.3» | pág. impresa **12-72** · PDF 1710 | exigencia | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.C12.11.2.3#REFINADO` | C12.11.2.3 | «C12.11.2.3» | pág. impresa **12-71** · PDF 1709 | definicion | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.C12.12.2.2` | C12.12.2.2 | «C12.12.2.2» | pág. impresa **12-74** · PDF 1712 | recomendacion | 2026-11-12 · texto |
@@ -282,9 +295,12 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.C3.11.5.3#PLANO_DEL_TALON` | C3.11.5.3 | «Active Lateral Earth Pressure Coefficient, ka» | pág. impresa **3-122** · PDF 176 | definicion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.C3.11.5.8.1#TALUD_QUEBRADO` | C3.11.5.8.1 | «General» | pág. impresa **3-137** · PDF 191 | permiso | 2026-11-13 · ambos |
 | `AASHTO_LRFD_9.C3.11.6.4` | C3.11.6.4 | «Live Load Surcharge (LS)» | pág. impresa **3-151** · PDF 205 | definicion | 2026-08-28 · ambos |
+| `AASHTO_LRFD_9.C3.11.6.5#LOSA_APROXIMACION` | C3.11.6.5 | «C3.11.6.5» | pág. impresa **3-152** · PDF 206 | definicion | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.C3.4.1#GAMMA_EQ` | C3.4.1 | «3.4.1-Load Factors and Load Combinations» | pág. impresa **3-10** · PDF 64 | recomendacion | 2026-08-28 · ambos |
 | `AASHTO_LRFD_9.C3.6.1.2.6b` | C3.6.1.2.6b | «C3.6.1.2.6b» | pág. impresa **3-27** · PDF 81 | definicion | 2026-11-12 · texto |
 | `AASHTO_LRFD_9.C4.6.2.10.2#E_SPAN` | C4.6.2.10.2 | «C4.6.2.10.2» | pág. impresa **4-65** · PDF 316 | permiso | 2026-11-20 · texto |
+| `AASHTO_LRFD_9.C4.6.2.3#PRESENCIA` | C4.6.2.3 | «C4.6.2.3» | pág. impresa **4-48** · PDF 299 | definicion | 2026-12-06 · texto |
+| `AASHTO_LRFD_9.C5.12.2.1#CORTANTE` | C5.12.2.1 | «C5.12.2.1» | pág. impresa **5-205** · PDF 564 | permiso | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.C5.12.8.6.1#CARTELA` | C5.12.8.6.1 | «Critical Sections for Shear» | pág. impresa **5-251** · PDF 610 | permiso | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.C5.12.8.6.1#TALON` | C5.12.8.6.1 | «Critical Sections for Shear» | pág. impresa **5-251** · PDF 610 | definicion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.C5.4.2.4#EC` | C5.4.2.4 | «Modulus of Elasticity» | pág. impresa **5-20** · PDF 379 | permiso | 2026-11-13 · ambos |
@@ -304,6 +320,7 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.T3.4.1-1` | Table 3.4.1-1 | «Load Combinations and Load Factors» | pág. impresa **3-17** · PDF 71 | exigencia | 2026-08-28 · ambos |
 | `AASHTO_LRFD_9.T3.4.1-2` | Table 3.4.1-2 | «Load Factors for Permanent Loads» | pág. impresa **3-18** · PDF 72 | exigencia | 2026-08-28 · texto |
 | `AASHTO_LRFD_9.T3.6.1.2.6a-1` | Table 3.6.1.2.6a-1 | «Table 3.6.1.2.6a-1—Live Load Distribution Factor (LLDF) for Buried Structures» | pág. impresa **3-27** · PDF 81 | definicion | 2026-11-12 · texto |
+| `AASHTO_LRFD_9.T3.6.2.1-1` | Table 3.6.2.1-1 | «Table 3.6.2.1-1—Dynamic Load Allowance, IM» | pág. impresa **3-34** · PDF 88 | definicion | 2026-12-06 · ambos |
 | `AASHTO_LRFD_9.T5.10.1-1` | Table 5.10.1-1 | «Minimum Cover for Main Reinforcing Steel (in.)» | pág. impresa **5-169** · PDF 528 | exigencia | 2026-08-28 · ambos |
 | `AASHTO_LRFD_9.TA12-11` | Table A12-11 | «PE Corrugated Pipes (AASHTO M 294)» | pág. impresa **12-108** · PDF 1746 | definicion | 2026-11-11 · texto |
 | `AASHTO_LRFD_9.TA12-9` | Table A12-9 | «Table A12-9—Mechanical Properties for Spiral Rib and Corrugated Metal Pipe and Pipe Arch» | pág. impresa **12-107** · PDF 1745 | definicion | 2026-11-12 · texto |
@@ -482,6 +499,10 @@ línea que se pueda romper.
 
 > **`AASHTO_LRFD_9.3.11.7`** — Su comentario C3.11.7: «the earth pressure is reduced by 50 percent in order to obtain maximum positive moment in top slab of culverts and frames». El proyecto toma la reduccion solo para el momento POSITIVO de la losa superior (decision del dueño, censo del 2026-11-20) y la combina con el factor minimo y el 1/eta, que la fuente permite no combinar: es el lado conservador para ese momento y lo que hace el ejemplo resuelto de MnDOT §12.5.
 
+> **`AASHTO_LRFD_9.3.6.1.1.1#CARRILES`** — Sobre la losa de aproximacion no hay bordillos ni barreras: w es el ancho de la plataforma (columna ancho_plataforma del CSV), lectura del proyecto.
+
+> **`AASHTO_LRFD_9.3.6.1.2.4`** — La losa de aproximacion no es una estructura enterrada: lleva el HL-93 completo, camion o tandem mas la carga de carril (3.6.1.3.1), y no la regla de los ejes de 3.6.1.2.6a, que es de las alcantarillas.
+
 > **`AASHTO_LRFD_9.3.6.1.2.6a#CONCRETO_SOMERO`** — DESDE VE-4f SE IMPLEMENTA (hasta entonces la Fase 8 se detenia con MetodoNoEvaluableError): con 1.0 ft o mas y menos de 2.0 ft (0.3048 a 0.6096 m) hasta la rasante, el eje se reparte a lo largo del tubo en el ancho E de la Eq. 4.6.2.10.2-1 y el tubo se diseña a la profundidad de 1.0 ft (cita #UN_PIE); con menos de 1.0 ft la fuente manda «more comprehensive methods» (cita #MENOS_DE_UN_PIE), que siguen sin implementarse. Que largo se le da al area cargada A TRAVES del tubo la fuente no lo dice para el tubo, y lo declara el criterio [A] 'carga_viva_tubo_concreto_somero' (ficha VE4F-01).
 
 > **`AASHTO_LRFD_9.3.6.1.2.6a#EJES`** — «respectively shall» SIN coma: asi lo entrega la capa de texto del ejemplar. Es lo que deja fuera la carga de carril del HL-93: en una alcantarilla solo cuentan los ejes del camion y del tandem.
@@ -502,9 +523,19 @@ línea que se pueda romper.
 
 > **`AASHTO_LRFD_9.3.7.2`** — «all components below design water level»: el mismo ambito neutro que el numeral peruano. Es DEFINITORIA de la fuerza; quien pone la condicion de disparo para una estructura enterrada es el 12.6.1, que remite aqui expresamente.
 
+> **`AASHTO_LRFD_9.4.6.2.1.4b#ANCHO`** — La losa superior del marco y la losa de aproximacion se extienden en la direccion del trafico (Case 1 de 4.6.2.10.2). Sin barrera sobre la obra la distancia al borde es cero (lectura del proyecto). La 9a ed. añade «or Article 4.6.2.10», que el Manual de Puentes (2016 y 2018) no trae: la franja del marco es la de 4.6.2.10 y se toma de AASHTO [C].
+
+> **`AASHTO_LRFD_9.4.6.2.1.4b#UNA_LINEA`** — El Manual de Puentes la transcribe en su 2.6.4.2.1.4b (citas MP.2.6.4.2.1.4b y MP2018.2.6.4.2.1.4b), con «carga viva distribuida» por «design lane load». En el marco la carga de carril no entra (la losa superior lleva el EJE de 4.6.2.10.2, cita #FRANJA); en la losa de aproximacion, si.
+
+> **`AASHTO_LRFD_9.4.6.2.1.6#FRANJAS`** — La losa de aproximacion es una franja simplemente apoyada entre sus dos apoyos (en la pared exterior del marco y en el relleno). La viga de borde del marco se toma con las dos cotas de sus apoyos: simple para el momento positivo y empotrada para el negativo (lectura del proyecto, del lado seguro). C4.6.2.1.6 permite modelar la rueda como carga concentrada.
+
 > **`AASHTO_LRFD_9.4.6.2.10.1`** — El articulo se titula «Equivalent Strip Widths for Box Culverts». Con 2.0 ft o mas rige 3.6.1.2.6 (C4.6.2.10.1, misma pagina). El Manual de Puentes no lo transcribe (su 2.6.4.2 termina en 2.6.4.2.6, «Ancho de Ala Efectivo»): por eso es [C].
 
 > **`AASHTO_LRFD_9.4.6.2.10.2#FRANJA`** — Ecuaciones leidas RENDERIZADAS (la capa de texto las entrega partidas): «Perpendicular to the span: E = 96 + 1.44S (4.6.2.10.2-1)» y «Parallel to the span: E_span = L_T + LLDF(H) (4.6.2.10.2-2)». Simbolos en la pag. 4-66 (PDF 317): E «equivalent distribution width perpendicular to span (in.)», S «clear span (ft)», E_span «equivalent distribution length parallel to span (in.)», L_T «length of tire contact area parallel to span, as specified in Article 3.6.1.2.5 (in.)», LLDF «as specified in Article 3.6.1.2.6», H «depth of fill from top of culvert to top of pavement (in.)». Vista de calculo en constantes_normativas (FRANJA_CAJON_*). La presion es la del eje sobre E x E_span con el IM y el m de un carril: es la que da el ejemplo resuelto de MnDOT, LRFD Bridge Design Manual §12.6 (2013), contrastado en tests/test_ve4f_relleno_bajo.py.
+
+> **`AASHTO_LRFD_9.4.6.2.3#UN_CARRIL`** — Ecuacion leida RENDERIZADA (la capa de texto la parte): «E = 10.0 + 5.0 √(L1 W1)» (4.6.2.3-1), en in, con L1 la luz menor que 60.0 ft y W1 el ancho de borde a borde, no mayor que 30.0 ft para un carril cargado. Es la franja de la losa de aproximacion, que se calcula como una losa de un tramo (vista de calculo en constantes_normativas, FRANJA_LOSA_*).
+
+> **`AASHTO_LRFD_9.4.6.2.3#VARIOS_CARRILES`** — Ecuacion leida RENDERIZADA: «E = 84.0 + 1.44 √(L1 W1) ≤ 12.0 W/N_L» (4.6.2.3-2), en in, con W1 no mayor que 60.0 ft, W el ancho fisico de borde a borde (ft) y N_L el numero de carriles de 3.6.1.1.1. Gobierna la menor de las dos franjas (mas carga por metro).
 
 > **`AASHTO_LRFD_9.5.10.1`** — El factor por relacion agua-cemento NO es opcional: la norma dice `shall`, y esta en el CUERPO ARTICULADO (columna izquierda), no en el comentario. Sostiene NOR-AAS-05.
 
@@ -519,6 +550,8 @@ línea que se pueda romper.
 > **`AASHTO_LRFD_9.5.10.6#TEMPERATURA`** — Ec. 5.10.6-1, leida por imagen: A_s >= 1.30·b·h / [2·(b + h)·f_y], con el tope 0.11 <= A_s <= 0.60 (ec. 5.10.6-2), en in2/ft por cara y por direccion; b es el menor ancho de la seccion y h su menor espesor (in), f_y en ksi. El comentario explica el 1.30: es 0.0018·60 ksi·12 in/ft, y la ecuacion reparte 0.0018·b·h en el perimetro. En SI: `constantes_normativas.TEMPERATURA_COEFICIENTE_AASHTO_SI`.
 
 > **`AASHTO_LRFD_9.5.12.7.3`** — Para las losas con 2.0 ft o mas de relleno la Eq. 5.12.7.3-1 «may» dar un V_c mayor: es un PERMISO que el proyecto no toma. El cortante del portico se verifica con 5.7 (el procedimiento del armado del cabezal, simplificado de 5.7.3.4.1 o general de 5.7.3.4.2), que es lo que el articulo deja en pie.
+
+> **`AASHTO_LRFD_9.5.12.7.3#SOMERO`** — La viga de borde es la franja del borde de la losa superior del marco con menos de 2.0 ft: su cortante es el de 5.7 (el del armado, `M9.diseno_flexion_corte`), sin la Eq. 5.12.7.3-1 ni el permiso de C5.12.2.1, que es de las losas de 4.6.2.3. La accion en dos direcciones de 5.12.8.6 bajo la rueda no se verifica (limite declarado de M8b, como en el portico).
 
 > **`AASHTO_LRFD_9.5.12.8.4#CARA`** — Es la seccion en que T-7b entrega el momento de la punta y del talon: la cara de la pantalla. El 5.12.8.2 manda que la zapata que soporta un muro «shall be assumed to act as a cantilever».
 
@@ -570,6 +603,8 @@ línea que se pueda romper.
 
 > **`AASHTO_LRFD_9.A11.3.1#KAE`** — El ENCABEZADO del articulo se imprime en la pag. impresa 11-144 (PDF 1613) y la ECUACION en la 11-145 (PDF 1614). La forma exacta del corchete -- «[1 + raiz(...)]» -- NO ES VERIFICABLE por extraccion de texto: la capa devuelve la formula rota. Se decide sobre la imagen renderizada, y por eso el metodo es IMAGEN. Las unidades de la fuente son imperiales (kcf, ft).
 
+> **`AASHTO_LRFD_9.C10.5.2.2.1#LOSA_APROXIMACION`** — Por analogia [N->]: entre la losa superior del marco (el tramo) y la losa de aproximacion, el quiebre angular es el asentamiento diferencial del relleno bajo el extremo libre de la losa dividido por su luz. Es la regla que liga la longitud de la losa con el asentamiento que tiene que cubrir.
+
 > **`AASHTO_LRFD_9.C10.5.5.2.2#ASD`** — El comentario dice de donde salen los phi: de la calibracion contra los FS de tensiones admisibles. Los FS de E.050 (3,0 y 2,5 al portante; 1,5 al deslizamiento) son esos mismos, de modo que los dos marcos son dos escrituras de un nivel de seguridad parecido y por eso se pueden imprimir lado a lado SIN mezclar sus numeros.
 
 > **`AASHTO_LRFD_9.C10.6.3.3#EQUIVALENCIA`** — El articulo (pag. impresa 10-83) fija el limite «evaluated based on factored loads»: un tercio de la dimension de la zapata en suelo, 0.45 en roca. Este comentario dice de donde sale: B/3 sobre cargas FACTORADAS equivale a B/6 sobre cargas de SERVICIO. Es la razon de la regla de no cruce: comparar e de servicio con B/3, o e factorada con B/6, mezcla los dos marcos.
@@ -600,6 +635,12 @@ línea que se pueda romper.
 
 > **`AASHTO_LRFD_9.C12.11.2.1#COMBINACIONES`** — Comentario. Las tres: vertical maximo con horizontal maximo, vertical maximo con horizontal minimo, vertical minimo con horizontal maximo; y «Controlling force effects with maximum horizontal loads may occur with live load surcharge (LS) present or absent. Both situations should be investigated.» (misma pagina): por eso cada combinacion de horizontal maximo se corre con LS y sin LS.
 
+> **`AASHTO_LRFD_9.C12.11.2.1#EXTREMOS`** — Primera vineta de la cita #VIGAS_DE_BORDE. La segunda («At expansion joints of cast-in-place culverts where wheel loads travel over or adjacent to the expansion joint») no se aplica: la obra no declara juntas de dilatacion en el barril (limite declarado de M8b).
+
+> **`AASHTO_LRFD_9.C12.11.2.1#SOLO_SOMERO`** — El relleno se mide como el H de 4.6.2.10.2, «depth of fill from top of culvert to top of pavement»: el H_total de la Fase 8 (el minimo del perfil de la via, si lo hay).
+
+> **`AASHTO_LRFD_9.C12.11.2.1#VIGAS_DE_BORDE`** — Comentario, aunque escrito con «shall»: por eso RECOMENDACION, como la cita #COMBINACIONES de la misma pagina. El marco del proyecto es vaciado in situ, y la frase rige sin la condicion de s/t. La auditoria del 2026-12-06 (decision 3) la pasa a entregable de la losa portante.
+
 > **`AASHTO_LRFD_9.C12.11.2.3#IN_SITU`** — La frase que sigue: «A refined analysis taking this into account may be beneficial when analyzing existing culverts.» Es la que decide que, sin un k medido en el sitio, el portico NO se arma solo con los resortes.
 
 > **`AASHTO_LRFD_9.C12.11.2.3#REFINADO`** — Comentario. Sigue en la pagina 12-72 (cita AASHTO_LRFD_9.C12.11.2.3#IN_SITU): el analisis refinado pide las propiedades del suelo IN SITU. El proyecto no las tiene (el estudio de suelos no trae ensayo de placa: k sale del CBR por la Figura 14.1 del Manual de Suelos), y por eso el diseño por omision es la ENVOLVENTE de la reaccion lineal y de los resortes con el k bajo y el alto ('reaccion_suelo_portico'): los resortes no pueden bajar lo que la reaccion uniforme pide.
@@ -624,9 +665,15 @@ línea que se pueda romper.
 
 > **`AASHTO_LRFD_9.C3.11.6.4`** — HALLAZGO DE S12, y es el que obliga a matizar el conflicto #4: NO EXISTE en el articulado ninguna frase que reparta las dos tablas. El cuerpo normativo las cita JUNTAS Y SIN CONDICIONANTE («may be taken from Tables 3.11.6.4-1 and 3.11.6.4-2»). Lo que las reparte son (a) los TITULOS de las tablas y (b) este comentario, que no es articulado. Y no ofrecen un eje libre «orientacion»: ofrecen dos BINOMIOS ACOPLADOS -- estribo+perpendicular y muro de contencion+paralelo --. No hay tabla para «muro perpendicular» ni para «estribo paralelo».
 
+> **`AASHTO_LRFD_9.C3.11.6.5#LOSA_APROXIMACION`** — Es lo que AASHTO dice de la losa de aproximacion como elemento: apoyada en un borde sobre la estructura, a la que transmite la carga. El Manual de Puentes (2.1.4.3.5.3, cortinas) pone ese apoyo en el diente superior de la cortina del estribo. En la obra, el apoyo es la pared exterior del marco.
+
 > **`AASHTO_LRFD_9.C3.4.1#GAMMA_EQ`** — EL 0.50 ESTA LITERAL EN LA FUENTE, pero como COMENTARIO y con el calificador «is reasonable»: no es una exigencia ni una de dos opciones tabuladas. Y el 0.0 aparece solo como referencia a ediciones pasadas del Standard Specifications, seguido de «This issue is not resolved». Quien lo determina es el PROYECTO («project-specific basis», Art. 3.4.1, pag. impresa 3-19), no «el propietario».
 
 > **`AASHTO_LRFD_9.C4.6.2.10.2#E_SPAN`** — Comentario. Es una de las dos lecturas que el criterio [A] 'carga_viva_tubo_concreto_somero' ofrece para el tubo de concreto somero: despreciar el aumento LLDF H deja el largo del area cargada en L_T, el del neumatico (la cota superior de la carga sobre el tubo); tomarlo, en L_T + LLDF (1.0 ft).
+
+> **`AASHTO_LRFD_9.C4.6.2.3#PRESENCIA`** — Por eso la franja interior de la losa de aproximacion NO multiplica por m: la presencia multiple ya esta en E. El borde, que lleva una linea de ruedas en su propio ancho, si la lleva.
+
+> **`AASHTO_LRFD_9.C5.12.2.1#CORTANTE`** — Comentario de 5.12.2.1 (Cast-in-Place Solid Slab Superstructures). La losa de aproximacion es una losa maciza vaciada en sitio, armada en la direccion del trafico y calculada por momento con las franjas de 4.6.2.3: el permiso la alcanza. Tomarlo es la eleccion 'cortante_losa_aproximacion' [A]; con «verificar_5_7» el cortante de 5.7 decide.
 
 > **`AASHTO_LRFD_9.C5.12.8.6.1#CARTELA`** — Es el comentario de las zapatas (5.12.8.6.1); el portico lo toma por analogia [N->] para la cartela a 45 grados (subida 1:1) de las esquinas del marco, como el ejemplo de MnDOT, LRFD Bridge Design Manual §12.5, que verifica el cortante a d_v pasada la cartela. El programa toma d_v = 0.72 h, la cota inferior de 5.7.2.8: la seccion queda mas cerca de la cartela que la real, con mas cortante (lado seguro, declarado).
 
@@ -665,6 +712,8 @@ línea que se pueda romper.
 > **`AASHTO_LRFD_9.T3.4.1-2`** — Confirma dos hallazgos abiertos: EV «Retaining Walls and Abutments» = 1.35 / 1.00 (no 0.90; sostiene NOR-PUE-03) y EH At-Rest = 1.35 / 0.90, CON minimo declarado -- lo que refuta la afirmacion negativa de NOR-AAS-04, que sostenia que la fuente no declara minimo para EH en reposo. El N/A pertenece a la fila siguiente, «AEP for anchored walls».
 
 > **`AASHTO_LRFD_9.T3.6.1.2.6a-1`** — Dos filas: «Concrete Pipe with fill depth 2.0 ft or greater» (1.15 para diametro de 2.0 ft o menos, 1.75 para 8.0 ft o mas, «Linearly interpolate for LLDF between these limits») y «All other culverts and buried structures» (1.15). El «diameter» se lee como el diametro INTERIOR del catalogo; vista de calculo en constantes_normativas (LLDF_*).
+
+> **`AASHTO_LRFD_9.T3.6.2.1-1`** — Fila leida RENDERIZADA: «All Other Components: ... All Other Limit States 33%» (la capa de texto pone los dos porcentajes juntos al final). Es el IM de la losa de aproximacion, que no esta enterrada; el de la losa superior del marco sigue siendo el de 3.6.2.2 con D_E = 0 (el mismo 33 %).
 
 > **`AASHTO_LRFD_9.T5.10.1-1`** — TRES categorias de acero -- A, B y C --, bajo el encabezado de grupo «Reinforcing Material Category», y la tabla peruana tiene UNA sola columna porque cubre una sola categoria: la no protegida. Es la clave de NOR-AAS-01: los 3.0 in de «Coastal» son de la Categoria A, y con B o C la tabla baja a 2.0 in = 50.8 mm, con lo que la regla del mayor la pasaria a ganar E.060.
 
@@ -2126,6 +2175,7 @@ línea que se pueda romper.
 | `MP.2.4.4.1.5.3` | 2.4.4.1.5.3 | «Coeficiente de Empuje Lateral Activo, ka» | pág. impresa **135** · PDF 136 | permiso | 2026-09-20 · texto |
 | `MP.2.4.5.2#EV` | 2.4.5.2 | «Cargas y Denominación de las Cargas» | pág. impresa **140** · PDF 141 | definicion | 2026-08-28 · texto |
 | `MP.2.4.5.3.1#MINIMO` | 2.4.5.3.1 | «Factores de Carga y Combinaciones de Carga» | pág. impresa **142** · PDF 143 | exigencia | 2026-08-28 · texto |
+| `MP.2.6.4.2.1.4b` | 2.6.4.2.1.4b | «Bordes Longitudinales» | pág. impresa **170** · PDF 171 | exigencia | 2026-12-06 · texto |
 | `MP.2.8.1.1.14.1#EXC` | 2.8.1.1.14.1 | «Generalidades» | pág. impresa **253** · PDF 254 | exigencia | 2026-09-12 · texto |
 | `MP.2.8.1.1.14.2.1#ROCA` | 2.8.1.1.14.2.1 | «Caracterización de la Aceleración en la Base del Muro de Contención» | pág. impresa **254** · PDF 255 | exigencia | 2026-09-12 · ambos |
 | `MP.A.11.3.1#KAE` | A.11.3.1, ec. A.11.3.1-2 | «Método de Mononobe -Okabe» | pág. impresa **586** · PDF 587 | aproximacion | 2026-09-12 · ambos |
@@ -2172,6 +2222,8 @@ línea que se pueda romper.
 
 > **`MP.2.4.5.3.1#MINIMO`** — ES EL ESLABON QUE FALTABA, y faltaba entero: es lo que AUTORIZA a V7 a minorar EV y DC. Sin esta frase, tomar el extremo minimo de la fila de gamma_p seria una eleccion del proyectista sin respaldo; con ella es lo que la fuente manda hacer cuando la carga permanente ESTABILIZA, que es exactamente el caso de la flotacion. El titulo del numeral se imprime en la pag. impresa 140 (PDF 141) y el texto en la 142 (PDF 143): por eso `pagina_pdf_titulo`.
 
+> **`MP.2.6.4.2.1.4b`** — Transcribe 4.6.2.1.4b de AASHTO. El ancho de la franja del borde («12.0 in (300 mm), más ¼ del ancho de franja ... pero no excederá la mitad del ancho total de la franja o 72.0 in (1,800 mm)») remite a 2.6.4.2.1.3 o 2.6.4.2.1.2a, no a 4.6.2.10.
+
 > **`MP.2.8.1.1.14.1#EXC`** — «tercio central» donde AASHTO 11.6.5.1 escribe «middle two-thirds»: es la frase que DIS-MP-EXCENTRICIDAD declara errata de traduccion -- el mismo parrafo traduce bien «ocho décimas» (eight-tenths), y el numeral estatico de tres paginas antes traduce bien los dos tercios --. El encabezado «2.8.1.1.14.1  Generalidades (11.6.5.1 AASHTO)» se imprime al pie de la pag. impresa 252 (PDF 253) y la frase esta en la 253 (PDF 254).
 
 > **`MP.2.8.1.1.14.2.1#ROCA`** — LA FRASE CONTIENE LAS DOS MITADES DE DIS-MP-KH0-ROCA: la prosa correcta («estará basado en 1.2 veces el coeficiente...») y el parentesis mal compuesto, con el 1.2 del lado IZQUIERDO de la igualdad -- confirmado sobre la imagen renderizada, por eso el metodo es AMBOS; en el impreso el «=» va compuesto a nivel de subindice y hay salto de linea entre «1.2» y «kh0»; la transcripcion lineal es fiel --. El rotulo de remision debajo del titulo imprime «(11.6.5.2.1AASHTO)» sin espacio. Que el lado correcto sea k_h0 = 1.2·F_pga·PGA lo dice AASHTO 11.6.5.2.1, no este parentesis: por eso gana la prosa (ver la discrepancia).
@@ -2213,6 +2265,7 @@ línea que se pueda romper.
 | `MP2018.2.4.4.1.5.3` | 2.4.4.1.5.3 | «Coeficiente de Empuje Lateral Activo» | pág. impresa **125** · PDF 129 | permiso | 2026-11-24 · ambos |
 | `MP2018.2.4.5.2#EV` | 2.4.5.2 | «Cargas y Denominación de las Cargas» | pág. impresa **130** · PDF 134 | definicion | 2026-11-24 · texto |
 | `MP2018.2.4.5.3.1#MINIMO` | 2.4.5.3.1 | «Factores de Carga y Combinaciones de Carga» | pág. impresa **132** · PDF 136 | exigencia | 2026-11-24 · texto |
+| `MP2018.2.6.4.2.1.4b` | 2.6.4.2.1.4b | «Bordes Longitudinales» | pág. impresa **160** · PDF 164 | exigencia | 2026-12-06 · texto |
 | `MP2018.2.8.1.1.12.3#EXC_ESTATICA` | 2.8.1.1.12.3 | «Límites de Excentricidad» | pág. impresa **244** · PDF 248 | exigencia | 2026-11-24 · texto |
 | `MP2018.2.8.1.1.14.1#EXC` | 2.8.1.1.14.1 | «Generalidades» | pág. impresa **247** · PDF 251 | exigencia | 2026-11-24 · texto |
 | `MP2018.2.8.1.1.14.2.1#ROCA` | 2.8.1.1.14.2.1 | «Caracterización de la Aceleración en la Base del Muro de Contención» | pág. impresa **249** · PDF 253 | exigencia | 2026-11-24 · ambos |
@@ -2261,6 +2314,8 @@ línea que se pueda romper.
 > **`MP2018.2.4.5.2#EV`** — IGUAL que en 2016. El encabezado esta en la pag. impresa 129 (PDF 133) y la definicion de EV en la 130.
 
 > **`MP2018.2.4.5.3.1#MINIMO`** — IGUAL que en 2016. El encabezado del numeral esta en la pag. impresa 130 (PDF 134).
+
+> **`MP2018.2.6.4.2.1.4b`** — IGUAL que en 2016 la frase de la linea de ruedas. El ancho de la franja retira las equivalencias en mm y corrige la remision: «2.6.4.2.1.3 (4.6.2.1.3 AASHTO) o 2.6.4.2.3 (4.6.2.3 AASHTO)».
 
 > **`MP2018.2.8.1.1.12.3#EXC_ESTATICA`** — EL TEXTO ES IGUAL Y EL NUMERAL ESTA CORREGIDO: la edicion 2018 imprime «2.8.1.1.12.3», en la serie 2.8.1.1.12.2 -> .12.4, y su indice tambien (pag. impresa 15). La errata que DIS-MP-NUMERAL-2.3.1.1.12.3 declara es de la edicion 2016 y la de 2018 no la tiene. La roca, «nueve decimos centrales», igual.
 
@@ -3948,6 +4003,9 @@ recomienda.
 | `F8.HDPE_EMPUJE` | Fase 8 - Verificacion estructural del conducto | Tuberia de polietileno corrugado: deformacion de compresion por el empuje frente a su limite | **obliga** | `AASHTO_LRFD_9.12.12.3.10.1d`, `AASHTO_LRFD_9.12.12.3.10.1c#EP`, `AASHTO_LRFD_9.12.12.3.5`, `AASHTO_LRFD_9.T12.12.3.3-1`, `AASHTO_LRFD_9.T12.12.3.5-1`, `AASHTO_LRFD_9.12.12.3.10.1b#STUB`, `AASHTO_M294_TRAD.7.7`, `AASHTO_LRFD_9.TA12-11`, `AASHTO_LRFD_9.12.12.3.2`, `AASHTO_LRFD_9.C12.12.3.2`, `AASHTO_LRFD_9.T12.12.3.5-2`, `AASHTO_LRFD_9.12.5.4`, `AASHTO_LRFD_9.1.3.5`, `MP.2.3.2.5`, `EG2013.508.02#GRANULAR`, `EG2013.T301-01`, `EG2013.508.07#COMPACTACION` |
 | `F8.HDPE_FF` | Fase 8 - Verificacion estructural del conducto | Tuberia de polietileno corrugado: factor de flexibilidad para el manejo y la instalacion | **obliga** | `AASHTO_LRFD_9.12.5.6.3`, `AASHTO_LRFD_9.12.12.3.6`, `AASHTO_LRFD_9.TA12-11` |
 | `F8.HDPE_PANDEO` | Fase 8 - Verificacion estructural del conducto | Tuberia de polietileno corrugado: pandeo general del anillo | **obliga** | `AASHTO_LRFD_9.12.12.3.10.1e`, `AASHTO_LRFD_9.12.12.3.3#PANDEO`, `AASHTO_LRFD_9.12.12.3.10.1c#EP`, `AASHTO_LRFD_9.T12.12.3.5-1`, `AASHTO_LRFD_9.12.5.5` |
+| `F8.LOSA_APROXIMACION` | Fase 8 - Verificacion estructural del conducto | Losa de aproximacion: luz, franja equivalente, cargas y esfuerzos de la losa que lleva el pavimento del terraplen a la losa portante | **obliga** | `AASHTO_LRFD_9.4.6.2.1.6#FRANJAS`, `AASHTO_LRFD_9.C3.11.6.5#LOSA_APROXIMACION`, `AASHTO_LRFD_9.4.6.2.3#UN_CARRIL`, `AASHTO_LRFD_9.4.6.2.3#VARIOS_CARRILES`, `AASHTO_LRFD_9.C4.6.2.3#PRESENCIA`, `AASHTO_LRFD_9.3.6.1.1.1#CARRILES`, `AASHTO_LRFD_9.3.6.1.2.4`, `AASHTO_LRFD_9.3.6.2.1#IM`, `AASHTO_LRFD_9.T3.6.2.1-1`, `AASHTO_LRFD_9.4.6.2.1.4b#UNA_LINEA`, `AASHTO_LRFD_9.4.6.2.1.4b#ANCHO`, `MP.2.4.3.2.2.2`, `MP.2.4.3.2.2.3`, `MP.2.4.3.2.2.6` |
+| `F8.LOSA_APROX_CORTANTE` | Fase 8 - Verificacion estructural del conducto | Losa de aproximacion: el cortante de una losa calculada por momento con las franjas de las losas | **permite** | `AASHTO_LRFD_9.C5.12.2.1#CORTANTE` |
+| `F8.LOSA_APROX_QUIEBRE` | Fase 8 - Verificacion estructural del conducto | Losa de aproximacion: quiebre angular por el asentamiento del relleno bajo su extremo libre | **recomienda** | `AASHTO_LRFD_9.C10.5.2.2.1#LOSA_APROXIMACION` |
 | `F8.MARCO_DEMANDA` | Fase 8 - Verificacion estructural del conducto | Marco de concreto: cargas sobre la losa superior y momento de referencia; el diseño de la seccion se difiere | **obliga** | `AASHTO_LRFD_9.12.11.2.2.1`, `AASHTO_LRFD_9.12.11.2.1#LL` |
 | `F8.PORTICO` | Fase 8 - Verificacion estructural del conducto | Marco de concreto: analisis del portico cerrado y armado de sus losas, paredes y tabiques | **obliga** | `AASHTO_LRFD_9.12.11.5.1`, `AASHTO_LRFD_9.12.11.2.1#CARGAS`, `AASHTO_LRFD_9.12.11.2.3`, `AASHTO_LRFD_9.C12.11.2.1#COMBINACIONES`, `AASHTO_LRFD_9.3.11.5.2#K0`, `AASHTO_LRFD_9.3.11.7`, `AASHTO_LRFD_9.3.11.6.4#APLICA`, `AASHTO_LRFD_9.T3.11.6.4-1`, `AASHTO_LRFD_9.T12.5.5-1#CAJON_IN_SITU`, `AASHTO_LRFD_9.12.5.5`, `AASHTO_LRFD_9.12.11.4`, `AASHTO_LRFD_9.12.11.5.3.1`, `AASHTO_LRFD_9.12.11.5.1#CORTANTE`, `AASHTO_LRFD_9.5.12.7.3`, `AASHTO_LRFD_9.12.11.2.1#DISTRIBUCION`, `AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION`, `AASHTO_LRFD_9.9.7.2.3#LUZ`, `AASHTO_LRFD_9.C12.11.2.3#REFINADO`, `AASHTO_LRFD_9.C12.11.2.3#IN_SITU`, `AASHTO_LRFD_9.5.4.2.5`, `AASHTO_LRFD_9.C5.4.2.4#EC`, `MS.14.1.1#FIGURA_14_1`, `AASHTO_LRFD_9.C5.12.8.6.1#CARTELA`, `AASHTO_LRFD_9.12.11.5.2`, `AASHTO_LRFD_9.5.7.2.8#DV` |
 | `F8.RECUBRIMIENTO` | Fase 8 - Verificacion estructural del conducto | Recubrimiento del refuerzo, por la regla del mayor entre E.060 y AASHTO | **obliga** | `E060.7.7.1`, `AASHTO_LRFD_9.T5.10.1-1` |
@@ -3955,6 +4013,7 @@ recomienda.
 | `F8.TMC_ASD` | Fase 8 - Verificacion estructural del conducto | Tuberia metalica corrugada: contraste por tensiones admisibles (ASTM A796, num. 8), que no rige | **permite** | `ASTM_A796.7.1`, `ASTM_A796.8.1.1.2#SELECCION`, `ASTM_A796.6.2.2.1` |
 | `F8.TMC_COSTURA` | Fase 8 - Verificacion estructural del conducto | Tuberia metalica corrugada: resistencia de la costura longitudinal | **obliga** | `AASHTO_LRFD_9.12.7.2.5`, `ASTM_A796.8.1.3.1`, `ASTM_A796.T5`, `AASHTO_LRFD_9.12.5.5`, `EG2013.507.02#EMPERNADA` |
 | `F8.TMC_FF` | Fase 8 - Verificacion estructural del conducto | Tuberia metalica corrugada: factor de flexibilidad de manejo e instalacion | **obliga** | `AASHTO_LRFD_9.12.5.6.1#FF`, `ASTM_A796.10.3` |
+| `F8.VIGA_BORDE` | Fase 8 - Verificacion estructural del conducto | Viga de borde de la losa superior del marco en los extremos del barril: ancho de la franja, cargas y esfuerzos | **obliga** | `AASHTO_LRFD_9.4.6.2.1.4b#UNA_LINEA`, `MP.2.6.4.2.1.4b`, `MP2018.2.6.4.2.1.4b`, `AASHTO_LRFD_9.4.6.2.1.4b#ANCHO`, `AASHTO_LRFD_9.C12.11.2.1#VIGAS_DE_BORDE`, `AASHTO_LRFD_9.C12.11.2.1#EXTREMOS`, `AASHTO_LRFD_9.C12.11.2.1#SOLO_SOMERO`, `AASHTO_LRFD_9.4.6.2.1.6#FRANJAS`, `AASHTO_LRFD_9.4.6.2.10.2#FRANJA`, `AASHTO_LRFD_9.4.6.2.10.2#UN_CARRIL`, `AASHTO_LRFD_9.T3.6.1.2.6a-1`, `AASHTO_LRFD_9.5.12.7.3#SOMERO`, `MP.2.4.3.2.2.2`, `MP.2.4.3.2.2.3`, `MP.2.4.3.2.2.6`, `MP.2.4.3.3.2` |
 | `F9.AGUA` | Fase 9 - Cabezal y aletas | Agua en el trasdos: nivel, empuje hidrostatico, suelo sumergido y subpresion | **obliga** | `AASHTO_LRFD_9.3.11.3`, `AASHTO_LRFD_9.11.6.6#DRENAJE`, `E050.39.13.8#DRENAJE`, `MP.2.4.3.8.2`, `AASHTO_LRFD_9.C11.6.5.3#NIVEL_MEDIO` |
 | `F9.ALEROS` | Fase 9 - Cabezal y aletas | Aleros: angulo, longitud, alturas inicial y final, espesor | **obliga** | `AASHTO_LRFD_9.12.6.5#ALEROS`, `MC_HHD.LAMINA_02A`, `HDS5_3ED.SIMBOLOS#THETA_W` |
 | `F9.ARM_CORTANTE` | Fase 9 - Cabezal y aletas | Resistencia a cortante del concreto, sin refuerzo transversal, frente al cortante factorado | **obliga** | `AASHTO_LRFD_9.5.7.3.3#VN`, `AASHTO_LRFD_9.5.7.3.4.1#SIMPLIFICADO`, `AASHTO_LRFD_9.C5.7.3.4.1#GRANDES`, `AASHTO_LRFD_9.5.7.2.8#DV`, `AASHTO_LRFD_9.5.5.4.2#CORTE`, `AASHTO_LRFD_9.5.7.2.3#TRANSVERSAL`, `AASHTO_LRFD_9.1.3.2.1#EXTREMO`, `AASHTO_LRFD_9.5.7.3.4.2#GENERAL`, `AASHTO_LRFD_9.5.7.3.4.2#MU`, `AASHTO_LRFD_9.5.7.3.4.2#SXE`, `AASHTO_LRFD_9.5.7.3.4.2#SX`, `AASHTO_LRFD_9.C5.7.3.4.2#NEGATIVO` |
@@ -4174,7 +4233,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 752.
+Citas sin firma de verificación: **26** de 771.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`
