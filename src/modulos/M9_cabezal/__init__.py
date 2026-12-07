@@ -843,6 +843,9 @@ from src.modulos.M9_cabezal.estabilidad_cargas import (
     _no_evaluable,
     validar_suelo_fundacion,
     suelo_de_fundacion,
+    CAMPOS_TRAZA_SUELO,               # --- aud2 M-05 ---
+    validar_suelo_fundacion_del_punto,
+    traza_del_suelo,
     DATO_ESTABILIDAD_GLOBAL,
     CODIGOS_GLOBALES,
     CLAVE_FS_DE_CODIGO,
@@ -967,6 +970,7 @@ from src.modulos.M9_cabezal.estabilidad import (
     _resultado_de_verificacion,
     _m,
     _verificaciones_lrfd,
+    _magnitud_del_suelo,              # --- aud2 M-05 ---
     _exigir_compresion,
     _servicio_de,
     _verificaciones_asd,

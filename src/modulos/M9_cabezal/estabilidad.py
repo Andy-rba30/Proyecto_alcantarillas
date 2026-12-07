@@ -260,8 +260,9 @@ def _q_nominal(entorno: EntornoDelCabezal, datos: dict, suelo: dict,
     la zapata, la ecuacion no aplica.
     """
     if "q_n_kpa" in suelo:
-        return suelo["q_n_kpa"], ("resistencia portante nominal del EMS "
-                                  "(`q_n_kpa`): gana sobre la calculada"), {}
+        return suelo["q_n_kpa"], ("resistencia portante nominal declarada "
+                                  "con el suelo de fundacion (`q_n_kpa`): "
+                                  "gana sobre la calculada"), {}
     if cimentacion_en_roca():
         raise _no_evaluable(
             f"capacidad portante del cabezal de {entorno.extremo}",
@@ -451,15 +452,36 @@ def _origen_del_criterio(clave: str) -> str:
     return _dec.origen_del_criterio(clave)
 
 
+def _magnitud_del_suelo(suelo: dict, origen_suelo: str
+                        ) -> Tuple[Magnitud, ...]:
+    """
+    --- aud2 M-05 --- Los parametros del suelo de fundacion que E1 y E3 usan,
+    con su origen (`suelo_de_fundacion`: la traza del documento del punto o
+    la procedencia del criterio de corredor). Vacia sin origen: el contraste
+    de sensibilidad no imprime.
+    """
+    if not origen_suelo:
+        return ()
+    return (Magnitud(
+        "suelo de fundacion",
+        f"phi_f = {suelo['phi_grados']:g} grados, c_f = {suelo['c_kpa']:g} "
+        f"kPa, gamma_f = {suelo['gamma_kn_m3']:g} kN/m3, "
+        + ("cohesivo" if suelo["cohesivo"] else "friccionante"),
+        "", origen_suelo),)
+
+
 def _verificaciones_lrfd(entorno, datos, suelo, combos, condicion, decide,
                          sufijo, fila: Optional[str] = None,
-                         inclinacion: Optional[str] = None
+                         inclinacion: Optional[str] = None,
+                         origen_suelo: str = ""
                          ) -> List[Verificacion]:
     """
     E1 a E3 del marco LRFD. `fila` e `inclinacion` sustituyen, SOLO para el
     contraste de sensibilidad del ensamble (`_avisos_de_sensibilidad`), las
     dos elecciones [A] de la ventana que mueven el veredicto: la fila de
     phi y los factores de inclinacion. Sin ellas valen las declaradas.
+    `origen_suelo` (aud2 M-05) es de donde salen los parametros del suelo
+    de fundacion, y E1 y E3 lo imprimen.
     """
     g = entorno.geometria
     B = g.B
@@ -541,7 +563,8 @@ def _verificaciones_lrfd(entorno, datos, suelo, combos, condicion, decide,
         sustitucion=(
             _m("N", c3.N, "kN/m", f"suma vertical factorada, «{c3.nombre}»"),
             _m("R_tau", R_tau, "kN/m", texto_R),
-            _m("phi_tau", phis["deslizamiento"], "-", phis["fuente"])),
+            _m("phi_tau", phis["deslizamiento"], "-", phis["fuente"]))
+        + _magnitud_del_suelo(suelo, origen_suelo),
         resultado=_m("H_u", c3.H, "kN/m", "suma horizontal factorada de la "
                      "misma combinacion"),
         descripcion_umbral="resistencia factorada al deslizamiento, "
@@ -609,6 +632,7 @@ def _verificaciones_lrfd(entorno, datos, suelo, combos, condicion, decide,
             _m("B'", presion.ancho_efectivo, "m", "ancho efectivo B - 2e"),
             _m("q_n", q_n, "kPa", origen_q),
             _m("phi_b", phis["portante"], "-", phis["fuente"])]
+    sust.extend(_magnitud_del_suelo(suelo, origen_suelo))
     for k in ("N_c", "N_q", "N_gamma", "i_q", "i_gamma", "C_wq", "C_wgamma"):
         if k in det:
             sust.append(_m(k, det[k], "-", "AASHTO 10.6.3.1.2a (Tablas "
@@ -670,7 +694,8 @@ def _servicio_de(combos, c: CombinacionDeEstabilidad
 
 
 def _verificaciones_asd(entorno, datos, suelo, combos, condicion, decide,
-                        sufijo, inclinacion: Optional[str] = None
+                        sufijo, inclinacion: Optional[str] = None,
+                        origen_suelo: str = ""
                         ) -> List[Verificacion]:
     g = entorno.geometria
     B = g.B
@@ -743,7 +768,8 @@ def _verificaciones_asd(entorno, datos, suelo, combos, condicion, decide,
                ("c·B, suelo cohesivo con phi = 0" if suelo["cohesivo"] else
                 f"N·tan({suelo['phi_grados']:g}°), suelo friccionante con "
                 "c = 0") + " (E.050 Art. 20)"),
-            _m("F_actuante", c3.H, "kN/m", "suma horizontal de servicio")),
+            _m("F_actuante", c3.H, "kN/m", "suma horizontal de servicio"))
+        + _magnitud_del_suelo(suelo, origen_suelo),
         resultado=(_m("FS", fs_d, "-", "cociente de fuerzas")
                    if fs_d is not None else
                    Magnitud("FS", "sin fuerza actuante", "-", "no hay empuje "
@@ -773,8 +799,8 @@ def _verificaciones_asd(entorno, datos, suelo, combos, condicion, decide,
                                         cimentacion_en_roca=en_roca)
         if "q_adm_kpa" in suelo:
             q_adm, origen = suelo["q_adm_kpa"], (
-                "presion admisible del EMS (`q_adm_kpa`): gana, y se usa "
-                "sin aumento tambien con sismo")
+                "presion admisible declarada con el suelo de fundacion "
+                "(`q_adm_kpa`): gana, y se usa sin aumento tambien con sismo")
         else:
             q_n, origen_q, _det = _q_nominal(entorno, datos, suelo,
                                              presion.ancho_efectivo, c,
@@ -817,7 +843,8 @@ def _verificaciones_asd(entorno, datos, suelo, combos, condicion, decide,
             _m("FS", fs_q_req, "-", "E.050 Art. 21 ("
                + ("21.1, cargas estaticas"
                   if condicion is CondicionAnalisis.ESTATICO
-                  else "21.2, solicitacion maxima de sismo") + ")")),
+                  else "21.2, solicitacion maxima de sismo") + ")"))
+        + _magnitud_del_suelo(suelo, origen_suelo),
         resultado=_m("q_servicio", presion.q_max, "kPa", presion.distribucion),
         descripcion_umbral="presion admisible del terreno (" + origen + ")",
         admisible=q_adm, unidad="kPa", cita="E050.21", aplicacion=aplic,
@@ -1975,9 +2002,11 @@ def ensamble_estabilidad(entorno: EntornoDelCabezal,
               + (sufijo_de_la_franja(fraccion_alero) if es_alero else ""))
     verificaciones = (
         _verificaciones_lrfd(entorno, datos, suelo, combos, condicion,
-                             _decide(MARCO_LRFD, regla), sufijo)
+                             _decide(MARCO_LRFD, regla), sufijo,
+                             origen_suelo=origen_suelo)
         + _verificaciones_asd(entorno, datos, suelo, combos, condicion,
-                              _decide(MARCO_ASD, regla), sufijo))
+                              _decide(MARCO_ASD, regla), sufijo,
+                              origen_suelo=origen_suelo))
     verificaciones.sort(key=lambda v: v.codigo)
     pasos = _pasos_de_cargas(entorno, condicion, cargas, combos, datos,
                              sufijo)

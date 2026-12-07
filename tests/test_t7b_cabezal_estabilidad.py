@@ -847,11 +847,17 @@ def test_el_tirante_del_evento_extremo_admite_cero(tmp_path):
 
 
 def test_el_suelo_de_fundacion_por_punto_se_valida_en_la_puerta(tmp_path):
+    # --- aud2 M-05 --- el del punto lleva la traza de su documento; sin
+    # ella (o con un campo de la traza vacio) no entra.
     bueno = {"cohesivo": False, "c_kpa": 0.0, "phi_grados": 32.0,
-             "gamma_kn_m3": 18.0}
+             "gamma_kn_m3": 18.0, "documento": "EMS de prueba, calicata C-1",
+             "fecha": "2026-12-01", "metodo": "corte directo"}
     ext = _externos(tmp_path, puntos={"A-01": {"suelo_fundacion": bueno}})
     assert ext.valor("A-01", "suelo_fundacion") == bueno
+    sin_traza = {k: v for k, v in bueno.items()
+                 if k not in M9.CAMPOS_TRAZA_SUELO}
     for malo in ({"cohesivo": False, "c_kpa": 0.0, "phi_grados": 32.0},
+                 sin_traza, dict(bueno, metodo=""), dict(bueno, fecha=3.0),
                  dict(bueno, phi_grados=-5.0), dict(bueno, phi_grados=60.0),
                  dict(bueno, cohesivo="no"), dict(bueno, gamma_kn_m3=0.0),
                  dict(bueno, otro=1.0), dict(bueno, q_n_kpa=-10.0),

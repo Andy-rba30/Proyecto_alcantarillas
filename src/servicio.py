@@ -261,7 +261,7 @@ from src.modulos.M9_cabezal import (CONDICIONES_DE_ESTABILIDAD,
                                     integrar_estabilidad,
                                     condicionar_por_licuefaccion,
                                     validar_estabilidad_global_declarada,
-                                    validar_suelo_fundacion)
+                                    validar_suelo_fundacion_del_punto)
 # --- VE-7 (ficha VE7-01) --- los aleros como muros en voladizo.
 from src.modulos.M9_cabezal import (CAMPO_ANCHO_ZAPATA_ALEROS,
                                     CAMPO_ESPESOR_ZAPATA_ALEROS,
@@ -1192,7 +1192,8 @@ DETALLE_FALTA_DESNIVEL_CANAL = M5.DETALLE_FALTA_DESNIVEL_CANAL
 # calicata de ESE cruce; gana sobre el
 # criterio. Va con `cabezal_declarado`, FUERA de `CLAVES_EXTERNAS`: sin el
 # rige el criterio de corredor, y si tampoco esta, la estabilidad se detiene
-# en el criterio. Lo valida `M9.validar_suelo_fundacion` al CARGAR.
+# en el criterio. Lo valida `M9.validar_suelo_fundacion_del_punto` al CARGAR,
+# con la traza de su documento (aud2 M-05).
 CLAVE_SUELO_FUNDACION = "suelo_fundacion"
 CLAVES_DE_CABEZAL += (CLAVE_SUELO_FUNDACION,)
 # --- VE-4a --- EL RESULTADO DECLARADO DE E4 Y E5 (estabilidad global del
@@ -1488,8 +1489,9 @@ def _dato_externo(clave: str, bruto: Any, origen: str) -> DatoDeclarado:
                              origen=origen)
     if clave == CLAVE_SUELO_FUNDACION:
         # --- T-7b --- el suelo de fundacion del punto, validado en la puerta.
+        # --- aud2 M-05 --- con la traza de su documento, obligatoria.
         return DatoDeclarado(nombre=clave,
-                             valor=validar_suelo_fundacion(bruto),
+                             valor=validar_suelo_fundacion_del_punto(bruto),
                              origen=origen)
     if clave == CLAVE_CURVA_COTA_VOLUMEN:
         # --- almacenamiento-terraplen --- la curva del embalse, en la puerta.
