@@ -1608,6 +1608,13 @@ SIGUE en ella como deuda de alcance**, que no es lo mismo y conviene no fundirlo
 la verificación existe, corre y emite veredicto; lo que no cubre son dos cosas
 concretas que hay que poder nombrar.
 
+> **Cerrado (2026-12-06, ficha `RHC-01` de `docs/decisiones_diferidas.md`).** La
+> deuda de alcance de la rasante hidráulica ya no existe: la juzga **VC3** (pérdidas de
+> la obra frente al desnivel F del perfil del canal, USBR 1978 núm. 2-6), leída como
+> sobreelevación de la energía del canal aguas arriba con límite cero (HDS-5 3ª ed.
+> núm. 3.1.4), y la etapa «diferida por alcance» se retiró. El remanso de 7.B.R usa la
+> misma lectura de energía. Lo que sigue es el texto histórico.
+
 **Qué quedó cubierto.** `M5.vc1_borde_libre_canal`:
 
     cota_entrada + HW  ≤  cota_coronacion_canal − borde_libre_canal

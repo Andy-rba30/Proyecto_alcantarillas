@@ -35,7 +35,7 @@ El juego declara, sobre criterios que **tienen valor de archivo**, lo que esta t
 | A-01 | A | sí | Concreto reforzado | Ø 0.90 m | sí / sí | metodo diferido con ficha: VE5-MET-01; metodo diferido con ficha: VE5-MET-01 |
 | A-02 | A | sí | Concreto reforzado | Ø 0.90 m | sí / sí | metodo diferido con ficha: VE5-MET-01; metodo diferido con ficha: VE5-MET-01 |
 | B-01 | B | sí | Concreto reforzado | Ø 0.90 m | sí / sí | metodo diferido con ficha: VE5-MET-01; metodo diferido con ficha: VE5-MET-01 |
-| C-01 | C | sí | Concreto reforzado | marco 1.20 × 0.90 m | sí / sí | metodo diferido con ficha: VC1-01; metodo diferido con ficha: VE5-MET-01; metodo diferido con ficha: VE5-MET-01; metodo diferido con ficha: VE5-MET-01 |
+| C-01 | C | sí | Concreto reforzado | marco 1.20 × 0.90 m | sí / sí | metodo diferido con ficha: VE5-MET-01; metodo diferido con ficha: VE5-MET-01; metodo diferido con ficha: VE5-MET-01 |
 
 Verificaciones que no salen «cumple» (conducto y cabezal), por punto. Son RESULTADOS con los datos de prueba:
 
@@ -57,7 +57,7 @@ El juego pisa la decisión de la tabla de arriba (muro que admite desplazamiento
 | A-01 | A | sí | Concreto reforzado | Ø 0.90 m | sí / sí | metodo diferido con ficha: VE5-MET-01; metodo diferido con ficha: VE5-MET-01 |
 | A-02 | A | sí | Concreto reforzado | Ø 0.90 m | sí / sí | metodo diferido con ficha: VE5-MET-01; metodo diferido con ficha: VE5-MET-01 |
 | B-01 | B | sí | Concreto reforzado | Ø 0.90 m | sí / sí | metodo diferido con ficha: VE5-MET-01; metodo diferido con ficha: VE5-MET-01 |
-| C-01 | C | sí | Concreto reforzado | marco 1.20 × 0.90 m | sí / sí | metodo diferido con ficha: VC1-01; metodo diferido con ficha: VE5-MET-01; metodo diferido con ficha: VE5-MET-01; metodo diferido con ficha: VE5-MET-01 |
+| C-01 | C | sí | Concreto reforzado | marco 1.20 × 0.90 m | sí / sí | metodo diferido con ficha: VE5-MET-01; metodo diferido con ficha: VE5-MET-01; metodo diferido con ficha: VE5-MET-01 |
 
 Verificaciones que no salen «cumple» (conducto y cabezal), por punto. Son RESULTADOS con los datos de prueba:
 
@@ -82,7 +82,6 @@ Lectura de ingeniería (no la escribe el programa; las cifras sí): las filas E3
 | A-02 | entrada del proyecto que falta | DatoFaltanteError | umbral de luz (Sec. 2.1) | luz_m | Falta el dato 'luz_m'. |
 | B-01 | entrada del proyecto que falta | DatoFaltanteError | umbral de luz (Sec. 2.1) | luz_m | Falta el dato 'luz_m'. |
 | B-01 | entrada del proyecto que falta | DatoFaltanteError | espaciamiento maximo entre alivios | L_hidraulico_m | Falta el dato 'L_hidraulico_m'. |
-| C-01 | metodo diferido con ficha | DiferidoPorAlcance | VC1 - alcance del requisito de la Sec. 2.3 (borde libre verificado; rasante hidraulica, no) | VC1-01 | la alteracion de la rasante hidraulica del canal (Familia C) |
 | C-01 | entrada del proyecto que falta | DatoFaltanteError | umbral de luz (Sec. 2.1) | luz_m | Falta el dato 'luz_m'. |
 | proyecto | criterio que el Propietario o el proyectista debe declarar | CriterioPendienteError | recubrimiento de diseno 'contra_suelo' (9.4) | categoria_refuerzo_aashto | decision: PENDIENTE - AASHTO LRFD 9a ed., Tabla 5.10.1-1 y su nota al pie, pag. |
 | proyecto | criterio que el Propietario o el proyectista debe declarar | CriterioPendienteError | recubrimiento de diseno 'suelo_intemperie_ge_3_4' (9.4) | categoria_refuerzo_aashto | decision: PENDIENTE - AASHTO LRFD 9a ed., Tabla 5.10.1-1 y su nota al pie, pag. |

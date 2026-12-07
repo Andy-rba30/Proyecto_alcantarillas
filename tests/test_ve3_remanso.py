@@ -77,6 +77,37 @@ def _referencia(seccion, y0, y1):
     return sol.y[0][-1]
 
 
+def _energia(seccion, y):
+    """Energia especifica y + Q^2/(2 g A^2) del trapecio, escrita aqui."""
+    A = (seccion.b_m + seccion.z_HV * y) * y
+    return y + Q * Q / (2 * G * A * A)
+
+
+def _y_critico(seccion):
+    """Q^2 T = g A^3 por biseccion, independiente de M3."""
+    b, z = seccion.b_m, seccion.z_HV
+    lo, hi = 1e-9, 10.0
+    for _ in range(200):
+        mid = 0.5 * (lo + hi)
+        A, T = (b + z * mid) * mid, b + 2 * z * mid
+        lo, hi = (lo, mid) if Q * Q * T - G * A ** 3 < 0 else (mid, hi)
+    return 0.5 * (lo + hi)
+
+
+def _y_boca(seccion, E):
+    """
+    La lamina en la boca: el tirante SUBCRITICO cuya energia es el HW (HDS-5
+    3a ed. num. 3.1.4, «HWo is the depth from the inlet invert to the energy
+    grade line»). Desde la sesion de la rasante hidraulica (2026-12-06) el
+    perfil arranca ahi y no en el HW, que es energia y no tirante.
+    """
+    lo, hi = _y_critico(seccion), E
+    for _ in range(200):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (lo, mid) if _energia(seccion, mid) > E else (mid, hi)
+    return 0.5 * (lo + hi)
+
+
 @pytest.mark.parametrize("fraccion", (0.05, 0.01, 0.001))
 def test_el_paso_directo_de_la_M1_coincide_con_la_integracion_independiente(
         fraccion):
@@ -121,17 +152,31 @@ def test_el_canal_fuerte_ya_concluye_con_la_longitud_hasta_el_resalto():
     assert rem.concluye
     assert rem.y_conjugado_canal_m == pytest.approx(
         y_j, rel=TOL_REL_PASO_DIRECTO_REMANSO)
+    y_boca = _y_boca(FUERTE, 0.90)
+    assert rem.tirante_boca_m == pytest.approx(
+        y_boca, rel=TOL_REL_PASO_DIRECTO_REMANSO)
     assert rem.longitud_remanso_m == pytest.approx(
-        _referencia(FUERTE, 0.90, y_j), rel=TOL_REL_PASO_DIRECTO_REMANSO)
+        _referencia(FUERTE, y_boca, y_j), rel=TOL_REL_PASO_DIRECTO_REMANSO)
     assert "resalto" in rem.metodo_longitud
 
 
-def test_en_el_canal_fuerte_un_HW_bajo_el_conjugado_deja_el_resalto_en_la_boca():
+def test_en_el_canal_fuerte_una_lamina_bajo_el_conjugado_deja_el_resalto_en_la_boca():
+    """
+    La lamina de la boca (el tirante subcritico con energia HW) entre el
+    critico y el conjugado del normal: el resalto queda en la boca. Se elige
+    la LAMINA y se le da a la obra el HW que la produce, su energia.
+    """
     y_n = M3.tirante_normal_trapecial(Q=Q, seccion=FUERTE)
     y_j = M3.tirante_conjugado_trapecial(Q=Q, seccion=FUERTE, y=y_n)
+    y_c = _y_critico(FUERTE)
+    assert y_n < y_c < y_j
+    y_lamina = (y_c + y_j) / 2
     rem = M7.remanso_canal(punto=_punto_c01(), cota_entrada_msnm=36.90,
-                           HW=(y_n + y_j) / 2, Q=Q, seccion_canal=FUERTE)
+                           HW=_energia(FUERTE, y_lamina), Q=Q,
+                           seccion_canal=FUERTE)
     assert rem.concluye
+    assert rem.tirante_boca_m == pytest.approx(
+        y_lamina, rel=TOL_REL_PASO_DIRECTO_REMANSO)
     assert rem.longitud_remanso_m == pytest.approx(0.0, abs=ABS_CERO)
 
 
@@ -148,7 +193,7 @@ def test_el_canal_suave_con_el_criterio_da_la_longitud_del_perfil():
         rem = M7.remanso_canal(punto=_punto_c01(), cota_entrada_msnm=36.90,
                                HW=0.80, Q=Q, seccion_canal=SUAVE)
     y_n = M3.tirante_normal_trapecial(Q=Q, seccion=SUAVE)
-    esperado = _referencia(SUAVE, 0.80, y_n * 1.01)
+    esperado = _referencia(SUAVE, _y_boca(SUAVE, 0.80), y_n * 1.01)
     assert rem.longitud_remanso_m == pytest.approx(
         esperado, rel=TOL_REL_PASO_DIRECTO_REMANSO)
     # La M1 queda por encima de la horizontal: llega mas lejos que dh / S.

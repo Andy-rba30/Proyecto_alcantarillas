@@ -1217,11 +1217,15 @@ línea que se pueda romper.
 | `HDS5_3ED.3.1.3#TRANSICION` | 3.1.3 | «Inlet Control» | pág. impresa **3.4** · PDF 86 | aproximacion | 2026-08-28 · texto |
 | `HDS5_3ED.3.1.4#0_75D` | 3.1.4 | «Outlet Control» | pág. impresa **3.12** · PDF 94 | exigencia | 2026-09-21 · texto |
 | `HDS5_3ED.3.1.4#EMPALME` | 3.1.4, ec. (3.7) | «Outlet Control» | pág. impresa **3.12** · PDF 94 | definicion | 2026-09-21 · texto |
+| `HDS5_3ED.3.1.4#HW_ENERGIA` | 3.1.4 | «Outlet Control» | pág. impresa **3.11** · PDF 93 | definicion | 2026-12-06 · texto |
 | `HDS5_3ED.3.1.4#HW_REMANSO` | 3.1.4 | «Outlet Control» | pág. impresa **3.12** · PDF 94 | definicion | 2026-09-21 · texto |
 | `HDS5_3ED.3.1.4#K` | 3.1.4, ec. (3.4b) | «Outlet Control» | pág. impresa **3.10** · PDF 92 | definicion | 2026-08-28 · texto |
 | `HDS5_3ED.3.1.4#LONGITUD` | 3.1.4 | «Outlet Control» | pág. impresa **3.9** · PDF 91 | aproximacion | 2026-11-11 · texto |
 | `HDS5_3ED.3.1.4#N_TIPICO` | 3.1.4 | «Outlet Control» | pág. impresa **3.8** · PDF 90 | definicion | 2026-11-17 · ambos |
+| `HDS5_3ED.3.1.4#PERDIDA_SALIDA` | 3.1.4, ec. (3.4c) | «Outlet Control» | pág. impresa **3.10** · PDF 92 | definicion | 2026-12-06 · texto |
 | `HDS5_3ED.3.1.4#REMANSO` | 3.1.4 | «Outlet Control» | pág. impresa **3.12** · PDF 94 | definicion | 2026-09-21 · texto |
+| `HDS5_3ED.3.1.4#VELOCIDADES` | 3.1.4, ecs. (3.4c) y (3.6a) | «Outlet Control» | pág. impresa **3.12** · PDF 94 | permiso | 2026-12-06 · texto |
+| `HDS5_3ED.3.1.4#VELOCIDAD_LLEGADA` | 3.1.4, ec. (3.6a) | «Outlet Control» | pág. impresa **3.11** · PDF 93 | permiso | 2026-12-06 · texto |
 | `HDS5_3ED.3.1.5#CD_SI` | 3.1.5 | «Roadway Overtopping» | pág. impresa **3.15** · PDF 97 | definicion | 2026-11-20 · texto |
 | `HDS5_3ED.3.1.5#EC_3_9` | 3.1.5 | «Roadway Overtopping» | pág. impresa **3.15** · PDF 97 | definicion | 2026-11-20 · texto |
 | `HDS5_3ED.3.1.5#TANTEO` | 3.1.5 | «Roadway Overtopping» | pág. impresa **3.16** · PDF 98 | definicion | 2026-11-20 · texto |
@@ -1305,6 +1309,8 @@ línea que se pueda romper.
 
 > **`HDS5_3ED.3.1.4#EMPALME`** — La Ec. 3.7 sigue a esta frase: Sf = Hf/L = Ku·n²·V²/(R^1.33·2g), con Ku = 29 (19.63 en SI, la misma `K_FRICCION_SI` de la Sec. 4.3). El proyecto la escribe con R^(4/3), como `perdida_carga`, y la usa en los dos sentidos: la linea llena que arranca en un TW sobre la clave y BAJA de ella aguas arriba cuando Sf < S (el caso del corredor de referencia, B-01 ampliada), y la que arranca donde la M2 corta la clave (Fig. 3.7B).
 
+> **`HDS5_3ED.3.1.4#HW_ENERGIA`** — Es la lectura de la carga a la entrada que la Familia C necesita: el HW de M4 es una ENERGIA sobre la plantilla de la entrada, no una lamina. En un embalse quieto son lo mismo; en un canal la lamina es la energia menos la carga de velocidad del canal (`M3.tirante_subcritico_de_energia_trapecial`).
+
 > **`HDS5_3ED.3.1.4#HW_REMANSO`** — Es la forma del HW por remanso: HW = y_entrada + (1 + ke)·V_entrada²/2g, con las velocidades de aproximacion y de salida nulas (num. 3.3.3, «assumed to be zero for the manual method»). Con la linea llena de punta a punta reproduce exactamente HW = H + h_o - S·L de `control_salida` con h_o = TW.
 
 > **`HDS5_3ED.3.1.4#K`** — El 19.63 ESTA en la fuente, no es derivacion. El numeral abre en la pag. impresa 3.5 y la ecuacion esta en la 3.10.
@@ -1313,7 +1319,13 @@ línea que se pueda romper.
 
 > **`HDS5_3ED.3.1.4#N_TIPICO`** — Item «Barrel roughness» de «Factors Influencing Outlet Control», num. 3.1.4, pag. impresa 3.8 (PDF 90; el numeral abre en la 3.5, PDF 87). Comprobado por texto y renderizada a 1.3x. Es UN n por material --0.012 para pared lisa--, no un par: la alternativa 'n_unico_hds5' del criterio [A] 'columna_n_manning_concreto' lo usa para capacidad y para velocidad. Remite al Apendice B, cuyo num. B.2 da para el concreto 0.011 a 0.013 en obra (HDS5_3ED.B.2#CONCRETO_CAMPO).
 
+> **`HDS5_3ED.3.1.4#PERDIDA_SALIDA`** — La ecuacion sigue a la frase: Ho = 1.0 [V^2/2g - Vd^2/2g] para una expansion brusca, con Vd «the channel velocity downstream of the culvert» (ec. 3.4c). La misma pagina dice que la velocidad aguas abajo «is usually neglected» y que entonces Ho = V^2/2g (ec. 3.4d, la opcion estandar de HY-8). Con la ec. 3.4c, la energia a la entrada es la misma que da la 3.6b (HW = TW + H - LS) y lo que cambia es la lectura: la lamina a la entrada es esa energia menos la carga de velocidad del canal (VC3, 7.B.R).
+
 > **`HDS5_3ED.3.1.4#REMANSO`** — Es el procedimiento en prosa (pieza 1 del paquete I1): la frontera aguas abajo max(y_c, TW) y la marcha hacia la entrada. La frase anterior dice para que casos: «Backwater calculations may be required for the partly full flow conditions shown in Figures 3.7A and C».
+
+> **`HDS5_3ED.3.1.4#VELOCIDADES`** — Es lo que VC3 hace cuando suma la carga de velocidad del canal aguas abajo: compara energias con la perdida de salida de la ec. 3.4c. Sin ella compara laminas con las velocidades despreciadas (ec. 3.6b), que en un canal cuenta como sobreelevacion la carga de velocidad que el canal ya trae: es la lectura mas exigente, y la que el remanso de 7.B.R hacia hasta el 2026-12-06.
+
+> **`HDS5_3ED.3.1.4#VELOCIDAD_LLEGADA`** — Sigue a la ec. 3.6a: HWo + Vu^2/2g + LS = TW + Vd^2/2g + HL. Un paso de canal es el caso en que la velocidad de llegada NO es baja respecto de lo que se mide: es la del propio canal, del orden de la sobreelevacion que la Sec. 2.3 prohibe.
 
 > **`HDS5_3ED.3.1.5#CD_SI`** — La linea anterior define el coeficiente: «Cd = Overtopping discharge coefficient = ktCr from Figure 3.11». La figura da C_r en unidades inglesas (ft^0.5/s); 0.552 es la raiz de 0.3048 redondeada a tres cifras, y es la que la fuente imprime: el programa usa la impresa.
 
@@ -2310,8 +2322,11 @@ línea que se pueda romper.
 
 | id de la cita | Numeral | Título literal del numeral | Página | Carácter | Verificada |
 |---|---|---|---|---|---|
+| `USBR_DSCS.2-5#PLANTILLA` | 2-5 (a) | ROAD CROSSINGS › «2-5. Design Considerations» | pág. impresa **22** · PDF 45 | recomendacion | 2026-12-06 · texto |
 | `USBR_DSCS.2-6#CHECK` | 2-6 | ROAD CROSSINGS › «2-6. Design Example» | pág. impresa **24** · PDF 47 | recomendacion | 2026-11-17 · texto |
 | `USBR_DSCS.2-6#F` | 2-6 | ROAD CROSSINGS › «2-6. Design Example» | pág. impresa **23** · PDF 46 | definicion | 2026-11-17 · texto |
+
+> **`USBR_DSCS.2-5#PLANTILLA`** — La lectura de la rasante como FONDO del canal: el cruce puede hundir su plantilla bajo la del canal (para ganar cobertura), pero no mas de medio diametro. Las obras C del proyecto arrancan en la plantilla del canal (columna cota_fondo_entrada) y VC2 controla el empalme de la salida con ella, de modo que el canal conserva fondo y pendiente; la cita queda para el dia que una obra se hunda.
 
 > **`USBR_DSCS.2-6#CHECK`** — Paso (c)(1) «Check of Design» del mismo ejemplo: perdidas calculadas 0.27 ft contra F = 0.30 ft; «The excess head of 0.03 foot (0.30 - 0.27) provided on the profile sheet is inconsequential and the hydraulic design is considered adequate». Es el paso de un procedimiento de diseño (por eso RECOMENDACION, no EXIGENCIA): el diseño es adecuado si las perdidas de la obra no superan el desnivel que el perfil provee. Las perdidas del ejemplo son las de entrada y salida mas la friccion del tubo (paso (b)(11)); el proyecto las mide como la diferencia de lamina entre la entrada y la salida de la obra (ver VC3).
 
@@ -3863,9 +3878,9 @@ recomienda.
 | `F7.MARCO` | Fase 7 - Compatibilidad geometrica | Geometria del marco adoptado: dimensiones exteriores, cotas de fondo y de clave, relleno sobre la losa | **define** | `MC_HHD.LAMINA_03`, `MC_HHD.4.1.1.3.4a#NIVELES`, `E060.14.5.3.2` |
 | `F7.PENDIENTE` | Fase 7 - Compatibilidad geometrica | Pendiente adoptada del conducto, con su origen | **obliga** | `MC_HHD.4.1.1.3.3`, `HDS5_3ED.5.3.3#ALINEADO` |
 | `F7.RELLENO` | Fase 7 - Compatibilidad geometrica | Altura minima de relleno sobre la clave del conducto | **obliga** | `AASHTO_LRFD_9.12.6.6.3#COBERTURA`, `EG2013.508.07#RELLENO_MIN` |
-| `F7.REMANSO_CANAL` | Fase 7 - Compatibilidad geometrica | Sobreelevacion de la lamina del canal en el cruce y longitud minima del remanso aguas arriba (aviso) | **define** | `MC_HHD.4.1.1.3.6`, `HDS5_3ED.3.5#PERFIL` |
+| `F7.REMANSO_CANAL` | Fase 7 - Compatibilidad geometrica | Sobreelevacion de la lamina del canal en el cruce y longitud del remanso aguas arriba (aviso) | **define** | `MC_HHD.4.1.1.3.6`, `HDS5_3ED.3.5#PERFIL`, `HDS5_3ED.3.1.4#HW_ENERGIA`, `HDS5_3ED.3.1.4#VELOCIDAD_LLEGADA` |
 | `F7.TUBOS_PARALELOS` | Fase 7 - Compatibilidad geometrica | Geometria de los tubos en paralelo: separacion entre sus superficies externas y ancho exterior del conjunto | **obliga** | `EG2013.506.08#MULTIPLES`, `MC_HHD.4.1.1.3.4a#SEPARACION` |
-| `F7.VC3` | Fase 7 - Compatibilidad geometrica | VC3: perdidas de la obra frente al desnivel que el perfil del canal provee en el cruce | **recomienda** | `USBR_DSCS.2-6#CHECK`, `USBR_DSCS.2-6#F` |
+| `F7.VC3` | Fase 7 - Compatibilidad geometrica | VC3: rasante hidraulica del canal -- sobreelevacion aguas arriba, con las perdidas de la obra frente al desnivel que el perfil del canal provee en el cruce | **recomienda** | `USBR_DSCS.2-6#CHECK`, `USBR_DSCS.2-6#F`, `HDS5_3ED.3.1.4#HW_ENERGIA`, `HDS5_3ED.3.1.4#VELOCIDADES`, `HDS5_3ED.3.1.4#PERDIDA_SALIDA`, `USBR_DSCS.2-5#PLANTILLA` |
 | `F8.CARGA_TIERRA` | Fase 8 - Verificacion estructural del conducto | Carga de tierra sobre el conducto: prisma de relleno y paquete estructural, con la interaccion suelo-estructura de su tipo | **obliga** | `AASHTO_LRFD_9.12.10.2.1#VAF`, `AASHTO_LRFD_9.12.10.2.1#PESO_MIN`, `AASHTO_LRFD_9.12.10.2.2`, `AASHTO_LRFD_9.C12.7.2.2`, `AASHTO_LRFD_9.12.11.2.2.1`, `MP.2.4.2.1#PESOS` |
 | `F8.CARGA_VIVA` | Fase 8 - Verificacion estructural del conducto | Carga viva HL-93 a la profundidad de la clave: presion vertical por la rueda distribuida a traves del relleno | **obliga** | `AASHTO_LRFD_9.3.6.1.2.6a#RELLENO`, `AASHTO_LRFD_9.3.6.1.2.6a#EJES`, `AASHTO_LRFD_9.3.6.1.2.6a#UN_CARRIL`, `AASHTO_LRFD_9.3.6.1.2.6a#DESPRECIABLE`, `AASHTO_LRFD_9.3.6.1.2.6a#VARIOS_VANOS`, `AASHTO_LRFD_9.3.6.1.2.6a#CONCRETO_SOMERO`, `AASHTO_LRFD_9.3.6.1.2.6a#UN_PIE`, `AASHTO_LRFD_9.3.6.1.2.6a#MENOS_DE_UN_PIE`, `AASHTO_LRFD_9.4.6.2.10.1`, `AASHTO_LRFD_9.4.6.2.10.2#UN_CARRIL`, `AASHTO_LRFD_9.4.6.2.10.2#FRANJA`, `AASHTO_LRFD_9.C4.6.2.10.2#E_SPAN`, `AASHTO_LRFD_9.12.11.2.1#SOMERO`, `AASHTO_LRFD_9.T3.6.1.2.6a-1`, `AASHTO_LRFD_9.3.6.1.2.6b#PL`, `AASHTO_LRFD_9.C3.6.1.2.6b`, `MP.2.4.3.2.2.2`, `MP.2.4.3.2.2.3`, `MP.2.4.3.2.2.5`, `MP.2.4.3.2.2.6`, `MP.2.4.3.3.2`, `AASHTO_LRFD_9.12.11.2.1#LL` |
 | `F8.CLASE_CONCRETO` | Fase 8 - Verificacion estructural del conducto | Clase del tubo de concreto reforzado por el metodo indirecto: D-load requerida frente a la D-load de la clase | **obliga** | `AASHTO_LRFD_9.12.10.4.3.1`, `AASHTO_LRFD_9.12.10.4.3.1#TIPO1`, `AASHTO_LRFD_9.12.10.4.3.1#DLOAD`, `AASHTO_LRFD_9.12.10.4.3.2a`, `AASHTO_LRFD_9.12.10.4.3.2c`, `AASHTO_LRFD_9.12.10.2.3`, `AASHTO_M170M.T2#DLOAD`, `AASHTO_M170M.T1#DIAMETROS`, `USACE_EM_1110_2_2902.B-7#C76`, `AASHTO_M170M.T4#LEGIBLE`, `AASHTO_M170M.T5#PARED_B`, `AASHTO_LRFD_9.T12.10.2.1-1`, `AASHTO_LRFD_9.T12.10.2.1-1#PROCTOR`, `EG2013.506.02#CLASE`, `EG2013.506.07`, `EG2013.506.10`, `EG2013.T205-01`, `EG2013.205.12#COMPACTACION` |
@@ -4100,7 +4115,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 732.
+Citas sin firma de verificación: **26** de 737.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`
