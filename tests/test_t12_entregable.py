@@ -241,7 +241,7 @@ def test_la_cli_escribe_las_dos_vistas_de_una_corrida(tmp_path):
     assert "<code>completa.html</code>" in texto_r
     utc = re.search(r"corrida UTC: ([^)]+)\)", texto_c).group(1).strip()
     assert f"corrida UTC: {utc}" in texto_r
-    for etiqueta in ("SHA-1 del CSV de entrada", "SHA-1 de criterios_adoptados.py"):
+    for etiqueta in ("SHA-1 del CSV de entrada", "Huella del catálogo de criterios (SHA-1)"):
         patron = re.escape(etiqueta) + r'</th>\s*<td class="mono">([0-9a-f]{40})'
         assert re.search(patron, texto_c).group(1) == re.search(patron, texto_r).group(1)
     assert not (_numeros(texto_r) - _numeros(texto_c))
