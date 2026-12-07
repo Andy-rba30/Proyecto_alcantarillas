@@ -323,3 +323,16 @@ def test_la_losa_y_el_dentellon_se_suman_sin_descuento():
     assert entrada.cantidad == pytest.approx(esperado, abs=TOL)
     assert M12.NOTA_LOSA_Y_DENTELLON_SIN_CRUCE in \
         entrada.paso.nota_del_proyecto
+
+
+def test_sin_longitud_entre_cabezales_la_zanja_se_detiene_con_su_motivo():
+    """Sin `longitud_metrado` (Fase 9 sin cerrar) la zanja que comparten el
+    relleno, la cama y el reemplazo no tiene bordes: DatoFaltanteError, que
+    el servicio convierte en el bloqueo del renglon, y no un TypeError que
+    tumba la corrida (lo destapo el anexo de sensibilidad)."""
+    from src.modelos import DatoFaltanteError
+    cab = _cabezal()
+    cab.longitud_metrado = None
+    cab.motivo_sin_longitud = "la Fase 9 no cerro"
+    with pytest.raises(DatoFaltanteError, match="longitud_metrado"):
+        M12.zanja_del_conducto(**_cotas(cabezal=cab))

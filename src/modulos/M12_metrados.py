@@ -1506,6 +1506,16 @@ def zanja_del_conducto(*, material, seccion, celdas: int, espesor: float,
     s = 0.0 if s is None else s
     ent, sal = cabezal.entrada, cabezal.salida
     L_met = cabezal.longitud_metrado
+    # La misma guarda que la excavacion y el conducto: sin la longitud entre
+    # cabezales (Fase 9 sin cerrar) la zanja no tiene bordes, y el relleno, la
+    # cama y el reemplazo que la comparten se detienen con su motivo en vez
+    # de romper la corrida entera (lo destapo el anexo de sensibilidad).
+    if L_met is None:
+        raise DatoFaltanteError(
+            "longitud_metrado", id_punto=cabezal.id_punto,
+            detalle="sin la longitud entre cabezales no se ubican los "
+                    "talones entre los que corre la zanja (" +
+                    (cabezal.motivo_sin_longitud or "sin motivo") + ")")
     tipo = material.tipo.value
     citas_de_tubos: Tuple[str, ...] = ()
     if material.forma is FormaSeccion.RECTANGULAR:
