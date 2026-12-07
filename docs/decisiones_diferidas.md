@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **426** fichas del documento (`91` cerradas, `158` abiertas/parciales, `177` diferidas/declaradas).
+> Tabla derivada automáticamente de las **427** fichas del documento (`92` cerradas, `158` abiertas/parciales, `177` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -108,7 +108,7 @@ registro.
 | C8-02 | `Registro.discrepancias_abiertas` sigue sin consumidor de producción | diferida / declarada |
 | C8-03 | `Registro.discrepancias_de_cita` solo lo usa el propio registro | diferida / declarada |
 | C8-04 | `M2.diametro_exterior` — se RETIRÓ, y por qué no se difirió | diferida / declarada |
-| VC1-01 | La deuda de §13 se cierra por MITADES, y la otra mitad sigue diferida | abierta / parcial |
+| VC1-01 | La deuda de §13 se cerró por MITADES: el borde libre lo mide VC1 y la rasante hidráulica VC3 | abierta / parcial |
 | VC1-02 | V5 no se difiere en la Familia C: NO APLICA, y VC1 ocupa su hueco | diferida / declarada |
 | R2a-01 | `factores_carga_aashto`: el par único descartado, y la dirección que la ficha NOR-PUE-03 invierte | diferida / declarada |
 | R2a-02 | `HW_D_max`: V4b estuvo declarado y sin cablear a propósito | diferida / declarada |
@@ -490,6 +490,7 @@ registro.
 | VE-EST-01 | El cortante del pórtico sumaba el \|V\| de cada caso — CERRADA por el #52 (cortante con signo) | cerrada |
 | VE-EST-02 | La reacción lineal del suelo bajo el marco frente a Winkler — CERRADA por el #56 (losa inferior sobre resortes y envolvente) | cerrada |
 | VE-EST-03 | La estabilidad del cabezal en ASD queda por debajo de GEO5: cuatro decisiones del lado seguro | diferida / declarada |
+| RHC-01 | La rasante hidráulica de la Familia C: VC3 la juzga como sobreelevación de la energía aguas arriba, con límite cero | cerrada |
 
 ---
 
@@ -1377,7 +1378,7 @@ catorce, y su ficha lo dice sin borrarse.
 
 # Parte IX — Lo que VC1 cerró, y la mitad que dejó abierta
 
-## VC1-01 · La deuda de §13 se cierra por MITADES, y la otra mitad sigue diferida
+## VC1-01 · La deuda de §13 se cerró por MITADES: el borde libre lo mide VC1 y la rasante hidráulica VC3
 
 - **Cerrado:** la mitad del requisito de la Sec. 2.3 que habla del **borde
   libre del canal**. `M5.vc1_borde_libre_canal` compara `cota_entrada + HW`
@@ -1385,13 +1386,17 @@ catorce, y su ficha lo dice sin borrarse.
   con veredicto y margen en metros. Corre en la posición de V5 —que en esta
   familia no aplica— y es OBLIGATORIA también a `--alcance perfil`: sin la
   columna o sin el criterio se detiene, no devuelve «no evaluable».
-- **Abierto (cerrado en VE-3.6 y VE-3.7: fichas VE3-06 y VE3-07; sigue abierta sólo la
-  coronación a lo largo del tramo):** la mitad que habla de la **rasante hidráulica**. VC1 acota el
-  NIVEL que el agua alcanza; no mide en cuánto la obra levanta el pelo de agua
-  del canal respecto del que tendría sin ella. Un punto puede cumplir VC1 con
-  holgura y haber elevado la rasante hidráulica en una fracción apreciable del
-  calado. Y VC1 mide **en la sección del cruce**: no acota cuánto se extiende
-  el remanso aguas arriba, donde el canal puede tener la coronación más baja.
+- **Cerrado (sesión de la rasante hidráulica, 2026-12-06; ficha RHC-01):** la
+  mitad que habla de la **rasante hidráulica**. La juzgaba VC3 desde VE-3.6
+  (ficha VE3-06) y la declaración de alcance seguía diciendo «rasante
+  hidráulica, no»: se retiró la etapa diferida (`servicio._declarar_alcance_familia_c`)
+  y VC3 lee ahora su veredicto como **sobreelevación de la energía del canal
+  aguas arriba** frente al perfil sin obra, con límite cero.
+- **Abierto (sólo lo que deja VE3-07):** el remanso supone un canal prismático
+  y la coronación a lo largo del tramo no es dato. En un canal de pendiente
+  suave con VC3 cumplida la lámina en la boca queda bajo la normal y no hay
+  remanso aguas arriba, de modo que ese resto sólo pesa en un canal de
+  pendiente fuerte, donde la S1 llega hasta el resalto.
 - **Qué haría falta:** dos datos que hoy no son columna de la Sec. 1.2. (1) La
   **geometría trapecial del canal** en cada cruce —ancho de solera y talud— y
   su **n de Manning**, con los que se calcula su tirante normal y, restándolo,
@@ -1402,10 +1407,12 @@ catorce, y su ficha lo dice sin borrarse.
   **borde libre que el propio canal adoptó en SU proyecto** (ANA / Junta de
   Usuarios del Bajo Piura), que sustituiría a la analogía con el badén: si
   fuera mayor que 0.50 m, esta verificación es menos exigente que el proyecto
-  del canal.
+  del canal. (1) ya está (`seccion_receptor_medida`); (2) lo hace el paso
+  directo de VE3-07; el borde libre del proyecto del canal sigue faltando.
 - **Dónde vive:** `src/modulos/M5_verificaciones.py::NOTA_VC1_LO_QUE_NO_MIDE`
-  (la advertencia pegada al veredicto) y `cli.py::DECLARACION_ALCANCE_FAMILIA_C`
-  (la declaración entera, una vez por punto)
+  (la advertencia pegada al veredicto). La declaración entera, que salía una
+  vez por punto como etapa diferida (`DECLARACION_ALCANCE_FAMILIA_C`), se
+  retiró el 2026-12-06.
 
 ## VC1-02 · V5 no se difiere en la Familia C: NO APLICA, y VC1 ocupa su hueco
 
@@ -8641,9 +8648,10 @@ la línea base se regeneró y su diff es la frase de la remisión en la resumida
 - **Por qué así:** es el criterio del propio diseño de canales (la obra no puede consumir más
   carga que la que el perfil del canal le deja), y F es del canal, no del proyectista de la
   vía: un cruce sin él no se entrega sin verificar.
-- **Qué haría falta:** el bloqueo diferido de VC1 sigue diciendo «rasante hidráulica, no»
-  aunque VC3 ya la verifica, y la CLI imprime «umbral del criterio» para un dato externo:
-  dos textos por corregir.
+- **Qué haría falta:** nada. Los dos textos que quedaban por corregir se
+  corrigieron el 2026-12-06 (ficha RHC-01): el bloqueo diferido de VC1 que decía
+  «rasante hidráulica, no» se retiró, y la CLI imprime «umbral del dato externo
+  'desnivel_perfil_canal_m' (--datos-externos)» en lugar de «umbral del criterio».
 - **Dónde vive:** `src/modulos/M5_verificaciones.py::vc3_rasante_canal`
 ## VE3-07 · El remanso del canal por paso directo (Familia C)
 
@@ -11041,3 +11049,33 @@ sigue diferida.
   queda diferida; el análisis [3] de GEO5 que copie los supuestos de la app
   se hará después de la corrida definitiva.
 - **Dónde vive:** `src/modulos/M9_cabezal/estabilidad_cargas.py::combinaciones_de_estabilidad`
+
+## RHC-01 · La rasante hidráulica de la Familia C: VC3 la juzga como sobreelevación de la energía aguas arriba, con límite cero
+
+- **Cerrado (2026-12-06):** la Sec. 2.3 («No puede alterar la rasante
+  hidráulica ni el borde libre del canal») se verifica entera: el borde libre
+  con VC1 y la rasante con VC3 (desde VE-3.6, ficha VE3-06). Se retiró la etapa
+  diferida «rasante hidraulica, no». Definición: la obra no eleva la energía
+  del canal aguas arriba sobre la que tendría sin ella, `dE = (cota_entrada +
+  HW) − (cota_fondo_receptor + TW + F + hv) = pérdidas − F ≤ 0`; en la rama
+  subcrítica la lámina sube si y sólo si sube la energía. Fuentes (PDF
+  verificado): USBR 1978 núm. 2-6 y 2-5; HDS-5 3ª ed. núm. 3.1.4 (HW hasta la
+  línea de energía; ec. 3.4c y 3.6a con las velocidades). Límite cero, sin
+  `[A]`: ninguna norma del repositorio fija una sobreelevación tolerable. El
+  remanso de 7.B.R usa la misma lectura (lámina en la boca = tirante
+  subcrítico con energía HW); antes restaba `HW − y_n` (ec. 3.6b), que
+  contradecía a VC3. Resultados con la candidata iter17 (corrida A; C6-L2 y
+  C9-L2 con su variante del banco), dE / dh de la lámina en mm, todas en canal
+  suave y sin remanso: C8-L2 −13.1 / −13.7 · C1-L2 −16.7 / −19.5 · C4-L2
+  −18.5 / −19.2 · C5-L2 −50.9 / −64.5 · D1 −8.0 / −7.7 · C6-L2 −6.7 / −7.2 ·
+  C9-L2 −14.3 / −15.5 · C7-L2 −17.2 / −18.5. Secciones y veredictos de las 29,
+  sin cambios.
+- **Por qué así:** VC3 ya dimensionaba con ese criterio; los defectos eran de
+  lectura (una declaración que lo negaba y un aviso con otra ecuación).
+  Unificarlos no afloja nada: el número del veredicto es el mismo.
+- **Qué haría falta:** (1) F del proyecto del canal (ANA / Junta): en iter17 es
+  la diferencia de cotas de fondo del levantamiento. (2) Con la ec. 3.6b
+  (velocidades despreciadas) C1-L2 y D1 no cumplirían con su sección de
+  iter17. (3) `carga_velocidad_canal_m` declarada reemplaza a la calculada (en
+  iter17, 0.5 mm de dE o menos de diferencia).
+- **Dónde vive:** `src/modulos/M5_verificaciones.py::vc3_rasante_canal`

@@ -357,7 +357,7 @@ Puntos dimensionados    : 4
 Verificaciones incumplidas: 1
 Verificaciones con aviso: 1
 Etapas bloqueadas       : 0
-Diferidas por alcance   : 17 (ver ALCANCE DE LA CORRIDA; no cuentan para el cierre)
+Diferidas por alcance   : 16 (ver ALCANCE DE LA CORRIDA; no cuentan para el cierre)
 Expediente cerrado      : no
 ```
 
@@ -512,7 +512,7 @@ Puntos dimensionados    : 4
 Verificaciones incumplidas: 1
 Verificaciones con aviso: 1
 Etapas bloqueadas       : 0
-Diferidas por alcance   : 17 (ver ALCANCE DE LA CORRIDA; no cuentan para el cierre)
+Diferidas por alcance   : 16 (ver ALCANCE DE LA CORRIDA; no cuentan para el cierre)
 Expediente cerrado      : no
 ```
 
@@ -558,10 +558,11 @@ pestaña 4 de la ventana y el encabezado de la memoria. Significan esto:
   intentan y su fallo se difiere; de la Fase 8 (estructural del conducto) no
   se ejecutan la cama de apoyo ni la demanda del marco —la clase, el calibre o
   el perfil del tubo SÍ se verifican, como filas `F8.*` de la Fase 5, desde
-  T-5—; la Fase 9 (cabezal) no se ejecuta; y en la Familia C la mitad del requisito de
-  la Sec. 2.3 que VC1 no mide (la rasante hidráulica del canal) queda
-  declarada. Cada una está en el bloque «ALCANCE DE LA CORRIDA» con su
-  fundamento, y todas se ejecutan sin cambios con `--alcance expediente`.
+  T-5—; y la Fase 9 (cabezal) no se ejecuta. Cada una está en el bloque
+  «ALCANCE DE LA CORRIDA» con su fundamento, y todas se ejecutan sin cambios
+  con `--alcance expediente`. Hasta el 2026-12-06 la Familia C sumaba una
+  más: la mitad del requisito de la Sec. 2.3 que VC1 no mide (la rasante
+  hidráulica del canal). Esa mitad la juzga VC3 y ya no se difiere.
 - **Expediente cerrado.** `si` sólo si no falta nada **al alcance declarado**:
   todos los puntos dimensionados, ninguna etapa bloqueada y ninguna
   verificación incumplida. Mientras una etapa siga bloqueada dice `no`, y la

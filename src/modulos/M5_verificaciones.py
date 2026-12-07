@@ -854,13 +854,13 @@ def _veredicto(cumple: bool, margen: float, unidad: str,
 # ---------------------------------------------------------------------------
 # La advertencia de alcance de la Familia C, junto al numero (§15.6.3)
 # ---------------------------------------------------------------------------
-# LA DECLARACION ENTERA NO VIVE AQUI, y es deliberado: vive en
-# `cli.DECLARACION_ALCANCE_FAMILIA_C` y sale UNA VEZ por punto en el bloque de
-# alcance de la memoria. Lo que sale aqui es la mitad que aquel bloque no
-# puede dar -- el aviso PEGADO AL NUMERO que se acaba de calcular --, y es la
-# leccion de NOR-HDS-05: un aviso que no señala el punto afectado es el «nadie
-# se entera». Repetir la declaracion entera en cada paso seria el defecto
-# contrario, y por eso esta nota REMITE a ella en vez de transcribirla.
+# HASTA LA SESION DE LA RASANTE HIDRAULICA (2026-12-06) la declaracion entera
+# vivia en `cli.DECLARACION_ALCANCE_FAMILIA_C` y salia una vez por punto en
+# el bloque de alcance de la memoria, como etapa DIFERIDA POR ALCANCE. Se
+# retiro: decia que la rasante hidraulica no se evaluaba y VC3 la evalua desde
+# VE-3.6. Lo que queda aqui es el aviso PEGADO AL NUMERO que se acaba de
+# calcular, y es la leccion de NOR-HDS-05: un aviso que no señala el punto
+# afectado es el «nadie se entera».
 #
 # `contra` es lo que hace util a esta nota y no un adorno: el argumento de
 # §15.6.2 es que la sustitucion NO es conservadora porque los umbrales que si
@@ -877,45 +877,53 @@ def _veredicto(cumple: bool, margen: float, unidad: str,
 # DEJARLA MINTIENDO HABRIA SIDO PEOR QUE NO HABERLA ESCRITO, y es SIS-A-03: un
 # texto de alcance que describe un estado del programa que ya no existe se lee
 # con la autoridad de una declaracion y desinforma con ella. Tampoco se BORRA,
-# que es el otro extremo: la mitad del requisito que sigue sin evaluarse
-# necesita seguir dicha, y ahora se puede decir con precision cual es.
+# que es el otro extremo: lo que el umbral de al lado NO mide necesita seguir
+# dicho, y ahora se puede decir con precision quien lo mide.
+#
+# REESCRITA OTRA VEZ (Familia C, rasante hidraulica, 2026-12-06), por la misma
+# razon. Seguia diciendo que la mitad de la RASANTE HIDRAULICA no se evaluaba
+# cuando VC3 la evalua desde VE-3.6 (perdidas de la obra frente al desnivel F
+# del perfil del canal, USBR 1978 num. 2-6), y la ficha VE3-06 lo dejo
+# anotado como texto por corregir. Ahora nombra las DOS filas que miden
+# contra el canal.
 NOTA_ALCANCE_FAMILIA_C = (
     "ALCANCE (Familia C -- cruce de canal o dren): ESTE umbral mide contra "
-    "{contra}, no contra el canal. Contra el canal mide VC1, que SI se evalua "
-    "en esta corrida: es la verificacion del requisito de la Sec. 2.3 y "
-    "compara el nivel que el agua alcanza a la entrada con la coronacion del "
-    "canal menos su borde libre. Cumplir ESTE umbral sigue sin decir nada "
-    "sobre la admisibilidad de la obra COMO CRUCE DE CANAL: eso lo dice VC1, "
-    "y hay que leer las dos filas. LO QUE VC1 TAMPOCO CIERRA, y queda "
-    "declarado: la Sec. 2.3 pide dos cosas -- no alterar la rasante "
-    "hidraulica NI el borde libre -- y VC1 cierra la segunda. La primera "
-    "exige el tirante normal del canal en la seccion del cruce (su geometria "
-    "trapecial y su n de Manning, que no son columna de la Sec. 1.2) y la "
-    "extension aguas arriba del remanso. Ver el bloque «Alcance declarado de "
-    "la corrida», etapa «VC1»."
+    "{contra}, no contra el canal. Contra el canal miden VC1 y VC3, que SI se "
+    "evaluan en esta corrida y son las dos mitades del requisito de la Sec. "
+    "2.3: VC1 compara el nivel que el agua alcanza a la entrada con la "
+    "coronacion del canal menos su borde libre (no altera el BORDE LIBRE), y "
+    "VC3 compara las perdidas de la obra con el desnivel F que el perfil del "
+    "canal provee en el cruce, que es decir que la obra no eleva el canal "
+    "aguas arriba sobre su perfil sin obra (no altera la RASANTE "
+    "HIDRAULICA). Cumplir ESTE umbral no dice nada sobre la admisibilidad de "
+    "la obra COMO CRUCE DE CANAL: eso lo dicen VC1 y VC3, y hay que leer las "
+    "tres filas."
 )
 
 # LA MISMA ADVERTENCIA, DICHA DESDE DENTRO DE VC1. No es la de arriba con otro
 # texto: aquella avisa al lector de un umbral que NO mira el canal de que
-# existe otro que si; esta avisa al lector del que SI mira el canal de hasta
+# existen otros que si; esta avisa al lector del que SI mira el canal de hasta
 # donde llega. Un paso que acredita media Sec. 2.3 y se imprime como si
 # acreditara la Sec. 2.3 entera es la forma de NOR-MEM-01 --- cierto sobre el
 # codigo, falso sobre el producto --- aplicada al veredicto mas importante de
-# esta familia.
+# esta familia. Desde la sesion de la rasante hidraulica (2026-12-06) la otra
+# mitad no es una deuda: es VC3, la fila de al lado, y la nota la nombra.
 NOTA_VC1_LO_QUE_NO_MIDE = (
     "QUE ACREDITA ESTE VEREDICTO Y QUE NO. La Sec. 2.3 pide dos cosas al "
     "cruce de canal: que no altere la RASANTE HIDRAULICA del canal y que no "
     "altere su BORDE LIBRE. VC1 verifica la segunda: el agua embalsada no "
-    "invade el resguardo bajo la coronacion. NO verifica la primera: acota el "
-    "nivel que el agua alcanza, no mide en cuanto la obra levanta el pelo de "
-    "agua respecto del que el canal tendria sin ella, de modo que un punto "
-    "puede cumplir VC1 con holgura y aun asi haber subido la rasante "
-    "hidraulica del canal en una fraccion apreciable de su calado. Cerrar esa "
-    "mitad exige dos cosas que esta corrida no tiene: el tirante normal del "
-    "canal en la seccion del cruce -- que necesita su geometria trapecial "
-    "(ancho de solera y talud) y su n de Manning, ninguno de los dos columna "
-    "de la Sec. 1.2 -- y la extension aguas arriba del remanso, que VC1 "
-    "tampoco acota: mide en LA SECCION DEL CRUCE. "
+    "invade el resguardo bajo la coronacion, medido EN LA SECCION DEL CRUCE. "
+    "La primera la verifica VC3, la fila que sigue: compara las perdidas de "
+    "la obra con el desnivel F que el perfil del canal provee en el cruce "
+    "(USBR 1978, num. 2-6), que es decir que la obra no eleva la energia del "
+    "canal aguas arriba sobre la que tendria sin ella; en un canal de "
+    "pendiente suave, con VC3 cumplida tampoco hay remanso aguas arriba que "
+    "alcance una coronacion mas baja que la del cruce. Un «cumple» de VC1 "
+    "solo no acredita la Sec. 2.3: hacen falta las dos filas. "
+    "V5 NO SE EVALUA EN ESTA FAMILIA, por no aplicar: su umbral es el ancho "
+    "del derecho de via y presupone agua extendiendose sobre la plataforma; "
+    "en un paso de canal el agua sube confinada entre las dos coronaciones, "
+    "y VC1 ocupa su posicion en la tabla. "
     "EL BORDE LIBRE ADOPTADO NO ES EL DEL CANAL: es el que el proyecto adopta "
     "por analogia con el de un baden. El del propio canal lo fija quien lo "
     "opera (ANA / Junta de Usuarios), y si ese fuera mayor que el adoptado, "
@@ -5375,9 +5383,10 @@ def v10_pendiente_conducto(*, resultado: ResultadoHidraulico) -> Verificacion:
 # desnivel F que el perfil del canal provee en el cruce.
 CLAVE_DESNIVEL_PERFIL_CANAL = "desnivel_perfil_canal_m"
 NUMERAL_VC3 = ("Sec. 2.3 (paso de canal: «No puede alterar la rasante "
-               "hidraulica»); criterio [C] del USBR, Design of Small Canal "
-               "Structures (1978), num. 2-6 (c)(1): perdidas de la obra <= "
-               "F, el desnivel de la lamina normal del canal en el cruce")
+               "hidraulica»): sobreelevacion del canal aguas arriba <= 0; "
+               "criterio [C] del USBR, Design of Small Canal Structures "
+               "(1978), num. 2-6 (c)(1): perdidas de la obra <= F, el "
+               "desnivel de la lamina normal del canal en el cruce")
 # --- VE-3.10 (decision del dueño, 2026-11-17) --- SIN F EL PUNTO SE
 # DETIENE. Hasta aqui VC3 sin el dato no daba fila y 7.B lo AVISABA
 # (`AVISO_VC3_SIN_DESNIVEL`, retirado): el punto salia dimensionado sin que
@@ -5452,15 +5461,52 @@ def vc3_rasante_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
                       HW: float, TW: float,
                       desnivel_perfil_m: Optional[float],
                       hv_canal: Optional[float] = None,
-                      origen_hv: str = ""
+                      origen_hv: str = "",
+                      Q: Optional[float] = None,
+                      seccion_canal: Optional[SeccionReceptor] = None
                       ) -> Verificacion:
     """
-    VC3: las perdidas de un paso de canal frente al desnivel que el perfil
-    del canal provee en el cruce (Familia C). USBR, Design of Small Canal
-    Structures (1978), num. 2-6, pags. impresas 23-24 [C]:
+    VC3: LA RASANTE HIDRAULICA DEL CANAL en un paso de canal (Familia C): la
+    obra no eleva el canal aguas arriba sobre el perfil que tendria sin
+    ella. Se juzga con el criterio del USBR, Design of Small Canal
+    Structures (1978), num. 2-6, pags. impresas 23-24 [C] -- las perdidas
+    calculadas de la obra contra el desnivel F que el perfil del canal
+    provee en el cruce --:
 
-        perdida = (cota_entrada + HW) - (cota_fondo_receptor + TW)
+        perdida = (cota_entrada + HW) - (cota_fondo_receptor + TW [+ hv])
         perdida <= F
+
+    que es lo mismo que decir que la SOBREELEVACION de la energia aguas
+    arriba es nula o negativa:
+
+        E_sin = (cota_fondo_receptor + TW + F) [+ hv]   perfil SIN obra
+        E_con = cota_entrada + HW                       perfil CON obra
+        dE    = E_con - E_sin = perdida - F  <=  0
+
+    E_sin es la energia del canal en la seccion de aguas arriba con su flujo
+    normal: la lamina normal aguas arriba es la de aguas abajo mas F (el
+    «Upstream canal NWS» del USBR) y la carga de velocidad, la del canal.
+    E_con es la energia con la obra: el HW de M4 es la profundidad hasta la
+    LINEA DE ENERGIA (HDS-5 num. 3.1.4, pag. impresa 3.11) y lleva dentro
+    las perdidas de entrada, friccion y salida de la obra. Contar la carga
+    de velocidad del canal (`hv_canal`) es la ec. 3.6a del HDS-5 con la
+    perdida de salida de la ec. 3.4c (pag. impresa 3.12: «If it is desired
+    to include the approach and/or downstream velocities...»); sin ella se
+    comparan laminas (ec. 3.6b, velocidades despreciadas), que es la lectura
+    mas exigente.
+
+    EL LIMITE ES CERO, sin tolerancia propia: la Sec. 2.3 dice «no puede
+    alterar» y ninguna fuente de normas/ admite una sobreelevacion tolerable
+    en un canal; el USBR da el diseño por adecuado cuando las perdidas no
+    superan F. Solo cuenta `TOL_UMBRAL_NORMATIVO`, que es aritmetica.
+
+    LA LAMINA. Con la seccion medida del canal y su caudal (`seccion_canal`,
+    `Q`) el paso publica tambien la lamina aguas arriba CON obra: el tirante
+    subcritico del canal cuya energia sobre el fondo es E_con - z_A, con z_A
+    = E_sin - TW - hv el fondo del canal aguas arriba en el perfil sin obra
+    (`M3.tirante_subcritico_de_energia_trapecial`), y su sobreelevacion
+    dh = y_con - TW. En la rama subcritica dh <= 0 si y solo si dE <= 0: el
+    veredicto es el mismo leido en energia o en lamina.
 
     F («water surface differential»: la lamina NORMAL del canal aguas arriba
     del cruce menos la aguas abajo, del perfil del canal) es un DATO del
@@ -5472,14 +5518,12 @@ def vc3_rasante_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
 
     LECTURA DEL PROYECTO, declarada en el paso: el USBR suma las perdidas
     de entrada y salida y la friccion del tubo; aqui se miden como la
-    diferencia entre la lamina a la entrada (cota de fondo de entrada + HW
-    de M4, la carga del control que gobierna) y la lamina aguas abajo
-    (fondo del canal aguas abajo + TW), que es la misma diferencia escrita
-    con lo que el programa ya calcula: con el TW igual al tirante normal del
-    canal aguas abajo, la lamina aguas arriba queda bajo la normal del canal
-    si y solo si la perdida no supera F. El HW no lleva la carga de
-    velocidad de aproximacion (HDS-5 la desprecia en el HW), como en
-    `remanso_canal`.
+    diferencia entre la energia a la entrada (cota de fondo de entrada + HW
+    de M4, la carga del control que gobierna) y la de aguas abajo (fondo del
+    canal aguas abajo + TW, mas su carga de velocidad si se cuenta), que es
+    la misma diferencia escrita con lo que el programa ya calcula: con el TW
+    igual al tirante normal del canal aguas abajo, la energia aguas arriba
+    queda bajo la del canal sin obra si y solo si la perdida no supera F.
 
     Un F negativo o no finito es `DatoInvalidoError`; la carga de la clave
     externa ya lo rechaza, y esta es la segunda linea.
@@ -5505,13 +5549,64 @@ def vc3_rasante_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
             motivo="el desnivel que el perfil del canal provee en el cruce "
                    "es un numero finito no negativo (0 si no provee ninguno)")
     fondo = punto.cota_fondo_receptor
+    hv = hv_canal or 0.0
     lamina_arriba = cota_entrada_msnm + HW
-    lamina_abajo = fondo + TW + (hv_canal or 0.0)
+    lamina_abajo = fondo + TW + hv
     perdida = lamina_arriba - lamina_abajo
     cumple = perdida <= desnivel_perfil_m + TOL_UMBRAL_NORMATIVO
+    # EL PERFIL CON Y SIN OBRA, explicitos: son la misma desigualdad escrita
+    # como sobreelevacion. dE = perdida - F, identidad de las definiciones.
+    lamina_sin_obra = fondo + TW + desnivel_perfil_m
+    E_sin = lamina_sin_obra + hv
+    E_con = lamina_arriba
+    dE = E_con - E_sin
+    lamina = _lamina_del_canal_con_obra(
+        Q=Q, seccion=seccion_canal, E_relativa=E_con - (E_sin - TW - hv),
+        TW=TW)
     cita = "USBR_DSCS.2-6#CHECK"
     origen_F = ("--datos-externos, `desnivel_perfil_canal_m`: F del perfil "
                 "del canal (proyecto del canal, ANA / Junta)")
+    energias = hv_canal is not None
+    que_E = "energia" if energias else "lamina (sin carga de velocidad)"
+    perfil = (
+        Magnitud("lamina_sin_obra", lamina_sin_obra, "msnm",
+                 "perfil SIN obra: lamina normal del canal aguas arriba del "
+                 "cruce = fondo aguas abajo + TW + F (el «Upstream canal "
+                 "NWS» del USBR)", cifras=CIFRAS_MAGNITUD),
+        Magnitud("E_sin", E_sin, "msnm",
+                 f"perfil SIN obra: {que_E} del canal aguas arriba"
+                 + (" (lamina sin obra + hv_canal)" if energias else ""),
+                 cifras=CIFRAS_MAGNITUD),
+        Magnitud("E_con", E_con, "msnm",
+                 "perfil CON obra: cota de entrada + HW; el HW es la "
+                 "profundidad hasta la linea de energia (HDS-5 num. 3.1.4) y "
+                 "lleva las perdidas de entrada, friccion y salida de M4",
+                 cifras=CIFRAS_MAGNITUD),
+        Magnitud("dE", dE, "m",
+                 f"sobreelevacion de la {que_E} aguas arriba: E_con - E_sin "
+                 "= perdida - F (<= 0: la obra no altera la rasante)",
+                 cifras=CIFRAS_MAGNITUD))
+    if lamina is not None:
+        y_con, dh, deprimida = lamina
+        perfil += (
+            Magnitud("y_con", y_con, "m",
+                     ("perfil CON obra: la energia no alcanza la critica del "
+                      "canal y la boca lo deprime (lamina no mayor que el "
+                      "critico)") if deprimida else
+                     ("perfil CON obra: lamina del canal aguas arriba, el "
+                      "tirante subcritico de la seccion medida con la energia "
+                      "E_con (M3.tirante_subcritico_de_energia_trapecial)"),
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("dh", dh, "m",
+                     "sobreelevacion de la LAMINA aguas arriba: y_con - TW "
+                     "(TW, el tirante del canal sin obra)",
+                     cifras=CIFRAS_MAGNITUD))
+    lamina_texto = ("" if lamina is None else
+                    (f"; con la seccion medida, la lamina aguas arriba queda "
+                     f"{-lamina[1]:.3f} m bajo la del canal sin obra"
+                     if not lamina[1] > 0 else
+                     f"; con la seccion medida, la lamina aguas arriba sube "
+                     f"{lamina[1]:.3f} m sobre la del canal sin obra"))
     return Verificacion(
         cumple=cumple,
         numeral=NUMERAL_VC3,
@@ -5522,13 +5617,22 @@ def vc3_rasante_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
         paso=paso(
             "F7.VC3",
             codigo="VC3",
-            que="Paso de canal: perdidas de la obra frente al desnivel del "
-                "perfil del canal",
+            que="Paso de canal -- rasante hidraulica: sobreelevacion aguas "
+                "arriba (perdidas de la obra frente al desnivel F del perfil "
+                "del canal)",
             formula=("perdida = (cota_entrada + HW) - (cota_fondo_receptor + "
-                     "TW" + (" + hv_canal" if hv_canal is not None else "")
-                     + ") <= F"),
+                     "TW" + (" + hv_canal" if energias else "")
+                     + ") <= F ; dE = E_con - E_sin = perdida - F <= 0, con "
+                     "E_con = cota_entrada + HW y E_sin = cota_fondo_receptor"
+                     " + TW + F" + (" + hv_canal" if energias else "")
+                     + ("" if lamina is None else
+                        " ; y_con: y + Q^2/(2 g A^2) = E_con - z_A (rama "
+                        "subcritica), z_A = cota_fondo_receptor + F ; dh = "
+                        "y_con - TW")),
             formula_cita_id="",
-            citas_textuales=(cita, "USBR_DSCS.2-6#F"),
+            citas_textuales=(cita, "USBR_DSCS.2-6#F",
+                             "HDS5_3ED.3.1.4#HW_ENERGIA",
+                             "HDS5_3ED.3.1.4#VELOCIDADES"),
             sustitucion=(
                 Magnitud("cota_entrada", cota_entrada_msnm, "msnm",
                          "paso 7.B.1", cifras=CIFRAS_MAGNITUD),
@@ -5544,17 +5648,20 @@ def vc3_rasante_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
                          cifras=CIFRAS_MAGNITUD))
             + ((Magnitud("hv_canal", hv_canal, "m",
                          origen_hv or ORIGEN_CARGA_VELOCIDAD_DECLARADA,
-                         cifras=CIFRAS_MAGNITUD),) if hv_canal is not None
-               else ()),
+                         cifras=CIFRAS_MAGNITUD),) if energias
+               else ())
+            + perfil,
             resultado=Magnitud(
                 "perdida", perdida, "m",
-                f"lamina a la entrada {lamina_arriba:.3f} msnm menos lamina "
-                f"aguas abajo {lamina_abajo:.3f} msnm",
+                f"{que_E} a la entrada {lamina_arriba:.3f} msnm menos "
+                f"{que_E} aguas abajo {lamina_abajo:.3f} msnm; "
+                f"sobreelevacion dE = perdida - F = {dE:.3f} m",
                 cifras=CIFRAS_MAGNITUD),
             umbral=_umbral_de(
                 "VC3", valor=desnivel_perfil_m, unidad="m",
                 descripcion="desnivel de la lamina normal del canal que su "
-                            "perfil provee en el cruce (F)"),
+                            "perfil provee en el cruce (F); equivale a "
+                            "sobreelevacion aguas arriba dE <= 0"),
             # El umbral NO nombra un criterio: F es un DATO del proyecto del
             # canal (--datos-externos), no una clave de criterios_adoptados,
             # y M11 enlaza `criterio_aplicado` del umbral a la ficha del
@@ -5566,30 +5673,74 @@ def vc3_rasante_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
                       else TipoDeVeredicto.NO_CUMPLE),
                 margen=desnivel_perfil_m - perdida, unidad="m",
                 explicacion=(
-                    "las perdidas de la obra no superan el desnivel que el "
-                    "perfil del canal provee: la lamina aguas arriba no "
-                    "queda sobre la normal del canal" if cumple else
+                    f"las perdidas de la obra no superan el desnivel que el "
+                    f"perfil del canal provee: la {que_E} aguas arriba queda "
+                    f"{-dE:.3f} m bajo la del canal sin obra"
+                    f"{lamina_texto}. La obra no altera la rasante hidraulica "
+                    "del canal" if cumple else
                     f"las perdidas de la obra superan en "
                     f"{perdida - desnivel_perfil_m:.3f} m el desnivel que "
-                    "el perfil del canal provee: la lamina aguas arriba "
-                    "queda sobre la normal del canal, y la obra altera la "
-                    "rasante hidraulica que la Sec. 2.3 protege")),
+                    f"el perfil del canal provee: la {que_E} aguas arriba "
+                    f"sube {dE:.3f} m sobre la del canal sin obra"
+                    f"{lamina_texto}, y la obra altera la rasante hidraulica "
+                    "que la Sec. 2.3 protege")),
             nota_del_proyecto=(
+                "Definicion adoptada: «no alterar la rasante hidraulica» "
+                "(Sec. 2.3) se verifica en sus dos lecturas. (1) La lamina: "
+                "con el caudal de diseño del canal, su energia aguas arriba "
+                "con la obra no supera la del perfil sin obra -- "
+                "sobreelevacion dE = perdida - F <= 0, sin tolerancia: es la "
+                "comparacion del USBR (num. 2-6) --; en la rama subcritica la "
+                "lamina sube si y solo si sube la energia. (2) El fondo y la "
+                "pendiente: la obra arranca en la cota de entrada del canal "
+                "(columna cota_fondo_entrada) y VC2 controla que la salida "
+                "empalme con su fondo aguas abajo, de modo que el canal "
+                "conserva su plantilla. "
                 "Lectura del proyecto: el USBR suma perdidas de entrada, "
-                "salida y friccion; aqui se miden como la diferencia de "
-                "lamina entre la entrada (cota de fondo + HW de M4) y aguas "
-                "abajo (fondo del canal + TW), sin la carga de velocidad de "
-                "aproximacion."
+                "salida y friccion; aqui se miden como la diferencia entre la "
+                "entrada (cota de fondo + HW de M4) y aguas abajo (fondo del "
+                "canal + TW)."
                 + ((" Con la carga de velocidad del canal declarada por "
                     "punto, la lamina aguas abajo lleva su v^2/2g y la "
-                    "diferencia es de energias."
+                    "diferencia es de energias (HDS-5 ec. 3.6a con la perdida "
+                    "de salida 3.4c)."
                     if origen_hv in ("", ORIGEN_CARGA_VELOCIDAD_DECLARADA)
                     else " Con la carga de velocidad del canal calculada con "
                     "su caudal y su seccion medida, la lamina aguas abajo "
-                    "lleva su v^2/2g y la diferencia es de energias.")
-                   if hv_canal is not None else "")),
+                    "lleva su v^2/2g y la diferencia es de energias (HDS-5 "
+                    "ec. 3.6a con la perdida de salida 3.4c).")
+                   if energias else
+                   " Sin carga de velocidad del canal se comparan laminas, "
+                   "con las velocidades despreciadas (HDS-5 ec. 3.6b): la "
+                   "lectura mas exigente.")),
         ),
     )
+
+
+def _lamina_del_canal_con_obra(*, Q: Optional[float],
+                               seccion: Optional[SeccionReceptor],
+                               E_relativa: float, TW: float
+                               ) -> Optional[Tuple[float, float, bool]]:
+    """
+    La lamina del canal aguas arriba con la obra, para VC3: el tirante
+    subcritico de la seccion medida cuya energia sobre el fondo es
+    `E_relativa`, y su sobreelevacion sobre el TW (el tirante del canal sin
+    obra). (y_con, dh, deprimida); None sin seccion medida o sin caudal.
+
+    Si la energia no alcanza la critica del canal no hay lamina subcritica:
+    la boca deprime el canal, y la lamina se toma como el menor del critico
+    y del TW (dh <= 0), `deprimida` en True.
+    """
+    if seccion is None or Q is None or not Q > 0:
+        return None
+    from src.modulos.M3_hidraulica import (
+        tirante_critico_trapecial, tirante_subcritico_de_energia_trapecial)
+    y_con = tirante_subcritico_de_energia_trapecial(Q=Q, seccion=seccion,
+                                                    E=E_relativa)
+    if y_con is None:
+        y_con = min(tirante_critico_trapecial(Q=Q, seccion=seccion), TW)
+        return y_con, y_con - TW, True
+    return y_con, y_con - TW, False
 
 
 def pieza_vc3(*, punto: PuntoCritico, resultado: ResultadoHidraulico,
@@ -5606,17 +5757,20 @@ def pieza_vc3(*, punto: PuntoCritico, resultado: ResultadoHidraulico,
     if punto.familia is not Familia.C:
         return None
     TW = resultado.TW_m if resultado.TW_m is not None else 0.0
+    seccion = None if expediente is None else expediente.seccion_canal
     hv_canal, origen_hv = carga_velocidad_del_canal_del_punto(
-        punto=punto, Q=resultado.Q,
-        seccion=None if expediente is None else expediente.seccion_canal,
-        tirante=TW)
+        punto=punto, Q=resultado.Q, seccion=seccion, tirante=TW)
+    # La seccion medida y el caudal viajan tambien para que el paso publique
+    # la LAMINA aguas arriba con la obra, no solo la energia (Familia C,
+    # rasante hidraulica, 2026-12-06). El veredicto no depende de ellos.
     return vc3_rasante_canal(
         punto=punto, cota_entrada_msnm=cota_de_entrada(punto).valor,
         HW=resultado.HW,
         TW=TW,
         desnivel_perfil_m=(None if expediente is None
                            else expediente.desnivel_perfil_canal_m),
-        hv_canal=hv_canal, origen_hv=origen_hv)
+        hv_canal=hv_canal, origen_hv=origen_hv,
+        Q=resultado.Q, seccion_canal=seccion)
 
 
 def carga_velocidad_del_canal_del_punto(

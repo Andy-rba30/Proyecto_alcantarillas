@@ -1027,6 +1027,13 @@ def _geometria_t3_json(g: CompatibilidadGeometrica) -> Dict[str, Any]:
         "HW_m": _num(r.HW_m),
         "cota_lamina_entrada_msnm": _num(r.cota_lamina_entrada_msnm),
         "sobreelevacion_m": _num(r.sobreelevacion_m),
+        # --- Familia C, rasante hidraulica --- la lamina sale de la energia
+        # (HDS-5 num. 3.1.4): la energia del canal sin obra, la lamina en la
+        # boca, la sobreelevacion de la energia y la cota de la energia.
+        "energia_normal_canal_m": _num(r.energia_normal_canal_m),
+        "tirante_boca_m": _num(r.tirante_boca_m),
+        "sobreelevacion_energia_m": _num(r.sobreelevacion_energia_m),
+        "cota_energia_entrada_msnm": _num(r.cota_energia_entrada_msnm),
         "longitud_minima_m": _num(r.longitud_minima_m),
         # --- T-3 (auditoria, H2 y H3) --- si la cuenta concluye, el tirante
         # critico del canal y, si no concluye, por que.
@@ -1803,6 +1810,13 @@ def _lineas_verificaciones(informe: InformePunto) -> List[str]:
             # reporte y no puede tumbar la memoria del punto.
             declarado = ca.CRITERIOS.get(v.criterio_aplicado)
             etiqueta = f" [{declarado.etiqueta}]" if declarado is not None else ""
+            # --- Familia C, rasante hidraulica (ficha VE3-06) --- un umbral
+            # que es un DATO de --datos-externos (el desnivel F de VC3) no es
+            # un criterio y no se imprime como tal.
+            if declarado is None and v.criterio_aplicado in CLAVES_EXTERNAS:
+                out.append(f"{SANGRIA_DETALLE}umbral del dato externo "
+                           f"'{v.criterio_aplicado}' (--datos-externos)")
+                continue
             out.append(f"{SANGRIA_DETALLE}umbral del criterio "
                        f"'{v.criterio_aplicado}'{etiqueta}")
     return out

@@ -944,6 +944,60 @@ def energia_y_friccion_trapecial(*, Q: float, b: float, z: float, n: float,
             (n * V / (K_MANNING_SI * R ** (2 / 3))) ** 2)      # literal-ok: Manning, Sf = (n V / R^(2/3))^2
 
 
+def tirante_subcritico_de_energia_trapecial(*, Q: float,
+                                            seccion: SeccionReceptor,
+                                            E: float) -> Optional[float]:
+    """
+    --- Familia C, rasante hidraulica --- El tirante SUBCRITICO del canal
+    trapecial cuya energia especifica (sobre su fondo) es E, m: la raiz
+    y >= y_c de
+
+        y + Q^2 / (2 g A(y)^2) = E
+
+    Es la LAMINA que corresponde a una carga dada en la boca de una obra. El
+    HDS-5 define la carga a la entrada como la profundidad hasta la LINEA DE
+    ENERGIA («HWo is the depth from the inlet invert to the energy grade
+    line», num. 3.1.4, pag. impresa 3.11, cita HDS5_3ED.3.1.4#HW_ENERGIA) y
+    admite contar la velocidad de llegada como parte de ella (cita
+    HDS5_3ED.3.1.4#VELOCIDAD_LLEGADA): en un canal, donde esa velocidad es la
+    del propio canal y no la de un embalse quieto, la lamina en la boca es la
+    carga MENOS la carga de velocidad del canal con esa lamina.
+
+    None si E no alcanza la energia critica del canal, E_c = y_c + V_c^2/2g:
+    no hay lamina subcritica con esa energia -- la boca no remansa el canal,
+    lo deprime --, y quien la pide decide que hace con eso.
+
+    La raiz es UNICA en [y_c, E]: en la rama subcritica E(y) crece, en y_c
+    vale E_c <= E y en y = E vale E + V^2/2g > E. Con Q = 0 no hay velocidad
+    y la lamina es la energia.
+    """
+    if not (Q >= 0 and math.isfinite(Q)):
+        raise DatoInvalidoError(
+            "Q_m3s", valor=Q,
+            motivo="el tirante del canal para una energia dada necesita su "
+                   "caudal como un numero finito no negativo")
+    if not math.isfinite(E):
+        raise DatoInvalidoError(
+            "energia_especifica_canal", valor=E,
+            motivo="la energia especifica del canal es una altura en metros "
+                   "y tiene que ser finita")
+    if not Q > 0:
+        return E if E >= 0 else None
+    if not E > 0:
+        return None
+    b, z, n = seccion.b_m, seccion.z_HV, seccion.n
+    y_c = tirante_critico_trapecial(Q=Q, seccion=seccion)
+    E_c = energia_y_friccion_trapecial(Q=Q, b=b, z=z, n=n, y=y_c)[0]
+    if E < E_c:
+        return None
+    if not E > E_c:
+        return y_c
+    from scipy.optimize import brentq   # perezoso: ver la nota junto a los imports
+    return brentq(
+        lambda t: energia_y_friccion_trapecial(Q=Q, b=b, z=z, n=n, y=t)[0] - E,
+        y_c, E, xtol=TOL_BRENT)
+
+
 def remanso_aguas_arriba(*, Q: float, seccion: SeccionReceptor, HW: float,
                          sobreelevacion_admisible: float
                          ) -> RemansoAguasArriba:

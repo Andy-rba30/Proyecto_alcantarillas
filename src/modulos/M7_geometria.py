@@ -2556,8 +2556,10 @@ def g3_esviaje(punto: PuntoCritico) -> Verificacion:
 # recalcula). VC2 y el remanso son AVISOS: VC2 tiene umbral -- el criterio
 # [A] 'desajuste_empalme_canal_m' -- pero su desajuste lo fijan la cota de
 # entrada y la pendiente, que son datos, y ninguna seccion lo corrige; el
-# remanso no tiene umbral en ninguna fuente. Los dos se evaluan solo en la
-# Familia C, donde `cota_fondo_receptor` es el MISMO canal aguas abajo.
+# remanso no tiene umbral propio: la sobreelevacion que lo origina la juzga
+# VC3 en la Fase 5 (perdidas de la obra <= F, USBR 1978 num. 2-6), con la
+# misma lectura de la energia. Los dos se evaluan solo en la Familia C,
+# donde `cota_fondo_receptor` es el MISMO canal aguas abajo.
 
 CRITERIO_DESAJUSTE_EMPALME = "desajuste_empalme_canal_m"
 NUMERAL_VC2 = ("Sec. 7.B / Sec. 2.3 (paso de canal: la cota de salida frente "
@@ -2569,9 +2571,11 @@ AVISO_REMANSO_SIN_SECCION = (
     "Remanso aguas arriba del canal: no se evaluo -- falta la seccion medida "
     "del canal (`seccion_receptor_medida` en --datos-externos: ancho de "
     "solera, talud, pendiente, n de Manning y profundidad), que en un paso de "
-    "canal es la del mismo canal. Sin ella no se sabe cuanto levanta la obra "
-    "la lamina del canal ni hasta donde llega el embalse; VC1 solo mide el "
-    "nivel contra la coronacion en el cruce")
+    "canal es la del mismo canal. Sin ella no se sabe que lamina corresponde "
+    "a la carga en la boca ni hasta donde llega el embalse. La rasante "
+    "hidraulica la sigue juzgando VC3 (perdidas frente al desnivel F del "
+    "perfil del canal, comparando laminas si no hay carga de velocidad del "
+    "canal), y VC1 mide el nivel contra la coronacion en el cruce")
 
 
 def geometria_tubos_en_paralelo(*, material: Material,
@@ -2893,15 +2897,38 @@ def remanso_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
                   seccion_canal: Optional[SeccionReceptor],
                   vc2: Optional[Verificacion] = None) -> RemansoCanal:
     """
-    La sobreelevacion de la lamina del canal en el cruce y la longitud
-    MINIMA del remanso aguas arriba. ES UN AVISO, NO UNA VERIFICACION.
+    La sobreelevacion de la lamina del canal en el cruce y la longitud del
+    remanso aguas arriba. ES UN AVISO, NO UNA VERIFICACION: la rasante
+    hidraulica del canal la JUZGA VC3 (`M5.vc3_rasante_canal`: perdidas de
+    la obra <= F, USBR 1978 num. 2-6), y este paso publica la LAMINA que
+    corresponde a esa misma energia y, si sube, hasta donde llega.
 
-        y_n   tirante normal del canal: Manning en la seccion medida del
-              canal con el caudal del canal (`M3.tirante_normal_trapecial`)
-        y_c   tirante critico del canal en la misma seccion, Q^2 T = g A^3
-              (`M3.tirante_critico_trapecial`)
-        dh    = HW - y_n                (sobreelevacion en el cruce, m)
-        L_min = dh / S_canal            (si dh > 0 y el canal es suave)
+        y_n    tirante normal del canal: Manning en la seccion medida del
+               canal con el caudal del canal (`M3.tirante_normal_trapecial`)
+        E_n    = y_n + V_n^2/2g, la energia del canal SIN obra en el cruce
+        y_c    tirante critico del canal en la misma seccion, Q^2 T = g A^3
+               (`M3.tirante_critico_trapecial`)
+        y_boca la lamina en la boca CON obra: el tirante subcritico del
+               canal cuya energia es HW (y + Q^2/(2 g A^2) = HW,
+               `M3.tirante_subcritico_de_energia_trapecial`)
+        dE     = HW - E_n           (sobreelevacion de la ENERGIA, m)
+        dh     = y_boca - y_n       (sobreelevacion de la LAMINA en el cruce, m)
+        L_min  = dh / S_canal       (si dh > 0 y el canal es suave)
+
+    POR QUE LA LAMINA SALE DE LA ENERGIA Y NO DEL HW A SECAS (Familia C,
+    rasante hidraulica). El HDS-5 define la carga a la entrada como la
+    profundidad hasta la LINEA DE ENERGIA («HWo is the depth from the inlet
+    invert to the energy grade line», num. 3.1.4, pag. impresa 3.11) y
+    admite contar la velocidad de llegada como parte de esa carga. En un
+    embalse quieto la diferencia no existe; en un canal la velocidad de
+    llegada es la del propio canal, y comparar el HW (una energia) con el
+    tirante normal (una lamina) cuenta como sobreelevacion la carga de
+    velocidad que el canal ya trae. Hasta la sesion de la rasante hidraulica
+    (2026-12-06) este paso lo hacia, y por eso decia que C1-L2, D1 y C6-L2
+    de la iteracion 17 levantaban la lamina 4 a 11 mm mientras VC3, que
+    compara energias, decia que no. Ahora los dos leen lo mismo: en un canal
+    suave dh > 0 si y solo si dE > 0, es decir, si y solo si VC3 no cumple
+    (con el mismo fondo y la misma carga de velocidad).
 
     `L_min` es la distancia aguas arriba a la que la lamina HORIZONTAL del
     embalse corta la lamina normal. EN UN CANAL SUAVE (y_n > y_c) es una COTA
@@ -2909,26 +2936,35 @@ def remanso_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
     remanso la lamina sube hacia aguas arriba menos que el fondo -- y por eso
     llega mas lejos, asintotico al normal.
 
+    Si HW no alcanza la energia critica del canal no hay lamina subcritica
+    con esa energia: la boca no remansa el canal, lo deprime. La lamina en
+    la boca se toma entonces como el menor de y_c y y_n (en un canal suave,
+    la caida al critico; en uno fuerte, el canal sigue a su normal) y la
+    obra no levanta nada.
+
     --- T-3 (auditoria adversarial, H2 y H3) --- DOS CASOS EN QUE NO
-    CONCLUYE, y lo dice sin presentar cifra alguna como cota
-    (`RemansoCanal.concluye` en False, `longitud_minima_m` en None):
+    CONCLUYE, o concluye por otra via, y lo dice sin presentar cifra alguna
+    como cota (`longitud_minima_m` en None):
 
       - VC2 fuera de tolerancia (`vc2` con veredicto INDICADOR): el HW de la
         obra sale de una descarga libre a la salida, que el canal no tiene
         porque el empalme no cierra. La auditoria lo midio: el aviso decia
         «la obra no levanta la lamina» con un HW que solo era menor que el
-        tirante normal por esa razon. Se comprueba PRIMERO.
+        tirante normal por esa razon. Se comprueba PRIMERO, y no concluye.
       - canal de pendiente FUERTE (y_n <= y_c): el remanso es una S1 que
         termina en resalto; la auditoria midio 15.2 m reales donde dh/S
-        decia «al menos 33.4 m». La sobreelevacion en el cruce si se publica.
+        decia «al menos 33.4 m». Desde VE-3.7 concluye con la S1 hasta el
+        conjugado del normal. La lamina subcritica en la boca siempre queda
+        sobre el normal supercritico, aunque la energia no suba: en un canal
+        fuerte dh y dE no tienen por que tener el mismo signo, y VC3 juzga
+        la energia.
 
-    Dos lecturas declaradas: el fondo del canal en el cruce se toma igual a
-    la cota de fondo de la entrada del conducto, y el HW se compara con el
-    tirante sin la carga de velocidad de aproximacion (HDS-5 la desprecia
-    en el HW). Sin la seccion medida (`seccion_receptor_medida`, que en un
-    paso de canal es la del mismo canal) no se evalua y el aviso lo dice:
-    no se sustituye por la seccion adoptada del criterio 'seccion_receptor',
-    que es la de un DREN receptor y no la del canal que se cruza.
+    Una lectura declarada: el fondo del canal en el cruce se toma igual a la
+    cota de fondo de la entrada del conducto. Sin la seccion medida
+    (`seccion_receptor_medida`, que en un paso de canal es la del mismo
+    canal) no se evalua y el aviso lo dice: no se sustituye por la seccion
+    adoptada del criterio 'seccion_receptor', que es la de un DREN receptor
+    y no la del canal que se cruza.
     """
     if seccion_canal is None:
         return RemansoCanal(evaluado=False, aviso=AVISO_REMANSO_SIN_SECCION)
@@ -2945,66 +2981,89 @@ def remanso_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
             motivo="la pendiente del canal de la seccion medida tiene que ser "
                    "un numero finito y positivo: la longitud del remanso se "
                    "divide por ella")
-    from src.modulos.M3_hidraulica import (tirante_critico_trapecial,
-                                           tirante_normal_trapecial)
+    from src.modulos.M3_hidraulica import (
+        energia_y_friccion_trapecial, tirante_critico_trapecial,
+        tirante_normal_trapecial, tirante_subcritico_de_energia_trapecial)
     y_n = tirante_normal_trapecial(Q=Q, seccion=seccion_canal)
     y_c = tirante_critico_trapecial(Q=Q, seccion=seccion_canal)
-    dh = HW - y_n
+    E_n = (energia_y_friccion_trapecial(
+        Q=Q, b=seccion_canal.b_m, z=seccion_canal.z_HV, n=seccion_canal.n,
+        y=y_n)[0] if Q > 0 else y_n)
+    y_boca = tirante_subcritico_de_energia_trapecial(Q=Q, seccion=seccion_canal,
+                                                     E=HW)
+    deprimida = y_boca is None
+    if deprimida:
+        y_boca = min(y_c, y_n)
+    dh = y_boca - y_n
+    dE = HW - E_n
     # --- VE-3.7 --- el perfil por paso directo (`M3`): en un canal fuerte,
     # la S1 hasta el resalto; en uno suave, la M1 si se declaro donde
-    # termina ('fraccion_fin_remanso_canal', opcional).
+    # termina ('fraccion_fin_remanso_canal', opcional). Arranca en la LAMINA
+    # de la boca, no en el HW: el paso directo trabaja con tirantes.
     from src.modulos.M3_hidraulica import (perfil_remanso_trapecial,
                                            tirante_conjugado_trapecial)
     L_rem, metodo, y_conj = None, "", None
-    lamina = cota_entrada_msnm + HW
+    lamina = cota_entrada_msnm + y_boca
     empalme_abierto = (vc2 is not None
                        and vc2.estado is EstadoDeVerificacion.INDICADOR)
     suave = y_n > y_c + TOL_UMBRAL_NORMATIVO
     origen = ("seccion MEDIDA del canal (--datos-externos, "
               "`seccion_receptor_medida`)")
+    boca = (f"la carga a la entrada (HW = {HW:.3f} m, profundidad hasta la "
+            f"linea de energia) frente a la energia del canal sin obra "
+            f"(E_n = y_n + V_n^2/2g = {E_n:.3f} m, y_n = {y_n:.3f} m con la "
+            f"seccion medida)")
+    juez = ("La rasante hidraulica la juzga VC3 (perdidas de la obra frente "
+            "al desnivel F del perfil del canal); VC1 mide el nivel contra la "
+            "coronacion en el cruce")
     if empalme_abierto:
         concluye, motivo = False, MOTIVO_REMANSO_VC2
-        sobreelevacion, L_min = None, None
+        sobreelevacion, sobre_energia, L_min = None, None, None
         aviso = f"Remanso aguas arriba del canal: no concluye -- {motivo}"
     elif not dh > 0:
         concluye, motivo = True, ""
-        sobreelevacion, L_min = dh, 0.0
-        aviso = (f"Remanso aguas arriba del canal: la carga a la entrada "
-                 f"(HW = {HW:.3f} m) no supera el tirante normal del canal "
-                 f"(y_n = {y_n:.3f} m con la seccion medida): la obra no "
-                 f"levanta la lamina del canal en el cruce")
+        sobreelevacion, sobre_energia, L_min = dh, dE, 0.0
+        if deprimida:
+            lamina_texto = (f"la carga no alcanza la energia critica del "
+                            f"canal, la boca lo deprime (lamina no mayor que "
+                            f"{y_boca:.3f} m)")
+        else:
+            lamina_texto = (f"la lamina en la boca queda en {y_boca:.3f} m, "
+                            f"{-dh:.3f} m bajo la normal")
+        aviso = (f"Remanso aguas arriba del canal: {boca}: "
+                 f"{lamina_texto}. La obra no levanta la lamina del canal en "
+                 f"el cruce y no hay remanso aguas arriba. {juez}")
     elif not suave:
         # --- VE-3.7 --- CONCLUYE: la S1 termina en el resalto, donde el
         # tirante baja al CONJUGADO del normal; aguas arriba el canal corre
-        # supercritico a su tirante normal. Con el HW bajo el conjugado el
-        # resalto queda en la boca y el remanso no sube por el canal.
+        # supercritico a su tirante normal. Con la lamina de la boca bajo el
+        # conjugado el resalto queda en la boca y el remanso no sube.
         concluye, motivo = True, ""
-        sobreelevacion, L_min = dh, None
+        sobreelevacion, sobre_energia, L_min = dh, dE, None
         y_conj = tirante_conjugado_trapecial(Q=Q, seccion=seccion_canal,
                                              y=y_n)
         metodo = ("perfil S1 por paso directo hasta el resalto (el tirante "
                   "conjugado del normal)")
-        L_rem = (0.0 if not HW > y_conj + TOL_UMBRAL_NORMATIVO else
+        L_rem = (0.0 if not y_boca > y_conj + TOL_UMBRAL_NORMATIVO else
                  perfil_remanso_trapecial(Q=Q, seccion=seccion_canal,
-                                          y_inicio=HW, y_fin=y_conj)[0])
+                                          y_inicio=y_boca, y_fin=y_conj)[0])
         aviso = (f"Remanso aguas arriba del canal: canal de pendiente FUERTE "
-                 f"(y_n = {y_n:.3f} m, y_c = {y_c:.3f} m). La obra levanta "
-                 f"la lamina en el cruce {dh:.3f} m sobre el tirante normal "
-                 f"y la S1 llega {L_rem:.1f} m aguas arriba, hasta el "
-                 f"resalto (conjugado {y_conj:.3f} m; {metodo}). Contrastar "
-                 f"con la coronacion del canal en ese tramo; VC1 solo la "
-                 f"mide en el cruce")
+                 f"(y_n = {y_n:.3f} m, y_c = {y_c:.3f} m). Con {boca}, la "
+                 f"lamina en la boca es {y_boca:.3f} m: {dh:.3f} m sobre el "
+                 f"tirante normal, y la S1 llega {L_rem:.1f} m aguas arriba, "
+                 f"hasta el resalto (conjugado {y_conj:.3f} m; {metodo}). "
+                 f"Contrastar con la coronacion del canal en ese tramo. {juez}")
     else:
         concluye, motivo = True, ""
-        sobreelevacion, L_min = dh, dh / S
+        sobreelevacion, sobre_energia, L_min = dh, dE, dh / S
         fraccion = ca.valor_si_declarado(CRITERIO_FIN_REMANSO)
         if fraccion is not None:
             y_fin = y_n * (1 + fraccion)
             metodo = (f"perfil M1 por paso directo hasta (1 + {fraccion:g}) "
                       f"y_n (criterio '{CRITERIO_FIN_REMANSO}')")
-            L_rem = (0.0 if not HW > y_fin else
+            L_rem = (0.0 if not y_boca > y_fin else
                      perfil_remanso_trapecial(Q=Q, seccion=seccion_canal,
-                                              y_inicio=HW, y_fin=y_fin)[0])
+                                              y_inicio=y_boca, y_fin=y_fin)[0])
             extension = (f"el perfil M1 llega {L_rem:.1f} m aguas arriba "
                          f"({metodo}; la horizontal del embalse da {L_min:.1f}"
                          f" m, cota inferior)")
@@ -3013,22 +3072,25 @@ def remanso_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
                          f"aguas arriba (dh/S, cota inferior: el perfil real "
                          f"llega mas lejos; declarar '{CRITERIO_FIN_REMANSO}'"
                          f" da la longitud del perfil M1 por paso directo)")
-        aviso = (f"Remanso aguas arriba del canal: la obra levanta la lamina "
-                 f"del canal {dh:.3f} m sobre su tirante normal (y_n = "
-                 f"{y_n:.3f} m con la seccion medida; canal suave, y_c = "
-                 f"{y_c:.3f} m) y {extension}. Contrastar con la coronacion "
-                 f"del canal en ese tramo; VC1 solo la mide en el cruce")
+        aviso = (f"Remanso aguas arriba del canal: con {boca}, la obra "
+                 f"levanta la energia {dE:.3f} m y la lamina del canal "
+                 f"{dh:.3f} m sobre su tirante normal (lamina en la boca "
+                 f"{y_boca:.3f} m; canal suave, y_c = {y_c:.3f} m) y "
+                 f"{extension}. Contrastar con la coronacion del canal en ese "
+                 f"tramo. {juez}")
     if concluye and L_rem is not None:
         resultado = Magnitud(
             "L_remanso", L_rem, "m",
-            f"sobreelevacion en el cruce dh = {dh:.3f} m; {metodo}",
+            f"sobreelevacion de la lamina en el cruce dh = {dh:.3f} m; "
+            f"{metodo}",
             cifras=CIFRAS_MAGNITUD)
     elif concluye:
         resultado = Magnitud(
             "L_min", L_min, "m",
-            f"sobreelevacion en el cruce dh = {dh:.3f} m; en un canal suave "
-            "L_min es la distancia a la que la horizontal del embalse corta "
-            "la lamina normal: COTA INFERIOR del remanso",
+            f"sobreelevacion de la lamina en el cruce dh = {dh:.3f} m (de la "
+            f"energia, dE = {dE:.3f} m); en un canal suave L_min es la "
+            "distancia a la que la horizontal del embalse corta la lamina "
+            "normal: COTA INFERIOR del remanso",
             cifras=CIFRAS_MAGNITUD)
     else:
         resultado = Magnitud("L_min", "no concluye", "", motivo, cifras=None)
@@ -3036,21 +3098,27 @@ def remanso_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
         "F7.REMANSO_CANAL",
         codigo="7.B.R",
         que="Remanso aguas arriba del canal (aviso)",
-        formula=("y_c: Q^2 T = g A^3 ; dh = HW - y_n ; L_min = dh / S_canal "
-                 "(solo si y_n > y_c y el empalme de VC2 cierra) ; perfil "
-                 "por paso directo dx = (E_abajo - E_arriba) / (S - Sf_medio)"
-                 " hasta el conjugado del normal (S1) o hasta (1 + f) y_n "
-                 "(M1)"),
+        formula=("y_c: Q^2 T = g A^3 ; E_n = y_n + Q^2/(2 g A_n^2) ; y_boca: "
+                 "y + Q^2/(2 g A^2) = HW (rama subcritica; si HW < E_c, la "
+                 "boca deprime el canal) ; dE = HW - E_n ; dh = y_boca - y_n "
+                 "; L_min = dh / S_canal (solo si y_n > y_c y el empalme de "
+                 "VC2 cierra) ; perfil por paso directo dx = (E_abajo - "
+                 "E_arriba) / (S - Sf_medio) desde y_boca hasta el conjugado "
+                 "del normal (S1) o hasta (1 + f) y_n (M1)"),
         # SIN CITA DE LA FORMULA (auditoria de T-3, H7): el num. 4.1.1.3.6
         # da Manning, que es con lo que se obtiene y_n, y no contiene dh ni
-        # L_min; la condicion critica es del HDS-5 (A.3.1). Las dos van a
-        # `citas_textuales`; la desigualdad y su lectura son del proyecto.
+        # L_min; la condicion critica es del HDS-5 (A.3.1), y que el HW es
+        # una profundidad hasta la linea de energia, del HDS-5 (3.1.4). Van
+        # a `citas_textuales`; la desigualdad y su lectura son del proyecto.
         formula_cita_id="",
         citas_textuales=("MC_HHD.4.1.1.3.6", "HDS5_3ED.A.3.1#CRITICO",
+                         "HDS5_3ED.3.1.4#HW_ENERGIA",
+                         "HDS5_3ED.3.1.4#VELOCIDAD_LLEGADA",
                          "HDS5_3ED.3.5#PERFIL", "HDS5_3ED.3.5.1#S1"),
         sustitucion=(
             Magnitud("HW", HW, "m", "M4, carga a la entrada del control que "
-                     "gobierna", cifras=CIFRAS_MAGNITUD),
+                     "gobierna: profundidad hasta la linea de energia (HDS-5 "
+                     "num. 3.1.4)", cifras=CIFRAS_MAGNITUD),
             Magnitud("Q_canal", Q, "m3/s", "caudal de diseño del canal "
                      "(Sec. 2.3)", cifras=CIFRAS_MAGNITUD),
             Magnitud("b", seccion_canal.b_m, "m", origen,
@@ -3062,9 +3130,18 @@ def remanso_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
             Magnitud("y_n", y_n, "m", "Manning en la seccion trapecial del "
                      "canal (M3.tirante_normal_trapecial)",
                      cifras=CIFRAS_MAGNITUD),
+            Magnitud("E_n", E_n, "m", "energia del canal sin obra, y_n + "
+                     "V_n^2/2g (M3.energia_y_friccion_trapecial)",
+                     cifras=CIFRAS_MAGNITUD),
             Magnitud("y_c", y_c, "m", "condicion critica en la seccion del "
                      "canal (M3.tirante_critico_trapecial)",
                      cifras=CIFRAS_MAGNITUD),
+            Magnitud("y_boca", y_boca, "m",
+                     ("la carga no alcanza la energia critica: la boca "
+                      "deprime el canal (min de y_c y y_n)") if deprimida
+                     else ("lamina en la boca con obra: tirante subcritico "
+                           "de energia HW (M3.tirante_subcritico_de_energia_"
+                           "trapecial)"), cifras=CIFRAS_MAGNITUD),
             Magnitud("VC2", "fuera de tolerancia" if empalme_abierto
                      else ("dentro de tolerancia" if vc2 is not None
                            else "no evaluada"), "",
@@ -3073,14 +3150,18 @@ def remanso_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
                      "canal", cifras=None)),
         resultado=resultado,
         nota_del_proyecto=(
-            "Sin umbral: ninguna fuente de normas/ fija cuanto puede subir la "
-            "lamina de un canal ni hasta donde puede llegar el remanso. Se "
-            "toma el fondo del canal en el cruce igual a la cota de fondo de "
-            "la entrada, y el HW sin la carga de velocidad de aproximacion. "
-            "dh/S solo es cota inferior en un canal SUAVE (y_n > y_c); en uno "
-            "de pendiente fuerte el remanso es una S1 que termina en resalto "
-            "y la cuenta no concluye. Acotar el remanso exige un perfil paso "
-            "a paso y la coronacion del canal a lo largo del tramo."),
+            "Sin umbral propio: la rasante hidraulica del canal la juzga VC3 "
+            "(Fase 5), y este paso publica la lamina que corresponde a la "
+            "misma energia y hasta donde llega el remanso si la lamina sube. "
+            "Se toma el fondo del canal en el cruce igual a la cota de fondo "
+            "de la entrada. El HW es una energia (HDS-5 num. 3.1.4): la "
+            "lamina en la boca es la de esa energia en la seccion del canal, "
+            "y en un canal suave sube si y solo si la energia sube. dh/S solo "
+            "es cota inferior en un canal SUAVE (y_n > y_c); en uno de "
+            "pendiente fuerte el remanso es una S1 que termina en resalto. "
+            "Acotar el remanso de un canal suave exige el fin de la M1 "
+            "('fraccion_fin_remanso_canal') y la coronacion del canal a lo "
+            "largo del tramo."),
     )
     return RemansoCanal(
         evaluado=True, aviso=aviso, seccion_origen=origen, Q_canal_m3s=Q,
@@ -3089,7 +3170,9 @@ def remanso_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
         longitud_minima_m=L_min, paso=paso_rem, concluye=concluye,
         y_critico_canal_m=y_c, motivo_no_concluye=motivo,
         longitud_remanso_m=L_rem, metodo_longitud=metodo,
-        y_conjugado_canal_m=y_conj)
+        y_conjugado_canal_m=y_conj, energia_normal_canal_m=E_n,
+        tirante_boca_m=y_boca, sobreelevacion_energia_m=sobre_energia,
+        cota_energia_entrada_msnm=cota_entrada_msnm + HW)
 
 
 # ---------------------------------------------------------------------------

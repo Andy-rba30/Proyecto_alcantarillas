@@ -16206,6 +16206,139 @@ USBR_DSCS_2_6_CHECK = _cita(
 
 
 # ===========================================================================
+# --- Familia C, rasante hidraulica (2026-12-06) --- Lo que hace falta para
+# leer VC3 como lo que es -- la sobreelevacion del canal aguas arriba frente a
+# su perfil sin obra -- y para que el remanso de 7.B.R diga lo mismo: (a) el
+# HDS-5 define la carga a la entrada como una profundidad hasta la LINEA DE
+# ENERGIA, admite contar la velocidad de llegada como parte de ella y dice
+# como incluir las velocidades de llegada y aguas abajo (ec. 3.6a con la
+# perdida de salida 3.4c), num. 3.1.4, pags. impresas 3.10 a 3.12; (b) el
+# USBR acota cuanto puede bajar la plantilla de la obra bajo la del canal
+# (num. 2-5 a), la lectura de la rasante como FONDO. Leidas en la capa de
+# texto (HDS-5, PDF 92 a 94; USBR, escaneo con OCR, PDF 44 y 45): las cinco
+# frases salen limpias.
+# ===========================================================================
+FECHA_RASANTE_C = "2026-12-06"
+POR_RASANTE_C = ("familia-c-rasante · lectura directa de la pagina por la "
+                 "sesion")
+RASANTE_C = (FECHA_RASANTE_C, POR_RASANTE_C)
+
+HDS5_3_1_4_PERDIDA_SALIDA = _cita(
+    id="HDS5_3ED.3.1.4#PERDIDA_SALIDA",
+    fuente_id="HDS5_3ED",
+    numeral="3.1.4, ec. (3.4c)",
+    titulo_numeral="Outlet Control",
+    pagina_impresa="3.10",
+    pagina_pdf=92,
+    pagina_pdf_titulo=87,
+    texto_literal=Verbatim(
+        texto=("The exit loss is a function of the change in velocity at the "
+               "outlet of the culvert barrel."),
+        pagina_pdf=92),
+    caracter=Caracter.DEFINICION,
+    sesion=RASANTE_C,
+    nota=("La ecuacion sigue a la frase: Ho = 1.0 [V^2/2g - Vd^2/2g] para "
+          "una expansion brusca, con Vd «the channel velocity downstream of "
+          "the culvert» (ec. 3.4c). La misma pagina dice que la velocidad "
+          "aguas abajo «is usually neglected» y que entonces Ho = V^2/2g "
+          "(ec. 3.4d, la opcion estandar de HY-8). Con la ec. 3.4c, la "
+          "energia a la entrada es la misma que da la 3.6b (HW = TW + H - "
+          "LS) y lo que cambia es la lectura: la lamina a la entrada es esa "
+          "energia menos la carga de velocidad del canal (VC3, 7.B.R)."),
+)
+
+HDS5_3_1_4_HW_ENERGIA = _cita(
+    id="HDS5_3ED.3.1.4#HW_ENERGIA",
+    fuente_id="HDS5_3ED",
+    numeral="3.1.4",
+    titulo_numeral="Outlet Control",
+    pagina_impresa="3.11",
+    pagina_pdf=93,
+    pagina_pdf_titulo=87,
+    texto_literal=Verbatim(
+        texto="HWo is the depth from the inlet invert to the energy grade line.",
+        pagina_pdf=93),
+    caracter=Caracter.DEFINICION,
+    sesion=RASANTE_C,
+    nota=("Es la lectura de la carga a la entrada que la Familia C necesita: "
+          "el HW de M4 es una ENERGIA sobre la plantilla de la entrada, no "
+          "una lamina. En un embalse quieto son lo mismo; en un canal la "
+          "lamina es la energia menos la carga de velocidad del canal "
+          "(`M3.tirante_subcritico_de_energia_trapecial`)."),
+)
+
+HDS5_3_1_4_VELOCIDAD_LLEGADA = _cita(
+    id="HDS5_3ED.3.1.4#VELOCIDAD_LLEGADA",
+    fuente_id="HDS5_3ED",
+    numeral="3.1.4, ec. (3.6a)",
+    titulo_numeral="Outlet Control",
+    pagina_impresa="3.11",
+    pagina_pdf=93,
+    pagina_pdf_titulo=87,
+    texto_literal=Verbatim(
+        texto=("In most instances, the approach velocity is low, and the "
+               "approach velocity head is neglected. However, it can be "
+               "considered to be a part of the available headwater and used "
+               "to convey the flow through the culvert."),
+        pagina_pdf=93),
+    caracter=Caracter.PERMISO,
+    sesion=RASANTE_C,
+    nota=("Sigue a la ec. 3.6a: HWo + Vu^2/2g + LS = TW + Vd^2/2g + HL. Un "
+          "paso de canal es el caso en que la velocidad de llegada NO es "
+          "baja respecto de lo que se mide: es la del propio canal, del orden "
+          "de la sobreelevacion que la Sec. 2.3 prohibe."),
+)
+
+HDS5_3_1_4_VELOCIDADES = _cita(
+    id="HDS5_3ED.3.1.4#VELOCIDADES",
+    fuente_id="HDS5_3ED",
+    numeral="3.1.4, ecs. (3.4c) y (3.6a)",
+    titulo_numeral="Outlet Control",
+    pagina_impresa="3.12",
+    pagina_pdf=94,
+    pagina_pdf_titulo=87,
+    texto_literal=Verbatim(
+        texto=("If it is desired to include the approach and/or downstream "
+               "velocities, use Equation 3.4c for exit losses and Equation "
+               "3.6a instead of Equation 3.6b to calculate the headwater."),
+        pagina_pdf=94),
+    caracter=Caracter.PERMISO,
+    sesion=RASANTE_C,
+    nota=("Es lo que VC3 hace cuando suma la carga de velocidad del canal "
+          "aguas abajo: compara energias con la perdida de salida de la ec. "
+          "3.4c. Sin ella compara laminas con las velocidades despreciadas "
+          "(ec. 3.6b), que en un canal cuenta como sobreelevacion la carga "
+          "de velocidad que el canal ya trae: es la lectura mas exigente, y "
+          "la que el remanso de 7.B.R hacia hasta el 2026-12-06."),
+)
+
+USBR_DSCS_2_5_PLANTILLA = _cita(
+    id="USBR_DSCS.2-5#PLANTILLA",
+    fuente_id="USBR_DSCS",
+    numeral="2-5 (a)",
+    titulo_numeral="2-5. Design Considerations",
+    jerarquia_numeral=("ROAD CROSSINGS",),
+    pagina_impresa="22",
+    pagina_pdf=45,
+    pagina_pdf_titulo=44,
+    texto_literal=Verbatim(
+        texto=("However, the maximum vertical distance from the canal invert "
+               "to the pipe invert should not exceed one-half the pipe "
+               "diameter, except where a control structure is required."),
+        pagina_pdf=45),
+    caracter=Caracter.RECOMENDACION,
+    sesion=RASANTE_C,
+    nota=("La lectura de la rasante como FONDO del canal: el cruce puede "
+          "hundir su plantilla bajo la del canal (para ganar cobertura), "
+          "pero no mas de medio diametro. Las obras C del proyecto arrancan "
+          "en la plantilla del canal (columna cota_fondo_entrada) y VC2 "
+          "controla el empalme de la salida con ella, de modo que el canal "
+          "conserva fondo y pendiente; la cita queda para el dia que una "
+          "obra se hunda."),
+)
+
+
+# ===========================================================================
 # --- VE-3.12 --- Las Clases III a V del tubo de concreto (decisiones 1 y 7
 # del dueño, 2026-11-17): la D-load de 0.3 mm, del ejemplo resuelto del
 # USACE (fuente [C] secundaria, capa de texto), y lo que el ejemplar de M 170M

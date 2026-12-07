@@ -772,14 +772,14 @@ def test_el_alcance_por_defecto_es_expediente():
     assert cli._parser().parse_args(["x.csv"]).alcance == cli.ALCANCE_EXPEDIENTE
     informe = _informe(luz_m=2.0)
     assert informe.alcance == cli.ALCANCE_EXPEDIENTE
-    etapas = {b.etapa for _, b in informe.diferidos()}
-    # LA ETAPA CAMBIO DE NOMBRE AL IMPLEMENTARSE VC1, y el nombre es la
-    # afirmacion: lo diferido ya no es la verificacion entera --- se evalua ---
-    # sino la MITAD del requisito de la Sec. 2.3 que VC1 no cierra, la de la
-    # rasante hidraulica. El bloque sigue emitiendose por eso.
-    assert etapas == {"VC1 - alcance del requisito de la Sec. 2.3 (borde "
-                      "libre verificado; rasante hidraulica, no)"}
-    assert {id_punto for id_punto, _ in informe.diferidos()} == {"C-01"}
+    # Y VUELVE A `diferidos() == ()` EN LA SESION DE LA RASANTE HIDRAULICA
+    # (2026-12-06). La mitad de la Sec. 2.3 que se declaraba diferida ya se
+    # mide: la juzga VC3 (perdidas de la obra frente al desnivel F del perfil
+    # del canal, leidas como sobreelevacion de la energia aguas arriba, HDS-5
+    # num. 3.1.4), que existia desde VE-3.6 y la declaracion no nombraba. Con
+    # las dos mitades evaluadas no queda nada que diferir, y el expediente
+    # vuelve a no diferir NINGUNA etapa.
+    assert informe.diferidos() == ()
 
 
 def test_alcance_expediente_es_identico_al_comportamiento_actual():
@@ -955,11 +955,9 @@ def test_expediente_tambien_declara_su_alcance():
     informe = _informe(luz_m=2.0)
     alcance = cli.informe_json(informe)["alcance"]
     assert alcance["nivel"] == "expediente"
-    # Lo unico diferido a nivel de expediente es VC1 (§15.6): ver
-    # `test_el_alcance_por_defecto_es_expediente`.
-    assert [d["etapa"] for d in alcance["diferidos"]] == [
-        "VC1 - alcance del requisito de la Sec. 2.3 (borde libre verificado; "
-        "rasante hidraulica, no)"]
+    # Nada diferido a nivel de expediente desde que VC3 juzga la rasante
+    # hidraulica (2026-12-06): ver `test_el_alcance_por_defecto_es_expediente`.
+    assert alcance["diferidos"] == []
     assert "Alcance declarado: expediente" in cli.volcar(informe)
 
 
@@ -1540,16 +1538,19 @@ def test_la_declaracion_de_alcance_sale_antes_de_declarar_ningun_criterio(
         assert all(ca.criterio_efectivo(c).valor is None for c in claves)
     html = destino.read_text(encoding="utf-8")
 
-    # LA AFIRMACION QUE ESTE BLOQUE HACE CAMBIO AL IMPLEMENTARSE VC1. Decia
-    # «NO EVALUA ese requisito»; hoy evalua la mitad que habla del borde libre
-    # y declara la que habla de la rasante hidraulica. Las dos frases tienen
-    # que estar, porque son las dos mitades.
-    assert "LO QUE SI SE EVALUA -- el borde libre" in html
-    assert "LO QUE NO SE EVALUA -- la rasante hidraulica" in html
+    # LA AFIRMACION QUE ESTE BLOQUE HACE CAMBIO DOS VECES. Al implementarse
+    # VC1 paso de «NO EVALUA ese requisito» a declarar evaluada la mitad del
+    # borde libre y diferida la de la rasante hidraulica. En la sesion de la
+    # rasante hidraulica (2026-12-06) esa segunda mitad deja de ser diferida:
+    # la juzga VC3, y el bloque, con el expediente abierto, dice que no se
+    # difirio nada. La comprobacion sigue siendo la misma -- que el bloque
+    # sale aunque ningun criterio tenga valor --; lo que cambio es que ya no
+    # hay una reserva de alcance que declarar.
+    assert "LO QUE NO SE EVALUA -- la rasante hidraulica" not in html
     assert "NO significa que la alteracion de la rasante hidraulica del "\
-           "canal se haya medido" in html
-    # Y el punto afectado va nombrado (NOR-HDS-05): un aviso sin punto es el
-    # "nadie se entera".
+           "canal se haya medido" not in html
+    assert "Ninguna etapa quedo diferida por alcance" in html
+    # El punto de Familia C sigue nombrado en la memoria (NOR-HDS-05).
     assert "C-01" in html
 
 
@@ -1774,9 +1775,9 @@ def test_a_alcance_perfil_la_familia_C_corre_VC1_y_no_difiere_V5():
     # evalua, y lo dice. Antes no figuraba.
     v5 = [v for v in filas if v.codigo == "V5"]
     assert len(v5) == 1 and v5[0].estado is EstadoDeVerificacion.NO_APLICA
-    # Y no queda anotada como diferida: la que se difiere en esta familia no
-    # es VC1 --- se evalua --- sino la MITAD del requisito que VC1 no cierra,
-    # y esa va por `_declarar_alcance_familia_c`, no por aqui.
+    # Y no queda anotada como diferida: VC1 se evalua, y desde 2026-12-06
+    # tampoco se difiere la otra mitad de la Sec. 2.3 (la rasante hidraulica),
+    # que la juzga VC3.
     assert not [b for b in informe.bloqueos if "V5" in b.etapa]
     vc1 = [v for v in filas if v.codigo == "VC1"][0]
     assert vc1.cumple

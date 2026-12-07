@@ -66,8 +66,9 @@ class GeometriaMarco:
 class RemansoCanal:
     """
     La sobreelevacion de la lamina del canal en el cruce y la longitud
-    MINIMA del remanso aguas arriba (Familia C). Es un AVISO: ninguna fuente
-    de normas/ fija un umbral, y no hay verificacion que lo juzgue.
+    MINIMA del remanso aguas arriba (Familia C). Es un AVISO: la rasante
+    hidraulica del canal la juzga VC3 (perdidas de la obra <= F, USBR 1978
+    num. 2-6), con la misma energia; esto publica la lamina y el remanso.
 
     `evaluado` es False cuando falta la seccion medida del canal: entonces
     no hay numeros y `aviso` dice que falta. Con ella:
@@ -76,9 +77,10 @@ class RemansoCanal:
                           la seccion medida, con el caudal del canal)
       y_critico_canal_m   --- T-3 (auditoria, H2) --- tirante critico del
                           canal en la misma seccion (Q^2 T = g A^3)
-      sobreelevacion_m    HW - y_normal: cuanto levanta la obra la lamina
-                          sobre la que el canal tendria sin ella. Negativa o
-                          nula, la obra no la levanta.
+      sobreelevacion_m    y_boca - y_normal: cuanto levanta la obra la lamina
+                          sobre la que el canal tendria sin ella, con y_boca
+                          el tirante del canal cuya energia es el HW (ver
+                          abajo). Negativa o nula, la obra no la levanta.
       longitud_minima_m   sobreelevacion / S_canal: la distancia aguas arriba
                           a la que la lamina horizontal del embalse corta la
                           lamina normal. Es una COTA INFERIOR solo en un
@@ -120,6 +122,21 @@ class RemansoCanal:
     longitud_remanso_m: Optional[float] = None
     metodo_longitud: str = ""
     y_conjugado_canal_m: Optional[float] = None
+    # --- Familia C, rasante hidraulica (2026-12-06) --- La LAMINA sale de la
+    # ENERGIA. El HW de M4 es la profundidad hasta la linea de energia (HDS-5
+    # num. 3.1.4), y la lamina en la boca es el tirante subcritico del canal
+    # con esa energia (`tirante_boca_m`). `sobreelevacion_m` es desde
+    # entonces y_boca - y_normal (antes HW - y_normal, que contaba como
+    # sobreelevacion la carga de velocidad que el canal ya trae) y
+    # `cota_lamina_entrada_msnm`, la entrada mas y_boca (antes, mas HW, que
+    # es la cota de la ENERGIA: `cota_energia_entrada_msnm`).
+    #   energia_normal_canal_m    E_n = y_n + V_n^2/2g, el canal sin obra
+    #   sobreelevacion_energia_m  HW - E_n: la de la energia; VC3 juzga la
+    #                             misma, medida contra el desnivel F del perfil
+    energia_normal_canal_m: Optional[float] = None
+    tirante_boca_m: Optional[float] = None
+    sobreelevacion_energia_m: Optional[float] = None
+    cota_energia_entrada_msnm: Optional[float] = None
 
 
 # ===========================================================================

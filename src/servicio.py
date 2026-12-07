@@ -5923,148 +5923,33 @@ def _diferir_fase_8(informe: InformePunto) -> None:
 
 
 # ---------------------------------------------------------------------------
-# La declaracion de alcance de la Familia C (§15.6)
+# La declaracion de alcance de la Familia C (§15.6): RETIRADA
 # ---------------------------------------------------------------------------
-# EL TEXTO ES EL QUE CN REDACTO EN §15.6.2 Y EL VEHICULO EL QUE CN MIDIO. Las
-# otras dos opciones se descartaron por razones medidas, no de estilo:
+# HASTA LA SESION DE LA RASANTE HIDRAULICA (2026-12-06) aqui vivia
+# `DECLARACION_ALCANCE_FAMILIA_C`, emitida una vez por punto de Familia C como
+# `Bloqueo` DIFERIDO POR ALCANCE en `bloque_alcance` («VC1 - alcance del
+# requisito de la Sec. 2.3 (borde libre verificado; rasante hidraulica,
+# no)»). Decia que la mitad de la RASANTE HIDRAULICA no se evaluaba: era
+# cierto cuando se escribio (T-3 y C5) y dejo de serlo en VE-3.6, cuando VC3
+# empezo a comparar las perdidas de la obra con el desnivel F del perfil del
+# canal (USBR 1978, num. 2-6) y a DIMENSIONAR con ese veredicto. La ficha
+# VE3-06 de `docs/decisiones_diferidas.md` lo dejo anotado como texto por
+# corregir, y la memoria siguio declarando diferido lo que ya se juzgaba.
 #
-#   `bloque_acotaciones` no puede llevarla por DOS motivos y cada uno basta.
-#   Mecanico: `M11.acotaciones_declaradas()` filtra por `vacio_verificado` Y
-#   por `valor is not None`, de modo que una acotacion seria invisible
-#   exactamente durante todo el nivel de perfil, que es cuando la advertencia
-#   hace falta. Y categorico, que es el que manda: acotaciones es «lo que el
-#   proyectista adopto donde la norma no dice nada», y aqui la fuente NO
-#   calla -- la Sec. 2.3 dice que hay que cumplir algo y el proyecto no lo
-#   cumple todavia --. Eso es un diferimiento de una exigencia declarada, no
-#   una adopcion sobre un vacio: meterlo ahi seria reetiquetar una deuda como
-#   una decision.
-#
-#   `bloque_umbrales` tampoco: `M11.fundamento_del_umbral` es incondicional y
-#   un `Fundamento` exige al menos una cita del registro. VC1 no tenia
-#   ninguna -- se apoyaria en la Ley 29338 y la DG-2018, entonces fuentes
-#   ausentes --, de modo que una entrada de VC1 en `UMBRALES_DE_VERIFICACION`
-#   romperia la construccion del bloque. (N2 del plan 12: las dos estan hoy
-#   en el registro -- la DG-2018 desde EXT-6, la Ley 29338 y su Reglamento
-#   desde N2 --, y ni la ley ni su reglamento escriben la condicion
-#   hidraulica de no alterar la rasante ni el borde libre de un canal:
-#   «rasante» y «borde libre» no aparecen en ninguno de los dos (barrido por
-#   texto en N2; el DG-2018 no se barrio con esa pregunta). Lo que la ley y
-#   su reglamento piden es AUTORIZACION para las obras en cauces y bienes
-#   asociados (citas LEY_29338.7 y REG_LEY_29338.277.b), que es un tramite y
-#   no un umbral, y lo mas cercano a la condicion es la prohibicion general
-#   de «alterar, modificar, perturbar o impedir el uso legítimo del agua»
-#   (Ley art. 46, PDF 17, sin cita en el registro). El requisito sigue
-#   siendo de la Sec. 2.3 de la hoja de ruta, como dice F5.VC1.)
-#
-# LO QUE SI LA LLEVA es `bloque_alcance`, que imprime SIEMPRE -- tambien con
-# el expediente abierto -- y que no depende de que ningun criterio tenga
-# valor. Y es POR PUNTO, de modo que nombra los puntos afectados: es la
-# leccion de NOR-HDS-05, un aviso que no señala el punto afectado es el «nadie
-# se entera».
-# REESCRITA ENTERA AL IMPLEMENTARSE VC1, y no retocada. Su version anterior
-# --- la que declaraba la SUSTITUCION del criterio de dimensionamiento ---
-# afirmaba cinco cosas que dejaron de ser ciertas de golpe: que «esta corrida
-# NO EVALUA ese requisito»; que VC1 «necesita el nivel de agua de diseño del
-# canal y su borde libre»; que esos datos «no son columna de la Sec. 1.2 ni
-# los aporta ningun tablero»; que VC1 «queda DIFERIDA AL EXPEDIENTE»; y que
-# «mientras VC1 no exista» un cumple solo acredita alcantarilla de paso.
-#
-# NO SE CONSERVA NADA DE AQUEL TEXTO POR PRUDENCIA. Un parrafo de alcance que
-# describe un estado del programa que ya no existe se lee con la autoridad de
-# una declaracion, y ese es SIS-A-03: es peor que no haberlo escrito, porque
-# quien lo lea creera que el canal sigue sin verificarse y no ira a buscar la
-# fila VC1 que ahora si trae veredicto. La huella de lo que decia queda en el
-# historial y en §16 de `docs/ruta_familia_c.md`, que es donde se lee la
-# evolucion; aqui va lo que la corrida hace HOY.
-#
-# LO QUE SI SOBREVIVE ES LA FORMA DEL ARGUMENTO: nombrar contra que cota mide
-# cada umbral, y no dar por conservador lo que no se ha demostrado que lo sea.
-# Aplicada ahora a la mitad del requisito que sigue abierta.
-DECLARACION_ALCANCE_FAMILIA_C = (
-    "ALCANCE DEL REQUISITO DE LA SEC. 2.3 -- FAMILIA C (cruces de canal y "
-    "dren). "
-    "La Sec. 2.3 de la hoja de ruta enuncia, para la Familia C, un requisito "
-    "que ninguna otra familia tiene: la obra NO PUEDE ALTERAR LA RASANTE "
-    "HIDRAULICA NI EL BORDE LIBRE DEL CANAL. Son DOS exigencias en una frase, "
-    "y esta corrida evalua UNA. "
-    "LO QUE SI SE EVALUA -- el borde libre. La verificacion VC1 compara el "
-    "nivel que el agua alcanza a la entrada (cota del fondo del canal en el "
-    "cruce mas la carga HW que gobierna) contra la coronacion del canal menos "
-    "su borde libre, y emite veredicto con margen en metros. La coronacion es "
-    "columna del CSV -- `cota_coronacion_canal`, dato de sitio [S] del "
-    "levantamiento de los cruces -- y el borde libre sale del criterio "
-    "'borde_libre_canal_m' [A]. Sin cualquiera de los dos VC1 SE DETIENE: no "
-    "devuelve «no evaluable» ni da el requisito por cumplido. "
-    "DE DONDE SALE EL BORDE LIBRE, QUE NO ES UN VALOR NORMATIVO DEL CANAL. El "
-    "Manual de Hidrologia NO fija borde libre para un canal: barridas sus 225 "
-    "paginas, «borde libre» aparece en dos apartados y ninguno tiene por "
-    "objeto un canal -- el num. 4.1.1.3.7 b) es de ALCANTARILLAS y es "
-    "relativo (>= 25 % de la altura del barril), y el num. 4.1.1.4.1 e) es de "
-    "BADENES y mide contra la superficie de rodadura --. El proyecto adopta "
-    "el par 0.30-0.50 m del segundo, en su extremo SUPERIOR, que aqui es el "
-    "conservador porque el borde libre se resta de la coronacion. Son dos "
-    "decisiones del proyectista y no una lectura de la fuente: la ANALOGIA "
-    "(de la calzada de un baden a la coronacion de un canal) y la ELECCION "
-    "dentro de una banda para la que el Manual no da regla. "
-    "LO QUE NO SE EVALUA -- la rasante hidraulica. VC1 acota el NIVEL que el "
-    "agua alcanza; no mide EN CUANTO la obra levanta el pelo de agua del "
-    "canal respecto del que tendria sin ella. Un punto puede cumplir VC1 con "
-    "holgura y haber elevado la rasante hidraulica del canal en una fraccion "
-    "apreciable de su calado. Medirlo exige el tirante normal del canal en la "
-    "seccion del cruce -- su geometria trapecial (ancho de solera y talud) y "
-    "su n de Manning, ninguno de los dos columna de la Sec. 1.2 -- y la "
-    "extension aguas arriba del remanso, que VC1 tampoco acota: mide EN LA "
-    "SECCION DEL CRUCE, de modo que un tercero situado mas arriba, donde el "
-    "canal tenga la coronacion mas baja, puede quedar afectado por un remanso "
-    "que en el cruce cumple. "
-    "V5 NO SE EVALUA EN ESTA FAMILIA, y no por falta de datos: por no "
-    "aplicar. Su umbral es el ancho del derecho de via y presupone agua "
-    "extendiendose lateralmente sobre la plataforma al remansarse contra el "
-    "terraplen; en un paso de canal el agua sube confinada entre las dos "
-    "coronaciones. VC1 ocupa su posicion en la tabla de la Fase 5 y mide "
-    "contra la cota que si gobierna. La sustitucion no pierde alcance -- el "
-    "umbral de V5 era un ancho, no una longitud aguas arriba -- pero tampoco "
-    "cierra el hueco entero, y por eso el parrafo anterior existe. "
-    "QUE SIGNIFICA UN «CUMPLE» EN UN PUNTO DE ESTA FAMILIA: que la obra es "
-    "admisible como alcantarilla de paso Y que no invade el borde libre "
-    "adoptado del canal en la seccion del cruce. NO significa que la "
-    "alteracion de la rasante hidraulica del canal se haya medido. "
-    "QUE CIERRA ESTA DECLARACION: la geometria de la seccion del canal (ancho "
-    "de solera y talud) y su n de Manning en cada cruce, para calcular su "
-    "tirante normal y con el la alteracion; y el borde libre que el propio "
-    "canal adopto en SU proyecto (ANA o Junta de Usuarios del Bajo Piura), "
-    "que sustituiria a la analogia con el baden."
-)
-
-
-def _declarar_alcance_familia_c(informe: InformePunto) -> None:
-    """
-    La declaracion de §15.6, emitida UNA VEZ por punto de Familia C.
-
-    NO ES UN BLOQUEO DEL EXPEDIENTE y por eso lleva
-    `diferido_por_alcance=True`: lo que dice no es que falte un dato para
-    seguir, es que hay MEDIA exigencia de la Sec. 2.3 que esta corrida no
-    evalua. Sin esa marca contaria ademas como defecto en `Informe.cerrado`,
-    que seria contar dos veces la misma deuda.
-
-    SIGUE EMITIENDOSE DESPUES DE VC1, Y ES EL PUNTO. La tentacion al cerrar
-    una deuda declarada es retirar su declaracion, y aqui seria un error:
-    VC1 cierra la mitad del requisito que habla del BORDE LIBRE y no la que
-    habla de la RASANTE HIDRAULICA. Retirar el bloque dejaria una memoria en
-    la que un «cumple» de VC1 se lee como el requisito entero satisfecho. Lo
-    que cambio no es que el bloque exista: es lo que dice.
-
-    SE EMITE AUNQUE EL PUNTO NO DIMENSIONE, y es deliberado: es justamente
-    cuando el revisor necesita saber con que criterio se va a aceptar el punto
-    el dia que declare lo que falte.
-    """
-    informe.bloqueos.append(Bloqueo(
-        fase="Fase 5 - Verificaciones",
-        etapa="VC1 - alcance del requisito de la Sec. 2.3 (borde libre "
-              "verificado; rasante hidraulica, no)",
-        tipo=TipoDeBloqueo.DIFERIDO_POR_ALCANCE,
-        mensaje=DECLARACION_ALCANCE_FAMILIA_C,
-        diferido_por_alcance=True))
+# SE RETIRA EL BLOQUEO Y NO SOLO SE RETOCA EL TEXTO, por la regla que la
+# propia declaracion invocaba (SIS-A-03): un parrafo de alcance que describe
+# un estado del programa que ya no existe se lee con la autoridad de una
+# declaracion. Las dos mitades de la Sec. 2.3 tienen fila con veredicto --
+# VC1 el borde libre, VC3 la rasante hidraulica --, y lo que la declaracion
+# decia que faltaba ya no falta: el tirante normal del canal sale de su
+# seccion medida (`seccion_receptor_medida`), y la extension del remanso deja
+# de ser una deuda porque VC3 exige que el canal aguas arriba no suba sobre su
+# perfil sin obra (en un canal suave, sin sobreelevacion no hay remanso; el
+# paso 7.B.R lo publica con la misma lectura de la energia). Lo que la
+# declaracion decia de V5 (no aplica en esta familia; VC1 ocupa su sitio) y
+# del borde libre adoptado por analogia con el baden sigue dicho donde surte
+# efecto: en la nota de VC1 (`M5.NOTA_VC1_LO_QUE_NO_MIDE`). La huella del
+# texto queda en el historial y en `docs/ruta_familia_c.md`.
 
 
 def _valor_descartado(valor: float) -> str:
@@ -6493,9 +6378,6 @@ def _correr_punto(punto: PuntoCritico, externos: DatosExternos,
         informe.bloqueos, FASE_PROTECCION, "techos de transcripcion",
         lambda: avisos_de_transcripcion(
             lambda clave: externos.valor(punto.id, clave))) or []
-
-    if punto.familia is Familia.C:
-        _declarar_alcance_familia_c(informe)
 
     _completar_s_cauce(informe, externos)
 

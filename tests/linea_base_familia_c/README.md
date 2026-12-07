@@ -1714,3 +1714,28 @@ memorias de la CLI, la lista de vacíos de los JSON y de los tableros (entra
 sin valor» → «172 …, 29 …»). `cli_*.txt`, CSV y la memoria del cajón, idénticos.
 
 **Diámetros, secciones, materiales y HW movidos: ninguno.**
+
+## Regenerada en la sesión de la rasante hidráulica de la Familia C (2026-12-06, sobre `50caefe`): textos de C-01 y la etapa diferida retirada, ningún número de cálculo
+
+La rasante hidráulica de la Sec. 2.3 la juzga VC3 y deja de diferirse por alcance (ficha
+`RHC-01` de `docs/decisiones_diferidas.md`). Lo que cambia, medido con un diff por
+fragmentos de cada archivo:
+
+- **Sale el bloqueo `DiferidoPorAlcance` de C-01** («VC1 - alcance del requisito de la
+  Sec. 2.3 (borde libre verificado; rasante hidraulica, no)») de los cinco `cli_*.txt`,
+  los cuatro JSON y las cuatro memorias. Con él bajan en uno los recuentos «Diferidas por
+  alcance» (16 → 15, 14 → 13, 12 → 11, 6 → 5) y la tabla de etapas diferidas; a nivel de
+  expediente queda «Ninguna etapa diferida por alcance» y `"diferidos": []`.
+- **Textos de la Familia C:** el numeral de VC3 añade «sobreelevacion del canal aguas
+  arriba <= 0»; su umbral se imprime como «umbral del dato externo
+  'desnivel_perfil_canal_m' (--datos-externos)» y no «del criterio»; el aviso del remanso
+  sin sección medida nombra a VC3 como juez; las notas de alcance de V1 y V4 nombran VC1 y
+  VC3; los fundamentos `F7.VC3` y `F7.REMANSO_CANAL`, reescritos.
+- **El JSON del remanso** lleva cuatro campos nuevos (`energia_normal_canal_m`,
+  `tirante_boca_m`, `sobreelevacion_energia_m`, `cota_energia_entrada_msnm`), en `null`
+  porque esta línea base no declara la sección medida del canal.
+- **La huella de la hoja de ruta** (`b2dd4ef…` → `7725fac…`), por la nota «Ampliado» de su
+  Sec. 2.3. CSV y la memoria del cajón, idénticos.
+
+**Diámetros, secciones, materiales, HW y veredictos movidos: ninguno.** VC3 de C-01 sigue
+en 1.023 frente a 1.200.

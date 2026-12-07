@@ -250,10 +250,12 @@ def test_v1_de_un_punto_de_familia_c_lleva_la_advertencia_de_alcance(concreto):
     # nota tiene que decir es que ESTE umbral no mide contra el canal y que
     # hay que leer tambien la fila VC1, que si.
     assert "COMO CRUCE DE CANAL" in nota
-    assert "VC1, que SI se evalua" in nota
-    # Y lo que VC1 tampoco cierra sigue nombrado junto al numero, que es la
-    # unica forma de que el revisor lo vea sin bajar al bloque de alcance.
-    assert "rasante" in nota and "hidraulica" in nota
+    # Desde la sesion de la rasante hidraulica (2026-12-06) la otra mitad de
+    # la Sec. 2.3 tampoco queda sin nombre: la mide VC3, y la nota manda a
+    # leer las dos filas junto a este umbral.
+    assert "VC1 y VC3, que SI se evaluan" in nota
+    assert "RASANTE HIDRAULICA" in nota and "BORDE LIBRE" in nota
+    assert "hay que leer las tres filas" in nota
     # Y sigue llevando lo que ya llevaba: la nota se suma, no sustituye.
     assert "umbral duro" in nota
 
