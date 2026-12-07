@@ -1749,3 +1749,17 @@ recuento del encabezado («181 criterios declarados» → «183 …»; los 28 si
 cambian). `cli_*.txt`, CSV y la memoria del cajón, idénticos.
 
 **Diámetros, secciones, materiales y HW movidos: ninguno.**
+
+## Regenerada al integrar #60, #59 y #61 en `claude/cierre-definitivo` (2026-12-07, sobre `a7b9193`): lo de cada PR, nada más
+
+Las tres ramas salían de `07fba70`, anterior a C1–C6. Se regeneró después de cada unión y el
+diff de cada paso es exactamente el que cada PR traía sobre `main`:
+
+- **#60** (rasante hidráulica): el de su sección de arriba (sale el diferido de alcance de C-01,
+  textos de VC3, cuatro campos `null` del remanso, huella de la hoja de ruta).
+- **#59** (canales excavados): `criterios_sha1` y el recuento del encabezado, 186 → 188.
+- **#61** (losas de aproximación): `criterios_sha1`, el recuento 188 → 193 y
+  `"losa_portante": null` en dos puntos de `informe_familia_c.json` y de
+  `informe_perfil_ancho.json`.
+
+**Diámetros, secciones, materiales, HW y veredictos movidos por la integración: ninguno.**
