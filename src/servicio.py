@@ -5708,7 +5708,17 @@ def _fase_7_canales(informe: InformePunto,
             origen_cota = ("cota de entrada de 7.B ("
                            f"{g.cota_entrada.rotulo.lower()})")
             tw_obra, origen_tw = None, ""
+            # --- aud2 m-04 --- el nivel que la obra embalsa en su boca.
+            hidraulico = (None if informe.resultado is None else
+                          informe.resultado.resultado_hidraulico)
+            hw_obra = (None if hidraulico is None
+                       else g.cota_entrada.valor + hidraulico.HW)
+            origen_hw = ("" if hidraulico is None else
+                         f"cota de entrada de 7.B + HW {hidraulico.HW:.3f} m "
+                         "(M4, el control que gobierna): el nivel que la obra "
+                         "embalsa en su boca")
         else:
+            hw_obra, origen_hw = None, ""
             cota_obra = g.cota_salida
             origen_cota = "cota de salida de 7.B (entrada - S·L)"
             tw = informe.tw_sec13
@@ -5719,7 +5729,8 @@ def _fase_7_canales(informe: InformePunto,
 
         def _calcular(canal=canal, cota_obra=cota_obra,
                       origen_cota=origen_cota, tw_obra=tw_obra,
-                      origen_tw=origen_tw):
+                      origen_tw=origen_tw, hw_obra=hw_obra,
+                      origen_hw=origen_hw):
             if informe.caudal is None:
                 raise DatoFaltanteError(
                     "Q_m3s", id_punto=punto.id,
@@ -5728,7 +5739,8 @@ def _fase_7_canales(informe: InformePunto,
             return MC.disenar_canal(
                 canal=canal, Q=informe.caudal.Q_m3s, id_punto=punto.id,
                 cota_obra_msnm=cota_obra, origen_cota_obra=origen_cota,
-                tw_obra_msnm=tw_obra, origen_tw=origen_tw)
+                tw_obra_msnm=tw_obra, origen_tw=origen_tw,
+                hw_obra_msnm=hw_obra, origen_hw=origen_hw)
         resultado = _etapa(informe.bloqueos, FASE_CANALES,
                            ETAPA_CANAL[extremo], _calcular)
         if resultado is not None:
