@@ -368,22 +368,26 @@ NO_BARRIBLES: Dict[str, str] = {
     # umbral es «sin_desborde_de_la_plataforma»).
     "caudal_unitario_admisible_desborde_m2s": _R_SIN_VALOR,
     # --- cierres C2 y C4 (entraron sin clasificar; se clasifican al integrar
-    # #59/#60/#61): los dos [A] del metrado sin valor, la cama del marco con
-    # ventana por campo y los dos pisos [C] del enrocado, sin ventana.
-    "relleno_estructuras_sobre_clave_m": _R_SIN_VALOR,
-    "revestimiento_talud_entrada": _R_SIN_VALOR + "; " + _R_POR_CAMPO,
+    # #59/#60/#61): el revestimiento de la entrada y la cama del marco con
+    # ventana por campo y los dos pisos [C] del enrocado, sin ventana. Desde
+    # la integracion del relleno con la geometria real el juego declara los
+    # dos [A] del metrado de C2 (datos de prueba): el revestimiento sigue sin
+    # barrerse (ventana por campo) y la linea del relleno sobre la clave
+    # (0.30 m, ventana 0 a 1 m) pasa a los barridos derivados del censo.
+    "revestimiento_talud_entrada": (
+        "el juego lo declara (franjas de 1.00 m, 0.20 m y 0.30 m de "
+        "resguardo, datos de prueba); " + _R_POR_CAMPO + "; y solo mueve "
+        "el metrado del revestimiento, que el anexo no compara"),
     "cama_marco": _R_POR_CAMPO,
     "espesor_min_practico_enrocado_m": _R_ANALOGIA,
     "clase_min_enrocado": _R_ANALOGIA,
     # --- relleno con la geometria real --- [N→] (EG-2013 102.03 d., por
     # analogia) con ventana 5 a 20 m: no es una eleccion que barrer, y solo
-    # lo lee el relleno 502.A (M12, paso 11.9), que se detiene antes sin
-    # 'relleno_estructuras_sobre_clave_m' [A], que el juego no declara.
+    # lo lee el relleno 502.A (M12, paso 11.9).
     "separacion_secciones_relleno_m": (
         "[N→] por analogia con EG-2013 102.03 d.: su valor lo fija la norma "
-        "y no se barre; y el juego no lo lee (el relleno 502.A se detiene "
-        "antes sin 'relleno_estructuras_sobre_clave_m', lo mide "
-        "`tests/test_relleno_geometria_real.py`)"),
+        "y no se barre; y solo mueve el metrado del relleno 502.A (M12, "
+        "paso 11.9), que el anexo no compara"),
     # --- VE-4c --- la sobreelevacion admisible del perfil de remanso de V5
     # (0 a 0.30 m), que solo se lee con el metodo
     # «perfil_de_remanso_paso_a_paso», que el juego no declara.

@@ -32,10 +32,10 @@ El juego declara, sobre criterios que **tienen valor de archivo**, lo que esta t
 
 | Punto | Familia | Dimensiona | Material | Sección | Fase 11 (memoria / resumen) | Bloqueos |
 |---|---|---|---|---|---|---|
-| A-01 | A | sí | Concreto reforzado | Ø 0.90 m | sí / sí | criterio que el Propietario o el proyectista debe declarar: relleno_estructuras_sobre_clave_m; criterio que el Propietario o el proyectista debe declarar: revestimiento_talud_entrada |
-| A-02 | A | sí | Concreto reforzado | Ø 0.90 m | sí / sí | criterio que el Propietario o el proyectista debe declarar: relleno_estructuras_sobre_clave_m; criterio que el Propietario o el proyectista debe declarar: revestimiento_talud_entrada |
-| B-01 | B | sí | Concreto reforzado | Ø 0.90 m | sí / sí | criterio que el Propietario o el proyectista debe declarar: relleno_estructuras_sobre_clave_m; criterio que el Propietario o el proyectista debe declarar: revestimiento_talud_entrada |
-| C-01 | C | sí | Concreto reforzado | marco 1.20 × 0.90 m | sí / sí | criterio que el Propietario o el proyectista debe declarar: relleno_estructuras_sobre_clave_m; criterio que el Propietario o el proyectista debe declarar: revestimiento_talud_entrada |
+| A-01 | A | sí | Concreto reforzado | Ø 0.90 m | sí / sí | ninguno |
+| A-02 | A | sí | Concreto reforzado | Ø 0.90 m | sí / sí | ninguno |
+| B-01 | B | sí | Concreto reforzado | Ø 0.90 m | sí / sí | ninguno |
+| C-01 | C | sí | Concreto reforzado | marco 1.20 × 0.90 m | sí / sí | ninguno |
 
 Verificaciones que no salen «cumple» (conducto y cabezal), por punto. Son RESULTADOS con los datos de prueba:
 
@@ -54,10 +54,10 @@ El juego pisa la decisión de la tabla de arriba (muro que admite desplazamiento
 
 | Punto | Familia | Dimensiona | Material | Sección | Fase 11 (memoria / resumen) | Bloqueos |
 |---|---|---|---|---|---|---|
-| A-01 | A | sí | Concreto reforzado | Ø 0.90 m | sí / sí | criterio que el Propietario o el proyectista debe declarar: relleno_estructuras_sobre_clave_m; criterio que el Propietario o el proyectista debe declarar: revestimiento_talud_entrada |
-| A-02 | A | sí | Concreto reforzado | Ø 0.90 m | sí / sí | criterio que el Propietario o el proyectista debe declarar: relleno_estructuras_sobre_clave_m; criterio que el Propietario o el proyectista debe declarar: revestimiento_talud_entrada |
-| B-01 | B | sí | Concreto reforzado | Ø 0.90 m | sí / sí | criterio que el Propietario o el proyectista debe declarar: relleno_estructuras_sobre_clave_m; criterio que el Propietario o el proyectista debe declarar: revestimiento_talud_entrada |
-| C-01 | C | sí | Concreto reforzado | marco 1.20 × 0.90 m | sí / sí | criterio que el Propietario o el proyectista debe declarar: relleno_estructuras_sobre_clave_m; criterio que el Propietario o el proyectista debe declarar: revestimiento_talud_entrada |
+| A-01 | A | sí | Concreto reforzado | Ø 0.90 m | sí / sí | ninguno |
+| A-02 | A | sí | Concreto reforzado | Ø 0.90 m | sí / sí | ninguno |
+| B-01 | B | sí | Concreto reforzado | Ø 0.90 m | sí / sí | ninguno |
+| C-01 | C | sí | Concreto reforzado | marco 1.20 × 0.90 m | sí / sí | ninguno |
 
 Verificaciones que no salen «cumple» (conducto y cabezal), por punto. Son RESULTADOS con los datos de prueba:
 
@@ -168,13 +168,15 @@ Cada fila es una corrida: la base sin esa entrada. **DETIENE** = aparece un bloq
 | incremento_acero_por_despiece | --declarar | DETIENE | A-01: criterio que el Propietario o el proyectista debe declarar — incremento_acero_por_despiece; A-02: criterio que el Propietario o el proyectista debe declarar — incremento_acero_por_despiece; B-01: criterio que el Propietario o el proyectista debe declarar — incremento_acero_por_despiece; C-01: criterio que el Propietario o el proyectista debe declarar — incremento_acero_por_despiece |
 | peso_especifico_saturado_relleno_kn_m3 | --declarar | SIN EFECTO MEDIBLE | — |
 | phi_relleno_trasdos | --declarar | DETIENE | A-01: entrada del proyecto que falta — phi_relleno_trasdos; A-01: metodo diferido con ficha — VE5-MET-01; A-02: entrada del proyecto que falta — phi_relleno_trasdos; A-02: metodo diferido con ficha — VE5-MET-01; B-01: entrada del proyecto que falta — phi_relleno_trasdos; B-01: metodo diferido con ficha — VE5-MET-01; C-01: entrada del proyecto que falta — phi_relleno_trasdos; C-01: metodo diferido con ficha — VE5-MET-01 · 1162 veredictos |
+| relleno_estructuras_sobre_clave_m | --declarar | DETIENE | A-01: criterio que el Propietario o el proyectista debe declarar — relleno_estructuras_sobre_clave_m; A-02: criterio que el Propietario o el proyectista debe declarar — relleno_estructuras_sobre_clave_m; B-01: criterio que el Propietario o el proyectista debe declarar — relleno_estructuras_sobre_clave_m; C-01: criterio que el Propietario o el proyectista debe declarar — relleno_estructuras_sobre_clave_m |
 | remanso_derecho_via | --declarar | DETIENE | A-01: criterio que el Propietario o el proyectista debe declarar — remanso_derecho_via; A-02: criterio que el Propietario o el proyectista debe declarar — remanso_derecho_via; B-01: criterio que el Propietario o el proyectista debe declarar — remanso_derecho_via · no dimensiona A-01, A-02, B-01 |
+| revestimiento_talud_entrada | --declarar | DETIENE | A-01: criterio que el Propietario o el proyectista debe declarar — revestimiento_talud_entrada; A-02: criterio que el Propietario o el proyectista debe declarar — revestimiento_talud_entrada; B-01: criterio que el Propietario o el proyectista debe declarar — revestimiento_talud_entrada; C-01: criterio que el Propietario o el proyectista debe declarar — revestimiento_talud_entrada |
 | umbral_no_colapso_evento_extremo | --declarar | DETIENE | A-01: criterio que el Propietario o el proyectista debe declarar — umbral_no_colapso_evento_extremo; A-02: criterio que el Propietario o el proyectista debe declarar — umbral_no_colapso_evento_extremo; B-01: criterio que el Propietario o el proyectista debe declarar — umbral_no_colapso_evento_extremo; C-01: criterio que el Propietario o el proyectista debe declarar — umbral_no_colapso_evento_extremo · no dimensiona A-01, A-02, B-01, C-01 |
 | --cuencas y --estacion | --cuencas / --estacion | SIN EFECTO MEDIBLE | — |
 
 ### 4.2 Sobre el juego con las decisiones de archivo (la titular)
 
-Se corrieron 72 entradas; las 72 que no salen aquí tienen el mismo efecto que en §4.1. Las que cambian de efecto:
+Se corrieron 74 entradas; las 74 que no salen aquí tienen el mismo efecto que en §4.1. Las que cambian de efecto:
 
 | Entrada quitada | Puerta | Efecto | Detalle |
 |---|---|---|---|
@@ -206,7 +208,9 @@ Se corrieron 72 entradas; las 72 que no salen aquí tienen el mismo efecto que e
 | `luz_m` | entrada del proyecto que falta | A-01: umbral de luz (Sec. 2.1); A-01: umbral de luz (Sec. 2.1) (con las decisiones de archivo); A-01: umbral de luz (Sec. 2.1) (sin juego); A-02: umbral de luz (Sec. 2.1); A-02: umbral de luz (Sec. 2.1) (con las decisiones de archivo); A-02: umbral de luz (Sec. 2.1) (sin juego); B-01: umbral de luz (Sec. 2.1); B-01: umbral de luz (Sec. 2.1) (con las decisiones de archivo); B-01: umbral de luz (Se… |
 | `orientacion_muro_respecto_al_trafico` | entrada del proyecto que falta / metodo diferido con ficha | A-01: armado del cabezal de entrada: solicitaciones de resistencia (T-7c); A-01: armado del cabezal de entrada: solicitaciones de resistencia (T-7c) (con las decisiones de archivo); A-01: armado del cabezal de salida: solicitaciones de resistencia (T-7c); A-01: armado del cabezal de salida: solicitaciones de resistencia (T-7c) (con las decisiones de archivo); A-01: estabilidad E1-E3 de los aleros… |
 | `phi_relleno_trasdos` | entrada del proyecto que falta / metodo diferido con ficha | A-01: armado del cabezal de entrada: solicitaciones de resistencia (T-7c); A-01: armado del cabezal de entrada: solicitaciones de resistencia (T-7c) (con las decisiones de archivo); A-01: armado del cabezal de salida: solicitaciones de resistencia (T-7c); A-01: armado del cabezal de salida: solicitaciones de resistencia (T-7c) (con las decisiones de archivo); A-01: estabilidad E1-E3 de los aleros… |
+| `relleno_estructuras_sobre_clave_m` | criterio que el Propietario o el proyectista debe declarar | A-01: metrado del relleno para estructuras (EG-2013 502); A-01: metrado del relleno para estructuras (EG-2013 502) (con las decisiones de archivo); A-02: metrado del relleno para estructuras (EG-2013 502); A-02: metrado del relleno para estructuras (EG-2013 502) (con las decisiones de archivo); B-01: metrado del relleno para estructuras (EG-2013 502); B-01: metrado del relleno para estructuras (E… |
 | `remanso_derecho_via` | criterio que el Propietario o el proyectista debe declarar | A-01: material y diametro (bucle de MD); A-01: material y diametro (bucle de MD) (con las decisiones de archivo); A-02: material y diametro (bucle de MD); A-02: material y diametro (bucle de MD) (con las decisiones de archivo); B-01: material y diametro (bucle de MD); B-01: material y diametro (bucle de MD) (con las decisiones de archivo) |
+| `revestimiento_talud_entrada` | criterio que el Propietario o el proyectista debe declarar | A-01: metrado del revestimiento de la entrada; A-01: metrado del revestimiento de la entrada (con las decisiones de archivo); A-02: metrado del revestimiento de la entrada; A-02: metrado del revestimiento de la entrada (con las decisiones de archivo); B-01: metrado del revestimiento de la entrada; B-01: metrado del revestimiento de la entrada (con las decisiones de archivo); C-01: metrado del rev… |
 | `umbral_no_colapso_evento_extremo` | criterio que el Propietario o el proyectista debe declarar | A-01: material y diametro (bucle de MD); A-01: material y diametro (bucle de MD) (con las decisiones de archivo); A-02: material y diametro (bucle de MD); A-02: material y diametro (bucle de MD) (con las decisiones de archivo); B-01: material y diametro (bucle de MD); B-01: material y diametro (bucle de MD) (con las decisiones de archivo); C-01: material y diametro (bucle de MD); C-01: material y… |
 
 Cada una está nombrada en `docs/contrato_entradas.md` §7 (lo comprueba el test). Es la lista **además de las columnas obligatorias del CSV**. Lo que no está aquí no detuvo ninguna etapa al quitarlo de ninguna de las dos bases: el resultado deja de ser del sitio y la corrida lo avisa o adopta la regla escrita en su ficha. **Condicionales no medidas** (detienen sólo en una rama que ninguna de las dos bases recorre; el contrato §7 las nombra):
@@ -297,6 +301,6 @@ Ningún criterio se rellenó en `criterios_adoptados.py`: los que el juego neces
 | `sobreancho_excavacion_estructuras_m` | [A] | expediente | opcional | decision | sí | no | EG-2013 501.04, pag. |
 | `incremento_acero_por_despiece` | [A] | expediente | — | decision | sí | sí | PENDIENTE - EG-2013 504.10 (pag. |
 | `clase_concreto_losa_entrega` | [A] | expediente | — | decision | sí | sí | PENDIENTE - EG-2013 503.04, Tabla 503-07, pag. |
-| `relleno_estructuras_sobre_clave_m` | [A] | expediente | — | decision | sí | no | PENDIENTE - EG-2013 502.10, pag. |
-| `revestimiento_talud_entrada` | [A] | expediente | — | decision | sí | no | PENDIENTE - MC-HHD 4.1.1.3.7 c y HDS-5 5.3.1 piden la proteccion; sus dimensiones son del proyecto |
+| `relleno_estructuras_sobre_clave_m` | [A] | expediente | — | decision | sí | sí | PENDIENTE - EG-2013 502.10, pag. |
+| `revestimiento_talud_entrada` | [A] | expediente | — | decision | sí | sí | PENDIENTE - MC-HHD 4.1.1.3.7 c y HDS-5 5.3.1 piden la proteccion; sus dimensiones son del proyecto |
 

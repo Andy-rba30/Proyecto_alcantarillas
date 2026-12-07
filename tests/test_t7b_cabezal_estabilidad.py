@@ -3237,15 +3237,15 @@ def test_V5_por_cota_de_afectacion_a_mano_y_puede_fallar(tmp_path):
 # --- H3: V8 con el barril a presion, y solo sobre el candidato que cumple -
 
 @pytest.mark.lento
-@pytest.mark.parametrize("Q_ext, regimen, adoptada", [
-    (1.30, "lamina libre", "Ø 0.90 m"),       # x1.11
-    (1.40, "lamina libre", "Ø 0.90 m"),       # x1.20
-    (1.50, "barril a presion", "Ø 0.90 m"),   # x1.29: antes «no evaluable»
-    (1.75, "barril a presion", "Ø 0.90 m"),   # x1.50
-    (2.30, "barril a presion", "Ø 1.05 m"),   # x1.97: Ø 0.90 desborda
+@pytest.mark.parametrize("Q_ext, regimen, adoptada, control", [
+    (1.30, "lamina libre", "Ø 0.90 m", "salida"),       # x1.11
+    (1.40, "lamina libre", "Ø 0.90 m", "entrada"),      # x1.20
+    (1.50, "barril a presion", "Ø 0.90 m", "entrada"),  # x1.29: antes «no evaluable»
+    (1.75, "barril a presion", "Ø 0.90 m", "entrada"),  # x1.50
+    (2.30, "barril a presion", "Ø 1.05 m", "entrada"),  # x1.97: Ø 0.90 desborda
 ])
 def test_H3_el_barrido_del_auditor_sobre_A01(tmp_path, Q_ext, regimen,
-                                             adoptada):
+                                             adoptada, control):
     """
     EL BARRIDO DEL AUDITOR (correcciones de T-7b, H3), Q_ext de 1.11 a 1.97
     veces el de diseño (1.167 m3/s) en A-01, con la plataforma desbordando a
@@ -3260,6 +3260,15 @@ def test_H3_el_barrido_del_auditor_sobre_A01(tmp_path, Q_ext, regimen,
         es un incumplimiento y no un bloqueo, y MD sube a Ø 1.05 m, que
         cumple (43.72). El diametro se mueve por un dato DECLARADO del
         evento extremo, no por el fixture.
+
+    --- hidraulica-envolvente --- con el valor de archivo de
+    'metodo_control_salida' (envolvente) la carga de salida es la mayor de
+    la aproximacion y del perfil: con 1.11·Q, en lamina libre, la del
+    perfil (H + y_salida - S·L) pasa a la de entrada y GOBIERNA LA SALIDA
+    (el escalon de `test_p3_el_salto_del_borde_de_la_banda_...` de
+    `tests/test_t7_verificacion.py`: sobre 1.2D compite el perfil). V8
+    sigue cumpliendo con Ø 0.90 m; desde 1.20·Q gobierna la entrada, como
+    antes.
     """
     _, a01 = _correr_de_prueba(
         tmp_path, extra_a01={"Q_evento_extremo_m3s": Q_ext})
@@ -3269,7 +3278,7 @@ def test_H3_el_barrido_del_auditor_sobre_A01(tmp_path, Q_ext, regimen,
     assert v8.estado is EstadoDeVerificacion.CUMPLE
     hw = next(m for m in v8.paso.sustitucion if m.simbolo == "HW_ext")
     assert regimen in hw.procedencia
-    assert "control que gobierna: entrada" in hw.procedencia
+    assert f"control que gobierna: {control}" in hw.procedencia
     # CAMBIADO DECLARANDOLO (VE-5 met, ficha VE5-MET-01; VE-7 fix-suite):
     # la Fase 11 MIDE y los rubros que no tiene con que medir (el relleno,
     # el revestimiento de la entrada) salen como «metodo no evaluable

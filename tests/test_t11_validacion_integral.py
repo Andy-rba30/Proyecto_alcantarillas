@@ -201,13 +201,6 @@ def test_las_tres_familias_llegan_a_la_fase_11_con_diseno(base):
         assert fase11[r["id"]] == (True, True), r["id"]
 
 
-RUBRO_RELLENO = ("metrado de relleno para estructuras (EG-2013 502.A): no "
-                 "medido")
-RUBRO_REVESTIMIENTO = ("metrado de revestimiento de la entrada (emboquillado): "
-                       "no medido")
-RUBRO_CAMA_DEL_MARCO = "metrado de cama de apoyo del conducto: no medido"
-
-
 def test_el_unico_bloqueo_de_la_corrida_completa_es_un_alcance_con_ficha(base):
     """
     Con el juego completo no queda ningun bloqueo por entrada ni por
@@ -226,11 +219,16 @@ def test_el_unico_bloqueo_de_la_corrida_completa_es_un_alcance_con_ficha(base):
     # no evaluable (metrados, Fase 11)» con su ficha. Son tambien ALCANCE
     # con ficha, no una entrada ni un criterio: el juicio del test no
     # cambia. Medido: los dos de cada punto, y la cama solo en el marco.
-    assert all(b.clase == V.CLASE_METODO for b in bloqueos), bloqueos
-    assert sorted((b.punto, b.que, b.etapa) for b in bloqueos) == sorted(
-        [(i, "VE5-MET-01", etapa) for i in ("A-01", "A-02", "B-01", "C-01")
-         for etapa in (RUBRO_RELLENO, RUBRO_REVESTIMIENTO)]
-        + [("C-01", "VE5-MET-01", RUBRO_CAMA_DEL_MARCO)])
+    # CAMBIADO DECLARANDOLO (cierre C2; integracion del relleno con la
+    # geometria real): desde C2 el relleno, el revestimiento de la entrada y
+    # la cama del marco SE MIDEN (pasos 11.9, 11.10 y 11.11). La cama tiene
+    # valor de archivo; los otros dos son [A] sin valor que el juego declara
+    # (datos de prueba, como los otros dos del metrado), y con ellos la
+    # corrida completa no deja NINGUN bloqueo: ni entrada, ni criterio, ni
+    # metodo. Sin declararlos, cada punto se detenia en esos dos renglones
+    # con un criterio pendiente (lo mide la lista exacta del §7, que los
+    # nombra por la medida de quitar una).
+    assert bloqueos == (), bloqueos
     assert not [b for b in _punto(base, "C-01").bloqueos
                 if b.tipo is TipoDeBloqueo.DIFERIDO_POR_ALCANCE]
 
@@ -640,9 +638,10 @@ def test_la_corrida_titular_es_la_de_las_decisiones_de_archivo(titular):
     # VE-5 met (VE-7 fix-suite): mas los rubros de la Fase 11 que no se
     # miden (VE5-MET-01), los mismos que en la corrida completa. Sin
     # ("C-01", "VC1-01") desde 2026-12-06: VC3 juzga la rasante hidraulica.
-    assert sorted(set(bloqueos)) == [
-        ("A-01", "VE5-MET-01"), ("A-02", "VE5-MET-01"),
-        ("B-01", "VE5-MET-01"), ("C-01", "VE5-MET-01")]
+    # CAMBIADO DECLARANDOLO (cierre C2): los rubros de VE5-MET-01 se miden
+    # desde C2 y el juego declara sus dos [A] (ver la corrida completa): la
+    # titular tampoco deja ningun bloqueo.
+    assert bloqueos == []
 
 
 def test_el_documento_presenta_primero_la_titular():

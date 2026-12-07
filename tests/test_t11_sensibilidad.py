@@ -252,6 +252,11 @@ def test_los_juicios_del_anexo(medidas):
             "demanda_sismica_licuefaccion",
             "clase_concreto_losa_entrega",
             "relacion_co_poza_enrocado_hec14",
+            # --- cierre C2 (integracion del relleno con la geometria real) ---
+            # la linea del relleno sobre la clave, que el juego declara desde
+            # esta integracion (0.30 m): solo mueve el metrado del relleno
+            # 502.A, que el anexo no compara.
+            "relleno_estructuras_sobre_clave_m",
             # --- perfil-hy8 (2026-12-05) --- `metodo_control_salida`,
             # derivado del censo: con `perfil_hy8` cambian las cargas de
             # salida de A-01, A-02 y B-01 (`docs/validacion_hy8.md` §8),

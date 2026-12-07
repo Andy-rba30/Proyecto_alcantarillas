@@ -629,6 +629,14 @@ def test_c6_guardar_nuevo_cargar_y_ejecutar_da_el_mismo_json(r):
 # y b la guardada en la sesion.
 _BLOQUEO_FASE_0_BIS = (f"bloqueo DatoFaltanteError en "
                        f"«{servicio.ETAPA_LICUEFACCION}»")
+# --- clase 8 (rasante hidraulica, #60, ficha RHC-01) --- el diferido por
+# alcance de VC1 que la sesion v3 guardo en C-01 («rasante hidraulica, no»):
+# desde el #60 VC3 juzga la rasante hidraulica de la Familia C y la Sec. 2.3
+# ya no se difiere. Texto guardado en el fixture v3, que NO se regenera.
+_DIFERIDO_VC1_RASANTE = (
+    "bloqueo DiferidoPorAlcance en «VC1 - alcance del requisito de la Sec. "
+    "2.3 (borde libre verificado; rasante hidraulica, no)» (diferido por "
+    "alcance)")
 
 
 def _diferencia_admitida(d, v3) -> bool:
@@ -660,6 +668,14 @@ def _diferencia_admitida(d, v3) -> bool:
     # 6) raiz `metrados` (VE-5 met), que la corrida v3 no tenia
     if donde == "metrados":
         return campo == "metrados" and b == "None"
+    # 8) el diferido por alcance de VC1 que el #60 retiro (ficha RHC-01):
+    #    presente en la v3, ausente hoy, solo en C-01 (Familia C), y la
+    #    lista global de diferidos de la corrida baja de 1 a 0 con el.
+    if campo == _DIFERIDO_VC1_RASANTE:
+        return donde == "C-01" and a == "<ausente>" and b == "presente"
+    if [donde, campo] == ["alcance", "diferidos[len]"]:
+        return (a, b) == ("0", "1") and any(
+            x[1] == _DIFERIDO_VC1_RASANTE for x in v3["diferencias"])
     # 5) puntos: el bloqueo de la Fase 0-bis (VE-5 catlic), presente hoy
     if campo == _BLOQUEO_FASE_0_BIS:
         return a == "presente" and b == "<ausente>"

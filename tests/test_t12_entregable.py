@@ -39,9 +39,12 @@ import pytest
 
 pytestmark = pytest.mark.lento
 
+CRITERIO_METODO_SALIDA = "metodo_control_salida"
+
 import cli
 from src import indice_formulas as ind
-from src.modelos import ALCANCE_PERFIL
+from src import criterios_adoptados as ca
+from src.modelos import ALCANCE_PERFIL, METODO_SALIDA_APROXIMACION
 from src.modulos import M11_reporte as M11
 from tests.apoyo import validacion_integral as V
 
@@ -105,8 +108,20 @@ def corrida(request):
 
 @pytest.fixture(scope="module")
 def juego():
-    """El juego de T-11: A-02 y B-01 tienen la salida que no se forma."""
-    return V.correr_juego()
+    """
+    El juego de T-11: A-02 y B-01 tienen la salida que no se forma.
+
+    --- hidraulica-envolvente --- T11-09 es una regla de la APROXIMACION del
+    HDS-5 (la que el perfil sustituye bajo 0.75D y cuyo remanso no alcanza la
+    entrada): el juego con 'metodo_control_salida' declarado en
+    `aproximacion_hds5`, como `juego_aproximacion` de
+    `tests/test_t11_correcciones.py`. Con el valor de archivo (envolvente)
+    el perfil da en A-02 y B-01 su carga H + y_salida - S*L y la salida SI
+    se forma (`test_con_la_envolvente_la_salida_se_forma_en_A02_y_B01`).
+    """
+    j = V.juego_completo()
+    j.declaraciones[CRITERIO_METODO_SALIDA] = METODO_SALIDA_APROXIMACION
+    return V.correr_juego(j)
 
 
 # ===========================================================================
@@ -311,15 +326,39 @@ def test_T11_09_no_mueve_ningun_numero_del_punto(juego):
 def test_una_corrida_de_perfil_tambien_lo_dice(tmp_path):
     """
     La corrida ancha de la linea base (perfil, entradas ampliadas): A-02 es
-    el punto donde la salida no se forma, y su memoria lo dice.
+    el punto donde la salida no se forma, y su memoria lo dice (con la
+    aproximacion declarada; ver el fixture `juego`).
     """
     externos = cli.cargar_datos_externos(EXTERNOS_AMPLIADOS, {"luz_m": 2.75})
-    informe = cli.correr(CSV_EJEMPLO, externos, alcance=ALCANCE_PERFIL)
+    ca.establecer_valor_dinamico(CRITERIO_METODO_SALIDA,
+                                 METODO_SALIDA_APROXIMACION)
+    try:
+        informe = cli.correr(CSV_EJEMPLO, externos, alcance=ALCANCE_PERFIL)
+    finally:
+        ca.quitar_valor_dinamico(CRITERIO_METODO_SALIDA)
     p = _punto(informe, "A-02")
     assert p.resultado.resultado_hidraulico.salida_no_se_forma
     completa, resumida = _vistas(informe)
     for vista in (completa, resumida):
         assert M11.SALIDA_NO_SE_FORMA in vista
+
+
+def test_con_la_envolvente_la_salida_se_forma_en_A02_y_B01():
+    """
+    --- hidraulica-envolvente --- Con el valor de archivo de
+    'metodo_control_salida' (envolvente) la regla T11-09 no se dispara en
+    A-02 ni en B-01: rige el perfil con H + y_salida - S*L, la fila
+    «Control gobernante» imprime esa carga de salida y gobierna la entrada
+    igual (lo mismo que `docs/linea_base.md` §31).
+    """
+    informe = V.correr_juego()
+    for id_punto in ("A-02", "B-01"):
+        h = _punto(informe, id_punto).resultado.resultado_hidraulico
+        assert not h.salida_no_se_forma
+        assert h.perfil.HW_efectivo_m is not None
+        celda = M11._celda_control_gobernante(h)
+        assert M11.SALIDA_NO_SE_FORMA not in celda
+        assert h.control_gobernante.value == "entrada"
 
 
 # ===========================================================================

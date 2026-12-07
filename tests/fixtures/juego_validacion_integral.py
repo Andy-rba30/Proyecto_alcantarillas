@@ -359,6 +359,18 @@ DECLARACIONES: Dict[str, Any] = {
     # despiece ni especificacion los fijo).
     "incremento_acero_por_despiece": 0.10,
     "clase_concreto_losa_entrega": "E",
+    # --- cierre C2 (declarado al integrar el relleno con la geometria real,
+    # la envolvente, #62 y #63) --- Los dos [A] del metrado que C2 trajo sin
+    # valor de archivo: la linea del relleno para estructuras sobre la clave
+    # y el emboquillado del talud de la entrada. Sin ellos los cuatro puntos
+    # se detenian en esos dos renglones con un criterio pendiente y la
+    # validacion integral no cerraba (el mismo caso que los dos de arriba).
+    # 0.30 m sobre la clave y franjas de 1.00 m, 0.20 m de espesor y 0.30 m
+    # de resguardo sobre HW: los de la corrida de comprobacion de las 29
+    # obras (iteracion 17), DATOS DE PRUEBA.
+    "relleno_estructuras_sobre_clave_m": 0.30,
+    "revestimiento_talud_entrada": {"ancho_franja_m": 1.0, "espesor_m": 0.20,
+                                    "resguardo_sobre_hw_m": 0.30},
     # --- VE-7 (lote B, ficha VE7B-11) / fix-suite --- El canto del marco de
     # C-01. Con el de archivo (0.20 m) el portico no cumple A2 y la etapa se
     # detiene diciendo «declarar 'espesor_pared_cajon' = 0.30 m (el menor de

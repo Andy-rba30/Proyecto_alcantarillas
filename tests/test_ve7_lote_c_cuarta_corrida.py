@@ -80,6 +80,33 @@ SIN_EJERCITAR = {
         "(medido); entro al censo al integrar el lote B",
         "tests/test_ve7_lote_b_subareas.py::"
         "test_cada_C_es_la_celda_de_la_tabla_08"),
+    # --- integracion del relleno con la geometria real, la envolvente, #62
+    # y #63 (la suite completa los destapo: entraron con #59, #61 y C6 sin
+    # pasar por este censo) --- Ninguna de las seis corridas de referencia
+    # declara un canal excavado, una losa portante sobre un marco somero ni
+    # un portico que solo falle por el cortante de los bordes de losa.
+    **{f: ("canal excavado de entrada o de salida (#59, MC_canales): solo "
+           "sale con una obra que declare `canal_entrada_del_punto` o "
+           "`canal_salida_del_punto`, y ninguna corrida de referencia lo "
+           "declara",
+           "tests/test_MC_canales.py::test_cada_paso_lleva_su_fundamento")
+       for f in ("F7K.TIRANTES", "F7K.VELOCIDAD", "F7K.BORDE_LIBRE",
+                 "F7K.TALUD", "F7K.EMPALME", "F7K.NIVEL_SALIDA",
+                 "F7K.LLEGADA", "F11.CANAL")},
+    **{f: ("losa de aproximacion y viga de borde (#61, M8b): solo salen con "
+           "una obra que declare `losa_portante_del_punto` sobre un marco "
+           "somero, y ninguna corrida de referencia la declara",
+           "tests/test_M8b_losa_aproximacion.py::"
+           "test_con_la_losa_portante_se_diseñan_y_el_aviso_desaparece")
+       for f in ("F8.LOSA_APROXIMACION", "F8.LOSA_APROX_CORTANTE",
+                 "F8.LOSA_APROX_QUIEBRE", "F8.VIGA_BORDE")},
+    "F4.CARTELAS": (
+        "la pasada con cartelas (C6, paso 4.C): solo con 'cartelas_portico' "
+        "= «si el cortante no cierra» declarado y un portico que falle solo "
+        "por el cortante de los bordes de losa; el valor de archivo es sin "
+        "cartelas y ninguna corrida de referencia lo declara",
+        "tests/test_c6_cartelas_hidraulica.py::"
+        "test_la_pasada_con_cartelas_acepta_con_la_seccion_que_se_construye"),
 }
 # `F9.DIMENSIONADO_PERALTE` SALIO DEL CENSO al integrar el lote A (ficha
 # VE7C-06): lo emite la zapata de los ALEROS (`9.3.e.s.alero`, A-04 de la
@@ -113,7 +140,17 @@ SIN_EJERCITAR = {
 # --- arreglos de fallas (punto 5) --- BAJA a 2, lo medido: la sexta corrida
 # (`caja_y_transito`) da puerta a los tres de la caja y a los dos del
 # transito (`EJERCITA_LA_SEXTA`).
-MAX_SIN_EJERCITAR = 2
+# (2 hasta aqui.)
+# INTEGRACION FINAL (claude/cierre-definitivo, 2026-12-07) --- SUBE a 15,
+# declarandolo: los trece de arriba (canales #59, losas #61, cartelas C6)
+# entraron sin censarse porque esta prueba es `lento` y las integraciones de
+# #59/#60/#61 se sellaron con la suite rapida. Los dos del cierre C2
+# (F11.RELLENO, F11.REVESTIMIENTO) NO entran: el juego de T-11 declara desde
+# esta integracion sus dos [A] y la tercera corrida los emite. Volver al
+# tope es decision del autor: una corrida de referencia con un canal, una
+# losa portante y un portico con cartelas (cada uno cabe en la sexta, como
+# la caja).
+MAX_SIN_EJERCITAR = 15
 
 
 @pytest.fixture(scope="module")

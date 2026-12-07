@@ -116,6 +116,7 @@
 | cabezal | `empuje_sismico_muro_que_no_cede` | [A] | reposo_mas_incremento / mayor_de_reposo_y_total | 'reposo_mas_incremento', 'mayor_de_reposo_y_total' | juego | NO LO LEE LA CORRIDA | sólo lo lee la estabilidad del cabezal con `regimen_cabezal` = 'no_cedente'; en el juego los cabezales son cedentes (lo mide el barrido de `regimen_cabezal`) |
 | cabezal | `agua_del_relleno_bajo_sismo` | [C] | se_mueve_con_el_suelo / relleno_muy_abierto | 'se_mueve_con_el_suelo', 'relleno_muy_abierto' | juego | NO LO LEE LA CORRIDA | el trasdós del juego es drenado (valor de archivo desde VE-3.16) y su freático queda bajo las zapatas: no hay agua en el plano de empuje bajo sismo, que es lo único que lee la elección (VE-3.14, C11.6.5.3) |
 | sin consumidor | `clase_concreto_losa_entrega` | [A] | C / D / E / F / G | 'E', 'C', 'D', 'F', 'G' | juego | LEÍDO, SIN EFECTO MEDIBLE | — |
+| sin consumidor | `relleno_estructuras_sobre_clave_m` | [A] | 0.0–1.0 | 0.3, 0.0, 1.0 | juego | LEÍDO, SIN EFECTO MEDIBLE | — |
 | conducto | `borde_libre_canal_excavado_m` | [C] | 0.1524–0.3048 | 0.1524, 0.3048 | juego | NO LO LEE LA CORRIDA | sólo lo lee el canal excavado de entrada o de salida (MC_canales), que sólo corre con `canal_entrada_del_punto` o `canal_salida_del_punto`; ninguna obra del juego declara canal (lo mide `tests/test_MC_canales.py`) |
 | conducto | `lectura_talud_referencial_corte` | [A] | extremo_tendido / extremo_empinado | 'extremo_tendido', 'extremo_empinado' | juego | NO LO LEE LA CORRIDA | sólo lo lee el canal excavado de entrada o de salida (MC_canales), que sólo corre con `canal_entrada_del_punto` o `canal_salida_del_punto`; ninguna obra del juego declara canal (lo mide `tests/test_MC_canales.py`) |
 | conducto | `longitud_losa_aproximacion_m` | [A] | 3.0–6.0 | 3.0, 6.0 | juego | NO LO LEE LA CORRIDA | sólo lo lee el diseño de las losas de aproximación (M8b), que sólo corre con `losa_portante_del_punto` sobre un marco somero; ninguna obra del juego declara losa portante (lo mide `tests/test_M8b_losa_aproximacion.py`) |
@@ -128,7 +129,7 @@
 - **MUEVE EL DISEÑO** (12): `seccion_receptor` (juego_sin_TW), `v_max_concreto_eleccion`, `v_max_concreto_eleccion` (juego_tmc_excluida), `regimen_v2b`, `borde_libre_y_sobre_d_max`, `embocadura_cabezal`, `busqueda_alternativas_obra`, `origen_cota_fondo_entrada`, `remanso_derecho_via`, `pendiente_minima_conducto`, `nivel_agua_diseno_v7`, `umbral_no_colapso_evento_extremo`.
 - **MUEVE VEREDICTOS** (27): `espesor_pared_cajon`, `eta_importancia_operativa_conducto`, `factor_muro_eleccion`, `gamma_EQ`, `fraccion_delta_sobre_phi_trasdos`, `fila_phi_estabilidad_cabezal` (juego_cabezal_de_la_regla), `factores_inclinacion_carga_portante` (juego_cabezal_de_la_regla), `regla_pendiente_relleno_trasdos`, `regimen_resistencia_elementos_cabezal`, `eta_ductilidad_cabezal`, `eta_redundancia_cabezal`, `marco_estabilidad_cabezal`, `regimen_cabezal`, `drenaje_trasdos`, `fc_cabezal_mpa`, `F_pga_lectura_columna_extrema`, `revestimiento_cuneta`, `phi_relleno_trasdos`, `peso_especifico_relleno_kn_m3`, `talud_terraplen`, `referencia_profundidad_socavacion`, `margen_zapata_bajo_socavacion_m`, `terreno_delante_del_cabezal`, `factores_forma_profundidad_portante`, `metodo_longitud_conducto`, `momento_talon_cabezal`, `distribucion_incremento_sismico`.
 - **MUEVE EL HW** (2): `n_manning_cajon`, `ke_entrada`.
-- **LEÍDO, SIN EFECTO MEDIBLE** (42): `HW_D_max`, `v_max_tmc`, `v_max_hdpe`, `fraccion_llena_mayor_parte`, `instalacion_estandar_concreto`, `carga_viva_bajo_relleno_alto`, `duracion_caudal_pico_socavacion_min`, `factor_intervalo_fijo_p24` (juego_caudal_calculado), `punto_aplicacion_incremento_sismico`, `umbral_area_quebrada_importante_ha`, `almacenamiento_aguas_arriba`, `columna_n_manning_concreto`, `metodo_control_salida`, `esviaje_max_grados`, `subrasante_referencia_v4`, `borde_libre_canal_m`, `long_max_cuneta`, `lectura_velocidad_limite_cuneta`, `obras_familia_a_extremo_de_cuneta`, `acceso_mantenimiento_v2b`, `pendiente_maxima_conducto`, `reaccion_suelo_portico`, `demanda_sismica_licuefaccion`, `diametro_de_diseno_concreto`, `condicion_pavimento`, `corrugacion_y_espesor_tmc`, `suelo_agresivo_lrfd_sobre_tmc`, `relleno_max_contraste_acpa_m`, `espesor_proteccion_salida`, `longitud_proteccion_salida`, `tipo_proteccion_entrada`, `lectura_coeficientes_socavacion_hec14`, `regla_espesor_longitud_proteccion_salida`, `relacion_co_poza_enrocado_hec14`, `regimen_cortante_muro_e060_art_11_10_2`, `acero_refuerzo_cabezal`, `regla_minimos_constructivos_cabezal`, `clase_exposicion_fisuracion_cabezal`, `desnivel_minimo_entrega_m`, `desajuste_empalme_canal_m`, `carga_pantalla_cabezal`, `clase_concreto_losa_entrega`.
+- **LEÍDO, SIN EFECTO MEDIBLE** (43): `HW_D_max`, `v_max_tmc`, `v_max_hdpe`, `fraccion_llena_mayor_parte`, `instalacion_estandar_concreto`, `carga_viva_bajo_relleno_alto`, `duracion_caudal_pico_socavacion_min`, `factor_intervalo_fijo_p24` (juego_caudal_calculado), `punto_aplicacion_incremento_sismico`, `umbral_area_quebrada_importante_ha`, `almacenamiento_aguas_arriba`, `columna_n_manning_concreto`, `metodo_control_salida`, `esviaje_max_grados`, `subrasante_referencia_v4`, `borde_libre_canal_m`, `long_max_cuneta`, `lectura_velocidad_limite_cuneta`, `obras_familia_a_extremo_de_cuneta`, `acceso_mantenimiento_v2b`, `pendiente_maxima_conducto`, `reaccion_suelo_portico`, `demanda_sismica_licuefaccion`, `diametro_de_diseno_concreto`, `condicion_pavimento`, `corrugacion_y_espesor_tmc`, `suelo_agresivo_lrfd_sobre_tmc`, `relleno_max_contraste_acpa_m`, `espesor_proteccion_salida`, `longitud_proteccion_salida`, `tipo_proteccion_entrada`, `lectura_coeficientes_socavacion_hec14`, `regla_espesor_longitud_proteccion_salida`, `relacion_co_poza_enrocado_hec14`, `regimen_cortante_muro_e060_art_11_10_2`, `acero_refuerzo_cabezal`, `regla_minimos_constructivos_cabezal`, `clase_exposicion_fisuracion_cabezal`, `desnivel_minimo_entrega_m`, `desajuste_empalme_canal_m`, `carga_pantalla_cabezal`, `clase_concreto_losa_entrega`, `relleno_estructuras_sobre_clave_m`.
 - **NO LO LEE LA CORRIDA** (26): `borde_libre_bajo_tw_ahogante`, `seccion_receptor`, `hw_entrada_fuera_de_rango`, `inclinacion_muro_beta`, `homogeneidad_serie_fen`, `distribucion_precipitacion_maxima`, `nivel_significancia_ks`, `intervalos_de_clase_chi_cuadrado`, `relacion_intensidad_duracion`, `duracion_minima_lluvia_min`, `tc_fuera_de_la_poblacion_del_metodo`, `coeficiente_uniformidad_temez`, `cartelas_portico`, `fabricacion_tmc`, `relleno_estructural_hdpe`, `carga_viva_tubo_concreto_somero`, `criterio_traccion_cabezal_ciclopeo`, `junta_arranque_cabezal_ciclopeo`, `empuje_sismico_muro_que_no_cede`, `agua_del_relleno_bajo_sismo`, `borde_libre_canal_excavado_m`, `lectura_talud_referencial_corte`, `longitud_losa_aproximacion_m`, `apoyo_losa_aproximacion_m`, `asentamiento_relleno_losa_aproximacion_m`, `cortante_losa_aproximacion`.
 
 ### 3.1 El cabezal de la regla: E3 estática y E1 sísmica del marco LRFD frente a sus dos [A]
@@ -1966,6 +1967,25 @@ derivado del censo (valor efectivo y ventana legible por máquina; correcciones 
 | 'G' | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
 | 'G' | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
 
+### `relleno_estructuras_sobre_clave_m`
+
+derivado del censo (valor efectivo y ventana legible por máquina; correcciones de T-11, H3). Base: el juego completo. Efecto: **LEÍDO, SIN EFECTO MEDIBLE**.
+
+| Valor | Punto | Material y sección | HW (m) | Control | Verificaciones que cambian frente al primer valor | Incumplidas o bloqueo si no dimensiona | Comparable |
+|---|---|---|---|---|---|---|---|
+| 0.3 | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
+| 0.3 | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
+| 0.3 | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
+| 0.3 | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
+| 0.0 | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
+| 0.0 | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
+| 0.0 | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
+| 0.0 | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
+| 1.0 | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
+| 1.0 | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
+| 1.0 | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
+| 1.0 | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
+
 ### `borde_libre_canal_excavado_m`
 
 derivado del censo (valor efectivo y ventana legible por máquina; correcciones de T-11, H3). Base: el juego completo. Efecto: **NO LO LEE LA CORRIDA**.
@@ -2066,7 +2086,7 @@ derivado del censo (valor efectivo y ventana legible por máquina; correcciones 
 
 ## 5. Los criterios que no se barren, por nombre
 
-109 barridos sobre 107 criterios; estos 87 no se barren, y la razón:
+110 barridos sobre 108 criterios; estos 86 no se barren, y la razón:
 
 | Criterio | Etiqueta | Por qué no se barre |
 |---|---|---|
@@ -2092,12 +2112,11 @@ derivado del censo (valor efectivo y ventana legible por máquina; correcciones 
 | `TR_evento_extremo` | [A] | el juego lo declara (500 años) pero la ficha no tiene ventana: el TR del evento extremo lo fija el Propietario con el estudio hidrológico |
 | `c_phi_fundacion` | [S] | dato de ensayo o de sitio, sin ventana: se declara con su trazabilidad, no se elige |
 | `caudal_unitario_admisible_desborde_m2s` | [A] | sin valor de archivo y el juego no lo declara: no hay valor efectivo desde el que barrer |
-| `relleno_estructuras_sobre_clave_m` | [A] | sin valor de archivo y el juego no lo declara: no hay valor efectivo desde el que barrer |
-| `revestimiento_talud_entrada` | [A] | sin valor de archivo y el juego no lo declara: no hay valor efectivo desde el que barrer; ventana POR CAMPO de un dict: barrerlo exige elegir una esquina por campo, y no se hizo (NO SE MIDIÓ) |
+| `revestimiento_talud_entrada` | [A] | el juego lo declara (franjas de 1.00 m, 0.20 m y 0.30 m de resguardo, datos de prueba); ventana POR CAMPO de un dict: barrerlo exige elegir una esquina por campo, y no se hizo (NO SE MIDIÓ); y solo mueve el metrado del revestimiento, que el anexo no compara |
 | `cama_marco` | [N->] | ventana POR CAMPO de un dict: barrerlo exige elegir una esquina por campo, y no se hizo (NO SE MIDIÓ) |
 | `espesor_min_practico_enrocado_m` | [C] | valor de una fuente ([N→] o [C]) sin ventana: no hay rango que barrer |
 | `clase_min_enrocado` | [C] | valor de una fuente ([N→] o [C]) sin ventana: no hay rango que barrer |
-| `separacion_secciones_relleno_m` | [N->] | [N→] por analogia con EG-2013 102.03 d.: su valor lo fija la norma y no se barre; y el juego no lo lee (el relleno 502.A se detiene antes sin 'relleno_estructuras_sobre_clave_m', lo mide `tests/test_relleno_geometria_real.py`) |
+| `separacion_secciones_relleno_m` | [N->] | [N→] por analogia con EG-2013 102.03 d.: su valor lo fija la norma y no se barre; y solo mueve el metrado del relleno 502.A (M12, paso 11.9), que el anexo no compara |
 | `sobreelevacion_admisible_remanso_m` | [A] | sin valor de archivo y el juego no lo declara: no hay valor efectivo desde el que barrer; y el juego no lo lee (metodo de V5 sin perfil de remanso) |
 | `fila_phi_estabilidad_global` | [A] | sin valor de archivo y el juego no lo declara: no hay valor efectivo desde el que barrer; y el juego no lo lee (sin FS de E4/E5 declarado) |
 | `coeficientes_desborde_plataforma` | [C] | la Figura 3.11 del HDS-5 digitalizada (curvas por superficie); valor de una fuente ([N→] o [C]) sin ventana: no hay rango que barrer; y el juego no lo lee (umbral sin desborde) |
