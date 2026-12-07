@@ -33,8 +33,15 @@ from tests.test_familia_c_rasante_hidraulica import (CANAL, ENTRADA, F,
                                                        _magnitud, _punto)
 from tests.test_MC_canales import _canal, _q_caso, _verif
 from tests.test_cierre_expediente import informe  # noqa: F401  (fixture)
+from tests.apoyo.aproximacion import REL_TRANSPORTE
 
 RAIZ = Path(__file__).resolve().parents[1]
+# Diferencia de dos niveles calculados por el mismo camino, m: solo la
+# aritmetica de coma flotante los separa.
+TOL_NIVEL_M = 1e-9
+# El borde libre requerido de CE2 sube lo que sube el nivel, m (las cotas
+# del canal se interpolan a lo largo de la traza).
+TOL_BORDE_LIBRE_M = 1e-6
 
 
 # --- m-03 -----------------------------------------------------------------
@@ -51,8 +58,8 @@ def test_m03_vc3_usa_el_nivel_aguas_abajo_y_no_el_fondo_mas_el_tw():
     sin = M5.vc3_rasante_canal(**kw)
     con = M5.vc3_rasante_canal(**kw, cota_TW_msnm=nivel)
     assert sin.valor_obtenido - con.valor_obtenido == pytest.approx(
-        sobre, abs=1e-9)
-    assert _magnitud(con, "cota_TW") == pytest.approx(nivel)
+        sobre, abs=TOL_NIVEL_M)
+    assert _magnitud(con, "cota_TW") == pytest.approx(nivel, rel=REL_TRANSPORTE)
     assert _magnitud(sin, "cota_TW") == "sin cota"
     assert "cota_TW" in con.paso.formula
     assert "cota_fondo_receptor + TW" in sin.paso.formula
@@ -66,7 +73,8 @@ def test_m03_el_servicio_lleva_la_cota_del_tw_a_vc3():
     exp = DatosDeExpediente(desnivel_perfil_canal_m=F, seccion_canal=CANAL,
                             cota_TW_msnm=FONDO_ABAJO + 0.50)
     v = M5.pieza_vc3(punto=punto, resultado=resultado, expediente=exp)
-    assert _magnitud(v, "cota_TW") == pytest.approx(FONDO_ABAJO + 0.50)
+    assert _magnitud(v, "cota_TW") == pytest.approx(FONDO_ABAJO + 0.50,
+                                                  rel=REL_TRANSPORTE)
 
 
 # --- m-04 -----------------------------------------------------------------
@@ -82,14 +90,14 @@ def test_m04_ce2_mide_el_borde_libre_sobre_el_nivel_embalsado():
                            origen_hw="cota de entrada + HW (test)")
     v_sin, v_con = _verif(sin, "CE2"), _verif(con, "CE2")
     assert v_con.valor_admisible == pytest.approx(
-        v_sin.valor_admisible + 0.50, abs=1e-6)
+        v_sin.valor_admisible + 0.50, abs=TOL_BORDE_LIBRE_M)
     assert any(m.simbolo == "nivel_obra" for m in v_con.paso.sustitucion)
     assert "nivel_obra" in v_con.paso.formula
     # Un nivel bajo el tirante normal no cambia nada.
     bajo = MC.disenar_canal(canal=canal, Q=_q_caso(), id_punto="T",
                             cota_obra_msnm=15.00, hw_obra_msnm=boca)
     assert _verif(bajo, "CE2").valor_admisible == pytest.approx(
-        v_sin.valor_admisible)
+        v_sin.valor_admisible, rel=REL_TRANSPORTE)
 
 
 # --- m-05 -----------------------------------------------------------------

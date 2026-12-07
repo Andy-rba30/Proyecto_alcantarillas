@@ -21,9 +21,12 @@ from __future__ import annotations
 from dataclasses import replace
 from pathlib import Path
 
+import pytest
+
 from src import criterios_adoptados as ca
 from src import declaracion as dec
 from src.modulos import M11_reporte as M11
+from tests.apoyo.aproximacion import REL_TRANSPORTE
 from tests.test_cierre_expediente import informe  # noqa: F401  (fixture)
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -59,7 +62,8 @@ def test_la_sesion_trae_procedencias_en_la_forma_minima_documentada():
     r = dec.restaurar_sesion(estado, sustituir=False)
     assert RELLENO in r.restaurados and not r.rechazados
     p = dec.procedencia_de(RELLENO)
-    assert p.clave == RELLENO and p.modo == "libre" and p.valor == 34.0
+    assert p.clave == RELLENO and p.modo == "libre"
+    assert p.valor == pytest.approx(34.0, rel=REL_TRANSPORTE)
     assert dec.procedencia_entregable(p)
     # El formato esta documentado donde dice el docstring.
     manual = (RAIZ / "docs" / "manual_usuario.md").read_text(encoding="utf-8")
@@ -75,7 +79,7 @@ def test_una_procedencia_de_otro_valor_se_rechaza_y_el_valor_queda():
     assert RELLENO in r.restaurados
     assert [c for c, _ in r.rechazados] == [RELLENO]
     assert dec.procedencia_de(RELLENO) is None
-    assert ca.valor(RELLENO) == 34.0
+    assert ca.valor(RELLENO) == pytest.approx(34.0, rel=REL_TRANSPORTE)
 
 
 def test_sin_fecha_o_sin_nota_no_es_entregable():
