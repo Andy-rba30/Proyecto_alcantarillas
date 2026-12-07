@@ -21250,11 +21250,17 @@ AASHTO_C10_5_2_2_1_LOSA_APROXIMACION = _cita(
           "asentamiento que tiene que cubrir."),
 )
 
-AASHTO_C5_12_2_1_CORTANTE = _cita(
-    id="AASHTO_LRFD_9.C5.12.2.1#CORTANTE",
+# --- aud2 m-09 (EG-08 de la auditoria de la memoria, 07/12) --- Se citaba
+# como el comentario de 5.12.2.1; el parrafo esta en el CUERPO del articulo
+# (columna izquierda de la pag. 5-205, PDF 564, debajo de «Cast-in-place,
+# longitudinally reinforced slabs...»: medido con las coordenadas de las
+# palabras, x = 86 a 276 pt, la columna del articulo). El caracter no
+# cambia: «may be considered» es un permiso.
+AASHTO_5_12_2_1_CORTANTE = _cita(
+    id="AASHTO_LRFD_9.5.12.2.1#CORTANTE",
     fuente_id="AASHTO_LRFD_9",
-    numeral="C5.12.2.1",
-    titulo_numeral="C5.12.2.1",
+    numeral="5.12.2.1",
+    titulo_numeral="5.12.2.1—Cast-in-Place Solid Slab Superstructures",
     pagina_impresa="5-205",
     pagina_pdf=564,
     texto_literal=Verbatim(
@@ -21264,8 +21270,9 @@ AASHTO_C5_12_2_1_CORTANTE = _cita(
         pagina_pdf=564),
     caracter=Caracter.PERMISO,
     sesion=LA,
-    nota=("Comentario de 5.12.2.1 (Cast-in-Place Solid Slab "
-          "Superstructures). La losa de aproximacion es una losa maciza "
+    nota=("Cuerpo de 5.12.2.1 (Cast-in-Place Solid Slab "
+          "Superstructures), no su comentario. La losa de aproximacion es "
+          "una losa maciza "
           "vaciada en sitio, armada en la direccion del trafico y calculada "
           "por momento con las franjas de 4.6.2.3: el permiso la alcanza. "
           "Tomarlo es la eleccion 'cortante_losa_aproximacion' [A]; con "
@@ -21290,7 +21297,7 @@ AASHTO_5_12_7_3_SOMERO = _cita(
     nota=("La viga de borde es la franja del borde de la losa superior del "
           "marco con menos de 2.0 ft: su cortante es el de 5.7 (el del "
           "armado, `M9.diseno_flexion_corte`), sin la Eq. 5.12.7.3-1 ni el "
-          "permiso de C5.12.2.1, que es de las losas de 4.6.2.3. La accion en "
+          "permiso de 5.12.2.1, que es de las losas de 4.6.2.3. La accion en "
           "dos direcciones de 5.12.8.6 bajo la rueda no se verifica (limite "
           "declarado de M8b, como en el portico)."),
 )

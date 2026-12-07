@@ -5661,7 +5661,7 @@ LOSA_APROXIMACION_CORTANTE = _fundamento(
         "cortante por metro que la losa real reparte; por eso la norma "
         "permite dar el cortante por cumplido en esas losas."),
     verbo=Verbo.PERMITE,
-    citas=("AASHTO_LRFD_9.C5.12.2.1#CORTANTE",),
+    citas=("AASHTO_LRFD_9.5.12.2.1#CORTANTE",),
     que_pasa_si_no_se_hace=(
         "La losa de aproximacion se engrosaria por un cortante de franja que "
         "la losa real no tiene, o se declararia que no cumple con cualquier "

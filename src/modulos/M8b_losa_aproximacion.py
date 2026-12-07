@@ -18,7 +18,7 @@ Este modulo las DIMENSIONA (Fase 8, a expediente):
      (`M9.diseno_flexion_corte`, A1 a A6) y se adopta el primer espesor de
      'espesor_losa_aproximacion' [A] con el que cumple; con
      'cortante_losa_aproximacion' [A] = satisfactorio_por_momento se toma el
-     permiso de C5.12.2.1 (la losa calculada por momento con 4.6.2.3 se da
+     permiso de 5.12.2.1 (la losa calculada por momento con 4.6.2.3 se da
      por satisfactoria a cortante) y A2 informa sin decidir; el fondo lleva la
      distribucion de 9.7.3.2 y la cara superior el minimo de 5.10.6; los dos
      apoyos se reportan (reaccion sobre la pared y presion en el relleno) y
@@ -381,7 +381,7 @@ def espesores_a_probar(tope_m: Optional[float] = None) -> Tuple[float, ...]:
 
 def lectura_del_cortante(id_punto: Optional[str] = None) -> str:
     """'cortante_losa_aproximacion' [A]: si A2 decide el espesor
-    (`CORTANTE_5_7`) o, con el permiso de C5.12.2.1, solo informa."""
+    (`CORTANTE_5_7`) o, con el permiso de 5.12.2.1, solo informa."""
     v = ca.valor(CRITERIO_CORTANTE)
     if v not in LECTURAS_DEL_CORTANTE:
         raise DatoInvalidoError(CRITERIO_CORTANTE, valor=v, id_punto=id_punto,
@@ -562,7 +562,8 @@ def disenar_losa_aproximacion(*, punto, relleno_m: float, t_pared_m: float
                if not (lectura_v == CORTANTE_POR_MOMENTO and _es_a2(v))):
             break
     t, h_pav, w_dc, w_dw, M_u, V_u, M_s, V_dc, V_dw, armado = elegido
-    armado, p_cortante = _cortante_de_la_losa(armado, lectura_v)
+    armado, p_cortante = _cortante_de_la_losa(armado, lectura_v,
+                                              franja_borde_m=ll["b_e"])
     cumple_armado = all(v.cumple for v in armado.verificaciones)
     distribucion, temperatura, p_reparto = _reparto_de_la_losa(
         M9, armado=armado, t=t, L=L, longitud=longitud, ancho=W)
@@ -610,10 +611,15 @@ def disenar_losa_aproximacion(*, punto, relleno_m: float, t_pared_m: float
     return losa, pasos, verificaciones, tuple(avisos)
 
 
-def _cortante_de_la_losa(armado, lectura: str):
+def _cortante_de_la_losa(armado, lectura: str,
+                         franja_borde_m: Optional[float] = None):
     """
+    --- aud2 m-09 --- `franja_borde_m` es el b_e de la franja del borde
+    (4.6.2.1.4b) con que se calculo la losa: la nota dice que el cortante de
+    esa franja concentra una linea de ruedas, y el paso imprime el ancho.
+
     El cortante de la losa de aproximacion con 'cortante_losa_aproximacion'
-    [A]. Con el permiso de C5.12.2.1 un A2 que no cumple pasa a INDICADOR
+    [A]. Con el permiso de 5.12.2.1 un A2 que no cumple pasa a INDICADOR
     (informa y no decide); con `CORTANTE_5_7` queda como lo dio el armado.
     Devuelve (armado, paso F8.LA_CORTANTE).
     """
@@ -626,7 +632,7 @@ def _cortante_de_la_losa(armado, lectura: str):
             tipo=TipoDeVeredicto.INDICADOR, margen=ver.margen,
             unidad=ver.unidad,
             explicacion=(ver.explicacion + f". Con '{CRITERIO_CORTANTE}' = "
-                         f"{CORTANTE_POR_MOMENTO} (C5.12.2.1, paso "
+                         f"{CORTANTE_POR_MOMENTO} (5.12.2.1, paso "
                          f"{CODIGO_PASO_LOSA_CORTANTE}) esta fila NO decide: "
                          "informa y no detiene el punto")))
         nuevo = replace(a2, cumple=True, estado=None, paso=p_a2)
@@ -640,15 +646,19 @@ def _cortante_de_la_losa(armado, lectura: str):
         "F8.LOSA_APROX_CORTANTE", codigo=CODIGO_PASO_LOSA_CORTANTE,
         que=("Losa de aproximacion: cortante de la losa calculada por "
              "momento con las franjas de 4.6.2.3"),
-        formula=("C5.12.2.1: losa calculada por momento con 4.6.2.3 => "
+        formula=("5.12.2.1: losa calculada por momento con 4.6.2.3 => "
                  "satisfactoria a cortante; A2 (5.7): V_u <= phi V_n"),
-        formula_cita_id="AASHTO_LRFD_9.C5.12.2.1#CORTANTE",
+        formula_cita_id="AASHTO_LRFD_9.5.12.2.1#CORTANTE",
         sustitucion=(
             Magnitud("eleccion", lectura, "", f"'{CRITERIO_CORTANTE}' [A]"),
             Magnitud("V_u", V_u, "kN/m", "el de la franja que gobierna, en "
                      "el apoyo", cifras=CIFRAS_MAGNITUD),
             Magnitud("V_r", V_r, "kN/m", "phi V_n de 5.7 sin refuerzo "
-                     "transversal (A2)", cifras=CIFRAS_MAGNITUD)),
+                     "transversal (A2)", cifras=CIFRAS_MAGNITUD))
+        + ((Magnitud("b_e", franja_borde_m, "m", "franja del borde "
+                     "(4.6.2.1.4b) con que se calculo la losa: lleva una "
+                     "linea de ruedas", cifras=CIFRAS_MAGNITUD),)
+           if franja_borde_m is not None else ()),
         resultado=Magnitud("V_u / V_r", V_u / V_r, "", "aprovechamiento a "
                            "cortante de 5.7", cifras=CIFRAS_MAGNITUD),
         veredicto=Veredicto(
@@ -658,7 +668,7 @@ def _cortante_de_la_losa(armado, lectura: str):
         nota_del_proyecto=(
             "La losa de aproximacion es una losa maciza vaciada en sitio, "
             "armada en la direccion del trafico y calculada por momento con "
-            "las franjas de 4.6.2.3: el caso de C5.12.2.1. El cortante de la "
+            "las franjas de 4.6.2.3: el caso de 5.12.2.1. El cortante de la "
             "franja del borde concentra una linea de ruedas en menos de "
             "0.9 m y la losa real lo reparte en las dos direcciones."))
     return armado, p
