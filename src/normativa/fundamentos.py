@@ -5143,6 +5143,184 @@ METRADO_ACERO = _fundamento(
         "armado que el calculo dio."),
 )
 
+# ===========================================================================
+# --- canales excavados (MC_canales) --- el canal de entrada y el de salida
+# de la obra: tirantes, revestimiento y velocidad, borde libre, talud,
+# empalme con la boca, nivel aguas abajo, llegada a la entrada y metrado. Son
+# de la Fase 7 (la compatibilidad de la obra con el terreno y el cauce, donde
+# ya vive VC2, el empalme de un paso de canal); el metrado, de la 11.
+# ===========================================================================
+
+CANAL_TIRANTES = _fundamento(
+    id="F7K.TIRANTES",
+    fase=F7,
+    que_paso=("Canal excavado de entrada o de salida: tirante normal por "
+              "Manning y tirante critico con el caudal de diseño de la obra, "
+              "velocidad y regimen"),
+    por_que=(
+        "El Manual pide acondicionar el cauce a la entrada y a la salida de "
+        "la alcantarilla con obras de encauzamiento cuando la ubicacion lo "
+        "exige, y la zanja de drenaje es el canal que lleva el agua del pie "
+        "del terraplen a la descarga. Ese canal se dimensiona como cualquier "
+        "canal abierto: el tirante normal sale de la ecuacion de Manning con "
+        "el n de la tabla de rugosidades de las cunetas, y el critico de la "
+        "condicion de energia minima. La comparacion de los dos dice si el "
+        "canal es de pendiente suave o fuerte, que es lo que decide como "
+        "entrega el agua a la obra o la recibe de ella."),
+    verbo=Verbo.DEFINE,
+    citas=("MC_HHD.4.1.2.1a#MANNING", "MC_HHD.4.1.2.1#T32",
+           "HDS5_3ED.A.3.1#CRITICO", "MC_HHD.4.1.1.3.2", "MC_HHD.4.1.2.3"),
+    que_pasa_si_no_se_hace=(
+        "El canal que une la boca con el terreno quedaria sin seccion "
+        "hidraulica: ni su velocidad ni su borde libre ni el nivel que impone "
+        "a la obra tendrian de donde salir."),
+)
+
+CANAL_VELOCIDAD = _fundamento(
+    id="F7K.VELOCIDAD",
+    fase=F7,
+    que_paso=("Canal excavado: revestimiento y velocidad frente a la "
+              "admisible del terreno (Tabla Nº 11) o del concreto (Tabla Nº "
+              "33)"),
+    por_que=(
+        "Un canal sin revestir resiste mientras la velocidad no pase de la "
+        "maxima admisible de su terreno; el Manual la tabula para los canales "
+        "no revestidos y manda revestir la cuneta cuando la corriente la "
+        "supera, y revestir la zanja de coronacion cuando la pendiente pasa "
+        "del 2 %. El canal excavado de la obra es un canal de esa misma "
+        "clase y se le aplican las dos reglas por analogia; revestido, se "
+        "calcula con el n del concreto y se contrasta con la velocidad limite "
+        "del concreto."),
+    verbo=Verbo.OBLIGA,
+    citas=("MC_HHD.4.1.1.3.6#T11", "MC_HHD.4.1.2.1#T33", "MC_HHD.4.1.2.1e",
+           "MC_HHD.4.1.2.2#RECUBRIMIENTO", "MC_HHD.4.1.2.1#T32"),
+    que_pasa_si_no_se_hace=(
+        "El canal se excavaria en un terreno que la corriente erosiona, y la "
+        "erosion llegaria a la boca de la obra."),
+)
+
+CANAL_BORDE_LIBRE = _fundamento(
+    id="F7K.BORDE_LIBRE",
+    fase=F7,
+    que_paso=("Canal excavado: el terreno contiene el tirante normal mas el "
+              "borde libre desde la boca hasta el empalme con el terreno"),
+    por_que=(
+        "Un canal excavado contiene el agua con el terreno que lo rodea, y "
+        "la seccion se diseña con una holgura sobre el nivel de diseño. El "
+        "Manual no fija esa holgura para un canal (sus dos borde libre son "
+        "de la alcantarilla y del baden), de modo que se toma la de la zanja "
+        "al pie de la via de una fuente tecnica reconocida, que admite menos "
+        "en terreno plano si la profundidad basta para evacuar el agua. Por "
+        "eso la comprobacion avisa y no detiene."),
+    verbo=Verbo.OBLIGA,
+    citas=("WSDOT_HM.5-5#BORDE_LIBRE", "MC_HHD.4.1.1.4.1e#RANGO"),
+    que_pasa_si_no_se_hace=(
+        "El agua del canal podria salir al terreno natural antes de llegar a "
+        "la obra o al receptor, sin que nadie lo hubiera visto en el "
+        "diseño."),
+)
+
+CANAL_TALUD = _fundamento(
+    id="F7K.TALUD",
+    fase=F7,
+    que_paso=("Canal excavado: talud de corte frente al valor referencial de "
+              "la Tabla 304.10 del DG-2018 para su material y su altura"),
+    por_que=(
+        "Los taludes de corte dependen del terreno y los fija el estudio de "
+        "suelos; mientras ese estudio no existe para el canal, la norma de "
+        "diseño geometrico da valores referenciales por material y por "
+        "altura de corte, y marca donde hacen falta banquetas o un estudio "
+        "de estabilidad. El canal es un corte y se contrasta con esa tabla "
+        "por analogia."),
+    verbo=Verbo.DEFINE,
+    citas=("DG2018.304.10#T304_10", "DG2018.304.10"),
+    que_pasa_si_no_se_hace=(
+        "Se excavaria un canal con un talud que su terreno no sostiene, y el "
+        "derrumbe lo cegaria."),
+)
+
+CANAL_EMPALME = _fundamento(
+    id="F7K.EMPALME",
+    fase=F7,
+    que_paso=("Canal excavado: su fondo en la boca frente a la cota de "
+              "fondo de la obra en ese extremo"),
+    por_que=(
+        "El canal y la obra son una sola linea de flujo: el fondo del canal "
+        "en la boca tiene que ser el de la obra, con la misma tolerancia con "
+        "que se controla el empalme de un paso de canal (VC2). Si no "
+        "empalman, el canal y la obra se contradicen y uno de los dos esta "
+        "mal declarado."),
+    verbo=Verbo.OBLIGA,
+    citas=("EG2013.503.11g#COTAS", "MC_HHD.4.1.1.3.2"),
+    que_pasa_si_no_se_hace=(
+        "La obra podria quedar con un escalon contra su canal, o el canal "
+        "con una contrapendiente en la boca, sin aviso."),
+)
+
+CANAL_NIVEL_SALIDA = _fundamento(
+    id="F7K.NIVEL_SALIDA",
+    fase=F7,
+    que_paso=("Canal de salida: el nivel del agua que impone en la boca de "
+              "salida frente al TW con que se diseño la obra"),
+    por_que=(
+        "El control de salida de la obra se calcula con el nivel del agua "
+        "aguas abajo. Si la obra entrega a un canal excavado, ese nivel es "
+        "el del canal: su tirante normal si es de pendiente suave (o el "
+        "nivel del receptor, si queda mas alto) y el critico si es de "
+        "pendiente fuerte. Un TW de diseño por debajo de ese nivel supone "
+        "menos agua de la que habra; por encima, queda del lado seguro para "
+        "la carga a la entrada y no para la velocidad de salida."),
+    verbo=Verbo.OBLIGA,
+    citas=("EG2013.503.11g#COTAS", "MC_HHD.4.1.1.3.2"),
+    que_pasa_si_no_se_hace=(
+        "El TW de la obra y el canal que la descarga podrian decir dos "
+        "niveles distintos del agua en el mismo punto."),
+)
+
+CANAL_LLEGADA = _fundamento(
+    id="F7K.LLEGADA",
+    fase=F7,
+    que_paso=("Canal de entrada: el regimen con que el agua llega a la boca "
+              "y la profundidad de la entrada bajo el terreno"),
+    por_que=(
+        "A caudal de diseño el agua se embalsa en la entrada y acelera solo "
+        "en una distancia corta; con caudales menores el embalse baja y la "
+        "velocidad sube, sobre todo en canales de pendiente fuerte. Un canal "
+        "de entrada supercritico forma el embalse con un resalto dentro de "
+        "el, y una entrada deprimida mas de lo usual puede degradar el cauce "
+        "aguas arriba si no se protege. Las dos cosas se avisan."),
+    verbo=Verbo.DEFINE,
+    citas=("HEC14.2.1.1#APROXIMACION", "HDS5_3ED.A.3.1#CRITICO",
+           "HEC14.2.1.2#DEPRIMIDA"),
+    que_pasa_si_no_se_hace=(
+        "El canal de entrada podria erosionarse hasta la boca con los "
+        "caudales menores, o degradarse aguas arriba, sin que la memoria lo "
+        "hubiera dicho."),
+)
+
+METRADO_CANAL = _fundamento(
+    id="F11.CANAL",
+    fase=F11,
+    que_paso=("Metrado del canal excavado de entrada o de salida: volumen de "
+              "corte, su disposicion en el DME y, si va revestido, la "
+              "longitud de canal revestido"),
+    por_que=(
+        "El canal es una obra de encauzamiento: profundiza el cauce para el "
+        "funcionamiento de la obra de drenaje, y su corte se mide por metro "
+        "cubico, geometricamente, segun los perfiles del proyecto. El "
+        "material que no se reutiliza va a un deposito de material "
+        "excedente, que se mide por el volumen depositado. El canal revestido "
+        "se mide como una cuneta revestida, por metro lineal, con el espesor "
+        "de revestimiento que el Manual recomienda."),
+    verbo=Verbo.OBLIGA,
+    citas=("EG2013.208.01", "EG2013.208.09", "EG2013.208.05",
+           "EG2013.209.04", "EG2013.510.09", "MC_HHD.4.1.2.1e"),
+    que_pasa_si_no_se_hace=(
+        "El canal se excavaria sin partida que lo pague, y el presupuesto de "
+        "la obra quedaria corto en el movimiento de tierras."),
+)
+
+
 METRADO_ENROCADO = _fundamento(
     id="F11.ENROCADO",
     fase=F11,

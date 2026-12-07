@@ -7041,3 +7041,72 @@ ZONA_SISMICA_LICUEFACCION_A_CONSIDERAR = 2
 # 50.0 ft convertidos con el factor exacto; el imperial no entra al calculo.
 PROF_NF_LICUEFACCION_PIE = 50.0
 PROF_NF_LICUEFACCION_SI = PROF_NF_LICUEFACCION_PIE * PIE_EN_METROS   # m
+
+
+# ===========================================================================
+# --- canales excavados (Fase 7-bis, MC_canales) --- los canales de entrada y
+# de salida de la obra
+# ===========================================================================
+# Lo que MC_canales lee ademas de las Tablas Nº 11, 32 y 33 (ya derivadas del
+# registro, arriba). Cada valor dice su pagina; las transcripciones literales
+# estan en `normativa/citas.py` (bloque «canales excavados»).
+
+# ---- [N] Pendiente sobre la que la zanja de coronacion se recubre -----------
+# MC-HHD, num. 4.1.2.2 «Cunetas o zanjas de coronación», pag. impresa 181 (PDF
+# 184; cita MC_HHD.4.1.2.2#RECUBRIMIENTO): «Si la pendiente es mayor que 2%,
+# es necesario que el canal tenga recubrimiento de concreto simple o
+# enrocado». El canal excavado de la obra lo toma por ANALOGIA (lo declara el
+# paso CE1/CS1).
+PENDIENTE_MAX_ZANJA_SIN_RECUBRIMIENTO = 0.02        # m/m (2 %)
+
+# ---- [N] Espesor del revestimiento de concreto de la cuneta -----------------
+# MC-HHD, num. 4.1.2.1 e), pag. impresa 180 (PDF 183; cita MC_HHD.4.1.2.1e):
+# «Se recomienda un revestimiento de concreto f´c = 175 kg/cm2 y espesor de
+# 0.075m.» El f'c no entra en ningun calculo (175 kg/cm2 = 17.2 MPa: solo se
+# imprime en el metrado); el espesor fija el sobrecorte de la excavacion y el
+# volumen de concreto del canal revestido.
+ESPESOR_REVESTIMIENTO_CUNETA_M = 0.075              # m
+
+# ---- [N] Tabla 304.10 del DG-2018: valores referenciales del talud de corte -
+# DG-2018, num. 304.10, pag. impresa 204 (PDF 205; cita DG2018.304.10#T304_10),
+# leida por texto y por imagen. (Relacion H:V); aqui como z = H/V. Por
+# material de corte, las filas por ALTURA DE CORTE: (tope de la fila en m,
+# (z del extremo empinado, z del extremo tendido)); el tope None es la ultima
+# fila (> 10 m); el intervalo None es la celda «*»: «(*) Requerimiento de
+# banquetas y/o estudio de estabilidad». Una celda de un solo valor repite el
+# valor en los dos extremos. Que extremo de un intervalo rige es el criterio
+# 'lectura_talud_referencial_corte' [A].
+ALTURAS_CORTE_T304_10_M = (5.0, 10.0)               # m: «<5 m», «5–10 m», «>10 m»
+_H5, _H10 = ALTURAS_CORTE_T304_10_M
+TALUD_CORTE_REFERENCIAL_DG2018 = {
+    "roca_fija": ((_H5, (1 / 10, 1 / 10)), (_H10, (1 / 10, 1 / 10)),
+                  (None, (1 / 8, 1 / 8))),
+    "roca_suelta": ((_H5, (1 / 6, 1 / 4)), (_H10, (1 / 4, 1 / 2)),
+                    (None, (1 / 2, 1 / 2))),
+    "grava": ((_H5, (1 / 3, 1.0)), (_H10, (1.0, 1.0)), (None, None)),
+    "limo_arcilloso_o_arcilla": ((_H5, (1.0, 1.0)), (_H10, (1.0, 1.0)),
+                                 (None, None)),
+    "arenas": ((_H5, (2.0, 2.0)), (_H10, None), (None, None)),
+}
+TALUD_CORTE_T304_10_ROTULO = {
+    "roca_fija": "Roca fija", "roca_suelta": "Roca suelta",
+    "grava": "Grava", "limo_arcilloso_o_arcilla": "Limo arcilloso o arcilla",
+    "arenas": "Arenas"}
+
+# ---- [C] Depresion usual de una entrada deprimida (HEC-14) -------------------
+# HEC-14 3a ed., num. 2.1.2 «Depressed Inlets», pag. impresa 2-1 (PDF 28; cita
+# HEC14.2.1.2#DEPRIMIDA): «Culvert invert depressions of 0.30 or 0.61 m (1 to
+# 2 ft) are usually adequate to obtain minimum cover», y antes: «the
+# depression may result in progressive degradation of the upstream channel
+# unless resistant natural materials or channel protection is provided». La
+# fuente imprime el SI; el mayor de los dos es el tope de lo «usual». Solo
+# AVISA (MC_canales): no es un limite.
+DEPRESION_ENTRADA_USUAL_HEC14_M = 0.61              # m (2 ft)
+
+# ---- [N] Partidas del EG-2013 del canal excavado ------------------------------
+# 208.11 (pag. impresa 224, PDF 232), 209.05 (pag. impresa 231, PDF 239) y
+# 510.10 (pag. impresa 1006, PDF 1014): texto literal de la partida y unidad.
+PARTIDA_ENCAUZAMIENTO_EG2013 = ("208.A", "Obras de encauzamiento de ríos y "
+                                         "quebradas")
+PARTIDA_DME_EG2013 = ("209.A", "Depósito de Materiales Excedentes (DME)")
+PARTIDA_CUNETA_REVESTIDA_EG2013 = ("510.A", "Cunetas revestidas en concreto")
