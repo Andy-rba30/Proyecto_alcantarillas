@@ -412,6 +412,10 @@ def test_h3_el_dentellon_de_salida_de_a01_baja_desde_el_receptor(a01):
     assert a01.cabezal.salida.cota_desplante == pytest.approx(40.50, rel=REL)
 
 
+# Media unidad de la tercera cifra: la cota del docstring, redondeada.
+ABS_TRES_CIFRAS = 0.0005
+
+
 def test_m07_la_cara_superior_de_la_losa_queda_en_la_solera(a01):
     """
     --- segunda auditoria Fable (M-07) --- La losa de entrega pone su cara
@@ -427,9 +431,11 @@ def test_m07_la_cara_superior_de_la_losa_queda_en_la_solera(a01):
         g.cota_entrada.valor, rel=REL)
     lo = a01.cabezal.salida.losa
     assert lo.cota_cara_superior == pytest.approx(g.cota_salida, rel=REL)
-    assert lo.cota_cara_superior == pytest.approx(41.987, abs=0.0005)
+    # la solera de A-01 a la salida, con las tres cifras del docstring
+    assert lo.cota_cara_superior == pytest.approx(41.987,
+                                                  abs=ABS_TRES_CIFRAS)
     d_c, h_bajo, h_exc = M12.cortes_de_la_losa(lo)
-    assert d_c == pytest.approx(0.0, abs=1e-9)
+    assert d_c == pytest.approx(0.0, abs=ABS_CERO)    # max(0, ...)
     assert h_bajo == pytest.approx(g.cota_salida - 0.30 - 40.50, rel=REL)
     assert h_exc == pytest.approx(0.80, rel=REL)
 

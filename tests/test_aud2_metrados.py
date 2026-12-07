@@ -26,11 +26,14 @@ from src.modelos import (FormaSeccion, MetradoDelPunto, PARTIDA_DEL_EG2013,
                          PARTIDA_ESPECIAL, SeccionRectangular, TipoMaterial)
 from src.modulos import M12_metrados as M12
 from src.modulos.M9_cabezal import TIPO_GRAVEDAD
+from tests.apoyo.aproximacion import REL_TRANSPORTE
 from tests.apoyo.criterios import declarados
 from tests.test_M12_metrados import _cabezal
 
 FC_SESION = 35.0           # el f'c del cabezal y del portico de la corrida
 SIN_FC = "el armado no se evaluo"
+# Sumar en otro orden los mismos kilos: el redondeo de la suma flotante.
+REL_SUMA = 1e-12
 
 
 # ===========================================================================
@@ -89,7 +92,8 @@ def test_el_marco_se_clasifica_con_el_fc_del_portico():
     clase_c = _marco(28.0)
     assert clase_c.descripcion == "Concreto Estructural (Clase C)"
     assert clase_c.avisos == ()
-    assert clase_c.cantidad == pytest.approx(especial.cantidad)
+    assert clase_c.cantidad == pytest.approx(especial.cantidad,
+                                             rel=REL_TRANSPORTE)
 
 
 def test_el_marco_sin_portico_armado_dice_ese_motivo():
@@ -131,7 +135,7 @@ def test_los_cabezales_sin_armado_dicen_que_no_se_evaluo():
 def test_el_acero_del_portico_y_el_de_los_cabezales_suman_en_una_fila():
     from tests.test_ve7_lote_b_portico import _portico_cerrado
     d, declarado = _portico_cerrado()
-    assert d.fy_mpa == pytest.approx(420.0)
+    assert d.fy_mpa == pytest.approx(420.0, rel=REL_TRANSPORTE)
     with declarados(dict(declarado, incremento_acero_por_despiece=0.10)):
         (portico,) = M12.renglones_acero_portico(
             portico=d, cabezal=SimpleNamespace(longitud_metrado=10.0,
@@ -143,4 +147,5 @@ def test_el_acero_del_portico_y_el_de_los_cabezales_suman_en_una_fila():
         if t.partida == "504.A"]
     (fila,) = totales
     assert fila.cantidad == pytest.approx(
-        portico.cantidad + sum(r.cantidad for r in cabezales))
+        portico.cantidad + sum(r.cantidad for r in cabezales),
+        rel=REL_SUMA)
