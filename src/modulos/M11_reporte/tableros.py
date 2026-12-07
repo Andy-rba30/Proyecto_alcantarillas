@@ -216,11 +216,14 @@ _PREFIJOS_DE_CERRADA = ("cerrad", "verificado")
 _RE_ANIO = re.compile(r"\b(?:19|20)\d\d\b")
 
 
+# Las vocales con tilde de las celdas de la hoja, sin `unicodedata` (M11 no
+# lo importa: PC-21, `tests/test_ext10_multiobra.py`).
+_SIN_TILDES = str.maketrans("áéíóúüÁÉÍÓÚÜ", "aeiouuAEIOUU")
+
+
 def _normal(texto: str) -> str:
     """Minusculas y sin tildes, para comparar celdas de la hoja."""
-    import unicodedata
-    plano = unicodedata.normalize("NFKD", _md_texto(texto))
-    return plano.encode("ascii", "ignore").decode("ascii").lower().strip()
+    return _md_texto(texto).translate(_SIN_TILDES).lower().strip()
 
 
 @dataclass(frozen=True)
@@ -353,11 +356,13 @@ def _serie_con_los_anios_fen(informe: Any, celdas: Tuple[str, ...]):
 # cerro la hoja) quedan abiertas tal como la hoja las publica.
 CONCILIADORES = {
     "2.1": _sin_material("hdpe", "HDPE"),
-    "2.2": _por_criterio("Mw_licuefaccion"),
     "3.1": _tw_y_familia_c,
     "3.2": _serie_con_los_anios_fen,
-    "3.4": _por_criterio("exposicion_quimica_ems"),
     "3.5": _sin_material("tmc", "TMC"),
+    # Las que resuelve un criterio: la lista es de `responsable` (ver alli
+    # por que no se escriben las claves en M11).
+    **{item: _por_criterio(clave) for item, clave
+       in _responsable.CRITERIO_QUE_RESUELVE_LA_FILA.items()},
 }
 
 

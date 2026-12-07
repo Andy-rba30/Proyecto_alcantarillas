@@ -307,6 +307,7 @@ from src.modulos.M11_reporte.tableros import (
     CONCILIADORES,
     _PREFIJOS_DE_CERRADA,
     _RE_ANIO,
+    _SIN_TILDES,
     _normal,
     _contexto,
     _por_criterio,
