@@ -260,6 +260,7 @@ from src.modulos.M9_cabezal import (CONDICIONES_DE_ESTABILIDAD,
                                     incorporar_peralte,
                                     integrar_estabilidad,
                                     condicionar_por_licuefaccion,
+                                    exigir_clase_de_exposicion,
                                     validar_estabilidad_global_declarada,
                                     validar_suelo_fundacion_del_punto)
 # --- VE-7 (ficha VE7-01) --- los aleros como muros en voladizo.
@@ -713,6 +714,9 @@ ETAPA_METRADO_CAMA = ("metrado de la cama del marco y del reemplazo bajo el "
 ETAPA_METRADO_REVESTIMIENTO = "metrado del revestimiento de la entrada"
 # --- VE-6 (dictamen Fable) --- el punto dimensionado que llega sin cabezal.
 ETAPA_METRADOS_SIN_CABEZAL = "metrados del punto (sin cabezal de la Fase 9)"
+# --- aud2 M-06 --- la etapa del bloqueo de la fila A6 «no decidida».
+ETAPA_CLASE_DE_EXPOSICION = ("clase de exposicion de la fisuracion (A6, "
+                             "AASHTO 5.6.7)")
 MENSAJE_METRADOS_SIN_CABEZAL = (
     "metrados no medidos: sin cabezal no hay longitud entre caras "
     "exteriores ni cimientos que medir")
@@ -6786,6 +6790,15 @@ def _correr_punto(punto: PuntoCritico, externos: DatosExternos,
                 # --- VE-6 --- la pasada de refinamiento del control de
                 # salida con la longitud entre cabezales (item 22).
                 _fase_9_refinamiento(informe, externos)
+            # --- aud2 M-06 --- una fila A6 que la clase de exposicion
+            # decidiria (portico, losas de aproximacion, cabezal, caja) y la
+            # clase sin valor: bloqueo por criterio pendiente, con el diseño
+            # final (las busquedas no se cortan a mitad).
+            _etapa(informe.bloqueos, FASE_ESTRUCTURAL,
+                   ETAPA_CLASE_DE_EXPOSICION,
+                   lambda: exigir_clase_de_exposicion(
+                       tuple(v for _f, v in informe.verificaciones()),
+                       informe.punto.id))
             # --- VE-5 met --- los metrados leen el cabezal: van detras. Lo
             # decide el dato que consulta tambien el pre-vuelo (VE-6).
             if not consumo_diferido(alcance, "M12_metrados"):

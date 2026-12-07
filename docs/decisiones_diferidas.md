@@ -6833,7 +6833,8 @@ fichas en su sitio y añadió T7C-11 a T7C-13.
   es `clase_exposicion_fisuracion_cabezal` [A] **sin valor de archivo**: declarada,
   decide y la barra propuesta la respeta; sin declarar, la propuesta respeta la Clase 1
   —la menos exigente, «an upper bound in regards to crack width» (C5.6.7)— y A6 imprime
-  las dos y sale INDICADOR «no decidida» cuando el espaciamiento solo cumple la 1. d_c es
+  las dos; si en el diseño final alguna fila solo cumple la 1, el punto se detiene con
+  `CriterioPendienteError` (`M9.exigir_clase_de_exposicion`, aud2 M-06). d_c es
   el recubrimiento real con que se arma (C5.6.7: «the actual concrete cover thickness
   should be used»); la alternativa de «2.0 in plus the bar radius» de la práctica no se
   toma. En A-01 con datos de prueba aplica solo en la pantalla de salida.

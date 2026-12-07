@@ -1319,10 +1319,12 @@ CRITERIOS: Dict[str, Criterio] = {
                       "de archivo. Sin declarar, el armado no se detiene: "
                       "la barra propuesta respeta la Clase 1, que "
                       "es la menos exigente y la que cualquier clase pide, y "
-                      "la fila A6 imprime los dos espaciamientos maximos y "
-                      "sale como INDICADOR «no decidida» cuando el propuesto "
-                      "solo cumple la Clase 1. Declarada, A6 decide y la "
-                      "propuesta la respeta",
+                      "la fila A6 imprime los dos espaciamientos maximos. "
+                      "Si alguna fila del diseño final cumple la Clase 1 y "
+                      "no la Clase 2, el punto se detiene con "
+                      "CriterioPendienteError sobre este criterio (aud2 "
+                      "M-06: hasta ahi salia como INDICADOR «no decidida»). "
+                      "Declarada, A6 decide y la propuesta la respeta",
         fuente="AASHTO LRFD 9a ed., 5.6.7 y C5.6.7, pags. impresas 5-55 y "
                "5-56 (PDF 414 y 415; citas AASHTO_LRFD_9.5.6.7#FISURACION, "
                "#GAMMA_E y AASHTO_LRFD_9.C5.6.7#CLASE_1): las dos clases, no "

@@ -1036,6 +1036,9 @@ from src.modulos.M9_cabezal.armado_secciones import (
     momento_de_agrietamiento,
     cortante_del_concreto,
     fisuracion_aashto,
+    APLICACION_CLASE_NO_DECIDIDA,     # --- aud2 M-06 ---
+    filas_de_fisuracion_no_decididas,
+    exigir_clase_de_exposicion,
     clase_de_exposicion,
     _fila_de_fisuracion,
     simplificado_permitido,
