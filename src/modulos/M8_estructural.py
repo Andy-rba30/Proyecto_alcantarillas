@@ -4820,10 +4820,79 @@ def _agua_exterior_del_portico(punto: PuntoCritico, *, z_sup: float,
     return z_nf, float(gamma_sat), margen
 
 
+def posiciones_de_la_carga_viva(L: float, n_pos: int, l_w: float, ejes,
+                                abscisas=()) -> Tuple[float, ...]:
+    """
+    --- cierre C5 (auditoria del 2026-12-06, I1) --- Las posiciones del
+    primer eje (`x_centro` de `_carga_viva_en`) con que `analizar_portico`
+    mueve un vehiculo sobre la losa superior: la grilla de siempre, L·k/n
+    con k entero, EXTENDIDA a todo el recorrido del vehiculo, desde que la
+    huella del ultimo eje empieza a entrar por el borde izquierdo
+    (x = -(max(ejes) + l_w/2)) hasta que la del primero termina de salir por
+    el derecho (x = L - min(ejes) + l_w/2). Asi cada eje queda SOLO sobre la
+    losa en alguna posicion y las huellas entran y salen por los bordes
+    (AASHTO LRFD 12.11.2: la carga viva en la posicion mas desfavorable).
+
+    Hasta el cierre C5 la grilla era solo k = 0..n (x en [0, L]): faltaban
+    el eje trasero solo sobre la losa y las huellas a medio entrar, que es
+    donde la pared lleva su mayor momento por la carga viva. La grilla nueva
+    CONTIENE a la vieja (los mismos L·k/n), de modo que la envolvente solo
+    puede crecer. `_carga_viva_en` recorta cada huella a [0, L] y una
+    posicion sin carga sobre la losa no aporta nada.
+
+    Y LAS POSICIONES CRITICAS DEL CORTANTE, que una grilla no alcanza: la
+    linea de influencia del cortante de una seccion de la losa superior
+    SALTA en la seccion, y el mayor cortante es el de la huella con un borde
+    justo en ella (toda la carga de un lado). Con el paso L/n la huella
+    queda hasta un paso corrida y el cortante de borde salia hasta un 5 %
+    bajo (medido contra el barrido fino de tests/test_c5_portico_carga_viva.
+    py). Por eso, para cada abscisa global de `abscisas` (las secciones y
+    las lecturas de cortante de la losa superior) y cada eje, se agregan las
+    dos posiciones que ponen un borde de su huella en ella.
+    """
+    paso_x = L / n_pos
+    k_ini = math.floor(-(max(ejes) + l_w / 2) / paso_x)
+    k_fin = math.ceil((L - min(ejes) + l_w / 2) / paso_x)
+    posiciones = [L * k / n_pos for k in range(k_ini, k_fin + 1)]
+    for X in abscisas:
+        for d in ejes:
+            posiciones += [X - d - l_w / 2, X - d + l_w / 2]
+    salida: List[float] = []
+    for x in sorted(posiciones):
+        if not salida or x > salida[-1] + TOL_UMBRAL_NORMATIVO:
+            salida.append(x)
+    return tuple(salida)
+
+
+def abscisas_de_la_losa_superior(g: GeometriaPortico) -> Tuple[float, ...]:
+    """
+    --- cierre C5 --- Las abscisas GLOBALES (desde el eje de la pared
+    izquierda) de los ejes de las paredes, de las secciones de la losa
+    superior y, con cartela, de donde se lee su cortante
+    (`abscisas_de_cortante`): donde un borde de huella hace saltar el
+    cortante o quiebra la linea de influencia (`posiciones_de_la_carga_viva`).
+    """
+    x = g.ejes_x_m
+    cortante = abscisas_de_cortante(g)
+    # Los ejes de las paredes: una huella que entra o sale de la losa (o
+    # cruza un tabique) cambia de golpe el reparto de la reaccion del suelo.
+    salida = set(x)
+    for (nombre, miembro, s, *_r) in secciones_del_portico(g):
+        if not miembro.startswith(MIEMBRO_LOSA_SUPERIOR + "_"):
+            continue
+        c = int(miembro.rsplit("_", 1)[1]) - 1
+        salida.add(x[c] + s)
+        if nombre in cortante:
+            salida.add(x[c] + cortante[nombre])
+    return tuple(sorted(salida))
+
+
 def _carga_viva_en(g: GeometriaPortico, P_L: float, l_w: float, ejes,
                    x_centro: float, winkler: bool = False):
     """Las areas de un vehiculo con el primer eje centrado en x_centro, con
-    la reaccion del suelo que las equilibra (sobre resortes, sin ella)."""
+    la reaccion del suelo que las equilibra (sobre resortes, sin ella). La
+    parte de una huella fuera de la losa ([0, L]) no carga el portico: va
+    al relleno de fuera."""
     L = g.ejes_x_m[-1]
     cargas, verticales = [], []
     for desfase in ejes:
@@ -5072,8 +5141,11 @@ def analizar_portico(g: GeometriaPortico, casos: dict, vehiculos=(),
     ({caso: {seccion: (M, V, N)}}, V CON SIGNO, `_esfuerzos_con_signo`), y la
     ENVOLVENTE de la carga viva ({seccion: (M max, M min, V max, V min)}, V
     con el mismo signo) moviendo cada vehiculo a lo largo de la losa superior
-    en `POSICIONES_CARGA_VIVA_POR_CELDA` posiciones por celda (AASHTO LRFD
-    12.11.2; la reaccion del suelo de cada posicion la equilibra). La
+    con el paso de `POSICIONES_CARGA_VIVA_POR_CELDA` posiciones por celda,
+    sobre TODO su recorrido (`posiciones_de_la_carga_viva`, cierre C5: desde
+    que el ultimo eje entra hasta que el primero sale, y con un borde de
+    huella en cada seccion de la losa superior; AASHTO LRFD 12.11.2;
+    la reaccion del suelo de cada posicion la equilibra). La
     envolvente arranca en cero: la carga viva tambien puede NO estar (el
     patron nulo), y entonces cada extremo es a lo sumo cero por su lado.
 
@@ -5090,9 +5162,10 @@ def analizar_portico(g: GeometriaPortico, casos: dict, vehiculos=(),
     envolvente = {s[0]: (0.0, 0.0, 0.0, 0.0) for s in secciones}
     L = g.ejes_x_m[-1]
     n_pos = POSICIONES_CARGA_VIVA_POR_CELDA * g.n_celdas
+    abscisas = abscisas_de_la_losa_superior(g)
     for (_nombre, P_L, l_w, ejes) in vehiculos:
-        for k in range(n_pos + 1):
-            x_c = L * k / n_pos
+        for x_c in posiciones_de_la_carga_viva(L, n_pos, l_w, ejes,
+                                               abscisas):
             cargas = _carga_viva_en(g, P_L, l_w, ejes, x_c,
                                     winkler=apoyo is not None)
             if not cargas:
@@ -5213,23 +5286,26 @@ def _envolvente_de_la_combinacion(combo, por_caso, ll, secciones):
     de los dos extremos de la envolvente (V max o V min, que ya cuentan la
     carga viva ausente). Asi lo suma SAP2000 (combinacion lineal con la
     envolvente de la carga viva y el patron nulo). La reduccion del empuje
-    de 3.11.7 es solo del momento positivo de la losa superior: el cortante
-    lleva el EH entero.
+    de 3.11.7 es SOLO del momento positivo de la losa superior: el momento
+    negativo, el axil y el cortante llevan el EH entero (cierre C5, I8: hasta
+    aqui el factor reducido entraba tambien al M negativo y al N del centro
+    de la losa superior).
     """
     _nombre, _estado, factores, f_ll, reduce = combo
     salida = {}
     for (sec, _m, _s, _t, _d, centro_sup, _suelo) in secciones:
-        M = V_perm = N = 0.0
+        M = M_positivo = V_perm = N = 0.0
         for caso, factor in factores.items():
             if caso not in por_caso:      # WA_ext, solo con el NF arriba
                 continue
             m, v, n = por_caso[caso][sec]
             V_perm += factor * v
-            if caso == CASO_EH and reduce:
-                factor = factor * (_CN.REDUCCION_EMPUJE_3_11_7 if centro_sup
-                                   else 1.0)
             M += factor * m
             N += factor * n
+            if caso == CASO_EH and reduce and centro_sup:
+                M_positivo += factor * _CN.REDUCCION_EMPUJE_3_11_7 * m
+            else:
+                M_positivo += factor * m
         M_mas, M_menos, V_ll_mas, V_ll_menos = ll[sec]
         V_u, lectura = max(
             (V_perm + f_ll * V_ll_mas, LL_DEL_CORTANTE_EN_V_MAX),
@@ -5238,8 +5314,8 @@ def _envolvente_de_la_combinacion(combo, por_caso, ll, secciones):
         if not abs(f_ll * (V_ll_mas if lectura == LL_DEL_CORTANTE_EN_V_MAX
                            else V_ll_menos)) > TOL_UMBRAL_NORMATIVO:
             lectura = LL_DEL_CORTANTE_AUSENTE
-        salida[sec] = (M + f_ll * max(M_mas, 0.0), M + f_ll * min(M_menos, 0.0),
-                       abs(V_u), N, V_u, lectura)
+        salida[sec] = (M_positivo + f_ll * max(M_mas, 0.0),
+                       M + f_ll * min(M_menos, 0.0), abs(V_u), N, V_u, lectura)
     return salida
 
 
