@@ -3751,7 +3751,12 @@ def _datos_de_expediente(informe: InformePunto, externos: DatosExternos,
                                                   else arrastre.valor),
                              origen_arrastre=("" if arrastre is None
                                               else arrastre.origen),
-                             seccion_canal=seccion_canal)
+                             seccion_canal=seccion_canal,
+                             # --- aud2 m-03 --- el nivel aguas abajo de VC3.
+                             cota_TW_msnm=(
+                                 None if informe.tw_sec13 is None
+                                 or punto.familia is not Familia.C
+                                 else informe.tw_sec13.cota_TW_msnm))
 
 
 def _diferir_verificacion(informe: InformePunto, codigo: str,

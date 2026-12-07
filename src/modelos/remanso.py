@@ -398,3 +398,8 @@ class DatosDeExpediente:
     # velocidad del canal con su caudal. None si no se declaro: VC3 compara
     # laminas, salvo que la obra declare `carga_velocidad_canal_m`.
     seccion_canal: Optional["SeccionReceptor"] = None
+    # --- aud2 m-03 --- VC3 (Familia C): el NIVEL del agua aguas abajo
+    # (`TWDeterminado.cota_TW_msnm`, Sec. 1.3). El TW de la Fase 4 se mide
+    # sobre el fondo de la salida; VC3 necesita el nivel, no el tirante.
+    # None si la via del TW no lo conoce (declarado sin cota de salida).
+    cota_TW_msnm: Optional[float] = None
