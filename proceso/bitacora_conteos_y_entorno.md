@@ -3027,3 +3027,23 @@ La primera suite completa, sobre `9153513`, dio `2 failed, 9778 passed, 32 skipp
 Frente al sello de la integración (`2f50930`): `+76` pasados, los mismos `32` saltos y `0` fallos. Un intento intermedio sobre `5114bad` se cortó al `70 %` cuando se cerró la sesión que lo había lanzado; los errores de su registro son del corte, no de la suite, y no cuenta.
 
 Duración (`--durations=10`): las preparaciones más largas son `tests/test_t11_sensibilidad.py` (`1798.68 s`), las dos de `tests/test_t11_validacion_integral.py` (`896.31 s` y `780.23 s`) y `tests/test_ui4_recorrido_ventana.py` (`779.17 s`).
+
+## Integración final del relleno con la geometría real, la envolvente, #62 y #63 (2026-12-07): el par MEDIDO, sellado sobre `9974994`
+
+Árbol del código sellado: `claude/cierre-definitivo` en `9974994` = `be43459` unida con `--no-ff` a `origin/claude/relleno-geometria-real` (`af0d4f9`, merge `d8d9b3d`), `origin/claude/hidraulica-envolvente` (`a025596`, merge `1cfcd6a`), la rama del #62 `claude/validacion-portico-3d-12789c` (`eebff61`, merge `b6c229c`) y la del #63 `claude/validacion-estructural-c5` (`c385656`, merge `3542ffc`), más el anexo de sensibilidad (`1108907`) y los arreglos de la suite completa (`9974994`).
+
+Entorno medido: Windows 11 Home (`10.0.26300`), `16` hilos lógicos (i7-11800H), Python `3.13.2`, PyMuPDF sí, ventana Tk sí, `NORMAS_DIR` = clon en `18fc144`, worktree limpio, corrida paralela de `3309.21 s` (`55 min 09 s`); paso aislado de `37.67 s`.
+
+| Suite y árbol | `NORMAS_DIR` | Ventana Tk | `passed` | `skipped` | `collected` |
+|---|---|---|---|---|---|
+| entregable, `1108907`, worktree limpio Windows, `-n auto` (16) `--dist loadfile` (56 min 31 s) | sí (`18fc144`) | sí | 10050 y 10 `failed` | 39 | 10099 (+1 `aislado` deseleccionado) |
+| entregable, `9974994`, worktree limpio Windows, `-n auto` (16) `--dist loadfile` | sí (`18fc144`) | sí | 10060 y 1 `failed` por tiempo (ver abajo) | 39 | 10100 (+1 `aislado` deseleccionado) |
+| entregable, `9974994`, `tests/test_ext11_mutacion.py::test_el_arnes_mata_de_verdad_un_mutante_conocido` solo, sin `-n` (11.06 s) | sí | sí | 1 | 0 | 1 |
+| entregable, `9974994`, paso `-m aislado` sin `-n`, intento 1 (37.67 s) | sí | sí | 1 | 0 | 1 (10100 deseleccionados) |
+| **entregable, `9974994`, par del sello** | sí | sí | **10062** | **39** | **10101** |
+
+La primera suite completa, sobre `1108907`, dio `10 failed, 10050 passed, 39 skipped`. Ninguna de las diez se veía con la suite rápida (todas `lento`); se corrigieron en `9974994` (ver su mensaje): cinco de la envolvente como valor de archivo (`test_t12_entregable` 4, `test_t7b_cabezal_estabilidad::test_H3` 1) y cinco anteriores a esta integración (`test_t11_validacion_integral` 3 y `test_ui4_recorrido_ventana::c7`, de C2 y del #60; `test_ve7_lote_c_cuarta_corrida::C6`, de #59, #61 y C6).
+
+La segunda, sobre `9974994`, dio `1 failed, 10060 passed, 39 skipped`. La falla es `tests/test_ext11_mutacion.py::test_el_arnes_mata_de_verdad_un_mutante_conocido`: su corrida de referencia en subproceso (`tests.apoyo.mutacion.correr_pytest`) agotó los `120 s` de `TIEMPO_LIMITE_S` con los dieciséis trabajadores ocupados y devolvió `-1`; en la primera suite completa pasó, y sola pasa en `11.06 s`. Es del entorno (carga), no del código: se cuenta una vez, en su repetición sola, y no se cambió el límite.
+
+Frente al sello de `be43459` (suite rápida `9664 passed, 36 skipped`): no comparable línea a línea, porque aquel par no traía los `lento`.
