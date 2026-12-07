@@ -1,0 +1,5 @@
+# SAP2000 escribe junto a cada modelo su bitacora y sus resultados; los
+# modelos 3D (.sdb, decenas de MB) tampoco se versionan: los rehace el
+# conductor desde modelo_3d_*.json (tests/apoyo/sap2000_portico_3d.py).
+*
+!.gitignore

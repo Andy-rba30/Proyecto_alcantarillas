@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **426** fichas del documento (`90` cerradas, `159` abiertas/parciales, `177` diferidas/declaradas).
+> Tabla derivada automáticamente de las **427** fichas del documento (`90` cerradas, `159` abiertas/parciales, `178` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -490,6 +490,7 @@ registro.
 | VE-EST-01 | El cortante del pórtico sumaba el \|V\| de cada caso — CERRADA por el #52 (cortante con signo) | cerrada |
 | VE-EST-02 | La reacción lineal del suelo bajo el marco frente a Winkler — CERRADA por el #56 (losa inferior sobre resortes y envolvente) | cerrada |
 | VE-EST-03 | La estabilidad del cabezal en ASD queda por debajo de GEO5: cuatro decisiones del lado seguro | diferida / declarada |
+| VE-3D-01 | La franja w_w de 3.6.1.2.6 queda corta en la losa superior junto a la pared: el 3D de cáscaras da +5 a +11 % en M_u y V_u | diferida / declarada |
 
 ---
 
@@ -11036,3 +11037,35 @@ sigue diferida.
   queda diferida; el análisis [3] de GEO5 que copie los supuestos de la app
   se hará después de la corrida definitiva.
 - **Dónde vive:** `src/modulos/M9_cabezal/estabilidad_cargas.py::combinaciones_de_estabilidad`
+
+## VE-3D-01 · La franja w_w de 3.6.1.2.6 queda corta en la losa superior junto a la pared: el 3D de cáscaras da +5 a +11 % en M_u y V_u
+
+- **Qué se difirió:** el 3D de cáscaras del conducto entero en SAP2000
+  (`docs/validacion_portico_3d.md`, 1+100 y D1, k bajo y k alto) reproduce
+  el pórtico 2D de la app con las cargas permanentes (≤ 1.2 %) y, con el
+  HL-93 rueda por rueda (3.6.1.2.6a), da en la LOSA SUPERIOR junto a la
+  pared más que la app: M_u exterior +10.0 % (1+100) y +5.4 % (D1), V_u
+  +10.1 % y +10.6 %; en 1+100 también el M+ del centro, +5.4 %. La carga
+  viva sola en el apoyo es 1.11 a 1.36 veces la del 2D (ancho efectivo
+  2.96 a 4.36 m frente a w_w de 3.84 y 5.11 m). La losa inferior y el
+  momento exterior de las paredes quedan del lado seguro (-16 a -29 %). La
+  mayor demanda 3D es el 74 % (1+100) y el 86 % (D1) de la resistencia
+  adoptada: el exceso come margen, no lo agota.
+- **Por qué:** la app aplica el método de AASHTO (3.6.1.2.6b, un carril con
+  m = 1.2, cita `AASHTO_LRFD_9.3.6.1.2.6a#UN_CARRIL`), que la norma admite;
+  el 3D es el «more precise method» de 3.6.1.2.6a y muestra el límite de un
+  ancho único para el M+ del centro (en D1 coincide, +0.3 %) y para el M− y
+  el V del apoyo (no). Es la norma medida contra un modelo mejor, no un
+  error de la app; la tarea pidió proponer la corrección y no aplicarla.
+- **Qué haría falta:** elegir una (ninguna aplicada): (1) un criterio `[C]`
+  de concentración de la carga viva en el M− y el V de la losa superior en
+  el apoyo y el V de las paredes, el cociente 3D/2D medido (1.36 como cota),
+  con su sensibilidad; (2) un ancho de reparto propio del apoyo (sin el
+  0.06·D_i ni el solape de las ruedas del eje), verificado contra este 3D;
+  (3) mantener AASHTO y exigir demanda/capacidad ≤ 0.90 en la losa superior
+  junto a la pared, que absorbe el +11 %. Antes: un 3D más con relleno
+  intermedio y, en la iteración 17, contar las obras con la losa superior
+  en el apoyo por encima de 0.90. La rueda junto al extremo y dos carriles
+  (fuera de la norma, sección 6) suben el 3D otro 4 a 20 % (0.96 de la
+  resistencia en D1).
+- **Dónde vive:** `src/modulos/M8_estructural.py::carga_viva_enterrada`
