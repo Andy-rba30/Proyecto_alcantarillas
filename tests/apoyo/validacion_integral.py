@@ -1327,9 +1327,9 @@ CONDICIONALES_NO_MEDIDAS: Dict[str, str] = {
         "solo con el trasdos a menos de 1.0 ft (0.3048 m) del borde de la "
         "calzada, la banda intermedia de AASHTO 3.11.6.4 "
         "(`M9.CRITERIO_H_EQ_BANDA_BORDE`)"),
-    "h_eq_bajo_altura_tabulada": (
-        "solo con un muro de menos de 5.0 ft (1.524 m), bajo la primera fila "
-        "de la tabla de h_eq de AASHTO 3.11.6.4 (`M9._interpolar_h_eq`)"),
+    # --- arreglos de fallas (punto 4) --- 'h_eq_bajo_altura_tabulada' SALE:
+    # tiene valor de archivo ('extrapolar_lineal', decision del autor del
+    # 2026-12-06) y ya no detiene nada.
     "talud_delante_del_cabezal": (
         "solo con `terreno_delante_del_cabezal` = 'talud_descendente': la "
         "zapata en talud de AASHTO 10.6.3.1.2c (RC_BC; VE-5)"),

@@ -999,11 +999,21 @@ def test_T23_una_laguna_que_bloquea_apunta_a_un_vacio_de_verdad(reg):
     from src import criterios_adoptados as ca
     for clave in ("h_eq_bajo_altura_tabulada", "h_eq_banda_intermedia_borde"):
         c = ca.CRITERIOS[clave]
-        assert c.valor is None and not c.opcional, (
-            f"«{clave}» ya no bloquea: si se le ha dado valor, la laguna que "
-            "lo nombra tiene que dejar de decir BLOQUEA")
         assert c.etiqueta == "A" and c.sensibilidad, (
             f"«{clave}»: un [A] se defiende con su rango de sensibilidad")
+        assert not c.opcional
+    # La banda sigue VACIA: su laguna bloquea de verdad.
+    assert ca.CRITERIOS["h_eq_banda_intermedia_borde"].valor is None
+    # --- arreglos de fallas (punto 4) --- la de la altura tiene valor de
+    # archivo (decision del autor): su laguna lo dice, y BLOQUEA sigue
+    # siendo verdad si la declaracion se retira (el consumidor se detiene,
+    # `test_T23_las_dos_lagunas_de_h_eq_detienen_el_calculo`).
+    assert ca.CRITERIOS["h_eq_bajo_altura_tabulada"].valor ==         "extrapolar_lineal"
+    lagunas = [lg for t in reg.tablas for lg in t.lagunas
+               if lg.quien_lo_cierra
+               == "criterios_adoptados['h_eq_bajo_altura_tabulada']"]
+    assert lagunas and all("extrapolar_lineal" in lg.con_que_regla
+                           for lg in lagunas)
 
 
 def test_T23_las_dos_lagunas_de_h_eq_detienen_el_calculo():

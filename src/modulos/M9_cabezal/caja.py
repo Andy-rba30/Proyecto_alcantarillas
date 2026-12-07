@@ -349,14 +349,18 @@ def _paso_de_cargas(*, caja, cota_fondo, H_libre, H, phi, k_o, gamma_s,
                      "sin factorar, en el arranque"),
             Magnitud("M_u vacia / llena", f"{M_ext:.2f} / {M_int:.2f}",
                      "kN·m/m", f"pared; V_u {V_ext:.2f} / {V_int:.2f} kN/m"),
-            Magnitud("q_w / L", f"{q_w:.2f} / {L_losa:.3f}", "kPa / m",
-                     "reaccion del suelo bajo el peso de las paredes, "
-                     "repartida en la planta exterior; luz de la losa entre "
-                     "ejes de pared, la mayor"),
-            Magnitud("losa M_u interior / V_u",
-                     f"{M_losa_int:.2f} / {V_losa:.2f}", "kN·m/m / kN/m",
-                     "esquina llena + centro de la luz; el cortante en el "
-                     "apoyo")),
+            # --- arreglos de fallas --- una magnitud por unidad: el par
+            # «kPa / m» se leia como un cociente en la guardia dimensional.
+            Magnitud("q_w", q_w, "kPa", "reaccion del suelo bajo el peso de "
+                     "las paredes, repartida en la planta exterior",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("L", L_losa, "m", "luz de la losa entre ejes de pared, "
+                     "la mayor", cifras=CIFRAS_MAGNITUD),
+            Magnitud("losa M_u interior", M_losa_int, "kN·m/m",
+                     "esquina llena + centro de la luz",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("losa V_u", V_losa, "kN/m", "el cortante en el apoyo",
+                     cifras=CIFRAS_MAGNITUD)),
         resultado=Magnitud("M_u", max(M_ext, M_int, M_losa_int), "kN·m/m",
                            "el mayor momento factorado de la pared y de la "
                            "losa", cifras=CIFRAS_MAGNITUD),

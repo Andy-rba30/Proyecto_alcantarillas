@@ -10911,9 +10911,13 @@ impreso que no es de cálculo: la huella de los criterios.
   5.50 × 0.80 con 11 % menos. 0+200 y 0+320 dejan de dimensionar: su caudal
   transitado (0.005 y 0.019 m³/s, como en HEC-HMS) no da los 0.25 m/s de V2
   con ningún diámetro.
-- **Qué haría falta:** que el autor decida qué hacer con V2 en esas obras, si
-  la cota de afectación declarada es lo que de verdad se puede inundar en
-  cada predio, y si el tránsito pasa al diseño.
-- **Dónde vive:** `src/modulos/MH_hidrologia.py::transitar_por_embalse`
-  (con `hidrograma_de_entrada` y `_curva_de_descarga`), `MD.disenar_material`
-  y `servicio._transito_del_punto`; prueba `tests/test_transito_embalse.py`.
+- **Regla del autor (2026-12-06):** el tránsito se aplica solo si cambia
+  la obra a favor; si no, manda el racional y se declara (razón en
+  `servicio._con_la_regla_del_transito`). 0+200 y 0+320 vuelven a V2.
+- **Qué haría falta:** que el autor decida si la cota de afectación
+  declarada es lo que de verdad se puede inundar en cada predio, y si el
+  tránsito pasa al diseño.
+- **Dónde vive:** `src/modulos/MH_hidrologia.py::transitar_por_embalse`,
+  `MD.disenar_material`, `servicio._transito_del_punto` y
+  `servicio._con_la_regla_del_transito`; pruebas
+  `tests/test_transito_embalse.py` y `tests/test_regla_del_transito.py`.

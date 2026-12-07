@@ -265,6 +265,7 @@ from src.constantes_fisicas import (GAMMA_AGUA_KN_M3, KPA_POR_MPA, KSI_EN_MPA,
                                     N_POR_KN, PIE_EN_METROS, PSI_EN_KPA,
                                     PULGADA_EN_MM)
 from src.constantes_normativas import (CAMA_RELLENO_LATERAL,
+                                   DV_PISO_SOBRE_H,
                                    GAMMA_P_NO_APLICA,
                                    NUMERAL_TABLA_GAMMA_P,
                                    TABLA_COMBINACIONES_FILAS,
@@ -274,6 +275,7 @@ from src.dominios import MILIMETROS_POR_METRO
 from src.modelos import (CIFRAS_FACTOR, CIFRAS_FINA, CIFRAS_MAGNITUD,
                          CamaApoyoRelleno, CargaVivaEnterrada,
                          CondicionAnalisis, DatoFaltanteError,
+                         CriterioPendienteError,
                          DatoInvalidoError, DemandaMarco, DisenoPortico,
                          ErrorProyecto,
                          EsfuerzoDeSeccion, FilaDeArmado, GeometriaPortico,
@@ -3889,6 +3891,24 @@ class _Miembro:
                                            self.cartela - distancia))
 
 
+def _cortante_pasada_la_cartela(m: _Miembro) -> Tuple[float, float]:
+    """
+    --- arreglos de fallas (punto 2) --- Las dos abscisas locales donde se
+    lee el cortante de las secciones de borde de un miembro con cartela: a
+    d_v pasada la cartela de cada extremo, hacia el tramo (AASHTO LRFD
+    C5.12.8.6.1, cita AASHTO_LRFD_9.C5.12.8.6.1#CARTELA: la cartela a 45
+    grados tiene subida 1:1, y la seccion de diseño puede tomarse a d_v
+    dentro del tramo; por analogia [N->] desde las zapatas, como MnDOT
+    §12.5). d_v = 0.72 h (`DV_PISO_SOBRE_H`, la cota inferior de 5.7.2.8):
+    la seccion queda mas cerca de la cartela que con el d_v real, con mas
+    cortante (lado seguro). Nunca pasa del centro del tramo libre.
+    """
+    d_v = DV_PISO_SOBRE_H * m.espesor
+    centro = (m.cara_i + m.L - m.cara_j) / 2
+    return (min(m.cara_i + m.cartela + d_v, centro),
+            max(m.L - m.cara_j - m.cartela - d_v, centro))
+
+
 def _miembros_del_portico(g: GeometriaPortico) -> List[_Miembro]:
     """
     Las losas y las paredes en ejes, orientadas para que el momento con
@@ -4025,6 +4045,9 @@ class _ModeloPortico:
                 for k in range(1, DIVISIONES_MIEMBRO_PORTICO):
                     estaciones |= {m.cara_i + k * paso_c,
                                    m.L - m.cara_j - k * paso_c}
+                # --- arreglos de fallas (punto 2) --- y la seccion de
+                # cortante a d_v pasada la cartela.
+                estaciones |= set(_cortante_pasada_la_cartela(m))
             est = sorted(e for e in estaciones if 0.0 <= e <= m.L)
             limpias = [est[0]]
             for e in est[1:]:
@@ -4218,7 +4241,8 @@ def secciones_del_portico(g: GeometriaPortico):
     el centro y las dos caras de las paredes; en cada pared, las dos caras
     de las losas y el centro de la altura libre. Con cartela, las de borde
     se toman donde la cartela termina (12.11.5.2 lo permite para el acero
-    negativo).
+    negativo, cita AASHTO_LRFD_9.12.11.5.2), y su cortante se lee a d_v
+    pasada la cartela (`abscisas_de_cortante`).
     """
     secciones = []
     for m in _miembros_del_portico(g):
@@ -4250,6 +4274,28 @@ def secciones_del_portico(g: GeometriaPortico):
     return tuple(secciones)
 
 
+def abscisas_de_cortante(g: GeometriaPortico) -> dict:
+    """
+    --- arreglos de fallas (punto 2) --- {seccion de borde: abscisa local
+    donde se lee su cortante} con cartela (`_cortante_pasada_la_cartela`):
+    el momento se lee donde la cartela termina y el cortante a d_v de ahi,
+    hacia el tramo. Sin cartela, vacio: el cortante se lee en la seccion,
+    en la cara de la pared o de la losa, como siempre.
+    """
+    if not g.cartela_m > 0:
+        return {}
+    miembros = {m.nombre: m for m in _miembros_del_portico(g)}
+    salida = {}
+    for (nombre, miembro, s, *_r) in secciones_del_portico(g):
+        if nombre.endswith("_" + SECCION_CENTRO):
+            continue
+        m = miembros[miembro]
+        cerca_i, cerca_j = _cortante_pasada_la_cartela(m)
+        centro = (m.cara_i + m.L - m.cara_j) / 2
+        salida[nombre] = cerca_i if s < centro else cerca_j
+    return salida
+
+
 def largos_de_los_miembros(g: GeometriaPortico) -> dict:
     """
     --- VE-7 lote B, B6 --- {miembro: largo entre ejes, m} de las losas, las
@@ -4270,7 +4316,7 @@ def miembros_de_las_secciones(g: GeometriaPortico) -> dict:
             for (nombre, miembro, *_r) in secciones_del_portico(g)}
 
 
-def _esfuerzos_con_signo(res, secciones) -> dict:
+def _esfuerzos_con_signo(res, secciones, cortante=None) -> dict:
     """
     {seccion: (M, V, N de compresion)} de un resultado del modelo, con V
     CON SU SIGNO: el cortante de viga en los ejes locales del miembro (de su
@@ -4278,12 +4324,19 @@ def _esfuerzos_con_signo(res, secciones) -> dict:
     los casos de carga y en todas las posiciones de la carga viva. Por eso
     los V de una combinacion se suman con signo (AASHTO LRFD 1.3.2.1, Ec.
     1.3.2.1-1: la suma de los efectos factorados; ficha VE-EST-01).
+
+    --- arreglos de fallas (punto 2) --- `cortante` ({seccion: abscisa},
+    `abscisas_de_cortante`) dice donde se lee el V de las secciones de borde
+    de un portico con cartela; las demas lo leen en su abscisa.
     """
+    cortante = cortante or {}
     salida = {}
     for (nombre, miembro, s, *_r) in secciones:
         por_s = res[miembro]
         clave = min(por_s, key=lambda x: abs(x - s))
-        N, V, M = por_s[clave]
+        N, _V, M = por_s[clave]
+        s_v = cortante.get(nombre, s)
+        V = por_s[min(por_s, key=lambda x: abs(x - s_v))][1]
         salida[nombre] = (M, V, -N)
     return salida
 
@@ -4406,6 +4459,36 @@ def _h_eq_portico(altura_m: float) -> Tuple[float, str]:
                   f"la Tabla 3.11.6.4-1 en {altura_m:.2f} m")
 
 
+def _peso_de_las_cartelas(g: GeometriaPortico, gamma_c: float,
+                          winkler: bool):
+    """
+    --- arreglos de fallas (punto 2) --- (cargas, verticales de la losa
+    superior para la reaccion) del peso de las cartelas a 45 grados: en cada
+    celda y cada cara de pared, un triangulo de gamma_c·c (kN/m por metro de
+    marco) en la cara a cero a la distancia c de ella. Las de la losa
+    superior cuelgan de ella; las de la inferior se cargan solo sobre
+    resortes (con la reaccion lineal el peso de la losa inferior no flexa el
+    portico, MnDOT §12.5). Sin cartela, nada.
+    """
+    c = g.cartela_m
+    if not c > 0:
+        return [], []
+    x = g.ejes_x_m
+    w = gamma_c * c
+    cargas, verticales = [], []
+    tipos = ((MIEMBRO_LOSA_SUPERIOR, MIEMBRO_LOSA_INFERIOR) if winkler
+             else (MIEMBRO_LOSA_SUPERIOR,))
+    for k in range(g.n_celdas):
+        izq = x[k] + g.espesor_de_pared(k) / 2
+        der = x[k + 1] - g.espesor_de_pared(k + 1) / 2
+        for (x_a, x_b, q_a, q_b) in ((izq, izq + c, -w, 0.0),
+                                     (der - c, der, 0.0, -w)):
+            for tipo in tipos:
+                cargas += _en_la_losa(g, tipo, x_a, x_b, q_a, q_b)
+            verticales.append((x_a, x_b, q_a, q_b))
+    return cargas, verticales
+
+
 def _casos_de_carga(*, punto: PuntoCritico, material: Material,
                     seccion: Seccion, g: GeometriaPortico, H_rel: float,
                     cota_superficie: Optional[float] = None,
@@ -4468,6 +4551,13 @@ def _casos_de_carga(*, punto: PuntoCritico, material: Material,
         w_losa_inf = gamma_c * t_inf
         dc += _en_la_losa(g, MIEMBRO_LOSA_INFERIOR, 0.0, L, -w_losa_inf,
                           -w_losa_inf)
+    # --- arreglos de fallas (punto 2) --- el peso de las cartelas: un
+    # triangulo de gamma_c c en la cara de cada pared a cero donde la cartela
+    # termina, bajo la losa superior (y sobre la inferior con los resortes;
+    # con la reaccion lineal, como el de la losa inferior, no flexa).
+    dc_c, vert_c = _peso_de_las_cartelas(g, gamma_c, winkler)
+    dc += dc_c
+    verticales += vert_c
     casos[CASO_DC] = dc + reaccion(verticales, paredes)
 
     # EV
@@ -4760,6 +4850,18 @@ REACCIONES_DEL_PORTICO = (REACCION_RIGIDA, REACCION_ENVOLVENTE,
 DATO_CBR_NATURAL_MIN = "cbr_fundacion_natural_min_pct"
 DATO_CBR_REEMPLAZO = "cbr_material_reemplazo_pct"
 CODIGO_PASO_PORTICO_SUELO = "F8.PORTICO_SUELO"
+
+# --- arreglos de fallas (punto 2) --- Las cartelas a 45 grados de las
+# esquinas: si se prueban cuando el cortante junto a los nudos no cierra
+# ('cartelas_portico' [A]) y entre que tamaños ('rango_cartelas_portico'
+# [A]). `disenar_portico` las busca antes del canto uniforme.
+CRITERIO_CARTELAS_PORTICO = "cartelas_portico"
+CARTELAS_NO = "sin_cartelas"
+CARTELAS_SI_EL_CORTANTE_NO_CIERRA = "si_el_cortante_no_cierra"
+CARTELAS_DEL_PORTICO = (CARTELAS_NO, CARTELAS_SI_EL_CORTANTE_NO_CIERRA)
+CRITERIO_RANGO_CARTELAS = "rango_cartelas_portico"
+CODIGO_PASO_PORTICO_CARTELA = "F8.PORTICO_CARTELA"
+FILA_CORTANTE = "A2"
 K_BAJO = "k bajo"
 K_ALTO = "k alto"
 
@@ -4981,7 +5083,9 @@ def analizar_portico(g: GeometriaPortico, casos: dict, vehiculos=(),
     """
     modelo = _ModeloPortico(g, apoyo)
     secciones = secciones_del_portico(g)
-    por_caso = {caso: _esfuerzos_con_signo(modelo.resolver(cargas), secciones)
+    cortante = abscisas_de_cortante(g)
+    por_caso = {caso: _esfuerzos_con_signo(modelo.resolver(cargas), secciones,
+                                           cortante)
                 for caso, cargas in casos.items()}
     envolvente = {s[0]: (0.0, 0.0, 0.0, 0.0) for s in secciones}
     L = g.ejes_x_m[-1]
@@ -4994,7 +5098,7 @@ def analizar_portico(g: GeometriaPortico, casos: dict, vehiculos=(),
             if not cargas:
                 continue
             for sec, (M, V, _N) in _esfuerzos_con_signo(
-                    modelo.resolver(cargas), secciones).items():
+                    modelo.resolver(cargas), secciones, cortante).items():
                 M_mas, M_menos, V_mas, V_menos = envolvente[sec]
                 envolvente[sec] = (max(M_mas, M), min(M_menos, M),
                                    max(V_mas, V), min(V_menos, V))
@@ -5211,6 +5315,14 @@ def disenar_portico(*, punto: PuntoCritico, material: Material,
     d = _disenar_portico_con(punto=punto, material=material, seccion=seccion,
                              H_rel=H_rel, g=g, H_rel_max=H_max,
                              superficies=superficies)
+    if d.cumple:
+        return d
+    # --- arreglos de fallas (punto 2) --- si lo que no cierra es el
+    # cortante junto a los nudos y el proyecto acepta cartelas, se prueban
+    # antes que el canto; si ninguna cierra, el canto como siempre.
+    d = _con_la_cartela_que_cierra(d, punto=punto, material=material,
+                                   seccion=seccion, H_rel=H_rel,
+                                   H_rel_max=H_max, superficies=superficies)
     if d.cumple:
         return d
     return _con_el_canto_que_cierra(d, punto=punto, material=material,
@@ -5707,6 +5819,203 @@ def _distribucion_de_la_losa_superior(M9, *, g: GeometriaPortico, armados,
             "interior, que se reemplaza por la mayor de las dos y se mide "
             "una vez."))
     return tuple(filas), p
+
+
+def _rango_de_cartelas() -> Tuple[float, ...]:
+    """
+    --- arreglos de fallas (punto 2) --- Las cartelas que se prueban, de la
+    menor a la mayor: la grilla minima_m + k·paso_m hasta maxima_m de
+    'rango_cartelas_portico' [A] (aritmetica decimal,
+    `M2._escalon_de_la_serie`). Campos ausentes, no positivos o una minima
+    mayor que la maxima: `DatoInvalidoError` con la clave del criterio
+    (segunda linea, como 'dimensionamiento_zapata_cabezal').
+    """
+    from src.modulos.M2_material import _escalon_de_la_serie
+    regla = ca.valor(CRITERIO_RANGO_CARTELAS)
+    if not isinstance(regla, dict):
+        raise DatoInvalidoError(
+            campo=CRITERIO_RANGO_CARTELAS, valor=regla,
+            motivo="se espera el dict con 'minima_m', 'maxima_m' y 'paso_m'")
+    numeros = {}
+    for campo in ("minima_m", "maxima_m", "paso_m"):
+        v = regla.get(campo)
+        if isinstance(v, bool) or not isinstance(v, (int, float)) \
+                or not math.isfinite(v) or not v > 0:
+            raise DatoInvalidoError(
+                campo=CRITERIO_RANGO_CARTELAS, valor=v,
+                motivo=f"'{campo}' tiene que ser un numero positivo (m)")
+        numeros[campo] = v
+    if numeros["minima_m"] > numeros["maxima_m"] + TOL_UMBRAL_NORMATIVO:
+        raise DatoInvalidoError(
+            campo=CRITERIO_RANGO_CARTELAS, valor=regla,
+            motivo="la cartela minima es mayor que la maxima")
+    grilla, k = [], 0
+    while True:
+        c = _escalon_de_la_serie(numeros["minima_m"], numeros["paso_m"], k)
+        if c > numeros["maxima_m"] + TOL_UMBRAL_NORMATIVO:
+            break
+        grilla.append(c)
+        k += 1
+    return tuple(grilla)
+
+
+def _solo_cortante_en_los_bordes(d: DisenoPortico) -> bool:
+    """
+    --- arreglos de fallas (punto 2) --- True si lo que no cumple es el
+    cortante (A2) y solo en secciones de borde (junto a los nudos): las
+    filas que fallan son todas de secciones de borde y alguna es A2. El
+    codigo de una fila del armado es «fila.seccion.cara»
+    (`M9.diseno_flexion_corte`).
+    """
+    fallan = [v.codigo for v in d.verificaciones if not v.cumple]
+    if not fallan:
+        return False
+    secciones = [c.split(".")[1] if c.count(".") >= 2 else "" for c in fallan]
+    if any(not sec or sec.endswith("_" + SECCION_CENTRO) for sec in secciones):
+        return False
+    return any(c.split(".")[0] == FILA_CORTANTE for c in fallan)
+
+
+def _con_la_cartela_que_cierra(d: DisenoPortico, *, punto: PuntoCritico,
+                               material: Material, seccion: Seccion,
+                               H_rel: float,
+                               H_rel_max: Optional[float] = None,
+                               superficies: Optional[Tuple[float, float]] = None
+                               ) -> DisenoPortico:
+    """
+    --- arreglos de fallas (punto 2) --- Con 'cartelas_portico' =
+    si_el_cortante_no_cierra y un portico que solo incumple el cortante (A2)
+    en secciones junto a los nudos (`_solo_cortante_en_los_bordes`), prueba
+    las cartelas a 45 grados de 'rango_cartelas_portico' de la menor a la
+    mayor y ADOPTA la primera con la que el portico cumple (a diferencia del
+    canto, la cartela no mueve la clave, V4, V7 ni G1: el conducto y el
+    relleno son los mismos). Con cartela, el momento de las secciones de
+    borde se lee donde la cartela termina (12.11.5.2), el cortante a d_v
+    pasada la cartela (C5.12.8.6.1 por analogia, `abscisas_de_cortante`), y
+    el peso de las cartelas entra en DC (`_peso_de_las_cartelas`).
+
+    Devuelve el portico con la cartela que cierra y el paso
+    F8.PORTICO_CARTELA, o el de entrada con ese paso (ninguna cierra; sigue
+    la busqueda del canto). Sin el criterio, o si lo que falla no es solo el
+    cortante de los bordes, el de entrada tal cual.
+    """
+    eleccion = ca.valor(CRITERIO_CARTELAS_PORTICO)
+    if eleccion not in CARTELAS_DEL_PORTICO:
+        raise DatoInvalidoError(
+            campo=CRITERIO_CARTELAS_PORTICO, valor=eleccion,
+            motivo=f"una de {', '.join(CARTELAS_DEL_PORTICO)}")
+    if eleccion == CARTELAS_NO or not _solo_cortante_en_los_bordes(d):
+        return d
+    grilla = _rango_de_cartelas()
+    probadas, adoptado, motivo_fin = [], None, ""
+    # Las dos cartelas de una cara no pueden tocarse: 2 c < la luz y la
+    # altura libres de la celda (con media celda de cada lado).
+    cabe = min(d.geometria.luz_libre_m, d.geometria.altura_libre_m) / 2
+    for c in grilla:
+        if c >= cabe - TOL_UMBRAL_NORMATIVO:
+            motivo_fin = (f"desde {c:.2f} m las dos cartelas de una cara se "
+                          f"tocan (2 c >= {2 * cabe:.2f} m, la menor entre "
+                          "la luz y la altura libres)")
+            break
+        g_c = replace(d.geometria, cartela_m=c)
+        try:
+            d_c = _disenar_portico_con(
+                punto=punto, material=material, seccion=seccion, H_rel=H_rel,
+                g=g_c, H_rel_max=H_rel_max, superficies=superficies)
+        except CriterioPendienteError:
+            # Un criterio sin valor no es un portico que no cierra: se
+            # bloquea la etapa, como en cualquier otra lectura.
+            raise
+        except ErrorProyecto as exc:
+            motivo_fin = (f"con {c:.2f} m el portico no se pudo evaluar -- "
+                          f"{type(exc).__name__}: {exc}")
+            break
+        probadas.append(c)
+        if d_c.cumple:
+            adoptado = d_c
+            break
+    incumplidas = sorted({v.codigo for v in d.verificaciones if not v.cumple})
+    c_adoptada = adoptado.geometria.cartela_m if adoptado is not None else None
+    t = d.geometria.t_losa_superior_m
+    p_cartela = paso(
+        "F8.PORTICO", codigo=CODIGO_PASO_PORTICO_CARTELA,
+        que=("Portico del marco: cartelas a 45 grados en las esquinas "
+             "cuando el cortante junto a los nudos no cierra"),
+        formula=("c_k = c_min + k·paso <= c_max; momento de borde donde la "
+                 "cartela termina (12.11.5.2); V_u a d_v = 0.72 h pasada la "
+                 "cartela (C5.12.8.6.1); DC + gamma_c c^2/2 por cartela; la "
+                 "menor c_k con A1 a A6 cumplidas"),
+        formula_cita_id="AASHTO_LRFD_9.C5.12.8.6.1#CARTELA",
+        citas_textuales=("AASHTO_LRFD_9.C5.12.8.6.1#CARTELA",
+                         "AASHTO_LRFD_9.12.11.5.2",
+                         "AASHTO_LRFD_9.5.7.2.8#DV"),
+        sustitucion=(
+            Magnitud("c_min", grilla[0], "m", f"'{CRITERIO_RANGO_CARTELAS}' "
+                     "[A]", cifras=CIFRAS_MAGNITUD),
+            Magnitud("c_max", grilla[-1], "m", "ultima de la grilla",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("h", t, "m", f"'{clave_del_canto(material)}', canto de "
+                     "las losas y paredes fuera de la cartela",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("d_v", DV_PISO_SOBRE_H * t, "m", "0.72 h, cota inferior "
+                     "de 5.7.2.8: la seccion de cortante mas cerca de la "
+                     "cartela que con el d_v real (lado seguro)",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("cartelas probadas", ", ".join(f"{x:.2f}"
+                                                    for x in probadas) or "—",
+                     "m", motivo_fin or "de la menor a la mayor")),
+        resultado=Magnitud("c", c_adoptada if c_adoptada is not None else "—",
+                           "m", "cartela adoptada (la menor de la grilla "
+                           "con la que el portico cumple)",
+                           cifras=CIFRAS_MAGNITUD),
+        veredicto=Veredicto(
+            tipo=TipoDeVeredicto.SIN_VEREDICTO,
+            explicacion="busqueda: las verificaciones son las del armado"),
+        nota_del_proyecto=(
+            f"'{CRITERIO_CARTELAS_PORTICO}' = "
+            f"{CARTELAS_SI_EL_CORTANTE_NO_CIERRA} [A]. Sin cartela el "
+            f"portico incumple {', '.join(incumplidas)}. "
+            + (f"Se adopta la cartela de {c_adoptada:.2f} m a 45 grados en "
+               "las cuatro esquinas de cada celda; el conducto, el relleno y "
+               "el canto no cambian. La lectura de C5.12.8.6.1 (zapatas) en "
+               "el marco es por analogia [N->], como el ejemplo de MnDOT "
+               "§12.5. Sin cartela el programa lee el cortante en la cara "
+               "de la pared, sin correrlo d_v hacia el tramo como admitiria "
+               "5.7.3.2: parte de lo que la cartela gana es ese corrimiento "
+               "(c + d_v), que con la cartela si cita la fuente. Leer el "
+               "cortante a d_v de la cara sin cartela es otra decision, que "
+               "esta busqueda no toma."
+               if c_adoptada is not None else
+               "Ninguna cartela de la grilla cierra el portico; sigue la "
+               "busqueda del canto uniforme, sin cartela.")))
+    if adoptado is None:
+        return replace(d, pasos=d.pasos + (p_cartela,))
+    avisos = list(adoptado.avisos)
+    n = adoptado.geometria.n_celdas
+    area = n * c_adoptada ** 2
+    avisos.append(
+        f"Portico de {punto.id}: cartelas de {c_adoptada:.2f} m a 45 grados "
+        f"en las cuatro esquinas de cada celda. Las dos de la losa inferior "
+        f"le quitan al flujo {area:.4f} m2 ({n} celda(s) x c^2) con "
+        f"cualquier tirante, y las cuatro {2 * area:.4f} m2 (2 x {n} x c^2) "
+        "con el flujo lleno o la entrada sumergida; la hidraulica (Fases 5 "
+        "a 7) NO lo descuenta: contrastar el margen de V5 y el tirante con "
+        "esa area menos.")
+    cortos = sorted({a.clave for a in adoptado.armados
+                     if not a.clave.split(".")[0].endswith(
+                         "_" + SECCION_CENTRO)
+                     and getattr(a, "d_v", None) is not None
+                     and a.d_v < DV_PISO_SOBRE_H * t - TOL_UMBRAL_NORMATIVO})
+    if cortos:
+        # El d_v del armado (con el tope d_v <= d del proyecto) quedo por
+        # debajo de 0.72 h: la seccion de cortante estaria mas lejos de la
+        # cartela que d_v, del lado inseguro.
+        avisos.append(
+            f"Portico de {punto.id}: en {', '.join(cortos)} el d_v del "
+            f"armado es menor que 0.72 h = {DV_PISO_SOBRE_H * t:.3f} m: la "
+            "seccion de cortante pasada la cartela debe acercarse a d_v.")
+    return replace(adoptado, pasos=adoptado.pasos + (p_cartela,),
+                   avisos=tuple(dict.fromkeys(avisos)))
 
 
 def _con_el_canto_que_cierra(d: DisenoPortico, *, punto: PuntoCritico,

@@ -1053,6 +1053,15 @@ CLAVE_LOSA_PORTANTE = "losa_portante_del_punto"
 CLAVES_EXTERNAS += (CLAVE_LOSA_PORTANTE,)
 CLAVES_BOOLEANAS += (CLAVE_LOSA_PORTANTE,)
 EXTERNOS_CON_VIA_ALTERNA += (CLAVE_LOSA_PORTANTE,)
+# --- arreglos de fallas, punto 1 --- La calzada del extremo de entrada del
+# perfil de la via es OTRA via (un ramal, una glorieta) que confina el
+# embalse, con el eje detras de su terraplen: V4 se mide contra su
+# subrasante aunque sea mas alta que la del cruce, con tope en la del cruce
+# (`M5.subrasante_de_v4`). Opcional, booleano; solo con el perfil.
+CLAVE_VIA_CONFINA_EMBALSE = "via_de_entrada_confina_embalse_del_punto"
+CLAVES_EXTERNAS += (CLAVE_VIA_CONFINA_EMBALSE,)
+CLAVES_BOOLEANAS += (CLAVE_VIA_CONFINA_EMBALSE,)
+EXTERNOS_CON_VIA_ALTERNA += (CLAVE_VIA_CONFINA_EMBALSE,)
 # --- caja de entrada (paso 4) --- La caja de entrada de la obra, que
 # reemplaza al cabezal de entrada: un objeto con la cota de su borde, su
 # ancho y su largo libres, por donde le llega el agua, el espesor de sus
@@ -2449,6 +2458,11 @@ class InformePunto:
     # pico del racional entra entero. Los del transito de la seccion
     # adoptada viajan en `resultado.transito.avisos`.
     avisos_de_almacenamiento: List[str] = field(default_factory=list)
+    # --- arreglos de fallas (punto 3, regla TPE-01 del autor) --- el
+    # transito que se calculo y NO se aplico porque no cambia la seccion (o
+    # el bucle con el no cierra): su `ResultadoTransito`, para que la memoria
+    # lo muestre como calculado y descartado. None si se aplico o no hubo.
+    transito_no_aplicado: Optional[Any] = None
     # --- VE-5 (catlic) --- la Fase 0-bis del punto (`ML.evaluar_licuefaccion`):
     # no aplica, o el resultado del EMS contrastado. Lo que falta es Bloqueo.
     licuefaccion: Optional[Verificacion] = None
@@ -4067,17 +4081,25 @@ def _fase_diseno(informe: InformePunto, externos: DatosExternos,
     transitar = _transito_del_punto(informe, externos, Q)
     if transitar is _SIN_DISENO:
         return
-    # `informe.traza.append` es el observador de MD: los escalones quedan
-    # anotados aunque la etapa termine en DisenoNoFactibleError, que es cuando
-    # la memoria mas necesita ver que se probo.
-    informe.resultado = _etapa(
-        informe.bloqueos, FASE_DISENO, "material y diametro (bucle de MD)",
-        lambda: disenar_punto(punto, L=informe.longitud.valor,
-                              TW=informe.tw.valor, Q=Q, S=S,
-                              verificar=verificar,
-                              registrar=informe.traza.append,
-                              durabilidad=informe.durabilidad,
-                              transitar=transitar))
+
+    # `traza.append` es el observador de MD: los escalones quedan anotados
+    # aunque la etapa termine en DisenoNoFactibleError, que es cuando la
+    # memoria mas necesita ver que se probo.
+    def correr(con_transito, traza, bloqueos):
+        return _etapa(
+            bloqueos, FASE_DISENO, "material y diametro (bucle de MD)",
+            lambda: disenar_punto(punto, L=informe.longitud.valor,
+                                  TW=informe.tw.valor, Q=Q, S=S,
+                                  verificar=verificar,
+                                  registrar=traza.append,
+                                  durabilidad=informe.durabilidad,
+                                  transitar=con_transito))
+
+    if transitar is None:
+        informe.resultado = correr(None, informe.traza, informe.bloqueos)
+    else:
+        informe.resultado = _con_la_regla_del_transito(informe, correr,
+                                                       transitar)
 
     if informe.resultado is not None and not informe.resultado.aceptado:
         informe.bloqueos.append(Bloqueo(
@@ -4085,6 +4107,95 @@ def _fase_diseno(informe: InformePunto, externos: DatosExternos,
             tipo=TipoDeBloqueo.DISENO_NO_FACTIBLE,
             mensaje=informe.resultado.motivo_rechazo or "sin motivo declarado"))
     _seguir_la_alternativa(informe)
+
+
+def _por_que_no_cierra(resultado: Any, bloqueos: List[Any]) -> str:
+    """--- arreglos de fallas (punto 3, auditoria en frio) --- Por que una de
+    las dos corridas de la regla del transito no da obra: el bucle de MD
+    corrio y ninguna cierra (su motivo), o se DETUVO antes (el bloqueo que
+    dejo en su corrida, que la regla descarta y por eso se copia aqui)."""
+    if resultado is not None:
+        return ("el bucle de MD no cierra ninguna obra"
+                + (f" ({resultado.motivo_rechazo})"
+                   if resultado.motivo_rechazo else ""))
+    if bloqueos:
+        b = bloqueos[0]
+        return ("el bucle de MD se detuvo antes de elegir obra ("
+                + str(getattr(b, "mensaje", b)) + ")")
+    return "el bucle de MD no devolvio obra"
+
+
+def _misma_obra(a: Any, b: Any) -> bool:
+    """--- arreglos de fallas (punto 3) --- Dos resultados aceptados de MD
+    con el mismo material, la misma seccion (su etiqueta) y las mismas
+    celdas."""
+    return (a.material.nombre == b.material.nombre
+            and a.seccion.etiqueta() == b.seccion.etiqueta()
+            and a.resultado_hidraulico.numero_celdas
+            == b.resultado_hidraulico.numero_celdas)
+
+
+def _area_de_la_obra(r: Any) -> float:
+    """El area llena de la obra: la de la seccion por sus celdas."""
+    return r.seccion.area_llena * r.resultado_hidraulico.numero_celdas
+
+
+def _descripcion_de_la_obra(r: Any) -> str:
+    celdas = r.resultado_hidraulico.numero_celdas
+    return (f"{r.material.nombre} {r.seccion.etiqueta()}"
+            + (f" x {celdas} celdas" if celdas > 1 else ""))
+
+
+def _con_la_regla_del_transito(informe: "InformePunto", correr,
+                               transitar) -> Any:
+    """
+    --- arreglos de fallas (2026-12-06), punto 3: REGLA TPE-01 DEL AUTOR ---
+    Con el transito por embalse declarado y armado, el bucle de MD corre DOS
+    veces: con el pico del racional y con el transito. El transito se APLICA
+    solo si cambia la obra a favor: el racional no cierra y el transito si,
+    o el transito cierra con otra obra de MENOR area llena. Si no (la misma
+    obra, una mayor, o el bucle con el transito no cierra), manda el pico
+    del racional, del lado seguro, y la memoria lo declara: el transito se
+    muestra como calculado y no aplicado (`transito_no_aplicado`). La traza
+    y los bloqueos son los de la corrida que se adopta. El criterio
+    'almacenamiento_aguas_arriba' sigue sin declarar por defecto.
+    """
+    traza_r, bloqueos_r = [], []
+    racional = correr(None, traza_r, bloqueos_r)
+    traza_t, bloqueos_t = [], []
+    con_t = correr(transitar, traza_t, bloqueos_t)
+    cierra_r = racional is not None and racional.aceptado
+    cierra_t = con_t is not None and con_t.aceptado
+    aplica = cierra_t and (
+        not cierra_r
+        or (not _misma_obra(racional, con_t)
+            and _area_de_la_obra(con_t) < _area_de_la_obra(racional)
+            - TOL_UMBRAL_NORMATIVO))
+    regla = ("regla del autor para el transito (ficha TPE-01): se aplica "
+             "solo si cambia la obra a favor")
+    if aplica:
+        informe.traza.extend(traza_t)
+        informe.bloqueos.extend(bloqueos_t)
+        antes = (_descripcion_de_la_obra(racional) if cierra_r
+                 else _por_que_no_cierra(racional, bloqueos_r))
+        informe.avisos_de_almacenamiento.append(
+            f"Transito por embalse APLICADO ({regla}): con el pico del "
+            f"racional, {antes}; con el transito, "
+            f"{_descripcion_de_la_obra(con_t)}.")
+        return con_t
+    informe.traza.extend(traza_r)
+    informe.bloqueos.extend(bloqueos_r)
+    if cierra_t:
+        informe.transito_no_aplicado = con_t.transito
+        motivo = ("la misma obra" if cierra_r and _misma_obra(racional, con_t)
+                  else f"{_descripcion_de_la_obra(con_t)}, que no es menor")
+    else:
+        motivo = _por_que_no_cierra(con_t, bloqueos_t)
+    informe.avisos_de_almacenamiento.append(
+        f"Transito por embalse calculado y NO aplicado ({regla}): con el "
+        f"transito, {motivo}. Se dimensiona con el pico del racional, del "
+        "lado seguro.")
+    return racional
 
 
 # --- almacenamiento-terraplen --- El centinela de `_transito_del_punto`
@@ -6050,6 +6161,8 @@ def opciones_de_la_obra(punto: PuntoCritico,
             is not None),
         perfil_via=externos.valor(punto.id, CLAVE_PERFIL_VIA),
         losa_portante=externos.valor(punto.id, CLAVE_LOSA_PORTANTE),
+        via_de_entrada_confina_embalse=externos.valor(
+            punto.id, CLAVE_VIA_CONFINA_EMBALSE),
         caja_entrada=_caja_de_la_obra(punto, de_la_familia, embocadura),
     )
 
@@ -6121,12 +6234,35 @@ def _avisar_opciones_de_la_obra(informe: InformePunto,
             f"{len(s)} puntos del perfil de la via sobre el conducto "
             f"('{CLAVE_PERFIL_VIA}', de {s[0]:.2f} a {s[-1]:.2f} m desde la "
             "boca de entrada), con la clave a la pendiente del conducto")
+        # --- arreglos de fallas (auditoria de la fase B) --- un perfil mas
+        # largo que el conducto quiere decir que la longitud no es la de la
+        # obra (pasa bajo otra calzada, o la plataforma no es la del eje): la
+        # clave se extrapola mas alla de la salida y el cabezal de salida
+        # queda bajo la calzada.
+        L = (getattr(informe.geometria, "longitud_m", None)
+             if informe.geometria is not None else None)
+        if L is not None and max(s) > L + TOL_UMBRAL_NORMATIVO:
+            avisos.append(
+                f"{punto.id}: el perfil de la via llega a {max(s):.2f} m de "
+                f"la boca de entrada y el conducto mide {L:.2f} m: la "
+                "cobertura se revisa con la clave extrapolada mas alla de la "
+                "salida y el cabezal de salida quedaria bajo la calzada. "
+                "Declarar la longitud de la obra ('longitud_m').")
     if opciones.losa_portante:
         avisos.append(
             f"{punto.id}: la losa superior del marco soporta el pavimento y "
             f"la obra lleva losas de aproximacion ('{CLAVE_LOSA_PORTANTE}' = "
             "true): V4 admite el agua bajo el techo interior en lugar del "
             "resguardo bajo la subrasante (excepcion condicionada)")
+    if opciones.via_de_entrada_confina_embalse:
+        avisos.append(
+            f"{punto.id}: la obra declara que la calzada del extremo de "
+            f"entrada confina el embalse ('{CLAVE_VIA_CONFINA_EMBALSE}' = "
+            "true): con el perfil de la via, V4 mide el agua contra la "
+            "subrasante de esa calzada, con tope en la del cruce con el eje"
+            + ("" if opciones.perfil_via is not None else
+               "; SIN perfil de la via la declaracion no tiene calzada que "
+               "leer y V4 se mide en el cruce"))
     if opciones.caja_entrada is not None:
         c = opciones.caja_entrada
         avisos.append(
@@ -6362,9 +6498,14 @@ def _fase_11_metrados(informe: InformePunto) -> None:
         if res:
             renglones.extend(res)
 
+    # --- arreglos de fallas (punto 2) --- con la cartela que el portico
+    # adopto, si la hay.
+    portico_c = getattr(informe.estructural, "portico", None)
+    cartela = (0.0 if portico_c is None
+               else portico_c.geometria.cartela_m)
     _rubro(ETAPA_METRADO_CONDUCTO, lambda: M12.renglones_conducto(
         material=material, seccion=seccion, celdas=celdas, espesor=t,
-        cabezal=c, S=g.S_conducto))
+        cabezal=c, S=g.S_conducto, cartela_m=cartela))
     _rubro(ETAPA_METRADO_EXCAVACION, lambda: M12.renglones_excavacion(
         punto=informe.punto_de_calculo, material=material, seccion=seccion,
         celdas=celdas, espesor=t, cabezal=c,

@@ -20244,4 +20244,57 @@ CHOW_HA_T11_5_1 = _cita(
           "MC_HHD.3.7.1.6 con Cs < 0 (revision Fable de la LP3)."),
 )
 
+# --- arreglos de fallas (punto 2) --- Las cartelas del portico del marco:
+# la seccion de cortante a d_v pasada la cartela y el momento negativo donde
+# la cartela termina.
+FECHA_CARTELAS = "2026-12-06"
+POR_CARTELAS = ("arreglos-fallas-cartelas · lectura directa de la pagina por "
+                "la sesion")
+CARTELAS = (FECHA_CARTELAS, POR_CARTELAS)
+
+AASHTO_C5_12_8_6_1_CARTELA = _cita(
+    id="AASHTO_LRFD_9.C5.12.8.6.1#CARTELA",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C5.12.8.6.1",
+    titulo_numeral="Critical Sections for Shear",
+    pagina_impresa="5-251",
+    pagina_pdf=610,
+    texto_literal=Verbatim(
+        texto=("If a haunch has a rise-to-span ratio of 1:1 or more where "
+               "the rise is in the direction of the shear force under "
+               "investigation, it may be considered an abrupt change in "
+               "section, and the design section may be taken as dv into the "
+               "span with dv taken as the effective depth for shear past the "
+               "haunch."),
+        pagina_pdf=610),
+    caracter=Caracter.PERMISO,
+    sesion=CARTELAS,
+    nota=("Es el comentario de las zapatas (5.12.8.6.1); el portico lo toma "
+          "por analogia [N->] para la cartela a 45 grados (subida 1:1) de "
+          "las esquinas del marco, como el ejemplo de MnDOT, LRFD Bridge "
+          "Design Manual §12.5, que verifica el cortante a d_v pasada la "
+          "cartela. El programa toma d_v = 0.72 h, la cota inferior de "
+          "5.7.2.8: la seccion queda mas cerca de la cartela que la real, "
+          "con mas cortante (lado seguro, declarado)."),
+)
+
+AASHTO_12_11_5_2 = _cita(
+    id="AASHTO_LRFD_9.12.11.5.2",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="12.11.5.2",
+    titulo_numeral="12.11.5.2—Design Moment for Box Culverts",
+    pagina_impresa="12-73",
+    pagina_pdf=1711,
+    texto_literal=Verbatim(
+        texto=("Where monolithic haunches inclined at 45 degrees are "
+               "specified, negative reinforcement in walls and slabs may be "
+               "proportioned based on the flexural moment at the "
+               "intersection of the haunch and uniform depth member."),
+        pagina_pdf=1711),
+    caracter=Caracter.PERMISO,
+    sesion=CARTELAS,
+    nota=("Con cartela, las secciones de borde del portico se arman a "
+          "flexion donde la cartela termina (`M8.secciones_del_portico`)."),
+)
+
 CITAS: Dict[str, Cita] = {c.id: c for c in _TODAS}

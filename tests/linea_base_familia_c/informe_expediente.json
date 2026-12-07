@@ -3,7 +3,7 @@
     "csv": "tests/ejemplo_puntos.csv",
     "generado_utc": "<UTC>",
     "csv_sha1": "7ae59002159b228f3681ec0d34a4e8ae65052015",
-    "criterios_sha1": "f8e8351af9a54f7017890d5da817d24c6169411f",
+    "criterios_sha1": "78c3aa2d6e8a6714ba42ca0a9d2277964fd3e6d7",
     "corredor_del_proyecto": {
       "valor": "terraplen de ~5 km de la Fase 0-bis de la hoja de ruta, num. 150",
       "origen": "src/datos_sitio.py"
@@ -1513,6 +1513,13 @@
         "concepto": "Fila de la tabla de recubrimientos de AASHTO / Manual de Puentes que se contrasta con cada condicion de E.060 Art. 7.7.1, para poder evaluar la regla del mayor"
       },
       {
+        "clave": "subrasante_referencia_v4",
+        "etiqueta": "A",
+        "valor": "via_junto_al_embalse",
+        "declarado_en_caliente": false,
+        "concepto": "Contra que subrasante se mide el nivel del agua a la entrada en V4 cuando la obra declara el perfil de la via sobre el conducto: la del cruce con el eje (cruce_con_el_eje) o la mas baja entre el cruce y el borde de la calzada del lado de la entrada, salvo que la obra declare que esa calzada es otra via que confina el embalse (via_junto_al_embalse)"
+      },
+      {
         "clave": "sucs_fundacion_deficiente",
         "etiqueta": "A",
         "valor": [
@@ -1688,7 +1695,6 @@
       "exposicion_quimica_ems",
       "factores_idf_regional",
       "fila_phi_estabilidad_global",
-      "h_eq_bajo_altura_tabulada",
       "h_eq_banda_intermedia_borde",
       "homogeneidad_serie_fen",
       "incremento_acero_por_despiece",

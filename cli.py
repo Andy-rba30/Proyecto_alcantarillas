@@ -122,6 +122,9 @@ diferencia importa porque se corrigen en sitios distintos:
       Y, desde el paso 4, `caja_entrada_del_punto` (objeto: la caja de
       entrada en lugar del cabezal de la boca de entrada, con cota del borde,
       ancho, largo, espesor y alimentacion «terreno» o «canal_revestido»).
+      Y `via_de_entrada_confina_embalse_del_punto` (booleano, con el perfil:
+      la calzada del extremo de entrada es otra via que confina el embalse;
+      V4 se mide contra su subrasante, con tope en la del cruce).
   (b) COLUMNAS QUE UNA FAMILIA DEJA VACIAS POR TABLERO. `Q_m3s` y `S_cauce`.
       La columna existe y para la Familia C va vacia a proposito
       (`M0_carga._VACIAS_FAMILIA_C`): su valor no lo tiene quien escribe el
@@ -1340,6 +1343,12 @@ def _punto_json(informe: InformePunto) -> Dict[str, Any]:
         "durabilidad": _durabilidad_json(informe.durabilidad),
         "diseno": (None if not informe.dimensionado
                    else _diseno_con_alternativa_json(informe.resultado)),
+        # --- arreglos de fallas (punto 3, regla TPE-01) --- el transito
+        # que se calculo y no se aplico; solo cuando lo hay.
+        **({"transito_no_aplicado": _transito_json(
+            informe.transito_no_aplicado)}
+           if getattr(informe, "transito_no_aplicado", None) is not None
+           else {}),
         "proteccion_salida": (None if informe.proteccion is None
                               else _proteccion_json(informe.proteccion)),
         # --- T-8 --- las otras dos piezas de la Fase 6.

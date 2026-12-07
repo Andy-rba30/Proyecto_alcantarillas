@@ -198,6 +198,19 @@ def _bloque_hidrologia(informe: Any) -> str:
             + (f" &mdash; {_esc(transito.motivo)}" if transito.motivo else "")
             + ".</p></div>")
         partes.append(bloque_pasos(transito.pasos, TITULO_TRAZA_TRANSITO))
+    # --- arreglos de fallas (punto 3, regla TPE-01) --- el transito que se
+    # calculo y no se aplico (no cambia la obra a favor): se muestra, con su
+    # traza, como descartado; el aviso de arriba dice por que.
+    descartado = getattr(informe, "transito_no_aplicado", None)
+    if descartado is not None:
+        partes.append(
+            f'<div class="aviso"><p><b>Transito por embalse calculado y no '
+            f"aplicado ({_esc(descartado.seccion)})</b>: daria Q = "
+            f"{_num(descartado.Q_adoptado_m3s)} m³/s frente a "
+            f"{_num(descartado.Q_racional_m3s)} m³/s del racional; se "
+            "dimensiona con el racional.</p></div>")
+        partes.append(bloque_pasos(descartado.pasos,
+                                   TITULO_TRAZA_TRANSITO + " (no aplicado)"))
     return "".join(partes)
 
 

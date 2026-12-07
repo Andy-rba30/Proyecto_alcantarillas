@@ -718,7 +718,9 @@ def test_h2_guardia_el_valor_de_archivo_de_todos_los_criterios_sigue_pasando():
     # 'almacenamiento_aguas_arriba' y 'hietograma_de_transito' (TPE-01).
     # 178 al integrar Winkler (claude/winkler, paso 5):
     # 'reaccion_suelo_portico'.
-    assert len(ca.CRITERIOS) == 178 and barridos > 100, (len(ca.CRITERIOS),
+    # 179 con los arreglos de fallas (punto 1): 'subrasante_referencia_v4'; 181
+    # con el punto 2: 'cartelas_portico' y 'rango_cartelas_portico'.
+    assert len(ca.CRITERIOS) == 181 and barridos > 100, (len(ca.CRITERIOS),
                                                           barridos)
 
 

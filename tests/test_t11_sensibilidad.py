@@ -266,8 +266,16 @@ def test_los_juicios_del_anexo(medidas):
             # con «transito_por_embalse» el juego no tiene tormenta que
             # transitar (su caudal es declarado): el punto lo avisa y
             # dimensiona con el caudal de siempre.
-            "almacenamiento_aguas_arriba"},
+            "almacenamiento_aguas_arriba",
+            # --- arreglos de fallas, punto 1 --- derivado del censo: lo
+            # leen V4 y el tamizado de 7.A, y el juego no declara el perfil
+            # de la via: con las dos lecturas V4 se mide en el cruce.
+            "subrasante_referencia_v4"},
         "NO LO LEE LA CORRIDA": {
+            # --- arreglos de fallas, punto 2 --- derivado del censo: el
+            # marco de C-01 cierra sin buscar cartela (su razon, en
+            # `S.NO_LEIDO_PORQUE`).
+            "cartelas_portico",
             # VE-3.14 (H-3): el juego no tiene agua en el plano de
             # empuje bajo sismo.
             "agua_del_relleno_bajo_sismo",
