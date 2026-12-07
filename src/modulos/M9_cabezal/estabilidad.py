@@ -438,6 +438,18 @@ def _m(simbolo: str, valor, unidad: str, procedencia: str) -> Magnitud:
                     cifras=CIFRAS_MAGNITUD)
 
 
+def _origen_del_criterio(clave: str) -> str:
+    """
+    --- aud2 B-02 --- La procedencia de un criterio leida de su ficha y de
+    la sesion (`declaracion.origen_del_criterio`). El import es perezoso por
+    lo mismo que en `M4_control._fila_del_ke_numerico`: `declaracion`
+    importa la ventana normativa y el censo, que M9 no necesita para
+    calcular.
+    """
+    from src import declaracion as _dec
+    return _dec.origen_del_criterio(clave)
+
+
 def _verificaciones_lrfd(entorno, datos, suelo, combos, condicion, decide,
                          sufijo, fila: Optional[str] = None,
                          inclinacion: Optional[str] = None
@@ -1229,8 +1241,11 @@ def _pasos_de_cargas(entorno, condicion, cargas, combos, datos,
                              if datos["metodo_empuje"] == METODO_EMPUJE_CUNA
                              else "MP.2.4.4.1.5.3"),
             sustitucion=(
+                # --- aud2 B-02 --- la procedencia sale de la ficha y de la
+                # sesion: decia fijo «ensayo» del relleno de un [A] sin ensayo.
                 _m("phi", ang["phi"], "grados",
-                   f"criterio '{CRITERIO_PHI_RELLENO}': ensayo del relleno"),
+                   f"criterio '{CRITERIO_PHI_RELLENO}' "
+                   + _origen_del_criterio(CRITERIO_PHI_RELLENO)),
                 _m("delta", ang["delta"], "grados", ang["origen_delta"]),
                 _m("i", ang["i"], "grados", rel["origen_i"]),
                 _m("beta", ang["beta"], "grados", "plano de empuje: "

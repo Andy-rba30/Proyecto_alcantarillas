@@ -124,8 +124,8 @@ from src.modulos.M9_cabezal.estabilidad_base import (
 #     peso sumergido y el agua aparte (AASHTO 3.11.3); hasta donde sube lo
 #     declara 'drenaje_trasdos' (era la desviacion que declaraba
 #     `HIPOTESIS_EMPUJE_BAJO_NF`);
-#   * los cuatro angulos dejan de detener el caso estatico: phi es del
-#     ensayo del relleno, delta sale de phi por una fraccion [C], i de la
+#   * los cuatro angulos dejan de detener el caso estatico: phi es el criterio
+#     'phi_relleno_trasdos' [A], delta sale de phi por una fraccion [C], i de la
 #     GEOMETRIA de cada cabezal y beta del muro (punto 5 del encargo);
 #   * la demanda sismica se ensambla entera: Mononobe-Okabe dentro de su
 #     dominio de validez (AASHTO 11.6.5.3) y la inercia del muro, en los dos
@@ -1351,7 +1351,7 @@ def angulos_del_empuje(entorno: EntornoDelCabezal, relleno: dict) -> dict:
     """
     Los cuatro angulos del empuje de UN cabezal (punto 5 del encargo):
 
-        phi    del ensayo del relleno ('phi_relleno_trasdos'; sin el se
+        phi    el criterio [A] 'phi_relleno_trasdos' (sin valor se
                detiene con `CriterioPendienteError`)
         delta  el declarado en 'friccion_muro_suelo_delta', o la fraccion de
                phi de 'fraccion_delta_sobre_phi_trasdos' [C] (0.67)

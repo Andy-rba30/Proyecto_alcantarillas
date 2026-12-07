@@ -242,6 +242,53 @@ def olvidar_procedencia(clave: str) -> None:
     _PROCEDENCIAS.pop(clave, None)
 
 
+def origen_del_criterio(clave: str) -> str:
+    """
+    --- aud2 B-02 --- De donde sale el valor de un criterio, en una linea,
+    para la procedencia de una `Magnitud` de la memoria.
+
+    Se lee de la FICHA y de la SESION, nunca se escribe a mano en el paso:
+    el paso del empuje imprimia fijo «ensayo» del relleno sobre
+    'phi_relleno_trasdos', que es un [A] sin valor en su ficha (fuente
+    PENDIENTE) y que en la corrida vale lo que la sesion declara. La memoria
+    afirmaba un ensayo que no existe, 348 veces.
+
+    Reglas:
+      * declarado en la sesion, con procedencia: «[A] declarado para esta
+        corrida (declarado el <fecha> · <nota o cita>)»;
+      * declarado en la sesion, sin procedencia: «[A] declarado para esta
+        corrida, sin procedencia registrada en la sesion»;
+      * del archivo: «[A] del archivo de criterios (<fuente>)».
+    Si la ficha espera un ENSAYO que lo reemplace (`reemplazado_por`) y la
+    procedencia no es de modo `de_ensayo`, se añade «sin ensayo»: el valor
+    no sale de el, y la memoria no puede sugerir lo contrario.
+    """
+    c = _ca.criterio(clave)
+    etiqueta = f"[{c.etiqueta}]"
+    procedencia = _PROCEDENCIAS.get(clave)
+    if _ca.declarado_en_caliente(clave):
+        if procedencia is not None:
+            texto = (f"{etiqueta} declarado para esta corrida "
+                     f"({procedencia.como_texto()})")
+        else:
+            texto = (f"{etiqueta} declarado para esta corrida, sin "
+                     "procedencia registrada en la sesion")
+    else:
+        fuente = str(c.fuente or "").strip()
+        texto = (f"{etiqueta} del archivo de criterios"
+                 + (f" ({fuente})" if fuente and fuente != FUENTE_PENDIENTE
+                    else ", sin fuente declarada en la ficha"))
+    de_ensayo = (procedencia is not None
+                 and procedencia.modo == ModoDeResolucion.DE_ENSAYO.value)
+    if "ensayo" in str(c.reemplazado_por or "").lower() and not de_ensayo:
+        texto += "; sin ensayo"
+    return texto
+
+
+# La fuente de una ficha cuyo valor todavia no tiene respaldo documental.
+FUENTE_PENDIENTE = "PENDIENTE"
+
+
 def _ahora() -> str:
     """La fecha de la declaracion, en ISO 8601 hasta el segundo."""
     return datetime.now().isoformat(timespec="seconds")
