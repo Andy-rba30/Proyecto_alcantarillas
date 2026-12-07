@@ -284,7 +284,7 @@ def _grupo(clave: str) -> str:
     modulos = set(ve.variable(clave).consumido_por)
     if modulos & {"M2_material", "M3_hidraulica", "M4_control",
                   "M5_verificaciones", "M7_geometria", "M8_estructural",
-                  "M8b_losa_aproximacion", "MD"}:
+                  "M8b_losa_aproximacion", "MC_canales", "MD"}:
         return GRUPO_CONDUCTO
     if "M9_cabezal" in modulos:
         return GRUPO_CABEZAL
@@ -363,6 +363,14 @@ NO_BARRIBLES: Dict[str, str] = {
     # --- VE-4d --- el desborde admitido de V8, que el juego no declara (su
     # umbral es «sin_desborde_de_la_plataforma»).
     "caudal_unitario_admisible_desborde_m2s": _R_SIN_VALOR,
+    # --- cierres C2 y C4 (entraron sin clasificar; se clasifican al integrar
+    # #59/#60/#61): los dos [A] del metrado sin valor, la cama del marco con
+    # ventana por campo y los dos pisos [C] del enrocado, sin ventana.
+    "relleno_estructuras_sobre_clave_m": _R_SIN_VALOR,
+    "revestimiento_talud_entrada": _R_SIN_VALOR + "; " + _R_POR_CAMPO,
+    "cama_marco": _R_POR_CAMPO,
+    "espesor_min_practico_enrocado_m": _R_ANALOGIA,
+    "clase_min_enrocado": _R_ANALOGIA,
     # --- VE-4c --- la sobreelevacion admisible del perfil de remanso de V5
     # (0 a 0.30 m), que solo se lee con el metodo
     # «perfil_de_remanso_paso_a_paso», que el juego no declara.
@@ -569,6 +577,16 @@ NO_LEIDO_PORQUE: Dict[Tuple[str, str], str] = {
                      "apoyo_losa_aproximacion_m",
                      "asentamiento_relleno_losa_aproximacion_m",
                      "cortante_losa_aproximacion")},
+    # --- canales excavados (MC_canales) --- el borde libre y la lectura del
+    # talud del canal: solo los lee MC_canales, y MC_canales solo corre con
+    # una obra que declare `canal_entrada_del_punto` o `canal_salida_del_punto`.
+    **{(clave, "juego"): (
+        "sólo lo lee el canal excavado de entrada o de salida (MC_canales), "
+        "que sólo corre con `canal_entrada_del_punto` o "
+        "`canal_salida_del_punto`; ninguna obra del juego declara canal (lo "
+        "mide `tests/test_MC_canales.py`)")
+       for clave in ("borde_libre_canal_excavado_m",
+                     "lectura_talud_referencial_corte")},
 }
 
 

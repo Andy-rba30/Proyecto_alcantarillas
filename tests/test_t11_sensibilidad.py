@@ -272,6 +272,8 @@ def test_los_juicios_del_anexo(medidas):
             # de la via: con las dos lecturas V4 se mide en el cruce.
             "subrasante_referencia_v4"},
         "NO LO LEE LA CORRIDA": {
+            # canales excavados (#59): solo los lee MC_canales.
+            "borde_libre_canal_excavado_m", "lectura_talud_referencial_corte",
             # --- arreglos de fallas, punto 2 --- derivado del censo: el
             # marco de C-01 cierra sin buscar cartela (su razon, en
             # `S.NO_LEIDO_PORQUE`).
