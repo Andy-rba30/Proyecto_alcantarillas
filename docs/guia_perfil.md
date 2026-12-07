@@ -167,6 +167,8 @@ si no se declara:
 | `losa_portante_del_punto` | no | booleano | — | las tres | es opcional: sin ella no se afirma nada |
 | `via_de_entrada_confina_embalse_del_punto` | no | booleano | — | las tres | es opcional: sin ella no se afirma nada |
 | `caja_entrada_del_punto` | no | objeto | — | A, B | es opcional: sin ella la boca de entrada es el cabezal |
+| `canal_entrada_del_punto` | no | objeto | — | A, B | es opcional: sin él la obra no tiene ese canal |
+| `canal_salida_del_punto` | no | objeto | — | A, B | es opcional: sin él la obra no tiene ese canal |
 | `espesor_pared_cajon_del_punto_m` | no | número | — | las tres | el programa la resuelve por otra vía |
 | `n_barriles_del_punto` | no | número | — | las tres | el programa la resuelve por otra vía |
 | `embocadura_conducto_del_punto` | no | texto | — | las tres | el programa la resuelve por otra vía |

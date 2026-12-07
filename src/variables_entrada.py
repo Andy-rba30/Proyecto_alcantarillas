@@ -150,6 +150,11 @@ _FASE_DE_MODULO: Dict[str, str] = {
     # --- VE-5 met --- los metrados y el cuadro de compatibilidad.
     "M12_metrados": "Fase 11 - Entregables",
     "MD": "Bucle de diseño (Fases 3 a 8)",
+    # --- canales excavados --- el canal de entrada y el de salida de la
+    # obra. La hoja de ruta no le da fase propia: se comprueba contra 7.B y
+    # va con la compatibilidad geometrica, donde ya vive VC2 (el empalme de
+    # un paso de canal).
+    "MC_canales": "Fase 7 - Compatibilidad geometrica",
 }
 
 _MODULOS = Path(__file__).resolve().parent / "modulos"
@@ -1345,6 +1350,54 @@ _EXTERNOS: Dict[str, _Externo] = {
              "diseño adoptado), la Fase 9 (`M9_cabezal.caja`) y la Fase 11 "
              "(`M12`)",
     ),
+    "canal_entrada_del_punto": _Externo(
+        concepto="El canal excavado que lleva el agua del terreno natural a "
+                 "la boca de entrada cuando la entrada queda bajo el terreno: "
+                 "longitud, seccion trapecial (solera y talud H:V), fondo al "
+                 "inicio y al fin en el sentido del agua (el fin es la boca), "
+                 "perfil del terreno a lo largo de la traza, terreno y "
+                 "regimen de la Tabla Nº 11, material de corte de la Tabla "
+                 "304.10 del DG-2018 y, opcionales, revestimiento y fuente. "
+                 "Se calcula con el caudal de diseño y se comprueba contra "
+                 "la cota de entrada de 7.B (CE1 a CE5). Objeto, opcional",
+        unidad="objeto (m, msnm, texto)",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, punto a punto, con la traza y el "
+                        "perfil del canal tomados del levantamiento o del "
+                        "MDT; sin el, la obra no tiene canal de entrada",
+            dominio="longitud_m > 0; ancho_fondo_m y talud_HV >= 0 (uno de "
+                    "los dos > 0); fondo de inicio > fondo de fin; "
+                    "perfil_terreno [[s, cota], ...] con s creciente de 0 a "
+                    "longitud_m; tipo_terreno y regimen_flujo de la Tabla Nº "
+                    "11; material_corte de la Tabla 304.10; revestimiento "
+                    "«ninguno» o «concreto» (sin el, lo decide el calculo); "
+                    "Familias A y B",
+        ),
+        fase_declarada=_FASE_DE_MODULO["MC_canales"],
+        nota="Lo valida `MC.validar_canal` en la puerta y lo calculan "
+             "`MC.disenar_canal` (`InformePunto.canales`) y, a expediente, "
+             "`M12.renglones_canal` (208.A, 209.A y 510.A)",
+    ),
+    "canal_salida_del_punto": _Externo(
+        concepto="El canal excavado que lleva el agua de la boca de salida "
+                 "al receptor: los mismos campos que el de entrada, con el "
+                 "inicio en la boca, y opcional el nivel del receptor donde "
+                 "entrega (cota_agua_fin_msnm). Se comprueba contra la cota "
+                 "de salida de 7.B y contra el TW con que se diseño la obra "
+                 "(CS1 a CS5). Objeto, opcional",
+        unidad="objeto (m, msnm, texto)",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, punto a punto, con la traza y el "
+                        "perfil del canal hasta el receptor; sin el, la obra "
+                        "no tiene canal de salida",
+            dominio="los del canal de entrada, mas cota_agua_fin_msnm no "
+                    "menor que el fondo del fin; Familias A y B",
+        ),
+        fase_declarada=_FASE_DE_MODULO["MC_canales"],
+        nota="Lo valida `MC.validar_canal` en la puerta y lo calculan "
+             "`MC.disenar_canal` (`InformePunto.canales`) y, a expediente, "
+             "`M12.renglones_canal` (208.A, 209.A y 510.A)",
+    ),
     "n_barriles_del_punto": _Externo(
         concepto="Barriles de la obra: tubos en paralelo (Familias A y B) o "
                  "celdas del marco, de 1 al tope 'n_barriles_max_obra'; cada "
@@ -2362,6 +2415,10 @@ _META_CRITERIOS: Dict[str, _Meta] = {
     "perfil_hdpe_fabricante": _Meta(unidad="mm2/mm, mm4/mm, m (por diametro en mm)"),
     # --- T-3 --- la tolerancia de VC2 (M7, Familia C).
     "desajuste_empalme_canal_m": _Meta(unidad="m"),
+    # --- canales excavados --- el borde libre y la lectura del talud del
+    # canal de entrada y de salida (`MC_canales`).
+    "borde_libre_canal_excavado_m": _Meta(unidad="m"),
+    "lectura_talud_referencial_corte": _Meta(unidad="extremo del intervalo"),
 }
 
 

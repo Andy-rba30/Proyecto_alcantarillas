@@ -26,6 +26,7 @@ from src.modulos.M11_reporte.tablas_diseno import (
     _td,
 )
 from src.modulos.M11_reporte.trazas import (
+    TITULO_TRAZA_CANAL,
     TITULO_TRAZA_ESPACIAMIENTO,
     TITULO_TRAZA_GEOMETRIA,
     TITULO_TRAZA_GEOMETRIA_PREVIA,
@@ -266,6 +267,29 @@ def _bloques_fases_finales(informe: Any) -> str:
                     for a in getattr(informe, "avisos_de_geometria",
                                      lambda: ())())
                 + bloque_pasos(pasos_7b, TITULO_TRAZA_GEOMETRIA_PREVIA))
+
+    # --- canales excavados --- el canal de entrada y el de salida que la
+    # obra declara: su seccion, lo que rige y el paso 7K.1; las
+    # verificaciones CE*/CS* van en la tabla del punto con las demas.
+    for canal in getattr(informe, "canales", ()):
+        c = canal.canal
+        origen = ("lo decidio el calculo" if canal.revestimiento_decidido
+                  else "declarado")
+        partes.append(
+            f"<h4>Fase 7 &mdash; Canal de {_esc(c.extremo)} excavado</h4>"
+            f"<p>L = {_num(c.longitud_m, FMT_2)} m, solera "
+            f"{_num(c.ancho_fondo_m)} m, talud {_num(c.talud_HV)} H:V, fondo "
+            f"de {_num(c.cota_fondo_inicio_msnm)} a "
+            f"{_num(c.cota_fondo_fin_msnm)} msnm (S = "
+            f"{_num(c.pendiente, FMT_4)} m/m); revestimiento "
+            f"<b>{_esc(canal.revestimiento)}</b> ({origen}); "
+            f"y<sub>n</sub> = {_num(canal.y_n)} m, y<sub>c</sub> = "
+            f"{_num(canal.y_c)} m, V = {_num(canal.V, FMT_2)} m/s frente a "
+            f"{_num(canal.V_admisible, FMT_2)} m/s. Perfil y cotas: "
+            f"{_esc(c.fuente or 'fuente no declarada')}.</p>"
+            + "".join(f'<div class="aviso"><p><b>Aviso:</b> {_esc(a)}.'
+                      "</p></div>" for a in canal.avisos)
+            + bloque_pasos(canal.pasos, TITULO_TRAZA_CANAL))
 
     # --- T-5 --- Lo que la Fase 8 sigue sin verificar, UNA vez por punto,
     # con su razon: desde T-5 ya no es el item 5 entero (lo implementa M8),

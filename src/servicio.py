@@ -285,6 +285,7 @@ from src.modulos import M10_espaciamiento as M10
 # memoria son de la Fase 11 y las consumen los adaptadores, no el servicio.
 from src.modulos import M5_verificaciones as M5
 from src.modulos.MD import disenar_punto
+from src.modulos import MC_canales as MC   # --- canales excavados ---
 
 # Alcance de la corrida. Es una bifurcacion declarada, no una poda: con
 # "expediente" (el defecto) todo corre exactamente como siempre; con "perfil"
@@ -1080,6 +1081,36 @@ CAMPOS_CAJA_ENTRADA_OPCIONALES: Tuple[str, ...] = ("perimetro_vertedero_m",
 # y B; el paso de canal de la Familia C no tiene embocadura que reemplazar
 # (el pre-vuelo avisa de un dato que la familia no usa).
 FAMILIAS_QUE_USAN[CLAVE_CAJA_ENTRADA] = (Familia.A, Familia.B)
+# --- canales excavados --- El canal excavado de entrada y el de salida de la
+# obra: un objeto con su longitud, su seccion trapecial (solera y talud), las
+# cotas de fondo en sus dos extremos en el sentido del agua, el perfil del
+# terreno a lo largo de su traza, la fila y la columna de la Tabla Nº 11, el
+# material de corte de la Tabla 304.10 del DG-2018 y, opcionales, el
+# revestimiento, el nivel del receptor (solo el de salida) y la fuente
+# (`MC.validar_canal`). Sin ellos la obra no tiene canal y nada cambia: el
+# canal se COMPRUEBA contra la obra (`_fase_7_canales`), no la cambia. Solo
+# Familias A y B: el paso de canal de la Familia C cruza el canal mismo.
+CLAVE_CANAL_ENTRADA = "canal_entrada_del_punto"
+CLAVE_CANAL_SALIDA = "canal_salida_del_punto"
+EXTREMO_DE_LA_CLAVE_CANAL: Dict[str, str] = {
+    CLAVE_CANAL_ENTRADA: MC.EXTREMO_CANAL_ENTRADA,
+    CLAVE_CANAL_SALIDA: MC.EXTREMO_CANAL_SALIDA,
+}
+CLAVES_CANAL: Tuple[str, ...] = tuple(EXTREMO_DE_LA_CLAVE_CANAL)
+CLAVES_EXTERNAS += CLAVES_CANAL
+EXTERNOS_CON_VIA_ALTERNA += CLAVES_CANAL
+CLAVES_OBJETO += CLAVES_CANAL
+for _clave_canal in CLAVES_CANAL:
+    FAMILIAS_QUE_USAN[_clave_canal] = (Familia.A, Familia.B)
+del _clave_canal
+FASE_CANALES = "Fase 7 - Canales excavados de entrada y salida (MC)"
+ETAPA_CANAL = MC.ETAPA_CANAL
+ETAPA_METRADO_CANAL = {
+    MC.EXTREMO_CANAL_ENTRADA: "metrado del canal de entrada (EG-2013 208, "
+                              "209 y 510)",
+    MC.EXTREMO_CANAL_SALIDA: "metrado del canal de salida (EG-2013 208, 209 "
+                             "y 510)",
+}
 # El canto del marco de la obra: gana sobre 'espesor_pared_cajon' [A] en esa
 # obra (M2, `con_canto_de_la_obra`), de modo que el marco grande que pide mas
 # canto (A2) no engrosa los chicos. Pasa por la banda del criterio EN LA
@@ -1271,7 +1302,7 @@ FASES_QUE_LLEVAN_A_7A: Tuple[str, ...] = (
 # a 11 (fichas VE5-CAT-03 y VE6-02).
 FASES_AL_MARGEN_DEL_DIMENSIONADO: Tuple[str, ...] = (
     FASE_LICUEFACCION, FASE_PROTECCION, FASE_ESTRUCTURAL, FASE_CABEZAL,
-    FASE_ALIVIO, FASE_METRADOS)
+    FASE_ALIVIO, FASE_METRADOS, FASE_CANALES)
 # --- VE-6 (dictamen Fable) --- Lo que el punto dice de su cabezal mientras
 # la Fase 0-bis siga abierta. Solo un aviso: no cambia ningun resultado.
 AVISO_CIMENTACION_PROVISIONAL = (
@@ -1471,6 +1502,14 @@ def _dato_externo(clave: str, bruto: Any, origen: str) -> DatoDeclarado:
         return DatoDeclarado(nombre=clave,
                              valor=validar_caja_entrada(bruto, origen),
                              origen=origen)
+    if clave in EXTREMO_DE_LA_CLAVE_CANAL:
+        # --- canales excavados --- el canal entra completo o no entra.
+        return DatoDeclarado(
+            nombre=clave,
+            valor=MC.validar_canal(bruto,
+                                   extremo=EXTREMO_DE_LA_CLAVE_CANAL[clave],
+                                   clave=clave, origen=origen),
+            origen=origen)
     if clave in CLAVES_TEXTO:
         if not isinstance(bruto, str) or not bruto.strip():
             raise DatoInvalidoError(
@@ -2520,6 +2559,10 @@ class InformePunto:
     # --- VE-7 (lote A, A2) --- la embocadura del marco declarada por punto
     # (`embocadura_cajon_del_punto`, {"carta", "ke"}) con que corrio, o None.
     embocadura_cajon_del_punto: Optional[dict] = None
+    # --- canales excavados --- los canales de entrada y de salida que la
+    # obra declara (`canal_entrada_del_punto`, `canal_salida_del_punto`),
+    # calculados y verificados (`MC.disenar_canal`); vacio sin la clave.
+    canales: Tuple[Any, ...] = ()
 
     @property
     def punto_de_calculo(self) -> PuntoCritico:
@@ -2549,6 +2592,9 @@ class InformePunto:
             filas.append((FASE_PROTECCION, self.caida_caja))
         if self.geometria is not None:
             filas.extend((FASE_GEOMETRIA, v) for v in self.geometria.verificaciones)
+        # --- canales excavados --- CE1..CE5 y CS1..CS5.
+        filas.extend((FASE_CANALES, v) for canal in self.canales
+                     for v in canal.verificaciones)
         # --- T-7a --- la compatibilidad del cabezal con el conducto (CB1 a
         # CB7, por extremo): con dimensiones propuestas por regla cumplen
         # por construccion; con declaradas, una incumplida cuenta.
@@ -2699,6 +2745,10 @@ class InformePunto:
         # punto y delante de los indicadores (G3, el de esviaje, es uno de
         # ellos y sale en el bucle de abajo).
         avisos.extend(self.avisos_de_geometria())
+        # --- canales excavados --- lo que el canal dice sin ser una
+        # verificacion (la entrada mas deprimida que lo usual).
+        for canal in self.canales:
+            avisos.extend(a for a in canal.avisos if a not in avisos)
         for v in self.con_aviso():
             explicacion = (v.paso.veredicto.explicacion
                            if v.paso is not None and v.paso.veredicto is not None
@@ -5285,6 +5335,64 @@ def _fase_7(informe: InformePunto,
             seccion_canal=seccion_canal))
 
 
+def _fase_7_canales(informe: InformePunto,
+                    externos: Optional[DatosExternos] = None) -> None:
+    """
+    --- canales excavados --- El canal de entrada y el de salida que la obra
+    declara, calculados con el caudal de diseño y COMPROBADOS contra 7.B: el
+    fondo del canal en la boca contra la cota de entrada o de salida, y el
+    nivel que el canal de salida impone contra el TW con que se diseño la
+    obra (`MC.disenar_canal`). No cambia la obra: sin la clave no corre, y
+    con ella solo añade verificaciones (CE*, CS*), avisos y, a expediente,
+    renglones de metrado. Solo Familias A y B; corre despues de 7.B porque
+    necesita sus cotas. Un canal que no se puede calcular deja su `Bloqueo`
+    de FASE_CANALES y el otro sigue.
+    """
+    if externos is None or informe.geometria is None or \
+            informe.punto.familia not in (Familia.A, Familia.B):
+        return
+    punto = informe.punto
+    g = informe.geometria
+    canales: List[Any] = []
+    for clave in CLAVES_CANAL:
+        declarado = externos.dato(punto.id, clave)
+        if declarado is None:
+            continue
+        canal = declarado.valor
+        extremo = EXTREMO_DE_LA_CLAVE_CANAL[clave]
+        if extremo == MC.EXTREMO_CANAL_ENTRADA:
+            cota_obra = g.cota_entrada.valor
+            origen_cota = ("cota de entrada de 7.B ("
+                           f"{g.cota_entrada.rotulo.lower()})")
+            tw_obra, origen_tw = None, ""
+        else:
+            cota_obra = g.cota_salida
+            origen_cota = "cota de salida de 7.B (entrada - S·L)"
+            tw = informe.tw_sec13
+            tw_obra = None if tw is None else g.cota_salida + tw.valor
+            origen_tw = ("" if tw is None else
+                         f"cota de salida de 7.B + TW {tw.valor:.3f} m "
+                         f"(Sec. 1.3, {tw.via.value})")
+
+        def _calcular(canal=canal, cota_obra=cota_obra,
+                      origen_cota=origen_cota, tw_obra=tw_obra,
+                      origen_tw=origen_tw):
+            if informe.caudal is None:
+                raise DatoFaltanteError(
+                    "Q_m3s", id_punto=punto.id,
+                    detalle="el canal se calcula con el caudal de diseño de "
+                            "la obra, y el punto no lo tiene")
+            return MC.disenar_canal(
+                canal=canal, Q=informe.caudal.Q_m3s, id_punto=punto.id,
+                cota_obra_msnm=cota_obra, origen_cota_obra=origen_cota,
+                tw_obra_msnm=tw_obra, origen_tw=origen_tw)
+        resultado = _etapa(informe.bloqueos, FASE_CANALES,
+                           ETAPA_CANAL[extremo], _calcular)
+        if resultado is not None:
+            canales.append(resultado)
+    informe.canales = tuple(canales)
+
+
 def _fase_8_conducto(informe: InformePunto) -> None:
     """
     --- T-5 --- La Fase 8 del conducto circular de la seccion aceptada, en
@@ -6378,6 +6486,7 @@ def _correr_punto(punto: PuntoCritico, externos: DatosExternos,
         if informe.dimensionado:
             _fase_6(informe, externos)
             _fase_7(informe, externos)
+            _fase_7_canales(informe, externos)
             _fase_6_socavacion(informe, externos)
             _fase_8_conducto(informe)
             if _difiere(alcance, "M8_estructural"):
@@ -6525,6 +6634,11 @@ def _fase_11_metrados(informe: InformePunto) -> None:
                lambda: M12.renglones_proteccion_salida(
                    proteccion=informe.proteccion, seccion=seccion,
                    celdas=celdas))
+    # --- canales excavados --- el corte, el DME y el revestimiento de cada
+    # canal declarado.
+    for canal in informe.canales:
+        _rubro(ETAPA_METRADO_CANAL[canal.canal.extremo],
+               lambda canal=canal: M12.renglones_canal(canal))
     # --- VE-7 lote B, B6 --- el acero del portico del marco, si se armo.
     portico = getattr(informe.estructural, "portico", None)
     if portico is not None:

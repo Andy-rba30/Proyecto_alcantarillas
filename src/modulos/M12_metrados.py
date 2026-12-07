@@ -76,6 +76,8 @@ from src.constantes_normativas import (
     CLASES_CONCRETO_REFORZADO_EG2013, ESPESOR_MIN_CAMA_EG2013_M,
     HEC14_APRON_ABOCINADO_POR_LONGITUD, HEC14_APRON_ANCHO_EN_LA_BOCA_EN_D,
     PARTIDA_ACERO_EG2013, PARTIDA_CONCRETO_EG2013, PARTIDA_EXCAVACION_EG2013,
+    PARTIDA_CUNETA_REVESTIDA_EG2013, PARTIDA_DME_EG2013,
+    PARTIDA_ENCAUZAMIENTO_EG2013,
     PARTIDA_GEOTEXTIL_EG2013, PARTIDA_TUBERIA_EG2013, PESO_BARRA_KG_M_EG2013,
     REGLA_ZANJA_EXTERIOR_MAS, SIMBOLOS_SUCS,
     SIN_PARTIDA_ENROCADO_SALIDA_EG2013, UNIDAD_KG, UNIDAD_M, UNIDAD_M2,
@@ -91,6 +93,7 @@ from src.modelos import (
     PARTIDA_ESPECIAL, RUBRO_ACERO, RUBRO_CONCRETO,
     RUBRO_CONDUCTO, RUBRO_ENROCADO, RUBRO_EXCAVACION, RUBRO_GEOTEXTIL,
     RUBRO_LOSA, DatoFaltanteError, DatoInvalidoError, FilaCompatibilidadRasante,
+    REVESTIMIENTO_CANAL_CONCRETO, RUBRO_CANAL,
     FormaSeccion, Magnitud, MetodoNoEvaluableError, RenglonDeMetrado,
     SeccionRectangular, TipoDeVeredicto, TotalDePartida, Veredicto, paso)
 from src.tolerancias import TOL_UMBRAL_NORMATIVO
@@ -1452,3 +1455,180 @@ def totales_por_partida(metrados: Sequence) -> Tuple[TotalDePartida, ...]:
                                 cantidad=c, puntos=tuple(ids),
                                 etiqueta_partida=et)
                  for (p, d, u, et), (c, ids) in suma.items())
+
+
+# ===========================================================================
+# --- canales excavados --- el canal de entrada y el de salida de la obra
+# ===========================================================================
+# El canal es una obra de encauzamiento (EG-2013 208.01: «profundizar los
+# cauces ... para ... mejorar el funcionamiento de las obras de drenaje»): su
+# corte se mide por m3, «geometricamente segun los perfiles del Proyecto»
+# (208.09, partida 208.A); el excedente va al DME (208.05 -> Seccion 209,
+# partida 209.A, m3 de material depositado y conformado, 209.04), y el canal
+# revestido, por analogia con la cuneta revestida, por metro lineal (510.09,
+# partida 510.A). Sin esponjamiento: el DME se toma igual al corte.
+CODIGO_CANAL_CORTE = {"entrada": "11.KE1", "salida": "11.KS1"}
+CODIGO_CANAL_DME = {"entrada": "11.KE2", "salida": "11.KS2"}
+CODIGO_CANAL_REVESTIMIENTO = {"entrada": "11.KE3", "salida": "11.KS3"}
+
+
+def _simpson(f, a: float, b: float) -> float:
+    """Integral de f en [a, b] por Simpson: EXACTA para f cuadratica, que es
+    lo que es el area de un trapecio con su profundidad lineal en s."""
+    return (b - a) / 6 * (f(a) + 4 * f((a + b) / 2) + f(b))  # literal-ok: pesos de la regla de Simpson (1, 4, 1)/6
+
+
+def integral_por_tramos(perfil: Sequence[Tuple[float, float]], f,
+                        cortes: Sequence[float] = ()) -> float:
+    """
+    La integral de f(d(s)) a lo largo del canal, con d(s) la profundidad del
+    canal bajo el terreno (lineal entre dos puntos del perfil: el fondo es
+    recto y el terreno se interpola linealmente). Cada tramo se parte donde
+    d cruza uno de los `cortes` (los quiebres de f: el cero, la altura del
+    revestimiento), y cada pedazo se integra con Simpson, exacto para el
+    area cuadratica y el perimetro lineal.
+    """
+    total = 0.0
+    for (s0, d0), (s1, d1) in zip(perfil, perfil[1:]):
+        puntos = [s0, s1]
+        for c in cortes:
+            if (d0 - c) * (d1 - c) < 0:
+                puntos.append(s0 + (c - d0) / (d1 - d0) * (s1 - s0))
+        puntos.sort()
+
+        def d(s, s0=s0, s1=s1, d0=d0, d1=d1):
+            return d0 + (d1 - d0) * (s - s0) / (s1 - s0)
+
+        for a, b in zip(puntos, puntos[1:]):
+            total += _simpson(lambda s: f(d(s)), a, b)
+    return total
+
+
+def renglones_canal(resultado) -> Tuple[RenglonDeMetrado, ...]:
+    """
+    El metrado de un canal excavado (`ResultadoCanal`), por la integral
+    exacta de su seccion a lo largo del perfil declarado:
+
+        V_canal = ∫ (b·d + z·d²) ds,   d = max(terreno - fondo, 0)
+        A_rev   = ∫ (b + 2·h·(1 + z²)^0.5) ds,  h = min(d, y_n + BL)
+        V_corte = V_canal + e·A_rev           (208.A; e = 0 sin revestir)
+        V_DME   = V_corte                     (209.A, sin esponjamiento)
+        L_rev   = L                           (510.A, solo revestido)
+
+    El sobrecorte del revestimiento se mide como lamina (espesor por area
+    revestida). Un tramo donde el fondo queda sobre el terreno (d < 0) no se
+    excava: el relleno que pediria no se mide aqui y se avisa.
+    """
+    canal = resultado.canal
+    extremo = canal.extremo
+    b, z, L = canal.ancho_fondo_m, canal.talud_HV, canal.longitud_m
+    perfil = canal.profundidades()
+    revestido = resultado.revestimiento == REVESTIMIENTO_CANAL_CONCRETO
+    e = resultado.espesor_revestimiento_m if revestido else 0.0
+    h_rev = resultado.altura_revestimiento_m if revestido else 0.0
+    if revestido and h_rev is None:
+        raise DatoFaltanteError(
+            "altura del revestimiento del canal",
+            detalle="el canal va revestido y MC_canales no dio hasta donde")
+
+    def area(d: float) -> float:
+        d = max(d, 0.0)
+        return b * d + z * d ** 2
+
+    pendiente_lateral = math.sqrt(1 + z ** 2)
+
+    def perimetro(d: float) -> float:
+        h = min(max(d, 0.0), h_rev)
+        return b + 2 * h * pendiente_lateral
+
+    V_canal = integral_por_tramos(perfil, area, cortes=(0.0,))
+    A_rev = (integral_por_tramos(perfil, perimetro, cortes=(0.0, h_rev))
+             if revestido else 0.0)
+    V_rev = e * A_rev
+    V = V_canal + V_rev
+    en_relleno = [s for s, d in perfil if d < -TOL_UMBRAL_NORMATIVO]
+    avisos = (() if not en_relleno else (
+        f"canal de {extremo}: el fondo queda sobre el terreno en s = "
+        f"{min(en_relleno):.1f} a {max(en_relleno):.1f} m; ese tramo no se "
+        "excava y el relleno que pediria no se mide",))
+    sust = (_m("L", L, "m", "longitud del canal declarada"),
+            _m("b", b, "m", "ancho de solera declarado"),
+            _m("z", z, "H:V", "talud declarado"),
+            _m("perfil", len(perfil), "puntos",
+               "terreno - fondo en cada punto del perfil declarado"
+               + (f" ({canal.fuente})" if canal.fuente else "")))
+    codigo, texto = PARTIDA_ENCAUZAMIENTO_EG2013
+    p_corte = paso(
+        "F11.CANAL", codigo=CODIGO_CANAL_CORTE[extremo],
+        que=f"Metrado del corte del canal de {extremo}",
+        formula=("V = ∫ (b·d + z·d²) ds + e·∫ (b + 2·h·(1 + z²)^0.5) ds;  "
+                 "d = terreno - fondo;  h = min(d, y_n + BL)"),
+        formula_cita_id="EG2013.208.09",
+        sustitucion=sust + (
+            _m("e", e, "m", "espesor del revestimiento (num. 4.1.2.1 e)"
+               if revestido else "sin revestir"),
+            _m("V_canal", V_canal, "m3", "seccion del canal bajo el "
+               "terreno"),
+            _m("A_rev", A_rev, "m2", "area revestida hasta y_n + BL")),
+        resultado=_m("V", V, "m3", f"partida {codigo}"),
+        veredicto=_sin_veredicto("metrado: no se contrasta"),
+        citas_textuales=("EG2013.208.09", "EG2013.208.01"),
+        nota_del_proyecto=(
+            "El canal se mide como obra de encauzamiento (208.01), en "
+            "volumen geometrico entre el fondo y el terreno del perfil "
+            "declarado (208.09). " + NOTA_SIN_DESPERDICIO))
+    renglones = [RenglonDeMetrado(
+        rubro=RUBRO_CANAL, elemento=f"corte del canal de {extremo}",
+        partida=codigo, descripcion=texto, unidad=UNIDAD_M3, cantidad=V,
+        paso=p_corte, avisos=avisos,
+        desglose=(("seccion del canal (m3)", V_canal),
+                  ("sobrecorte del revestimiento (m3)", V_rev)))]
+    codigo, texto = PARTIDA_DME_EG2013
+    p_dme = paso(
+        "F11.CANAL", codigo=CODIGO_CANAL_DME[extremo],
+        que=f"Metrado del deposito del material excedente del canal de "
+            f"{extremo}",
+        formula="V_DME = V_corte",
+        formula_cita_id="EG2013.209.04",
+        sustitucion=(_m("V_corte", V, "m3", f"paso "
+                        f"{CODIGO_CANAL_CORTE[extremo]}"),),
+        resultado=_m("V_DME", V, "m3", f"partida {codigo}"),
+        veredicto=_sin_veredicto("metrado: no se contrasta"),
+        citas_textuales=("EG2013.209.04", "EG2013.208.05"),
+        nota_del_proyecto=(
+            "Todo el corte va al DME: el reuso en el lecho o en las riberas "
+            "que 208.05 permite con autorizacion del Supervisor no se "
+            "supone. Sin esponjamiento; el transporte es de la Seccion 700 "
+            "(209.05) y no se mide aqui."))
+    renglones.append(RenglonDeMetrado(
+        rubro=RUBRO_CANAL, elemento=f"DME del canal de {extremo}",
+        partida=codigo, descripcion=texto, unidad=UNIDAD_M3, cantidad=V,
+        paso=p_dme))
+    if revestido:
+        codigo, texto = PARTIDA_CUNETA_REVESTIDA_EG2013
+        p_rev = paso(
+            "F11.CANAL", codigo=CODIGO_CANAL_REVESTIMIENTO[extremo],
+            que=f"Metrado del revestimiento del canal de {extremo}",
+            formula="L_rev = L ;  A_rev = ∫ (b + 2·h·(1 + z²)^0.5) ds ;  "
+                    "V_concreto = e·A_rev",
+            formula_cita_id="EG2013.510.09",
+            sustitucion=(_m("L", L, "m", "longitud del canal"),
+                         _m("h", h_rev, "m", "y_n + BL (MC_canales)"),
+                         _m("e", e, "m", "num. 4.1.2.1 e) del MC-HHD"),
+                         _m("A_rev", A_rev, "m2", "area revestida")),
+            resultado=_m("L_rev", L, "m", f"partida {codigo}"),
+            veredicto=_sin_veredicto("metrado: no se contrasta"),
+            citas_textuales=("EG2013.510.09", "MC_HHD.4.1.2.1e"),
+            nota_del_proyecto=(
+                "POR ANALOGIA: el canal revestido se mide como una cuneta "
+                "revestida de concreto, en metros (510.09, al decimo de "
+                "metro en obra). El area y el volumen del revestimiento van "
+                "en el desglose para armar el precio unitario."))
+        renglones.append(RenglonDeMetrado(
+            rubro=RUBRO_CANAL, elemento=f"revestimiento del canal de "
+                                        f"{extremo}",
+            partida=codigo, descripcion=texto, unidad=UNIDAD_M, cantidad=L,
+            paso=p_rev,
+            desglose=(("area revestida (m2)", A_rev),
+                      ("concreto del revestimiento (m3)", V_rev))))
+    return tuple(renglones)

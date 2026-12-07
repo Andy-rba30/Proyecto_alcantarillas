@@ -349,6 +349,10 @@ def disenar_canal(*, canal: CanalExcavado, Q: float, id_punto: str,
             pide_por_pendiente=pide_por_pendiente)]
     v_bl, encajonada = _verificar_borde_libre(canal, pre=pre, donde=donde,
                                               y_n=y_n)
+    # El revestimiento sube hasta el borde libre (y_n + BL): es el canal que
+    # el borde libre protege; sobre el, el talud queda en el terreno.
+    h_rev = (y_n + ca.valor(CRITERIO_BORDE_LIBRE_CANAL)
+             if revestimiento == REVESTIMIENTO_CANAL_CONCRETO else None)
     verificaciones.append(v_bl)
     verificaciones.append(_verificar_talud(canal, pre=pre, donde=donde,
                                            h_corte=h_corte,
@@ -372,13 +376,15 @@ def disenar_canal(*, canal: CanalExcavado, Q: float, id_punto: str,
                 "2.1.2) tiene por usuales en una entrada deprimida: el canal "
                 "de entrada puede degradarse aguas arriba si no es de "
                 "material resistente o no se protege")
-    for v in verificaciones:
-        avisos.extend(a for a in v.avisos if a not in avisos)
+    # Los avisos de las verificaciones (borde libre, nivel, llegada) los
+    # imprime el informe como indicadores (`InformePunto.con_aviso`); aqui
+    # solo va lo que no es una verificacion.
     return ResultadoCanal(
         canal=canal, Q=Q, revestimiento=revestimiento,
         revestimiento_decidido=decidido, n=n, y_n=y_n, y_c=y_c, V=V, Fr=Fr,
         V_admisible=V_adm, espesor_revestimiento_m=e,
         altura_corte_max_m=h_corte, longitud_encajonada_m=encajonada,
+        altura_revestimiento_m=h_rev,
         pasos=pasos, verificaciones=tuple(verificaciones),
         avisos=tuple(avisos))
 
@@ -576,15 +582,14 @@ def _verificar_borde_libre(canal: CanalExcavado, *, pre: str, donde: str,
         texto = (f"el canal contiene y_n + BL en {encajonada:.2f} m desde la "
                  f"obra; los {canal.longitud_m - encajonada:.2f} m restantes "
                  "son el empalme con el terreno natural")
-    aviso = () if cumple_estricto else (
-        f"{donde}: borde libre — {texto}. En terreno plano la fuente del "
-        "borde libre admite menos si la profundidad basta para evacuar el "
-        "agua (WSDOT 5-5)",)
+    if not cumple_estricto:
+        texto += (". En terreno plano la fuente del borde libre admite menos "
+                  "si la profundidad basta para evacuar el agua (WSDOT 5-5)")
     margen = min(d for _s, d in orden[:max(k, 1)]) - requerido
     return Verificacion(
         cumple=True, numeral=NUMERAL_BORDE_LIBRE, valor_obtenido=d_obra,
         valor_admisible=requerido, criterio_aplicado=CRITERIO_BORDE_LIBRE_CANAL,
-        codigo=f"{pre}2", avisos=aviso,
+        codigo=f"{pre}2",
         paso=paso(
             "F7K.BORDE_LIBRE",
             codigo=f"{pre}2",
@@ -789,8 +794,6 @@ def _verificar_tw(canal: CanalExcavado, *, pre: str, y_n: float, y_c: float,
         cumple=cumple, numeral=NUMERAL_TW_CANAL, valor_obtenido=tw_obra,
         valor_admisible=nivel, criterio_aplicado=CRITERIO_DESAJUSTE_EMPALME,
         codigo=f"{pre}5",
-        avisos=((f"{id_punto}: canal de salida — {texto}",)
-                if tipo is TipoDeVeredicto.INDICADOR else ()),
         paso=paso(
             "F7K.NIVEL_SALIDA",
             codigo=f"{pre}5",
@@ -839,7 +842,6 @@ def _verificar_llegada(canal: CanalExcavado, *, pre: str, V: float,
         cumple=True, numeral=NUMERAL_LLEGADA, valor_obtenido=Fr,
         valor_admisible=FROUDE_CRITICO, criterio_aplicado=None,
         codigo=f"{pre}5",
-        avisos=((f"canal de entrada — {texto}",) if supercritico else ()),
         paso=paso(
             "F7K.LLEGADA",
             codigo=f"{pre}5",

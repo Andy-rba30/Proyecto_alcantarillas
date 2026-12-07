@@ -3511,3 +3511,43 @@ CP_ML_LICUEFACCION = {
     "Tr_adoptado": 1000, "Tr_corto": 999,
     "Mw_adoptada_prueba": 8.0, "Mw_menor": 7.9,
 }
+
+
+# ===========================================================================
+# --- canales excavados --- CP_MC_CANAL: el canal excavado de entrada o de
+# salida de la obra (`MC_canales`) y su metrado (`M12.renglones_canal`),
+# CALCULADO A MANO
+# ===========================================================================
+# Trapecio de solera b = 1.00 m y talud z = 2 (H:V), S = 0.005, n = 1/33
+# (Tabla Nº 32, «excavada en terreno», K = 33). Se fija el tirante y se saca
+# el caudal (Manning, num. 4.1.2.1 a):
+#   A = b·y + z·y² = 0.50 + 0.50 = 1.000 m2
+#   P = b + 2·y·(1 + z²)^0.5 = 1 + √5 = 3.236068 m ;  R = A/P = 0.309017 m
+#   Q = (1/n)·A·R^(2/3)·S^(1/2) = 33 · 1.000 · 0.457071 · 0.070711
+#     = 1.066565 m3/s ;  V = Q/A = 1.066565 m/s
+# Tirante critico, Q²·T = g·A³ con g = 9.81 (biseccion a mano hasta 1e-9):
+#   y_c = 0.377594 m  (y_n = 0.50 > y_c: canal de pendiente suave)
+#   Fr = V/(g·A/T)^0.5 con T = b + 2·z·y = 3.00 m: 1.066565/(9.81/3)^0.5
+#      = 0.589812
+# Volumen del corte con la profundidad lineal de d0 = 0.30 a d1 = 1.10 m en
+# L = 40 m (d' = 0.02):
+#   V = b·L·(d0 + d1)/2 + z·(d1³ - d0³)/(3·d')
+#     = 28.000 + 2 · (1.331 - 0.027)/0.06 = 28.000 + 43.466667
+#     = 71.466667 m3
+CP_MC_CANAL = {
+    "b": 1.0, "z": 2.0, "S": 0.005, "K_T32": 33, "y_n": 0.5,
+    "A": 1.0, "P": 3.23606797749979, "R": 0.3090169943749474,
+    "Q": 1.0665646484080253, "V": 1.0665646484080253,
+    "y_c": 0.37759351904018457, "Fr": 0.5898115982906799,
+    "volumen": {"d0": 0.30, "d1": 1.10, "L": 40.0, "V": 71.46666666666668},
+    # El tirante normal sale del corchete de M3 (`tirante_normal_trapecial`)
+    # y el critico de su propio corchete: se comparan con 0.1 mm, muy por
+    # encima de su convergencia y muy por debajo de lo que el canal decide.
+    "tolerancia_tirante_m": 1e-4,
+    # V y Fr con el tirante del corchete: |dV/dy| = Q·T/A² ~ 3.2 por metro,
+    # de modo que 0.1 mm de tirante mueve V en ~3e-4 m/s; se pide 1e-3.
+    "tolerancia_derivada_del_tirante": 1e-3,
+    # Lo cerrado (Q/A, Fr con el mismo tirante, integrales de Simpson sobre
+    # cuadraticas): ruido de redondeo.
+    "tolerancia_relativa": 1e-9,
+}

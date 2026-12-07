@@ -332,6 +332,7 @@ from src.modulos.M11_reporte.trazas import (
     TEXTO_LICUEFACCION_BLOQUEADA,
     TITULO_TRAZA_GEOMETRIA,
     TITULO_TRAZA_GEOMETRIA_PREVIA,
+    TITULO_TRAZA_CANAL,
     TITULO_TRAZA_ESPACIAMIENTO,
     traza_clasificacion,
     traza_hidrologia,

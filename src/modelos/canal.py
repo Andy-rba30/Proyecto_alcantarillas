@@ -130,6 +130,9 @@ class ResultadoCanal:
     - `altura_corte_max_m`: la mayor profundidad del canal bajo el terreno.
     - `longitud_encajonada_m`: tramo, contado desde la obra, en que el
       terreno contiene el tirante normal mas el borde libre.
+    - `altura_revestimiento_m`: hasta donde sube el revestimiento sobre el
+      fondo (y_n + borde libre, sin pasar del terreno al medirlo); None sin
+      revestir.
     - `pasos`: los pasos sin veredicto (tirantes y regimen).
     - `verificaciones`: las del canal (codigos CE* en la entrada, CS* en la
       salida).
@@ -149,6 +152,7 @@ class ResultadoCanal:
     espesor_revestimiento_m: float
     altura_corte_max_m: float
     longitud_encajonada_m: float
+    altura_revestimiento_m: Optional[float] = None
     pasos: Tuple[PasoDeMemoria, ...] = ()
     verificaciones: Tuple[Verificacion, ...] = ()
     avisos: Tuple[str, ...] = ()
