@@ -1,0 +1,48 @@
+Project: validacion_hms
+     Description: Validacion de la hidrologia de la app de alcantarillas (iteracion 16, 21 cuencas A) contra HEC-HMS
+     Version: 4.12
+     Filepath Separator: \
+     DSS File Name: validacion_hms.dss
+     Time Zone ID: UTC
+End:
+
+Precipitation: Lluvia_TR35
+     Filename: Lluvia_TR35.met
+     Description: Dick y Peschke, P24 TR 35 de la app, bloques alternos de 1 min
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+End:
+
+Basin: Cuencas_CN
+     Filename: Cuencas_CN.basin
+     Description: 
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+End:
+
+Basin: Cuencas_C
+     Filename: Cuencas_C.basin
+     Description: 
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+End:
+
+Basin: Embalses_CN
+     Filename: Embalses_CN.basin
+     Description: 
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+End:
+
+Basin: Embalses_C
+     Filename: Embalses_C.basin
+     Description: 
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+End:
+
+Control: Control_48h
+     FileName: Control_48h.control
+     Description: 
+End:
+

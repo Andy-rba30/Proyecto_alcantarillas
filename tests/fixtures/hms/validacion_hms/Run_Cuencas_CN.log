@@ -1,0 +1,34 @@
+NOTE 15301:  Began computing simulation run "Run_Cuencas_CN" at time 05dic.2026, 13:31:53.
+NOTE 10181:  Opened control specifications "Control_48h" at time 05dic.2026, 13:31:53.
+NOTE 20364:  Found no parameter problems in meteorologic model "Lluvia_TR35".
+NOTE 40040:  The basin model contains 21 outlets: 0+200, 0+320, E-03, 0+776, 1+100, 1+490, 1+552, 1+680, 1+822, 1+979, 2+055, E-10, 2+576, 2+820, E-15, 3+480, 3+660, 3+920, 4+080, 4+205, 4+396
+NOTE 40049:  Found no parameter problems in basin model "Cuencas_CN".
+WARNING 41784:  Simulation time interval is greater than 0.29 * lag for subbasin "1+680"; reduce simulation time interval.
+NOTE 42413:  Unit hydrograph volume for subbasin "0+776" is 1.0000 mm.
+NOTE 42413:  Unit hydrograph volume for subbasin "1+100" is 1.0000 mm.
+NOTE 42413:  Unit hydrograph volume for subbasin "1+680" is 1.0000 mm.
+NOTE 42413:  Unit hydrograph volume for subbasin "1+490" is 1.0000 mm.
+NOTE 42413:  Unit hydrograph volume for subbasin "1+552" is 1.0000 mm.
+NOTE 42413:  Unit hydrograph volume for subbasin "E-03" is 1.0000 mm.
+NOTE 42413:  Unit hydrograph volume for subbasin "0+320" is 1.0000 mm.
+NOTE 42413:  Unit hydrograph volume for subbasin "0+200" is 1.0000 mm.
+NOTE 42413:  Unit hydrograph volume for subbasin "2+055" is 1.0000 mm.
+NOTE 42413:  Unit hydrograph volume for subbasin "1+822" is 1.0000 mm.
+NOTE 42413:  Unit hydrograph volume for subbasin "1+979" is 1.0000 mm.
+WARNING 41784:  Simulation time interval is greater than 0.29 * lag for subbasin "4+080"; reduce simulation time interval.
+NOTE 42413:  Unit hydrograph volume for subbasin "2+820" is 1.0000 mm.
+WARNING 41784:  Simulation time interval is greater than 0.29 * lag for subbasin "4+205"; reduce simulation time interval.
+NOTE 42413:  Unit hydrograph volume for subbasin "E-15" is 1.0000 mm.
+WARNING 41784:  Simulation time interval is greater than 0.29 * lag for subbasin "4+396"; reduce simulation time interval.
+NOTE 42413:  Unit hydrograph volume for subbasin "2+576" is 1.0000 mm.
+NOTE 42413:  Unit hydrograph volume for subbasin "3+660" is 1.0000 mm.
+NOTE 42413:  Unit hydrograph volume for subbasin "3+920" is 1.0000 mm.
+NOTE 42413:  Unit hydrograph volume for subbasin "3+480" is 1.0000 mm.
+NOTE 42413:  Unit hydrograph volume for subbasin "4+080" is 1.0000 mm.
+NOTE 42413:  Unit hydrograph volume for subbasin "4+205" is 1.0000 mm.
+NOTE 42413:  Unit hydrograph volume for subbasin "E-10" is 1.0000 mm.
+NOTE 42413:  Unit hydrograph volume for subbasin "4+396" is 1.0000 mm.
+NOTE 40043:  The basin model "Cuencas_C" contains 21 elements with no downstream connection: 0+200, 0+320, E-03, 0+776, 1+100, 1+490, 1+552, 1+680, 1+822, 1+979, 2+055, E-10, 2+576, 2+820, E-15, 3+480, 3+660, 3+920, 4+080, 4+205, 4+396
+NOTE 40043:  The basin model "Embalses_CN" contains 18 elements with no downstream connection: Embalse 0+200, Embalse 0+320, Embalse E-03, Embalse 0+776, Embalse 1+100, Embalse 1+490, Embalse 1+552, Embalse 1+822, Embalse 1+979, Embalse 2+055, Embalse E-10, Embalse 2+576, Embalse 2+820, Embalse E-15, Embalse 3+480, Embalse 3+660, Embalse 3+920, Embalse 4+080
+NOTE 15302:  Finished computing simulation run "Run_Cuencas_CN" at time 05dic.2026, 13:33:13.
+NOTE 15312:  The total runtime for this simulation is 01:20.

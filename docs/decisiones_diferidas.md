@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **425** fichas del documento (`89` cerradas, `159` abiertas/parciales, `177` diferidas/declaradas).
+> Tabla derivada automáticamente de las **426** fichas del documento (`90` cerradas, `159` abiertas/parciales, `177` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -486,6 +486,7 @@ registro.
 | WIN-05 | Observaciones de la auditoría de v2.0.0: codificación en `proceso/`, medida de `import cli` sin compilación y oráculo de ppp | cerrada |
 | SUITE-01 | Los dos anexos más lentos reparten sus corridas en procesos | cerrada |
 | TPE-01 | El tránsito por el embalse al pie del terraplén es un [A] de perfil sin declarar: con él, la sección se elige con el caudal que sale | abierta / parcial |
+| HMS-01 | Almacenamiento aguas arriba del terraplén: criterio declarable para reducir el caudal que pasa por la obra — IMPLEMENTADA en el #54 (tránsito por el embalse, ficha TPE-01) | cerrada |
 | VE-EST-01 | El cortante del pórtico sumaba el \|V\| de cada caso — CERRADA por el #52 (cortante con signo) | cerrada |
 | VE-EST-02 | La reacción lineal del suelo bajo el marco frente a Winkler — CERRADA por el #56 (losa inferior sobre resortes y envolvente) | cerrada |
 | VE-EST-03 | La estabilidad del cabezal en ASD queda por debajo de GEO5: cuatro decisiones del lado seguro | diferida / declarada |
@@ -10924,6 +10925,31 @@ impreso que no es de cálculo: la huella de los criterios.
   `MD.disenar_material`, `servicio._transito_del_punto` y
   `servicio._con_la_regla_del_transito`; pruebas
   `tests/test_transito_embalse.py` y `tests/test_regla_del_transito.py`.
+
+## HMS-01 · Almacenamiento aguas arriba del terraplén: criterio declarable para reducir el caudal que pasa por la obra — IMPLEMENTADA en el #54 (tránsito por el embalse, ficha TPE-01)
+
+- **Cerrado (#54, tránsito por el embalse):** la validación con HEC-HMS 4.12
+  (`docs/validacion_hms.md`, §6) transitó el hidrograma de cada obra A por la curva
+  cota-volumen que el terraplén crea aguas arriba (MDT del dron), con la alcantarilla
+  vigente como salida, y propuso un criterio `almacenamiento_aguas_arriba` (`[A]`) para
+  aprovechar la reducción del pico. El #54 lo implementó: el criterio existe con valor de
+  archivo `sin_almacenamiento` (el diseño vigente no cambia) y, declarado
+  «transito_por_embalse», cada escalón de MD se dimensiona con el caudal que sale del
+  embalse con esa sección (Puls de HEC-22, curva cota-volumen `[S]`, límite en la cota de
+  afectación, regla del autor de aplicarlo solo si la obra cambia a favor). El detalle y
+  lo que queda abierto del diseño están en la ficha TPE-01. De las tres condiciones que
+  pedía esta ficha, la cota de afectación es el límite del tránsito y la curva entra
+  como `[S]`; la tercera (el embalse que llega lleno tras una tormenta larga) no se
+  programó y sigue como límite de la medición (§6 de `docs/validacion_hms.md`).
+- **Por qué se cierra:** decisión del autor (2026-12-06): la propuesta queda
+  implementada en el #54 y se acepta la tolerancia de esta validación (hasta 10 %
+  coincide, de 10 a 25 % se explica, más de 25 % es discrepancia; §4 de
+  `docs/validacion_hms.md`). La reducción medida con HMS
+  (`tests/apoyo/validacion_hms.py::reduccion_por_almacenamiento`) sigue siendo el
+  contraste externo del tránsito.
+- **Qué haría falta:** nada en esta ficha; lo pendiente del tránsito (si pasa al
+  diseño y la cota de afectación de cada predio) vive en TPE-01.
+- **Dónde vive:** `src/modulos/MH_hidrologia.py::transitar_por_embalse`
 
 # Parte LXVII — Lo que la validación estructural externa (SAP2000 y GEO5) dejó escrito
 

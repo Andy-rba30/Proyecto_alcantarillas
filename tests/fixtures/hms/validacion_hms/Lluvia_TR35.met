@@ -1,0 +1,152 @@
+Meteorology: Lluvia_TR35
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Version: 4.12
+     Unit System: Metric
+     Set Missing Data to Default: Yes
+     Precipitation Method: Specified Average
+     Air Temperature Method: None
+     Atmospheric Pressure Method: None
+     Dew Point Method: None
+     Wind Speed Method: None
+     Shortwave Radiation Method: None
+     Longwave Radiation Method: None
+     Snowmelt Method: None
+     Evapotranspiration Method: No Evapotranspiration
+     Use Basin Model: Cuencas_CN
+     Use Basin Model: Cuencas_C
+     Use Basin Model: Embalses_CN
+     Use Basin Model: Embalses_C
+End:
+
+Precip Method Parameters: Specified Average
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Allow Depth Override: No
+End:
+
+Subbasin: 4+080
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:
+
+Subbasin: 0+776
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:
+
+Subbasin: 2+055
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:
+
+Subbasin: 1+979
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:
+
+Subbasin: E-10
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:
+
+Subbasin: 4+396
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:
+
+Subbasin: 2+820
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:
+
+Subbasin: E-03
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:
+
+Subbasin: E-15
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:
+
+Subbasin: 0+320
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:
+
+Subbasin: 0+200
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:
+
+Subbasin: 2+576
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:
+
+Subbasin: 1+100
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:
+
+Subbasin: 4+205
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:
+
+Subbasin: 1+680
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:
+
+Subbasin: 1+490
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:
+
+Subbasin: 3+480
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:
+
+Subbasin: 1+822
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:
+
+Subbasin: 3+660
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:
+
+Subbasin: 3+920
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:
+
+Subbasin: 1+552
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     Gage: DP_TR35
+End:

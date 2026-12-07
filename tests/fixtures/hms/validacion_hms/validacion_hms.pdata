@@ -1,0 +1,221 @@
+Paired Data Manager: validacion_hms
+     Version: 4.12
+     Filepath Separator: \
+End:
+
+Table: Cota-volumen E-03
+     Table Type: Elevation-Storage
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     X-Units: M
+     Y-Units: THOU M3
+     Use External DSS File: NO
+     DSS File: validacion_hms.dss
+     Pathname: //Cota-volumen E-03/ELEVATION-STORAGE///TABLE/
+     Interpolation: Linear Interpolation
+End:
+
+Table: Cota-volumen E-10
+     Table Type: Elevation-Storage
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     X-Units: M
+     Y-Units: THOU M3
+     Use External DSS File: NO
+     DSS File: validacion_hms.dss
+     Pathname: //Cota-volumen E-10/ELEVATION-STORAGE///TABLE/
+     Interpolation: Linear Interpolation
+End:
+
+Table: Cota-volumen E-15
+     Table Type: Elevation-Storage
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     X-Units: M
+     Y-Units: THOU M3
+     Use External DSS File: NO
+     DSS File: validacion_hms.dss
+     Pathname: //Cota-volumen E-15/ELEVATION-STORAGE///TABLE/
+     Interpolation: Linear Interpolation
+End:
+
+Table: Cota-volumen 0+200
+     Table Type: Elevation-Storage
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     X-Units: M
+     Y-Units: THOU M3
+     Use External DSS File: NO
+     DSS File: validacion_hms.dss
+     Pathname: //Cota-volumen 0+200/ELEVATION-STORAGE///TABLE/
+     Interpolation: Linear Interpolation
+End:
+
+Table: Cota-volumen 0+320
+     Table Type: Elevation-Storage
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     X-Units: M
+     Y-Units: THOU M3
+     Use External DSS File: NO
+     DSS File: validacion_hms.dss
+     Pathname: //Cota-volumen 0+320/ELEVATION-STORAGE///TABLE/
+     Interpolation: Linear Interpolation
+End:
+
+Table: Cota-volumen 0+776
+     Table Type: Elevation-Storage
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     X-Units: M
+     Y-Units: THOU M3
+     Use External DSS File: NO
+     DSS File: validacion_hms.dss
+     Pathname: //Cota-volumen 0+776/ELEVATION-STORAGE///TABLE/
+     Interpolation: Linear Interpolation
+End:
+
+Table: Cota-volumen 1+100
+     Table Type: Elevation-Storage
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     X-Units: M
+     Y-Units: THOU M3
+     Use External DSS File: NO
+     DSS File: validacion_hms.dss
+     Pathname: //Cota-volumen 1+100/ELEVATION-STORAGE///TABLE/
+     Interpolation: Linear Interpolation
+End:
+
+Table: Cota-volumen 1+490
+     Table Type: Elevation-Storage
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     X-Units: M
+     Y-Units: THOU M3
+     Use External DSS File: NO
+     DSS File: validacion_hms.dss
+     Pathname: //Cota-volumen 1+490/ELEVATION-STORAGE///TABLE/
+     Interpolation: Linear Interpolation
+End:
+
+Table: Cota-volumen 1+552
+     Table Type: Elevation-Storage
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     X-Units: M
+     Y-Units: THOU M3
+     Use External DSS File: NO
+     DSS File: validacion_hms.dss
+     Pathname: //Cota-volumen 1+552/ELEVATION-STORAGE///TABLE/
+     Interpolation: Linear Interpolation
+End:
+
+Table: Cota-volumen 1+822
+     Table Type: Elevation-Storage
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     X-Units: M
+     Y-Units: THOU M3
+     Use External DSS File: NO
+     DSS File: validacion_hms.dss
+     Pathname: //Cota-volumen 1+822/ELEVATION-STORAGE///TABLE/
+     Interpolation: Linear Interpolation
+End:
+
+Table: Cota-volumen 1+979
+     Table Type: Elevation-Storage
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     X-Units: M
+     Y-Units: THOU M3
+     Use External DSS File: NO
+     DSS File: validacion_hms.dss
+     Pathname: //Cota-volumen 1+979/ELEVATION-STORAGE///TABLE/
+     Interpolation: Linear Interpolation
+End:
+
+Table: Cota-volumen 2+055
+     Table Type: Elevation-Storage
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     X-Units: M
+     Y-Units: THOU M3
+     Use External DSS File: NO
+     DSS File: validacion_hms.dss
+     Pathname: //Cota-volumen 2+055/ELEVATION-STORAGE///TABLE/
+     Interpolation: Linear Interpolation
+End:
+
+Table: Cota-volumen 2+576
+     Table Type: Elevation-Storage
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     X-Units: M
+     Y-Units: THOU M3
+     Use External DSS File: NO
+     DSS File: validacion_hms.dss
+     Pathname: //Cota-volumen 2+576/ELEVATION-STORAGE///TABLE/
+     Interpolation: Linear Interpolation
+End:
+
+Table: Cota-volumen 2+820
+     Table Type: Elevation-Storage
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     X-Units: M
+     Y-Units: THOU M3
+     Use External DSS File: NO
+     DSS File: validacion_hms.dss
+     Pathname: //Cota-volumen 2+820/ELEVATION-STORAGE///TABLE/
+     Interpolation: Linear Interpolation
+End:
+
+Table: Cota-volumen 3+480
+     Table Type: Elevation-Storage
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     X-Units: M
+     Y-Units: THOU M3
+     Use External DSS File: NO
+     DSS File: validacion_hms.dss
+     Pathname: //Cota-volumen 3+480/ELEVATION-STORAGE///TABLE/
+     Interpolation: Linear Interpolation
+End:
+
+Table: Cota-volumen 3+660
+     Table Type: Elevation-Storage
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     X-Units: M
+     Y-Units: THOU M3
+     Use External DSS File: NO
+     DSS File: validacion_hms.dss
+     Pathname: //Cota-volumen 3+660/ELEVATION-STORAGE///TABLE/
+     Interpolation: Linear Interpolation
+End:
+
+Table: Cota-volumen 3+920
+     Table Type: Elevation-Storage
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     X-Units: M
+     Y-Units: THOU M3
+     Use External DSS File: NO
+     DSS File: validacion_hms.dss
+     Pathname: //Cota-volumen 3+920/ELEVATION-STORAGE///TABLE/
+     Interpolation: Linear Interpolation
+End:
+
+Table: Cota-volumen 4+080
+     Table Type: Elevation-Storage
+     Last Modified Date: 5 December 2026
+     Last Modified Time: 12:00:00
+     X-Units: M
+     Y-Units: THOU M3
+     Use External DSS File: NO
+     DSS File: validacion_hms.dss
+     Pathname: //Cota-volumen 4+080/ELEVATION-STORAGE///TABLE/
+     Interpolation: Linear Interpolation
+End:
+
