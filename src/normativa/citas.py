@@ -18300,6 +18300,7 @@ HEC11_4_4_FUNCION = _cita(
         pagina_pdf=49),
     caracter=Caracter.DEFINICION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "Es la frase que dice PARA QUE va el filtro: retener los finos del "
         "suelo, repartir el peso de la piedra y aliviar la presion del agua."),
@@ -18321,6 +18322,7 @@ HEC11_4_4_CUANDO = _cita(
         pagina_pdf=49),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "CUANDO va el filtro, para un revestimiento de talud o de cauce. En "
         "la salida de la alcantarilla el proyecto no decide con esta frase: "
@@ -18348,6 +18350,7 @@ HEC11_4_4_1_RELACION_5 = _cita(
         pagina_pdf=49),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "La relacion de TUBIFICACION de la Ec. (14): D15 del grueso / D85 del "
         "fino, «5 or less». El 5 es `constantes_normativas."
@@ -18370,6 +18373,7 @@ HEC11_4_4_1_D15_D15 = _cita(
         pagina_pdf=49),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "La relacion D15 del grueso / D15 del fino: mayor que 5 "
         "(permeabilidad) y menor que 40 (uniformidad). El «(32)» es la "
@@ -18395,6 +18399,7 @@ HEC11_4_4_1_EC_14 = _cita(
         pagina_pdf=49),
     caracter=Caracter.DEFINICION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     interpretacion=Interpretacion(
         texto=("La relacion de tubificacion (D15 del grueso / D85 del fino) "
                "admite el 5 justo, como dice el texto («5 or less»); las dos "
@@ -18435,6 +18440,7 @@ HEC11_4_4_1_INTERFACES = _cita(
         pagina_pdf=49),
     caracter=Caracter.DEFINICION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     interpretacion=Interpretacion(
         texto=("El «bank material» de HEC-11 es, en la salida de la "
                "alcantarilla, el suelo del lecho donde apoya el apron "
@@ -18468,6 +18474,7 @@ HEC11_4_4_1_VARIAS_CAPAS = _cita(
         pagina_pdf=49),
     caracter=Caracter.EXIGENCIA,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "Cuando la ventana de una capa queda vacia el programa lo avisa y no "
         "diseña las capas: el numero y la granulometria de cada una son del "
@@ -18488,6 +18495,7 @@ HEC11_4_4_1_PASA_200 = _cita(
         pagina_pdf=49),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "Requisito del MATERIAL del filtro, no del suelo: el 5 es "
         "`HEC11_FILTRO_PASA_200_MAX_PCT` [C]. La frase anterior pide ademas "
@@ -18508,6 +18516,7 @@ HEC11_4_4_1_ESPESOR = _cita(
         pagina_pdf=49),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "LA FRASE CRUZA EL SALTO DE PAGINA: sigue en la PDF 50 («layer, or "
         "from 100 mm to 200 mm for individual layers of a multiple layer "
@@ -18531,6 +18540,7 @@ HEC11_4_4_1_ESPESOR_VARIAS_CAPAS = _cita(
         pagina_pdf=50),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "La segunda mitad de la frase de HEC11.4.4.1#ESPESOR, en la PDF 50: "
         "el espesor de CADA capa de una manta de varias "
@@ -18553,6 +18563,7 @@ HEC11_4_4_1_PARALELAS = _cita(
         pagina_pdf=50),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "Lo que mueve el espesor DENTRO del intervalo: el paralelismo de las "
         "curvas, que el programa no puede juzgar sin la curva del filtro. "
@@ -18577,6 +18588,7 @@ HEC11_4_4_2_CAMA_DE_GRAVA = _cita(
         pagina_pdf=51),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "Es una de las precauciones de colocacion del geotextil («Heavy "
         "riprap may stretch the cloth as it settles»): con un D50 mayor que "
@@ -18626,6 +18638,7 @@ HEC11_4_2_T2 = _cita(
     caracter=Caracter.RECOMENDACION,
     metodo=AMBOS,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     interpretacion=INTERPRETACION_BANDA_T2_HEC11,
     nota=_SIN_FOLIO_HEC11 + (
         "LA TABLA 2, «Table 2. Rock Riprap Gradation Limits», leida por "
@@ -18657,6 +18670,7 @@ HEC11_4_3_D100 = _cita(
         pagina_pdf=48),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "Primer criterio del espesor de la capa de enrocado. Con el D100 de "
         "la Tabla 2 (1.5 a 1.7 D50) el mayor de los dos es a lo sumo 1.7·D50, "
@@ -18677,6 +18691,7 @@ HEC11_4_3_300_MM = _cita(
         pagina_pdf=48),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     interpretacion=Interpretacion(
         texto=("El piso de 300 mm de la capa de enrocado se aplica POR "
                "ANALOGIA ([C]) al espesor de la proteccion de salida con el "
@@ -18730,6 +18745,7 @@ HEC11_4_3_BAJO_AGUA = _cita(
         pagina_pdf=48),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "Depende de COMO se coloca la piedra --bajo agua o en seco--, que es "
         "una condicion de obra que el programa no conoce: no se aplica. Con "
