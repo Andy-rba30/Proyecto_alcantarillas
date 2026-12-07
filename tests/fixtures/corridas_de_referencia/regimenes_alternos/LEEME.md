@@ -23,7 +23,8 @@ El CSV y los JSON no admiten esta cabecera; vale para los cinco archivos.
 | A-07 (la fila de A-02 en 4+100, con `n_barriles_del_punto` = 2 y `arrastre_de_solidos` = false) | dos tubos en paralelo de una obra (rama `generalizar-opciones-obra`): el reparto Q/N, V6 con la multicelda aceptada y la geometria de los tubos con su separacion (`F7.TUBOS_PARALELOS`) |
 | `licuefaccion_ems`, `Mw_licuefaccion`, `incremento_acero_por_despiece`, `clase_concreto_losa_entrega` | quitar bloqueos que no son el objeto de esta corrida |
 
-La corrida ejercita fórmulas y no es un diseño: no cumplen `A2` del pórtico de C-01 y, en
+La corrida ejercita fórmulas y no es un diseño: no cumplen `A2` y `A2-3D` (desde la reserva
+de la losa superior frente al 3D, M-03) del pórtico de C-01 y, en
 A-04, el deslizamiento sísmico de la franja extrema de los aleros de salida
 (`E3-LRFD.sis.s.alero.100`: su zapata llega al tope 1.5·H_c), y se dejan así
 (`NO_CUMPLE_EN_LA_QUINTA`, ficha VE7C-06).
