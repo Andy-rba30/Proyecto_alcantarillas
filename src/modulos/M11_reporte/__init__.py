@@ -475,6 +475,8 @@ from src.modulos.M11_reporte.sitio_criterios import (
     datos_sitio_resumidos,
     bloque_datos_sitio,
     _procedencia,
+    _procedencia_entregable,
+    _fuente_de_la_ficha,
     _de_donde_salio,
     _de_donde_sale_el_valor,
     _sensibilidad_declarada,

@@ -155,6 +155,36 @@ class Procedencia:
                          and abs(self.valor - self.valor_de_la_celda)
                          <= TOL_UMBRAL_NORMATIVO))
 
+    def entregable(self) -> bool:
+        """
+        --- aud2 M-01 --- True si la declaracion trae FECHA y algo que diga
+        de donde sale el numero: una nota del proyectista, una cita, una
+        tabla o un catalogo. Es un metodo y no solo una funcion de este
+        modulo porque la memoria (M11) lo pregunta a la procedencia que le
+        llega en el contexto, sin importar `declaracion` (EXT-4).
+        """
+        if not str(self.fecha or "").strip():
+            return False
+        return any(str(x or "").strip() for x in (
+            self.nota, self.cita, self.tabla_id, self.catalogo_id))
+
+    def documento(self) -> str:
+        """
+        --- aud2 (pre-vuelo de iter17) --- De que documento sale el valor, en
+        una linea, para el renglon «Fuente» de la ficha impresa: la cita, la
+        tabla (con su titulo) o el catalogo; si no hay ninguno, la nota del
+        proyectista. Cadena vacia si no trae nada.
+        """
+        if str(self.cita or "").strip():
+            return self.cita.strip()
+        if self.tabla_id:
+            return (f"tabla {self.tabla_id}"
+                    + (f" ({self.titulo_de_la_tabla})"
+                       if self.titulo_de_la_tabla else ""))
+        if self.catalogo_id:
+            return f"catalogo {self.catalogo_id}, que NO es una norma"
+        return str(self.nota or "").strip()
+
     def como_texto(self) -> str:
         """
         La procedencia en una linea, como la imprime una memoria. La compone
@@ -304,11 +334,7 @@ def procedencia_entregable(procedencia: Optional[Procedencia]) -> bool:
     El formato con que una sesion JSON trae la procedencia esta en
     `docs/manual_usuario.md` («Procedencias de los criterios de la sesion»).
     """
-    if procedencia is None or not str(procedencia.fecha or "").strip():
-        return False
-    return any(str(x or "").strip() for x in (
-        procedencia.nota, procedencia.cita, procedencia.tabla_id,
-        procedencia.catalogo_id))
+    return procedencia is not None and procedencia.entregable()
 
 
 def _ahora() -> str:

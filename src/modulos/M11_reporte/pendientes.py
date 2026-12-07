@@ -12,7 +12,6 @@ from typing import (
     Sequence,
 )
 from src import criterios_adoptados as ca
-from src import declaracion as _dec
 from src.modelos import (
     ALCANCE_EXPEDIENTE,
     ALCANCE_PERFIL,
@@ -182,7 +181,10 @@ def bloque_pendientes(tableros: Sequence[Tablero],
                   if c not in pisados and c not in iguales]
 
     def _entregable(clave: str) -> bool:
-        return _dec.procedencia_entregable(contexto.procedencia_de(clave))
+        # La procedencia llega en el contexto y se le pregunta a ella: M11
+        # no importa `declaracion` (EXT-4).
+        procedencia = contexto.procedencia_de(clave)
+        return procedencia is not None and procedencia.entregable()
 
     entregables = [c for c in contexto.declarados_en_caliente
                    if c not in iguales and _entregable(c)]
