@@ -1408,7 +1408,9 @@ def test_4_el_barrido_cubre_los_141_y_censa_lo_que_no_barre(candidatos):
     # 'cortante_losa_aproximacion' (satisfactorio_por_momento | verificar_5_7).
     # 194 con el relleno con la geometria real:
     # 'separacion_secciones_relleno_m' [N→], ventana 5 a 20 m.
-    assert len(por_clave) == len(ca.CRITERIOS) == 194
+    # 195 con la reserva de la losa superior del marco (segunda auditoria
+    # Fable, M-03): 'aprovechamiento_max_losa_superior_marco' [A], 0.85-1.00.
+    assert len(por_clave) == len(ca.CRITERIOS) == 195
     assert fuera == FILAS_FUERA_DE_SU_VENTANA
     assert {k for k, cs in por_clave.items() if not cs} == SIN_NADA_QUE_BARRER
     # Y el barrido no es de juguete: cada valor de archivo esta, y mas.

@@ -2451,6 +2451,10 @@ _META_CRITERIOS: Dict[str, _Meta] = {
     "instalacion_estandar_concreto": _Meta(unidad="- (tipo de instalacion)"),
     "fabricacion_tmc": _Meta(unidad="-"),
     "eta_importancia_operativa_conducto": _Meta(unidad="-"),
+    # --- segunda auditoria Fable (M-03) --- la reserva de la losa superior
+    # del marco (VE-3D-01): demanda entre capacidad, adimensional.
+    "aprovechamiento_max_losa_superior_marco": _Meta(
+        unidad="- (demanda/capacidad)"),
     "eta_ductilidad_cabezal": _Meta(unidad="-"),
     "eta_redundancia_cabezal": _Meta(unidad="-"),
     "relleno_estructural_hdpe": _Meta(unidad="- (columna de la Tabla 12.12.3.5-1)"),

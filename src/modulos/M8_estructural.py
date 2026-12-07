@@ -4952,6 +4952,20 @@ CARTELAS_DEL_PORTICO = (CARTELAS_NO, CARTELAS_SI_EL_CORTANTE_NO_CIERRA)
 CRITERIO_RANGO_CARTELAS = "rango_cartelas_portico"
 CODIGO_PASO_PORTICO_CARTELA = "F8.PORTICO_CARTELA"
 FILA_CORTANTE = "A2"
+# --- segunda auditoria Fable (M-03, decision e)) --- La RESERVA de la losa
+# superior frente al 3D de cascaras (ficha VE-3D-01, lectura (3)): en cada
+# cara armada de la losa superior (apoyos y centro), la demanda entre
+# capacidad de A1 (flexion) y de A2 (cortante) no pasa de
+# 'aprovechamiento_max_losa_superior_marco' [A]. Las filas A1-3D y A2-3D la
+# verifican; A2-3D cuenta como cortante para las cartelas.
+CRITERIO_APROVECHAMIENTO_LOSA_SUPERIOR = "aprovechamiento_max_losa_superior_marco"
+FILA_RESERVA_FLEXION = "A1-3D"
+FILA_RESERVA_CORTANTE = "A2-3D"
+FILAS_DE_CORTANTE = (FILA_CORTANTE, FILA_RESERVA_CORTANTE)
+NUMERAL_RESERVA_3D = ("Fase 8, portico del marco: reserva de la losa superior "
+                      "frente al 3D de cascaras (ficha VE-3D-01; "
+                      "docs/validacion_portico_3d.md)")
+CITA_RESERVA_3D = "AASHTO_LRFD_9.3.6.1.2.6a#MAS_PRECISO"
 K_BAJO = "k bajo"
 K_ALTO = "k alto"
 
@@ -5397,6 +5411,16 @@ def disenar_portico(*, punto: PuntoCritico, material: Material,
     programa NO contrasta con la rasante del CSV en el cruce (no conoce en
     que distancia del perfil cae el eje de la via); se escribe con su
     fuente, del mismo modelo que la rasante del CSV.
+
+    --- segunda auditoria Fable (M-03, ficha VE-3D-01) --- La LOSA SUPERIOR
+    se arma ademas con una reserva sobre el portico 2D: su demanda entre
+    capacidad (M_u / phi·M_n y V_u / phi·V_n) no pasa de
+    'aprovechamiento_max_losa_superior_marco' (0.90 [A]), porque el 3D de
+    cascaras da hasta un 10 % mas en ella (`docs/validacion_portico_3d.md`).
+    La flexion la cierra mas acero (M9, `aprovechamiento_maximo`); el
+    cortante del procedimiento simplificado no depende del acero y lo
+    cierran las cartelas, si la arquitectura las admite, o mas canto (filas
+    A1-3D y A2-3D, paso F8.PORTICO_RESERVA_3D). Con 1.00 no hay reserva.
     """
     H_rel = _relleno_del_portico("altura_relleno", altura_relleno, punto)
     H_max = (None if altura_relleno_max is None else
@@ -5691,7 +5715,12 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
     # «el ancho es el real del elemento»): el largo del miembro entre ejes,
     # en las caras armadas y en las de minimo.
     largos = largos_de_los_miembros(g)
+    # --- M-03 --- la reserva de la losa superior, leida una vez.
+    reserva = aprovechamiento_de_la_losa_superior(id_punto=punto.id)
+    # Con f = 1 no hay reserva: ni acero de mas ni filas que repitan A1/A2.
+    con_reserva = reserva < 1
     for (sec, miembro, _s, t, desc, _c, contra_suelo) in secciones:
+        superior = con_reserva and miembro.startswith(MIEMBRO_LOSA_SUPERIOR)
         for signo, cara in ((1, CARA_INTERIOR), (-1, CARA_EXTERIOR)):
             indice = 0 if signo > 0 else 1
             sols = tuple(
@@ -5727,11 +5756,19 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
                 es_zapata=True, momento_servicio=M_s,
                 ancho_seccion=largos[miembro],
                 contra_el_suelo=contra_suelo and cara == CARA_EXTERIOR,
-                regimen="portico cerrado (12.11)", id_punto=punto.id)
+                regimen="portico cerrado (12.11)", id_punto=punto.id,
+                aprovechamiento_maximo=reserva if superior else None,
+                origen_aprovechamiento=(
+                    f"'{CRITERIO_APROVECHAMIENTO_LOSA_SUPERIOR}' [A], ficha "
+                    "VE-3D-01" if superior else ""))
             armados.append(a)
             verificaciones.extend(a.verificaciones)
             pasos_armado.extend(a.pasos)
             avisos.extend(a.avisos)
+            if superior:
+                filas = _reserva_de_la_losa_superior(a, reserva)
+                verificaciones.extend(filas)
+                pasos_armado.extend(v.paso for v in filas)
     p_minimos = _paso_de_los_minimos(minimos)
     # --- dictamen Fable (ii-b.2) --- el acero LONGITUDINAL minimo de 5.10.6
     # (12.11.5.3.1: «Shrinkage and temperature reinforcement shall be
@@ -5913,6 +5950,139 @@ def _distribucion_de_la_losa_superior(M9, *, g: GeometriaPortico, armados,
     return tuple(filas), p
 
 
+def aprovechamiento_de_la_losa_superior(id_punto=None) -> float:
+    """
+    --- segunda auditoria Fable (M-03, decision e)) --- La reserva de la losa
+    superior del portico: 'aprovechamiento_max_losa_superior_marco' [A]
+    (ficha VE-3D-01), validada en segunda linea (un numero en (0, 1]).
+    """
+    f = ca.valor(CRITERIO_APROVECHAMIENTO_LOSA_SUPERIOR)
+    if isinstance(f, bool) or not isinstance(f, (int, float)) \
+            or not math.isfinite(f) or not 0 < f <= 1:
+        raise DatoInvalidoError(
+            campo=CRITERIO_APROVECHAMIENTO_LOSA_SUPERIOR, valor=f,
+            id_punto=id_punto,
+            motivo="la fraccion maxima de la resistencia es un numero en "
+                   "(0, 1]; 1 es sin reserva")
+    return float(f)
+
+
+def _reserva_de_la_losa_superior(a, f: float) -> Tuple[Verificacion, ...]:
+    """
+    --- segunda auditoria Fable (M-03, decision e)) --- Las dos filas de la
+    reserva de UNA cara armada de la losa superior (ficha VE-3D-01, lectura
+    (3)): A1-3D, max(M_u / phi·M_n) <= f, y A2-3D, max(V_u / phi·V_n) <= f,
+    sobre las combinaciones de Resistencia I y con el acero adoptado
+    (`ArmadoDeSeccion.aprovechamiento_flexion` y `aprovechamiento_cortante`,
+    que `M9.diseno_flexion_corte` calcula con la reserva: el acero de
+    flexion se eligio para M_u/f). Sin resistencia que dividir (ninguna
+    barra del catalogo) la fila no se emite: A1 ya no cumple y lo dice.
+
+    La fraccion es una ADOPCION [A] (`aprovechamiento_de_la_losa_superior`);
+    la norma solo permite el metodo mas preciso con que se midio el exceso
+    (AASHTO 3.6.1.2.6a, cita AASHTO_LRFD_9.3.6.1.2.6a#MAS_PRECISO). Lo que
+    cierra una fila que no cumple: la flexion, mas acero (ya intentado; si
+    no se pudo, el motivo esta en `reserva_no_adoptada`) o mas canto; el
+    cortante, cartelas ('cartelas_portico') o mas canto.
+    """
+    filas = []
+    nota_comun = (
+        "La franja de 3.6.1.2.6b es el metodo de la norma y el programa lo "
+        "mantiene. El 3D de cascaras del conducto entero (docs/validacion_"
+        "portico_3d.md, seccion 7: 1+100 y D1, k bajo y k alto) dio junto "
+        "a la pared M_u +5.4 a +10.0 % y V_u +9.9 a +10.6 % sobre el 2D; "
+        f"con f = {f:g} el margen que queda (1/f = {1 / f:.3f}) es el que "
+        "absorbe ese exceso. El 3D cubre rellenos de 1.2 y 2.2 m: con menos "
+        "relleno la medida se extrapola (ficha VE-3D-01).")
+    for (fila, que, aprov, demanda, capacidad, unidad, simbolo, rige) in (
+            (FILA_RESERVA_FLEXION, "flexion", a.aprovechamiento_flexion,
+             a.rige_flexion.M_u, a.M_r, "kN·m/m", "M", a.rige_flexion),
+            (FILA_RESERVA_CORTANTE, "cortante", a.aprovechamiento_cortante,
+             a.rige_cortante.V_u, a.V_r, "kN/m", "V", a.rige_cortante)):
+        if aprov is None or capacidad is None:
+            continue
+        cumple = aprov <= f + TOL_UMBRAL_NORMATIVO
+        if cumple:
+            explicacion = "cumple"
+        elif fila == FILA_RESERVA_FLEXION:
+            explicacion = (
+                f"M_u / phi·M_n = {aprov:.3f} > {f:g}: "
+                + (f"mas acero no cierra ({a.reserva_no_adoptada}); la "
+                   "salida es mas canto" if a.reserva_no_adoptada else
+                   "la salida es mas acero o mas canto"))
+        elif a.cortante_simplificado:
+            explicacion = (
+                f"V_u / phi·V_n = {aprov:.3f} > {f:g}: con el procedimiento "
+                "simplificado (beta = 2) el acero no sube V_c; la salida son "
+                f"cartelas ('{CRITERIO_CARTELAS_PORTICO}') o mas canto")
+        else:
+            explicacion = (
+                f"V_u / phi·V_n = {aprov:.3f} > {f:g}: "
+                + (f"mas acero no cierra ({a.reserva_no_adoptada})"
+                   if a.reserva_no_adoptada else
+                   "ni con el acero que pide el procedimiento general")
+                + f"; la salida son cartelas ('{CRITERIO_CARTELAS_PORTICO}') "
+                "o mas canto")
+        sust = (
+            Magnitud(f"{simbolo}_u", demanda, unidad,
+                     f"{rige.combinacion}: la combinacion que rige la fila "
+                     f"{'A1' if fila == FILA_RESERVA_FLEXION else 'A2'}",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud(f"phi·{simbolo}_n", capacidad, unidad,
+                     "resistencia factorada con el acero adoptado (fila "
+                     f"{'A1' if fila == FILA_RESERVA_FLEXION else 'A2'})",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("f", f, "", f"'{CRITERIO_APROVECHAMIENTO_LOSA_SUPERIOR}' "
+                     "[A]", cifras=CIFRAS_FACTOR))
+        if fila == FILA_RESERVA_CORTANTE:
+            sust += (Magnitud(
+                "procedimiento",
+                "simplificado (beta = 2)" if a.cortante_simplificado
+                else "general (5.7.3.4.2)", "",
+                "el de la fila A2"),)
+        p = paso(
+            "F8.PORTICO_RESERVA_3D", codigo=f"{fila}.{a.clave}",
+            que=(f"{fila}, reserva de la losa superior frente al 3D "
+                 f"({que}): {a.seccion}, cara {a.cara}"),
+            formula=(f"max({simbolo}_u / phi·{simbolo}_n) <= f, en las "
+                     "combinaciones de Resistencia I"),
+            citas_textuales=(CITA_RESERVA_3D,
+                             "AASHTO_LRFD_9.3.6.1.2.6a#UN_CARRIL"),
+            sustitucion=sust,
+            resultado=Magnitud("D/C", aprov, "", "mayor demanda entre "
+                               "capacidad de las combinaciones",
+                               cifras=CIFRAS_FACTOR),
+            umbral=Umbral(
+                descripcion="demanda entre capacidad <= f",
+                valor=f, unidad="", cita_id=CITA_RESERVA_3D,
+                caracter=("PERMISO de AASHTO 3.6.1.2.6a (un metodo mas "
+                          "preciso que la franja): la fraccion f es "
+                          "ADOPCION del proyecto [A]"),
+                aplicacion=("Umbral DURO POR ADOPCION del proyecto "
+                            f"('{CRITERIO_APROVECHAMIENTO_LOSA_SUPERIOR}' "
+                            "[A], decision e) de la segunda auditoria "
+                            "Fable): la losa superior no usa mas de f de "
+                            "su resistencia"),
+                criterio_aplicado=CRITERIO_APROVECHAMIENTO_LOSA_SUPERIOR),
+            veredicto=Veredicto(
+                tipo=(TipoDeVeredicto.CUMPLE if cumple
+                      else TipoDeVeredicto.NO_CUMPLE),
+                margen=f - aprov, unidad="", explicacion=explicacion),
+            nota_del_proyecto=(
+                nota_comun
+                + (f" El acero de esta cara lo pide la reserva: "
+                   f"{a.As_reserva:.0f} mm2/m para M_u/{f:g}, frente a "
+                   f"{a.As_resistencia:.0f} mm2/m para M_u."
+                   if fila == FILA_RESERVA_FLEXION
+                   and a.As_reserva is not None
+                   and a.As_reserva > max(a.As_resistencia,
+                                          a.As_minimo_flexion,
+                                          a.As_minimo_constructivo)
+                   + TOL_UMBRAL_NORMATIVO else "")))
+        filas.append(_verificacion_f8(p, numeral=NUMERAL_RESERVA_3D))
+    return tuple(filas)
+
+
 def _rango_de_cartelas() -> Tuple[float, ...]:
     """
     --- arreglos de fallas (punto 2) --- Las cartelas que se prueban, de la
@@ -5965,7 +6135,9 @@ def _solo_cortante_en_los_bordes(d: DisenoPortico) -> bool:
     secciones = [c.split(".")[1] if c.count(".") >= 2 else "" for c in fallan]
     if any(not sec or sec.endswith("_" + SECCION_CENTRO) for sec in secciones):
         return False
-    return any(c.split(".")[0] == FILA_CORTANTE for c in fallan)
+    # --- M-03 --- A2-3D (la reserva del cortante de la losa superior) es
+    # cortante: con el simplificado el acero no lo cierra y la cartela si.
+    return any(c.split(".")[0] in FILAS_DE_CORTANTE for c in fallan)
 
 
 def _con_la_cartela_que_cierra(d: DisenoPortico, *, punto: PuntoCritico,

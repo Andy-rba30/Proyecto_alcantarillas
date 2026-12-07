@@ -1567,6 +1567,19 @@ class ArmadoDeSeccion:
     verificaciones: Tuple["Verificacion", ...] = ()
     pasos: Tuple["PasoDeMemoria", ...] = ()
     avisos: Tuple[str, ...] = ()
+    # --- segunda auditoria Fable (M-03) --- la mayor demanda entre
+    # capacidad de las combinaciones con el acero adoptado (M_u / phi·M_n y
+    # V_u / phi·V_n), la reserva con que se eligio el acero (None sin ella,
+    # 'aprovechamiento_max_losa_superior_marco' en la losa superior del
+    # portico), por que no se pudo adoptar su acero (vacio si se adopto) y
+    # si el cortante es el del procedimiento simplificado (beta = 2, que no
+    # depende del acero).
+    aprovechamiento_flexion: Optional[float] = None
+    aprovechamiento_cortante: Optional[float] = None
+    aprovechamiento_maximo: Optional[float] = None
+    reserva_no_adoptada: str = ""
+    cortante_simplificado: Optional[bool] = None
+    As_reserva: Optional[float] = None      # mm2/m, el que pide M_u/f
 
 
 @dataclass(frozen=True)

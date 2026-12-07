@@ -1637,7 +1637,9 @@ def diseno_flexion_corte(*, momento: Optional[float] = None,
                          id_punto: Optional[str] = None,
                          contraste_e060: Optional[Tuple[float, float]] = None,
                          momento_servicio: Optional[float] = None,
-                         contra_el_suelo: bool = False
+                         contra_el_suelo: bool = False,
+                         aprovechamiento_maximo: Optional[float] = None,
+                         origen_aprovechamiento: str = ""
                          ) -> ArmadoDeSeccion:
     """
     Diseño por flexion y corte de UNA seccion del cabezal, por metro de
@@ -1699,8 +1701,32 @@ def diseno_flexion_corte(*, momento: Optional[float] = None,
     del concreto vaciado contra el suelo (la fila de la cara inferior de la
     zapata); lo usa la losa inferior del portico del marco
     (`M8.disenar_portico`), que reutiliza esta funcion.
+
+    --- segunda auditoria Fable (M-03) --- `aprovechamiento_maximo` (f, en
+    (0, 1]) es la RESERVA de la losa superior del portico frente al 3D
+    ('aprovechamiento_max_losa_superior_marco' [A], ficha VE-3D-01): el
+    acero de flexion se elige para M_u/f y, fuera del simplificado, el que
+    pide el cortante general para (M_u, V_u)/f, de modo que M_u <= f·phi·M_n
+    y V_u <= f·phi·V_n con el acero adoptado. Si ese acero no se puede
+    adoptar (ninguna barra del catalogo lo da, o la seccion deja de estar
+    controlada por traccion), queda el acero de siempre y el motivo viaja en
+    `ArmadoDeSeccion.reserva_no_adoptada`: A1 y A2 siguen siendo las de la
+    norma, y la reserva la verifica quien la pide (`M8`, filas A1-3D y
+    A2-3D) con `aprovechamiento_flexion` y `aprovechamiento_cortante`, la
+    mayor demanda entre capacidad de las combinaciones. `origen_
+    aprovechamiento` es el rotulo con que la memoria nombra la reserva.
     """
     ca.valor(CRITERIO_FLEXION_CORTE)
+    if aprovechamiento_maximo is not None and (
+            isinstance(aprovechamiento_maximo, bool)
+            or not isinstance(aprovechamiento_maximo, (int, float))
+            or not _finito(aprovechamiento_maximo)
+            or not 0 < aprovechamiento_maximo <= 1):
+        raise DatoInvalidoError(
+            "aprovechamiento_maximo", valor=aprovechamiento_maximo,
+            id_punto=id_punto,
+            motivo="la fraccion maxima de la resistencia es un numero en "
+                   "(0, 1]")
     if espesor is None:
         raise DatoFaltanteError(
             "espesor", id_punto=id_punto,
@@ -1786,7 +1812,8 @@ def diseno_flexion_corte(*, momento: Optional[float] = None,
                 and s <= fis["s_max"][clase_rige] + TOL_UMBRAL_NORMATIVO)
         return admite
 
-    def elegir(con_fisuracion: bool, piso: float = 0.0):
+    def elegir(con_fisuracion: bool, piso: float = 0.0,
+               fraccion: float = 1.0):
         elegido = None
         activo = False
         for diametro, area, nombre in catalogo["barras"]:
@@ -1805,14 +1832,25 @@ def diseno_flexion_corte(*, momento: Optional[float] = None,
                                            phi=s.phi_flexion) for s in sols]
             alcanza = all(x is not None for x in por_combo)
             As_res = max(por_combo) if alcanza else None
+            # --- M-03 --- con la reserva, el acero que pide M_u/f (None si
+            # el bloque de compresiones no lo equilibra); sin ella, el mismo.
+            As_reserva = As_res
+            if fraccion < 1:
+                por_reserva = [acero_por_flexion(M_u=s.M_u / fraccion, d=d,
+                                                 fc=fc, fy=fy,
+                                                 phi=s.phi_flexion)
+                               for s in sols]
+                As_reserva = (max(por_reserva) if all(
+                    x is not None for x in por_reserva) else None)
             As_minf = acero_por_flexion(M_u=M_minimo, d=d, fc=fc, fy=fy,
                                         phi=proc["phi_flexion"])
             candidato = dict(nombre=nombre, diametro=diametro, area=area,
                              d=d, rec=rec, origen_rec=origen_rec,
                              aviso_rec=aviso_rec, condicion=condicion,
-                             As_res=As_res, As_minf=As_minf, barra=None)
-            if alcanza and As_minf is not None:
-                adoptado = max(As_res, As_minf, As_min_c, piso)
+                             As_res=As_res, As_minf=As_minf,
+                             As_reserva=As_reserva, barra=None)
+            if alcanza and As_minf is not None and As_reserva is not None:
+                adoptado = max(As_res, As_reserva, As_minf, As_min_c, piso)
                 candidato["As_adoptado"] = adoptado
                 unico = dict(catalogo, barras=((diametro, area, nombre),))
                 candidato["barra"] = proponer_barra(
@@ -1826,21 +1864,23 @@ def diseno_flexion_corte(*, momento: Optional[float] = None,
 
     con_fisuracion = momento_servicio is not None
 
-    def elegir_con_fisuracion(piso: float = 0.0):
-        elegido = elegir(con_fisuracion, piso)
+    def elegir_con_fisuracion(piso: float = 0.0, fraccion: float = 1.0):
+        elegido = elegir(con_fisuracion, piso, fraccion)
         if con_fisuracion and (elegido is None or elegido["barra"] is None):
             # Ninguna barra del catalogo cumple 5.6.7: se propone sin ella y
             # A6 lo dice; el acero y el espaciamiento de resistencia no
             # esperan.
-            elegido = elegir(False, piso)
+            elegido = elegir(False, piso, fraccion)
         return elegido
 
-    def piso_por_cortante(eleg) -> float:
+    def piso_por_cortante(eleg, fraccion: float = 1.0) -> Optional[float]:
         """
         --- VE-3.14 --- El acero que el cortante del procedimiento GENERAL
         pide con la barra de `eleg` (0.0 si el simplificado aplica, si ya
         cumple o si ningun acero alcanza: entonces A2 lo dice y la salida
-        es espesor).
+        es espesor). --- M-03 --- Con la reserva (`fraccion` < 1) pide el
+        de V_u/f, M_u/f, y devuelve None si ningun acero lo alcanza: quien
+        llama vuelve al cortante de la norma.
         """
         if eleg is None or eleg["barra"] is None:
             return 0.0
@@ -1856,15 +1896,15 @@ def diseno_flexion_corte(*, momento: Optional[float] = None,
         piso = 0.0
         for s in sols:
             necesario = acero_para_cortante_general(
-                M_u=s.M_u, V_u=s.V_u, d_v=c["d_v"], phi=s.phi_corte,
+                M_u=s.M_u / fraccion, V_u=s.V_u / fraccion, d_v=c["d_v"],
+                phi=s.phi_corte,
                 V_c_por_beta=c["V_c"] / proc["beta_simplificado"],
                 V_tope=VN_TOPE_SOBRE_FC_AASHTO * fc * KPA_POR_MPA * c["d_v"])
             if necesario is None:
-                return 0.0
+                return None if fraccion < 1 else 0.0
             piso = max(piso, necesario)
         return piso if piso > As_p + TOL_UMBRAL_NORMATIVO else 0.0
 
-    elegido = elegir_con_fisuracion()
     # --- VE-3.14 --- FUERA DEL SIMPLIFICADO, EL ACERO LONGITUDINAL TAMBIEN
     # LO PIDE EL CORTANTE: con el procedimiento general β depende de εs, y
     # εs del acero en traccion. Si el cortante no cumple con el acero de
@@ -1873,15 +1913,67 @@ def diseno_flexion_corte(*, momento: Optional[float] = None,
     # proyectista lo haria antes de engrosar la seccion; la seccion tiene
     # que seguir controlada por traccion (A1 lo verifica). Cada pasada solo
     # sube el piso y el catalogo es finito: termina.
-    As_por_cortante = 0.0
-    for _barra in catalogo["barras"]:
-        piso = piso_por_cortante(elegido)
-        if not piso > As_por_cortante + TOL_UMBRAL_NORMATIVO:
+    def seleccionar(fraccion: float, fraccion_cortante: float):
+        eleg = elegir_con_fisuracion(fraccion=fraccion)
+        As_c = 0.0
+        for _barra in catalogo["barras"]:
+            piso = piso_por_cortante(eleg, fraccion_cortante)
+            if piso is None:
+                return eleg, None
+            if not piso > As_c + TOL_UMBRAL_NORMATIVO:
+                break
+            nuevo = elegir_con_fisuracion(piso, fraccion)
+            if nuevo is None or nuevo["barra"] is None:
+                if fraccion_cortante < 1:
+                    return eleg, None       # --- M-03 --- a la norma
+                break
+            eleg, As_c = nuevo, piso
+        return eleg, As_c
+
+    def sin_reserva(eleg) -> str:
+        """--- M-03 --- Por que el acero de la reserva no se puede adoptar
+        (vacio si se puede): sin barra del catalogo que lo de, o con la
+        seccion fuera del control por traccion de 5.6.2.1."""
+        if eleg is None or eleg["barra"] is None:
+            return ("ninguna barra del catalogo da el acero de la reserva "
+                    "con un espaciamiento admisible")
+        r = resistencia_a_flexion(As=eleg["barra"].As_provisto, d=eleg["d"],
+                                  fc=fc, fy=fy)
+        e = r["epsilon_t"]
+        if e is not None and e < EPSILON_TL_AASHTO - TOL_UMBRAL_NORMATIVO:
+            return (f"con el acero de la reserva la seccion deja de estar "
+                    f"controlada por traccion (epsilon_t = {e:.4f} < "
+                    f"{EPSILON_TL_AASHTO})")
+        return ""
+
+    # --- M-03 --- Con la reserva se prueba, en este orden: el acero de
+    # M_u/f con el piso del cortante general de V_u/f; el de M_u/f con el
+    # piso de V_u (el de la norma); y el de siempre. Se adopta el primero
+    # que deja la seccion con barra y controlada por traccion: la reserva
+    # no puede dejar A1 ni A2 peor que sin ella. Lo que no se pudo adoptar
+    # queda en `reserva_no_adoptada`, y lo juzga quien la pidio (M8).
+    con_reserva = aprovechamiento_maximo is not None
+    f_res = aprovechamiento_maximo if con_reserva else 1.0
+    intentos = tuple(dict.fromkeys(((f_res, f_res), (f_res, 1.0),
+                                    (1.0, 1.0))))
+    reserva_no_adoptada = ""
+    f_flexion = f_cortante = 1.0
+    for k, (f_M, f_V) in enumerate(intentos):
+        elegido, As_por_cortante = seleccionar(f_M, f_V)
+        if As_por_cortante is None:
+            motivo = ("ningun acero longitudinal del catalogo hace "
+                      "cumplir el cortante del procedimiento general con "
+                      "V_u/f")
+        else:
+            motivo = (sin_reserva(elegido) if k < len(intentos) - 1
+                      else "")
+            if motivo and f_V < 1:
+                motivo = ("con el piso del cortante general para V_u/f, "
+                          + motivo)
+        if not motivo:
+            f_flexion, f_cortante = f_M, f_V
             break
-        nuevo = elegir_con_fisuracion(piso)
-        if nuevo is None or nuevo["barra"] is None:
-            break
-        elegido, As_por_cortante = nuevo, piso
+        reserva_no_adoptada = reserva_no_adoptada or motivo
     if elegido is None:
         raise DatoInvalidoError(
             "espesor", valor=espesor, id_punto=id_punto,
@@ -1895,11 +1987,22 @@ def diseno_flexion_corte(*, momento: Optional[float] = None,
         As_adoptado = max(x for x in (As_res, As_minf, As_min_c)
                           if x is not None)
     As_minimo = max(As_min_c, As_minf or 0.0)
+    # --- M-03 --- el acero que pide la reserva (M_u/f), si se adopto.
+    As_reserva = elegido.get("As_reserva") if f_flexion < 1 else None
     if not alcanza:
         gobierna = "la seccion no alcanza"
-    elif As_por_cortante > max(As_res, As_minimo) + TOL_UMBRAL_NORMATIVO:
+    elif (As_por_cortante > max(As_res, As_minimo, As_reserva or 0.0)
+          + TOL_UMBRAL_NORMATIVO):
         gobierna = ("cortante sin estribos, procedimiento general (AASHTO "
-                    "5.7.3.4.2): mas acero longitudinal, menor εs")
+                    "5.7.3.4.2): mas acero longitudinal, menor εs"
+                    + (f", con la reserva f = {aprovechamiento_maximo:g} "
+                       f"({origen_aprovechamiento or 'reserva'})"
+                       if f_cortante < 1 else ""))
+    elif (As_reserva is not None
+          and As_reserva > max(As_res, As_minimo) + TOL_UMBRAL_NORMATIVO):
+        gobierna = (f"reserva de la losa superior: M_u <= "
+                    f"{aprovechamiento_maximo:g}·phi·M_n ("
+                    f"{origen_aprovechamiento or 'reserva'})")
     elif As_res >= As_minimo - TOL_UMBRAL_NORMATIVO:
         gobierna = "resistencia"
     elif (As_minf or 0.0) >= As_min_c:
@@ -2133,6 +2236,10 @@ def diseno_flexion_corte(*, momento: Optional[float] = None,
                 f"no se aplica ('{CRITERIO_REGLA_MINIMOS}' = '{regla}')", 0),
             mag("A_s,resistencia", As_res if As_res is not None else 0.0,
                 "mm2/m", "el que pide el momento que rige", 0),
+            *(() if As_reserva is None else (
+                mag("A_s,reserva", As_reserva, "mm2/m",
+                    f"el que pide M_u/f, f = {aprovechamiento_maximo:g} ("
+                    f"{origen_aprovechamiento or 'reserva'})", 0),)),
         ),
         resultado=mag("A_s provisto", As_provisto, "mm2/m",
                       barra.texto if barra is not None else
@@ -2259,6 +2366,13 @@ def diseno_flexion_corte(*, momento: Optional[float] = None,
                 f"(aprovechamiento {uso:.2f}): con sus combinaciones (1,7 "
                 "sobre el empuje) y sus factores la seccion pide mas que el "
                 "armado que sale de AASHTO. No decide; se informa")
+    # --- M-03 --- la mayor demanda entre capacidad de las combinaciones,
+    # con el acero adoptado: la leen las filas de la reserva (M8) y el
+    # informe. None si la seccion no tiene resistencia que dividir.
+    aprov_M = (max(s.M_u / (s.phi_flexion * res["M_n"]) for s in sols)
+               if barra is not None and res["M_n"] > 0 else None)
+    aprov_V = (max(s.V_u / (s.phi_corte * V_n_de[id(s)]) for s in sols)
+               if all(V_n_de[id(s)] > 0 for s in sols) else None)
     return ArmadoDeSeccion(
         elemento=elemento, clave=clave, seccion=seccion, cara=cara,
         espesor=espesor, recubrimiento_mm=elegido["rec"],
@@ -2277,4 +2391,8 @@ def diseno_flexion_corte(*, momento: Optional[float] = None,
         s_fisuracion=None if fis is None else dict(fis["s_max"]),
         clase_exposicion=clase, d_v_letra=cort["d_v_letra"],
         verificaciones=tuple(verificaciones),
-        pasos=tuple(v.paso for v in verificaciones), avisos=tuple(avisos))
+        pasos=tuple(v.paso for v in verificaciones), avisos=tuple(avisos),
+        aprovechamiento_flexion=aprov_M, aprovechamiento_cortante=aprov_V,
+        aprovechamiento_maximo=aprovechamiento_maximo,
+        reserva_no_adoptada=reserva_no_adoptada, As_reserva=As_reserva,
+        cortante_simplificado=permitido)

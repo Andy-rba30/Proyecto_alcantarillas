@@ -9,6 +9,7 @@ from src.criterios._base import (
     FORMA_CATEGORIA,
     FORMA_DICT_CON_CAMPOS,
     FORMA_FLOAT,
+    NIVEL_EXPEDIENTE,
     NIVEL_PERFIL,
 )
 
@@ -611,6 +612,59 @@ CRITERIOS: Dict[str, Criterio] = {
             que_lo_fija="el propietario, por la importancia operativa de la "
                         "via",
             dominio="0.95 a 1.05 (Manual de Puentes 2.3.2.5)",
+        ),
+    ),
+
+    # --- segunda auditoria Fable (M-03, decision e)) --- VE-3D-01 opcion
+    # (3): la reserva de la losa superior del marco frente al 3D de cascaras.
+    # La lee `M8._disenar_portico_con` en cada seccion de la losa superior
+    # (apoyos y centro): el armado la toma para el acero de flexion (y del
+    # cortante por el procedimiento general) y las filas A1-3D y A2-3D la
+    # verifican. Es de expediente: el portico solo corre ahi.
+    "aprovechamiento_max_losa_superior_marco": Criterio(
+        valor=0.90,
+        nivel=NIVEL_EXPEDIENTE,
+        etiqueta="A",
+        forma=FORMA_FLOAT,
+        positivo=True,
+        # VENTANA DE LA DECISION e) de la segunda auditoria: de 0.85 (mas
+        # margen que el mayor exceso medido) a 1.00 (sin reserva: la franja
+        # de AASHTO tal cual, la conducta anterior).
+        sensibilidad=(0.85, 1.00),
+        concepto="Demanda entre capacidad maxima de la losa superior del "
+                 "portico del marco (filas A1 y A2, en los apoyos y en el "
+                 "centro): M_u <= f·phi·M_n y V_u <= f·phi·V_n",
+        justificacion="El 3D de cascaras del conducto entero en SAP2000, "
+                      "con el HL-93 rueda por rueda, dio en la losa superior "
+                      "junto a la pared mas que el portico 2D con la franja "
+                      "de 3.6.1.2.6b: M_u +5.4 a +10.0 % y V_u +9.9 a "
+                      "+10.6 % (1+100 y D1, k bajo y k alto); la losa "
+                      "inferior y las paredes quedan del lado seguro. "
+                      "1/1.106 = 0.904: con 0.90 el margen absorbe el mayor "
+                      "exceso medido sin dejar el metodo de AASHTO, que la "
+                      "norma admite. «Cubierto por el refuerzo» no basta: "
+                      "vale en 1+100 y D1 (0.74 y 0.86 de la resistencia) y "
+                      "no en las tres obras de la candidata que pasaban de "
+                      "0.95 (1+680, 3+660, E-15). El 3D cubre rellenos de "
+                      "1.2 y 2.2 m; con menos (1+680 y E-10, 0.63 y 0.65 m) "
+                      "la medida se extrapola, y se declara",
+        fuente="Lectura (3) de la ficha VE-3D-01 de docs/decisiones_"
+               "diferidas.md, elegida en la decision e) de la segunda "
+               "auditoria Fable (2026-12-07); la medida, en docs/validacion_"
+               "portico_3d.md, seccion 7 (generado por tests/apoyo/"
+               "validacion_portico_3d.py). El permiso del metodo mas "
+               "preciso: AASHTO LRFD 9a ed., 3.6.1.2.6a, pag. impresa 3-26 "
+               "(PDF 80; cita AASHTO_LRFD_9.3.6.1.2.6a#MAS_PRECISO: «More "
+               "precise methods of analysis may be used.»). Ninguna fuente "
+               "fija la fraccion: es del proyecto",
+        reemplazado_por="Un modelo 3D de la obra (recomendado para 1+680 "
+                        "despues de la corrida definitiva) o un ancho de "
+                        "reparto propio del apoyo verificado contra el 3D "
+                        "(lecturas (1) y (2) de la ficha VE-3D-01)",
+        resolucion=Libre(
+            que_lo_fija="el proyectista: cuanto margen deja a la losa "
+                        "superior frente al exceso que midio el 3D",
+            dominio="0 < f <= 1 (1.00 = sin reserva)",
         ),
     ),
 

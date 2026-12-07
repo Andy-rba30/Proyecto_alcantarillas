@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **428** fichas del documento (`92` cerradas, `158` abiertas/parciales, `178` diferidas/declaradas).
+> Tabla derivada automáticamente de las **428** fichas del documento (`93` cerradas, `158` abiertas/parciales, `177` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -491,7 +491,7 @@ registro.
 | VE-EST-02 | La reacción lineal del suelo bajo el marco frente a Winkler — CERRADA por el #56 (losa inferior sobre resortes y envolvente) | cerrada |
 | VE-EST-03 | La estabilidad del cabezal en ASD queda por debajo de GEO5: cuatro decisiones del lado seguro | diferida / declarada |
 | RHC-01 | La rasante hidráulica de la Familia C: VC3 la juzga como sobreelevación de la energía aguas arriba, con límite cero | cerrada |
-| VE-3D-01 | La franja w_w de 3.6.1.2.6 queda corta en la losa superior junto a la pared: el 3D de cáscaras da +5 a +11 % en M_u y V_u | diferida / declarada |
+| VE-3D-01 | La franja w_w de 3.6.1.2.6 queda corta en la losa superior junto a la pared: el 3D de cáscaras da +5 a +11 % en M_u y V_u | cerrada |
 
 ---
 
@@ -11102,15 +11102,34 @@ sigue diferida.
   ancho único para el M+ del centro (en D1 coincide, +0.3 %) y para el M− y
   el V del apoyo (no). Es la norma medida contra un modelo mejor, no un
   error de la app; la tarea pidió proponer la corrección y no aplicarla.
-- **Qué haría falta:** elegir una (ninguna aplicada): (1) un criterio `[C]`
+- **Qué haría falta:** de las tres lecturas se adoptó la (3): (1) un criterio `[C]`
   de concentración de la carga viva en el M− y el V de la losa superior en
   el apoyo y el V de las paredes, el cociente 3D/2D medido (1.36 como cota),
   con su sensibilidad; (2) un ancho de reparto propio del apoyo (sin el
   0.06·D_i ni el solape de las ruedas del eje), verificado contra este 3D;
   (3) mantener AASHTO y exigir demanda/capacidad ≤ 0.90 en la losa superior
-  junto a la pared, que absorbe el +11 %. Antes: un 3D más con relleno
-  intermedio y, en la iteración 17, contar las obras con la losa superior
-  en el apoyo por encima de 0.90. La rueda junto al extremo y dos carriles
+  junto a la pared, que absorbe el +11 % (ADOPTADA, ver «Cerrado»). Para
+  retirar o afinar la reserva: un 3D más con relleno intermedio y con menos
+  de 1.2 m (bajo ese relleno la medida se extrapola). La rueda junto al extremo y dos carriles
   (fuera de la norma, sección 6) suben el 3D otro 4 a 20 % (0.96 de la
   resistencia en D1).
+- **Cerrado (2026-12-07, segunda auditoría Fable, M-03 / decisión e)):**
+  se adopta la lectura (3). La franja de 3.6.1.2.6b se mantiene y la losa
+  superior del marco (apoyos y centro, A1 y A2) se arma con demanda/
+  capacidad ≤ 'aprovechamiento_max_losa_superior_marco' = 0.90 `[A]`
+  (ventana 0.85–1.00; 1/0.90 = 1.11 cubre el +10.6 % medido). El fundamento
+  es `F8.PORTICO_RESERVA_3D`, con el PERMISO de 3.6.1.2.6a («More precise
+  methods of analysis may be used», cita
+  `AASHTO_LRFD_9.3.6.1.2.6a#MAS_PRECISO`, PDF 80). Se cierra como los demás
+  límites: la flexión con más acero (`M9.diseno_flexion_corte` adopta el
+  de M_u/f; el de resistencia, el normativo, no cambia), el cortante del
+  procedimiento simplificado con cartelas ('cartelas_portico') o más canto,
+  y lo que no cierra queda como incumplimiento con su motivo (filas A1-3D y
+  A2-3D). Con las entradas de la corrida de comprobación: 3+660 y E-15
+  cierran con acero (A1 de los apoyos 0.979 y 0.969 → 0.82 y 0.81); 1+680
+  cierra con cartelas de 0.15 m (A2 de los apoyos 0.955 → 0.73) y acero en
+  el centro (A1 0.990 → 0.83); el canto no cambia y la holgura de 0.009 m a
+  la rasante tampoco. E-10 y D1 ya estaban bajo 0.90.
 - **Dónde vive:** `src/modulos/M8_estructural.py::carga_viva_enterrada`
+  (la franja) y `src/modulos/M8_estructural.py::_reserva_de_la_losa_superior`
+  (la reserva; el acero, en `M9.diseno_flexion_corte`).
