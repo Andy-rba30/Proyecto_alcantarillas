@@ -1,0 +1,2032 @@
+{
+ "armado": {
+  "losa_inferior_1_centro.interior": {
+   "cara": "interior",
+   "d": 0.23269,
+   "recubrimiento_mm": 60.96,
+   "seccion": "losa inferior, celda 1, centro"
+  },
+  "losa_inferior_1_derecha.exterior": {
+   "cara": "exterior",
+   "d": 0.22365,
+   "recubrimiento_mm": 70.0,
+   "seccion": "losa inferior, celda 1, derecha"
+  },
+  "losa_inferior_1_izquierda.exterior": {
+   "cara": "exterior",
+   "d": 0.22365,
+   "recubrimiento_mm": 70.0,
+   "seccion": "losa inferior, celda 1, izquierda"
+  },
+  "losa_superior_1_centro.interior": {
+   "cara": "interior",
+   "d": 0.23269,
+   "recubrimiento_mm": 60.96,
+   "seccion": "losa superior, celda 1, centro"
+  },
+  "losa_superior_1_derecha.exterior": {
+   "cara": "exterior",
+   "d": 0.23269,
+   "recubrimiento_mm": 60.96,
+   "seccion": "losa superior, celda 1, derecha"
+  },
+  "losa_superior_1_izquierda.exterior": {
+   "cara": "exterior",
+   "d": 0.23269,
+   "recubrimiento_mm": 60.96,
+   "seccion": "losa superior, celda 1, izquierda"
+  },
+  "pared_0_centro.exterior": {
+   "cara": "exterior",
+   "d": 0.23269,
+   "recubrimiento_mm": 60.96,
+   "seccion": "pared 0, centro"
+  },
+  "pared_0_inferior.exterior": {
+   "cara": "exterior",
+   "d": 0.23269,
+   "recubrimiento_mm": 60.96,
+   "seccion": "pared 0, inferior"
+  },
+  "pared_0_superior.exterior": {
+   "cara": "exterior",
+   "d": 0.23269,
+   "recubrimiento_mm": 60.96,
+   "seccion": "pared 0, superior"
+  },
+  "pared_1_centro.exterior": {
+   "cara": "exterior",
+   "d": 0.23269,
+   "recubrimiento_mm": 60.96,
+   "seccion": "pared 1, centro"
+  },
+  "pared_1_inferior.exterior": {
+   "cara": "exterior",
+   "d": 0.23269,
+   "recubrimiento_mm": 60.96,
+   "seccion": "pared 1, inferior"
+  },
+  "pared_1_superior.exterior": {
+   "cara": "exterior",
+   "d": 0.23269,
+   "recubrimiento_mm": 60.96,
+   "seccion": "pared 1, superior"
+  }
+ },
+ "carga_viva": [
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     0.817,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     -11.3231401868,
+     35.5606668779
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C00",
+   "vehiculo": "camion",
+   "x_c": 0.0
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     0.912833333333,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     -10.9587985409,
+     38.0393643686
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C01",
+   "vehiculo": "camion",
+   "x_c": 0.0958333333333
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     1.00866666667,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     -10.239077003,
+     40.1626819672
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C02",
+   "vehiculo": "camion",
+   "x_c": 0.191666666667
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     1.1045,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     -9.16397557296,
+     41.9306196737
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C03",
+   "vehiculo": "camion",
+   "x_c": 0.2875
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     1.20033333333,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     -7.73349425089,
+     43.3431774882
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C04",
+   "vehiculo": "camion",
+   "x_c": 0.383333333333
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     1.29616666667,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     -5.94763303674,
+     44.4003554106
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C05",
+   "vehiculo": "camion",
+   "x_c": 0.479166666667
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     1.392,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     -3.80639193053,
+     45.1021534409
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C06",
+   "vehiculo": "camion",
+   "x_c": 0.575
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     1.48783333333,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     -1.30977093224,
+     45.4485715792
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C07",
+   "vehiculo": "camion",
+   "x_c": 0.670833333333
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     1.58366666667,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     1.54222995811,
+     45.4396098254
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C08",
+   "vehiculo": "camion",
+   "x_c": 0.766666666667
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0455,
+     1.6795,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     6.05938167278,
+     42.4156717094
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C09",
+   "vehiculo": "camion",
+   "x_c": 0.8625
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.141333333333,
+     1.77533333333,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     12.1187633456,
+     36.3562900367
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C10",
+   "vehiculo": "camion",
+   "x_c": 0.958333333333
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.237166666667,
+     1.87116666667,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     18.1781450183,
+     30.2969083639
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C11",
+   "vehiculo": "camion",
+   "x_c": 1.05416666667
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.333,
+     1.967,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     24.2375266911,
+     24.2375266911
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C12",
+   "vehiculo": "camion",
+   "x_c": 1.15
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.428833333333,
+     2.06283333333,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     30.2969083639,
+     18.1781450183
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C13",
+   "vehiculo": "camion",
+   "x_c": 1.24583333333
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.524666666667,
+     2.15866666667,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     36.3562900367,
+     12.1187633456
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C14",
+   "vehiculo": "camion",
+   "x_c": 1.34166666667
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.6205,
+     2.2545,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     42.4156717094,
+     6.05938167278
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C15",
+   "vehiculo": "camion",
+   "x_c": 1.4375
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.716333333333,
+     2.3,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     45.4396098254,
+     1.54222995811
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C16",
+   "vehiculo": "camion",
+   "x_c": 1.53333333333
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.812166666667,
+     2.3,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     45.4485715792,
+     -1.30977093224
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C17",
+   "vehiculo": "camion",
+   "x_c": 1.62916666667
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.908,
+     2.3,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     45.1021534409,
+     -3.80639193053
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C18",
+   "vehiculo": "camion",
+   "x_c": 1.725
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     1.00383333333,
+     2.3,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     44.4003554106,
+     -5.94763303674
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C19",
+   "vehiculo": "camion",
+   "x_c": 1.82083333333
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     1.09966666667,
+     2.3,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     43.3431774882,
+     -7.73349425089
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C20",
+   "vehiculo": "camion",
+   "x_c": 1.91666666667
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     1.1955,
+     2.3,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     41.9306196737,
+     -9.16397557296
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C21",
+   "vehiculo": "camion",
+   "x_c": 2.0125
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     1.29133333333,
+     2.3,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     40.1626819672,
+     -10.239077003
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C22",
+   "vehiculo": "camion",
+   "x_c": 2.10833333333
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     1.38716666667,
+     2.3,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     38.0393643686,
+     -10.9587985409
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C23",
+   "vehiculo": "camion",
+   "x_c": 2.20416666667
+  },
+  {
+   "P_L": 34.1164696386,
+   "cargas": [
+    [
+     "losa_superior_1",
+     1.483,
+     2.3,
+     0.0,
+     0.0,
+     -34.1164696386,
+     -34.1164696386
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     35.5606668779,
+     -11.3231401868
+    ]
+   ],
+   "ejes": [
+    0.0,
+    4.2672
+   ],
+   "l_w": 1.634,
+   "patron": "LL_C24",
+   "vehiculo": "camion",
+   "x_c": 2.3
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     1.4266,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     -2.63616034188,
+     40.5072957967
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T00",
+   "vehiculo": "tandem",
+   "x_c": 0.0
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     1.52243333333,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     -0.287299130632,
+     40.7024673541
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T01",
+   "vehiculo": "tandem",
+   "x_c": 0.0958333333333
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     1.61826666667,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     2.3795661767,
+     40.5796348155
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T02",
+   "vehiculo": "tandem",
+   "x_c": 0.191666666667
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     1.7141,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     5.3644355801,
+     40.1387981807
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T03",
+   "vehiculo": "tandem",
+   "x_c": 0.2875
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     1.80993333333,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     8.66730907959,
+     39.3799574499
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T04",
+   "vehiculo": "tandem",
+   "x_c": 0.383333333333
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     1.90576666667,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     12.2881866752,
+     38.3031126229
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T05",
+   "vehiculo": "tandem",
+   "x_c": 0.479166666667
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     2.0016,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     16.2270683668,
+     36.9082636999
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T06",
+   "vehiculo": "tandem",
+   "x_c": 0.575
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     2.09743333333,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     20.4839541546,
+     35.1954106808
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T07",
+   "vehiculo": "tandem",
+   "x_c": 0.670833333333
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     2.19326666667,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     25.0588440384,
+     33.1645535657
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T08",
+   "vehiculo": "tandem",
+   "x_c": 0.766666666667
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     2.2891,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     29.9517380183,
+     30.8156923544
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T09",
+   "vehiculo": "tandem",
+   "x_c": 0.8625
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     30.5283932238,
+     30.5283932238
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T10",
+   "vehiculo": "tandem",
+   "x_c": 0.958333333333
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     30.5283932238,
+     30.5283932238
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T11",
+   "vehiculo": "tandem",
+   "x_c": 1.05416666667
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     30.5283932238,
+     30.5283932238
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T12",
+   "vehiculo": "tandem",
+   "x_c": 1.15
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     30.5283932238,
+     30.5283932238
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T13",
+   "vehiculo": "tandem",
+   "x_c": 1.24583333333
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     30.5283932238,
+     30.5283932238
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T14",
+   "vehiculo": "tandem",
+   "x_c": 1.34166666667
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.0109,
+     2.3,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     30.8156923544,
+     29.9517380183
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T15",
+   "vehiculo": "tandem",
+   "x_c": 1.4375
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.106733333333,
+     2.3,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     33.1645535657,
+     25.0588440384
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T16",
+   "vehiculo": "tandem",
+   "x_c": 1.53333333333
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.202566666667,
+     2.3,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     35.1954106808,
+     20.4839541546
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T17",
+   "vehiculo": "tandem",
+   "x_c": 1.62916666667
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.2984,
+     2.3,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     36.9082636999,
+     16.2270683668
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T18",
+   "vehiculo": "tandem",
+   "x_c": 1.725
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.394233333333,
+     2.3,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     38.3031126229,
+     12.2881866752
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T19",
+   "vehiculo": "tandem",
+   "x_c": 1.82083333333
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.490066666667,
+     2.3,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     39.3799574499,
+     8.66730907959
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T20",
+   "vehiculo": "tandem",
+   "x_c": 1.91666666667
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.5859,
+     2.3,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     40.1387981807,
+     5.3644355801
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T21",
+   "vehiculo": "tandem",
+   "x_c": 2.0125
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.681733333333,
+     2.3,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     40.5796348155,
+     2.3795661767
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T22",
+   "vehiculo": "tandem",
+   "x_c": 2.10833333333
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.777566666667,
+     2.3,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     40.7024673541,
+     -0.287299130632
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T23",
+   "vehiculo": "tandem",
+   "x_c": 2.20416666667
+  },
+  {
+   "P_L": 30.5283932238,
+   "cargas": [
+    [
+     "losa_superior_1",
+     0.8734,
+     2.3,
+     0.0,
+     0.0,
+     -30.5283932238,
+     -30.5283932238
+    ],
+    [
+     "losa_inferior_1",
+     0.0,
+     2.3,
+     0.0,
+     0.0,
+     40.5072957967,
+     -2.63616034188
+    ]
+   ],
+   "ejes": [
+    0.0
+   ],
+   "l_w": 2.8532,
+   "patron": "LL_T24",
+   "vehiculo": "tandem",
+   "x_c": 2.3
+  }
+ ],
+ "casos": {
+  "DC": [
+   [
+    "losa_superior_1",
+    0.0,
+    2.3,
+    0.0,
+    0.0,
+    -7.068,
+    -7.068
+   ],
+   [
+    "pared_0",
+    0.0,
+    1.2,
+    0.0,
+    0.0,
+    -7.068,
+    -7.068
+   ],
+   [
+    "pared_1",
+    0.0,
+    1.2,
+    0.0,
+    0.0,
+    -7.068,
+    -7.068
+   ],
+   [
+    "losa_inferior_1",
+    0.0,
+    2.3,
+    0.0,
+    0.0,
+    14.4433043478,
+    14.4433043478
+   ]
+  ],
+  "EH": [
+   [
+    "pared_0",
+    0.0,
+    1.2,
+    22.0546181253,
+    12.0832994124,
+    0.0,
+    0.0
+   ],
+   [
+    "pared_1",
+    0.0,
+    1.2,
+    -12.0832994124,
+    -22.0546181253,
+    0.0,
+    0.0
+   ]
+  ],
+  "EV": [
+   [
+    "losa_superior_1",
+    0.0,
+    2.3,
+    0.0,
+    0.0,
+    -26.853497762,
+    -26.853497762
+   ],
+   [
+    "losa_inferior_1",
+    0.0,
+    2.3,
+    0.0,
+    0.0,
+    26.853497762,
+    26.853497762
+   ]
+  ],
+  "LS": [
+   [
+    "pared_0",
+    0.0,
+    1.2,
+    8.17648134453,
+    8.17648134453,
+    0.0,
+    0.0
+   ],
+   [
+    "pared_1",
+    0.0,
+    1.2,
+    -8.17648134453,
+    -8.17648134453,
+    0.0,
+    0.0
+   ]
+  ],
+  "WA": [
+   [
+    "pared_0",
+    0.15,
+    1.05,
+    -8.829,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    "pared_1",
+    0.15,
+    1.05,
+    0.0,
+    8.829,
+    0.0,
+    0.0
+   ],
+   [
+    "losa_inferior_1",
+    0.15,
+    2.15,
+    0.0,
+    0.0,
+    -8.829,
+    -8.829
+   ],
+   [
+    "losa_inferior_1",
+    0.0,
+    2.3,
+    0.0,
+    0.0,
+    7.67739130435,
+    7.67739130435
+   ]
+  ]
+ },
+ "combinaciones": [
+  {
+   "estado": "Resistencia I",
+   "f_ll": 1.8375,
+   "factores": {
+    "DC": 1.3125,
+    "EH": 1.4175,
+    "EV": 1.4175,
+    "LS": 1.8375,
+    "WA": 0.0,
+    "WA_ext": 1.05
+   },
+   "nombre": "Resistencia I, vertical max. y horizontal max. (con LS)",
+   "reduce_eh": false
+  },
+  {
+   "estado": "Resistencia I",
+   "f_ll": 1.8375,
+   "factores": {
+    "DC": 1.3125,
+    "EH": 1.4175,
+    "EV": 1.4175,
+    "LS": 0.0,
+    "WA": 0.0,
+    "WA_ext": 1.05
+   },
+   "nombre": "Resistencia I, vertical max. y horizontal max. (sin LS)",
+   "reduce_eh": false
+  },
+  {
+   "estado": "Resistencia I",
+   "f_ll": 1.8375,
+   "factores": {
+    "DC": 1.3125,
+    "EH": 0.857142857143,
+    "EV": 1.4175,
+    "LS": 0.0,
+    "WA": 1.0,
+    "WA_ext": 0.0
+   },
+   "nombre": "Resistencia I, vertical max. y horizontal min. (agua interior)",
+   "reduce_eh": true
+  },
+  {
+   "estado": "Resistencia I",
+   "f_ll": 0.0,
+   "factores": {
+    "DC": 0.857142857143,
+    "EH": 1.4175,
+    "EV": 0.857142857143,
+    "LS": 1.8375,
+    "WA": 0.0,
+    "WA_ext": 1.05
+   },
+   "nombre": "Resistencia I, vertical min. y horizontal max. (con LS)",
+   "reduce_eh": false
+  },
+  {
+   "estado": "Resistencia I",
+   "f_ll": 0.0,
+   "factores": {
+    "DC": 0.857142857143,
+    "EH": 1.4175,
+    "EV": 0.857142857143,
+    "LS": 0.0,
+    "WA": 0.0,
+    "WA_ext": 1.05
+   },
+   "nombre": "Resistencia I, vertical min. y horizontal max. (sin LS)",
+   "reduce_eh": false
+  },
+  {
+   "estado": "Servicio I",
+   "f_ll": 1.0,
+   "factores": {
+    "DC": 1.0,
+    "EH": 1.0,
+    "EV": 1.0,
+    "LS": 1.0,
+    "WA": 0.0,
+    "WA_ext": 1.0
+   },
+   "nombre": "Servicio I, vertical max. y horizontal max.",
+   "reduce_eh": false
+  },
+  {
+   "estado": "Servicio I",
+   "f_ll": 1.0,
+   "factores": {
+    "DC": 1.0,
+    "EH": 1.0,
+    "EV": 1.0,
+    "LS": 0.0,
+    "WA": 1.0,
+    "WA_ext": 0.0
+   },
+   "nombre": "Servicio I, vertical max. y horizontal min. (agua interior)",
+   "reduce_eh": true
+  },
+  {
+   "estado": "Servicio I",
+   "f_ll": 0.0,
+   "factores": {
+    "DC": 1.0,
+    "EH": 1.0,
+    "EV": 1.0,
+    "LS": 1.0,
+    "WA": 0.0,
+    "WA_ext": 1.0
+   },
+   "nombre": "Servicio I, vertical min. y horizontal max.",
+   "reduce_eh": false
+  }
+ ],
+ "geometria": {
+  "altura_ejes_m": 1.2,
+  "altura_libre_m": 0.9,
+  "ejes_x_m": [
+   0.0,
+   2.3
+  ],
+  "luz_libre_m": 2.0,
+  "n_celdas": 1,
+  "t_losa_inferior_m": 0.3,
+  "t_losa_superior_m": 0.3,
+  "t_pared_m": 0.3
+ },
+ "material": {
+  "Ec_mpa": 31812.5831777,
+  "fc_mpa": 35.0,
+  "fy_mpa": 420.0,
+  "gamma_c_kn_m3": 23.56
+ },
+ "miembros": [
+  {
+   "L": 2.3,
+   "espesor": 0.3,
+   "nombre": "losa_superior_1",
+   "tipo": "losa_superior",
+   "xi": 0.0,
+   "xj": 2.3,
+   "yi": 1.2,
+   "yj": 1.2
+  },
+  {
+   "L": 2.3,
+   "espesor": 0.3,
+   "nombre": "losa_inferior_1",
+   "tipo": "losa_inferior",
+   "xi": 2.3,
+   "xj": 0.0,
+   "yi": 0.0,
+   "yj": 0.0
+  },
+  {
+   "L": 1.2,
+   "espesor": 0.3,
+   "nombre": "pared_0",
+   "tipo": "pared",
+   "xi": 0.0,
+   "xj": 0.0,
+   "yi": 0.0,
+   "yj": 1.2
+  },
+  {
+   "L": 1.2,
+   "espesor": 0.3,
+   "nombre": "pared_1",
+   "tipo": "pared",
+   "xi": 2.3,
+   "xj": 2.3,
+   "yi": 1.2,
+   "yj": 0.0
+  }
+ ],
+ "obra": "1+100",
+ "reduccion_eh_centro_losa_superior": 0.5,
+ "relleno": {
+  "H_relleno_m": 0.575,
+  "e_paquete_m": 0.625,
+  "w_EV_kPa": 26.853497762
+ },
+ "seccion": "2.00 x 0.90 m, 1 celda(s)",
+ "secciones": [
+  {
+   "centro_sup": false,
+   "descripcion": "losa superior, celda 1, izquierda",
+   "miembro": "losa_superior_1",
+   "nombre": "losa_superior_1_izquierda",
+   "s": 0.15
+  },
+  {
+   "centro_sup": true,
+   "descripcion": "losa superior, celda 1, centro",
+   "miembro": "losa_superior_1",
+   "nombre": "losa_superior_1_centro",
+   "s": 1.15
+  },
+  {
+   "centro_sup": false,
+   "descripcion": "losa superior, celda 1, derecha",
+   "miembro": "losa_superior_1",
+   "nombre": "losa_superior_1_derecha",
+   "s": 2.15
+  },
+  {
+   "centro_sup": false,
+   "descripcion": "losa inferior, celda 1, derecha",
+   "miembro": "losa_inferior_1",
+   "nombre": "losa_inferior_1_derecha",
+   "s": 0.15
+  },
+  {
+   "centro_sup": false,
+   "descripcion": "losa inferior, celda 1, centro",
+   "miembro": "losa_inferior_1",
+   "nombre": "losa_inferior_1_centro",
+   "s": 1.15
+  },
+  {
+   "centro_sup": false,
+   "descripcion": "losa inferior, celda 1, izquierda",
+   "miembro": "losa_inferior_1",
+   "nombre": "losa_inferior_1_izquierda",
+   "s": 2.15
+  },
+  {
+   "centro_sup": false,
+   "descripcion": "pared 0, superior",
+   "miembro": "pared_0",
+   "nombre": "pared_0_superior",
+   "s": 1.05
+  },
+  {
+   "centro_sup": false,
+   "descripcion": "pared 0, centro",
+   "miembro": "pared_0",
+   "nombre": "pared_0_centro",
+   "s": 0.6
+  },
+  {
+   "centro_sup": false,
+   "descripcion": "pared 0, inferior",
+   "miembro": "pared_0",
+   "nombre": "pared_0_inferior",
+   "s": 0.15
+  },
+  {
+   "centro_sup": false,
+   "descripcion": "pared 1, superior",
+   "miembro": "pared_1",
+   "nombre": "pared_1_superior",
+   "s": 0.15
+  },
+  {
+   "centro_sup": false,
+   "descripcion": "pared 1, centro",
+   "miembro": "pared_1",
+   "nombre": "pared_1_centro",
+   "s": 0.6
+  },
+  {
+   "centro_sup": false,
+   "descripcion": "pared 1, inferior",
+   "miembro": "pared_1",
+   "nombre": "pared_1_inferior",
+   "s": 1.05
+  }
+ ],
+ "unidades": "kN, m; cargas por metro de marco y por metro de miembro, componentes en ejes GLOBALES (x a la derecha, y arriba)",
+ "winkler": {
+  "agua_sobre_losa_inferior": [
+   [
+    "losa_inferior_1",
+    0.15,
+    2.15,
+    0.0,
+    0.0,
+    -8.829,
+    -8.829
+   ]
+  ],
+  "ks_central_kN_m3": 30000.0,
+  "ks_kN_m3": [
+   10000.0,
+   30000.0,
+   100000.0
+  ],
+  "paso_resortes_m": 0.1,
+  "peso_losa_inferior_kPa": 7.068
+ }
+}

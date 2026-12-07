@@ -1,0 +1,238 @@
+{
+ "programa": "GEO5 2026",
+ "modulo": "Muro en voladizo",
+ "version": "2026.77 (64 bit, licencia Educational)",
+ "fecha": "2026-12-05",
+ "configuracion": "Estandar - Factores de seguridad (ASD); presion activa Coulomb, pasiva Caquot-Kerisel (sin resistencia frontal); cuna de tierra siempre vertical; excentricidad permitida 0.333; SF vuelco, deslizamiento y portante 1.50; sobrecarga superficial, variable; tension en la base por rectangulo (Meyerhof); R = la admisible de la app (GEO5 la divide ademas por 1.50, que no se usa para juzgar)",
+ "obras": {
+  "1+100": {
+   "cabezal": {
+    "FS_vuelco": 4.75,
+    "FS_deslizamiento": 2.72,
+    "tension_base_kPa": 57.96,
+    "empuje_activo_horizontal_kN_m": 20.27,
+    "B_minimo_m": 1.352,
+    "archivo": "geo5/1100_cabezal.guz",
+    "notas": "",
+    "verificacion": {
+     "M_estabilizador": 182.73,
+     "M_volcador": 38.45,
+     "H_resistente": 84.05,
+     "H_activa": 30.87
+    },
+    "sin_sobrecarga_sobre_el_talon": {
+     "FS_vuelco": 3.99,
+     "FS_deslizamiento": 2.3,
+     "M_estabilizador": 153.33,
+     "H_resistente": 70.96
+    },
+    "fuerzas": {
+     "peso_muro_V": 34.23,
+     "peso_cuna_V": 51.7,
+     "empuje_activo_H": 20.27,
+     "empuje_activo_V": 12.47,
+     "presion_de_agua_H": null,
+     "sobrecarga_empuje_H": 10.59,
+     "sobrecarga_empuje_V": 6.8,
+     "sobrecarga_sobre_el_talon_V": 19.41
+    },
+    "portante": {
+     "N": 124.61,
+     "M_centro": -10.32,
+     "e": 0.0,
+     "R_usada": 129.26
+    },
+    "B_pasos": [
+     {
+      "B": 2.152,
+      "resultado": "cumple"
+     },
+     {
+      "B": 1.352,
+      "resultado": "cumple: vuelco 75.2 %, deslizamiento 96.0 %, portante 82.9 % (sigma 71.4 kPa)"
+     },
+     {
+      "B": 1.252,
+      "resultado": "no cumple: deslizamiento 104.7 %"
+     }
+    ]
+   },
+   "alero": {
+    "FS_vuelco": 7.52,
+    "FS_deslizamiento": 4.29,
+    "tension_base_kPa": 75.86,
+    "empuje_activo_horizontal_kN_m": 20.49,
+    "B_minimo_m": 1.052,
+    "archivo": "geo5/1100_alero.guz",
+    "notas": "",
+    "verificacion": {
+     "M_estabilizador": 301.73,
+     "M_volcador": 40.13,
+     "H_resistente": 134.38,
+     "H_activa": 31.33
+    },
+    "sin_sobrecarga_sobre_el_talon": {
+     "FS_vuelco": 6.22,
+     "FS_deslizamiento": 3.53,
+     "M_estabilizador": 249.46,
+     "H_resistente": 110.48
+    },
+    "fuerzas": {
+     "peso_muro_V": 38.71,
+     "peso_cuna_V": 105.5,
+     "empuje_activo_H": 20.49,
+     "empuje_activo_V": 12.61,
+     "presion_de_agua_H": null,
+     "sobrecarga_empuje_H": 10.84,
+     "sobrecarga_empuje_V": 6.97,
+     "sobrecarga_sobre_el_talon_V": 35.44
+    },
+    "portante": {
+     "N": 199.23,
+     "M_centro": 2.38,
+     "e": 0.005,
+     "R_usada": 206.86
+    },
+    "B_pasos": [
+     {
+      "B": 2.652,
+      "resultado": "cumple"
+     },
+     {
+      "B": 1.552,
+      "resultado": "cumple: vuelco 52.4 %, deslizamiento 58.0 %"
+     },
+     {
+      "B": 1.052,
+      "resultado": "cumple: vuelco 93.3 %, deslizamiento 78.6 %, sigma 167.10 kPa con e = 0.266 m (GEO5, con su SF 1.5 sobre R, lo rechaza)"
+     },
+     {
+      "B": 0.952,
+      "resultado": "no cumple: vuelco 108.1 %"
+     }
+    ]
+   }
+  },
+  "D1": {
+   "cabezal": {
+    "FS_vuelco": 6.17,
+    "FS_deslizamiento": 3.09,
+    "tension_base_kPa": 92.54,
+    "empuje_activo_horizontal_kN_m": 80.59,
+    "B_minimo_m": 2.63,
+    "archivo": "geo5/D1_cabezal.guz",
+    "notas": "",
+    "verificacion": {
+     "M_estabilizador": 1408.19,
+     "M_volcador": 228.27,
+     "H_resistente": 295.23,
+     "H_activa": 95.48
+    },
+    "sin_sobrecarga_sobre_el_talon": {
+     "FS_vuelco": 5.71,
+     "FS_deslizamiento": 2.85,
+     "M_estabilizador": 1302.89,
+     "H_resistente": 272.17
+    },
+    "fuerzas": {
+     "peso_muro_V": 59.54,
+     "peso_cuna_V": 282.88,
+     "empuje_activo_H": 80.59,
+     "empuje_activo_V": 51.35,
+     "presion_de_agua_H": 0.0,
+     "sobrecarga_empuje_H": 14.89,
+     "sobrecarga_empuje_V": 9.74,
+     "sobrecarga_sobre_el_talon_V": 34.19
+    },
+    "portante": {
+     "N": 437.7,
+     "M_centro": -144.77,
+     "e": 0.0,
+     "R_usada": 149.84
+    },
+    "B_pasos": [
+     {
+      "B": 4.73,
+      "resultado": "cumple"
+     },
+     {
+      "B": 2.73,
+      "resultado": "cumple: vuelco 64.7 %, deslizamiento 93.1 %"
+     },
+     {
+      "B": 2.63,
+      "resultado": "cumple: vuelco 69.0 %, deslizamiento 97.3 %, portante 92.6 % (sigma 92.5 kPa)"
+     },
+     {
+      "B": 2.53,
+      "resultado": "no cumple: deslizamiento 101.9 %"
+     }
+    ]
+   },
+   "alero": {
+    "FS_vuelco": 11.69,
+    "FS_deslizamiento": 5.29,
+    "tension_base_kPa": 118.33,
+    "empuje_activo_horizontal_kN_m": 80.59,
+    "B_minimo_m": 2.03,
+    "archivo": "geo5/D1_alero.guz",
+    "notas": "",
+    "verificacion": {
+     "M_estabilizador": 2667.71,
+     "M_volcador": 228.27,
+     "H_resistente": 505.23,
+     "H_activa": 95.48
+    },
+    "sin_sobrecarga_sobre_el_talon": {
+     "FS_vuelco": 10.78,
+     "FS_deslizamiento": 4.85,
+     "M_estabilizador": 2460.61,
+     "H_resistente": 463.09
+    },
+    "fuerzas": {
+     "peso_muro_V": 70.17,
+     "peso_cuna_V": 555.3,
+     "empuje_activo_H": 80.59,
+     "empuje_activo_V": 51.35,
+     "presion_de_agua_H": 0.0,
+     "sobrecarga_empuje_H": 14.89,
+     "sobrecarga_empuje_V": 9.74,
+     "sobrecarga_sobre_el_talon_V": 62.47
+    },
+    "portante": {
+     "N": 749.04,
+     "M_centro": -68.74,
+     "e": 0.0,
+     "R_usada": 319.35
+    },
+    "B_pasos": [
+     {
+      "B": 6.33,
+      "resultado": "cumple"
+     },
+     {
+      "B": 2.33,
+      "resultado": "cumple: vuelco 77.3 %, deslizamiento 72.4 %"
+     },
+     {
+      "B": 2.13,
+      "resultado": "cumple: vuelco 88.9 %, deslizamiento 77.7 %"
+     },
+     {
+      "B": 2.03,
+      "resultado": "cumple: vuelco 95.8 %, deslizamiento 80.7 %, sigma 274.99 kPa con e = 0.275 m (GEO5, con su SF 1.5 sobre R, lo rechaza)"
+     },
+     {
+      "B": 1.93,
+      "resultado": "no cumple: vuelco 103.5 %"
+     }
+    ]
+   }
+  }
+ },
+ "corrido_por": "Claude Code por control de pantalla, en la PC del autor",
+ "analisis": {
+  "1": "Verif. de Equilibrio [1]: todas las fuerzas con coeficiente 1 (GEO5 tal cual)",
+  "2": "Verif. de Equilibrio [2]: la sobrecarga sobre el talon con coeficiente 0, como la app en volteo y deslizamiento (LS_v = 0)"
+ }
+}
