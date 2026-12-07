@@ -681,10 +681,11 @@ def exigir_clase_de_exposicion(verificaciones,
     veredicto que el programa no puede dar se daba por informado. Con la
     clase declarada, o sin filas en desacuerdo, no hace nada.
     """
-    if clase_de_exposicion() is not None:
-        return
+    # Las filas PRIMERO: el criterio solo se lee si hay filas en desacuerdo.
+    # Leerlo siempre registraba su uso tambien a perfil, donde el armado de
+    # M9 esta diferido y no hay fila A6 (`tests/test_nivel_medido.py`).
     filas = filas_de_fisuracion_no_decididas(verificaciones)
-    if not filas:
+    if not filas or clase_de_exposicion() is not None:
         return
     raise CriterioPendienteError(
         CRITERIO_CLASE_EXPOSICION,
