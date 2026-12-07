@@ -259,6 +259,7 @@ from src.modulos.M9_cabezal import (CONDICIONES_DE_ESTABILIDAD,
                                     incorporar_dimensionado,
                                     incorporar_peralte,
                                     integrar_estabilidad,
+                                    condicionar_por_licuefaccion,
                                     validar_estabilidad_global_declarada,
                                     validar_suelo_fundacion)
 # --- VE-7 (ficha VE7-01) --- los aleros como muros en voladizo.
@@ -2499,6 +2500,7 @@ def advertencia_de_corredor_de(proyecto: str, contexto: ContextoCorrida) -> Opti
 # semantica de `Informe.cerrado` NO cambia: lo que cambia es que el titular
 # las cuenta y las nombra, cada una con el dato que la levanta.
 CONDICION_ESTABILIDAD_GLOBAL = "estabilidad_global"
+CONDICION_LICUEFACCION = "licuefaccion"
 CONDICION_SOCAVACION = "socavacion_salida"
 CONDICION_VELOCIDAD_SALIDA = "velocidad_salida"
 CONDICION_VELOCIDAD_ENTRADA = "velocidad_entrada"
@@ -2506,6 +2508,7 @@ CONDICION_VELOCIDAD_ENTRADA = "velocidad_entrada"
 # El rotulo de cada clase en la lista agrupada del titular.
 ROTULOS_DE_CONDICION: Dict[str, str] = {
     CONDICION_ESTABILIDAD_GLOBAL: "E4/E5 sin evaluar",
+    CONDICION_LICUEFACCION: "licuefaccion con mitigacion no verificada",
     CONDICION_SOCAVACION: "socavacion a la salida sin estimar",
     CONDICION_VELOCIDAD_SALIDA: "velocidad de salida sin comparar con la "
                                 "Tabla Nº 11",
@@ -2991,6 +2994,18 @@ class InformePunto:
         """
         condiciones: List[CondicionDelCierre] = []
         id_punto = self.punto.id
+        # --- aud2 M-04 --- el suelo que licua con una mitigacion declarada
+        # y no verificada: la Fase 0-bis y las filas sismicas E1 a E3.
+        licua = ML.condicion_de_licuefaccion(self.licuefaccion)
+        if licua is not None:
+            condiciones.append(CondicionDelCierre(
+                CONDICION_LICUEFACCION, id_punto,
+                f"licuefaccion (Fase 0-bis, 0B.1): {licua}; las filas "
+                "sismicas E1 a E3 de los cabezales quedan condicionadas a "
+                "la mitigacion",
+                f"'{ML.CLAVE_LICUEFACCION_EMS}' con el resultado del EMS "
+                "sobre el terreno mitigado (o la verificacion de la "
+                "mitigacion)"))
         for pieza, donde, clase in (
                 (self.proteccion, "salida", CONDICION_VELOCIDAD_SALIDA),
                 (self.proteccion_entrada, "entrada",
@@ -5135,6 +5150,12 @@ def _fase_9_cabezales(informe: InformePunto,
     # estabilidad no se rotula «dimensionada por estabilidad».
     informe.cabezal = rotular_estabilidad_incompleta(informe.cabezal,
                                                      estabilidades)
+    # --- aud2 M-04 --- con suelo que licua y una mitigacion que nadie
+    # verifica, las filas sismicas E1 a E3 quedan condicionadas a ella.
+    licua = ML.condicion_de_licuefaccion(informe.licuefaccion)
+    if licua is not None:
+        estabilidades = tuple(condicionar_por_licuefaccion(e, licua)
+                              for e in estabilidades)
     informe.cabezal = integrar_estabilidad(informe.cabezal, estabilidades)
     entornos, verificados = _fase_9_aleros(informe, entornos, declarados,
                                            vacio)

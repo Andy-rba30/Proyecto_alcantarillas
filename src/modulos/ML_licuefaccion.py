@@ -342,10 +342,17 @@ def _contrastar_declarada(id_punto: str, declarada: dict) -> Verificacion:
     if licua:
         avisos = (f"licuefaccion: el EMS declara que el suelo LICUA ({traza}); "
                   f"mitigacion declarada: {declarada[CAMPO_MITIGACION]}. El "
-                  "programa no la verifica",)
+                  "programa no la verifica: la Fase 0-bis queda CONDICIONADA "
+                  "y las filas sismicas E1 a E3 de los cabezales, que usan "
+                  "el suelo sin degradar, con ella",)
+    # --- aud2 M-04 --- «licua» con una mitigacion declarada NO es un
+    # cumplimiento: bastaba un texto de mitigacion para que la fila dijera
+    # CUMPLE, y nadie la verifica. Sale como INDICADOR (condicionado), que no
+    # detiene el punto y que el titular cuenta como condicion del cierre.
     explicacion = ("resultado del EMS declarado y contrastado con la demanda "
                    "y la magnitud adoptadas"
-                   + ("; licua, con medida de mitigacion declarada"
+                   + ("; licua, con medida de mitigacion declarada y NO "
+                      "verificada: CONDICIONADO a que la mitigacion funcione"
                       if licua else ""))
     p = paso(
         "F0.LICUEFACCION", codigo=CODIGO_LICUEFACCION,
@@ -380,19 +387,42 @@ def _contrastar_declarada(id_punto: str, declarada: dict) -> Verificacion:
                        "(hoja de ruta Sec. 0.6) y el EMS no puede evaluar por "
                        "debajo de ellas",
             criterio_aplicado=CRITERIO_TR),
-        veredicto=Veredicto(tipo=TipoDeVeredicto.CUMPLE,
+        veredicto=Veredicto(tipo=(TipoDeVeredicto.INDICADOR if licua
+                                  else TipoDeVeredicto.CUMPLE),
                             explicacion=explicacion),
         nota_del_proyecto=(
             "El programa no calcula el potencial de licuacion (la calculadora "
             "CSR/CRR esta fuera del alcance): exige el resultado del EMS, que "
             "E.050 38.3 pone a cargo de su PR, y lo contrasta con lo que el "
-            "expediente adopta. Una mitigacion declarada no se verifica."))
+            "expediente adopta. Una mitigacion declarada no se verifica: con "
+            "«licua» la fila queda CONDICIONADA (indicador), y lo mismo las "
+            "filas sismicas E1 a E3 de los cabezales del punto."))
     return Verificacion(
         cumple=True, numeral=NUMERAL_LICUEFACCION,
         valor_obtenido=declarada["resultado"],
         valor_admisible=f"Tr >= {Tr_adoptado} años, M_w >= {Mw_adoptada:g}",
         criterio_aplicado=CRITERIO_MW, codigo=CODIGO_LICUEFACCION, paso=p,
         avisos=avisos)
+
+
+def condicion_de_licuefaccion(v: Optional[Verificacion]) -> Optional[str]:
+    """
+    --- aud2 M-04 --- El texto de la condicion cuando el EMS declara que el
+    suelo del punto LICUA y la mitigacion declarada no se verifica (la fila
+    0B.1 en estado INDICADOR); None en cualquier otro caso (no licua, no
+    aplica, no evaluada).
+
+    Es lo que el titular cuenta como condicion del cierre y lo que se lleva
+    a las filas sismicas E1 a E3 de los cabezales del punto
+    (`M9.condicionar_por_licuefaccion`): esas filas usan el suelo de
+    fundacion sin degradar, y con suelo que licua solo valen si la
+    mitigacion funciona (AASHTO LRFD 10.5.4.2).
+    """
+    if v is None or v.estado is not EstadoDeVerificacion.INDICADOR             or v.valor_obtenido != RESULTADO_LICUA:
+        return None
+    return ("el EMS declara que el suelo de fundacion LICUA y la mitigacion "
+            "declarada no se verifica (AASHTO LRFD 10.5.4.2: perdida de "
+            "resistencia, asentamiento y desplazamiento lateral)")
 
 
 # ===========================================================================

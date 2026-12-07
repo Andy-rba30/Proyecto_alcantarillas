@@ -8,6 +8,7 @@ Submodulo de Fase 9 (`M9_cabezal`): bloque `estabilidad` (D1).
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from typing import List, Optional, Sequence, Tuple
 
 from src import criterios_adoptados as ca
@@ -2307,6 +2308,47 @@ def integrar_estabilidad(cabezal: CabezalDelPunto,
         pasos=cabezal.pasos + tuple(p for e in estabilidades
                                     for p in e.pasos),
         avisos=tuple(avisos), estabilidad=estabilidades)
+
+
+def condicionar_por_licuefaccion(estabilidad: EstabilidadDelCabezal,
+                                 condicion: str) -> EstabilidadDelCabezal:
+    """
+    --- aud2 M-04 --- Las filas SISMICAS E1 a E3 de un cabezal, condicionadas
+    a la mitigacion de la licuefaccion que el EMS declara y el programa no
+    verifica (`ML.condicion_de_licuefaccion`).
+
+    AASHTO LRFD 10.5.4.2 manda evaluar, con suelo que licua, la perdida de
+    resistencia, el asentamiento y el desplazamiento lateral; las filas
+    sismicas de este ensamble usan el suelo de fundacion SIN degradar, de
+    modo que su veredicto solo vale si la mitigacion funciona. No se cambia
+    el veredicto (cumplir o no cumplir con el suelo sin degradar es lo que
+    la fila calcula): se le añade la condicion a la explicacion del paso y
+    un aviso a la fila y al cabezal. La condicion estatica no se toca.
+    """
+    if estabilidad.condicion is not CondicionAnalisis.SISMICO:
+        return estabilidad
+    aviso = (f"Cabezal de {estabilidad.extremo} de {estabilidad.id_punto}: "
+             "las filas sismicas E1 a E3 quedan CONDICIONADAS: "
+             f"{condicion}; usan el suelo de fundacion sin degradar")
+    verificaciones = []
+    for v in estabilidad.verificaciones:
+        paso_v = v.paso
+        if paso_v is not None and paso_v.veredicto is not None:
+            veredicto = replace(
+                paso_v.veredicto,
+                explicacion=(paso_v.veredicto.explicacion
+                             + " -- CONDICIONADO: " + condicion))
+            paso_v = replace(paso_v, veredicto=veredicto)
+        verificaciones.append(replace(
+            v, paso=paso_v,
+            avisos=tuple(v.avisos) + ((aviso,) if aviso not in v.avisos
+                                      else ())))
+    # El paso de cada fila viaja con su verificacion (la memoria lo imprime
+    # desde ella), no en `estabilidad.pasos`: basta con reemplazarla.
+    return replace(
+        estabilidad, verificaciones=tuple(verificaciones),
+        avisos=tuple(estabilidad.avisos) + (
+            (aviso,) if aviso not in estabilidad.avisos else ()))
 
 
 def _carga_lineal_sobre_un_tramo(x0: float, x1: float, s0: float, s1: float,
