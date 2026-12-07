@@ -305,6 +305,8 @@ declara:
 | `existe_informacion_secundaria_tramo` | categoria | perfil | sí | `si`, `no` |
 | `cbr_fundacion_natural_min_pct` | float | expediente | sí | — |
 | `cbr_material_reemplazo_pct` | float | expediente | sí | — |
+| `espesor_reemplazo_bajo_alcantarilla_m` | float | expediente | sí | — |
+| `sobreancho_reemplazo_bajo_alcantarilla_m` | float | expediente | sí | — |
 <!-- fin: sitio -->
 
 La forma se exige en la puerta: `"0.30"` (texto) no es un `float`, `true` no es

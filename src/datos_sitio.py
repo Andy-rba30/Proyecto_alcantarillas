@@ -1155,6 +1155,66 @@ DATOS_SITIO: Dict[str, DatoSitio] = {
             trazabilidad_exigida="la cantera y el informe de laboratorio",
         ),
     ),
+
+    # --- cierre C2 --- EL REEMPLAZO BAJO CADA ALCANTARILLA, en sus dos
+    # dimensiones. Los consume el metrado (`M12.renglones_cama_y_reemplazo`
+    # y la excavacion del paso 11.2).
+    "espesor_reemplazo_bajo_alcantarilla_m": DatoSitio(
+        valor=0.60,
+        concepto="Espesor del material de reemplazo (afirmado compactado) "
+                 "bajo cada alcantarilla, en m",
+        procedimiento="Recomendacion del estudio de suelos del proyecto, "
+                      "como mitigacion de la licuefaccion de la fundacion",
+        fuente="Estudio de mecanica de suelos del proyecto (E.050 Art. 38: "
+               "el analisis de licuacion y su mitigacion son del PR del EMS, "
+               "cita E050.38.3)",
+        trazabilidad=(
+            "Estudio de suelos del proyecto, seccion 5 (recomendaciones): "
+            "«Reemplazo del suelo bajo cada alcantarilla con 0,60 m de "
+            "afirmado de la cantera Sojo (GW), compactado al 95 % del Proctor "
+            "modificado. La capa sobresale 0,50 m a cada lado de la obra y "
+            "va sobre geotextil no tejido». Es la mitigacion de la "
+            "licuefaccion que declaran las globales (`licuefaccion_ems`). "
+            "Transcrito en D:/Modelado via/ESTUDIOS BASE/ESTUDIO DE SUELOS/"
+            "RESUMEN_RESULTADOS_ESTUDIO_DE_SUELOS.md, seccion 5"),
+        ambito=AMBITO_CORREDOR,
+        reemplazado_por="El espesor de reemplazo de los planos de cada obra",
+        nivel=NIVEL_EXPEDIENTE,
+        forma=FORMA_FLOAT,
+        positivo=True,
+        resolucion=DeEnsayo(
+            ensayo="la recomendacion de reemplazo del estudio de suelos",
+            trazabilidad_exigida="la seccion del estudio que la fija",
+        ),
+    ),
+
+    "sobreancho_reemplazo_bajo_alcantarilla_m": DatoSitio(
+        valor=0.50,
+        concepto="Lo que el material de reemplazo sobresale a CADA lado del "
+                 "ancho exterior de la obra, en m",
+        procedimiento="Recomendacion del estudio de suelos del proyecto, "
+                      "como mitigacion de la licuefaccion de la fundacion",
+        fuente="Estudio de mecanica de suelos del proyecto (E.050 Art. 38, "
+               "cita E050.38.3)",
+        trazabilidad=(
+            "Estudio de suelos del proyecto, seccion 5 (recomendaciones): "
+            "«Reemplazo del suelo bajo cada alcantarilla con 0,60 m de "
+            "afirmado de la cantera Sojo (GW), compactado al 95 % del Proctor "
+            "modificado. La capa sobresale 0,50 m a cada lado de la obra y "
+            "va sobre geotextil no tejido». Es la mitigacion de la "
+            "licuefaccion que declaran las globales (`licuefaccion_ems`). "
+            "Transcrito en D:/Modelado via/ESTUDIOS BASE/ESTUDIO DE SUELOS/"
+            "RESUMEN_RESULTADOS_ESTUDIO_DE_SUELOS.md, seccion 5"),
+        ambito=AMBITO_CORREDOR,
+        reemplazado_por="El ancho de reemplazo de los planos de cada obra",
+        nivel=NIVEL_EXPEDIENTE,
+        forma=FORMA_FLOAT,
+        no_negativo=True,
+        resolucion=DeEnsayo(
+            ensayo="la recomendacion de reemplazo del estudio de suelos",
+            trazabilidad_exigida="la seccion del estudio que la fija",
+        ),
+    ),
 }
 
 

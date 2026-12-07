@@ -484,7 +484,11 @@ def test_el_servicio_metra_el_punto_con_cabezal(corrida):
                   if b.fase.startswith("Fase 11")
                   and b.tipo is TipoDeBloqueo.CRITERIO_PENDIENTE}
     assert pendientes == {"incremento_acero_por_despiece",
-                          "clase_concreto_losa_entrega"}
+                          "clase_concreto_losa_entrega",
+                          # cierre C2: el relleno y el revestimiento de la
+                          # entrada se miden con sus dos [A] declarados.
+                          "relleno_estructuras_sobre_clave_m",
+                          "revestimiento_talud_entrada"}
     # Los puntos sin cabezal no se metran, y todos tienen fila del cuadro.
     for p in corrida.puntos:
         assert p.compatibilidad_rasante is not None
@@ -515,9 +519,11 @@ def test_los_totales_del_expediente_y_las_tres_vistas(corrida):
 
 
 def test_declarar_los_dos_criterios_libera_acero_y_losa():
-    """La misma corrida de referencia con los dos criterios declarados: la
-    referencia retira y repone las declaraciones de la suite, y estas dos
-    entran como las de su carpeta."""
+    """La misma corrida de referencia con los criterios declarados: la
+    referencia retira y repone las declaraciones de la suite, y estas
+    entran como las de su carpeta. Desde el cierre C2 son cuatro: los dos
+    del acero y la losa, y los del relleno y el revestimiento de la
+    entrada."""
     from src import indice_formulas as idx
     ref = next(c for c in idx.CORRIDAS_DE_REFERENCIA
                if c.nombre == "expediente_cabezal")
@@ -527,18 +533,21 @@ def test_declarar_los_dos_criterios_libera_acero_y_losa():
         def declaraciones(self):
             return dict(super().declaraciones,
                         incremento_acero_por_despiece=0.10,
-                        clase_concreto_losa_entrega="D")
+                        clase_concreto_losa_entrega="D",
+                        relleno_estructuras_sobre_clave_m=0.30,
+                        revestimiento_talud_entrada={
+                            "ancho_franja_m": 1.0, "espesor_m": 0.20,
+                            "resguardo_sobre_hw_m": 0.30})
 
     informe = idx.correr_referencia(
         _ConDeclaraciones(ref.nombre, ref.alcance, ref.rotulo))
     a01 = next(p for p in informe.puntos if p.punto.id == "A-01")
     rubros = {r.rubro for r in a01.metrado.renglones}
-    assert {"acero", "losa de entrega"} <= rubros
-    # Desde VE-7 (lote B, B7) los renglones que no se metran son bloqueos
-    # explicitos «no medido» (tests/test_ve7_lote_b_metrados.py); fuera de
-    # ellos, nada detiene la Fase 11.
-    assert not [b for b in a01.bloqueos if b.fase.startswith("Fase 11")
-                and not b.etapa.endswith(": no medido")]
+    assert {"acero", "losa de entrega", "relleno", "reemplazo",
+            "revestimiento de la entrada"} <= rubros
+    # Desde el cierre C2 el relleno, la cama y el revestimiento se miden: en
+    # un tubo no queda ningun «no medido» y nada detiene la Fase 11.
+    assert not [b for b in a01.bloqueos if b.fase.startswith("Fase 11")]
     acero = [r for r in a01.metrado.renglones if r.rubro == "acero"]
     assert all(r.cantidad > 0 and r.partida == "504.A" for r in acero)
 

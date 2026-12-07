@@ -1895,6 +1895,10 @@ _META_SITIO: Dict[str, _Meta] = {
         unidad="%", criterio_destino="reaccion_suelo_portico"),
     "cbr_material_reemplazo_pct": _Meta(
         unidad="%", criterio_destino="reaccion_suelo_portico"),
+    # --- cierre C2 --- el reemplazo bajo cada alcantarilla del estudio de
+    # suelos; lo mide M12 (cama y reemplazo, y su excavacion).
+    "espesor_reemplazo_bajo_alcantarilla_m": _Meta(unidad="m"),
+    "sobreancho_reemplazo_bajo_alcantarilla_m": _Meta(unidad="m"),
 }
 
 
@@ -2042,6 +2046,11 @@ _META_CRITERIOS: Dict[str, _Meta] = {
     "sobreancho_excavacion_estructuras_m": _Meta(unidad="m"),
     "incremento_acero_por_despiece": _Meta(unidad="- (fraccion del peso)"),
     "clase_concreto_losa_entrega": _Meta(unidad="-"),
+    # --- cierre C2 --- el relleno, la cama del marco y el revestimiento de
+    # la entrada (los consume M12).
+    "relleno_estructuras_sobre_clave_m": _Meta(unidad="m"),
+    "cama_marco": _Meta(unidad="m"),
+    "revestimiento_talud_entrada": _Meta(unidad="m"),
     "momento_talon_cabezal": _Meta(unidad="-"),
     "carga_pantalla_cabezal": _Meta(unidad="-"),
     "distribucion_incremento_sismico": _Meta(unidad="-"),

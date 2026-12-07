@@ -757,6 +757,10 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # referencia `expediente_cabezal`.
         "F11.CONDUCTO", "F11.EXCAVACION", "F11.CONCRETO", "F11.ACERO",
         "F11.ENROCADO",
+        # --- cierre C2 --- los cuatro de lo que antes salia «no medido»,
+        # por la misma razon. Los miden `tests/test_cierre_c2_metrados.py`
+        # (el fundamento de cada paso) y `tests/test_cierre_expediente.py`.
+        "F11.RELLENO", "F11.CAMA", "F11.REEMPLAZO", "F11.REVESTIMIENTO",
         # --- VE-7 lote B, B10 --- el C ponderado por subareas solo sale con
         # la columna `subareas` del CSV de cuencas, que esta corrida no
         # trae. Lo mide `tests/test_ve7_lote_b_subareas.py`.

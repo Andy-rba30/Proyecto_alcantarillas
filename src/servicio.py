@@ -699,6 +699,11 @@ ETAPA_METRADO_ACERO = "metrado del acero de los cabezales (EG-2013 504)"
 ETAPA_METRADO_LOSA = "metrado de la losa de entrega (EG-2013 503)"
 ETAPA_METRADO_PROTECCION = ("metrado del enrocado de salida y el geotextil "
                             "(EG-2013 511)")
+# --- cierre C2 ---
+ETAPA_METRADO_RELLENO = "metrado del relleno para estructuras (EG-2013 502)"
+ETAPA_METRADO_CAMA = ("metrado de la cama del marco y del reemplazo bajo el "
+                      "conducto")
+ETAPA_METRADO_REVESTIMIENTO = "metrado del revestimiento de la entrada"
 # --- VE-6 (dictamen Fable) --- el punto dimensionado que llega sin cabezal.
 ETAPA_METRADOS_SIN_CABEZAL = "metrados del punto (sin cabezal de la Fase 9)"
 MENSAJE_METRADOS_SIN_CABEZAL = (
@@ -6626,16 +6631,26 @@ def _fase_11_metrados(informe: InformePunto) -> None:
     if portico is not None:
         _rubro(M12.ETAPA_ACERO_PORTICO, lambda: M12.renglones_acero_portico(
             portico=portico, cabezal=c, S=g.S_conducto))
-    # --- VE-7 lote B, B7 --- lo que no se metra, renglon por renglon.
+    # --- cierre C2 --- lo que hasta el cierre salia «no medido»: el relleno
+    # para estructuras (502.A), la cama del marco con el reemplazo del
+    # estudio de suelos, y el revestimiento del talud de la entrada si la
+    # Fase 6 lo pide.
+    cotas = dict(material=material, seccion=seccion, celdas=celdas,
+                 espesor=t, cabezal=c,
+                 cota_solera_entrada=g.cota_entrada.valor,
+                 cota_solera_salida=g.cota_salida)
+    _rubro(ETAPA_METRADO_RELLENO, lambda: M12.renglones_relleno_estructuras(
+        punto=informe.punto_de_calculo, **cotas))
+    _rubro(ETAPA_METRADO_CAMA, lambda: M12.renglones_cama_y_reemplazo(
+        **cotas))
+    if informe.proteccion_entrada is not None:
+        _rubro(ETAPA_METRADO_REVESTIMIENTO,
+               lambda: M12.renglones_revestimiento_entrada(
+                   proteccion_entrada=informe.proteccion_entrada, cabezal=c,
+                   HW=r.resultado_hidraulico.HW))
+    # --- VE-7 lote B, B7 --- lo que no se metra, renglon por renglon; desde
+    # el cierre C2, solo la distribucion del marco sin armar.
     for elemento in M12.RENGLONES_NO_MEDIDOS:
-        if elemento == M12.NO_MEDIDO_EMBOQUILLADO and \
-                informe.proteccion_entrada is None:
-            continue
-        # dictamen Fable (defecto 7, ii-b.3): la cama, solo en el marco; la
-        # distribucion, solo si el portico la hace obligatoria.
-        if elemento == M12.NO_MEDIDO_CAMA and \
-                material.forma is not FormaSeccion.RECTANGULAR:
-            continue
         # paso 3: la distribucion se mide con el portico que la diseña.
         if elemento == M12.NO_MEDIDO_DISTRIBUCION and not (
                 portico is not None and portico.distribucion_obligatoria

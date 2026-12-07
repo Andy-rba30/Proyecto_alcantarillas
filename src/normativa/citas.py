@@ -17725,6 +17725,76 @@ EG2013_501_09 = _cita(
           "ancho que fijan 506.06, 507.05 y 508.04."),
 )
 
+# --- cierre C2 --- El RELLENO PARA ESTRUCTURAS (Seccion 502), que hasta el
+# cierre salia «no medido». Leidas en la capa de texto de las paginas 903 y
+# 909 del PDF (desfase +8 del corpus).
+FECHA_CIERRE_C2 = "2026-12-06"
+POR_CIERRE_C2 = ("cierre-c1c3 · lectura directa de la pagina por la sesion")
+CIERRE_C2 = (FECHA_CIERRE_C2, POR_CIERRE_C2)
+
+EG2013_502_01 = _cita(
+    id="EG2013.502.01",
+    fuente_id="EG2013",
+    numeral="502.01",
+    titulo_numeral="Descripción",
+    pagina_impresa="895",
+    pagina_pdf=903,
+    texto_literal=Verbatim(
+        texto=("Este trabajo consistirá en la construcción de capas "
+               "compactadas de relleno para obras de concreto y drenaje, con "
+               "materiales aprobados provenientes de excavaciones u otras "
+               "fuentes, de acuerdo con estas especificaciones y de "
+               "conformidad con el Proyecto."),
+        pagina_pdf=903),
+    caracter=Caracter.DEFINICION,
+    sesion=CIERRE_C2,
+    nota=("El alcance de la partida 502.A: el relleno compactado alrededor "
+          "del conducto y de los cabezales, el que la Seccion de cada tubo "
+          "remite a la 502 (506.11, 507.08, 508.07)."),
+)
+
+EG2013_502_10 = _cita(
+    id="EG2013.502.10",
+    fuente_id="EG2013",
+    numeral="502.10",
+    titulo_numeral="Medición",
+    pagina_impresa="901",
+    pagina_pdf=909,
+    texto_literal=Verbatim(
+        texto=("La unidad de medida para los volúmenes de rellenos será el "
+               "metro cúbico (m3), aproximado al décimo de metro cúbico, de "
+               "material compactado, aprobado por el Supervisor, en su "
+               "posición final. No se considera los volúmenes ocupados por "
+               "las estructuras de concreto, tubos de drenaje y cualquier "
+               "otro elemento de drenaje cubierto por el relleno."),
+        pagina_pdf=909),
+    caracter=Caracter.EXIGENCIA,
+    sesion=CIERRE_C2,
+    nota=("Compactado y en su posicion final: sin esponjamiento ni "
+          "contraccion; el volumen del conducto y de los cabezales se "
+          "descuenta."),
+)
+
+EG2013_502_10_LINEAS = _cita(
+    id="EG2013.502.10#LINEAS",
+    fuente_id="EG2013",
+    numeral="502.10",
+    titulo_numeral="Medición",
+    pagina_impresa="901",
+    pagina_pdf=909,
+    texto_literal=Verbatim(
+        texto=("No habrá medida para los rellenos por fuera de las líneas "
+               "del proyecto y aprobadas por el Supervisor, efectuados por "
+               "el Contratista, ya sea por error o por conveniencia para la "
+               "operación de sus equipos."),
+        pagina_pdf=909),
+    caracter=Caracter.EXIGENCIA,
+    sesion=CIERRE_C2,
+    nota=("Las lineas del relleno son las del proyecto: el metrado toma las "
+          "de la excavacion (zanja y cimientos) y, sobre el terreno, el "
+          "prisma del conducto y el trasdos de los cabezales."),
+)
+
 EG2013_503_12 = _cita(
     id="EG2013.503.12",
     fuente_id="EG2013",

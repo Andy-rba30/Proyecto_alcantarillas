@@ -8,6 +8,11 @@ EXPLICITO «no medido», con su motivo, en la fase de los metrados: un
 `Bloqueo` de `servicio.FASE_METRADOS` como cualquier renglon que no se pudo
 medir, para que el cuadro no lo omita en silencio. Los demas rubros siguen.
 
+--- cierre C2 --- El relleno, la cama del marco y el revestimiento de la
+entrada se miden desde el cierre (`M12.renglones_relleno_estructuras`,
+`renglones_cama_y_reemplazo`, `renglones_revestimiento_entrada`); de la
+lista de «no medidos» queda la distribucion del marco sin armar.
+
 Sobre la corrida de referencia `expediente_cabezal` (la de
 `tests/test_M12_metrados.py`), con A-01 metrado.
 """
@@ -32,27 +37,30 @@ def _a01(corrida):
 
 
 def test_los_no_medidos_son_bloqueos_de_la_fase_de_metrados(corrida):
+    """
+    --- cierre C2 --- El relleno (502.A), la cama del marco y el
+    revestimiento de la entrada SE MIDEN: en el tubo de A-01 no queda ningun
+    «no medido». Lo que el relleno y el revestimiento necesitan y la
+    referencia no declara son sus dos [A], y eso es un `CRITERIO_PENDIENTE`
+    de su etapa, no un «no medido».
+    """
     a01 = _a01(corrida)
     assert a01.metrado is not None and a01.metrado.renglones
-    no_medidos = [b for b in a01.bloqueos
-                  if b.fase == servicio.FASE_METRADOS
-                  and b.etapa.endswith(": no medido")]
-    etapas = {b.etapa for b in no_medidos}
-    # Dictamen Fable (defecto 7): en una TUBERIA la cama la paga la partida
-    # del tubo, y su «no medido» era falso: dos bloqueos, no tres.
     assert a01.resultado.material.forma.value == "circular"
-    assert etapas == {M12.etapa_no_medido(e)
-                      for e in (M12.NO_MEDIDO_RELLENO,
-                                M12.NO_MEDIDO_EMBOQUILLADO)}
-    for b in no_medidos:
-        assert b.tipo is TipoDeBloqueo.METODO_NO_EVALUABLE
-        assert MOTIVO_METODO_NO_EVALUABLE_METRADO in b.mensaje
-        assert "no medido:" in b.mensaje
+    assert not [b for b in a01.bloqueos
+                if b.fase == servicio.FASE_METRADOS
+                and b.etapa.endswith(": no medido")]
+    pendientes = {b.etapa: b.criterio for b in a01.bloqueos
+                  if b.fase == servicio.FASE_METRADOS
+                  and b.tipo is TipoDeBloqueo.CRITERIO_PENDIENTE}
+    assert pendientes[servicio.ETAPA_METRADO_RELLENO] ==         M12.CRITERIO_RELLENO_SOBRE_CLAVE
+    assert pendientes[servicio.ETAPA_METRADO_REVESTIMIENTO] ==         M12.CRITERIO_REVESTIMIENTO_ENTRADA
+    assert set(M12.RENGLONES_NO_MEDIDOS) == {M12.NO_MEDIDO_DISTRIBUCION}
 
 
 def test_los_demas_rubros_siguen_medidos(corrida):
     rubros = {r.rubro for r in _a01(corrida).metrado.renglones}
-    assert {"conducto", "excavacion", "concreto"} <= rubros
+    assert {"conducto", "excavacion", "concreto", "reemplazo"} <= rubros
 
 
 def test_el_renglon_no_medido_lleva_su_motivo_y_lo_que_haria_falta():
@@ -62,3 +70,5 @@ def test_el_renglon_no_medido_lleva_su_motivo_y_lo_que_haria_falta():
         assert exc.value.procedimiento == procedimiento
         assert exc.value.motivo == f"no medido: {motivo}"
         assert "X-01" in str(exc.value)
+        assert MOTIVO_METODO_NO_EVALUABLE_METRADO in str(exc.value)
+        assert M12.etapa_no_medido(elemento) ==             f"metrado de {elemento}: no medido"

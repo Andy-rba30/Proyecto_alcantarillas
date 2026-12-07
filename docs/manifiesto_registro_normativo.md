@@ -1074,6 +1074,9 @@ línea que se pueda romper.
 | `EG2013.501.04#ENCOFRADO` | 501.04 | «Requerimientos de construcción» | pág. impresa **886** · PDF 894 | permiso | 2026-11-20 · texto |
 | `EG2013.501.07` | 501.07 | «Tolerancias» | pág. impresa **889** · PDF 897 | exigencia | 2026-11-12 · texto |
 | `EG2013.501.09` | 501.09 | «Medición» | pág. impresa **890** · PDF 898 | exigencia | 2026-11-20 · texto |
+| `EG2013.502.01` | 502.01 | «Descripción» | pág. impresa **895** · PDF 903 | definicion | 2026-12-06 · texto |
+| `EG2013.502.10` | 502.10 | «Medición» | pág. impresa **901** · PDF 909 | exigencia | 2026-12-06 · texto |
+| `EG2013.502.10#LINEAS` | 502.10 | «Medición» | pág. impresa **901** · PDF 909 | exigencia | 2026-12-06 · texto |
 | `EG2013.503.01#ALCANCE` | 503.01 | «Descripción» | pág. impresa **905** · PDF 913 | definicion | 2026-08-28 · texto |
 | `EG2013.503.04#T503_07` | 503.04, Tabla 503-07 | «Clases de concreto» | pág. impresa **912** · PDF 920 | exigencia | 2026-08-28 · ambos |
 | `EG2013.503.10h#CAJON` | 503.10 h) | «Operaciones para el vaciado de la mezcla» | pág. impresa **926** · PDF 934 | recomendacion | 2026-08-28 · texto |
@@ -1124,6 +1127,12 @@ línea que se pueda romper.
 > **`EG2013.501.07`** — Seccion 501, excavacion para estructuras. Es el extremo ALTO de la ventana del criterio [A] 'desajuste_empalme_canal_m': la cota de la excavacion que recibe la losa de fondo admite 2 cm. Tampoco habla de empalmes: es analogia declarada.
 
 > **`EG2013.501.09`** — «En su posición original»: el volumen se mide en banco, sin esponjamiento; el transporte del material excavado se paga por la Seccion 700 (501.10). Las «líneas indicadas en el Proyecto» son las de la estructura (501.04) y, para las zanjas de los tubos, el ancho que fijan 506.06, 507.05 y 508.04.
+
+> **`EG2013.502.01`** — El alcance de la partida 502.A: el relleno compactado alrededor del conducto y de los cabezales, el que la Seccion de cada tubo remite a la 502 (506.11, 507.08, 508.07).
+
+> **`EG2013.502.10`** — Compactado y en su posicion final: sin esponjamiento ni contraccion; el volumen del conducto y de los cabezales se descuenta.
+
+> **`EG2013.502.10#LINEAS`** — Las lineas del relleno son las del proyecto: el metrado toma las de la excavacion (zanja y cimientos) y, sobre el terreno, el prisma del conducto y el trasdos de los cabezales.
 
 > **`EG2013.503.01#ALCANCE`** — «ESTRUCTURAS DE DRENAJE» ES EL TERMINO DE ENCABEZAMIENTO y la lista que sigue es ENUNCIATIVA, no cerrada: un marco de concreto vaciado in situ es una estructura de drenaje y no esta nombrado ahi. Que si lo esta bajo esta Seccion lo prueba el 503.10 h), que le fija plazo de desencofrado a la «placa superior en alcantarillas de cajon». Por si sola esta cita NO dice que el marco se pague aqui: eso es ensamblaje del proyecto sobre las tres citas mas la ausencia de partida propia.
 
@@ -3781,10 +3790,14 @@ recomienda.
 | `F10.L_HIDRAULICO` | Fase 10 - Alcantarillas de alivio: espaciamiento | Longitud por capacidad de la cuneta: a partir de ella el caudal aportante supera la capacidad admisible | **define** | `MC_HHD.4.1.2.1a`, `MC_HHD.4.1.2.1b`, `DG2018.304.11` |
 | `F10.TRAMO` | Fase 10 - Alcantarillas de alivio: espaciamiento | Verificacion VB1: espaciamiento adoptado entre alcantarillas de alivio contra el espaciamiento maximo | **obliga** | `MC_HHD.4.1.2.1d`, `DG2018.304.11#DESAGUE`, `MC_HHD.4.1.2.1d#ALIVIO` |
 | `F11.ACERO` | Fase 11 - Entregables | Metrado del acero de refuerzo de los cabezales: peso de las barras propuestas por cara, con los pesos unitarios de la Tabla 504-01 | **obliga** | `EG2013.504.10`, `EG2013.504.01#PESOS` |
+| `F11.CAMA` | Fase 11 - Entregables | Metrado de la cama de apoyo del marco | **obliga** | `EG2013.506.07#ESPESOR` |
 | `F11.CONCRETO` | Fase 11 - Entregables | Metrado del concreto estructural de los cabezales: muro, zapata y aleros, con el vano del conducto descontado | **obliga** | `EG2013.503.12`, `EG2013.503.13#DESPERDICIOS`, `EG2013.503.04#T503_07` |
 | `F11.CONDUCTO` | Fase 11 - Entregables | Metrado del conducto: longitud entre las caras exteriores de los cabezales, a lo largo del eje y siguiendo la pendiente | **obliga** | `EG2013.506.14#LONGITUD`, `EG2013.507.12#LONGITUD`, `EG2013.508.11#LONGITUD`, `EG2013.503.12` |
 | `F11.ENROCADO` | Fase 11 - Entregables | Metrado del enrocado de salida y del geotextil bajo el: area en planta del apron con su abocinado y volumen con el espesor que rige | **permite** | `HEC14.10.2#ANCHO`, `EG2013.603.10`, `EG2013.511.13` |
 | `F11.EXCAVACION` | Fase 11 - Entregables | Metrado de la excavacion para estructuras: la zanja del conducto y la de los cimientos de los cabezales, en volumen en su posicion original | **obliga** | `EG2013.501.09`, `EG2013.501.01#CLASES`, `EG2013.501.04#CARAS`, `EG2013.501.04#ENCOFRADO`, `EG2013.506.06#ZANJA`, `EG2013.507.05#ZANJA`, `EG2013.508.04#ZANJA`, `EG2013.506.07#ESPESOR`, `EG2013.508.05#CAMA` |
+| `F11.REEMPLAZO` | Fase 11 - Entregables | Metrado del material de reemplazo bajo el conducto que manda el estudio de suelos | **obliga** | `EG2013.502.10`, `E050.38.3` |
+| `F11.RELLENO` | Fase 11 - Entregables | Metrado del relleno para estructuras: la zanja y el prisma del conducto, los cimientos y el trasdos de los cabezales, compactado y en su posicion final | **obliga** | `EG2013.502.10`, `EG2013.502.10#LINEAS`, `EG2013.502.01` |
+| `F11.REVESTIMIENTO` | Fase 11 - Entregables | Metrado del revestimiento del talud de la entrada | **recomienda** | `MC_HHD.4.1.1.3.7c#PROTECCION`, `MC_HHD.4.1.1.3.7c#REVESTIMIENTOS`, `HDS5_3ED.5.3.1#ENTRADA` |
 | `F2.LUZ` | Fase 2 - Clasificacion y periodo de retorno | Denominacion de la obra por su luz: alcantarilla o puente | **define** | `MC_HHD.4.1.1.3.1`, `MC_HHD.4.1.1.5.1`, `MP.GLOSARIO#OBRAS_DE_ARTE_MENORES`, `AASHTO_LRFD_9.1.2#BRIDGE`, `HDS5_3ED.1.2#NBIS` |
 | `F2.TR` | Fase 2 - Clasificacion y periodo de retorno | Periodo de retorno del caudal de diseno, obtenido del riesgo admisible y la vida util de la Tabla N 02 | **recomienda** | `MC_HHD.3.6` |
 | `F3.CELDAS` | Fase 3 - Tipo, material y durabilidad | Numero de celdas del cajon: una sola, o multicelda | **recomienda** | `MC_HHD.4.1.1.3.4a#MULTIPLES`, `HDS5_3ED.5.4.3#REPARTO` |
@@ -4100,7 +4113,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 732.
+Citas sin firma de verificación: **26** de 735.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`

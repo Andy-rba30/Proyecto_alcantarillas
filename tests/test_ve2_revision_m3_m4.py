@@ -241,7 +241,10 @@ def test_m4_la_ficha_del_margen_declara_su_signo():
 # de las barras dentro de cada elemento (504.10 mide las longitudes del
 # despiece, que solo suman anclajes, ganchos y empalmes). Ninguno tiene
 # tope inventado: el signo, nada mas.
+# El cierre C2 suma la linea del relleno sobre la clave: una negativa
+# pondria el tope del relleno bajo la clave del conducto.
 CON_SIGNO_DE_METRADO = ("incremento_acero_por_despiece",
+                        "relleno_estructuras_sobre_clave_m",
                         "sobreancho_excavacion_estructuras_m")
 
 

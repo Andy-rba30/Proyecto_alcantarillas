@@ -2272,6 +2272,9 @@ PARTIDA_EXCAVACION_EG2013 = {
 }
 PARTIDA_CONCRETO_EG2013 = ("503.A", "Concreto Estructural (Clase {clase})")
 PARTIDA_ACERO_EG2013 = ("504.A", "Acero de Refuerzo")
+# --- cierre C2 --- 502.11 (pag. impresa 902): «502.A Rellenos para
+# estructuras», metro cubico (cita EG2013.502.10).
+PARTIDA_RELLENO_EG2013 = ("502.A", "Rellenos para estructuras")
 PARTIDA_GEOTEXTIL_EG2013 = ("511.A", "Geotextiles")
 PARTIDA_TUBERIA_EG2013 = {
     "concreto_reforzado": ("506.A", "Tubería de concreto reforzado de "

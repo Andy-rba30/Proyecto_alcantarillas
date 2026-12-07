@@ -5165,3 +5165,81 @@ METRADO_ENROCADO = _fundamento(
         "La proteccion de salida se quedaria en un tamaño de piedra sin "
         "cantidad, y el expediente sin la partida que la paga."),
 )
+
+# --- cierre C2 --- Lo que hasta el cierre salia «no medido» (VE-7 lote B,
+# B7): el relleno para estructuras, la cama del marco, el reemplazo bajo el
+# conducto y el revestimiento del talud de la entrada.
+METRADO_RELLENO = _fundamento(
+    id="F11.RELLENO",
+    fase=F11,
+    que_paso=("Metrado del relleno para estructuras: la zanja y el prisma "
+              "del conducto, los cimientos y el trasdos de los cabezales, "
+              "compactado y en su posicion final"),
+    por_que=(
+        "El relleno para obras de concreto y drenaje se mide en metros "
+        "cubicos de material compactado en su posicion final, sin el volumen "
+        "que ocupan las estructuras y los tubos, y sin nada fuera de las "
+        "lineas del proyecto. Las lineas son las de la excavacion que ya se "
+        "mide (la zanja y los cimientos) y, sobre el terreno, las que el "
+        "proyecto declara para el prisma del conducto y el trasdos de los "
+        "cabezales; lo demas es terraplen de la via."),
+    verbo=Verbo.OBLIGA,
+    citas=("EG2013.502.10", "EG2013.502.10#LINEAS", "EG2013.502.01"),
+    que_pasa_si_no_se_hace=(
+        "El relleno alrededor de la obra quedaria sin cantidad, y el "
+        "expediente sin la partida 502.A que lo paga."),
+)
+
+METRADO_CAMA = _fundamento(
+    id="F11.CAMA",
+    fase=F11,
+    que_paso="Metrado de la cama de apoyo del marco",
+    por_que=(
+        "El marco vaciado en sitio se apoya en la misma cama granular que la "
+        "especificacion pide al tubo de concreto: un espesor compactado "
+        "minimo y un ancho igual al exterior mas un sobreancho. En el tubo la "
+        "paga la partida del tubo; en el marco no hay partida que la "
+        "incluya, de modo que se mide aparte, en volumen."),
+    verbo=Verbo.OBLIGA,
+    citas=("EG2013.506.07#ESPESOR",),
+    que_pasa_si_no_se_hace=(
+        "El marco quedaria apoyado en una cama que el expediente no paga."),
+)
+
+METRADO_REEMPLAZO = _fundamento(
+    id="F11.REEMPLAZO",
+    fase=F11,
+    que_paso=("Metrado del material de reemplazo bajo el conducto que manda "
+              "el estudio de suelos"),
+    por_que=(
+        "El estudio de suelos, que es del profesional responsable, manda "
+        "reemplazar el suelo bajo cada alcantarilla por material granular "
+        "compactado, mas ancho que la obra. Es un relleno compactado en su "
+        "posicion final, y se mide como tal: en metros cubicos dentro de las "
+        "lineas que el estudio fija."),
+    verbo=Verbo.OBLIGA,
+    citas=("EG2013.502.10", "E050.38.3"),
+    que_pasa_si_no_se_hace=(
+        "La mitigacion que pide el estudio de suelos no tendria cantidad ni "
+        "partida en el expediente."),
+)
+
+METRADO_REVESTIMIENTO = _fundamento(
+    id="F11.REVESTIMIENTO",
+    fase=F11,
+    que_paso="Metrado del revestimiento del talud de la entrada",
+    por_que=(
+        "La Fase 6 enumera lo que se protege en la entrada segun su "
+        "embocadura. El piso es la losa de entrega del cabezal, que ya se "
+        "mide en concreto; el talud del terraplen se reviste a cada lado "
+        "desde el pie hasta el nivel del agua de diseño mas un resguardo, "
+        "con las dimensiones que el proyecto declara. La especificacion "
+        "general no tiene partida de emboquillado: se entrega en volumen "
+        "para una partida especial."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("MC_HHD.4.1.1.3.7c#PROTECCION", "MC_HHD.4.1.1.3.7c#REVESTIMIENTOS",
+           "HDS5_3ED.5.3.1#ENTRADA"),
+    que_pasa_si_no_se_hace=(
+        "La proteccion de la entrada quedaria en una clase de revestimiento "
+        "sin cantidad."),
+)

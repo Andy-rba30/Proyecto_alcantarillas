@@ -3,14 +3,22 @@ Fichas de criterios adoptados del dominio: metrados.
 """
 
 from typing import Dict
-from src.constantes_normativas import SOBREANCHO_MAX_ENCOFRADO_EG2013_M
+from src.constantes_normativas import (
+    ANCHO_ZANJA_EG2013, ESPESOR_MIN_CAMA_EG2013_M,
+    SOBREANCHO_MAX_ENCOFRADO_EG2013_M)
 from src.modelos import Libre
 from src.criterios._base import (
     Criterio,
     FORMA_CATEGORIA,
+    FORMA_DICT_CON_CAMPOS,
     FORMA_FLOAT,
     NIVEL_EXPEDIENTE,
 )
+
+# El marco es de concreto reforzado: su cama, por analogia, la del tubo de
+# concreto reforzado (506.07; la Fase 8 imprime esa fila para el marco).
+_CAMA_506 = ESPESOR_MIN_CAMA_EG2013_M["concreto_reforzado"][0]
+_SOBREANCHO_506 = ANCHO_ZANJA_EG2013["concreto_reforzado"][1]
 
 
 CRITERIOS: Dict[str, Criterio] = {
@@ -123,6 +131,118 @@ CRITERIOS: Dict[str, Criterio] = {
         resolucion=Libre(
             que_lo_fija="el proyectista, con la especificacion del zampeado",
             dominio="una de las clases de la ventana",
+        ),
+    ),
+    # =======================================================================
+    # --- cierre C2 --- Lo que hasta el cierre salia «no medido» (VE-7 lote
+    # B, B7): el relleno para estructuras (502.A), la cama del marco y el
+    # revestimiento del talud de la entrada. El reemplazo bajo el conducto
+    # no esta aqui: lo manda el estudio de suelos y vive en `datos_sitio`.
+    # =======================================================================
+    "relleno_estructuras_sobre_clave_m": Criterio(
+        valor=None,                 # VACIO: es una linea del proyecto
+        nivel=NIVEL_EXPEDIENTE,
+        etiqueta="A",
+        forma=FORMA_FLOAT,
+        no_negativo=True,
+        sensibilidad=(0.0, 1.0),
+        concepto="Altura sobre la clave exterior del conducto hasta la que "
+                 "llega el relleno para estructuras (EG-2013 502.A) sobre el "
+                 "terreno, con el ancho de la zanja, sin pasar la subrasante, "
+                 "en m",
+        justificacion="Decide la linea superior del relleno para "
+                      "estructuras que el metrado mide sobre el terreno: el "
+                      "prisma del conducto, con el ancho de su zanja, hasta "
+                      "esta altura sobre la clave. Lo que queda encima es "
+                      "terraplen de la via (Seccion 205) y lo mide el "
+                      "movimiento de tierras de la via, no la alcantarilla. "
+                      "El EG-2013 mide el relleno compactado en su posicion "
+                      "final y no mide nada fuera de las lineas del proyecto "
+                      "(502.10, citas EG2013.502.10 y EG2013.502.10#LINEAS), "
+                      "y esas lineas las fija el proyecto: ningun numeral "
+                      "del repositorio da la altura. La ventana va de cero "
+                      "(el relleno estructural solo hasta la clave) a un "
+                      "metro. Sin declararla, el renglon del relleno se "
+                      "detiene",
+        fuente="PENDIENTE - EG-2013 502.10, pag. impresa 901 (PDF 909): se "
+               "mide dentro de las lineas del proyecto; cuales son, sobre "
+               "el terreno, es del proyecto",
+        reemplazado_por="Las lineas del relleno de la seccion tipica de los "
+                        "planos del expediente",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, con la seccion tipica del relleno",
+            dominio="m, 0 a 1",
+        ),
+    ),
+
+    "cama_marco": Criterio(
+        valor={"espesor_m": _CAMA_506, "sobreancho_m": _SOBREANCHO_506},
+        nivel=NIVEL_EXPEDIENTE,
+        etiqueta="N->",
+        forma=FORMA_DICT_CON_CAMPOS,
+        # VENTANA POR CAMPO: el minimo es el de 506.07 («por lo menos»); el
+        # techo, el doble, es del proyecto.
+        sensibilidad={"espesor_m": (_CAMA_506, 2 * _CAMA_506),
+                      "sobreancho_m": (_SOBREANCHO_506, 2 * _SOBREANCHO_506)},
+        concepto="Cama granular de apoyo del marco vaciado en sitio: su "
+                 "espesor compactado y su sobreancho total sobre el ancho "
+                 "exterior del marco, en m",
+        justificacion="Decide el renglon de la cama del marco y el fondo y "
+                      "el ancho de su zanja. El EG-2013 no tiene Seccion "
+                      "para el marco vaciado en sitio; el marco es de "
+                      "concreto reforzado y se apoya, por analogia, en la "
+                      "cama que la especificacion pide al tubo de concreto "
+                      "reforzado: un espesor compactado minimo y un ancho "
+                      "igual al exterior mas un sobreancho minimo (506.07, "
+                      "cita EG2013.506.07#ESPESOR). Es la fila de la tabla "
+                      "8.1 "
+                      "que la Fase 8 ya imprime para el marco. Los dos "
+                      "valores salen de las constantes de esa Seccion "
+                      "(ESPESOR_MIN_CAMA_EG2013_M y ANCHO_ZANJA_EG2013)",
+        fuente="EG-2013 506.07, pag. impresa 960 (PDF 968), por analogia "
+               "(cita EG2013.506.07#ESPESOR)",
+        reemplazado_por="La cama de la seccion tipica del marco en los "
+                        "planos del expediente",
+        resolucion=Libre(
+            que_lo_fija="EG-2013 506.07, aplicado por analogia al marco",
+            dominio="espesor_m 0.15 a 0.30 y sobreancho_m 0.60 a 1.20, "
+                    "en m",
+        ),
+    ),
+
+    "revestimiento_talud_entrada": Criterio(
+        valor=None,                 # VACIO: ninguna fuente da dimensiones
+        nivel=NIVEL_EXPEDIENTE,
+        etiqueta="A",
+        forma=FORMA_DICT_CON_CAMPOS,
+        # VENTANA POR CAMPO, del proyecto: ninguna fuente da dimensiones.
+        sensibilidad={"ancho_franja_m": (0.5, 3.0),
+                      "espesor_m": (0.15, 0.50),
+                      "resguardo_sobre_hw_m": (0.0, 0.60)},
+        concepto="Dimensiones del revestimiento (emboquillado) del talud "
+                 "del terraplen a la entrada: el ancho de cada una de las "
+                 "dos franjas, su espesor y el resguardo sobre el nivel del "
+                 "agua de diseño (HW) hasta el que sube, en m",
+        justificacion="Decide el renglon del revestimiento de la entrada. "
+                      "El Manual pide proteger la entrada con "
+                      "emboquillados de piedra cuando la velocidad lo "
+                      "exige (4.1.1.3.7 c, citas MC_HHD.4.1.1.3.7c#"
+                      "PROTECCION y #REVESTIMIENTOS) y HDS-5 enumera el "
+                      "revestimiento del talud aguas arriba (cita "
+                      "HDS5_3ED.5.3.1#ENTRADA), pero ninguna fuente del "
+                      "repositorio le da dimensiones: la clase la declara "
+                      "'tipo_proteccion_entrada' y la geometria es del "
+                      "proyecto. El piso es la losa de entrega del cabezal, "
+                      "que ya se mide. Sin declararlo, el renglon del "
+                      "revestimiento se detiene",
+        fuente="PENDIENTE - MC-HHD 4.1.1.3.7 c y HDS-5 5.3.1 piden la "
+               "proteccion; sus dimensiones son del proyecto",
+        reemplazado_por="El detalle del emboquillado de la entrada en los "
+                        "planos del expediente",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, con el detalle del emboquillado",
+            dominio="ancho_franja_m 0.5 a 3, espesor_m 0.15 a 0.50, "
+                    "resguardo_sobre_hw_m 0 a 0.60, en m",
         ),
     ),
 }
