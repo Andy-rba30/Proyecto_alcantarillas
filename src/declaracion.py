@@ -289,6 +289,28 @@ def origen_del_criterio(clave: str) -> str:
 FUENTE_PENDIENTE = "PENDIENTE"
 
 
+def procedencia_entregable(procedencia: Optional[Procedencia]) -> bool:
+    """
+    --- aud2 M-01 --- True si una declaracion de sesion trae una procedencia
+    con FECHA y con algo que diga de donde sale el numero: una nota del
+    proyectista, una cita, una tabla o un catalogo.
+
+    Es la frontera entre una declaracion de sesion ENTREGABLE --- el valor
+    gobierna solo esta corrida, pero la memoria imprime de donde salio y
+    cuando, y la sesion lo guarda --- y un TANTEO, un numero puesto para ver
+    que pasa sin nada que lo sostenga. La fecha sola no basta: «declarado el
+    2026-12-07» no dice por que ese numero y no otro.
+
+    El formato con que una sesion JSON trae la procedencia esta en
+    `docs/manual_usuario.md` («Procedencias de los criterios de la sesion»).
+    """
+    if procedencia is None or not str(procedencia.fecha or "").strip():
+        return False
+    return any(str(x or "").strip() for x in (
+        procedencia.nota, procedencia.cita, procedencia.tabla_id,
+        procedencia.catalogo_id))
+
+
 def _ahora() -> str:
     """La fecha de la declaracion, en ISO 8601 hasta el segundo."""
     return datetime.now().isoformat(timespec="seconds")
@@ -1066,11 +1088,32 @@ def restaurar_sesion(estado: Any, *,
         procedencia: Optional[Procedencia] = None
         cruda = guardadas.get(clave)
         if isinstance(cruda, dict):
+            # --- aud2 M-01 --- la forma minima que una sesion escrita a mano
+            # trae (`docs/manual_usuario.md`): fecha y nota (o cita). La
+            # clave, el modo y el valor se completan con los de la
+            # declaracion; si la procedencia los trae, tienen que coincidir.
+            cruda = dict(cruda)
+            cruda.setdefault("clave", clave)
+            cruda.setdefault("valor", valores[clave])
+            if "modo" not in cruda:
+                try:
+                    cruda["modo"] = _ve.variable(clave).modo.value
+                except KeyError:
+                    pass
             try:
                 procedencia = _procedencia_desde_json(cruda, clave)
             except (TypeError, KeyError) as exc:
                 rechazados.append(
                     (clave, f"el valor se restauro y su procedencia no: {exc}"))
+            if procedencia is not None and (
+                    procedencia.clave != clave
+                    or not _ca.mismo_valor(procedencia.valor, valor)):
+                rechazados.append(
+                    (clave, "el valor se restauro y su procedencia no: la "
+                            f"procedencia habla de {procedencia.clave!r} = "
+                            f"{procedencia.valor!r} y la sesion declara "
+                            f"{valor!r}"))
+                procedencia = None
         aceptados.append((clave, valor, procedencia))
 
     # 2. Vaciar, si se abre una sesion y no se importa.

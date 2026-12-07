@@ -12,6 +12,7 @@ from typing import (
     Sequence,
 )
 from src import criterios_adoptados as ca
+from src import declaracion as _dec
 from src.modelos import (
     ALCANCE_EXPEDIENTE,
     ALCANCE_PERFIL,
@@ -137,25 +138,75 @@ def bloque_pendientes(tableros: Sequence[Tablero],
     # que pisar SUSTITUYE una decision transcrita que sigue en el archivo
     # diciendo otra cosa. Separarlos es lo que distingue tantear de falsear.
     pisados = list(contexto.pisados_en_caliente)
+    # --- aud2 M-01 --- TRES cosas distintas que la memoria mezclaba: el
+    # override IGUAL al archivo (no cambia nada; `pisados_en_caliente` ya no
+    # lo cuenta), la declaracion de sesion CON procedencia y fecha (entregable:
+    # la sesion la guarda y esta memoria imprime de donde sale) y el TANTEO
+    # (un valor sin procedencia). Solo el tanteo es «valido para explorar y
+    # no para entregar»; la segunda auditoria Fable (M-01) leyo esa frase
+    # sobre la memoria de un expediente cerrado cuya sesion era la de entrega.
+    iguales = [c for c in contexto.declarados_en_caliente
+               if c not in pisados and ca.criterio(c).valor is not None]
     rellenados = [c for c in contexto.declarados_en_caliente
-                  if c not in pisados]
+                  if c not in pisados and c not in iguales]
+
+    def _entregable(clave: str) -> bool:
+        return _dec.procedencia_entregable(contexto.procedencia_de(clave))
+
+    entregables = [c for c in contexto.declarados_en_caliente
+                   if c not in iguales and _entregable(c)]
+    rellenados = [c for c in rellenados if not _entregable(c)]
+    pisados = [c for c in pisados if not _entregable(c)]
 
     partes.append("<h3>Criterios declarados solo para esta corrida</h3>")
-    if not rellenados and not pisados:
+    if not contexto.declarados_en_caliente:
         partes.append("<p>Ninguno: todo valor que entro en el calculo esta "
                       "transcrito en <code>criterios_adoptados.py</code>.</p>")
+    if iguales:
+        partes.append(
+            "<p>Declarados en la sesion con el <b>mismo valor</b> que el "
+            "archivo, que no cambian nada: "
+            + ", ".join(f"<code>{_esc(c)}</code>" for c in iguales)
+            + ".</p>")
+    if entregables:
+        partes.append("<h4>Declarados en la sesion, con procedencia y "
+                      "fecha</h4>")
+        partes.append(
+            "<p>Estos criterios recibieron valor <b>en la sesion de esta "
+            "corrida</b>, con la procedencia y la fecha que la sesion guarda "
+            "y que esta memoria imprime: son una declaracion de sesion "
+            "<b>entregable</b>, no un tanteo. Gobiernan esta corrida y no "
+            "estan transcritos en <code>criterios_adoptados.py</code> (o el "
+            "archivo dice otra cosa, en la columna correspondiente): la "
+            "memoria se reproduce con la misma sesion.</p>")
+        filas = [_fila(["<th>Criterio</th>", "<th>Etiqueta</th>",
+                        "<th>Concepto</th>", "<th>Valor usado</th>",
+                        "<th>Que dice el archivo</th>",
+                        "<th>Procedencia</th>"])]
+        for clave in entregables:
+            c = ca.criterio(clave)
+            filas.append(_fila([
+                _td(f"<code>{_esc(clave)}</code>"),
+                _td(_etiqueta_html(c.etiqueta)),
+                _td(_esc(c.concepto)),
+                _td(_valor_legible(contexto.valor_efectivo(clave))),
+                _td(_valor_legible(c.valor)),
+                _td(_esc(contexto.procedencia_de(clave).como_texto()))]))
+        partes.append('<table class="ancha">' + "".join(filas) + "</table>")
     if rellenados:
         # Ni vacios ni valores del archivo: la tercera categoria que faltaba.
         # `criterios_sin_valor()` los excluye -- correctamente, porque el
         # calculo tuvo valor con que correr -- y por eso, antes de esta
         # tabla, se caian de la memoria entre las dos sillas.
         partes.append(
-            "<p>Estos criterios recibieron valor <b>al lanzar esta corrida</b> "
-            "y no estan en <code>criterios_adoptados.py</code>. El calculo los "
-            "uso; el archivo que el encabezado identifica por SHA-1, no los "
+            "<p>Estos criterios recibieron valor <b>al lanzar esta corrida</b>, "
+            "<b>sin procedencia</b>, y no estan en "
+            "<code>criterios_adoptados.py</code>. El calculo los uso; el "
+            "archivo que el encabezado identifica por su huella no los "
             "tiene. Mientras sigan asi, la memoria <b>no</b> los sostiene: "
-            "para el expediente hay que escribirlos en el archivo con su "
-            "justificacion y su fuente.</p>")
+            "para entregar hay que declararlos con su procedencia y su fecha "
+            "(en la sesion) o escribirlos en el archivo con su justificacion "
+            "y su fuente.</p>")
         filas = [_fila(["<th>Criterio</th>", "<th>Etiqueta</th>",
                         "<th>Concepto</th>", "<th>Valor declarado</th>",
                         "<th>Que dice el archivo</th>"])]
@@ -170,17 +221,19 @@ def bloque_pendientes(tableros: Sequence[Tablero],
         partes.append('<table class="ancha">' + "".join(filas) + "</table>")
 
     if pisados:
-        partes.append("<h4>Valores del archivo PISADOS en esta corrida</h4>")
+        partes.append("<h4>Valores del archivo PISADOS en esta corrida, sin "
+                      "procedencia</h4>")
         partes.append(
             '<p class="pendiente">Estos criterios <b>si tienen valor</b> en '
-            "<code>criterios_adoptados.py</code>, y esta corrida uso OTRO. El "
-            "archivo que el encabezado identifica por SHA-1 sigue diciendo lo "
-            "de la ultima columna: los numeros de esta memoria <b>no</b> se "
-            "reproducen volviendo a correr el expediente tal como esta "
-            "guardado. Es un TANTEO, valido para explorar y <b>no</b> para "
-            "entregar: para que el expediente diga lo que esta memoria dice, "
-            "el valor tiene que escribirse en el archivo, con su justificacion "
-            "y su fuente revisadas.</p>")
+            "<code>criterios_adoptados.py</code>, y esta corrida uso OTRO "
+            "sin procedencia registrada. El archivo que el encabezado "
+            "identifica por su huella sigue diciendo lo de la ultima "
+            "columna: los numeros de esta memoria <b>no</b> se reproducen "
+            "volviendo a correr el expediente tal como esta guardado. Es un "
+            "TANTEO, valido para explorar y <b>no</b> para entregar: para "
+            "entregar, el valor se declara en la sesion con su procedencia y "
+            "su fecha, o se escribe en el archivo con su justificacion y su "
+            "fuente revisadas.</p>")
         filas = [_fila(["<th>Criterio</th>", "<th>Etiqueta</th>",
                         "<th>Concepto</th>", "<th>Valor usado en esta corrida</th>",
                         "<th>Valor que el archivo declara</th>"])]

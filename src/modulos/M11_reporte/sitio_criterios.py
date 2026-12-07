@@ -16,6 +16,7 @@ from typing import (
 from src import (
     criterios_adoptados as ca,
     datos_sitio as ds,
+    declaracion as _dec,
 )
 from src.modelos import ContextoCorrida
 
@@ -209,6 +210,16 @@ def _procedencia(clave: str, contexto: Any) -> str:
     dice_el_archivo = (
         "el archivo lo declara <b>sin valor</b>" if del_archivo is None else
         f"el archivo declara {_valor_legible(del_archivo)}")
+    # --- aud2 M-01 --- una declaracion de sesion con procedencia y fecha es
+    # entregable: se dice asi, sin el rotulo de pendiente.
+    if _dec.procedencia_entregable(contexto.procedencia_de(clave)):
+        return ("<dt>Procedencia</dt>"
+                "<dd><b>DECLARADO EN LA SESION DE ESTA CORRIDA, con "
+                f"procedencia y fecha</b> &mdash; {dice_el_archivo}. La "
+                "sesion lo guarda con la procedencia de abajo; no esta "
+                "transcrito en <code>criterios_adoptados.py</code> y "
+                "reproducir esta memoria exige la misma sesion.</dd>"
+                + _de_donde_salio(clave, contexto))
     return ('<dt class="pendiente">Procedencia</dt>'
             f'<dd class="pendiente"><b>DECLARADO PARA ESTA CORRIDA</b> '
             f"&mdash; {dice_el_archivo}. El valor de arriba lo declaro quien "
@@ -284,6 +295,12 @@ def _de_donde_salio(clave: str, contexto: Any) -> str:
     if procedencia.aviso:
         filas.append('<dt class="pendiente">Aviso</dt>'
                      f'<dd class="pendiente">{_esc(procedencia.aviso)}</dd>')
+    # --- aud2 M-01 --- la nota del proyectista es la procedencia de una
+    # declaracion libre (la unica que trae una sesion escrita a mano): sin
+    # ella la memoria solo decia la fecha.
+    if procedencia.nota:
+        filas.append(f"<dt>Nota de la declaracion</dt>"
+                     f"<dd>{_esc(procedencia.nota)}</dd>")
     filas.append(f"<dt>Declarado el</dt><dd>{_esc(procedencia.fecha)}</dd>")
     return "".join(filas)
 
