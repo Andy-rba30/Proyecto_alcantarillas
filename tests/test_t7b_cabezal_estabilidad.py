@@ -805,8 +805,9 @@ def test_las_tres_claves_de_V5_y_V8_son_datos_externos_por_punto():
     # la via sobre el conducto y la losa portante (el paso 3 no subio este
     # numero; se corrige aqui). Paso 4: 40, con la caja de entrada.
     # Arreglos de fallas (punto 1): 41, con la calzada que confina el
-    # embalse (`via_de_entrada_confina_embalse_del_punto`).
-    assert len(servicio.CLAVES_EXTERNAS) == 41
+    # embalse (`via_de_entrada_confina_embalse_del_punto`). Canales
+    # excavados: 43, con `canal_entrada_del_punto` y `canal_salida_del_punto`.
+    assert len(servicio.CLAVES_EXTERNAS) == 43
     assert "desnivel_perfil_canal_m" in servicio.CLAVES_EXTERNAS
     cota = "cota_afectacion_aguas_arriba_msnm"
     assert {f.value for f in servicio.FAMILIAS_QUE_USAN[cota]} == {"A", "B"}

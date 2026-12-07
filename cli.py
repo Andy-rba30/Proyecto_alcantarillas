@@ -125,6 +125,10 @@ diferencia importa porque se corrigen en sitios distintos:
       Y `via_de_entrada_confina_embalse_del_punto` (booleano, con el perfil:
       la calzada del extremo de entrada es otra via que confina el embalse;
       V4 se mide contra su subrasante, con tope en la del cruce).
+      Y `canal_entrada_del_punto` y `canal_salida_del_punto` (objeto: el
+      canal excavado que lleva el agua a la boca de entrada o la saca de la
+      de salida, con su seccion trapecial, la pendiente, el n del terreno y
+      el perfil del terreno a lo largo del eje; Fase 7, complemento, MC).
   (b) COLUMNAS QUE UNA FAMILIA DEJA VACIAS POR TABLERO. `Q_m3s` y `S_cauce`.
       La columna existe y para la Familia C va vacia a proposito
       (`M0_carga._VACIAS_FAMILIA_C`): su valor no lo tiene quien escribe el

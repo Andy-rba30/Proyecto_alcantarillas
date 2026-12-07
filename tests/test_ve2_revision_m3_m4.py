@@ -354,9 +354,12 @@ def test_n2_ningun_otro_criterio_declara_positivo():
     # dueño, no en silencio. Y desde VE-4d el caudal unitario admisible del
     # desborde de V8 (ficha T7B-02): un caudal por metro de cresta que la
     # proteccion del terraplen admite; cero o negativo no es una proteccion
-    # (cualquier desborde lo incumpliria y V8 no distinguiria nada).
+    # (cualquier desborde lo incumpliria y V8 no distinguiria nada). Y con
+    # los canales excavados el borde libre del canal ([C] WSDOT 5-5): un
+    # borde libre nulo o negativo no es resguardo.
     con_signo = sorted(k for k, c in ca.CRITERIOS.items() if c.positivo)
-    assert con_signo == ["capacidad_portante_adm",
+    assert con_signo == ["borde_libre_canal_excavado_m",
+                         "capacidad_portante_adm",
                          "caudal_unitario_admisible_desborde_m2s",
                          CLAVE_SATURADO]
 

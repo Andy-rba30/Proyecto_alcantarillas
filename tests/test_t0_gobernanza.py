@@ -492,8 +492,14 @@ def test_hec14_la_cita_T8_y_wsdot_las_tiene_desde_t4():
         "HEC14.1", "HEC14.10.1", "HEC14.10.1.1", "HEC14.10.1.2",
         "HEC14.10.1.3", "HEC14.10.1.4", "HEC14.10.1.5", "HEC14.10.3",
         "HEC14.11.1.3"} for c in de_ve4g), sorted(de_ve4g)
+    # Los canales excavados (2026-12-06) suman DOS del num. 2.1 (el canal de
+    # aproximacion y la entrada deprimida), firmadas por su propia sesion.
+    # Se amplia declarandolo.
+    de_canales = {c.id for c in hec14 if "canales-excavados" in c.verificado.por}
+    assert de_canales == {"HEC14.2.1.1#APROXIMACION", "HEC14.2.1.2#DEPRIMIDA"}
     assert all("T-8" in c.verificado.por for c in hec14
-               if c.id not in de_ve2 | de_t8_08 | de_ve5_m45 | de_ve4g)
+               if c.id not in de_ve2 | de_t8_08 | de_ve5_m45 | de_ve4g
+               | de_canales)
     assert {"WSDOT_HM.2-6.3#TC_MINIMO", "WSDOT_HM.2-6.2#T2-2",
             "WSDOT_HM.2-6.2#FRECUENCIA"} <= {c.id for c in reg.citas_de("WSDOT_HM")}
 

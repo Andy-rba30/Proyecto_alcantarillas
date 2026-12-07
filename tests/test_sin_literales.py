@@ -1156,7 +1156,9 @@ CENSO_DE_MARCAS = {
     # a lo largo del alero de gravedad (el 3 de (h1² + h1·h2 + h2²)/3).
     # 1 -> 2 en el paso 4: las caras y las dos direcciones del acero de la
     # caja de entrada (`caras_de_la_caja`, `renglones_caja_entrada`).
-    "src/modulos/M12_metrados.py": 3,   # +1 arreglos de fallas (cartelas)
+    # +2 canales excavados: los pesos 4 y 6 de la regla de Simpson
+    # (`_simpson`, integral exacta del corte por tramos).
+    "src/modulos/M12_metrados.py": 5,   # +1 arreglos de fallas (cartelas)
     "src/normativa/extraccion/__main__.py": 5,
     "src/normativa/extraccion/pdf.py": 6,
     "src/normativa/manifiesto.py": 3,
