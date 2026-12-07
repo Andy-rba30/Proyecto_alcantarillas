@@ -326,7 +326,10 @@ MODULOS_DIFERIDOS_POR_ALCANCE: Dict[str, Tuple[str, ...]] = {
     # --- VE-5 (catlic) --- la Fase 0-bis (licuefaccion) es de expediente:
     # a nivel de perfil se declara el condicionante y la solucion se remite
     # al expediente (v8, Fase 0-bis, punto 3).
-    ALCANCE_PERFIL: ("M8_estructural", "M9_cabezal", "ML_licuefaccion"),
+    # --- losas de aproximacion --- M8b corre dentro de la Fase 8
+    # (`_fase_8_losa_portante`), que el perfil difiere con M8.
+    ALCANCE_PERFIL: ("M8_estructural", "M8b_losa_aproximacion", "M9_cabezal",
+                     "ML_licuefaccion"),
 }
 
 # LAS VERIFICACIONES QUE CADA ALCANCE DIFIERE, como dato y no como prosa.

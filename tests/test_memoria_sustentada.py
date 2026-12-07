@@ -773,6 +773,14 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # «sin_almacenamiento». Los mide `tests/test_transito_embalse.py`,
         # que lee la memoria del punto (paso 1b.9 y 1b.10).
         "FH.HIDROGRAMA_DE_ENTRADA", "FH.TRANSITO_POR_EMBALSE",
+        # --- losas de aproximacion (M8b) --- la losa de aproximacion, su
+        # cortante, el quiebre angular y la viga de borde solo salen con una
+        # obra que declare `losa_portante_del_punto` sobre un marco somero, y
+        # el fixture no tiene ninguna. Los mide
+        # `tests/test_M8b_losa_aproximacion.py`, que lee el fundamento de los
+        # pasos del punto.
+        "F8.LOSA_APROXIMACION", "F8.LOSA_APROX_CORTANTE",
+        "F8.LOSA_APROX_QUIEBRE", "F8.VIGA_BORDE",
     }
     declarados = set(F.FUNDAMENTOS)
     huerfanos = declarados - emitidos - del_bloque_fijo - sin_alcanzar

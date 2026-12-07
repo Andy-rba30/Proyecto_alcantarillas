@@ -177,14 +177,14 @@ CRITERIOS: Dict[str, Criterio] = {
                       "sitio, armada en la direccion del trafico y calculada "
                       "por momento con las franjas de 4.6.2.3: es el caso de "
                       "C5.12.2.1, que permite darla por satisfactoria a "
-                      "cortante («may be considered satisfactory for "
-                      "shear»). Sin el permiso manda la franja del borde de "
+                      "cortante (cita AASHTO_LRFD_9.C5.12.2.1#CORTANTE). Sin "
+                      "el permiso manda la franja del borde de "
                       "4.6.2.1.4b, que concentra una linea de ruedas en "
                       "menos de 0.9 m y da un cortante por metro que la losa "
                       "real reparte en las dos direcciones: con una luz de "
                       "2.7 m ningun espesor hasta 0.40 m lo cierra sin "
-                      "estribos (corrida de las obras de la iteracion 17, "
-                      "2026-12-06). Se toma el permiso y A2 queda en la "
+                      "estribos (corrida de las obras de la candidata de la "
+                      "iteracion 17). Se toma el permiso y A2 queda en la "
                       "memoria como indicador",
         fuente="Adopcion del proyectista sobre el permiso de AASHTO LRFD 9a "
                "ed. C5.12.2.1 (pag. 5-205)",

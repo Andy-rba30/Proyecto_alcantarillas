@@ -16,7 +16,10 @@ Este modulo las DIMENSIONA (Fase 8, a expediente):
      franja del borde (4.6.2.1.4b), que lleva una linea de ruedas en su
      ancho; se arma con la mayor de las dos demandas por metro
      (`M9.diseno_flexion_corte`, A1 a A6) y se adopta el primer espesor de
-     'espesor_losa_aproximacion' [A] con el que cumple; el fondo lleva la
+     'espesor_losa_aproximacion' [A] con el que cumple; con
+     'cortante_losa_aproximacion' [A] = satisfactorio_por_momento se toma el
+     permiso de C5.12.2.1 (la losa calculada por momento con 4.6.2.3 se da
+     por satisfactoria a cortante) y A2 informa sin decidir; el fondo lleva la
      distribucion de 9.7.3.2 y la cara superior el minimo de 5.10.6; los dos
      apoyos se reportan (reaccion sobre la pared y presion en el relleno) y
      el quiebre angular del asentamiento del relleno se verifica contra los
@@ -26,7 +29,9 @@ Este modulo las DIMENSIONA (Fase 8, a expediente):
      («edge beams shall be provided as specified in Article 4.6.2.1.4»): la
      franja del borde de 4.6.2.1.4b sobre la franja de 4.6.2.10, con el
      canto de la losa, que lleva una linea de ruedas con el IM y el m de la
-     losa superior (los del portico bajo la losa portante); el momento
+     losa superior (los del portico bajo la losa portante), cada rueda
+     repartida paralela al vano en E_span = L_T + LLDF H (4.6.2.10.2-2, como
+     el portico); el cortante es el de 5.7 (5.12.7.3 bajo 2.0 ft); el momento
      positivo con apoyos simples y el negativo con apoyos empotrados, las
      dos cotas de la losa monolitica con las paredes (4.6.2.1.6), del lado
      seguro.
@@ -44,7 +49,10 @@ LECTURAS DEL PROYECTO, declaradas en los pasos:
     «notional edge beam» de 4.6.2.1.4a): no engruesa la losa ni reduce el
     vano, y su acero reemplaza al del portico en esa franja.
 
-LIMITES DECLARADOS: el esviaje de la losa de aproximacion y del extremo del
+LIMITES DECLARADOS: la accion en dos direcciones de 5.12.8.6 bajo la rueda
+no se verifica (como en el portico); los estribos de la viga de borde no se
+diseñan (si A2 no cierra, un aviso pide engrosar o armarlos); el esviaje de
+la losa de aproximacion y del extremo del
 barril no se cuenta; las juntas de dilatacion del barril (la segunda vineta
 de C12.11.2.1) no se diseñan porque la obra no las declara; la reaccion de
 la losa de aproximacion no se suma al portico (baja por la pared, en

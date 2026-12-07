@@ -7,7 +7,7 @@
 > Si difieren, lo que hay que corregir es el cálculo o el registro, no
 > este archivo.
 >
-> **Sello.** Fecha de generación: 2026-12-06 · Commit del árbol de origen: `5114bad` · Suite: 9781 passed, 32 skipped
+> **Sello.** Fecha de generación: 2026-12-06 · Commit del árbol de origen: `9306e2b+cambios-sin-commit` · Suite: suite por repetir
 >
 > **Qué es una fila.** Una fórmula distinta que la corrida evaluó:
 > fase, módulo emisor (derivado del AST de `src/modulos/`, no de una
@@ -173,7 +173,7 @@ proyecto, y las dos de VE-7 no son un diseño válido.
   - A-08: Fase 11 - Metrados y compatibilidad rasante (M12) → metrado de relleno para estructuras (EG-2013 502.A): no medido (`TipoDeBloqueo.METODO_NO_EVALUABLE`).
   - A-08: Fase 11 - Metrados y compatibilidad rasante (M12) → metrado de revestimiento de la entrada (emboquillado): no medido (`TipoDeBloqueo.METODO_NO_EVALUABLE`).
 
-Pasos emitidos: **8421** · fórmulas distintas: **1963** · de 164 fundamentos: con paso **155**, por elección **6**, por el bloque fijo de umbrales **1**, sin ninguna puerta **2**.
+Pasos emitidos: **8421** · fórmulas distintas: **1963** · de 168 fundamentos: con paso **155**, por elección **6**, por el bloque fijo de umbrales **1**, sin ninguna puerta **6**.
 
 ## 2. Índice
 
@@ -2189,5 +2189,9 @@ es lo que impide leer el índice como cobertura.
 | Fundamento | Fase | Paso | Módulo emisor |
 |---|---|---|---|
 | `F6.TW_ALTO` | Fase 6 - Proteccion de entrada y salida | Proteccion aguas abajo con el tirante del receptor alto: atenuacion de la velocidad por la Figura 10.3 de HEC-14 y piedra por la Ec. (10.6) | `M6_proteccion` |
+| `F8.LOSA_APROXIMACION` | Fase 8 - Verificacion estructural del conducto | Losa de aproximacion: luz, franja equivalente, cargas y esfuerzos de la losa que lleva el pavimento del terraplen a la losa portante | `M8b_losa_aproximacion` |
+| `F8.LOSA_APROX_CORTANTE` | Fase 8 - Verificacion estructural del conducto | Losa de aproximacion: el cortante de una losa calculada por momento con las franjas de las losas | `M8b_losa_aproximacion` |
+| `F8.LOSA_APROX_QUIEBRE` | Fase 8 - Verificacion estructural del conducto | Losa de aproximacion: quiebre angular por el asentamiento del relleno bajo su extremo libre | `M8b_losa_aproximacion` |
+| `F8.VIGA_BORDE` | Fase 8 - Verificacion estructural del conducto | Viga de borde de la losa superior del marco en los extremos del barril: ancho de la franja, cargas y esfuerzos | `M8b_losa_aproximacion` |
 | `FH.C_SUBAREAS` | Fase 1-bis - Hidrologia: caudal de diseño | Coeficiente de escorrentia de una cuenca con subareas de distinto coeficiente, ponderado por area | `MH_hidrologia` |
 

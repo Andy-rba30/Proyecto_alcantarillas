@@ -116,6 +116,10 @@
 | cabezal | `empuje_sismico_muro_que_no_cede` | [A] | reposo_mas_incremento / mayor_de_reposo_y_total | 'reposo_mas_incremento', 'mayor_de_reposo_y_total' | juego | NO LO LEE LA CORRIDA | sólo lo lee la estabilidad del cabezal con `regimen_cabezal` = 'no_cedente'; en el juego los cabezales son cedentes (lo mide el barrido de `regimen_cabezal`) |
 | cabezal | `agua_del_relleno_bajo_sismo` | [C] | se_mueve_con_el_suelo / relleno_muy_abierto | 'se_mueve_con_el_suelo', 'relleno_muy_abierto' | juego | NO LO LEE LA CORRIDA | el trasdós del juego es drenado (valor de archivo desde VE-3.16) y su freático queda bajo las zapatas: no hay agua en el plano de empuje bajo sismo, que es lo único que lee la elección (VE-3.14, C11.6.5.3) |
 | sin consumidor | `clase_concreto_losa_entrega` | [A] | C / D / E / F / G | 'E', 'C', 'D', 'F', 'G' | juego | LEÍDO, SIN EFECTO MEDIBLE | — |
+| conducto | `longitud_losa_aproximacion_m` | [A] | 3.0–6.0 | 3.0, 6.0 | juego | NO LO LEE LA CORRIDA | sólo lo lee el diseño de las losas de aproximación (M8b), que sólo corre con `losa_portante_del_punto` sobre un marco somero; ninguna obra del juego declara losa portante (lo mide `tests/test_M8b_losa_aproximacion.py`) |
+| conducto | `apoyo_losa_aproximacion_m` | [A] | 0.25–0.4 | 0.3, 0.25, 0.4 | juego | NO LO LEE LA CORRIDA | sólo lo lee el diseño de las losas de aproximación (M8b), que sólo corre con `losa_portante_del_punto` sobre un marco somero; ninguna obra del juego declara losa portante (lo mide `tests/test_M8b_losa_aproximacion.py`) |
+| conducto | `asentamiento_relleno_losa_aproximacion_m` | [A] | 0.005–0.02 | 0.01, 0.005, 0.02 | juego | NO LO LEE LA CORRIDA | sólo lo lee el diseño de las losas de aproximación (M8b), que sólo corre con `losa_portante_del_punto` sobre un marco somero; ninguna obra del juego declara losa portante (lo mide `tests/test_M8b_losa_aproximacion.py`) |
+| conducto | `cortante_losa_aproximacion` | [A] | satisfactorio_por_momento / verificar_5_7 | 'satisfactorio_por_momento', 'verificar_5_7' | juego | NO LO LEE LA CORRIDA | sólo lo lee el diseño de las losas de aproximación (M8b), que sólo corre con `losa_portante_del_punto` sobre un marco somero; ninguna obra del juego declara losa portante (lo mide `tests/test_M8b_losa_aproximacion.py`) |
 
 ## 3. Lo que el resumen dice, por clase
 
@@ -123,7 +127,7 @@
 - **MUEVE VEREDICTOS** (27): `espesor_pared_cajon`, `eta_importancia_operativa_conducto`, `factor_muro_eleccion`, `gamma_EQ`, `fraccion_delta_sobre_phi_trasdos`, `fila_phi_estabilidad_cabezal` (juego_cabezal_de_la_regla), `factores_inclinacion_carga_portante` (juego_cabezal_de_la_regla), `regla_pendiente_relleno_trasdos`, `regimen_resistencia_elementos_cabezal`, `eta_ductilidad_cabezal`, `eta_redundancia_cabezal`, `marco_estabilidad_cabezal`, `regimen_cabezal`, `drenaje_trasdos`, `fc_cabezal_mpa`, `F_pga_lectura_columna_extrema`, `revestimiento_cuneta`, `phi_relleno_trasdos`, `peso_especifico_relleno_kn_m3`, `talud_terraplen`, `referencia_profundidad_socavacion`, `margen_zapata_bajo_socavacion_m`, `terreno_delante_del_cabezal`, `factores_forma_profundidad_portante`, `metodo_longitud_conducto`, `momento_talon_cabezal`, `distribucion_incremento_sismico`.
 - **MUEVE EL HW** (2): `n_manning_cajon`, `ke_entrada`.
 - **LEÍDO, SIN EFECTO MEDIBLE** (42): `HW_D_max`, `v_max_tmc`, `v_max_hdpe`, `fraccion_llena_mayor_parte`, `instalacion_estandar_concreto`, `carga_viva_bajo_relleno_alto`, `duracion_caudal_pico_socavacion_min`, `factor_intervalo_fijo_p24` (juego_caudal_calculado), `punto_aplicacion_incremento_sismico`, `umbral_area_quebrada_importante_ha`, `almacenamiento_aguas_arriba`, `columna_n_manning_concreto`, `metodo_control_salida`, `esviaje_max_grados`, `subrasante_referencia_v4`, `borde_libre_canal_m`, `long_max_cuneta`, `lectura_velocidad_limite_cuneta`, `obras_familia_a_extremo_de_cuneta`, `acceso_mantenimiento_v2b`, `pendiente_maxima_conducto`, `reaccion_suelo_portico`, `demanda_sismica_licuefaccion`, `diametro_de_diseno_concreto`, `condicion_pavimento`, `corrugacion_y_espesor_tmc`, `suelo_agresivo_lrfd_sobre_tmc`, `relleno_max_contraste_acpa_m`, `espesor_proteccion_salida`, `longitud_proteccion_salida`, `tipo_proteccion_entrada`, `lectura_coeficientes_socavacion_hec14`, `regla_espesor_longitud_proteccion_salida`, `relacion_co_poza_enrocado_hec14`, `regimen_cortante_muro_e060_art_11_10_2`, `acero_refuerzo_cabezal`, `regla_minimos_constructivos_cabezal`, `clase_exposicion_fisuracion_cabezal`, `desnivel_minimo_entrega_m`, `desajuste_empalme_canal_m`, `carga_pantalla_cabezal`, `clase_concreto_losa_entrega`.
-- **NO LO LEE LA CORRIDA** (20): `borde_libre_bajo_tw_ahogante`, `seccion_receptor`, `hw_entrada_fuera_de_rango`, `inclinacion_muro_beta`, `homogeneidad_serie_fen`, `distribucion_precipitacion_maxima`, `nivel_significancia_ks`, `intervalos_de_clase_chi_cuadrado`, `relacion_intensidad_duracion`, `duracion_minima_lluvia_min`, `tc_fuera_de_la_poblacion_del_metodo`, `coeficiente_uniformidad_temez`, `cartelas_portico`, `fabricacion_tmc`, `relleno_estructural_hdpe`, `carga_viva_tubo_concreto_somero`, `criterio_traccion_cabezal_ciclopeo`, `junta_arranque_cabezal_ciclopeo`, `empuje_sismico_muro_que_no_cede`, `agua_del_relleno_bajo_sismo`.
+- **NO LO LEE LA CORRIDA** (24): `borde_libre_bajo_tw_ahogante`, `seccion_receptor`, `hw_entrada_fuera_de_rango`, `inclinacion_muro_beta`, `homogeneidad_serie_fen`, `distribucion_precipitacion_maxima`, `nivel_significancia_ks`, `intervalos_de_clase_chi_cuadrado`, `relacion_intensidad_duracion`, `duracion_minima_lluvia_min`, `tc_fuera_de_la_poblacion_del_metodo`, `coeficiente_uniformidad_temez`, `cartelas_portico`, `fabricacion_tmc`, `relleno_estructural_hdpe`, `carga_viva_tubo_concreto_somero`, `criterio_traccion_cabezal_ciclopeo`, `junta_arranque_cabezal_ciclopeo`, `empuje_sismico_muro_que_no_cede`, `agua_del_relleno_bajo_sismo`, `longitud_losa_aproximacion_m`, `apoyo_losa_aproximacion_m`, `asentamiento_relleno_losa_aproximacion_m`, `cortante_losa_aproximacion`.
 
 ### 3.1 El cabezal de la regla: E3 estática y E1 sísmica del marco LRFD frente a sus dos [A]
 
@@ -1956,9 +1960,77 @@ derivado del censo (valor efectivo y ventana legible por máquina; correcciones 
 | 'G' | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
 | 'G' | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
 
+### `longitud_losa_aproximacion_m`
+
+derivado del censo (valor efectivo y ventana legible por máquina; correcciones de T-11, H3). Base: el juego completo. Efecto: **NO LO LEE LA CORRIDA**.
+
+| Valor | Punto | Material y sección | HW (m) | Control | Verificaciones que cambian frente al primer valor | Incumplidas o bloqueo si no dimensiona | Comparable |
+|---|---|---|---|---|---|---|---|
+| 3.0 | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
+| 3.0 | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
+| 3.0 | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
+| 3.0 | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
+| 6.0 | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
+| 6.0 | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
+| 6.0 | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
+| 6.0 | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
+
+### `apoyo_losa_aproximacion_m`
+
+derivado del censo (valor efectivo y ventana legible por máquina; correcciones de T-11, H3). Base: el juego completo. Efecto: **NO LO LEE LA CORRIDA**.
+
+| Valor | Punto | Material y sección | HW (m) | Control | Verificaciones que cambian frente al primer valor | Incumplidas o bloqueo si no dimensiona | Comparable |
+|---|---|---|---|---|---|---|---|
+| 0.3 | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
+| 0.3 | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
+| 0.3 | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
+| 0.3 | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
+| 0.25 | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
+| 0.25 | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
+| 0.25 | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
+| 0.25 | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
+| 0.4 | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
+| 0.4 | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
+| 0.4 | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
+| 0.4 | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
+
+### `asentamiento_relleno_losa_aproximacion_m`
+
+derivado del censo (valor efectivo y ventana legible por máquina; correcciones de T-11, H3). Base: el juego completo. Efecto: **NO LO LEE LA CORRIDA**.
+
+| Valor | Punto | Material y sección | HW (m) | Control | Verificaciones que cambian frente al primer valor | Incumplidas o bloqueo si no dimensiona | Comparable |
+|---|---|---|---|---|---|---|---|
+| 0.01 | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
+| 0.01 | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
+| 0.01 | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
+| 0.01 | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
+| 0.005 | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
+| 0.005 | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
+| 0.005 | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
+| 0.005 | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
+| 0.02 | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
+| 0.02 | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
+| 0.02 | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
+| 0.02 | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
+
+### `cortante_losa_aproximacion`
+
+derivado del censo (valor efectivo y ventana legible por máquina; correcciones de T-11, H3). Base: el juego completo. Efecto: **NO LO LEE LA CORRIDA**.
+
+| Valor | Punto | Material y sección | HW (m) | Control | Verificaciones que cambian frente al primer valor | Incumplidas o bloqueo si no dimensiona | Comparable |
+|---|---|---|---|---|---|---|---|
+| 'satisfactorio_por_momento' | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
+| 'satisfactorio_por_momento' | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
+| 'satisfactorio_por_momento' | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
+| 'satisfactorio_por_momento' | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
+| 'verificar_5_7' | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
+| 'verificar_5_7' | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
+| 'verificar_5_7' | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
+| 'verificar_5_7' | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
+
 ## 5. Los criterios que no se barren, por nombre
 
-103 barridos sobre 101 criterios; estos 80 no se barren, y la razón:
+107 barridos sobre 105 criterios; estos 81 no se barren, y la razón:
 
 | Criterio | Etiqueta | Por qué no se barre |
 |---|---|---|
@@ -2042,4 +2114,5 @@ derivado del censo (valor efectivo y ventana legible por máquina; correcciones 
 | `edicion_legal_que_rige_el_expediente` | [A] | sin valor de archivo y el juego no lo declara: no hay valor efectivo desde el que barrer; sin consumidor (`tests/test_nivel_medido.py::SIN_CONSUMIDOR_Y_SIN_MEDIDA`) |
 | `margen_estacional_nf_v7_m` | [A] | sin valor de archivo y el juego no lo declara: no hay valor efectivo desde el que barrer; ventana en prosa (un piso o una regla, sin dos extremos): no es legible por máquina y no se barrió (NO SE MIDIÓ) |
 | `nivel_agua_relleno_sin_drenaje_bajo_sismo` | [A] | sin valor de archivo y el juego no lo declara: no hay valor efectivo desde el que barrer; condicional que el juego no dispara (trasdós sin drenaje declarado) |
+| `espesor_losa_aproximacion` | [A] | ventana POR CAMPO de un dict: barrerlo exige elegir una esquina por campo, y no se hizo (NO SE MIDIÓ); condicional que el juego no dispara (ninguna obra declara losa portante) |
 

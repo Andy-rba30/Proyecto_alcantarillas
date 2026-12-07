@@ -283,7 +283,8 @@ def _grupo(clave: str) -> str:
     from src import variables_entrada as ve
     modulos = set(ve.variable(clave).consumido_por)
     if modulos & {"M2_material", "M3_hidraulica", "M4_control",
-                  "M5_verificaciones", "M7_geometria", "M8_estructural", "MD"}:
+                  "M5_verificaciones", "M7_geometria", "M8_estructural",
+                  "M8b_losa_aproximacion", "MD"}:
         return GRUPO_CONDUCTO
     if "M9_cabezal" in modulos:
         return GRUPO_CABEZAL
@@ -481,6 +482,11 @@ NO_BARRIBLES: Dict[str, str] = {
     "nivel_agua_relleno_sin_drenaje_bajo_sismo": (
         _R_SIN_VALOR + "; condicional que el juego no dispara (trasdós sin "
         "drenaje declarado)"),
+    # --- losas de aproximacion (M8b) --- la serie de espesores de la losa
+    # (minimo, maximo y paso, cada uno con su ventana).
+    "espesor_losa_aproximacion": (_R_POR_CAMPO + "; condicional que el juego "
+                                  "no dispara (ninguna obra declara losa "
+                                  "portante)"),
 }
 
 
@@ -551,6 +557,18 @@ NO_LEIDO_PORQUE: Dict[Tuple[str, str], str] = {
         "sólo lo lee la estabilidad del cabezal con `regimen_cabezal` = "
         "'no_cedente'; en el juego los cabezales son cedentes (lo mide el "
         "barrido de `regimen_cabezal`)"),
+    # --- losas de aproximacion (M8b) --- los cuatro barribles de la losa de
+    # aproximacion: solo los lee M8b, y M8b solo corre con una obra que
+    # declare `losa_portante_del_punto` sobre un marco somero.
+    **{(clave, "juego"): (
+        "sólo lo lee el diseño de las losas de aproximación (M8b), que sólo "
+        "corre con `losa_portante_del_punto` sobre un marco somero; ninguna "
+        "obra del juego declara losa portante (lo mide "
+        "`tests/test_M8b_losa_aproximacion.py`)")
+       for clave in ("longitud_losa_aproximacion_m",
+                     "apoyo_losa_aproximacion_m",
+                     "asentamiento_relleno_losa_aproximacion_m",
+                     "cortante_losa_aproximacion")},
 }
 
 

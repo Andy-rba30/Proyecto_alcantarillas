@@ -1117,6 +1117,11 @@ CENSO_DE_MARCAS = {
     # sentencia), el 5/6 del area de cortante del rectangulo y el
     # G = 1/(2(1 + nu)) con E = 1.
     "src/modulos/M8_estructural.py": 62,           # paso 3: % a fraccion de 9.7.3.2
+    # --- losas de aproximacion (M8b) --- 11 en 9 lineas: los tres % a
+    # fraccion (IM de 3.6.2.1 y 3.6.2.2, distribucion de 9.7.3.2), los
+    # w L^2/8 de la viga simple y w L^2/12 de la biempotrada, y el centro
+    # (k + 0.5) de cada tramo de la huella repartida.
+    "src/modulos/M8b_losa_aproximacion.py": 11,
     # 1 -> 0 en C7, y por eso desaparece del censo: el `pi/4` de la
     # subpresion se fue a `SeccionCircular.area_exterior`. M8 dejo de
     # saber que forma tiene el conducto, que es justo lo que se buscaba.

@@ -244,16 +244,30 @@ def test_m4_la_ficha_del_margen_declara_su_signo():
 CON_SIGNO_DE_METRADO = ("incremento_acero_por_despiece",
                         "sobreancho_excavacion_estructuras_m")
 
+# --- losas de aproximacion (M8b) --- la tercera extension, declarada: el
+# asentamiento del relleno bajo la losa de aproximacion es una magnitud fisica
+# que no tiene sentido negativa (un relleno que «sube» bajo la losa no es una
+# lectura de C10.5.2.2.1); cero si (la losa no gira). Sin tope inventado: la
+# ventana [A] 0.005-0.020 m es la sensibilidad de la ficha, no un limite.
+CON_SIGNO_DE_LOSA_APROXIMACION = ("asentamiento_relleno_losa_aproximacion_m",)
+
 
 def test_m4_ningun_otro_criterio_declara_signo():
-    """El campo nace para este criterio; extenderlo es otra decision, y la
-    unica que se tomo (VE-5 met) esta censada en `CON_SIGNO_DE_METRADO`."""
+    """El campo nace para este criterio; extenderlo es otra decision, y las
+    que se tomaron estan censadas en `CON_SIGNO_DE_METRADO` (VE-5 met) y
+    `CON_SIGNO_DE_LOSA_APROXIMACION` (M8b)."""
     con_signo = sorted(k for k, c in ca.CRITERIOS.items() if c.no_negativo)
-    assert con_signo == sorted((CLAVE_MARGEN,) + CON_SIGNO_DE_METRADO)
+    assert con_signo == sorted((CLAVE_MARGEN,) + CON_SIGNO_DE_METRADO
+                               + CON_SIGNO_DE_LOSA_APROXIMACION)
     for clave in CON_SIGNO_DE_METRADO:
         c = ca.CRITERIOS[clave]
         assert c.nivel == ca.NIVEL_EXPEDIENTE, clave
         assert set(ve.variable(clave).consumido_por) == {"M12_metrados"}, clave
+    for clave in CON_SIGNO_DE_LOSA_APROXIMACION:
+        c = ca.CRITERIOS[clave]
+        assert c.nivel == ca.NIVEL_EXPEDIENTE, clave
+        assert set(ve.variable(clave).consumido_por) == {
+            "M8b_losa_aproximacion"}, clave
 
 
 def test_m4_un_negativo_no_entra_por_el_archivo():
@@ -355,10 +369,15 @@ def test_n2_ningun_otro_criterio_declara_positivo():
     # desborde de V8 (ficha T7B-02): un caudal por metro de cresta que la
     # proteccion del terraplen admite; cero o negativo no es una proteccion
     # (cualquier desborde lo incumpliria y V8 no distinguiria nada).
+    # Y desde las losas de aproximacion (M8b), declarandolo: el largo de la
+    # losa y su apoyo sobre el cabezal; una losa de largo cero no puentea nada
+    # y un apoyo de cero no apoya (la reaccion no tiene donde bajar).
     con_signo = sorted(k for k, c in ca.CRITERIOS.items() if c.positivo)
-    assert con_signo == ["capacidad_portante_adm",
-                         "caudal_unitario_admisible_desborde_m2s",
-                         CLAVE_SATURADO]
+    assert con_signo == sorted(["capacidad_portante_adm",
+                                "caudal_unitario_admisible_desborde_m2s",
+                                CLAVE_SATURADO,
+                                "longitud_losa_aproximacion_m",
+                                "apoyo_losa_aproximacion_m"])
 
 
 @pytest.mark.parametrize("valor", [0, 0.0, -20.0])

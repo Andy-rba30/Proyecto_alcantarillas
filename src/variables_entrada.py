@@ -144,6 +144,9 @@ _FASE_DE_MODULO: Dict[str, str] = {
     "M6_proteccion": "Fase 6 - Proteccion de entrada y salida",
     "M7_geometria": "Fase 7 - Compatibilidad geometrica",
     "M8_estructural": "Fase 8 - Verificacion estructural del conducto",
+    # --- losas de aproximacion --- corre dentro de la Fase 8
+    # (`servicio._fase_8_losa_portante`).
+    "M8b_losa_aproximacion": "Fase 8 - Verificacion estructural del conducto",
     "M9_cabezal": "Fase 9 - Cabezal y aletas",
     "M10_espaciamiento": "Fase 10 - Alcantarillas de alivio",
     "M11_reporte": "Fase 11 - Entregables",
@@ -2362,6 +2365,22 @@ _META_CRITERIOS: Dict[str, _Meta] = {
     "perfil_hdpe_fabricante": _Meta(unidad="mm2/mm, mm4/mm, m (por diametro en mm)"),
     # --- T-3 --- la tolerancia de VC2 (M7, Familia C).
     "desajuste_empalme_canal_m": _Meta(unidad="m"),
+    # --- losas de aproximacion (M8b) --- solo con la losa portante.
+    "longitud_losa_aproximacion_m": _Meta(
+        unidad="m",
+        nota="Solo se lee con 'losa_portante_del_punto' en un marco"),
+    "espesor_losa_aproximacion": _Meta(
+        unidad="m (minimo, maximo y paso)",
+        nota="Solo se lee con 'losa_portante_del_punto' en un marco"),
+    "apoyo_losa_aproximacion_m": _Meta(
+        unidad="m",
+        nota="Solo se lee con 'losa_portante_del_punto' en un marco"),
+    "asentamiento_relleno_losa_aproximacion_m": _Meta(
+        unidad="m",
+        nota="Solo se lee con 'losa_portante_del_punto' en un marco"),
+    "cortante_losa_aproximacion": _Meta(
+        unidad="- (lectura del cortante)",
+        nota="Solo se lee con 'losa_portante_del_punto' en un marco"),
 }
 
 

@@ -1390,7 +1390,12 @@ def test_4_el_barrido_cubre_los_141_y_censa_lo_que_no_barre(candidatos):
     # 179 con los arreglos de fallas (punto 1): 'subrasante_referencia_v4'
     # (cruce_con_el_eje | via_junto_al_embalse).
     # 181 con el punto 2: 'cartelas_portico' y 'rango_cartelas_portico'.
-    assert len(por_clave) == len(ca.CRITERIOS) == 181
+    # 186 con las losas de aproximacion (M8b): 'longitud_losa_aproximacion_m'
+    # (3.0-6.0), 'espesor_losa_aproximacion' (ventana por campo),
+    # 'apoyo_losa_aproximacion_m' (0.25-0.40),
+    # 'asentamiento_relleno_losa_aproximacion_m' (0.005-0.020) y
+    # 'cortante_losa_aproximacion' (satisfactorio_por_momento | verificar_5_7).
+    assert len(por_clave) == len(ca.CRITERIOS) == 186
     assert fuera == FILAS_FUERA_DE_SU_VENTANA
     assert {k for k, cs in por_clave.items() if not cs} == SIN_NADA_QUE_BARRER
     # Y el barrido no es de juguete: cada valor de archivo esta, y mas.
