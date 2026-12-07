@@ -182,7 +182,7 @@ def test_las_secciones_toman_cada_quiebre_y_la_separacion_no_cambia_el_volumen()
     assert any(abs(x - 4.80 / 0.49) < TOL for x in gruesa.xs)
     assert {1.8, 6.8, 10.2} <= {round(x, 9) for x in gruesa.xs}
     assert len(fina.xs) > len(gruesa.xs)
-    assert fina.volumen == pytest.approx(gruesa.volumen, abs=1e-9)
+    assert fina.volumen == pytest.approx(gruesa.volumen, abs=TOL)
 
 
 def test_el_relleno_sobre_el_terreno_es_todo_si_el_conducto_va_en_relleno():
@@ -260,3 +260,24 @@ def test_sin_el_relleno_retenido_por_el_cabezal_no_hay_talud():
                                               **_cotas(cabezal=cab))
     finally:
         ca.quitar_valor_dinamico(M12.CRITERIO_RELLENO_SOBRE_CLAVE)
+
+
+def test_secciones_del_relleno_a_mano():
+    """Dos rectas que se cruzan en x = 3 (z = x y z = 6 - x) y un vertice en
+    x = 7, entre 0 y 10 con separacion 4: 0, 4, 8, 10, el vertice y el
+    cruce."""
+    a = M12.Polilinea(xs=(0.0, 10.0), zs=(0.0, 10.0))
+    b = M12.Polilinea(xs=(0.0, 7.0, 10.0), zs=(6.0, -1.0, -1.0))
+    xs = M12.secciones_del_relleno((a, b), 0.0, 10.0, 4.0)
+    assert xs == pytest.approx((0.0, 3.0, 4.0, 7.0, 8.0, 10.0), abs=TOL)
+
+
+def test_el_prisma_de_comprobacion_a_mano():
+    """El prisma del cierre C2 con la subrasante alta: W·(Bc + 0.30)·L -
+    A_ext·L; con la subrasante a 101.1 corta la linea clave + h_s."""
+    z = M12.zanja_del_conducto(**_cotas())
+    alto = M12.relleno_del_conducto_en_prisma(zanja=z, h_s=0.30,
+                                              subrasante=103.0)
+    assert alto == pytest.approx(PRISMA, abs=TOL)
+    assert M12.relleno_del_conducto_en_prisma(
+        zanja=z, h_s=0.30, subrasante=101.1) < alto
