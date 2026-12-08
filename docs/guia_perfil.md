@@ -166,8 +166,8 @@ si no se declara:
 | `perfil_via_sobre_conducto` | no | lista | — | las tres | el programa la resuelve por otra vía |
 | `losa_portante_del_punto` | no | booleano | — | las tres | es opcional: sin ella no se afirma nada |
 | `via_de_entrada_confina_embalse_del_punto` | no | booleano | — | las tres | es opcional: sin ella no se afirma nada |
-| `origen_cota_fondo_entrada_del_punto` | no | objeto | — | las tres | es opcional: sin ella la cota de la columna se rotula MEDIDA |
 | `caja_entrada_del_punto` | no | objeto | — | A, B | es opcional: sin ella la boca de entrada es el cabezal |
+| `origen_cota_fondo_entrada_del_punto` | no | objeto | — | las tres | es opcional: sin ella la cota de la columna se rotula MEDIDA |
 | `canal_entrada_del_punto` | no | objeto | — | A, B | es opcional: sin él la obra no tiene ese canal |
 | `canal_salida_del_punto` | no | objeto | — | A, B | es opcional: sin él la obra no tiene ese canal |
 | `espesor_pared_cajon_del_punto_m` | no | número | — | las tres | el programa la resuelve por otra vía |
