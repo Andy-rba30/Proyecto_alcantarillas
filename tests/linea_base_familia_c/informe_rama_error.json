@@ -3,14 +3,16 @@
     "csv": "tests/ejemplo_puntos.csv",
     "generado_utc": "<UTC>",
     "csv_sha1": "7ae59002159b228f3681ec0d34a4e8ae65052015",
-    "criterios_sha1": "0e852bd59a2632e98497965b1403d90ad4575316",
+    "criterios_sha1": "d9032e799b1cb2bf487f00f5790003da19d69d36",
     "corredor_del_proyecto": {
       "valor": "terraplen de ~5 km de la Fase 0-bis de la hoja de ruta, num. 150",
       "origen": "src/datos_sitio.py"
     },
     "puntos": 4,
     "dimensionados": 0,
-    "cerrado": false
+    "cerrado": false,
+    "titular": "no",
+    "condiciones_del_cierre": []
   },
   "alcance": {
     "nivel": "perfil",
@@ -89,7 +91,7 @@
     "declarado": [
       {
         "clave": "armado_seccion_marco",
-        "texto": "El portico del marco de concreto se analiza y se arma con UN canto, el de 'espesor_pared_cajon', en losas, paredes y tabiques, y no se itera: los cantos separados de losa y pared en la geometria del programa, el refuerzo de distribucion y las vigas de borde de la losa con menos de 2.0 ft, el desarrollo y los empalmes y el agua exterior quedan para quien lo arme",
+        "texto": "El portico del marco de concreto SE CALCULA: se analiza por rigidez directa y se arma por seccion y cara (A1 a A6), con el agua exterior cuando el nivel freatico pasa del eje de la losa inferior, el minimo de 5.10.6 en las caras que no se traccionan, el acero longitudinal y, con menos de 2.0 ft de relleno, el refuerzo de distribucion de 9.7.3.2; si no cumple, prueba la cartela (si el proyecto la acepta) y busca el menor canto uniforme de la grilla que lo cierra, y detiene la corrida para que se declare (no lo adopta solo: el canto mueve la clave, V4, V7 y G1). SIGUE FUERA: los cantos separados de losa y pared en la geometria del programa (losas, paredes y tabiques llevan 'espesor_pared_cajon'); las vigas de borde de C12.11.2.1 cuando no se declara la losa portante (con ella las diseña M8b); el desarrollo y los empalmes de las barras (el metrado los cubre con 'incremento_acero_por_despiece'); y el V_c de la Eq. 5.12.7.3-1 en las losas con 2.0 ft o mas, que la fuente permite y el proyecto no toma (rige 5.7)",
         "ficha": "T5-07",
         "simbolo": "M8_estructural.disenar_portico"
       },
@@ -116,6 +118,12 @@
         "texto": "Donde las Figuras 3.3 y 3.4 de HEC-14 no dan el tirante de borde a la salida (una forma que no es circular ni rectangular, un caudal o un TW fuera de su familia de curvas, o una lectura que no queda bajo el tirante critico), la velocidad de salida bajo control de salida con el TW bajo el critico se toma al tirante critico: es una cota inferior y el contraste con la Tabla N 11 es un INDICADOR que no concluye",
         "ficha": "T8-08",
         "simbolo": "M4_control.tirante_de_borde"
+      },
+      {
+        "clave": "asentamientos_y_portante_bajo_el_conducto",
+        "texto": "Los asentamientos del conducto (AASHTO LRFD 12.6.2.2: el diferencial a lo largo del conducto, el del conducto frente al relleno y el de las zapatas) y la capacidad portante del suelo bajo el conducto (12.6.3.1) NO SE EVALUAN: son dato del estudio de mecanica de suelos (EMS), fuera del alcance del programa. La capacidad portante se verifica solo bajo la zapata de los cabezales (fila E1, con 'suelo_fundacion'); bajo la losa inferior del marco el suelo entra solo como la reaccion con que se analiza el portico",
+        "ficha": "AUD2-01",
+        "simbolo": "M9_cabezal.ensamble_estabilidad"
       },
       {
         "clave": "escalon_regla_salida_hw_1_2_d",
