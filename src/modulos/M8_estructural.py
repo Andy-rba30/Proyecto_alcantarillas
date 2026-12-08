@@ -6057,14 +6057,17 @@ def _reserva_de_la_losa_superior(a, f: float) -> Tuple[Verificacion, ...]:
             umbral=Umbral(
                 descripcion="demanda entre capacidad <= f",
                 valor=f, unidad="", cita_id=CITA_RESERVA_3D,
-                caracter=("PERMISO de AASHTO 3.6.1.2.6a (un metodo mas "
-                          "preciso que la franja): la fraccion f es "
-                          "ADOPCION del proyecto [A]"),
+                # El caracter se lee de la cita (PERMISO de 3.6.1.2.6a: un
+                # metodo mas preciso que la franja); la fraccion es [A].
+                caracter=_CN.caracter_del_umbral(
+                    {"citas": (CITA_RESERVA_3D,)}),
                 aplicacion=("Umbral DURO POR ADOPCION del proyecto "
                             f"('{CRITERIO_APROVECHAMIENTO_LOSA_SUPERIOR}' "
                             "[A], decision e) de la segunda auditoria "
-                            "Fable): la losa superior no usa mas de f de "
-                            "su resistencia"),
+                            "Fable): la norma PERMITE el metodo mas preciso "
+                            "con que se midio el exceso y la fraccion f la "
+                            "ADOPTA el proyecto; la losa superior no usa mas "
+                            "de f de su resistencia"),
                 criterio_aplicado=CRITERIO_APROVECHAMIENTO_LOSA_SUPERIOR),
             veredicto=Veredicto(
                 tipo=(TipoDeVeredicto.CUMPLE if cumple

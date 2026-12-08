@@ -723,6 +723,11 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # y sobre un marco dimensionado). Los mide
         # `tests/test_ve4f_relleno_bajo.py` y `tests/test_ve5_portico_marco.py`.
         "F8.COBERTURA", "F8.PORTICO",
+        # --- segunda auditoria Fable (M-03) --- la reserva de la losa
+        # superior del marco frente al 3D (filas A1-3D y A2-3D) cuelga del
+        # portico, por la misma razon. La mide
+        # `tests/test_reserva_losa_superior.py`.
+        "F8.PORTICO_RESERVA_3D",
         # LOS TRES DE T-3, por la razon de F6.LAUSHEY: 7.B cuelga de un punto
         # dimensionado, y el marco y el paso de canal ademas de un punto de
         # Familia C que dimensione. Que los pasos existen y llevan su
