@@ -304,11 +304,12 @@ ALCANCE DE LA CORRIDA
 ==============================================================================
 Alcance declarado: perfil (bandera --alcance; por defecto expediente)
 Fuera del alcance del expediente, por decision declarada:
-  - El portico del marco de concreto se analiza y se arma con UN canto, el de 'espesor_pared_cajon', en losas, paredes y tabiques, y no se itera: los cantos separados de losa y pared en la geometria del programa, el refuerzo de distribucion y las vigas de borde de la losa con menos de 2.0 ft, el desarrollo y los empalmes y el agua exterior quedan para quien lo arme (ficha T5-07; M8_estructural.disenar_portico)
+  - El portico del marco de concreto SE CALCULA: se analiza por rigidez directa y se arma por seccion y cara (A1 a A6), con el agua exterior cuando el nivel freatico pasa del eje de la losa inferior, el minimo de 5.10.6 en las caras que no se traccionan, el acero longitudinal y, con menos de 2.0 ft de relleno, el refuerzo de distribucion de 9.7.3.2; si no cumple, prueba la cartela (si el proyecto la acepta) y busca el menor canto uniforme de la grilla que lo cierra, y detiene la corrida para que se declare (no lo adopta solo: el canto mueve la clave, V4, V7 y G1). SIGUE FUERA: los cantos separados de losa y pared en la geometria del programa (losas, paredes y tabiques llevan 'espesor_pared_cajon'); las vigas de borde de C12.11.2.1 cuando no se declara la losa portante (con ella las diseña M8b); el desarrollo y los empalmes de las barras (el metrado los cubre con 'incremento_acero_por_despiece'); y el V_c de la Eq. 5.12.7.3-1 en las losas con 2.0 ft o mas, que la fuente permite y el proyecto no toma (rige 5.7) (ficha T5-07; M8_estructural.disenar_portico)
   - El cabezal PARALELO a la via solo se calcula en un marco y sin aleros, cuando 'embocadura_cajon' declara una fila de la Carta 11 del HDS-5; en los tubos, y con aleros (Carta 12, escala 3), el cabezal es normal al eje del conducto (ficha T7A-03; M9_cabezal.predimensionar_aleros)
   - El cabezal se dimensiona solo como zapata CORRIDA sobre la grilla de 'dimensionamiento_zapata_cabezal': el ancho por la estabilidad (VE-3.5, con la punta si el talon llega al tope), el peralte por el armado de la zapata (VE-3.9) y la pantalla por su armado (VE-3.14). Si ninguna zapata corrida cumple dentro del tope, el cabezal se declara NO FACTIBLE con estos criterios y no se proponen dentellon, llave de corte, mejoramiento del suelo ni pilotes; una dimension declarada (`cabezal_declarado`) no se itera y la estabilidad la juzga como llega; los parametros son los de prueba hasta el EMS (ficha T7B-09; M9_cabezal.dimensionar_zapata_por_estabilidad)
   - Los aleros se verifican como muro (E1 a E3, y el cuerpo ciclopeo en el de gravedad) en cinco franjas de su longitud (0, L/4, L/2, 3L/4 y L), no entre ellas; su zapata es una zapata CORRIDA de un solo ancho y un solo peralte por cabezal, y el cuerpo del alero de gravedad no se itera (ficha VE7-01; M9_cabezal.estabilidad_del_alero)
   - Donde las Figuras 3.3 y 3.4 de HEC-14 no dan el tirante de borde a la salida (una forma que no es circular ni rectangular, un caudal o un TW fuera de su familia de curvas, o una lectura que no queda bajo el tirante critico), la velocidad de salida bajo control de salida con el TW bajo el critico se toma al tirante critico: es una cota inferior y el contraste con la Tabla N 11 es un INDICADOR que no concluye (ficha T8-08; M4_control.tirante_de_borde)
+  - Los asentamientos del conducto (AASHTO LRFD 12.6.2.2: el diferencial a lo largo del conducto, el del conducto frente al relleno y el de las zapatas) y la capacidad portante del suelo bajo el conducto (12.6.3.1) NO SE EVALUAN: son dato del estudio de mecanica de suelos (EMS), fuera del alcance del programa. La capacidad portante se verifica solo bajo la zapata de los cabezales (fila E1, con 'suelo_fundacion'); bajo la losa inferior del marco el suelo entra solo como la reaccion con que se analiza el portico (ficha AUD2-01; M9_cabezal.ensamble_estabilidad)
   - La regla de la carga de control de salida del HDS-5 num. 3.3.3 (entre 0.75 D y 1.2 D compiten la aproximacion y el remanso; sobre 1.2 D rige la aproximacion) tiene un escalon donde la aproximacion cruza HW/D = 1.2: un caudal mayor puede dar unos milimetros menos de carga (11 mm medidos con el tubo de A-01 entre 1.276 y 1.290 m3/s). Es el umbral que la fuente escribe y no se suaviza; en V8 lo cubre la guardia de la carga del evento extremo (ficha T7V-01; M4_control.resolver_control)
 Diferido al expediente por alcance (registrado con su fundamento; NO cuenta como bloqueo para el cierre):
   [A-01] Fase 0-bis - Licuefaccion (ML)
@@ -384,6 +385,19 @@ CRITERIOS PENDIENTES QUE BLOQUEARON UNA ETAPA
   Diferido : por alcance; no cuenta para el cierre de esta corrida (ver ALCANCE DE LA CORRIDA)
 
 ==============================================================================
+CONDICIONES DEL CIERRE
+==============================================================================
+9 verificacion(es) que esta corrida NO evaluo por falta de un dato. No son bloqueos ni incumplimientos y no cambian el cierre; cada una nombra el dato que la levanta:
+  [A-01] velocidad de salida sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual) (falta 'tipo_terreno_receptor' y 'regimen_flujo_descarga')
+  [A-01] velocidad de entrada sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual) (falta 'tipo_terreno_entrada' y 'regimen_flujo_descarga')
+  [A-01] socavacion a la salida sin estimar (HEC-14 Cap. 5): el desplante del cabezal de salida queda sin profundidad de socavacion (falta 'material_lecho_salida' o 'profundidad_socavacion_estimada_m')
+  [A-02] velocidad de salida sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual) (falta 'tipo_terreno_receptor' y 'regimen_flujo_descarga')
+  [A-02] velocidad de entrada sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual) (falta 'tipo_terreno_entrada' y 'regimen_flujo_descarga')
+  [A-02] socavacion a la salida sin estimar (HEC-14 Cap. 5): el desplante del cabezal de salida queda sin profundidad de socavacion (falta 'material_lecho_salida' o 'profundidad_socavacion_estimada_m')
+  [C-01] velocidad de salida sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual) (falta 'tipo_terreno_receptor' y 'regimen_flujo_descarga')
+  [C-01] velocidad de entrada sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual) (falta 'tipo_terreno_entrada' y 'regimen_flujo_descarga')
+  [C-01] socavacion a la salida sin estimar (HEC-14 Cap. 5): el desplante del cabezal de salida queda sin profundidad de socavacion (falta 'material_lecho_salida' o 'profundidad_socavacion_estimada_m')
+==============================================================================
 RESUMEN
 ==============================================================================
 CSV                     : <SALIDA>/puntos_c.csv
@@ -395,6 +409,7 @@ Verificaciones con aviso: 2
 Etapas bloqueadas       : 2
 Diferidas por alcance   : 15 (ver ALCANCE DE LA CORRIDA; no cuentan para el cierre)
 Expediente cerrado      : no
+Condiciones del cierre  : 9 (ver CONDICIONES DEL CIERRE)
 
 El expediente NO cierra: falta o no vale un dato de entrada (el bloqueo de cada punto nombra el campo); una etapa no tiene solucion con estos datos (limite numerico o diseño no factible; ver el bloqueo).
 

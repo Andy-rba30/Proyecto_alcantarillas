@@ -275,7 +275,14 @@ KB_POR_PUNTO_MAX = 115.7
 # del perfil por escalon; 18.7 sobre `5bca7c6` y 20.7 con T-6, 31.7 con
 # T-3, 32.3 con T-9, 31.0 con T-10 y 32.33 con hidraulica-envolvente (ver
 # arriba).
-PAGINAS_POR_PUNTO_MAX = 32.4
+# --- aud2-memoria (2026-12-07) --- 32.67 paginas por punto, medidas con este
+# mismo metodo sobre la rama (el KB marginal sigue bajo su techo): +0.34 por
+# punto de lo que la segunda auditoria de la memoria pidio imprimir --- el
+# paso 4.2 con K, M, H_c, c, Y y S (m-05), el suelo de fundacion con su
+# traza en E1 y E3 (M-05), las condiciones del cierre del punto (B-01) y la
+# columna de conciliacion de los tableros (M-09) ---. El techo sube a la
+# medida nueva, pegado como los anteriores.
+PAGINAS_POR_PUNTO_MAX = 32.7
 
 
 def _arbol(ruta: Path) -> ast.Module:
