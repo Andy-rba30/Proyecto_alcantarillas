@@ -10007,6 +10007,10 @@ Fable (triaje VE-7, 2026-11-20): Fable decidió QUÉ hacer; estas fichas dicen c
   `AVISO_CIMENTACION_PROVISIONAL` (el recorrido registra los dos valores y los avisos por
   punto). Invariantes: nada no comparable, ningún punto de un solo lado, nada en diseño,
   verificaciones, iteraciones ni `dimensionado`. El fixture v3 no se regenera.
+  Después se sumaron (7) los textos de fuente y trazabilidad que N1 y N2 reescribieron, (8)
+  el diferido de VC1 que el #60 retiró y (9) el titular del cierre y sus condiciones
+  (segunda auditoría Fable, B-01), claves nuevas del expediente que v3 no tenía: solo si en
+  v3 faltan. Medida la (9) con la suite completa del 08/12, tras unir `claude/aud2-memoria`.
 - **Abierto:** otro lote que sume claves o avisos añade una clase: se mide y se registra.
 - **Qué haría falta:** nada, mientras v3 sea la sesión de la versión anterior.
 - **Dónde vive:** `tests/test_ui4_recorrido_ventana.py::_diferencia_admitida`

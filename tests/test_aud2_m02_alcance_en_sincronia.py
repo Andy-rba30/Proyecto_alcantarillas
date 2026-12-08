@@ -54,6 +54,15 @@ FRASE_DEL_PASO = {
 FRASE_DE_LAS_FILAS = "A1 a A6"
 FRASE_DEL_AGUA_EXTERIOR = "agua exterior"
 _RE_FILA = re.compile(r"^A[1-6]\.")
+# --- integracion de aud2 (M-03 sobre M-02) --- Las filas de la reserva de la
+# losa superior frente al 3D (`M8.FILA_RESERVA_FLEXION` y
+# `M8.FILA_RESERVA_CORTANTE`) son verificaciones del portico con su propia
+# frase en lo que SE CALCULA.
+FRASE_DE_LA_RESERVA_3D = (f"{M8.FILA_RESERVA_FLEXION} y "
+                          f"{M8.FILA_RESERVA_CORTANTE}")
+_RE_FILA_3D = re.compile(
+    rf"^(?:{re.escape(M8.FILA_RESERVA_FLEXION)}|"
+    rf"{re.escape(M8.FILA_RESERVA_CORTANTE)})\.")
 
 # Lo que el alcance da por NO evaluado, con las citas que un paso que lo
 # evaluara tendria que llevar.
@@ -90,6 +99,8 @@ def test_lo_que_el_portico_calcula_esta_en_se_calcula_y_no_en_sigue_fuera():
     calcula_alcance, fuera_alcance = _partes(_alcance("armado_seccion_marco"))
     assert FRASE_DE_LAS_FILAS in calcula_alcance
     for calcula, fuera in _textos_del_portico():
+        assert FRASE_DE_LA_RESERVA_3D in calcula
+        assert FRASE_DE_LA_RESERVA_3D not in fuera
         for frase in frases - {"rigidez directa", "menor canto uniforme",
                                "cartela"}:
             assert frase in calcula, frase
@@ -129,6 +140,9 @@ def test_los_pasos_del_portico_de_una_corrida_estan_dichos(informe):
         for paso in portico.pasos:
             if _RE_FILA.match(paso.codigo):
                 assert FRASE_DE_LAS_FILAS in calcula
+                continue
+            if _RE_FILA_3D.match(paso.codigo):
+                assert FRASE_DE_LA_RESERVA_3D in calcula
                 continue
             assert paso.codigo in FRASE_DEL_PASO, (
                 f"{p.punto.id}: el portico emite «{paso.codigo}» y el "

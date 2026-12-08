@@ -644,6 +644,12 @@ def _diferencia_admitida(d, v3) -> bool:
     # 1) la huella del archivo de criterios (UI-5)
     if [donde, campo] == ["expediente", "criterios_sha1"]:
         return True
+    # 9) el titular del cierre y sus condiciones (segunda auditoria Fable,
+    #    B-01): claves nuevas del expediente que la corrida v3 no tenia. Solo
+    #    si la v3 no las trae (None); un valor distinto en las dos cae.
+    if donde == "expediente" and campo in ("titular",
+                                           "condiciones_del_cierre"):
+        return b == "None"
     # 7) la fuente de un criterio que bloqueo, en la lista global (N2)
     if donde == "criterios.bloquearon":
         return _fuente_vigente(d)
