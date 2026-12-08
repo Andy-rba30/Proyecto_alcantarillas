@@ -843,6 +843,9 @@ from src.modulos.M9_cabezal.estabilidad_cargas import (
     _no_evaluable,
     validar_suelo_fundacion,
     suelo_de_fundacion,
+    CAMPOS_TRAZA_SUELO,               # --- aud2 M-05 ---
+    validar_suelo_fundacion_del_punto,
+    traza_del_suelo,
     DATO_ESTABILIDAD_GLOBAL,
     CODIGOS_GLOBALES,
     CLAVE_FS_DE_CODIGO,
@@ -967,6 +970,7 @@ from src.modulos.M9_cabezal.estabilidad import (
     _resultado_de_verificacion,
     _m,
     _verificaciones_lrfd,
+    _magnitud_del_suelo,              # --- aud2 M-05 ---
     _exigir_compresion,
     _servicio_de,
     _verificaciones_asd,
@@ -998,6 +1002,8 @@ from src.modulos.M9_cabezal.estabilidad import (
     _avisos_de_sensibilidad,
     datos_del_cabezal_del_punto,
     integrar_estabilidad,
+    condicionar_por_licuefaccion,
+    _origen_del_criterio,
     _carga_lineal_sobre_un_tramo,
 )
 from src.modulos.M9_cabezal import armado_secciones as _mod_armado_secciones
@@ -1030,6 +1036,9 @@ from src.modulos.M9_cabezal.armado_secciones import (
     momento_de_agrietamiento,
     cortante_del_concreto,
     fisuracion_aashto,
+    APLICACION_CLASE_NO_DECIDIDA,     # --- aud2 M-06 ---
+    filas_de_fisuracion_no_decididas,
+    exigir_clase_de_exposicion,
     clase_de_exposicion,
     _fila_de_fisuracion,
     simplificado_permitido,

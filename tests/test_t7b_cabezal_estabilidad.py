@@ -808,7 +808,9 @@ def test_las_tres_claves_de_V5_y_V8_son_datos_externos_por_punto():
     # embalse (`via_de_entrada_confina_embalse_del_punto`). Cierre C1: 42,
     # con la serie de marcos de la obra (`secciones_cajon_del_punto`). Canales
     # excavados: 44, con `canal_entrada_del_punto` y `canal_salida_del_punto`.
-    assert len(servicio.CLAVES_EXTERNAS) == 44
+    # aud2 (pre-vuelo de iter17): 45, con el origen de la cota de fondo de
+    # entrada del CSV (`origen_cota_fondo_entrada_del_punto`).
+    assert len(servicio.CLAVES_EXTERNAS) == 45
     assert "desnivel_perfil_canal_m" in servicio.CLAVES_EXTERNAS
     cota = "cota_afectacion_aguas_arriba_msnm"
     assert {f.value for f in servicio.FAMILIAS_QUE_USAN[cota]} == {"A", "B"}
@@ -847,11 +849,17 @@ def test_el_tirante_del_evento_extremo_admite_cero(tmp_path):
 
 
 def test_el_suelo_de_fundacion_por_punto_se_valida_en_la_puerta(tmp_path):
+    # --- aud2 M-05 --- el del punto lleva la traza de su documento; sin
+    # ella (o con un campo de la traza vacio) no entra.
     bueno = {"cohesivo": False, "c_kpa": 0.0, "phi_grados": 32.0,
-             "gamma_kn_m3": 18.0}
+             "gamma_kn_m3": 18.0, "documento": "EMS de prueba, calicata C-1",
+             "fecha": "2026-12-01", "metodo": "corte directo"}
     ext = _externos(tmp_path, puntos={"A-01": {"suelo_fundacion": bueno}})
     assert ext.valor("A-01", "suelo_fundacion") == bueno
+    sin_traza = {k: v for k, v in bueno.items()
+                 if k not in M9.CAMPOS_TRAZA_SUELO}
     for malo in ({"cohesivo": False, "c_kpa": 0.0, "phi_grados": 32.0},
+                 sin_traza, dict(bueno, metodo=""), dict(bueno, fecha=3.0),
                  dict(bueno, phi_grados=-5.0), dict(bueno, phi_grados=60.0),
                  dict(bueno, cohesivo="no"), dict(bueno, gamma_kn_m3=0.0),
                  dict(bueno, otro=1.0), dict(bueno, q_n_kpa=-10.0),
@@ -3496,7 +3504,8 @@ def test_la_memoria_del_punto_imprime_la_estabilidad_de_cada_cabezal(tmp_path):
                   "Servicio (volteo y deslizamiento)",
                   "E1 (LRFD), capacidad portante", "E2 (LRFD), excentricidad",
                   "E3 (LRFD), deslizamiento", "E4 y E5",
-                  "diferidas al expediente"):
+                  "diferidas al estudio de suelos (fuera del alcance del "
+                  "programa)"):
         assert pieza in html, pieza
     # Las filas del marco que no rige y fallan van como aviso, no como fallo.
     assert "Este marco NO rige" in html

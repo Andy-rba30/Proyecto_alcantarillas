@@ -21,9 +21,13 @@ from src.modulos.M11_reporte._base import (
     _esc,
     _etiqueta_html,
     _md_inline,
+    _md_texto,
     _valor_legible,
 )
 from src.modulos.M11_reporte.tableros import (
+    ESTADO_FILA_CERRADA,
+    ESTADO_FILA_NO_GOBIERNA,
+    ESTADO_FILA_RESUELTA,
     CriterioBloqueante,
     Tablero,
 )
@@ -39,11 +43,37 @@ from src.modulos.M11_reporte.sitio_criterios import (
 # 4. Bloque aparte de pendientes (Tableros 1, 2 y 3)
 # ===========================================================================
 
-def _tabla_tablero(tablero: Tablero) -> str:
-    """Un tablero de la hoja de ruta, tal cual lo publica."""
-    encabezado = "".join(f"<th>{_md_inline(c)}</th>" for c in tablero.encabezados)
+def _celda_de_la_corrida(f: Any) -> str:
+    """--- aud2 M-09 --- Lo que la corrida dice de una fila del tablero."""
+    if f is None:
+        return "&mdash;"
+    clase = ("cumple" if f.estado in (ESTADO_FILA_CERRADA, ESTADO_FILA_RESUELTA,
+                                      ESTADO_FILA_NO_GOBIERNA)
+             else "pendiente")
+    texto = f'<span class="{clase}"><b>{_esc(f.estado)}</b></span>'
+    if f.como:
+        texto += f"<br>{_esc(f.como)}"
+    if f.abierta and f.criticidad_maxima:
+        texto += ("<br><b>Condicion del cierre:</b> abierta con criticidad "
+                  "maxima")
+    return texto
+
+
+def _tabla_tablero(tablero: Tablero, conciliadas: Sequence[Any] = ()) -> str:
+    """
+    Un tablero de la hoja de ruta, tal cual lo publica, y --- aud2 M-09 ---
+    una ultima columna con lo que ESTA corrida dice de cada fila
+    (`conciliar_tableros`): la hoja no se toca, se concilia.
+    """
+    por_item = {f.item: f for f in conciliadas if f.tablero == tablero.numero}
+    columnas = list(tablero.encabezados) + (
+        ["En esta corrida"] if conciliadas else [])
+    encabezado = "".join(f"<th>{_md_inline(c)}</th>" for c in columnas)
     filas = "".join(
-        _fila([_td(_md_inline(celda)) for celda in fila])
+        _fila([_td(_md_inline(celda)) for celda in fila]
+              + ([_td(_celda_de_la_corrida(
+                  por_item.get(_md_texto(fila[0]) if fila else "")))]
+                 if conciliadas else []))
         for fila in tablero.filas)
     return (f'<div class="tablero"><h3>Tablero {_esc(tablero.numero)} '
             f"&mdash; {_md_inline(tablero.titulo)}</h3>"
@@ -55,7 +85,8 @@ def _tabla_tablero(tablero: Tablero) -> str:
 def bloque_pendientes(tableros: Sequence[Tablero],
                       bloqueantes: Sequence[CriterioBloqueante],
                       contexto: Any,
-                      alcance: str = ALCANCE_EXPEDIENTE) -> str:
+                      alcance: str = ALCANCE_EXPEDIENTE,
+                      conciliadas: Sequence[Any] = ()) -> str:
     """
     Bloque 5 del entregable: los pendientes de los Tableros 1, 2 y 3, mas los
     criterios que esta corrida dejo sin valor. Vacios, declarados, pisados y
@@ -94,7 +125,7 @@ def bloque_pendientes(tableros: Sequence[Tablero],
             "completo de los tres tableros, correr con "
             "<code>--alcance expediente</code>.</p></div>"]
     else:
-        partes = ["".join(_tabla_tablero(t) for t in tableros)]
+        partes = ["".join(_tabla_tablero(t, conciliadas) for t in tableros)]
 
     partes.append("<h3>Criterios declarados todavia sin valor</h3>")
     sin_valor = contexto.criterios_sin_valor
@@ -137,25 +168,78 @@ def bloque_pendientes(tableros: Sequence[Tablero],
     # que pisar SUSTITUYE una decision transcrita que sigue en el archivo
     # diciendo otra cosa. Separarlos es lo que distingue tantear de falsear.
     pisados = list(contexto.pisados_en_caliente)
+    # --- aud2 M-01 --- TRES cosas distintas que la memoria mezclaba: el
+    # override IGUAL al archivo (no cambia nada; `pisados_en_caliente` ya no
+    # lo cuenta), la declaracion de sesion CON procedencia y fecha (entregable:
+    # la sesion la guarda y esta memoria imprime de donde sale) y el TANTEO
+    # (un valor sin procedencia). Solo el tanteo es «valido para explorar y
+    # no para entregar»; la segunda auditoria Fable (M-01) leyo esa frase
+    # sobre la memoria de un expediente cerrado cuya sesion era la de entrega.
+    iguales = [c for c in contexto.declarados_en_caliente
+               if c not in pisados and ca.criterio(c).valor is not None]
     rellenados = [c for c in contexto.declarados_en_caliente
-                  if c not in pisados]
+                  if c not in pisados and c not in iguales]
+
+    def _entregable(clave: str) -> bool:
+        # La procedencia llega en el contexto y se le pregunta a ella: M11
+        # no importa `declaracion` (EXT-4).
+        procedencia = contexto.procedencia_de(clave)
+        return procedencia is not None and procedencia.entregable()
+
+    entregables = [c for c in contexto.declarados_en_caliente
+                   if c not in iguales and _entregable(c)]
+    rellenados = [c for c in rellenados if not _entregable(c)]
+    pisados = [c for c in pisados if not _entregable(c)]
 
     partes.append("<h3>Criterios declarados solo para esta corrida</h3>")
-    if not rellenados and not pisados:
+    if not contexto.declarados_en_caliente:
         partes.append("<p>Ninguno: todo valor que entro en el calculo esta "
                       "transcrito en <code>criterios_adoptados.py</code>.</p>")
+    if iguales:
+        partes.append(
+            "<p>Declarados en la sesion con el <b>mismo valor</b> que el "
+            "archivo, que no cambian nada: "
+            + ", ".join(f"<code>{_esc(c)}</code>" for c in iguales)
+            + ".</p>")
+    if entregables:
+        partes.append("<h4>Declarados en la sesion, con procedencia y "
+                      "fecha</h4>")
+        partes.append(
+            "<p>Estos criterios recibieron valor <b>en la sesion de esta "
+            "corrida</b>, con la procedencia y la fecha que la sesion guarda "
+            "y que esta memoria imprime: son una declaracion de sesion "
+            "<b>entregable</b>, no un tanteo. Gobiernan esta corrida y no "
+            "estan transcritos en <code>criterios_adoptados.py</code> (o el "
+            "archivo dice otra cosa, en la columna correspondiente): la "
+            "memoria se reproduce con la misma sesion.</p>")
+        filas = [_fila(["<th>Criterio</th>", "<th>Etiqueta</th>",
+                        "<th>Concepto</th>", "<th>Valor usado</th>",
+                        "<th>Que dice el archivo</th>",
+                        "<th>Procedencia</th>"])]
+        for clave in entregables:
+            c = ca.criterio(clave)
+            filas.append(_fila([
+                _td(f"<code>{_esc(clave)}</code>"),
+                _td(_etiqueta_html(c.etiqueta)),
+                _td(_esc(c.concepto)),
+                _td(_valor_legible(contexto.valor_efectivo(clave))),
+                _td(_valor_legible(c.valor)),
+                _td(_esc(contexto.procedencia_de(clave).como_texto()))]))
+        partes.append('<table class="ancha">' + "".join(filas) + "</table>")
     if rellenados:
         # Ni vacios ni valores del archivo: la tercera categoria que faltaba.
         # `criterios_sin_valor()` los excluye -- correctamente, porque el
         # calculo tuvo valor con que correr -- y por eso, antes de esta
         # tabla, se caian de la memoria entre las dos sillas.
         partes.append(
-            "<p>Estos criterios recibieron valor <b>al lanzar esta corrida</b> "
-            "y no estan en <code>criterios_adoptados.py</code>. El calculo los "
-            "uso; el archivo que el encabezado identifica por SHA-1, no los "
+            "<p>Estos criterios recibieron valor <b>al lanzar esta corrida</b>, "
+            "<b>sin procedencia</b>, y no estan en "
+            "<code>criterios_adoptados.py</code>. El calculo los uso; el "
+            "archivo que el encabezado identifica por su huella no los "
             "tiene. Mientras sigan asi, la memoria <b>no</b> los sostiene: "
-            "para el expediente hay que escribirlos en el archivo con su "
-            "justificacion y su fuente.</p>")
+            "para entregar hay que declararlos con su procedencia y su fecha "
+            "(en la sesion) o escribirlos en el archivo con su justificacion "
+            "y su fuente.</p>")
         filas = [_fila(["<th>Criterio</th>", "<th>Etiqueta</th>",
                         "<th>Concepto</th>", "<th>Valor declarado</th>",
                         "<th>Que dice el archivo</th>"])]
@@ -170,17 +254,19 @@ def bloque_pendientes(tableros: Sequence[Tablero],
         partes.append('<table class="ancha">' + "".join(filas) + "</table>")
 
     if pisados:
-        partes.append("<h4>Valores del archivo PISADOS en esta corrida</h4>")
+        partes.append("<h4>Valores del archivo PISADOS en esta corrida, sin "
+                      "procedencia</h4>")
         partes.append(
             '<p class="pendiente">Estos criterios <b>si tienen valor</b> en '
-            "<code>criterios_adoptados.py</code>, y esta corrida uso OTRO. El "
-            "archivo que el encabezado identifica por SHA-1 sigue diciendo lo "
-            "de la ultima columna: los numeros de esta memoria <b>no</b> se "
-            "reproducen volviendo a correr el expediente tal como esta "
-            "guardado. Es un TANTEO, valido para explorar y <b>no</b> para "
-            "entregar: para que el expediente diga lo que esta memoria dice, "
-            "el valor tiene que escribirse en el archivo, con su justificacion "
-            "y su fuente revisadas.</p>")
+            "<code>criterios_adoptados.py</code>, y esta corrida uso OTRO "
+            "sin procedencia registrada. El archivo que el encabezado "
+            "identifica por su huella sigue diciendo lo de la ultima "
+            "columna: los numeros de esta memoria <b>no</b> se reproducen "
+            "volviendo a correr el expediente tal como esta guardado. Es un "
+            "TANTEO, valido para explorar y <b>no</b> para entregar: para "
+            "entregar, el valor se declara en la sesion con su procedencia y "
+            "su fecha, o se escribe en el archivo con su justificacion y su "
+            "fuente revisadas.</p>")
         filas = [_fila(["<th>Criterio</th>", "<th>Etiqueta</th>",
                         "<th>Concepto</th>", "<th>Valor usado en esta corrida</th>",
                         "<th>Valor que el archivo declara</th>"])]

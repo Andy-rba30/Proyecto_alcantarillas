@@ -4664,7 +4664,7 @@ GLOBAL_CABEZAL = _fundamento(
     id="F9.GLOBAL",
     fase=F9,
     que_paso=("E4 y E5: estabilidad global del muro y del talud, diferidas "
-              "al expediente"),
+              "al estudio de suelos (fuera del alcance del programa)"),
     por_que=(
         "La fuente manda evaluar la estabilidad global del muro, del talud "
         "que retiene y del terreno de fundacion con metodos de equilibrio "
@@ -5661,7 +5661,7 @@ LOSA_APROXIMACION_CORTANTE = _fundamento(
         "cortante por metro que la losa real reparte; por eso la norma "
         "permite dar el cortante por cumplido en esas losas."),
     verbo=Verbo.PERMITE,
-    citas=("AASHTO_LRFD_9.C5.12.2.1#CORTANTE",),
+    citas=("AASHTO_LRFD_9.5.12.2.1#CORTANTE",),
     que_pasa_si_no_se_hace=(
         "La losa de aproximacion se engrosaria por un cortante de franja que "
         "la losa real no tiene, o se declararia que no cumple con cualquier "

@@ -144,6 +144,11 @@ def tabla_externos() -> str:
             # paso 4: la caja reemplaza al cabezal de entrada; sin ella, la
             # boca es el cabezal, como siempre.
             si_falta = "es opcional: sin ella la boca de entrada es el cabezal"
+        elif clave == servicio.CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO:
+            # aud2 (pre-vuelo de iter17): sin el origen declarado, la cota de
+            # la columna es lo que su contrato dice, una nivelacion.
+            si_falta = ("es opcional: sin ella la cota de la columna se "
+                        "rotula MEDIDA")
         elif clave in servicio.CLAVES_CANAL:
             # canales excavados: sin el, la obra no tiene ese canal.
             si_falta = "es opcional: sin él la obra no tiene ese canal"

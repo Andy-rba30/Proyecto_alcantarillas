@@ -7,7 +7,7 @@ borde que la losa portante exige (auditoria del 2026-12-06, decision 3).
   2. Las franjas: 4.6.2.3 (E1, E2) y 4.6.2.1.4b (borde), a mano en in y ft.
   3. El ORACULO A MANO de la losa de aproximacion (M_u, V_u, el acero de la
      flexion y el V_c de 5.7) y de la viga de borde (M_u+, M_u-, V_u).
-  4. El cortante de la losa: el permiso de C5.12.2.1 o el 5.7 que decide.
+  4. El cortante de la losa: el permiso de 5.12.2.1 o el 5.7 que decide.
   5. El servicio: con la losa portante se diseñan y el aviso «el programa
      no las diseña» desaparece; sin ella nada cambia (sin fugas); y M12
      mide su concreto y su acero.
@@ -346,7 +346,7 @@ def test_con_2_ft_o_mas_no_hay_viga_de_borde(portante):
 
 
 # ===========================================================================
-# 4. El cortante de la losa: C5.12.2.1 o 5.7
+# 4. El cortante de la losa: 5.12.2.1 o 5.7
 # ===========================================================================
 
 def _a2(losa):
@@ -362,10 +362,10 @@ def test_con_el_permiso_de_C5_12_2_1_A2_informa(portante):
     assert a2.cumple
     if a2.valor_obtenido > a2.valor_admisible:
         assert a2.paso.veredicto.tipo is TipoDeVeredicto.INDICADOR
-        assert "C5.12.2.1" in a2.paso.veredicto.explicacion
+        assert "5.12.2.1" in a2.paso.veredicto.explicacion
     assert losa.cumple_armado and all(v.cumple for v in ver)
     (p,) = [p for p in pasos if p.codigo == M8b.CODIGO_PASO_LOSA_CORTANTE]
-    assert p.formula_cita_id == "AASHTO_LRFD_9.C5.12.2.1#CORTANTE"
+    assert p.formula_cita_id == "AASHTO_LRFD_9.5.12.2.1#CORTANTE"
 
 
 def test_con_verificar_5_7_el_cortante_decide(portante):

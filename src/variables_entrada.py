@@ -1353,6 +1353,27 @@ _EXTERNOS: Dict[str, _Externo] = {
              "diseño adoptado), la Fase 9 (`M9_cabezal.caja`) y la Fase 11 "
              "(`M12`)",
     ),
+    "origen_cota_fondo_entrada_del_punto": _Externo(
+        concepto="De donde sale la cota de fondo de la entrada que la fila "
+                 "del CSV trae: «medida» (nivelacion del fondo del cauce, lo "
+                 "que la columna es por contrato) o «de_proyecto» (el fondo "
+                 "de la obra que fija el proyecto), con la fuente: la "
+                 "libreta o el levantamiento, o el informe o el plano con su "
+                 "seccion. Sin ella, la cota de la columna se rotula MEDIDA. "
+                 "Objeto, opcional",
+        unidad="objeto (texto)",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, punto a punto, con el documento de "
+                        "donde sale la cota de la columna",
+            dominio="tipo «medida» o «de_proyecto» y fuente de texto no "
+                    "vacio; solo con la columna cota_fondo_entrada llena",
+        ),
+        fase_declarada=_FASE_DE_MODULO["M5_verificaciones"],
+        nota="Campo `OpcionesDeObra.origen_cota_fondo_entrada` del punto "
+             "(`OrigenDeCotaDeEntrada`); lo lee `M5.cota_de_entrada`, que "
+             "rotula la cota DE PROYECTO o MEDIDA con su fuente en la Fase 7 "
+             "de la memoria, en el JSON y en el volcado de la CLI",
+    ),
     "canal_entrada_del_punto": _Externo(
         concepto="El canal excavado que lleva el agua del terreno natural a "
                  "la boca de entrada cuando la entrada queda bajo el terreno: "

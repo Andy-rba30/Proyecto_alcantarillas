@@ -294,6 +294,26 @@ from src.modulos.M11_reporte.tableros import (
     criterios_bloqueantes,
     DatoBloqueante,
     datos_bloqueantes,
+    FilaConciliada,
+    conciliar_tableros,
+    filas_abiertas_de_criticidad_maxima,
+    ESTADO_FILA_CERRADA,
+    ESTADO_FILA_RESUELTA,
+    ESTADO_FILA_NO_GOBIERNA,
+    ESTADO_FILA_ABIERTA,
+    COLUMNA_CRITICIDAD,
+    COLUMNA_FUENTE,
+    CRITICIDAD_MAXIMA,
+    CONCILIADORES,
+    _PREFIJOS_DE_CERRADA,
+    _RE_ANIO,
+    _SIN_TILDES,
+    _normal,
+    _contexto,
+    _por_criterio,
+    _sin_material,
+    _tw_y_familia_c,
+    _serie_con_los_anios_fen,
 )
 from src.modulos.M11_reporte import tablas_diseno as _mod_tablas_diseno
 from src.modulos.M11_reporte.tablas_diseno import (
@@ -433,6 +453,8 @@ from src.modulos.M11_reporte.bloques_punto import (
     TITULO_GOBIERNO_RECEPTOR,
     _paso_gobierno_por_receptor,
     memoria_de_punto,
+    TITULO_CONDICIONES_DEL_PUNTO,
+    _condiciones_del_punto,
 )
 from src.modulos.M11_reporte import proyecto as _mod_proyecto
 from src.modulos.M11_reporte.proyecto import (
@@ -453,6 +475,8 @@ from src.modulos.M11_reporte.sitio_criterios import (
     datos_sitio_resumidos,
     bloque_datos_sitio,
     _procedencia,
+    _procedencia_entregable,
+    _fuente_de_la_ficha,
     _de_donde_salio,
     _de_donde_sale_el_valor,
     _sensibilidad_declarada,
@@ -466,6 +490,7 @@ from src.modulos.M11_reporte.sitio_criterios import (
 )
 from src.modulos.M11_reporte import pendientes as _mod_pendientes
 from src.modulos.M11_reporte.pendientes import (
+    _celda_de_la_corrida,
     _tabla_tablero,
     bloque_pendientes,
     acotaciones_declaradas,
@@ -495,6 +520,7 @@ from src.modulos.M11_reporte.memoria import (
     estado_del_expediente,
     memoria_html,
     memoria_html_por_partes,
+    bloque_condiciones,
 )
 from src.modulos.M11_reporte import resumida as _mod_resumida
 from src.modulos.M11_reporte.resumida import (

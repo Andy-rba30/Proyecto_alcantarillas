@@ -2301,11 +2301,22 @@ def _requisito_del_geotextil(*, pasa_200_pct: Optional[float] = None,
 # Proteccion de salida completa
 # ---------------------------------------------------------------------------
 
+def _faltan_para_el_contraste(donde: str, tipo_terreno: Optional[str],
+                              regimen_flujo: Optional[str]) -> Tuple[str, ...]:
+    """
+    --- aud2 B-01 --- Los datos externos que faltan para comparar la
+    velocidad con la admisible del terreno (Tabla Nº 11 del Manual): el
+    terreno del extremo y el regimen del flujo. Vacio si estan los dos.
+    """
+    dato = DATO_TERRENO_RECEPTOR if donde == DONDE_SALIDA else DATO_TERRENO_ENTRADA
+    return tuple(d for d, v in ((dato, tipo_terreno),
+                                (DATO_REGIMEN_FLUJO, regimen_flujo))
+                 if v is None)
+
+
 def _aviso_sin_terreno(donde: str, tipo_terreno: Optional[str],
                        regimen_flujo: Optional[str]) -> str:
-    dato = DATO_TERRENO_RECEPTOR if donde == DONDE_SALIDA else DATO_TERRENO_ENTRADA
-    faltan = [d for d, v in ((dato, tipo_terreno),
-                             (DATO_REGIMEN_FLUJO, regimen_flujo)) if v is None]
+    faltan = _faltan_para_el_contraste(donde, tipo_terreno, regimen_flujo)
     consecuencia = ("el enrocado se dimensiona igual, sin saber si el "
                     "terreno lo necesita" if donde == DONDE_SALIDA else
                     "no se sabe si la entrada necesita revestimiento")
@@ -3385,7 +3396,55 @@ def proteccion_salida(*, V: Magnitud,
         espesor_adoptado=espesor_adoptado, longitud_adoptada=longitud_adoptada,
         d50_laushey=d50_laushey, rige_la_envolvente=rige.rige_la_envolvente,
         poza=poza, tw_alto=tw_alto, rige_el_piso=rige.piso,
+        faltan_para_el_contraste=_faltan_para_el_contraste(
+            DONDE_SALIDA, tipo_terreno, regimen_flujo),
     )
+
+
+def exigir_proteccion_dentro_de_la_tabla(proteccion: ProteccionSalida,
+                                         id_punto: Optional[str] = None
+                                         ) -> ProteccionSalida:
+    """
+    --- aud2 B-01 --- La proteccion de salida, si su piedra cabe en la Tabla
+    10.1 de HEC-14; si no, `MetodoNoEvaluableError`.
+
+    HEC-14 num. 10.2 (Tabla 10.1) da clase, profundidad y longitud del
+    apron hasta la clase 6 (D50 de 0.55 m); para piedras mayores la tabla
+    no da nada y la salida pide un disipador de energia, que este programa
+    no diseña. Hasta la segunda auditoria Fable (B-01) eso salia como
+    AVISO --«la salida pide un disipador»-- con cotas inferiores impresas
+    como espesor y longitud, y el expediente cerraba igual: un aviso no
+    cuenta para el cierre. No es un incumplimiento que se corrija subiendo
+    una dimension, ni un dato que falte: es un metodo que el programa no
+    tiene, y por eso detiene la etapa como «metodo no evaluable», que SI
+    cuenta.
+
+    `proteccion_salida` sigue devolviendo el objeto entero (sus pasos y sus
+    cotas inferiores son la evidencia del motivo); quien la consume en la
+    corrida (`servicio._fase_6`) pasa por aqui.
+    """
+    if not proteccion.fuera_de_la_tabla_10_1:
+        return proteccion
+    mayor = HEC14_TABLA_10_1[-1]
+    piedras = []
+    if proteccion.apron is not None and proteccion.apron.clase is None:
+        piedras.append(f"la Ec. (10.4) de HEC-14 pide D50 = "
+                       f"{proteccion.apron.D50_requerido:.3f} m")
+    if proteccion.clase_de_la_piedra is not None             and proteccion.clase_de_la_piedra.clase is None:
+        piedras.append(f"la piedra que rige tiene d50 = "
+                       f"{proteccion.d50:.3f} m")
+    raise MetodoNoEvaluableError(
+        "proteccion de salida con enrocado (HEC-14 Tabla 10.1)",
+        procedimiento=("un disipador de energia diseñado por HEC-14, o el "
+                       "aliviadero escalonado de la Lámina Nº 04 del Manual; "
+                       "o bajar la velocidad de salida (cota de entrada o "
+                       "pendiente del conducto) hasta que la piedra quepa en "
+                       "la tabla"),
+        motivo=("; ".join(piedras) + f", y la mayor clase de la Tabla 10.1 "
+                f"(clase {mayor[0]}) es D50 = {mayor[1]:.3f} m: la tabla no "
+                "da profundidad ni longitud para esa piedra y la salida pide "
+                "un disipador, que el programa no diseña"),
+        id_punto=id_punto, rotulo=MOTIVO_METODO_NO_EVALUABLE_HEC14)
 
 
 # ---------------------------------------------------------------------------
@@ -3539,7 +3598,9 @@ def proteccion_entrada(*, resultado: ResultadoHidraulico,
         criterio_revestimiento=CRITERIO_REVESTIMIENTO_ENTRADA,
         elementos=elementos,
         requerida=None if admisible is None else admisible.supera,
-        velocidad_admisible=admisible, pasos=pasos, avisos=tuple(avisos))
+        velocidad_admisible=admisible, pasos=pasos, avisos=tuple(avisos),
+        faltan_para_el_contraste=_faltan_para_el_contraste(
+            DONDE_ENTRADA, tipo_terreno, regimen_flujo))
 
 
 # ---------------------------------------------------------------------------

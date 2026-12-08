@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **428** fichas del documento (`92` cerradas, `158` abiertas/parciales, `178` diferidas/declaradas).
+> Tabla derivada automáticamente de las **429** fichas del documento (`92` cerradas, `158` abiertas/parciales, `179` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -492,6 +492,7 @@ registro.
 | VE-EST-03 | La estabilidad del cabezal en ASD queda por debajo de GEO5: cuatro decisiones del lado seguro | diferida / declarada |
 | RHC-01 | La rasante hidráulica de la Familia C: VC3 la juzga como sobreelevación de la energía aguas arriba, con límite cero | cerrada |
 | VE-3D-01 | La franja w_w de 3.6.1.2.6 queda corta en la losa superior junto a la pared: el 3D de cáscaras da +5 a +11 % en M_u y V_u | diferida / declarada |
+| AUD2-01 | Asentamientos y portante bajo el conducto: dato del EMS, no se evalúan | diferida / declarada |
 
 ---
 
@@ -5363,10 +5364,12 @@ se corrigieron donde las auditorías las desmintieron (cada una lo dice).
   dueño); armado de cada cara traccionada con `M9.diseno_flexion_corte` y los φ del cajón
   vaciado in situ (Tabla 12.5.5-1). Sus verificaciones cuentan en el punto. El empuje
   lateral queda cerrado. Las lecturas del proyecto están en el docstring del símbolo.
-- **Abierto:** lo que lista `M8.DIFERIDO_PORTICO`. El principal: los cantos separados
-  existen en `GeometriaPortico` pero no en la geometría del programa (M2/M5/M7 forman la
-  clave con `espesor_pared_cajon`), y el pórtico no itera el canto: con 0.20 m y el
-  recubrimiento de la cota más exigente la losa de A-01 no cumple A1. Los pasos del armado
+- **Abierto:** lo que `M8.DIFERIDO_PORTICO` lista en «SIGUE FUERA» (aud2 M-02 lo
+  reescribió: el texto anterior decía «no se itera» y daba por fuera la distribución y el
+  agua exterior que el código ya calculaba). El principal: los cantos separados existen en
+  `GeometriaPortico` pero no en la geometría del programa (M2/M5/M7 forman la clave con
+  `espesor_pared_cajon`); el pórtico busca el menor canto uniforme que cierra y detiene la
+  corrida para que se declare (VE7B-11), sin adoptarlo. Los pasos del armado
   llevan los fundamentos F9.ARM_* (rótulo «Fase 9»). Decisiones pendientes de Fable (sin
   subagentes en la sesión): reutilizar para el marco `phi_relleno_trasdos` y los criterios
   de material, recubrimiento y exposición del cabezal; la altura de la Tabla 3.11.6.4-1.
@@ -6830,7 +6833,8 @@ fichas en su sitio y añadió T7C-11 a T7C-13.
   es `clase_exposicion_fisuracion_cabezal` [A] **sin valor de archivo**: declarada,
   decide y la barra propuesta la respeta; sin declarar, la propuesta respeta la Clase 1
   —la menos exigente, «an upper bound in regards to crack width» (C5.6.7)— y A6 imprime
-  las dos y sale INDICADOR «no decidida» cuando el espaciamiento solo cumple la 1. d_c es
+  las dos; si en el diseño final alguna fila solo cumple la 1, el punto se detiene con
+  `CriterioPendienteError` (`M9.exigir_clase_de_exposicion`, aud2 M-06). d_c es
   el recubrimiento real con que se arma (C5.6.7: «the actual concrete cover thickness
   should be used»); la alternativa de «2.0 in plus the bar radius» de la práctica no se
   toma. En A-01 con datos de prueba aplica solo en la pantalla de salida.
@@ -11114,3 +11118,25 @@ sigue diferida.
   (fuera de la norma, sección 6) suben el 3D otro 4 a 20 % (0.96 de la
   resistencia en D1).
 - **Dónde vive:** `src/modulos/M8_estructural.py::carga_viva_enterrada`
+
+# Parte LXVIII — Lo que la auditoría de la memoria (07/12) dejó escrito
+
+## AUD2-01 · Asentamientos y portante bajo el conducto: dato del EMS, no se evalúan
+
+- **Qué se difirió:** los asentamientos del conducto y la capacidad portante del suelo
+  bajo él. AASHTO LRFD 9a ed., 12.6.2.2.1 (pág. impresa 12-15, PDF 1653, leída): «Settlement
+  shall be determined as specified in Article 10.6.2», con tres movimientos a considerar:
+  el diferencial a lo largo del conducto, el del conducto frente al relleno y el de las
+  zapatas. 12.6.3.1 (pág. 12-19, PDF 1657) manda investigar la falla por capacidad portante
+  de las estructuras enterradas y de sus zapatas. El programa no evalúa ninguno.
+- **Por qué:** son del estudio de mecánica de suelos (EMS): piden la compresibilidad y la
+  resistencia del suelo de fundación de cada obra (10.6.2), que el programa no recibe. La
+  portante se verifica solo bajo la zapata de cada cabezal (fila E1, con `suelo_fundacion`);
+  bajo el marco el suelo entra solo como la reacción con que se analiza el pórtico (rígida,
+  envolvente o resortes con el CBR). Hasta la auditoría del 07/12 (EG-06, M-02) el alcance
+  declarado no lo decía: «asentamiento» no salía en M8, en la estabilidad del cabezal ni
+  en `ALCANCE_DECLARADO`.
+- **Qué haría falta:** el EMS por obra con el asentamiento total y diferencial y la
+  portante bajo el conducto, y una fila que los contraste con el movimiento tolerable de
+  12.6.2.1, que el proyecto tendría que fijar como [A].
+- **Dónde vive:** `src/modelos/hidraulica.py::ALCANCE_DECLARADO`

@@ -111,7 +111,8 @@ def test_C4_el_json_del_punto_lleva_la_clave_licuefaccion(declarada):
         lj = pj["licuefaccion"]
         v = p.licuefaccion
         assert lj["codigo"] == ML.CODIGO_LICUEFACCION == v.codigo
-        assert lj["estado"] == v.estado.value == EstadoDeVerificacion.CUMPLE.value
+        # --- aud2 M-04 --- licua con mitigacion no verificada: condicionado.
+        assert lj["estado"] == v.estado.value             == EstadoDeVerificacion.INDICADOR.value
         assert lj["cumple"] is True
         assert lj["valor_obtenido"] == "licua"
         assert lj["valor_admisible"] == v.valor_admisible

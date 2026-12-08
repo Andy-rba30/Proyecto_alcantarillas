@@ -124,8 +124,8 @@ from src.modulos.M9_cabezal.estabilidad_base import (
 #     peso sumergido y el agua aparte (AASHTO 3.11.3); hasta donde sube lo
 #     declara 'drenaje_trasdos' (era la desviacion que declaraba
 #     `HIPOTESIS_EMPUJE_BAJO_NF`);
-#   * los cuatro angulos dejan de detener el caso estatico: phi es del
-#     ensayo del relleno, delta sale de phi por una fraccion [C], i de la
+#   * los cuatro angulos dejan de detener el caso estatico: phi es el criterio
+#     'phi_relleno_trasdos' [A], delta sale de phi por una fraccion [C], i de la
 #     GEOMETRIA de cada cabezal y beta del muro (punto 5 del encargo);
 #   * la demanda sismica se ensambla entera: Mononobe-Okabe dentro de su
 #     dominio de validez (AASHTO 11.6.5.3) y la inercia del muro, en los dos
@@ -380,6 +380,15 @@ CAMPOS_SUELO_OBLIGATORIOS = ("cohesivo", "c_kpa", "phi_grados", "gamma_kn_m3")
 CAMPOS_SUELO_OPCIONALES = ("q_n_kpa", "q_adm_kpa")
 
 
+# --- aud2 M-05 (auditoria de la memoria, 07/12) --- LA TRAZA del suelo de
+# fundacion: el documento de donde salen sus parametros, con la forma de la
+# de 'estabilidad_global_declarada'. Obligatoria en el dato externo de un
+# PUNTO (`validar_suelo_fundacion_del_punto`); en el criterio de corredor es
+# opcional, porque su procedencia ya la lleva la sesion. Hasta aqui el origen
+# se rotulaba «del EMS» de forma fija, sin que nada lo sostuviera.
+CAMPOS_TRAZA_SUELO = ("documento", "fecha", "metodo")
+
+
 # Los codigos de las cargas del ensamble: nombres, no valores.
 C_DC_PANTALLA = "DC.pantalla"
 
@@ -473,6 +482,11 @@ def validar_suelo_fundacion(valor: Any, *, campo: str = "suelo_fundacion",
     clave desconocida -- tambien `gamma_saturado_kn_m3`, que la FASE A
     validaba sin que nadie la leyera --, un texto o un bool donde va un
     numero se rechazan: ninguno tiene valor por defecto.
+
+    --- aud2 M-05 --- La traza (`CAMPOS_TRAZA_SUELO`: `documento`, `fecha`,
+    `metodo`) se admite aqui como texto no vacio y viaja en el suelo
+    normalizado; la EXIGE la puerta del punto,
+    `validar_suelo_fundacion_del_punto`.
     """
     if not isinstance(valor, dict):
         raise DatoInvalidoError(
@@ -480,7 +494,7 @@ def validar_suelo_fundacion(valor: Any, *, campo: str = "suelo_fundacion",
             motivo="se espera un objeto con los parametros del suelo de "
                    "fundacion: " + ", ".join(CAMPOS_SUELO_OBLIGATORIOS))
     desconocidas = [k for k in valor if k not in CAMPOS_SUELO_OBLIGATORIOS
-                    + CAMPOS_SUELO_OPCIONALES]
+                    + CAMPOS_SUELO_OPCIONALES + CAMPOS_TRAZA_SUELO]
     faltan = [k for k in CAMPOS_SUELO_OBLIGATORIOS if k not in valor]
     if desconocidas or faltan:
         raise DatoInvalidoError(
@@ -489,7 +503,8 @@ def validar_suelo_fundacion(valor: Any, *, campo: str = "suelo_fundacion",
                     if desconocidas else "")
             + ("faltan: " + ", ".join(faltan) + ". " if faltan else "")
             + "Obligatorios: " + ", ".join(CAMPOS_SUELO_OBLIGATORIOS)
-            + "; opcionales: " + ", ".join(CAMPOS_SUELO_OPCIONALES))
+            + "; opcionales: " + ", ".join(CAMPOS_SUELO_OPCIONALES)
+            + "; traza del documento: " + ", ".join(CAMPOS_TRAZA_SUELO))
     if not isinstance(valor["cohesivo"], bool):
         raise DatoInvalidoError(
             f"{campo}.cohesivo", valor=valor["cohesivo"], id_punto=id_punto,
@@ -506,6 +521,16 @@ def validar_suelo_fundacion(valor: Any, *, campo: str = "suelo_fundacion",
                 f"{campo}.{k}", valor=x, id_punto=id_punto,
                 motivo="se espera un numero finito")
         limpio[k] = float(x)
+    for k in CAMPOS_TRAZA_SUELO:
+        if k not in valor:
+            continue
+        x = valor[k]
+        if not isinstance(x, str) or not x.strip():
+            raise DatoInvalidoError(
+                f"{campo}.{k}", valor=x, id_punto=id_punto,
+                motivo="se espera un texto no vacio: la traza del documento "
+                       "de donde salen los parametros del suelo")
+        limpio[k] = x.strip()
     if not limpio["c_kpa"] >= 0:
         raise DatoInvalidoError(f"{campo}.c_kpa", valor=limpio["c_kpa"],
                                 id_punto=id_punto,
@@ -536,6 +561,40 @@ def validar_suelo_fundacion(valor: Any, *, campo: str = "suelo_fundacion",
     return limpio
 
 
+def validar_suelo_fundacion_del_punto(valor: Any, *,
+                                      id_punto: Optional[str] = None) -> dict:
+    """
+    --- aud2 M-05 --- La puerta del dato externo `suelo_fundacion` de un
+    PUNTO: los parametros de `validar_suelo_fundacion` y, OBLIGATORIA, la
+    traza del documento que los sostiene (`documento`, `fecha`, `metodo`),
+    como en `estabilidad_global_declarada`. Sin ella el dato se rechaza: un
+    phi que decide el ancho de las zapatas no puede entrar sin decir de
+    donde sale. La memoria la imprime como origen (`suelo_de_fundacion`).
+    """
+    limpio = validar_suelo_fundacion(valor, campo="suelo_fundacion",
+                                     id_punto=id_punto)
+    faltan = [k for k in CAMPOS_TRAZA_SUELO if k not in limpio]
+    if faltan:
+        raise DatoInvalidoError(
+            "suelo_fundacion", valor=sorted(limpio), id_punto=id_punto,
+            motivo="faltan " + ", ".join(faltan) + ": el suelo de fundacion "
+                   "de un punto lleva la traza del documento de donde salen "
+                   "sus parametros (" + ", ".join(CAMPOS_TRAZA_SUELO) + "), "
+                   "como 'estabilidad_global_declarada'")
+    return limpio
+
+
+def traza_del_suelo(suelo: dict) -> str:
+    """
+    --- aud2 M-05 --- «documento» (fecha), metodo: la traza del suelo de
+    fundacion como se imprime; vacia si el suelo no la trae.
+    """
+    if not all(suelo.get(k) for k in CAMPOS_TRAZA_SUELO):
+        return ""
+    return (f"«{suelo['documento']}» ({suelo['fecha']}), metodo "
+            f"{suelo['metodo']}")
+
+
 def suelo_de_fundacion(suelo_del_punto: Optional[dict] = None, *,
                        id_punto: Optional[str] = None) -> Tuple[dict, str]:
     """
@@ -543,14 +602,25 @@ def suelo_de_fundacion(suelo_del_punto: Optional[dict] = None, *,
     del PUNTO (`suelo_fundacion` de `--datos-externos`, ya validados) si
     vienen, y si no los del corredor, el criterio 'c_phi_fundacion', que se
     detiene con `CriterioPendienteError` mientras el EMS no los de.
+
+    --- aud2 M-05 --- El origen ya no dice «del EMS» de forma fija: el del
+    punto imprime su traza (`traza_del_suelo`), y el de corredor la
+    procedencia del criterio (`declaracion.origen_del_criterio`) y su traza
+    si la trae.
     """
     if suelo_del_punto is not None:
-        return dict(suelo_del_punto), ("dato externo del punto "
-                                       "(`suelo_fundacion`), del EMS")
+        traza = traza_del_suelo(suelo_del_punto)
+        return dict(suelo_del_punto), (
+            "dato externo del punto (`suelo_fundacion`)"
+            + (f": {traza}" if traza else ", sin documento declarado"))
     declarado = ca.valor(CRITERIO_SUELO_FUNDACION)   # CriterioPendienteError
     suelo = validar_suelo_fundacion(declarado, campo=CRITERIO_SUELO_FUNDACION,
                                     id_punto=id_punto)
-    origen = f"criterio de corredor '{CRITERIO_SUELO_FUNDACION}', del EMS"
+    from src.declaracion import origen_del_criterio   # perezoso: M9 no la importa en cabecera
+    traza = traza_del_suelo(suelo)
+    origen = (f"criterio de corredor '{CRITERIO_SUELO_FUNDACION}' "
+              + origen_del_criterio(CRITERIO_SUELO_FUNDACION)
+              + (f"; {traza}" if traza else ""))
     # --- VE-5 (ficha T7B-04) --- 'capacidad_portante_adm' [S] ya no es un
     # criterio sin consumidor: es la presion ADMISIBLE de corredor, la misma
     # magnitud que el campo `q_adm_kpa` del suelo de corredor, y entra cuando
@@ -1351,7 +1421,7 @@ def angulos_del_empuje(entorno: EntornoDelCabezal, relleno: dict) -> dict:
     """
     Los cuatro angulos del empuje de UN cabezal (punto 5 del encargo):
 
-        phi    del ensayo del relleno ('phi_relleno_trasdos'; sin el se
+        phi    el criterio [A] 'phi_relleno_trasdos' (sin valor se
                detiene con `CriterioPendienteError`)
         delta  el declarado en 'friccion_muro_suelo_delta', o la fraccion de
                phi de 'fraccion_delta_sobre_phi_trasdos' [C] (0.67)

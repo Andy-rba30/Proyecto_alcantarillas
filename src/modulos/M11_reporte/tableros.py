@@ -192,6 +192,237 @@ def decision_embocadura(tableros: Sequence[Tablero]) -> Optional[str]:
 
 
 # ===========================================================================
+# --- aud2 M-09 --- Los tableros conciliados con la corrida
+# ===========================================================================
+# La seccion 4 de la memoria imprimia los Tableros 1 a 3 tal como los
+# publica la hoja de ruta («2.1 ... Abierta», «3.1 ... Maxima») bajo la frase
+# «Lo de aqui abajo no esta resuelto», en una memoria cerrada cuya corrida
+# ya habia resuelto parte de esas filas (la M_w de la 2.2 declarada, el TW
+# de todas las obras por `cota_TW`). La hoja no se toca: es la fuente
+# normativa y sus tableros son su lista de trabajo. Lo que se añade es una
+# columna por fila con lo que ESTA corrida dice de ella, leido del informe y
+# de su contexto, y la regla del titular: una fila que sigue abierta con
+# criticidad maxima es una condicion del cierre (B-01).
+ESTADO_FILA_CERRADA = "cerrada en la hoja de ruta"
+ESTADO_FILA_RESUELTA = "resuelta en esta corrida"
+ESTADO_FILA_NO_GOBIERNA = "no gobierna ninguna obra de esta corrida"
+ESTADO_FILA_ABIERTA = "abierta"
+COLUMNA_CRITICIDAD = "criticidad"
+COLUMNA_FUENTE = "fuente"
+CRITICIDAD_MAXIMA = "maxima"
+# Una celda que empieza asi dice que la hoja ya cerro la fila (Tablero 1:
+# «VERIFICADO...»; Tablero 2: «Cerrada: ...»).
+_PREFIJOS_DE_CERRADA = ("cerrad", "verificado")
+_RE_ANIO = re.compile(r"\b(?:19|20)\d\d\b")
+
+
+# Las vocales con tilde de las celdas de la hoja, sin `unicodedata` (M11 no
+# lo importa: PC-21, `tests/test_ext10_multiobra.py`).
+_SIN_TILDES = str.maketrans("áéíóúüÁÉÍÓÚÜ", "aeiouuAEIOUU")
+
+
+def _normal(texto: str) -> str:
+    """Minusculas y sin tildes, para comparar celdas de la hoja."""
+    return _md_texto(texto).translate(_SIN_TILDES).lower().strip()
+
+
+@dataclass(frozen=True)
+class FilaConciliada:
+    """Una fila de un tablero de la hoja, con lo que esta corrida dice de ella."""
+
+    tablero: str
+    item: str
+    que: str
+    estado: str                      # uno de los ESTADO_FILA_*
+    como: str                        # la evidencia de la corrida, o "" si no hay
+    criticidad_maxima: bool
+    fuente: str = ""                 # la columna «Fuente» del tablero, si la hay
+
+    @property
+    def abierta(self) -> bool:
+        return self.estado == ESTADO_FILA_ABIERTA
+
+
+def _contexto(informe: Any) -> Any:
+    from src.modelos import ContextoCorrida
+    return ContextoCorrida.de(informe)
+
+
+def _por_criterio(clave: str):
+    """La fila la resuelve el criterio `clave` si la corrida lo uso con valor."""
+    def conciliar(informe: Any, celdas: Tuple[str, ...]):
+        contexto = _contexto(informe)
+        if clave not in contexto.criterios_usados:
+            return None
+        valor = contexto.valores_efectivos.get(clave)
+        if valor is None:
+            return None
+        origen = ("declarado para esta corrida"
+                  if contexto.declarado_en_caliente(clave)
+                  else "del archivo de criterios")
+        return (ESTADO_FILA_RESUELTA,
+                f"'{clave}' = {valor} ({origen}), usado por la corrida")
+    return conciliar
+
+
+def _sin_material(tipo_valor: str, nombre: str):
+    """La fila solo importa si alguna obra ADOPTO el material."""
+    def conciliar(informe: Any, celdas: Tuple[str, ...]):
+        adoptados = [p for p in informe.puntos if p.dimensionado]
+        if not adoptados or len(adoptados) != len(informe.puntos):
+            return None
+        if any(p.resultado.material.tipo.value == tipo_valor
+               for p in adoptados):
+            return None
+        return (ESTADO_FILA_NO_GOBIERNA,
+                f"ninguna de las {len(adoptados)} obras adopto {nombre}: la "
+                "fila sigue abierta en la hoja, pero no decide ningun "
+                "conducto de esta corrida")
+    return conciliar
+
+
+def _tw_y_familia_c(informe: Any, celdas: Tuple[str, ...]):
+    """3.1: el TW de todas las obras y la Familia C completa."""
+    from src.modelos import Familia, SECCION_RECEPTOR_MEDIDA, ViaDelTW
+    puntos = list(informe.puntos)
+    if not puntos or not all(p.dimensionado for p in puntos):
+        return None
+    determinadas = (ViaDelTW.DECLARADO, ViaDelTW.COTA_TW)
+    cuenta: Dict[str, int] = {}
+    for p in puntos:
+        tw = p.tw_sec13
+        if tw is None:
+            return None
+        medido = (tw.via is ViaDelTW.MANNING_RECEPTOR
+                  and tw.origen_seccion == SECCION_RECEPTOR_MEDIDA)
+        if tw.via not in determinadas and not medido:
+            return None
+        cuenta[tw.via.value] = cuenta.get(tw.via.value, 0) + 1
+    de_c = sum(1 for p in puntos if p.punto.familia is Familia.C)
+    vias = "; ".join(f"{n} por {via}" for via, n in cuenta.items())
+    familia_c = (f"las {de_c} obras de la Familia C estan dimensionadas"
+                 if de_c else "la corrida no tiene obras de la Familia C")
+    return (ESTADO_FILA_RESUELTA,
+            f"el TW de las {len(puntos)} obras sale de datos del proyecto "
+            f"({vias}), ninguno de escenarios acotados ni del criterio "
+            f"'TW_receptor'; {familia_c}")
+
+
+def _serie_con_los_anios_fen(informe: Any, celdas: Tuple[str, ...]):
+    """
+    3.2: si la serie de la estacion contiene los años que la fila nombra.
+    Los años se leen de la propia fila (no se transcriben aqui). Contestada
+    por la corrida; queda RESUELTA solo si estan todos y si el caudal de
+    TODAS las obras lo calculo el programa con esa serie.
+    """
+    from src.modelos import ORIGEN_CAUDAL_CALCULADO
+    anios = sorted({int(a) for a in _RE_ANIO.findall(" ".join(celdas))})
+    hidrologia = getattr(informe, "hidrologia", None)
+    if not anios or hidrologia is None or not hidrologia.estaciones:
+        return None
+    calculados = [p for p in informe.puntos if p.caudal is not None
+                  and p.caudal.origen == ORIGEN_CAUDAL_CALCULADO]
+    if len(calculados) != len(informe.puntos):
+        return None
+    partes, faltan = [], []
+    for nombre, serie in hidrologia.estaciones.items():
+        presentes = {r.anio for r in serie.registros}
+        fen = set(serie.anios_fen)
+        estado = []
+        for a in anios:
+            if a in presentes:
+                estado.append(f"{a} esta" + (" (FEN)" if a in fen else ""))
+            else:
+                estado.append(f"{a} NO esta")
+                faltan.append(a)
+        partes.append(f"estacion {nombre}, {len(presentes)} años "
+                      f"({min(presentes)}-{max(presentes)}): "
+                      + ", ".join(estado))
+    tratamientos = sorted({str(p.caudal.tratamiento_fen)
+                           for p in calculados})
+    texto = ("contestada por la serie que declara la corrida: "
+             + "; ".join(partes) + f". El caudal de las {len(calculados)} "
+             "obras se calculo con esa serie y 'homogeneidad_serie_fen' = "
+             + ", ".join(tratamientos))
+    if faltan:
+        return (ESTADO_FILA_ABIERTA,
+                texto + ". Falta en la serie " + ", ".join(
+                    str(a) for a in sorted(set(faltan)))
+                + ": el caudal de diseño queda condicionado a ella")
+    return ESTADO_FILA_RESUELTA, texto
+
+
+# Que dato de la corrida concilia cada fila. Las que no estan aqui (y no
+# cerro la hoja) quedan abiertas tal como la hoja las publica.
+CONCILIADORES = {
+    "2.1": _sin_material("hdpe", "HDPE"),
+    "3.1": _tw_y_familia_c,
+    "3.2": _serie_con_los_anios_fen,
+    "3.5": _sin_material("tmc", "TMC"),
+    # Las que resuelve un criterio: la lista es de `responsable` (ver alli
+    # por que no se escriben las claves en M11).
+    **{item: _por_criterio(clave) for item, clave
+       in _responsable.CRITERIO_QUE_RESUELVE_LA_FILA.items()},
+}
+
+
+def conciliar_tableros(tableros: Sequence[Tablero],
+                       informe: Any) -> Tuple[FilaConciliada, ...]:
+    """
+    --- aud2 M-09 --- Cada fila de los tableros con lo que esta corrida dice
+    de ella: cerrada por la hoja, resuelta por la corrida, sin obra que la
+    necesite, o abierta. La criticidad se lee de la columna «Criticidad»
+    cuando el tablero la tiene.
+    """
+    salida: List[FilaConciliada] = []
+    for tablero in tableros:
+        encabezados = [_normal(c) for c in tablero.encabezados]
+        col_crit = (encabezados.index(COLUMNA_CRITICIDAD)
+                    if COLUMNA_CRITICIDAD in encabezados else None)
+        col_fuente = (encabezados.index(COLUMNA_FUENTE)
+                      if COLUMNA_FUENTE in encabezados else None)
+        for fila in tablero.filas:
+            if not fila:
+                continue
+            item = _md_texto(fila[0])
+            que = _md_texto(fila[1]) if len(fila) > 1 else ""
+            maxima = (col_crit is not None and col_crit < len(fila)
+                      and _normal(fila[col_crit]) == CRITICIDAD_MAXIMA)
+            if any(_normal(c).startswith(_PREFIJOS_DE_CERRADA)
+                   for c in fila[1:]):
+                estado, como = ESTADO_FILA_CERRADA, ""
+            else:
+                conciliador = CONCILIADORES.get(item)
+                resultado = (None if conciliador is None
+                             else conciliador(informe, tuple(fila)))
+                estado, como = (resultado if resultado is not None
+                                else (ESTADO_FILA_ABIERTA, ""))
+            fuente = (_md_texto(fila[col_fuente])
+                      if col_fuente is not None and col_fuente < len(fila)
+                      else "")
+            salida.append(FilaConciliada(tablero.numero, item, que, estado,
+                                         como, maxima, fuente))
+    return tuple(salida)
+
+
+def filas_abiertas_de_criticidad_maxima(informe: Any,
+                                        ruta: Optional[Path] = None
+                                        ) -> Tuple[FilaConciliada, ...]:
+    """
+    --- aud2 M-09 --- Las filas de los tableros que siguen abiertas con
+    criticidad maxima en esta corrida: las que el titular cuenta como
+    condicion del cierre. Solo a expediente: a nivel de perfil los tableros
+    no son la lista de trabajo (`bloque_pendientes`).
+    """
+    from src.modelos import ALCANCE_EXPEDIENTE
+    if informe.alcance != ALCANCE_EXPEDIENTE:
+        return ()
+    return tuple(f for f in conciliar_tableros(tableros_pendientes(ruta),
+                                               informe)
+                 if f.abierta and f.criticidad_maxima)
+
+
+# ===========================================================================
 # Criterios pendientes que bloquearon una etapa
 # ===========================================================================
 

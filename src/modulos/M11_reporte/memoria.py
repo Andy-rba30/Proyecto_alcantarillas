@@ -38,6 +38,7 @@ from src.modulos.M11_reporte.trazabilidad import (
     trazabilidad,
 )
 from src.modulos.M11_reporte.tableros import (
+    conciliar_tableros,
     criterios_bloqueantes,
     tableros_pendientes,
 )
@@ -134,7 +135,7 @@ def bloque_alcance(informe: Any) -> str:
 
     encabezado = _fila([_td("<b>Alcance declarado de la corrida</b>"),
                         _td(f"<code>{alcance}</code>")])
-    conteo = _fila([_td("<b>Etapas diferidas al expediente</b>"),
+    conteo = _fila([_td("<b>Etapas diferidas por alcance</b>"),
                     _td(str(len(diferidos)), "num")])
     tabla = ('<table class="compacta">' + encabezado + conteo + "</table>")
     # --- T-10 --- lo que el EXPEDIENTE no hace por decision del dueño: la
@@ -149,11 +150,18 @@ def bloque_alcance(informe: Any) -> str:
               + "</ul></div>")
 
     if not diferidos:
-        return tabla + (
-            '<div class="nota"><p>Ninguna etapa quedo diferida por alcance: '
-            "esta corrida ejecuto el pipeline completo, y el estado del "
-            "expediente que declara el bloque 0 se lee sin reservas de "
-            "alcance.</p></div>")
+        # --- aud2 B-01 --- «sin reservas de alcance» solo con CERO
+        # condiciones del cierre: con verificaciones no evaluadas por falta
+        # de un dato, la frase era falsa (58 E4/E5, 29 socavaciones y 58
+        # contrastes de velocidad en la corrida de comprobacion).
+        condiciones = informe.condiciones_del_cierre()
+        if not condiciones:
+            return tabla + (
+                '<div class="nota"><p>Ninguna etapa quedo diferida por '
+                "alcance: esta corrida ejecuto el pipeline completo, y el "
+                "estado del expediente que declara el bloque 0 se lee sin "
+                "reservas de alcance.</p></div>")
+        return tabla + bloque_condiciones(informe)
 
     filas = [_fila(["<th>Punto</th>", "<th>Fase</th>", "<th>Etapa diferida</th>",
                     "<th>Fundamento</th>"])]
@@ -170,6 +178,32 @@ def bloque_alcance(informe: Any) -> str:
                             _td(fundamento)]))
 
     return tabla + '<table class="ancha">' + "".join(filas) + "</table>"
+
+
+def bloque_condiciones(informe: Any) -> str:
+    """
+    --- aud2 B-01 --- Las condiciones del cierre de la corrida: las
+    verificaciones que NO se evaluaron por falta de un dato, cada una con el
+    dato que la levanta. Es lo que el «cerrado» del bloque 0 no dice, y por
+    eso va en el bloque de alcance, donde antes se afirmaba «sin reservas».
+    """
+    condiciones = informe.condiciones_del_cierre()
+    n = len(condiciones)
+    filas = [_fila(["<th>Punto</th>", "<th>Que no se evaluo</th>",
+                    "<th>Dato que lo levanta</th>"])]
+    for c in condiciones:
+        filas.append(_fila([
+            _td(_esc(c.punto) if c.punto is not None else "<i>proyecto</i>"),
+            _td(_esc(c.que)), _td(_esc(c.dato))]))
+    return (
+        '<div class="aviso"><p>Ninguna etapa quedo diferida por alcance: '
+        "esta corrida ejecuto el pipeline completo. Pero el estado del "
+        f"expediente que declara el bloque 0 se lee <b>con {n} "
+        f"condicion{'es' if n != 1 else ''}</b>: verificaciones que el "
+        "programa no evaluo porque falta un dato que no puede deducir. No "
+        "son bloqueos ni incumplimientos, y no son un cumplimiento: cada "
+        "una queda abierta hasta que su dato se declare.</p></div>"
+        '<table class="ancha">' + "".join(filas) + "</table>")
 
 
 def cargar_plantilla(ruta: Optional[Path] = None) -> PlantillaHTML:
@@ -248,6 +282,11 @@ def _resumen_expediente(informe: Any) -> str:
                _td(str(r.bloqueadas), "num")]),
         _fila([_td("<b>Diferidas por alcance</b> (no cuentan para el cierre)"),
                _td(str(r.diferidas), "num")]),
+        # --- aud2 B-01 ---
+        _fila([_td("<b>Condiciones del cierre</b> (verificaciones no "
+                   "evaluadas por falta de un dato; el detalle esta en el "
+                   "bloque de alcance)"),
+               _td(str(r.condiciones), "num")]),
     ]
     return '<table class="compacta">' + "".join(filas) + "</table>"
 
@@ -259,9 +298,14 @@ def estado_del_expediente(informe: Any, donde_el_detalle: str) -> str:
     `Informe.cerrado` y nada mas; cada vista dice donde esta el detalle.
     """
     if informe.cerrado:
+        # --- aud2 B-01 --- con condiciones, el titular las cuenta y las
+        # nombra (`Informe.titular_del_cierre`, la misma frase de la CLI).
+        titular = informe.titular_del_cierre()
+        condiciones = ("" if titular == "si" else
+                       f"; {_esc(titular[len('si, '):])}")
         return ('<span class="cumple">cerrado</span> &mdash; todos los puntos '
                 "dimensionados, sin etapas bloqueadas y sin verificaciones "
-                "incumplidas")
+                "incumplidas" + condiciones)
     return ('<span class="incumple">NO cierra</span> &mdash; hay etapas '
             "bloqueadas, puntos sin dimensionar o verificaciones "
             f"incumplidas; el detalle esta en {donde_el_detalle}")
@@ -384,8 +428,9 @@ def memoria_html_por_partes(
         "bloque_datos_sitio": bloque_datos_sitio(contexto, solo_usados=True,
                                                  proyecto=proyecto),
         "bloque_criterios": bloque_criterios(contexto, solo_usados=True),
-        "bloque_pendientes": bloque_pendientes(tableros, bloqueantes, contexto,
-                                              alcance=informe.alcance),
+        "bloque_pendientes": bloque_pendientes(
+            tableros, bloqueantes, contexto, alcance=informe.alcance,
+            conciliadas=conciliar_tableros(tableros, informe)),
         "bloque_alcance": bloque_alcance(informe),
         "bloque_acotaciones": bloque_acotaciones(contexto,
                                                 alcance=informe.alcance),

@@ -241,7 +241,7 @@ def test_la_cli_escribe_las_dos_vistas_de_una_corrida(tmp_path):
     assert "<code>completa.html</code>" in texto_r
     utc = re.search(r"corrida UTC: ([^)]+)\)", texto_c).group(1).strip()
     assert f"corrida UTC: {utc}" in texto_r
-    for etiqueta in ("SHA-1 del CSV de entrada", "SHA-1 de criterios_adoptados.py"):
+    for etiqueta in ("SHA-1 del CSV de entrada", "Huella del catálogo de criterios (SHA-1)"):
         patron = re.escape(etiqueta) + r'</th>\s*<td class="mono">([0-9a-f]{40})'
         assert re.search(patron, texto_c).group(1) == re.search(patron, texto_r).group(1)
     assert not (_numeros(texto_r) - _numeros(texto_c))
@@ -784,14 +784,24 @@ def test_la_suite_del_entregable_pasa_sobre_una_exportacion(tmp_path):
     arbol = _exportacion_emulada(tmp_path / "exportado")
     assert not (arbol / "proceso").exists() and not (arbol / ".git").exists()
     assert (arbol / "tests" / "test_t12_entregable.py").is_file()
+    # La exportacion se corre como un pytest suelto, no como un worker de
+    # xdist: sin las variables PYTEST_XDIST_* que este proceso hereda cuando
+    # la suite corre con -n, el conftest de la exportacion deseleccionaba el
+    # arnes de mutacion (`aislado` desde aud2 m-16) y su motivo de salto no
+    # salia.
+    import os
+    entorno = {k: v for k, v in os.environ.items()
+               if not k.startswith("PYTEST_XDIST")}
     recogida = subprocess.run(
         [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p",
-         "no:cacheprovider"], cwd=arbol, capture_output=True, text=True, encoding="utf-8")
+         "no:cacheprovider"], cwd=arbol, capture_output=True, text=True,
+        encoding="utf-8", env=entorno)
     assert recogida.returncode == 0, recogida.stdout[-2000:]
     corrida = subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
          "--no-header", "-rs", *EN_LA_EXPORTACION],
-        cwd=arbol, capture_output=True, text=True, encoding="utf-8")
+        cwd=arbol, capture_output=True, text=True, encoding="utf-8",
+        env=entorno)
     assert corrida.returncode == 0, corrida.stdout[-3000:]
     assert "failed" not in corrida.stdout.splitlines()[-1]
     for motivo in ("sin .git (una exportacion del entregable)",

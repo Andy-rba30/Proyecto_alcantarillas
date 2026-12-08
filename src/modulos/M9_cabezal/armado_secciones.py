@@ -506,6 +506,12 @@ def fisuracion_aashto(*, M_s: float, As: float, d: float, espesor: float,
             "d_c": d_c, "s_max": s_max}
 
 
+# --- aud2 M-06 --- El rotulo de la fila A6 sin clase declarada: el que
+# `exigir_clase_de_exposicion` busca para detener el punto cuando las dos
+# clases dan veredictos distintos.
+APLICACION_CLASE_NO_DECIDIDA = "clase de exposicion NO DECIDIDA"
+
+
 def clase_de_exposicion() -> Optional[str]:
     """
     La clase de exposicion de AASHTO 5.6.7 que el Propietario declaro
@@ -539,6 +545,13 @@ def _fila_de_fisuracion(*, fis: dict, s_prop: float, clase: Optional[str],
                   INDICADOR «no decidida» si solo cumple la Clase 1; NO
                   CUMPLE si no cumple ni la 1, que es la que cualquier
                   clase pide.
+
+    --- aud2 M-06 --- La fila «no decidida» sigue siendo INDICADOR aqui,
+    porque esta funcion corre tambien dentro de las busquedas (el peralte,
+    el canto del portico) y una excepcion las cortaria a mitad. La que
+    detiene el punto es `exigir_clase_de_exposicion`, que el servicio llama
+    con el diseño final: una fila que la clase decidiria y una clase sin
+    valor es un `CriterioPendienteError`, no un indicador.
     """
     mag = lambda s, v, u, p, c=CIFRAS_MAGNITUD: Magnitud(s, v, u, p, cifras=c)  # noqa: E731
     s1 = fis["s_max"].get(CLASE_EXPOSICION_1)
@@ -624,7 +637,7 @@ def _fila_de_fisuracion(*, fis: dict, s_prop: float, clase: Optional[str],
                            "Propietario (se imprime la de la Clase 2, la "
                            "mas exigente)",
         admisible=s2 if s2 is not None else 0.0, unidad="m",
-        aplicacion=(f"clase de exposicion NO DECIDIDA "
+        aplicacion=(f"{APLICACION_CLASE_NO_DECIDIDA} "
                     f"('{CRITERIO_CLASE_EXPOSICION}' sin valor: la declara "
                     "el Propietario)"),
         cumple=cumple_2, margen=(s2 if s2 is not None else 0.0) - s_prop,
@@ -640,6 +653,49 @@ def _fila_de_fisuracion(*, fis: dict, s_prop: float, clase: Optional[str],
             + ("la tension del acero en servicio supera 0.60·f_y"
                if not fss_ok else "reducir el espaciamiento o el "
                "recubrimiento")), **comunes)
+
+
+def filas_de_fisuracion_no_decididas(verificaciones) -> Tuple[str, ...]:
+    """
+    --- aud2 M-06 --- Los codigos de las filas A6 «no decidida» (sin clase
+    de exposicion, cumple con la Clase 1 y no con la Clase 2) entre
+    `verificaciones`.
+    """
+    return tuple(
+        v.codigo for v in verificaciones
+        if v.paso is not None and v.paso.umbral is not None
+        and (v.paso.umbral.aplicacion or "").startswith(
+            APLICACION_CLASE_NO_DECIDIDA)
+        and v.paso.veredicto.tipo is TipoDeVeredicto.INDICADOR)
+
+
+def exigir_clase_de_exposicion(verificaciones,
+                               id_punto: Optional[str] = None) -> None:
+    """
+    --- aud2 M-06 (auditoria de la memoria, 07/12; regla «Vacios» del
+    repositorio) --- Si alguna fila A6 queda «no decidida» --las dos clases
+    de exposicion de AASHTO 5.6.7 dan veredictos distintos-- y
+    'clase_exposicion_fisuracion_cabezal' no tiene valor, el punto se
+    detiene con `CriterioPendienteError` sobre ese criterio, nombrando las
+    filas. Hasta aqui salia como INDICADOR con un [A] sin valor: un
+    veredicto que el programa no puede dar se daba por informado. Con la
+    clase declarada, o sin filas en desacuerdo, no hace nada.
+    """
+    # Las filas PRIMERO: el criterio solo se lee si hay filas en desacuerdo.
+    # Leerlo siempre registraba su uso tambien a perfil, donde el armado de
+    # M9 esta diferido y no hay fila A6 (`tests/test_nivel_medido.py`).
+    filas = filas_de_fisuracion_no_decididas(verificaciones)
+    if not filas or clase_de_exposicion() is not None:
+        return
+    raise CriterioPendienteError(
+        CRITERIO_CLASE_EXPOSICION,
+        concepto=(f"clase de exposicion de AASHTO 5.6.7 para la fisuracion: "
+                  f"{len(filas)} fila(s) A6" + (f" de {id_punto}"
+                                                if id_punto else "")
+                  + " cumplen con la Clase 1 y no con la Clase 2 ("
+                  + ", ".join(filas) + ")"),
+        fuente=("la declara el Propietario (AASHTO LRFD 5.6.7: Clase 1 o "
+                "Clase 2); con ella la fila decide"))
 
 
 def simplificado_permitido(*, es_zapata: bool, espesor: float,

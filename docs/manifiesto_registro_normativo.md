@@ -235,6 +235,7 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.5.10.3.2#ESPACIAMIENTO` | 5.10.3.2 | «Maximum Spacing of Reinforcing Bars» | pág. impresa **5-172** · PDF 531 | exigencia | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.5.10.6#ESPACIAMIENTO` | 5.10.6 | «Shrinkage and Temperature Reinforcement» | pág. impresa **5-175** · PDF 534 | exigencia | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.5.10.6#TEMPERATURA` | 5.10.6 | «Shrinkage and Temperature Reinforcement» | pág. impresa **5-174** · PDF 533 | exigencia | 2026-11-13 · ambos |
+| `AASHTO_LRFD_9.5.12.2.1#CORTANTE` | 5.12.2.1 | «5.12.2.1—Cast-in-Place Solid Slab Superstructures» | pág. impresa **5-205** · PDF 564 | permiso | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.5.12.7.3` | 5.12.7.3 | «5.12.7.3—Design for Shear in Slabs of Box Culverts» | pág. impresa **5-248** · PDF 607 | exigencia | 2026-11-20 · texto |
 | `AASHTO_LRFD_9.5.12.7.3#SOMERO` | 5.12.7.3 | «5.12.7.3—Design for Shear in Slabs of Box Culverts» | pág. impresa **5-249** · PDF 608 | exigencia | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.5.12.8.4#CARA` | 5.12.8.4 | «Moment in Footings» | pág. impresa **5-250** · PDF 609 | exigencia | 2026-11-13 · texto |
@@ -300,7 +301,6 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.C3.6.1.2.6b` | C3.6.1.2.6b | «C3.6.1.2.6b» | pág. impresa **3-27** · PDF 81 | definicion | 2026-11-12 · texto |
 | `AASHTO_LRFD_9.C4.6.2.10.2#E_SPAN` | C4.6.2.10.2 | «C4.6.2.10.2» | pág. impresa **4-65** · PDF 316 | permiso | 2026-11-20 · texto |
 | `AASHTO_LRFD_9.C4.6.2.3#PRESENCIA` | C4.6.2.3 | «C4.6.2.3» | pág. impresa **4-48** · PDF 299 | definicion | 2026-12-06 · texto |
-| `AASHTO_LRFD_9.C5.12.2.1#CORTANTE` | C5.12.2.1 | «C5.12.2.1» | pág. impresa **5-205** · PDF 564 | permiso | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.C5.12.8.6.1#CARTELA` | C5.12.8.6.1 | «Critical Sections for Shear» | pág. impresa **5-251** · PDF 610 | permiso | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.C5.12.8.6.1#TALON` | C5.12.8.6.1 | «Critical Sections for Shear» | pág. impresa **5-251** · PDF 610 | definicion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.C5.4.2.4#EC` | C5.4.2.4 | «Modulus of Elasticity» | pág. impresa **5-20** · PDF 379 | permiso | 2026-11-13 · ambos |
@@ -549,9 +549,11 @@ línea que se pueda romper.
 
 > **`AASHTO_LRFD_9.5.10.6#TEMPERATURA`** — Ec. 5.10.6-1, leida por imagen: A_s >= 1.30·b·h / [2·(b + h)·f_y], con el tope 0.11 <= A_s <= 0.60 (ec. 5.10.6-2), en in2/ft por cara y por direccion; b es el menor ancho de la seccion y h su menor espesor (in), f_y en ksi. El comentario explica el 1.30: es 0.0018·60 ksi·12 in/ft, y la ecuacion reparte 0.0018·b·h en el perimetro. En SI: `constantes_normativas.TEMPERATURA_COEFICIENTE_AASHTO_SI`.
 
+> **`AASHTO_LRFD_9.5.12.2.1#CORTANTE`** — Cuerpo de 5.12.2.1 (Cast-in-Place Solid Slab Superstructures), no su comentario. La losa de aproximacion es una losa maciza vaciada en sitio, armada en la direccion del trafico y calculada por momento con las franjas de 4.6.2.3: el permiso la alcanza. Tomarlo es la eleccion 'cortante_losa_aproximacion' [A]; con «verificar_5_7» el cortante de 5.7 decide.
+
 > **`AASHTO_LRFD_9.5.12.7.3`** — Para las losas con 2.0 ft o mas de relleno la Eq. 5.12.7.3-1 «may» dar un V_c mayor: es un PERMISO que el proyecto no toma. El cortante del portico se verifica con 5.7 (el procedimiento del armado del cabezal, simplificado de 5.7.3.4.1 o general de 5.7.3.4.2), que es lo que el articulo deja en pie.
 
-> **`AASHTO_LRFD_9.5.12.7.3#SOMERO`** — La viga de borde es la franja del borde de la losa superior del marco con menos de 2.0 ft: su cortante es el de 5.7 (el del armado, `M9.diseno_flexion_corte`), sin la Eq. 5.12.7.3-1 ni el permiso de C5.12.2.1, que es de las losas de 4.6.2.3. La accion en dos direcciones de 5.12.8.6 bajo la rueda no se verifica (limite declarado de M8b, como en el portico).
+> **`AASHTO_LRFD_9.5.12.7.3#SOMERO`** — La viga de borde es la franja del borde de la losa superior del marco con menos de 2.0 ft: su cortante es el de 5.7 (el del armado, `M9.diseno_flexion_corte`), sin la Eq. 5.12.7.3-1 ni el permiso de 5.12.2.1, que es de las losas de 4.6.2.3. La accion en dos direcciones de 5.12.8.6 bajo la rueda no se verifica (limite declarado de M8b, como en el portico).
 
 > **`AASHTO_LRFD_9.5.12.8.4#CARA`** — Es la seccion en que T-7b entrega el momento de la punta y del talon: la cara de la pantalla. El 5.12.8.2 manda que la zapata que soporta un muro «shall be assumed to act as a cantilever».
 
@@ -672,8 +674,6 @@ línea que se pueda romper.
 > **`AASHTO_LRFD_9.C4.6.2.10.2#E_SPAN`** — Comentario. Es una de las dos lecturas que el criterio [A] 'carga_viva_tubo_concreto_somero' ofrece para el tubo de concreto somero: despreciar el aumento LLDF H deja el largo del area cargada en L_T, el del neumatico (la cota superior de la carga sobre el tubo); tomarlo, en L_T + LLDF (1.0 ft).
 
 > **`AASHTO_LRFD_9.C4.6.2.3#PRESENCIA`** — Por eso la franja interior de la losa de aproximacion NO multiplica por m: la presencia multiple ya esta en E. El borde, que lleva una linea de ruedas en su propio ancho, si la lleva.
-
-> **`AASHTO_LRFD_9.C5.12.2.1#CORTANTE`** — Comentario de 5.12.2.1 (Cast-in-Place Solid Slab Superstructures). La losa de aproximacion es una losa maciza vaciada en sitio, armada en la direccion del trafico y calculada por momento con las franjas de 4.6.2.3: el permiso la alcanza. Tomarlo es la eleccion 'cortante_losa_aproximacion' [A]; con «verificar_5_7» el cortante de 5.7 decide.
 
 > **`AASHTO_LRFD_9.C5.12.8.6.1#CARTELA`** — Es el comentario de las zapatas (5.12.8.6.1); el portico lo toma por analogia [N->] para la cartela a 45 grados (subida 1:1) de las esquinas del marco, como el ejemplo de MnDOT, LRFD Bridge Design Manual §12.5, que verifica el cortante a d_v pasada la cartela. El programa toma d_v = 0.72 h, la cota inferior de 5.7.2.8: la seccion queda mas cerca de la cartela que la real, con mas cortante (lado seguro, declarado).
 
@@ -1518,22 +1518,22 @@ línea que se pueda romper.
 
 | id de la cita | Numeral | Título literal del numeral | Página | Carácter | Verificada |
 |---|---|---|---|---|---|
-| `HEC11.4.2#T2` | 4.2, Table 2 | «4.2 Rock Gradation» | pág. impresa **s/n** · PDF 47 | recomendacion | **NO verificada** |
-| `HEC11.4.3#300_MM` | 4.3 | «4.3 Layer Thickness» | pág. impresa **s/n** · PDF 48 | recomendacion | **NO verificada** |
-| `HEC11.4.3#BAJO_AGUA` | 4.3 | «4.3 Layer Thickness» | pág. impresa **s/n** · PDF 48 | recomendacion | **NO verificada** |
-| `HEC11.4.3#D100` | 4.3 | «4.3 Layer Thickness» | pág. impresa **s/n** · PDF 48 | recomendacion | **NO verificada** |
-| `HEC11.4.4#CUANDO` | 4.4 | «4.4 Filter Design» | pág. impresa **s/n** · PDF 49 | recomendacion | **NO verificada** |
-| `HEC11.4.4#FUNCION` | 4.4 | «4.4 Filter Design» | pág. impresa **s/n** · PDF 49 | definicion | **NO verificada** |
-| `HEC11.4.4.1#D15_D15` | 4.4.1 | 4.4 Filter Design › «4.4.1 Granular Filters» | pág. impresa **s/n** · PDF 49 | recomendacion | **NO verificada** |
-| `HEC11.4.4.1#EC_14` | 4.4.1, Ec. (14) | 4.4 Filter Design › «4.4.1 Granular Filters» | pág. impresa **s/n** · PDF 49 | definicion | **NO verificada** |
-| `HEC11.4.4.1#ESPESOR` | 4.4.1 | 4.4 Filter Design › «4.4.1 Granular Filters» | pág. impresa **s/n** · PDF 49 | recomendacion | **NO verificada** |
-| `HEC11.4.4.1#ESPESOR_VARIAS_CAPAS` | 4.4.1 | 4.4 Filter Design › «4.4.1 Granular Filters» | pág. impresa **s/n** · PDF 50 | recomendacion | **NO verificada** |
-| `HEC11.4.4.1#INTERFACES` | 4.4.1 | 4.4 Filter Design › «4.4.1 Granular Filters» | pág. impresa **s/n** · PDF 49 | definicion | **NO verificada** |
-| `HEC11.4.4.1#PARALELAS` | 4.4.1 | 4.4 Filter Design › «4.4.1 Granular Filters» | pág. impresa **s/n** · PDF 50 | recomendacion | **NO verificada** |
-| `HEC11.4.4.1#PASA_200` | 4.4.1 | 4.4 Filter Design › «4.4.1 Granular Filters» | pág. impresa **s/n** · PDF 49 | recomendacion | **NO verificada** |
-| `HEC11.4.4.1#RELACION_5` | 4.4.1 | 4.4 Filter Design › «4.4.1 Granular Filters» | pág. impresa **s/n** · PDF 49 | recomendacion | **NO verificada** |
-| `HEC11.4.4.1#VARIAS_CAPAS` | 4.4.1 | 4.4 Filter Design › «4.4.1 Granular Filters» | pág. impresa **s/n** · PDF 49 | exigencia | **NO verificada** |
-| `HEC11.4.4.2#CAMA_DE_GRAVA` | 4.4.2 | 4.4 Filter Design › «4.4.2 Fabric Filters» | pág. impresa **s/n** · PDF 51 | recomendacion | **NO verificada** |
+| `HEC11.4.2#T2` | 4.2, Table 2 | «4.2 Rock Gradation» | pág. impresa **s/n** · PDF 47 | recomendacion | **sin firma**: sin folio impreso, texto comprobado en el PDF 47 |
+| `HEC11.4.3#300_MM` | 4.3 | «4.3 Layer Thickness» | pág. impresa **s/n** · PDF 48 | recomendacion | **sin firma**: sin folio impreso, texto comprobado en el PDF 48 |
+| `HEC11.4.3#BAJO_AGUA` | 4.3 | «4.3 Layer Thickness» | pág. impresa **s/n** · PDF 48 | recomendacion | **sin firma**: sin folio impreso, texto comprobado en el PDF 48 |
+| `HEC11.4.3#D100` | 4.3 | «4.3 Layer Thickness» | pág. impresa **s/n** · PDF 48 | recomendacion | **sin firma**: sin folio impreso, texto comprobado en el PDF 48 |
+| `HEC11.4.4#CUANDO` | 4.4 | «4.4 Filter Design» | pág. impresa **s/n** · PDF 49 | recomendacion | **sin firma**: sin folio impreso, texto comprobado en el PDF 49 |
+| `HEC11.4.4#FUNCION` | 4.4 | «4.4 Filter Design» | pág. impresa **s/n** · PDF 49 | definicion | **sin firma**: sin folio impreso, texto comprobado en el PDF 49 |
+| `HEC11.4.4.1#D15_D15` | 4.4.1 | 4.4 Filter Design › «4.4.1 Granular Filters» | pág. impresa **s/n** · PDF 49 | recomendacion | **sin firma**: sin folio impreso, texto comprobado en el PDF 49 |
+| `HEC11.4.4.1#EC_14` | 4.4.1, Ec. (14) | 4.4 Filter Design › «4.4.1 Granular Filters» | pág. impresa **s/n** · PDF 49 | definicion | **sin firma**: sin folio impreso, texto comprobado en el PDF 49 |
+| `HEC11.4.4.1#ESPESOR` | 4.4.1 | 4.4 Filter Design › «4.4.1 Granular Filters» | pág. impresa **s/n** · PDF 49 | recomendacion | **sin firma**: sin folio impreso, texto comprobado en el PDF 49 |
+| `HEC11.4.4.1#ESPESOR_VARIAS_CAPAS` | 4.4.1 | 4.4 Filter Design › «4.4.1 Granular Filters» | pág. impresa **s/n** · PDF 50 | recomendacion | **sin firma**: sin folio impreso, texto comprobado en el PDF 50 |
+| `HEC11.4.4.1#INTERFACES` | 4.4.1 | 4.4 Filter Design › «4.4.1 Granular Filters» | pág. impresa **s/n** · PDF 49 | definicion | **sin firma**: sin folio impreso, texto comprobado en el PDF 49 |
+| `HEC11.4.4.1#PARALELAS` | 4.4.1 | 4.4 Filter Design › «4.4.1 Granular Filters» | pág. impresa **s/n** · PDF 50 | recomendacion | **sin firma**: sin folio impreso, texto comprobado en el PDF 50 |
+| `HEC11.4.4.1#PASA_200` | 4.4.1 | 4.4 Filter Design › «4.4.1 Granular Filters» | pág. impresa **s/n** · PDF 49 | recomendacion | **sin firma**: sin folio impreso, texto comprobado en el PDF 49 |
+| `HEC11.4.4.1#RELACION_5` | 4.4.1 | 4.4 Filter Design › «4.4.1 Granular Filters» | pág. impresa **s/n** · PDF 49 | recomendacion | **sin firma**: sin folio impreso, texto comprobado en el PDF 49 |
+| `HEC11.4.4.1#VARIAS_CAPAS` | 4.4.1 | 4.4 Filter Design › «4.4.1 Granular Filters» | pág. impresa **s/n** · PDF 49 | exigencia | **sin firma**: sin folio impreso, texto comprobado en el PDF 49 |
+| `HEC11.4.4.2#CAMA_DE_GRAVA` | 4.4.2 | 4.4 Filter Design › «4.4.2 Fabric Filters» | pág. impresa **s/n** · PDF 51 | recomendacion | **sin firma**: sin folio impreso, texto comprobado en el PDF 51 |
 
 > **`HEC11.4.2#T2`** — SIN FIRMA A PROPOSITO, no sin verificar: HEC-11 (SI) es la captura web de la FHWA y no imprime folio (`pagina_impresa` dice «s/n»), y el invariante T6 impide firmar una pagina PDF de una fuente sin paginacion medida. Leida en N3 (2026-11-24) en la pagina PDF declarada. LA TABLA 2, «Table 2. Rock Riprap Gradation Limits», leida por texto y por imagen (PDF 47 a 2x): «Stone Size Range (m)» / «Stone weight Range (kilograms)» / «Percent of Gradation Smaller Than»: 1.5 D50 to 1.7 D50 / 3.0 W50 to 5.0 W50 / 100; 1.2 D50 to 1.4 D50 / 2.0 W50 to 2.75 W50 / 85; 1.0 D50 to 1.4 D50 / 1.0 W50 to 1.5 W50 / 50; 0.4 D50 to 0.6 D50 / 0.1 W50 to 0.2 W50 / 15. Transcrita en `HEC11_TABLA_2` [C]. LA FILA DEL 50 % TRAE UNA INCOHERENCIA INTERNA que no se corrige: con W proporcional a D^3 su columna de pesos da 1.0 a 1.145 D50, no 1.4 (las otras tres filas cuadran: 0.46-0.58, 1.26-1.40, 1.44-1.71). El proyecto usa SOLO la fila del 15 % (la banda del D15 para la Ec. 14) y el techo de la del 100 % (el D100 maximo, contra el espesor de la Sec. 4.3).
 
@@ -4011,7 +4011,7 @@ recomienda.
 | `F8.HDPE_FF` | Fase 8 - Verificacion estructural del conducto | Tuberia de polietileno corrugado: factor de flexibilidad para el manejo y la instalacion | **obliga** | `AASHTO_LRFD_9.12.5.6.3`, `AASHTO_LRFD_9.12.12.3.6`, `AASHTO_LRFD_9.TA12-11` |
 | `F8.HDPE_PANDEO` | Fase 8 - Verificacion estructural del conducto | Tuberia de polietileno corrugado: pandeo general del anillo | **obliga** | `AASHTO_LRFD_9.12.12.3.10.1e`, `AASHTO_LRFD_9.12.12.3.3#PANDEO`, `AASHTO_LRFD_9.12.12.3.10.1c#EP`, `AASHTO_LRFD_9.T12.12.3.5-1`, `AASHTO_LRFD_9.12.5.5` |
 | `F8.LOSA_APROXIMACION` | Fase 8 - Verificacion estructural del conducto | Losa de aproximacion: luz, franja equivalente, cargas y esfuerzos de la losa que lleva el pavimento del terraplen a la losa portante | **obliga** | `AASHTO_LRFD_9.4.6.2.1.6#FRANJAS`, `AASHTO_LRFD_9.C3.11.6.5#LOSA_APROXIMACION`, `AASHTO_LRFD_9.4.6.2.3#UN_CARRIL`, `AASHTO_LRFD_9.4.6.2.3#VARIOS_CARRILES`, `AASHTO_LRFD_9.C4.6.2.3#PRESENCIA`, `AASHTO_LRFD_9.3.6.1.1.1#CARRILES`, `AASHTO_LRFD_9.3.6.1.2.4`, `AASHTO_LRFD_9.3.6.2.1#IM`, `AASHTO_LRFD_9.T3.6.2.1-1`, `AASHTO_LRFD_9.4.6.2.1.4b#UNA_LINEA`, `AASHTO_LRFD_9.4.6.2.1.4b#ANCHO`, `MP.2.4.3.2.2.2`, `MP.2.4.3.2.2.3`, `MP.2.4.3.2.2.6` |
-| `F8.LOSA_APROX_CORTANTE` | Fase 8 - Verificacion estructural del conducto | Losa de aproximacion: el cortante de una losa calculada por momento con las franjas de las losas | **permite** | `AASHTO_LRFD_9.C5.12.2.1#CORTANTE` |
+| `F8.LOSA_APROX_CORTANTE` | Fase 8 - Verificacion estructural del conducto | Losa de aproximacion: el cortante de una losa calculada por momento con las franjas de las losas | **permite** | `AASHTO_LRFD_9.5.12.2.1#CORTANTE` |
 | `F8.LOSA_APROX_QUIEBRE` | Fase 8 - Verificacion estructural del conducto | Losa de aproximacion: quiebre angular por el asentamiento del relleno bajo su extremo libre | **recomienda** | `AASHTO_LRFD_9.C10.5.2.2.1#LOSA_APROXIMACION` |
 | `F8.MARCO_DEMANDA` | Fase 8 - Verificacion estructural del conducto | Marco de concreto: cargas sobre la losa superior y momento de referencia; el diseño de la seccion se difiere | **obliga** | `AASHTO_LRFD_9.12.11.2.2.1`, `AASHTO_LRFD_9.12.11.2.1#LL` |
 | `F8.PORTICO` | Fase 8 - Verificacion estructural del conducto | Marco de concreto: analisis del portico cerrado y armado de sus losas, paredes y tabiques | **obliga** | `AASHTO_LRFD_9.12.11.5.1`, `AASHTO_LRFD_9.12.11.2.1#CARGAS`, `AASHTO_LRFD_9.12.11.2.3`, `AASHTO_LRFD_9.C12.11.2.1#COMBINACIONES`, `AASHTO_LRFD_9.3.11.5.2#K0`, `AASHTO_LRFD_9.3.11.7`, `AASHTO_LRFD_9.3.11.6.4#APLICA`, `AASHTO_LRFD_9.T3.11.6.4-1`, `AASHTO_LRFD_9.T12.5.5-1#CAJON_IN_SITU`, `AASHTO_LRFD_9.12.5.5`, `AASHTO_LRFD_9.12.11.4`, `AASHTO_LRFD_9.12.11.5.3.1`, `AASHTO_LRFD_9.12.11.5.1#CORTANTE`, `AASHTO_LRFD_9.5.12.7.3`, `AASHTO_LRFD_9.12.11.2.1#DISTRIBUCION`, `AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION`, `AASHTO_LRFD_9.9.7.2.3#LUZ`, `AASHTO_LRFD_9.C12.11.2.3#REFINADO`, `AASHTO_LRFD_9.C12.11.2.3#IN_SITU`, `AASHTO_LRFD_9.5.4.2.5`, `AASHTO_LRFD_9.C5.4.2.4#EC`, `MS.14.1.1#FIGURA_14_1`, `AASHTO_LRFD_9.C5.12.8.6.1#CARTELA`, `AASHTO_LRFD_9.12.11.5.2`, `AASHTO_LRFD_9.5.7.2.8#DV` |
@@ -4050,7 +4050,7 @@ recomienda.
 | `F9.EMBOCADURA` | Fase 9 - Cabezal y aletas | Embocadura del punto: cabezal con aleros o recto, angulo de los aleros y lo que la Tabla C.2 del HDS-5 hace con ellos | **define** | `HDS5_3ED.TC.2`, `MC_HHD.LAMINA_02A`, `HDS5_3ED.5.4.2#PARALELO`, `HDS5_3ED.5.4.2#EVITAR` |
 | `F9.EMPUJES` | Fase 9 - Cabezal y aletas | Empuje activo del relleno sobre el plano vertical del talon: coeficiente de la cuña de tanteo con la superficie real (o de Coulomb con una pendiente equivalente), altura y componentes horizontal y vertical | **define** | `MP.2.4.4.1.5.3`, `AASHTO_LRFD_9.C3.11.5.3#PLANO_DEL_TALON`, `AASHTO_LRFD_9.C3.11.5.3#DELTA`, `AASHTO_LRFD_9.3.11.5.3#CULMANN`, `AASHTO_LRFD_9.3.11.5.8.1#CUNA`, `AASHTO_LRFD_9.C3.11.5.8.1#TALUD_QUEBRADO`, `AASHTO_LRFD_9.11.6.5.2.2#ALTURA` |
 | `F9.E_ASD` | Fase 9 - Cabezal y aletas | E1 a E3 (ASD): factores de seguridad al portante, al volteo y al deslizamiento con cargas de servicio | **obliga** | `E050.21`, `E050.39.13.6`, `E050.20`, `E050.17.1#SERVICIO`, `AASHTO_LRFD_9.C10.5.5.2.2#ASD` |
-| `F9.GLOBAL` | Fase 9 - Cabezal y aletas | E4 y E5: estabilidad global del muro y del talud, diferidas al expediente | **obliga** | `AASHTO_LRFD_9.11.6.3.7#GLOBAL`, `E050.39.13.6`, `E050.30.3` |
+| `F9.GLOBAL` | Fase 9 - Cabezal y aletas | E4 y E5: estabilidad global del muro y del talud, diferidas al estudio de suelos (fuera del alcance del programa) | **obliga** | `AASHTO_LRFD_9.11.6.3.7#GLOBAL`, `E050.39.13.6`, `E050.30.3` |
 | `F9.GLOBAL_DECLARADA` | Fase 9 - Cabezal y aletas | E4 y E5: el factor de seguridad de la estabilidad global del muro y del talud, declarado del estudio de suelos, contra el minimo de cada marco | **obliga** | `AASHTO_LRFD_9.11.6.3.7#GLOBAL`, `E050.39.13.6`, `E050.30.3`, `AASHTO_LRFD_9.11.6.3.7#PHI`, `AASHTO_LRFD_9.C11.6.3.7#FS`, `AASHTO_LRFD_9.11.5.8#GLOBAL` |
 | `F9.LONGITUD` | Fase 9 - Cabezal y aletas | Longitud entre cabezales con el talud muriendo en el relleno que retienen, y longitud de metrado del barril | **obliga** | `HDS5_3ED.3.3.5#ENCAJE`, `HDS5_3ED.3.1.4#LONGITUD` |
 | `F9.LOSA` | Fase 9 - Cabezal y aletas | Losa de entrega y dentellon delante del cabezal | **obliga** | `AASHTO_LRFD_9.12.6.5#DENTELLON`, `MC_HHD.LAMINA_04#DENTELLON`, `MC_HHD.LAMINA_02` |

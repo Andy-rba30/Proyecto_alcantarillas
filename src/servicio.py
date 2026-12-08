@@ -99,6 +99,7 @@ from src.modelos import (Bloqueo, CaudalDeDiseno, Clasificacion,
                          MOTIVO_METODO_NO_EVALUABLE_CABEZAL,
                          Familia, MetodoNoEvaluableError, OpcionesDeObra, PerfilVia,
                          CajaEntrada, ALIMENTACIONES_CAJA,
+                         OrigenDeCotaDeEntrada, ORIGENES_COTA_DEL_CSV,
                          PasoDiseno,
                          ProteccionSalida, PuntoCritico, ResultadoPunto,
                          MaterialLecho, ProteccionEntrada, SocavacionSalida,
@@ -184,6 +185,7 @@ from src.modulos.M2_material import (CRITERIO_BUSQUEDA_ALTERNATIVAS,
                                      clave_del_canto, matriz_durabilidad,
                                      numero_de_barriles)
 from src.modulos.M6_proteccion import (avisos_de_transcripcion,
+                                       exigir_proteccion_dentro_de_la_tabla,
                                        proteccion_entrada, proteccion_salida,
                                        socavacion_salida)
 from src.modulos import M3_hidraulica as M3
@@ -258,8 +260,10 @@ from src.modulos.M9_cabezal import (CONDICIONES_DE_ESTABILIDAD,
                                     incorporar_dimensionado,
                                     incorporar_peralte,
                                     integrar_estabilidad,
+                                    condicionar_por_licuefaccion,
+                                    exigir_clase_de_exposicion,
                                     validar_estabilidad_global_declarada,
-                                    validar_suelo_fundacion)
+                                    validar_suelo_fundacion_del_punto)
 # --- VE-7 (ficha VE7-01) --- los aleros como muros en voladizo.
 from src.modulos.M9_cabezal import (CAMPO_ANCHO_ZAPATA_ALEROS,
                                     CAMPO_ESPESOR_ZAPATA_ALEROS,
@@ -711,12 +715,18 @@ ETAPA_METRADO_CAMA = ("metrado de la cama del marco y del reemplazo bajo el "
 ETAPA_METRADO_REVESTIMIENTO = "metrado del revestimiento de la entrada"
 # --- VE-6 (dictamen Fable) --- el punto dimensionado que llega sin cabezal.
 ETAPA_METRADOS_SIN_CABEZAL = "metrados del punto (sin cabezal de la Fase 9)"
+# --- aud2 M-06 --- la etapa del bloqueo de la fila A6 «no decidida».
+ETAPA_CLASE_DE_EXPOSICION = ("clase de exposicion de la fisuracion (A6, "
+                             "AASHTO 5.6.7)")
 MENSAJE_METRADOS_SIN_CABEZAL = (
     "metrados no medidos: sin cabezal no hay longitud entre caras "
     "exteriores ni cimientos que medir")
+# --- aud2 M-02 --- Decia que el armado del marco estaba «fuera del alcance
+# declarado»; sale solo cuando el portico NO se armo en la corrida (su etapa
+# se bloqueo o no llego), y eso es lo que dice ahora.
 AVISO_ACERO_DEL_MARCO = (
-    "el acero del marco no se metra: el armado de la seccion del marco esta "
-    "fuera del alcance declarado (armado_seccion_marco, ficha T5-07)")
+    "el acero del marco no se metra: el portico del marco no se armo en esta "
+    "corrida (ver los bloqueos de su etapa)")
 
 CRITERIO_TW = "TW_receptor"
 # La seccion del receptor, que el paso 2 de Sec. 1.3 necesita.
@@ -1095,6 +1105,15 @@ CAMPOS_CAJA_ENTRADA_OPCIONALES: Tuple[str, ...] = ("perimetro_vertedero_m",
 # y B; el paso de canal de la Familia C no tiene embocadura que reemplazar
 # (el pre-vuelo avisa de un dato que la familia no usa).
 FAMILIAS_QUE_USAN[CLAVE_CAJA_ENTRADA] = (Familia.A, Familia.B)
+# --- aud2 (pre-vuelo de iter17) --- De donde sale la `cota_fondo_entrada`
+# que la fila del CSV trae: un objeto con `tipo` («medida» o «de_proyecto»,
+# `ORIGENES_COTA_DEL_CSV`) y `fuente` (el documento, con su seccion). Sin el,
+# la columna es lo que su contrato dice: una nivelacion. Las tres familias.
+CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO = "origen_cota_fondo_entrada_del_punto"
+CLAVES_EXTERNAS += (CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO,)
+EXTERNOS_CON_VIA_ALTERNA += (CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO,)
+CLAVES_OBJETO += (CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO,)
+CAMPOS_ORIGEN_COTA_ENTRADA: Tuple[str, ...] = ("tipo", "fuente")
 # --- canales excavados --- El canal excavado de entrada y el de salida de la
 # obra: un objeto con su longitud, su seccion trapecial (solera y talud), las
 # cotas de fondo en sus dos extremos en el sentido del agua, el perfil del
@@ -1187,7 +1206,8 @@ DETALLE_FALTA_DESNIVEL_CANAL = M5.DETALLE_FALTA_DESNIVEL_CANAL
 # calicata de ESE cruce; gana sobre el
 # criterio. Va con `cabezal_declarado`, FUERA de `CLAVES_EXTERNAS`: sin el
 # rige el criterio de corredor, y si tampoco esta, la estabilidad se detiene
-# en el criterio. Lo valida `M9.validar_suelo_fundacion` al CARGAR.
+# en el criterio. Lo valida `M9.validar_suelo_fundacion_del_punto` al CARGAR,
+# con la traza de su documento (aud2 M-05).
 CLAVE_SUELO_FUNDACION = "suelo_fundacion"
 CLAVES_DE_CABEZAL += (CLAVE_SUELO_FUNDACION,)
 # --- VE-4a --- EL RESULTADO DECLARADO DE E4 Y E5 (estabilidad global del
@@ -1374,7 +1394,8 @@ NOTA_ESTABILIDAD_CABEZAL = (
     "La excentricidad bajo sismo, que antes era la fila suelta E6, es la "
     "fila E2 del marco LRFD en condicion sismica. E4 y E5 -- estabilidad "
     "global del muro y del talud -- NO las calcula este programa: quedan "
-    "diferidas al expediente con el estudio de suelos, y cada punto lo dice, "
+    "diferidas al estudio de suelos (fuera del alcance del programa), y "
+    "cada punto lo dice, "
     "salvo que el punto declare el factor de seguridad del analisis externo "
     "(`estabilidad_global_declarada`, con su documento), que se contrasta "
     "en los dos marcos (VE-4a). Detras de "
@@ -1482,8 +1503,9 @@ def _dato_externo(clave: str, bruto: Any, origen: str) -> DatoDeclarado:
                              origen=origen)
     if clave == CLAVE_SUELO_FUNDACION:
         # --- T-7b --- el suelo de fundacion del punto, validado en la puerta.
+        # --- aud2 M-05 --- con la traza de su documento, obligatoria.
         return DatoDeclarado(nombre=clave,
-                             valor=validar_suelo_fundacion(bruto),
+                             valor=validar_suelo_fundacion_del_punto(bruto),
                              origen=origen)
     if clave == CLAVE_CURVA_COTA_VOLUMEN:
         # --- almacenamiento-terraplen --- la curva del embalse, en la puerta.
@@ -1533,6 +1555,11 @@ def _dato_externo(clave: str, bruto: Any, origen: str) -> DatoDeclarado:
         return DatoDeclarado(nombre=clave,
                              valor=validar_caja_entrada(bruto, origen),
                              origen=origen)
+    if clave == CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO:
+        return DatoDeclarado(
+            nombre=clave,
+            valor=validar_origen_cota_fondo_entrada(bruto, origen),
+            origen=origen)
     if clave in EXTREMO_DE_LA_CLAVE_CANAL:
         # --- canales excavados --- el canal entra completo o no entra.
         return DatoDeclarado(
@@ -1844,6 +1871,41 @@ def validar_perfil_via(bruto: Any, origen: str = "") -> PerfilVia:
                            f"({puntos[-1][0]})")
         puntos.append((s, z))
     return PerfilVia(puntos=tuple(puntos))
+
+
+def validar_origen_cota_fondo_entrada(bruto: Any,
+                                      origen: str = "") -> OrigenDeCotaDeEntrada:
+    """
+    --- aud2 (pre-vuelo de iter17) --- El origen de la `cota_fondo_entrada`
+    del punto, validado en la puerta: un objeto con `tipo` («medida» o
+    «de_proyecto») y `fuente` (texto no vacio: la libreta o el levantamiento
+    de la nivelacion, o el informe o el plano de la cota de proyecto, con su
+    seccion). Entra completo o no entra: un campo que falta, uno que sobra,
+    un tipo fuera de los dos o una fuente vacia es `DatoInvalidoError`. Que
+    la fila traiga la cota lo comprueba `opciones_de_la_obra`, que la conoce.
+    """
+    def invalido(motivo: str) -> DatoInvalidoError:
+        return DatoInvalidoError(CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO,
+                                 valor=bruto,
+                                 motivo=f"{motivo}; origen: {origen}")
+
+    if not isinstance(bruto, dict):
+        raise invalido("tiene que ser un objeto con "
+                       + ", ".join(CAMPOS_ORIGEN_COTA_ENTRADA))
+    faltan = [c for c in CAMPOS_ORIGEN_COTA_ENTRADA if c not in bruto]
+    if faltan:
+        raise invalido(f"faltan los campos {faltan}")
+    sobran = [c for c in bruto if c not in CAMPOS_ORIGEN_COTA_ENTRADA]
+    if sobran:
+        raise invalido(f"campos desconocidos {sobran}")
+    if bruto["tipo"] not in ORIGENES_COTA_DEL_CSV:
+        raise invalido("'tipo' tiene que ser uno de "
+                       + ", ".join(ORIGENES_COTA_DEL_CSV))
+    if not isinstance(bruto["fuente"], str) or not bruto["fuente"].strip():
+        raise invalido("'fuente' tiene que ser texto no vacio: el documento "
+                       "de donde sale la cota")
+    return OrigenDeCotaDeEntrada(tipo=bruto["tipo"],
+                                 fuente=bruto["fuente"].strip())
 
 
 def validar_caja_entrada(bruto: Any, origen: str = "") -> CajaEntrada:
@@ -2484,6 +2546,61 @@ def advertencia_de_corredor_de(proyecto: str, contexto: ContextoCorrida) -> Opti
 # --. Se reexporta desde aqui para quien lo importaba como `cli.Bloqueo`.
 
 
+# ===========================================================================
+# --- aud2 B-01 --- Condiciones del cierre
+# ===========================================================================
+# «Expediente cerrado: si» significaba «todos dimensionados, 0 incumplidas,
+# 0 bloqueos», y convivia con verificaciones que la corrida NO evaluo por
+# falta de un dato: E4/E5 sin el FS del analisis de equilibrio limite, la
+# socavacion a la salida sin el material del lecho, la velocidad sin el
+# terreno de la Tabla Nº 11. Ninguna es un bloqueo --el diseño no depende
+# de ellas para cerrar--, ni un incumplimiento, ni algo diferido por
+# alcance; y la memoria remataba «se lee sin reservas de alcance». La
+# semantica de `Informe.cerrado` NO cambia: lo que cambia es que el titular
+# las cuenta y las nombra, cada una con el dato que la levanta.
+CONDICION_ESTABILIDAD_GLOBAL = "estabilidad_global"
+CONDICION_LICUEFACCION = "licuefaccion"
+CONDICION_TABLERO = "tablero"
+CONDICION_SOCAVACION = "socavacion_salida"
+CONDICION_VELOCIDAD_SALIDA = "velocidad_salida"
+CONDICION_VELOCIDAD_ENTRADA = "velocidad_entrada"
+
+# El rotulo de cada clase en la lista agrupada del titular.
+ROTULOS_DE_CONDICION: Dict[str, str] = {
+    CONDICION_ESTABILIDAD_GLOBAL: "E4/E5 sin evaluar",
+    CONDICION_LICUEFACCION: "licuefaccion con mitigacion no verificada",
+    CONDICION_TABLERO: "fila de criticidad maxima abierta en los tableros "
+                       "de la hoja de ruta",
+    CONDICION_SOCAVACION: "socavacion a la salida sin estimar",
+    CONDICION_VELOCIDAD_SALIDA: "velocidad de salida sin comparar con la "
+                                "Tabla Nº 11",
+    CONDICION_VELOCIDAD_ENTRADA: "velocidad de entrada sin comparar con la "
+                                 "Tabla Nº 11",
+}
+
+
+@dataclass(frozen=True)
+class CondicionDelCierre:
+    """
+    --- aud2 B-01 --- Una verificacion que esta corrida NO evaluo porque
+    falta un dato que el programa no puede deducir. No es un bloqueo (el
+    punto cierra sin ella), ni un incumplimiento, ni una etapa diferida por
+    alcance: es una CONDICION del cierre, y el titular la cuenta.
+
+    `dato` nombra lo que la levanta, tal como se declara (la clave del dato
+    externo del punto, o la decision que falta).
+    """
+
+    clase: str                     # una de ROTULOS_DE_CONDICION
+    punto: Optional[str]           # None = de proyecto
+    que: str
+    dato: str
+
+    def como_texto(self) -> str:
+        donde = self.punto if self.punto is not None else "proyecto"
+        return f"[{donde}] {self.que} (falta {self.dato})"
+
+
 @dataclass
 class InformePunto:
     """Lo que la corrida pudo establecer de un punto, y lo que la freno."""
@@ -2928,6 +3045,69 @@ class InformePunto:
         """
         return tuple(b for b in self.bloqueos if not b.diferido_por_alcance)
 
+    def condiciones_del_cierre(self) -> Tuple[CondicionDelCierre, ...]:
+        """
+        --- aud2 B-01 --- Las verificaciones del punto que la corrida no
+        evaluo por falta de un dato, en el orden de la memoria: la velocidad
+        contra el terreno (Fase 6, salida y entrada), la socavacion a la
+        salida (Fase 6) y la estabilidad global de cada cabezal (Fase 9).
+        Lo que ya es un bloqueo (E4 pendiente de la fila de phi, una etapa
+        detenida) no se repite aqui: ese cuenta como bloqueo.
+        """
+        condiciones: List[CondicionDelCierre] = []
+        id_punto = self.punto.id
+        # --- aud2 M-04 --- el suelo que licua con una mitigacion declarada
+        # y no verificada: la Fase 0-bis y las filas sismicas E1 a E3.
+        licua = ML.condicion_de_licuefaccion(self.licuefaccion)
+        if licua is not None:
+            condiciones.append(CondicionDelCierre(
+                CONDICION_LICUEFACCION, id_punto,
+                f"licuefaccion (Fase 0-bis, 0B.1): {licua}; las filas "
+                "sismicas E1 a E3 de los cabezales quedan condicionadas a "
+                "la mitigacion",
+                f"'{ML.CLAVE_LICUEFACCION_EMS}' con el resultado del EMS "
+                "sobre el terreno mitigado, o la verificacion de la "
+                "mitigacion"))
+        for pieza, donde, clase in (
+                (self.proteccion, "salida", CONDICION_VELOCIDAD_SALIDA),
+                (self.proteccion_entrada, "entrada",
+                 CONDICION_VELOCIDAD_ENTRADA)):
+            faltan = (() if pieza is None
+                      else tuple(pieza.faltan_para_el_contraste))
+            if faltan:
+                condiciones.append(CondicionDelCierre(
+                    clase, id_punto,
+                    f"velocidad de {donde} sin comparar con la maxima "
+                    "admisible del terreno (Tabla Nº 11 del Manual)",
+                    " y ".join(f"'{d}'" for d in faltan)))
+        if self.socavacion is not None \
+                and self.socavacion.profundidad_para_desplante is None:
+            condiciones.append(CondicionDelCierre(
+                CONDICION_SOCAVACION, id_punto,
+                "socavacion a la salida sin estimar (HEC-14 Cap. 5): el "
+                "desplante del cabezal de salida queda sin profundidad de "
+                "socavacion",
+                f"'{CLAVE_MATERIAL_LECHO}' o "
+                f"'{CLAVE_SOCAVACION_DECLARADA}'"))
+        if self.cabezal is not None:
+            por_extremo: Dict[str, set] = {}
+            for e in self.cabezal.estabilidad:
+                por_criterio = {c for c, _ in e.pendientes_por_criterio}
+                codigos = {c for c, _ in e.pendientes} - por_criterio
+                if codigos:
+                    por_extremo.setdefault(e.extremo, set()).update(codigos)
+            for extremo, codigos in por_extremo.items():
+                condiciones.append(CondicionDelCierre(
+                    CONDICION_ESTABILIDAD_GLOBAL, id_punto,
+                    f"{' y '.join(sorted(codigos))} del cabezal de {extremo} "
+                    "(estabilidad global del muro y del talud, AASHTO LRFD "
+                    "11.6.3.7; E.050 39.13.6 b y Art. 30.3) sin evaluar: "
+                    "diferidas al estudio de suelos, fuera del alcance del "
+                    "programa; se levantan con el FS del analisis de "
+                    "equilibrio limite con el EMS",
+                    f"'{CLAVE_ESTABILIDAD_GLOBAL_DECLARADA}'"))
+        return tuple(condiciones)
+
 
 @dataclass
 class InformeCabezal:
@@ -2972,6 +3152,9 @@ class ResumenDeCorrida:
     cerrado: bool
     con_aviso: int = 0       # T-2: verificaciones con veredicto INDICADOR;
                              # T-1: y los pasos de la Fase 1-bis que lo llevan
+    # --- aud2 B-01 --- las verificaciones no evaluadas por falta de un
+    # dato (`Informe.condiciones_del_cierre`); no cambian `cerrado`.
+    condiciones: int = 0
 
 
 @dataclass
@@ -3035,7 +3218,74 @@ class Informe:
             # sin detener el punto.
             con_aviso=sum(len(i.con_aviso()) + len(i.indicadores_de_hidrologia())
                           + len(i.indicadores_de_proteccion())
-                          for i in self.puntos))
+                          for i in self.puntos),
+            condiciones=len(self.condiciones_del_cierre()))
+
+    def condiciones_del_cierre(self) -> Tuple[CondicionDelCierre, ...]:
+        """
+        --- aud2 B-01 --- Todas las condiciones del cierre de la corrida, en
+        el orden del CSV (`InformePunto.condiciones_del_cierre`).
+        """
+        de_los_puntos = tuple(c for i in self.puntos
+                              for c in i.condiciones_del_cierre())
+        return de_los_puntos + self._condiciones_de_los_tableros()
+
+    def _condiciones_de_los_tableros(self) -> Tuple[CondicionDelCierre, ...]:
+        """
+        --- aud2 M-09 --- Las filas de los Tableros 1 a 3 de la hoja de ruta
+        que, conciliadas con esta corrida, siguen abiertas con criticidad
+        maxima. La conciliacion es de la Fase 11 (`M11.conciliar_tableros`)
+        y se importa aqui, perezosa, por lo mismo que `sha1_de_bytes`: el
+        servicio no carga M11 al arrancar. Sin contexto de corrida (un
+        `Informe` armado a mano) no hay corrida que conciliar.
+        """
+        if self.contexto is None or not self.puntos:
+            return ()
+        from src.modulos.M11_reporte.tableros import (
+            filas_abiertas_de_criticidad_maxima)
+        return tuple(
+            CondicionDelCierre(
+                CONDICION_TABLERO, None,
+                f"fila {f.item} del Tablero {f.tablero} de la hoja de ruta "
+                f"({f.que}), abierta y de criticidad maxima"
+                + (f": {f.como}" if f.como else ""),
+                f"lo que pide la fila {f.item} del Tablero {f.tablero}"
+                + (f": {f.fuente}" if f.fuente else ""))
+            for f in filas_abiertas_de_criticidad_maxima(self))
+
+    def condiciones_agrupadas(self) -> Tuple[Tuple[str, str, int], ...]:
+        """
+        --- aud2 B-01 --- (rotulo, dato, cuantas) por clase y dato, en el
+        orden en que aparecen: la lista del titular.
+        """
+        cuenta: Dict[Tuple[str, str], int] = {}
+        for c in self.condiciones_del_cierre():
+            llave = (ROTULOS_DE_CONDICION.get(c.clase, c.clase), c.dato)
+            cuenta[llave] = cuenta.get(llave, 0) + 1
+        return tuple((rotulo, dato, n) for (rotulo, dato), n in cuenta.items())
+
+    def titular_del_cierre(self) -> str:
+        """
+        --- aud2 B-01 --- El titular del cierre, UNA redaccion para la CLI,
+        el JSON, la memoria y la GUI:
+
+            no                                     (no cierra)
+            si                                     (cierra sin condiciones)
+            si, con N condiciones (lista)          (cierra con condiciones)
+
+        La lista agrupa por clase y dato faltante: «58 E4/E5 sin evaluar
+        (falta 'estabilidad_global_declarada' ...)». `cerrado` no cambia de
+        semantica; lo que se añade es lo que el «si» no dice.
+        """
+        if not self.cerrado:
+            return "no"
+        grupos = self.condiciones_agrupadas()
+        if not grupos:
+            return "si"
+        n = sum(k for _, _, k in grupos)
+        lista = "; ".join(f"{k} {rotulo} (falta {dato})"
+                          for rotulo, dato, k in grupos)
+        return (f"si, con {n} condicion{'es' if n != 1 else ''} ({lista})")
 
     @property
     def cerrado(self) -> bool:
@@ -3322,20 +3572,19 @@ def _caudal_del_evento_extremo(informe: InformePunto,
     cuenca y la serie de la corrida y el periodo de retorno del criterio
     'TR_evento_extremo'.
 
-    None, sin calcular nada, si falta alguna de las tres cosas: la familia no
-    tiene caudal hidrologico, la corrida no trae la cuenca de la obra o el TR
-    no esta declarado. El TR se lee SIN registrar el uso
-    (`ca.criterio_efectivo`): quien lo registra es V8 cuando corre, y a perfil
-    V8 se difiere. Si el calculo se detiene, None y un aviso de expediente
-    con el motivo: V8 pedira entonces el caudal declarado, con su nombre.
+    None, sin calcular nada, si `caudal_extremo_calculable` dice que no: la
+    familia no tiene caudal hidrologico, la corrida no trae la cuenca de la
+    obra con la serie de su estacion, o el TR no esta declarado. El TR se lee
+    SIN registrar el uso (`ca.criterio_efectivo`): quien lo registra es V8
+    cuando corre, y a perfil V8 se difiere. Si el calculo se detiene, None y
+    un aviso de expediente con el motivo: V8 pedira entonces el caudal
+    declarado, con su nombre.
     """
     punto = informe.punto_de_calculo
-    if hidrologia is None or punto.familia not in FAMILIAS_CON_CAUDAL_HIDROLOGICO:
+    if not caudal_extremo_calculable(hidrologia, punto.id, punto.familia):
         return None
     cuenca = hidrologia.cuenca_de(punto.id)
     TR = ca.criterio_efectivo(M5.CRITERIO_EVENTO_EXTREMO).valor
-    if cuenca is None or TR is None:
-        return None
     calcular = (MH.caudal_de_aporte_cuneta if punto.familia is Familia.B
                 else MH.caudal_de_diseno)
     try:
@@ -3551,7 +3800,12 @@ def _datos_de_expediente(informe: InformePunto, externos: DatosExternos,
                                                   else arrastre.valor),
                              origen_arrastre=("" if arrastre is None
                                               else arrastre.origen),
-                             seccion_canal=seccion_canal)
+                             seccion_canal=seccion_canal,
+                             # --- aud2 m-03 --- el nivel aguas abajo de VC3.
+                             cota_TW_msnm=(
+                                 None if informe.tw_sec13 is None
+                                 or punto.familia is not Familia.C
+                                 else informe.tw_sec13.cota_TW_msnm))
 
 
 def _diferir_verificacion(informe: InformePunto, codigo: str,
@@ -3958,6 +4212,30 @@ def ids_con_caudal_calculable(hidrologia: Optional[EntradaHidrologica]) -> froze
     las tres no pueden discrepar sobre que celda vacia «detiene».
     """
     return frozenset() if hidrologia is None else hidrologia.ids_calculables()
+
+
+def caudal_extremo_calculable(hidrologia: Optional[EntradaHidrologica],
+                              id_punto: str,
+                              familia: Optional[Familia]) -> bool:
+    """
+    --- aud2 (pre-vuelo de iter17) --- True si la corrida CALCULA el caudal
+    del evento extremo de V8 de este punto con la Fase 1-bis cuando no se
+    declara (`_caudal_del_evento_extremo`): la familia tiene caudal
+    hidrologico, la corrida trae la cuenca de la obra con la serie de su
+    estacion (`ids_con_caudal_calculable`) y 'TR_evento_extremo' esta
+    declarado.
+
+    Es UN predicado para las dos puertas: la corrida lo consulta antes de
+    calcular y el pre-vuelo (`anticipo.datos_faltantes_por_punto`) antes de
+    anunciar `Q_evento_extremo_m3s` como falta que DETIENE. El pre-vuelo lo
+    anunciaba asi en las 21 obras A de iter17, que la iter16 cerro con V8
+    [OK] calculando ese caudal. No calcula nada ni registra el uso del
+    criterio.
+    """
+    return (familia in FAMILIAS_CON_CAUDAL_HIDROLOGICO
+            and id_punto in ids_con_caudal_calculable(hidrologia)
+            and ca.criterio_efectivo(M5.CRITERIO_EVENTO_EXTREMO).valor
+            is not None)
 
 
 def anticipar_fase_hidrologia(hidrologia: Optional[EntradaHidrologica],
@@ -4986,6 +5264,12 @@ def _fase_9_cabezales(informe: InformePunto,
     # estabilidad no se rotula «dimensionada por estabilidad».
     informe.cabezal = rotular_estabilidad_incompleta(informe.cabezal,
                                                      estabilidades)
+    # --- aud2 M-04 --- con suelo que licua y una mitigacion que nadie
+    # verifica, las filas sismicas E1 a E3 quedan condicionadas a ella.
+    licua = ML.condicion_de_licuefaccion(informe.licuefaccion)
+    if licua is not None:
+        estabilidades = tuple(condicionar_por_licuefaccion(e, licua)
+                              for e in estabilidades)
     informe.cabezal = integrar_estabilidad(informe.cabezal, estabilidades)
     entornos, verificados = _fase_9_aleros(informe, entornos, declarados,
                                            vacio)
@@ -5344,9 +5628,12 @@ def _fase_6(informe: InformePunto,
     lecho = dato(CLAVE_MATERIAL_LECHO)
     regimen = dato(CLAVE_REGIMEN_FLUJO)
     seccion = informe.resultado.seccion
+    # --- aud2 B-01 --- una piedra fuera de la Tabla 10.1 de HEC-14 ya no
+    # es un aviso («la salida pide un disipador»): detiene la etapa como
+    # metodo no evaluable, que cuenta para el cierre.
     informe.proteccion = _etapa(
         informe.bloqueos, FASE_PROTECCION, "d50, espesor y longitud",
-        lambda: proteccion_salida(
+        lambda: exigir_proteccion_dentro_de_la_tabla(proteccion_salida(
             V=resultado.V_salida, resultado=resultado, seccion=seccion,
             tipo_terreno=dato(CLAVE_TERRENO_RECEPTOR), regimen_flujo=regimen,
             pasa_200_pct=None if lecho is None else lecho.pasa_200_pct,
@@ -5358,7 +5645,7 @@ def _fase_6(informe: InformePunto,
             tipo_lecho=None if lecho is None else lecho.tipo,
             # --- N3 --- la granulometria del lecho para el filtro granular.
             D85_lecho=None if lecho is None else lecho.D85_m,
-            D15_lecho=None if lecho is None else lecho.D15_m))
+            D15_lecho=None if lecho is None else lecho.D15_m), id_punto))
     # --- T-7a --- LA EMBOCADURA DEL PUNTO, ya no la adoptada para todo el
     # proyecto (ficha T8-03): la resolvio `_fase_embocadura` antes del bucle
     # de MD, y un punto dimensionado la tiene siempre.
@@ -5494,7 +5781,17 @@ def _fase_7_canales(informe: InformePunto,
             origen_cota = ("cota de entrada de 7.B ("
                            f"{g.cota_entrada.rotulo.lower()})")
             tw_obra, origen_tw = None, ""
+            # --- aud2 m-04 --- el nivel que la obra embalsa en su boca.
+            hidraulico = (None if informe.resultado is None else
+                          informe.resultado.resultado_hidraulico)
+            hw_obra = (None if hidraulico is None
+                       else g.cota_entrada.valor + hidraulico.HW)
+            origen_hw = ("" if hidraulico is None else
+                         f"cota de entrada de 7.B + HW {hidraulico.HW:.3f} m "
+                         "(M4, el control que gobierna): el nivel que la obra "
+                         "embalsa en su boca")
         else:
+            hw_obra, origen_hw = None, ""
             cota_obra = g.cota_salida
             origen_cota = "cota de salida de 7.B (entrada - S·L)"
             tw = informe.tw_sec13
@@ -5505,7 +5802,8 @@ def _fase_7_canales(informe: InformePunto,
 
         def _calcular(canal=canal, cota_obra=cota_obra,
                       origen_cota=origen_cota, tw_obra=tw_obra,
-                      origen_tw=origen_tw):
+                      origen_tw=origen_tw, hw_obra=hw_obra,
+                      origen_hw=origen_hw):
             if informe.caudal is None:
                 raise DatoFaltanteError(
                     "Q_m3s", id_punto=punto.id,
@@ -5514,7 +5812,8 @@ def _fase_7_canales(informe: InformePunto,
             return MC.disenar_canal(
                 canal=canal, Q=informe.caudal.Q_m3s, id_punto=punto.id,
                 cota_obra_msnm=cota_obra, origen_cota_obra=origen_cota,
-                tw_obra_msnm=tw_obra, origen_tw=origen_tw)
+                tw_obra_msnm=tw_obra, origen_tw=origen_tw,
+                hw_obra_msnm=hw_obra, origen_hw=origen_hw)
         resultado = _etapa(informe.bloqueos, FASE_CANALES,
                            ETAPA_CANAL[extremo], _calcular)
         if resultado is not None:
@@ -6324,9 +6623,33 @@ def opciones_de_la_obra(punto: PuntoCritico,
         via_de_entrada_confina_embalse=externos.valor(
             punto.id, CLAVE_VIA_CONFINA_EMBALSE),
         caja_entrada=_caja_de_la_obra(punto, de_la_familia, embocadura),
+        origen_cota_fondo_entrada=_origen_de_la_cota_de_entrada(
+            punto, externos.valor(punto.id,
+                                  CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO)),
         **_serie_de_la_obra(punto, de_la_familia(CLAVE_SECCIONES_DEL_PUNTO),
                             marco),
     )
+
+
+def _origen_de_la_cota_de_entrada(
+        punto: PuntoCritico,
+        declarado: Optional[OrigenDeCotaDeEntrada],
+) -> Optional[OrigenDeCotaDeEntrada]:
+    """
+    --- aud2 (pre-vuelo de iter17) --- El origen de la cota de la columna,
+    solo si la fila la trae: declarar de donde sale una cota que el CSV no
+    tiene (la que pondria la regla de 'origen_cota_fondo_entrada') es
+    `DatoInvalidoError` con el campo, porque esa cota no es de la columna.
+    """
+    if declarado is not None and punto.cota_fondo_entrada is None:
+        raise DatoInvalidoError(
+            CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO, valor=declarado.tipo,
+            id_punto=punto.id,
+            motivo="la fila no trae `cota_fondo_entrada`: el origen se "
+                   "declara para la cota de la columna, y sin ella la cota "
+                   "sale de la regla del criterio "
+                   f"'{M5.CRITERIO_ORIGEN_COTA_ENTRADA}'")
+    return declarado
 
 
 def _serie_de_la_obra(punto: PuntoCritico, declarada: Optional[Any],
@@ -6381,6 +6704,12 @@ def _avisar_opciones_de_la_obra(informe: InformePunto,
     """
     opciones = punto.opciones
     avisos = informe.avisos_de_expediente
+    if (opciones.origen_cota_fondo_entrada is not None
+            and opciones.origen_cota_fondo_entrada.de_proyecto):
+        avisos.append(
+            f"{punto.id}: la cota de fondo de entrada del CSV es de PROYECTO, "
+            f"no una nivelacion ('{CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO}': "
+            f"{opciones.origen_cota_fondo_entrada.fuente})")
     if opciones.conducto_marco:
         avisos.append(
             f"{punto.id}: prueba el marco de concreto en lugar de los "
@@ -6581,6 +6910,15 @@ def _correr_punto(punto: PuntoCritico, externos: DatosExternos,
                 # --- VE-6 --- la pasada de refinamiento del control de
                 # salida con la longitud entre cabezales (item 22).
                 _fase_9_refinamiento(informe, externos)
+            # --- aud2 M-06 --- una fila A6 que la clase de exposicion
+            # decidiria (portico, losas de aproximacion, cabezal, caja) y la
+            # clase sin valor: bloqueo por criterio pendiente, con el diseño
+            # final (las busquedas no se cortan a mitad).
+            _etapa(informe.bloqueos, FASE_ESTRUCTURAL,
+                   ETAPA_CLASE_DE_EXPOSICION,
+                   lambda: exigir_clase_de_exposicion(
+                       tuple(v for _f, v in informe.verificaciones()),
+                       informe.punto.id))
             # --- VE-5 met --- los metrados leen el cabezal: van detras. Lo
             # decide el dato que consulta tambien el pre-vuelo (VE-6).
             if not consumo_diferido(alcance, "M12_metrados"):

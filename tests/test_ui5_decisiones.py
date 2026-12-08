@@ -539,7 +539,7 @@ def test_1_la_ventana_real_conserva_la_frontera_de_la_decision(app, ventana_real
 # (2) La remision de la resumida a su completa dice la verdad
 # ===========================================================================
 
-_ENCABEZADO = ("SHA-1 del CSV de entrada", "SHA-1 de criterios_adoptados.py")
+_ENCABEZADO = ("SHA-1 del CSV de entrada", "Huella del catálogo de criterios (SHA-1)")
 
 
 def _encabezado(html):

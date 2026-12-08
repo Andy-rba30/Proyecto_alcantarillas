@@ -408,10 +408,9 @@ def renglones_conducto(*, material, seccion, celdas: int, espesor: float,
             rubro=RUBRO_CONDUCTO, elemento="marco vaciado en sitio",
             partida=codigo, descripcion=plantilla.format(clase=clase),
             unidad=UNIDAD_M3, cantidad=V, paso=p,
-            avisos=("marco: la clase de concreto no se determina, porque el "
-                    "armado de la seccion del marco esta fuera del alcance "
-                    "declarado (armado_seccion_marco); el volumen vale "
-                    "igual",),
+            # --- aud2 M-02 --- se retiro el aviso «el armado de la seccion
+            # del marco esta fuera del alcance declarado»: el portico se arma
+            # y su acero se metra (`renglones_acero_portico`).
             desglose=(("seccion de concreto por metro (m2)",
                        A_ext - A_int + A_cart),
                       ("longitud a lo largo del eje (m)", L_eje))),)
@@ -1150,8 +1149,11 @@ def renglones_acero_portico(*, portico, cabezal, S: float
     la barra de la seccion de ese miembro con MAS acero por metro (las
     caras traccionadas con su armado, las demas con el minimo de 5.10.6,
     `DisenoPortico.minimos`): la envolvente del miembro, del lado seguro. El
-    acero LONGITUDINAL del marco (el de distribucion, 9.7.3.2) no se metra:
-    el portico no lo diseña (`M8.DIFERIDO_PORTICO`).
+    acero LONGITUDINAL del marco tambien se metra (`DisenoPortico.
+    longitudinales`): el minimo de 5.10.6 por miembro y cara y, con menos de
+    2.0 ft, el refuerzo de distribucion de 9.7.3.2 que lo reemplaza en la
+    cara interior de la losa superior (la misma barra, medida una vez; aud2
+    M-02).
     """
     from src.modulos import M8_estructural as M8     # perezoso, como M9
     # --- dictamen Fable (defecto 4c) --- un armado que no cierra no se metra.
@@ -1266,9 +1268,11 @@ def renglones_acero_portico(*, portico, cabezal, S: float
             "exterior a cara exterior (largo entre ejes + canto - 2 "
             "recubrimientos), la barra de su seccion con mas acero por metro "
             "(envolvente del miembro); las caras sin traccion, el minimo de "
-            "5.10.6; y el longitudinal minimo de 5.10.6 corre a lo largo del "
-            "barril. La distribucion de la losa superior (9.7.3.2) no se "
-            "metra. " + NOTA_SIN_DESPERDICIO))
+            "5.10.6; y el longitudinal corre a lo largo del barril: el "
+            "minimo de 5.10.6 o, en la cara interior de la losa superior con "
+            "menos de 2.0 ft, el refuerzo de distribucion de 9.7.3.2 que lo "
+            "reemplaza (la misma barra, medida una vez). "
+            + NOTA_SIN_DESPERDICIO))
     return (RenglonDeMetrado(
         rubro=RUBRO_ACERO, elemento="portico del marco", partida=codigo,
         descripcion=texto, unidad=UNIDAD_KG, cantidad=P, paso=p,

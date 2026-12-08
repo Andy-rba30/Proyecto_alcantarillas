@@ -135,7 +135,10 @@ SEIS_EXTERNAS = ("luz_m", "TW_m", "longitud_m", "S_conducto",
                  "secciones_cajon_del_punto",
                  # --- canales excavados --- el canal de entrada y el de
                  # salida de la obra.
-                 "canal_entrada_del_punto", "canal_salida_del_punto")
+                 "canal_entrada_del_punto", "canal_salida_del_punto",
+                 # --- aud2 (pre-vuelo de iter17) --- el origen de la cota de
+                 # fondo de entrada que trae el CSV.
+                 "origen_cota_fondo_entrada_del_punto")
 
 
 def _formas_de(clave):

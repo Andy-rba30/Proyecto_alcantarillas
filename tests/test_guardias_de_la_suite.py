@@ -1232,7 +1232,6 @@ PUBLICAS_SIN_REFERENCIA_EN_TESTS = {
     "M11_reporte.ancla_de_umbral": "la llama `anexo_referencias` (M11, anexo EXT-8); se ejercita con cada memoria",
     "M11_reporte.bloque_paso": "la llama `bloque_pasos` (M11); se ejercita con cada memoria",
     "M11_reporte.bloque_homonimias": "la llama `memoria_html_por_partes` (M11); se ejercita con cada memoria",
-    "M11_reporte.bloque_alcance": "la llama `memoria_html_por_partes` (M11); se ejercita con cada memoria",
     "M2_material.alcance_norma_producto_de": "la llama `_diseno_json` (cli); la ejercita test_cli por el JSON",
     "M3_hidraulica.area_trapecial": "la llama `caudal_manning_trapecial` (Sec. 1.3); la ejercita test_ext1 por el TW",
     "M3_hidraulica.perimetro_trapecial": "la llama `caudal_manning_trapecial` (Sec. 1.3); la ejercita test_ext1 por el TW",
@@ -1479,6 +1478,10 @@ def test_a5_fixtures_pesados_en_scope_module_y_ci_completo_con_loadfile():
 TESTS_AISLADOS = {
     ("test_ext8_rendimiento_gui.py",
      "test_pc10_import_cli_cabe_en_el_presupuesto_sin_weasyprint"),
+    # --- aud2 m-16 --- el arnes de mutacion: su subproceso tiene tope de
+    # tiempo y bajo la carga de xdist lo agoto (bitacora, sello 9974994).
+    ("test_ext11_mutacion.py",
+     "test_el_arnes_mata_de_verdad_un_mutante_conocido"),
 }
 
 

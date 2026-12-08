@@ -57,7 +57,9 @@ def test_la_consola_dice_que_cierra(informe):
     lineas = cli._lineas_resumen(informe)
     assert "Puntos dimensionados    : 2" in lineas
     assert "Etapas bloqueadas       : 0" in lineas
-    assert "Expediente cerrado      : si" in lineas
+    # --- aud2 B-01 --- el «si» cuenta y nombra las condiciones del cierre.
+    assert f"Expediente cerrado      : {informe.titular_del_cierre()}" in lineas
+    assert informe.titular_del_cierre().startswith("si, con ")
 
 
 def test_lo_que_era_no_medido_esta_medido(informe):

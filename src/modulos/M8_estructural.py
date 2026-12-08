@@ -3778,19 +3778,37 @@ SECCION_CENTRO = "centro"
 # (`servicio._fase_8` los cambia por `DIFERIDO_PORTICO`).
 DIFERIDOS_QUE_EL_PORTICO_CIERRA = (DIFERIDO_MARCO, DIFERIDO_EMPUJE_LATERAL_MARCO)
 
+# --- aud2 M-02 (auditoria de la memoria, 07/12) --- Lo que `DIFERIDO_PORTICO`
+# dice de las vigas de borde (C12.11.2.1, solo con menos de 2.0 ft), y con
+# que se reemplaza cuando M8b las diseña (`servicio._fase_8_losa_portante`):
+# el reemplazo saca la entrada de lo que SIGUE FUERA.
+DIFERIDO_VIGAS_DE_BORDE = (
+    "; y (4) las vigas de borde de C12.11.2.1 en los extremos del barril con "
+    "menos de 2.0 ft (sin la losa portante declarada no se diseñan)")
+DIFERIDO_VIGAS_DE_BORDE_DISENADAS = (
+    ". Las vigas de borde de C12.11.2.1 y las losas de aproximacion de la "
+    "losa portante las diseña M8b")
+
+# --- aud2 M-02 --- Hasta aqui el texto listaba como «sigue fuera» el
+# refuerzo de distribucion (que el paso 3 diseña), el minimo de 5.10.6 y el
+# agua exterior (VE-7) entre corchetes, y no decia que el canto se busca.
+# Ahora dice primero lo que SE CALCULA y despues lo que SIGUE FUERA; el
+# alcance declarado ('armado_seccion_marco') dice lo mismo, y
+# `tests/test_aud2_m02_alcance_en_sincronia.py` lo contrasta con los pasos.
 DIFERIDO_PORTICO = (
-    "Del portico del marco sigue fuera: (1) los cantos separados de losa y "
-    "pared EN LA GEOMETRIA DEL PROGRAMA (M2, M5 y M7 forman la clave fisica "
-    "con 'espesor_pared_cajon', y el portico se analiza con ese espesor en "
-    "losas, paredes y tabiques); (2) el refuerzo de distribucion de la losa "
-    "superior con menos de 2.0 ft de relleno (9.7.3.2, que 12.11.2.1 manda) "
-    "y las vigas de borde de C12.11.2.1; (3) [desde VE-7 el acero de las "
-    "caras que no se traccionan se tabula con el minimo de 5.10.6]; (4) el "
-    "desarrollo y los empalmes de las barras; (5) [desde VE-7 el agua "
-    "EXTERIOR entra en las paredes con el nivel sobre la losa inferior, y "
-    "sobre la losa superior con la envolvente seco/sumergido]; y (6) "
+    "Del portico del marco SE CALCULAN el analisis y el armado por seccion y "
+    "cara, el agua exterior, el minimo de 5.10.6 de las caras que no se "
+    "traccionan, el acero longitudinal y, con menos de 2.0 ft de relleno, el "
+    "refuerzo de distribucion de 9.7.3.2 (12.11.2.1); si no cumple, se "
+    "prueba la cartela y se busca el menor canto uniforme que lo cierra, que "
+    "se pide declarar. SIGUE FUERA: (1) los cantos separados de losa y pared "
+    "EN LA GEOMETRIA DEL PROGRAMA (M2, M5 y M7 forman la clave fisica con "
+    "'espesor_pared_cajon', y el portico se analiza con ese espesor en "
+    "losas, paredes y tabiques); (2) el desarrollo y los empalmes de las "
+    "barras (el metrado los cubre con 'incremento_acero_por_despiece'); (3) "
     "el V_c de la Eq. 5.12.7.3-1 para las losas con 2.0 ft o mas, que la "
-    "fuente PERMITE y el proyecto no toma (rige 5.7)")
+    "fuente PERMITE y el proyecto no toma (rige 5.7)"
+    + DIFERIDO_VIGAS_DE_BORDE)
 
 
 # El aviso del portico con menos de 2.0 ft que no lleva la viga de borde de
@@ -3800,14 +3818,8 @@ AVISO_VIGAS_DE_BORDE_SIN_DISENO = (
     "portico del marco con menos de 2.0 ft de relleno: en los extremos del "
     "barril por donde la rueda pase a menos de 24.0 in del extremo, "
     "C12.11.2.1 pide vigas de borde en el cajon vaciado in situ; el programa "
-    "no las diseña (las losas de aproximacion y el cabezal son del detalle "
-    "del expediente)")
-# Lo que `DIFERIDO_PORTICO` dice de las vigas de borde, y con que se
-# reemplaza cuando M8b las diseña.
-DIFERIDO_VIGAS_DE_BORDE = " y las vigas de borde de C12.11.2.1"
-DIFERIDO_VIGAS_DE_BORDE_DISENADAS = (
-    " (las vigas de borde de C12.11.2.1 y las losas de aproximacion de la "
-    "losa portante las diseña M8b)")
+    "no las diseña sin la losa portante declarada (las losas de "
+    "aproximacion y el cabezal son del detalle del expediente)")
 
 
 # ---------------------------------------------------------------------------

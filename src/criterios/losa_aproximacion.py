@@ -165,19 +165,19 @@ CRITERIOS: Dict[str, Criterio] = {
         etiqueta="A",
         forma=FORMA_CATEGORIA,
         # EL CONJUNTO CERRADO.
-        #   satisfactorio_por_momento   se toma el permiso de C5.12.2.1: la
+        #   satisfactorio_por_momento   se toma el permiso de 5.12.2.1: la
         #       losa calculada por momento con las franjas de 4.6.2.3 se da
         #       por satisfactoria a cortante; A2 se calcula e INFORMA.
         #   verificar_5_7   no se toma: A2 (5.7, sin refuerzo transversal)
         #       decide el espesor como las demas filas del armado.
         sensibilidad=("satisfactorio_por_momento", "verificar_5_7"),
         concepto="Si el cortante de 5.7 decide el espesor de la losa de "
-                 "aproximacion o, con el permiso de C5.12.2.1, solo informa",
+                 "aproximacion o, con el permiso de 5.12.2.1, solo informa",
         justificacion="La losa de aproximacion es una losa maciza vaciada en "
                       "sitio, armada en la direccion del trafico y calculada "
                       "por momento con las franjas de 4.6.2.3: es el caso de "
-                      "C5.12.2.1, que permite darla por satisfactoria a "
-                      "cortante (cita AASHTO_LRFD_9.C5.12.2.1#CORTANTE). Sin "
+                      "5.12.2.1, que permite darla por satisfactoria a "
+                      "cortante (cita AASHTO_LRFD_9.5.12.2.1#CORTANTE). Sin "
                       "el permiso manda la franja del borde de "
                       "4.6.2.1.4b, que concentra una linea de ruedas en "
                       "menos de 0.9 m y da un cortante por metro que la losa "
@@ -187,7 +187,7 @@ CRITERIOS: Dict[str, Criterio] = {
                       "iteracion 17). Se toma el permiso y A2 queda en la "
                       "memoria como indicador",
         fuente="Adopcion del proyectista sobre el permiso de AASHTO LRFD 9a "
-               "ed. C5.12.2.1 (pag. 5-205)",
+               "ed. 5.12.2.1 (cuerpo del articulo, pag. 5-205)",
         reemplazado_por="La decision del revisor estructural del expediente",
         resolucion=Libre(
             que_lo_fija="el proyectista o el revisor estructural",

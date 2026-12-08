@@ -283,13 +283,21 @@ def _v_admisible_concreto() -> Tuple[float, str]:
 def disenar_canal(*, canal: CanalExcavado, Q: float, id_punto: str,
                   cota_obra_msnm: float, origen_cota_obra: str = "",
                   tw_obra_msnm: Optional[float] = None,
-                  origen_tw: str = "") -> ResultadoCanal:
+                  origen_tw: str = "",
+                  hw_obra_msnm: Optional[float] = None,
+                  origen_hw: str = "") -> ResultadoCanal:
     """
     El canal excavado de un extremo de la obra, calculado y verificado (ver
     el docstring del modulo). `cota_obra_msnm` es el fondo de la boca de la
     obra que el canal toca (cota de entrada de 7.B en el de entrada, cota de
     salida de 7.B en el de salida); `tw_obra_msnm`, solo en el de salida, la
     cota del agua aguas abajo con que la obra se diseño.
+
+    --- aud2 m-04 (H-05 de la auditoria de la memoria, 07/12) ---
+    `hw_obra_msnm`, solo en el de entrada, es el nivel que la obra EMBALSA
+    en su boca (cota de entrada + HW de M4): el borde libre (*2) se mide
+    sobre el mayor del tirante normal y de ese nivel, en cada punto del
+    perfil. Hasta aqui solo con y_n.
     """
     if not (math.isfinite(Q) and Q > 0):
         raise DatoInvalidoError("Q", valor=Q, id_punto=id_punto,
@@ -348,7 +356,9 @@ def disenar_canal(*, canal: CanalExcavado, Q: float, id_punto: str,
             V_adm_t=V_adm_t, pide_por_velocidad=pide_por_velocidad,
             pide_por_pendiente=pide_por_pendiente)]
     v_bl, encajonada = _verificar_borde_libre(canal, pre=pre, donde=donde,
-                                              y_n=y_n)
+                                              y_n=y_n,
+                                              nivel_obra_msnm=hw_obra_msnm,
+                                              origen_nivel=origen_hw)
     # El revestimiento sube hasta el borde libre (y_n + BL): es el canal que
     # el borde libre protege; sobre el, el talud queda en el terreno.
     h_rev = (y_n + ca.valor(CRITERIO_BORDE_LIBRE_CANAL)
@@ -546,8 +556,16 @@ def _verificar_velocidad(canal: CanalExcavado, *, pre: str, donde: str,
 
 
 def _verificar_borde_libre(canal: CanalExcavado, *, pre: str, donde: str,
-                           y_n: float) -> Tuple[Verificacion, float]:
+                           y_n: float,
+                           nivel_obra_msnm: Optional[float] = None,
+                           origen_nivel: str = ""
+                           ) -> Tuple[Verificacion, float]:
     """
+    --- aud2 m-04 --- Con `nivel_obra_msnm` (el canal de entrada: cota de
+    entrada + HW, el nivel que la obra embalsa) el tirante de cada punto del
+    perfil es el mayor de y_n y de ese nivel menos el fondo en el punto, y
+    el borde libre se mide sobre el.
+
     *2: el terreno contiene y_n + borde libre. Se recorre el perfil DESDE LA
     OBRA: el tramo encajonado es el que va de la boca hasta el primer punto
     en que la profundidad del canal ya no alcanza y_n + BL; mas alla queda el
@@ -558,10 +576,19 @@ def _verificar_borde_libre(canal: CanalExcavado, *, pre: str, donde: str,
     paginas) y la fuente del valor [C] admite menos en terreno plano.
     """
     BL = ca.valor(CRITERIO_BORDE_LIBRE_CANAL)
-    requerido = y_n + BL
     orden = sorted(canal.profundidades(),
                    key=lambda p: canal.distancia_a_la_obra(p[0]))
-    encajonados = [d >= requerido - TOL_UMBRAL_NORMATIVO for _s, d in orden]
+
+    def _tirante(s: float) -> float:
+        if nivel_obra_msnm is None:
+            return y_n
+        return max(y_n, nivel_obra_msnm - canal.cota_fondo_en(s))
+
+    requeridos = [_tirante(s_) + BL for s_, _d in orden]
+    requerido = requeridos[0]
+    embalsada = nivel_obra_msnm is not None and _tirante(orden[0][0]) > y_n
+    encajonados = [d >= r - TOL_UMBRAL_NORMATIVO
+                   for (_s, d), r in zip(orden, requeridos)]
     k = 0
     while k < len(orden) and encajonados[k]:
         k += 1
@@ -570,22 +597,28 @@ def _verificar_borde_libre(canal: CanalExcavado, *, pre: str, donde: str,
     vuelve = any(encajonados[k:])
     d_obra = orden[0][1]
     cumple_estricto = k > 0 and not vuelve
+    que_pide = ("el nivel que embalsa la obra mas el borde libre"
+                if embalsada else "el tirante normal mas el borde libre")
     if k == 0:
         texto = (f"en la boca el canal tiene {d_obra:.3f} m de profundidad y "
-                 f"el tirante normal mas el borde libre pide "
+                 f"{que_pide} pide "
                  f"{requerido:.3f} m: el agua sale al terreno desde la obra")
     elif vuelve:
         texto = (f"el canal esta encajonado {encajonada:.2f} m desde la "
                  "obra, sale al terreno y vuelve a encajonarse mas alla: "
                  "revisar la traza o la profundidad")
     else:
-        texto = (f"el canal contiene y_n + BL en {encajonada:.2f} m desde la "
+        texto = (f"el canal contiene "
+                 + ("max(y_n, nivel embalsado) + BL" if nivel_obra_msnm
+                    is not None else "y_n + BL")
+                 + f" en {encajonada:.2f} m desde la "
                  f"obra; los {canal.longitud_m - encajonada:.2f} m restantes "
                  "son el empalme con el terreno natural")
     if not cumple_estricto:
         texto += (". En terreno plano la fuente del borde libre admite menos "
                   "si la profundidad basta para evacuar el agua (WSDOT 5-5)")
-    margen = min(d for _s, d in orden[:max(k, 1)]) - requerido
+    margen = min(d - r for (_s, d), r in zip(orden[:max(k, 1)],
+                                             requeridos[:max(k, 1)]))
     return Verificacion(
         cumple=True, numeral=NUMERAL_BORDE_LIBRE, valor_obtenido=d_obra,
         valor_admisible=requerido, criterio_aplicado=CRITERIO_BORDE_LIBRE_CANAL,
@@ -595,8 +628,10 @@ def _verificar_borde_libre(canal: CanalExcavado, *, pre: str, donde: str,
             codigo=f"{pre}2",
             que=f"Canal de {canal.extremo}: el terreno contiene el tirante "
                 "normal mas el borde libre",
-            formula="terreno(s) - fondo(s) >= y_n + BL, desde la obra hasta "
-                    "el empalme con el terreno",
+            formula=("terreno(s) - fondo(s) >= max(y_n, nivel_obra - "
+                     "fondo(s)) + BL" if nivel_obra_msnm is not None else
+                     "terreno(s) - fondo(s) >= y_n + BL")
+                    + ", desde la obra hasta el empalme con el terreno",
             citas_textuales=("WSDOT_HM.5-5#BORDE_LIBRE",
                              "MC_HHD.4.1.1.4.1e#RANGO"),
             sustitucion=(
@@ -606,9 +641,15 @@ def _verificar_borde_libre(canal: CanalExcavado, *, pre: str, donde: str,
                 _m("profundidad en la boca", d_obra, "m",
                    "terreno - fondo en el extremo de la obra"),
                 _m("tramo encajonado", encajonada, "m",
-                   "desde la boca de la obra")),
-            resultado=_m("y_n + BL", requerido, "m", "profundidad que pide "
-                         "el canal"),
+                   "desde la boca de la obra"))
+            + ((_m("nivel_obra", nivel_obra_msnm, "msnm",
+                   origen_nivel or "nivel que la obra embalsa en su boca: "
+                   "cota de entrada + HW"),)
+               if nivel_obra_msnm is not None else ()),
+            resultado=_m("max(y_n, nivel_obra - fondo) + BL"
+                         if nivel_obra_msnm is not None else "y_n + BL",
+                         requerido, "m", "profundidad que pide "
+                         "el canal en la boca"),
             umbral=Umbral(
                 descripcion="borde libre de una zanja de drenaje (0.5 ft "
                             "sobre el nivel de diseño)",

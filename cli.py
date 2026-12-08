@@ -133,6 +133,10 @@ diferencia importa porque se corrigen en sitios distintos:
       canal excavado que lleva el agua a la boca de entrada o la saca de la
       de salida, con su seccion trapecial, la pendiente, el n del terreno y
       el perfil del terreno a lo largo del eje; Fase 7, complemento, MC).
+      Y `origen_cota_fondo_entrada_del_punto` (objeto {tipo, fuente}: si la
+      `cota_fondo_entrada` de la fila es una nivelacion o la cota de
+      PROYECTO del fondo de la obra, con su documento; la Fase 7 la rotula
+      asi).
   (b) COLUMNAS QUE UNA FAMILIA DEJA VACIAS POR TABLERO. `Q_m3s` y `S_cauce`.
       La columna existe y para la Familia C va vacia a proposito
       (`M0_carga._VACIAS_FAMILIA_C`): su valor no lo tiene quien escribe el
@@ -1090,6 +1094,10 @@ def _geometria_json(g: CompatibilidadGeometrica) -> Dict[str, Any]:
             "cota_entrada_origen": {
                 "rotulo": g.cota_entrada.rotulo,
                 "adoptada": not g.cota_entrada.medida,
+                # --- aud2 (pre-vuelo de iter17) --- la columna del CSV con
+                # la cota de PROYECTO, y la fuente que el punto declara.
+                "de_proyecto": g.cota_entrada.de_proyecto,
+                "fuente": g.cota_entrada.fuente,
                 "criterio": M5.CRITERIO_ORIGEN_COTA_ENTRADA,
                 "regla": g.cota_entrada.regla,
                 "procedencia": g.cota_entrada.procedencia,
@@ -1420,7 +1428,11 @@ def _punto_json(informe: InformePunto) -> Dict[str, Any]:
         # Desde S20 la lista esta VACIA -- V4b se cableo en S14 y V2b en S20
         # --, y la clave se conserva por lo mismo que la funcion: su forma es
         # la del conjunto, no la de su contenido de hoy.
-        "verificaciones_no_evaluadas": list(M5.verificaciones_no_evaluadas()),
+        # --- aud2 B-01 --- y, detras, las condiciones del cierre del punto:
+        # las verificaciones que la corrida no evaluo por falta de un dato.
+        "verificaciones_no_evaluadas": (
+            list(M5.verificaciones_no_evaluadas())
+            + [c.como_texto() for c in informe.condiciones_del_cierre()]),
         "bloqueos": [_bloqueo_json(b) for b in informe.bloqueos],
     }
     # --- T-5 --- La Fase 8: lo que eligio y su relleno maximo (los dos
@@ -1792,7 +1804,14 @@ def _informe_json_base(informe: Informe, bloqueantes: Any,
                 "origen": contexto.dato_efectivo("corredor_del_proyecto").origen},
             "puntos": len(informe.puntos),
             "dimensionados": informe.dimensionados,
-            "cerrado": informe.cerrado},
+            "cerrado": informe.cerrado,
+            # --- aud2 B-01 --- el titular y las condiciones del cierre: lo
+            # que el «cerrado» no evalua, con el dato que lo levanta.
+            "titular": informe.titular_del_cierre(),
+            "condiciones_del_cierre": [
+                {"punto": c.punto, "clase": c.clase, "que": c.que,
+                 "dato": c.dato}
+                for c in informe.condiciones_del_cierre()]},
         # Constancia del alcance de la corrida (no cosmetica: es la
         # declaracion que la memoria necesita). "cerrado" de arriba se lee AL
         # ALCANCE declarado aqui: lo diferido no cuenta como bloqueo, pero
@@ -2707,6 +2726,27 @@ def _lineas_alcance(informe: Informe) -> List[str]:
     return out
 
 
+def _lineas_condiciones(informe: Informe) -> List[str]:
+    """
+    --- aud2 B-01 --- Las condiciones del cierre, una por linea y con el
+    dato que la levanta: lo que el «si» del titular no evalua. Sin ninguna,
+    la constancia positiva.
+    """
+    out = _titulo("CONDICIONES DEL CIERRE")
+    condiciones = informe.condiciones_del_cierre()
+    if not condiciones:
+        out.append("Ninguna: esta corrida evaluo todas las verificaciones "
+                   "que el programa implementa.")
+        return out
+    out.append(f"{len(condiciones)} verificacion(es) que esta corrida NO "
+               "evaluo por falta de un dato. No son bloqueos ni "
+               "incumplimientos y no cambian el cierre; cada una nombra el "
+               "dato que la levanta:")
+    for c in condiciones:
+        out.append(f"{SANGRIA}{c.como_texto()}")
+    return out
+
+
 def _lineas_resumen(informe: Informe) -> List[str]:
     # Las cifras salen de `Informe.resumen`, la misma que leen la GUI y la
     # memoria (EXT-G-02): aqui no se cuenta nada.
@@ -2725,7 +2765,13 @@ def _lineas_resumen(informe: Informe) -> List[str]:
     if r.diferidas:
         out.append(f"Diferidas por alcance   : {r.diferidas} (ver ALCANCE DE "
                    "LA CORRIDA; no cuentan para el cierre)")
-    out.append(f"Expediente cerrado      : {'si' if r.cerrado else 'no'}")
+    # --- aud2 B-01 --- el titular cuenta y nombra las condiciones del
+    # cierre (`Informe.titular_del_cierre`, la misma frase del JSON y la
+    # memoria); con el expediente abierto se dicen en su propia linea.
+    out.append(f"Expediente cerrado      : {informe.titular_del_cierre()}")
+    if not informe.cerrado and r.condiciones:
+        out.append(f"Condiciones del cierre  : {r.condiciones} (ver "
+                   "CONDICIONES DEL CIERRE)")
     if not informe.cerrado:
         out.append("")
         if r.bloqueadas or not r.incumplidas:
@@ -2793,6 +2839,7 @@ def volcar(informe: Informe, con_criterios: bool = False) -> str:
     lineas.extend(_lineas_alcance(informe))
     lineas.append("")
     lineas.extend(_lineas_criterios_bloqueantes(informe))
+    lineas.extend(_lineas_condiciones(informe))   # --- aud2 B-01 ---
     lineas.extend(_lineas_resumen(informe))
     if con_criterios:
         # La foto de la corrida, no el registro vivo del proceso (EXT-4).

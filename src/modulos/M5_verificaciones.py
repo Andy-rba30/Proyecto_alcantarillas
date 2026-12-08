@@ -2256,13 +2256,31 @@ def cota_de_entrada(punto: PuntoCritico) -> CotaDeEntrada:
     """
     medida = punto.cota_fondo_entrada
     if medida is not None:
+        # --- aud2 (pre-vuelo de iter17) --- la columna puede traer una cota
+        # DE PROYECTO, y el punto lo declara con su fuente
+        # (`OpcionesDeObra.origen_cota_fondo_entrada`); sin declaracion,
+        # rige el contrato de la columna: nivelacion.
+        origen = punto.opciones.origen_cota_fondo_entrada
+        fuente = "" if origen is None else origen.fuente
+        if origen is not None and origen.de_proyecto:
+            return CotaDeEntrada(
+                valor=medida, medida=True, de_proyecto=True, fuente=fuente,
+                procedencia="columna cota_fondo_entrada del CSV (Sec. 1.2), "
+                            "declarada COTA DE PROYECTO por el punto "
+                            f"(`origen_cota_fondo_entrada_del_punto`: "
+                            f"{fuente}). No es una nivelacion del fondo del "
+                            "cauce: es el fondo de la obra que el proyecto "
+                            "fija, y el criterio "
+                            f"'{CRITERIO_ORIGEN_COTA_ENTRADA}' no se aplica "
+                            "en este punto")
         return CotaDeEntrada(
-            valor=medida, medida=True,
+            valor=medida, medida=True, fuente=fuente,
             procedencia="columna cota_fondo_entrada del CSV (Sec. 1.2): "
-                        "nivelacion del fondo del cauce en el cruce. Es un "
-                        "dato MEDIDO y no una regla, de modo que el criterio "
-                        f"'{CRITERIO_ORIGEN_COTA_ENTRADA}' no se aplica en "
-                        "este punto")
+                        "nivelacion del fondo del cauce en el cruce"
+                        + (f" ({fuente})" if fuente else "")
+                        + ". Es un dato MEDIDO y no una regla, de modo que "
+                        f"el criterio '{CRITERIO_ORIGEN_COTA_ENTRADA}' no se "
+                        "aplica en este punto")
 
     origen = ca.valor(CRITERIO_ORIGEN_COTA_ENTRADA)
     if origen not in ORIGENES_COTA_ENTRADA:
@@ -5463,9 +5481,19 @@ def vc3_rasante_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
                       hv_canal: Optional[float] = None,
                       origen_hv: str = "",
                       Q: Optional[float] = None,
-                      seccion_canal: Optional[SeccionReceptor] = None
+                      seccion_canal: Optional[SeccionReceptor] = None,
+                      cota_TW_msnm: Optional[float] = None
                       ) -> Verificacion:
     """
+    --- aud2 m-03 (H-04 de la auditoria de la memoria, 07/12) --- El TW de
+    la Fase 4 es un tirante SOBRE EL FONDO DE LA SALIDA del conducto (Sec.
+    1.3, `M3._paso_tw`), y VC3 lo sumaba al fondo del receptor: con la
+    salida mas alta o mas baja que el fondo del canal, el nivel aguas abajo
+    quedaba corrido en esa diferencia (margenes de 7 mm). Con `cota_TW_msnm`
+    (el nivel del agua aguas abajo, `TWDeterminado.cota_TW_msnm`) VC3 usa
+    ese nivel, y el tirante del canal es cota_TW - cota_fondo_receptor; sin
+    ella, la lectura de antes, que supone la salida al fondo del canal.
+
     VC3: LA RASANTE HIDRAULICA DEL CANAL en un paso de canal (Familia C): la
     obra no eleva el canal aguas arriba sobre el perfil que tendria sin
     ella. Se juzga con el criterio del USBR, Design of Small Canal
@@ -5550,19 +5578,23 @@ def vc3_rasante_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
                    "es un numero finito no negativo (0 si no provee ninguno)")
     fondo = punto.cota_fondo_receptor
     hv = hv_canal or 0.0
+    # --- aud2 m-03 --- el nivel aguas abajo: la cota del TW si se conoce.
+    con_cota = cota_TW_msnm is not None
+    nivel_abajo = cota_TW_msnm if con_cota else fondo + TW
+    y_canal = nivel_abajo - fondo
     lamina_arriba = cota_entrada_msnm + HW
-    lamina_abajo = fondo + TW + hv
+    lamina_abajo = nivel_abajo + hv
     perdida = lamina_arriba - lamina_abajo
     cumple = perdida <= desnivel_perfil_m + TOL_UMBRAL_NORMATIVO
     # EL PERFIL CON Y SIN OBRA, explicitos: son la misma desigualdad escrita
     # como sobreelevacion. dE = perdida - F, identidad de las definiciones.
-    lamina_sin_obra = fondo + TW + desnivel_perfil_m
+    lamina_sin_obra = nivel_abajo + desnivel_perfil_m
     E_sin = lamina_sin_obra + hv
     E_con = lamina_arriba
     dE = E_con - E_sin
     lamina = _lamina_del_canal_con_obra(
-        Q=Q, seccion=seccion_canal, E_relativa=E_con - (E_sin - TW - hv),
-        TW=TW)
+        Q=Q, seccion=seccion_canal,
+        E_relativa=E_con - (fondo + desnivel_perfil_m), TW=y_canal)
     cita = "USBR_DSCS.2-6#CHECK"
     origen_F = ("--datos-externos, `desnivel_perfil_canal_m`: F del perfil "
                 "del canal (proyecto del canal, ANA / Junta)")
@@ -5571,8 +5603,10 @@ def vc3_rasante_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
     perfil = (
         Magnitud("lamina_sin_obra", lamina_sin_obra, "msnm",
                  "perfil SIN obra: lamina normal del canal aguas arriba del "
-                 "cruce = fondo aguas abajo + TW + F (el «Upstream canal "
-                 "NWS» del USBR)", cifras=CIFRAS_MAGNITUD),
+                 "cruce = " + ("cota_TW" if con_cota else
+                               "fondo aguas abajo + TW")
+                 + " + F (el «Upstream canal NWS» del USBR)",
+                 cifras=CIFRAS_MAGNITUD),
         Magnitud("E_sin", E_sin, "msnm",
                  f"perfil SIN obra: {que_E} del canal aguas arriba"
                  + (" (lamina sin obra + hv_canal)" if energias else ""),
@@ -5598,8 +5632,10 @@ def vc3_rasante_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
                       "E_con (M3.tirante_subcritico_de_energia_trapecial)"),
                      cifras=CIFRAS_MAGNITUD),
             Magnitud("dh", dh, "m",
-                     "sobreelevacion de la LAMINA aguas arriba: y_con - TW "
-                     "(TW, el tirante del canal sin obra)",
+                     "sobreelevacion de la LAMINA aguas arriba: y_con - "
+                     + ("y_canal (cota_TW - cota_fondo_receptor, el tirante "
+                        "del canal sin obra)" if con_cota else
+                        "TW (TW, el tirante del canal sin obra)"),
                      cifras=CIFRAS_MAGNITUD))
     lamina_texto = ("" if lamina is None else
                     (f"; con la seccion medida, la lamina aguas arriba queda "
@@ -5620,15 +5656,18 @@ def vc3_rasante_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
             que="Paso de canal -- rasante hidraulica: sobreelevacion aguas "
                 "arriba (perdidas de la obra frente al desnivel F del perfil "
                 "del canal)",
-            formula=("perdida = (cota_entrada + HW) - (cota_fondo_receptor + "
-                     "TW" + (" + hv_canal" if energias else "")
+            formula=("perdida = (cota_entrada + HW) - ("
+                     + ("cota_TW" if con_cota else "cota_fondo_receptor + TW")
+                     + (" + hv_canal" if energias else "")
                      + ") <= F ; dE = E_con - E_sin = perdida - F <= 0, con "
-                     "E_con = cota_entrada + HW y E_sin = cota_fondo_receptor"
-                     " + TW + F" + (" + hv_canal" if energias else "")
+                     "E_con = cota_entrada + HW y E_sin = "
+                     + ("cota_TW" if con_cota else "cota_fondo_receptor + TW")
+                     + " + F" + (" + hv_canal" if energias else "")
                      + ("" if lamina is None else
                         " ; y_con: y + Q^2/(2 g A^2) = E_con - z_A (rama "
                         "subcritica), z_A = cota_fondo_receptor + F ; dh = "
-                        "y_con - TW")),
+                        "y_con - " + ("(cota_TW - cota_fondo_receptor)"
+                                      if con_cota else "TW"))),
             formula_cita_id="",
             citas_textuales=(cita, "USBR_DSCS.2-6#F",
                              "HDS5_3ED.3.1.4#HW_ENERGIA",
@@ -5643,9 +5682,20 @@ def vc3_rasante_canal(*, punto: PuntoCritico, cota_entrada_msnm: float,
                          "canal, el fondo del MISMO canal aguas abajo",
                          cifras=CIFRAS_MAGNITUD),
                 Magnitud("TW", TW, "m", "tirante aguas abajo con que corrio "
-                         "la Fase 4 (Sec. 1.3)", cifras=CIFRAS_MAGNITUD),
-                Magnitud("F", desnivel_perfil_m, "m", origen_F,
-                         cifras=CIFRAS_MAGNITUD))
+                         "la Fase 4 (Sec. 1.3), medido sobre el fondo de la "
+                         "salida del conducto", cifras=CIFRAS_MAGNITUD))
+            + ((Magnitud("cota_TW", cota_TW_msnm, "msnm",
+                         "nivel del agua aguas abajo (Sec. 1.3, "
+                         "TWDeterminado.cota_TW_msnm): VC3 lo usa en lugar de "
+                         "cota_fondo_receptor + TW, porque el TW se mide sobre "
+                         "la salida y no sobre el fondo del canal",
+                         cifras=CIFRAS_MAGNITUD),) if con_cota else
+               (Magnitud("cota_TW", "sin cota", "",
+                         "el TW llego sin la cota de la salida: VC3 lo suma "
+                         "al fondo del canal, que supone la salida a ese "
+                         "fondo"),))
+            + (Magnitud("F", desnivel_perfil_m, "m", origen_F,
+                        cifras=CIFRAS_MAGNITUD),)
             + ((Magnitud("hv_canal", hv_canal, "m",
                          origen_hv or ORIGEN_CARGA_VELOCIDAD_DECLARADA,
                          cifras=CIFRAS_MAGNITUD),) if energias
@@ -5758,8 +5808,12 @@ def pieza_vc3(*, punto: PuntoCritico, resultado: ResultadoHidraulico,
         return None
     TW = resultado.TW_m if resultado.TW_m is not None else 0.0
     seccion = None if expediente is None else expediente.seccion_canal
+    # --- aud2 m-03 --- el nivel aguas abajo, si el servicio lo conoce: con
+    # el, el tirante del canal es cota_TW - fondo, no el TW de la salida.
+    cota_TW = None if expediente is None else expediente.cota_TW_msnm
+    tirante = TW if cota_TW is None else cota_TW - punto.cota_fondo_receptor
     hv_canal, origen_hv = carga_velocidad_del_canal_del_punto(
-        punto=punto, Q=resultado.Q, seccion=seccion, tirante=TW)
+        punto=punto, Q=resultado.Q, seccion=seccion, tirante=tirante)
     # La seccion medida y el caudal viajan tambien para que el paso publique
     # la LAMINA aguas arriba con la obra, no solo la energia (Familia C,
     # rasante hidraulica, 2026-12-06). El veredicto no depende de ellos.
@@ -5770,7 +5824,7 @@ def pieza_vc3(*, punto: PuntoCritico, resultado: ResultadoHidraulico,
         desnivel_perfil_m=(None if expediente is None
                            else expediente.desnivel_perfil_canal_m),
         hv_canal=hv_canal, origen_hv=origen_hv,
-        Q=resultado.Q, seccion_canal=seccion)
+        Q=resultado.Q, seccion_canal=seccion, cota_TW_msnm=cota_TW)
 
 
 def carga_velocidad_del_canal_del_punto(

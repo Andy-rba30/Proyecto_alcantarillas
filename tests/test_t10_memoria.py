@@ -453,7 +453,10 @@ def test_cada_alcance_declarado_nombra_una_ficha_que_existe():
         # VE-7: lo que sigue fuera de los aleros como muro (ficha VE7-01).
         "aleros_como_muro",
         # VE-5 (m8): 'flotacion_marco_sin_peso_propio' salio (V7 pesa el marco).
-        "tirante_de_borde_hec14", "escalon_regla_salida_hw_1_2_d"}
+        "tirante_de_borde_hec14", "escalon_regla_salida_hw_1_2_d",
+        # aud2 M-02: lo que el alcance callaba, los asentamientos y la
+        # portante bajo el conducto (AASHTO 12.6.2.2 y 12.6.3.1; AUD2-01).
+        "asentamientos_y_portante_bajo_el_conducto"}
     for a in ALCANCE_DECLARADO:
         assert f"## {a.ficha} · " in texto, a.ficha
         modulo, simbolo = a.simbolo.split(".")

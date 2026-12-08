@@ -3047,3 +3047,7 @@ La primera suite completa, sobre `1108907`, dio `10 failed, 10050 passed, 39 ski
 La segunda, sobre `9974994`, dio `1 failed, 10060 passed, 39 skipped`. La falla es `tests/test_ext11_mutacion.py::test_el_arnes_mata_de_verdad_un_mutante_conocido`: su corrida de referencia en subproceso (`tests.apoyo.mutacion.correr_pytest`) agotó los `120 s` de `TIEMPO_LIMITE_S` con los dieciséis trabajadores ocupados y devolvió `-1`; en la primera suite completa pasó, y sola pasa en `11.06 s`. Es del entorno (carga), no del código: se cuenta una vez, en su repetición sola, y no se cambió el límite.
 
 Frente al sello de `be43459` (suite rápida `9664 passed, 36 skipped`): no comparable línea a línea, porque aquel par no traía los `lento`.
+
+## Auditoría de la memoria (2026-12-07), hallazgo m-16: la prueba del arnés de mutación pasa a `aislado`
+
+El «10062 passed» del sello de `9974994` es compuesto, y así está declarado arriba: `test_ext11_mutacion.py::test_el_arnes_mata_de_verdad_un_mutante_conocido` falló por tiempo bajo `-n auto` y se contó en su repetición sola. Desde la rama `claude/aud2-memoria` esa prueba lleva la marca `aislado` (`TESTS_AISLADOS` de `tests/test_guardias_de_la_suite.py` la nombra): con xdist se deselecciona y corre en el paso `-m aislado` sin `-n`, de modo que el par del sello vuelve a ser la suma de dos invocaciones sin repeticiones a mano. Desde aquí el paso aislado tiene dos pruebas, no una.

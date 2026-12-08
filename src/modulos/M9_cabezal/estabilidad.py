@@ -8,6 +8,7 @@ Submodulo de Fase 9 (`M9_cabezal`): bloque `estabilidad` (D1).
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from typing import List, Optional, Sequence, Tuple
 
 from src import criterios_adoptados as ca
@@ -259,8 +260,9 @@ def _q_nominal(entorno: EntornoDelCabezal, datos: dict, suelo: dict,
     la zapata, la ecuacion no aplica.
     """
     if "q_n_kpa" in suelo:
-        return suelo["q_n_kpa"], ("resistencia portante nominal del EMS "
-                                  "(`q_n_kpa`): gana sobre la calculada"), {}
+        return suelo["q_n_kpa"], ("resistencia portante nominal declarada "
+                                  "con el suelo de fundacion (`q_n_kpa`): "
+                                  "gana sobre la calculada"), {}
     if cimentacion_en_roca():
         raise _no_evaluable(
             f"capacidad portante del cabezal de {entorno.extremo}",
@@ -438,15 +440,48 @@ def _m(simbolo: str, valor, unidad: str, procedencia: str) -> Magnitud:
                     cifras=CIFRAS_MAGNITUD)
 
 
+def _origen_del_criterio(clave: str) -> str:
+    """
+    --- aud2 B-02 --- La procedencia de un criterio leida de su ficha y de
+    la sesion (`declaracion.origen_del_criterio`). El import es perezoso por
+    lo mismo que en `M4_control._fila_del_ke_numerico`: `declaracion`
+    importa la ventana normativa y el censo, que M9 no necesita para
+    calcular.
+    """
+    from src import declaracion as _dec
+    return _dec.origen_del_criterio(clave)
+
+
+def _magnitud_del_suelo(suelo: dict, origen_suelo: str
+                        ) -> Tuple[Magnitud, ...]:
+    """
+    --- aud2 M-05 --- Los parametros del suelo de fundacion que E1 y E3 usan,
+    con su origen (`suelo_de_fundacion`: la traza del documento del punto o
+    la procedencia del criterio de corredor). Vacia sin origen: el contraste
+    de sensibilidad no imprime.
+    """
+    if not origen_suelo:
+        return ()
+    return (Magnitud(
+        "suelo de fundacion",
+        f"phi_f = {suelo['phi_grados']:g} grados, c_f = {suelo['c_kpa']:g} "
+        f"kPa, gamma_f = {suelo['gamma_kn_m3']:g} kN/m3, "
+        + ("cohesivo" if suelo["cohesivo"] else "friccionante"),
+        "", origen_suelo),)
+
+
 def _verificaciones_lrfd(entorno, datos, suelo, combos, condicion, decide,
                          sufijo, fila: Optional[str] = None,
-                         inclinacion: Optional[str] = None
+                         inclinacion: Optional[str] = None,
+                         origen_suelo: str = ""
                          ) -> List[Verificacion]:
     """
     E1 a E3 del marco LRFD. `fila` e `inclinacion` sustituyen, SOLO para el
     contraste de sensibilidad del ensamble (`_avisos_de_sensibilidad`), las
     dos elecciones [A] de la ventana que mueven el veredicto: la fila de
     phi y los factores de inclinacion. Sin ellas valen las declaradas.
+    `origen_suelo` (aud2 M-05) es de donde salen los parametros del suelo
+    de fundacion, y E1 y E3 lo imprimen.
     """
     g = entorno.geometria
     B = g.B
@@ -528,7 +563,8 @@ def _verificaciones_lrfd(entorno, datos, suelo, combos, condicion, decide,
         sustitucion=(
             _m("N", c3.N, "kN/m", f"suma vertical factorada, «{c3.nombre}»"),
             _m("R_tau", R_tau, "kN/m", texto_R),
-            _m("phi_tau", phis["deslizamiento"], "-", phis["fuente"])),
+            _m("phi_tau", phis["deslizamiento"], "-", phis["fuente"]))
+        + _magnitud_del_suelo(suelo, origen_suelo),
         resultado=_m("H_u", c3.H, "kN/m", "suma horizontal factorada de la "
                      "misma combinacion"),
         descripcion_umbral="resistencia factorada al deslizamiento, "
@@ -596,6 +632,7 @@ def _verificaciones_lrfd(entorno, datos, suelo, combos, condicion, decide,
             _m("B'", presion.ancho_efectivo, "m", "ancho efectivo B - 2e"),
             _m("q_n", q_n, "kPa", origen_q),
             _m("phi_b", phis["portante"], "-", phis["fuente"])]
+    sust.extend(_magnitud_del_suelo(suelo, origen_suelo))
     for k in ("N_c", "N_q", "N_gamma", "i_q", "i_gamma", "C_wq", "C_wgamma"):
         if k in det:
             sust.append(_m(k, det[k], "-", "AASHTO 10.6.3.1.2a (Tablas "
@@ -657,7 +694,8 @@ def _servicio_de(combos, c: CombinacionDeEstabilidad
 
 
 def _verificaciones_asd(entorno, datos, suelo, combos, condicion, decide,
-                        sufijo, inclinacion: Optional[str] = None
+                        sufijo, inclinacion: Optional[str] = None,
+                        origen_suelo: str = ""
                         ) -> List[Verificacion]:
     g = entorno.geometria
     B = g.B
@@ -730,7 +768,8 @@ def _verificaciones_asd(entorno, datos, suelo, combos, condicion, decide,
                ("c·B, suelo cohesivo con phi = 0" if suelo["cohesivo"] else
                 f"N·tan({suelo['phi_grados']:g}°), suelo friccionante con "
                 "c = 0") + " (E.050 Art. 20)"),
-            _m("F_actuante", c3.H, "kN/m", "suma horizontal de servicio")),
+            _m("F_actuante", c3.H, "kN/m", "suma horizontal de servicio"))
+        + _magnitud_del_suelo(suelo, origen_suelo),
         resultado=(_m("FS", fs_d, "-", "cociente de fuerzas")
                    if fs_d is not None else
                    Magnitud("FS", "sin fuerza actuante", "-", "no hay empuje "
@@ -760,8 +799,8 @@ def _verificaciones_asd(entorno, datos, suelo, combos, condicion, decide,
                                         cimentacion_en_roca=en_roca)
         if "q_adm_kpa" in suelo:
             q_adm, origen = suelo["q_adm_kpa"], (
-                "presion admisible del EMS (`q_adm_kpa`): gana, y se usa "
-                "sin aumento tambien con sismo")
+                "presion admisible declarada con el suelo de fundacion "
+                "(`q_adm_kpa`): gana, y se usa sin aumento tambien con sismo")
         else:
             q_n, origen_q, _det = _q_nominal(entorno, datos, suelo,
                                              presion.ancho_efectivo, c,
@@ -804,7 +843,8 @@ def _verificaciones_asd(entorno, datos, suelo, combos, condicion, decide,
             _m("FS", fs_q_req, "-", "E.050 Art. 21 ("
                + ("21.1, cargas estaticas"
                   if condicion is CondicionAnalisis.ESTATICO
-                  else "21.2, solicitacion maxima de sismo") + ")")),
+                  else "21.2, solicitacion maxima de sismo") + ")"))
+        + _magnitud_del_suelo(suelo, origen_suelo),
         resultado=_m("q_servicio", presion.q_max, "kPa", presion.distribucion),
         descripcion_umbral="presion admisible del terreno (" + origen + ")",
         admisible=q_adm, unidad="kPa", cita="E050.21", aplicacion=aplic,
@@ -1229,8 +1269,11 @@ def _pasos_de_cargas(entorno, condicion, cargas, combos, datos,
                              if datos["metodo_empuje"] == METODO_EMPUJE_CUNA
                              else "MP.2.4.4.1.5.3"),
             sustitucion=(
+                # --- aud2 B-02 --- la procedencia sale de la ficha y de la
+                # sesion: decia fijo «ensayo» del relleno de un [A] sin ensayo.
                 _m("phi", ang["phi"], "grados",
-                   f"criterio '{CRITERIO_PHI_RELLENO}': ensayo del relleno"),
+                   f"criterio '{CRITERIO_PHI_RELLENO}' "
+                   + _origen_del_criterio(CRITERIO_PHI_RELLENO)),
                 _m("delta", ang["delta"], "grados", ang["origen_delta"]),
                 _m("i", ang["i"], "grados", rel["origen_i"]),
                 _m("beta", ang["beta"], "grados", "plano de empuje: "
@@ -1606,9 +1649,11 @@ def _tiene(cargas: tuple, codigo: str) -> bool:
 PENDIENTES_E4_E5 = (
     ("E4", "estabilidad global del muro: analisis de equilibrio limite con "
            "la estratigrafia del EMS (AASHTO LRFD 11.6.3.7; E.050 39.13.6 "
-           "b). Diferida al expediente: el programa no la evalua"),
+           "b). Diferida al estudio de suelos (fuera del alcance del "
+           "programa): el programa no la evalua"),
     ("E5", "estabilidad del talud que soporta al cabezal (E.050 Art. 30.3). "
-           "Diferida al expediente con el EMS: el programa no la evalua"),
+           "Diferida al estudio de suelos (fuera del alcance del "
+           "programa): el programa no la evalua"),
 )
 
 
@@ -1862,7 +1907,8 @@ def _paso_y_aviso_de_las_diferidas(entorno: EntornoDelCabezal,
     if dos:
         que = (f"E4 y E5, estabilidad global y del talud {de_quien}: "
                f"cabezal de {entorno.extremo}")
-        estado = "diferidas al expediente con el EMS"
+        estado = ("diferidas al estudio de suelos (fuera del alcance del "
+                  "programa)")
         nota = ("No son un cumplimiento: el cabezal queda verificado en E1 "
                 "a E3 y PENDIENTE en estas dos, que necesitan la "
                 "estratigrafia completa y un analisis de superficies de "
@@ -1870,14 +1916,16 @@ def _paso_y_aviso_de_las_diferidas(entorno: EntornoDelCabezal,
         aviso = (f"Cabezal de {entorno.extremo} de {entorno.id_punto}: E4 y "
                  "E5 (estabilidad global del muro y del talud) "
                  f"{de_quien} NO se "
-                 "evaluan; quedan diferidas al expediente con el estudio de "
-                 "suelos (AASHTO LRFD 11.6.3.7; E.050 39.13.6 b y Art. 30.3)")
+                 "evaluan; quedan diferidas al estudio de suelos (fuera del "
+                 "alcance del programa; AASHTO LRFD 11.6.3.7; E.050 "
+                 "39.13.6 b y Art. 30.3)")
     else:
         codigo = codigos[0]
         otro = next(c for c in CODIGOS_GLOBALES if c != codigo)
         que = (f"{codigo}, {NOMBRE_DE_LA_GLOBAL[codigo]} {de_quien}: "
                f"cabezal de {entorno.extremo}")
-        estado = "diferida al expediente con el EMS"
+        estado = ("diferida al estudio de suelos (fuera del alcance del "
+                  "programa)")
         nota = (f"No es un cumplimiento: el cabezal queda verificado en E1 "
                 f"a E3 y con el FS declarado en {otro}, y PENDIENTE en esta, "
                 "que necesita la estratigrafia completa y un analisis de "
@@ -1885,8 +1933,9 @@ def _paso_y_aviso_de_las_diferidas(entorno: EntornoDelCabezal,
         aviso = (f"Cabezal de {entorno.extremo} de {entorno.id_punto}: "
                  f"{codigo} ({NOMBRE_DE_LA_GLOBAL[codigo]}) {de_quien} NO "
                  "se evalua; "
-                 "queda diferida al expediente con el estudio de suelos "
-                 f"({NUMERAL_DE_LA_GLOBAL[codigo]}); {otro} se contrasta "
+                 "queda diferida al estudio de suelos (fuera del alcance "
+                 f"del programa; {NUMERAL_DE_LA_GLOBAL[codigo]}); {otro} se "
+                 "contrasta "
                  "con el FS declarado del analisis externo")
     p = paso(
         "F9.GLOBAL", codigo=f"9.3.g.{entorno.extremo[0]}", que=que,
@@ -1953,9 +2002,11 @@ def ensamble_estabilidad(entorno: EntornoDelCabezal,
               + (sufijo_de_la_franja(fraccion_alero) if es_alero else ""))
     verificaciones = (
         _verificaciones_lrfd(entorno, datos, suelo, combos, condicion,
-                             _decide(MARCO_LRFD, regla), sufijo)
+                             _decide(MARCO_LRFD, regla), sufijo,
+                             origen_suelo=origen_suelo)
         + _verificaciones_asd(entorno, datos, suelo, combos, condicion,
-                              _decide(MARCO_ASD, regla), sufijo))
+                              _decide(MARCO_ASD, regla), sufijo,
+                              origen_suelo=origen_suelo))
     verificaciones.sort(key=lambda v: v.codigo)
     pasos = _pasos_de_cargas(entorno, condicion, cargas, combos, datos,
                              sufijo)
@@ -2286,6 +2337,47 @@ def integrar_estabilidad(cabezal: CabezalDelPunto,
         pasos=cabezal.pasos + tuple(p for e in estabilidades
                                     for p in e.pasos),
         avisos=tuple(avisos), estabilidad=estabilidades)
+
+
+def condicionar_por_licuefaccion(estabilidad: EstabilidadDelCabezal,
+                                 condicion: str) -> EstabilidadDelCabezal:
+    """
+    --- aud2 M-04 --- Las filas SISMICAS E1 a E3 de un cabezal, condicionadas
+    a la mitigacion de la licuefaccion que el EMS declara y el programa no
+    verifica (`ML.condicion_de_licuefaccion`).
+
+    AASHTO LRFD 10.5.4.2 manda evaluar, con suelo que licua, la perdida de
+    resistencia, el asentamiento y el desplazamiento lateral; las filas
+    sismicas de este ensamble usan el suelo de fundacion SIN degradar, de
+    modo que su veredicto solo vale si la mitigacion funciona. No se cambia
+    el veredicto (cumplir o no cumplir con el suelo sin degradar es lo que
+    la fila calcula): se le añade la condicion a la explicacion del paso y
+    un aviso a la fila y al cabezal. La condicion estatica no se toca.
+    """
+    if estabilidad.condicion is not CondicionAnalisis.SISMICO:
+        return estabilidad
+    aviso = (f"Cabezal de {estabilidad.extremo} de {estabilidad.id_punto}: "
+             "las filas sismicas E1 a E3 quedan CONDICIONADAS: "
+             f"{condicion}; usan el suelo de fundacion sin degradar")
+    verificaciones = []
+    for v in estabilidad.verificaciones:
+        paso_v = v.paso
+        if paso_v is not None and paso_v.veredicto is not None:
+            veredicto = replace(
+                paso_v.veredicto,
+                explicacion=(paso_v.veredicto.explicacion
+                             + " -- CONDICIONADO: " + condicion))
+            paso_v = replace(paso_v, veredicto=veredicto)
+        verificaciones.append(replace(
+            v, paso=paso_v,
+            avisos=tuple(v.avisos) + ((aviso,) if aviso not in v.avisos
+                                      else ())))
+    # El paso de cada fila viaja con su verificacion (la memoria lo imprime
+    # desde ella), no en `estabilidad.pasos`: basta con reemplazarla.
+    return replace(
+        estabilidad, verificaciones=tuple(verificaciones),
+        avisos=tuple(estabilidad.avisos) + (
+            (aviso,) if aviso not in estabilidad.avisos else ()))
 
 
 def _carga_lineal_sobre_un_tramo(x0: float, x1: float, s0: float, s1: float,

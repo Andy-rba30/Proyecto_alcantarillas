@@ -463,6 +463,10 @@ def _titulo(c: Cita) -> str:
 
 def _verificacion(c: Cita) -> str:
     if c.verificado is None:
+        # --- aud2 m-06 --- sin folio impreso no es «no verificada».
+        if c.texto_comprobado_sin_folio:
+            return (f"**sin firma**: sin folio impreso, texto comprobado en "
+                    f"el PDF {c.pagina_pdf}")
         return "**NO verificada**"
     return f"{c.verificado.fecha} · {c.verificado.metodo.value}"
 

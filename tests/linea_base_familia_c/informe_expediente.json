@@ -3,14 +3,29 @@
     "csv": "tests/ejemplo_puntos.csv",
     "generado_utc": "<UTC>",
     "csv_sha1": "7ae59002159b228f3681ec0d34a4e8ae65052015",
-    "criterios_sha1": "3cb7a5cdd5c6131dbbf53754bc0126c702322f48",
+    "criterios_sha1": "efa7f0a68b46bee7c6a2b0e81e9eac301c999515",
     "corredor_del_proyecto": {
       "valor": "terraplen de ~5 km de la Fase 0-bis de la hoja de ruta, num. 150",
       "origen": "src/datos_sitio.py"
     },
     "puntos": 4,
     "dimensionados": 0,
-    "cerrado": false
+    "cerrado": false,
+    "titular": "no",
+    "condiciones_del_cierre": [
+      {
+        "punto": null,
+        "clase": "tablero",
+        "que": "fila 3.1 del Tablero 3 de la hoja de ruta (Caudal de diseño y geometría de los drenes y canales receptores), abierta y de criticidad maxima",
+        "dato": "lo que pide la fila 3.1 del Tablero 3: ANA / Junta de Usuarios del Bajo Piura"
+      },
+      {
+        "punto": null,
+        "clase": "tablero",
+        "que": "fila 3.2 del Tablero 3 de la hoja de ruta (¿La serie SENAMHI contiene 1983, 1998 y 2017?), abierta y de criticidad maxima",
+        "dato": "lo que pide la fila 3.2 del Tablero 3: SENAMHI / tu propio análisis"
+      }
+    ]
   },
   "alcance": {
     "nivel": "expediente",
@@ -18,7 +33,7 @@
     "declarado": [
       {
         "clave": "armado_seccion_marco",
-        "texto": "El portico del marco de concreto se analiza y se arma con UN canto, el de 'espesor_pared_cajon', en losas, paredes y tabiques, y no se itera: los cantos separados de losa y pared en la geometria del programa, el refuerzo de distribucion y las vigas de borde de la losa con menos de 2.0 ft, el desarrollo y los empalmes y el agua exterior quedan para quien lo arme",
+        "texto": "El portico del marco de concreto SE CALCULA: se analiza por rigidez directa y se arma por seccion y cara (A1 a A6), con el agua exterior cuando el nivel freatico pasa del eje de la losa inferior, el minimo de 5.10.6 en las caras que no se traccionan, el acero longitudinal y, con menos de 2.0 ft de relleno, el refuerzo de distribucion de 9.7.3.2; si no cumple, prueba la cartela (si el proyecto la acepta) y busca el menor canto uniforme de la grilla que lo cierra, y detiene la corrida para que se declare (no lo adopta solo: el canto mueve la clave, V4, V7 y G1). SIGUE FUERA: los cantos separados de losa y pared en la geometria del programa (losas, paredes y tabiques llevan 'espesor_pared_cajon'); las vigas de borde de C12.11.2.1 cuando no se declara la losa portante (con ella las diseña M8b); el desarrollo y los empalmes de las barras (el metrado los cubre con 'incremento_acero_por_despiece'); y el V_c de la Eq. 5.12.7.3-1 en las losas con 2.0 ft o mas, que la fuente permite y el proyecto no toma (rige 5.7)",
         "ficha": "T5-07",
         "simbolo": "M8_estructural.disenar_portico"
       },
@@ -45,6 +60,12 @@
         "texto": "Donde las Figuras 3.3 y 3.4 de HEC-14 no dan el tirante de borde a la salida (una forma que no es circular ni rectangular, un caudal o un TW fuera de su familia de curvas, o una lectura que no queda bajo el tirante critico), la velocidad de salida bajo control de salida con el TW bajo el critico se toma al tirante critico: es una cota inferior y el contraste con la Tabla N 11 es un INDICADOR que no concluye",
         "ficha": "T8-08",
         "simbolo": "M4_control.tirante_de_borde"
+      },
+      {
+        "clave": "asentamientos_y_portante_bajo_el_conducto",
+        "texto": "Los asentamientos del conducto (AASHTO LRFD 12.6.2.2: el diferencial a lo largo del conducto, el del conducto frente al relleno y el de las zapatas) y la capacidad portante del suelo bajo el conducto (12.6.3.1) NO SE EVALUAN: son dato del estudio de mecanica de suelos (EMS), fuera del alcance del programa. La capacidad portante se verifica solo bajo la zapata de los cabezales (fila E1, con 'suelo_fundacion'); bajo la losa inferior del marco el suelo entra solo como la reaccion con que se analiza el portico",
+        "ficha": "AUD2-01",
+        "simbolo": "M9_cabezal.ensamble_estabilidad"
       },
       {
         "clave": "escalon_regla_salida_hw_1_2_d",
@@ -984,11 +1005,11 @@
       "Sin llamador de produccion -- verificar_estabilidad / verificar_capacidad_portante / verificar_volteo / verificar_deslizamiento / verificar_excentricidad_sismica: Las cinco verificaciones sueltas de antes de T-7b, que comparan con los factores de seguridad de E.050 lo que el llamador les pase. El ensamble no las usa: emite sus propias verificaciones, una por fila y por marco, con el paso de memoria que dice que cargas recibio cada una -- que es justo lo que a estas les faltaba (INF-5.1.5). Se conservan con sus tests; ninguna corrida las llama",
       "Sin llamador de produccion -- aplica_sobrecarga_trasdos: Comprueba la regla de la distancia H/2 para el trafico. No la llama nadie a proposito: Sec. 9.2 cierra el punto diciendo que en un cabezal bajo terraplen vial la sobrecarga SIEMPRE aplica, y el ensamble la aplica siempre; esta queda para quien tenga la distancia medida y quiera comprobarlo",
       "Sin llamador de produccion -- sobrecarga_trasdos_siempre_aplica: Declaracion para la memoria; el paso de la sobrecarga del ensamble (F9.SOBRECARGA) dice lo mismo en su nota",
-      "Sin llamador de produccion -- verificar_estabilidad_global / verificar_talud: E4 y E5. El ensamble NO las llama: las imprime como diferidas al expediente con el EMS (`PENDIENTES_E4_E5`). Llamadas a mano se detienen en 'metodo_estabilidad_global' y, declarado este, con «metodo no evaluable»: el analisis de superficies de falla no esta en este programa (hasta T-7b terminaban en un AssertionError)",
+      "Sin llamador de produccion -- verificar_estabilidad_global / verificar_talud: E4 y E5. El ensamble NO las llama: las imprime como diferidas al estudio de suelos (`PENDIENTES_E4_E5`). Llamadas a mano se detienen en 'metodo_estabilidad_global' y, declarado este, con «metodo no evaluable»: el analisis de superficies de falla no esta en este programa (hasta T-7b terminaban en un AssertionError)",
       "Sin llamador de produccion -- piezas sueltas del num. 9.4 (seis funciones): `cuantia_de_diseno`, `verificar_cuantia`, `requiere_temperatura_dos_caras`, `nota_temperatura_dos_caras`, `verificar_espaciamiento` y `verificar_ciclopeo` comparan con los minimos de E.060 lo que el llamador les pase y devuelven una verificacion SIN paso de memoria. El armado de T-7c no las usa: emite sus propias filas (A3 el acero minimo, A4 el espaciamiento, C4 y C5 el material del ciclopeo) con el paso que dice que minimo gobierna y de que norma sale, y en el minimo junta a E.060 con AASHTO 5.10.6, que estas no conocen. Se conservan con sus tests como piezas revisables una a una; ninguna corrida las llama",
       "Sin llamador de produccion -- clase_exposicion_sulfatos / factor_recubrimiento_por_ac: No tienen llamador de PRODUCCION directo y no son deuda: las llama `requisitos_durabilidad_concreto` y `_recubrimiento_aashto_detallado`, que si estan en el camino de la CLI. Se declaran aparte porque son las dos piezas que un revisor va a querer ejecutar sueltas para reproducir la clasificacion de la Tabla 4.4 y el factor por a/c sin montar el recubrimiento entero",
       "Sin llamador de produccion -- n_q_zapata_en_talud / n_s_zapata_en_talud: `capacidad_portante_zapata_en_talud` solo se alcanza con 'terreno_delante_del_cabezal' = 'talud_descendente', que no es el valor de archivo, y entonces pide la geometria del talud ('talud_delante_del_cabezal' [S]); desde VE-5 la reduccion es la RC_BC de AASHTO 10.6.3.1.2c, cuyas tablas leen N_s (`coeficiente_rcbc`). Ninguna corrida con el valor de archivo las llama (SIS-B-21)",
-      "La estabilidad del cabezal (E1 a E3) se ensambla POR PUNTO y por cabezal, en la Fase 9 de cada punto dimensionado (T-7b, M9.ensamble_estabilidad), y en DOS MARCOS que no se cruzan: el de estados limite de AASHTO LRFD 11.6 -- cargas factoradas contra resistencias minoradas, y la excentricidad de la resultante en lugar del volteo -- y el de factores de seguridad de E.050, por analogia, sobre cargas de servicio. Cual rige lo declara 'marco_estabilidad_cabezal' [A]; las verificaciones del otro informan. La excentricidad bajo sismo, que antes era la fila suelta E6, es la fila E2 del marco LRFD en condicion sismica. E4 y E5 -- estabilidad global del muro y del talud -- NO las calcula este programa: quedan diferidas al expediente con el estudio de suelos, y cada punto lo dice, salvo que el punto declare el factor de seguridad del analisis externo (`estabilidad_global_declarada`, con su documento), que se contrasta en los dos marcos (VE-4a). Detras de la estabilidad, y con la misma geometria, cada cabezal se ARMA (T-7c, M9.armar_elemento): la resistencia de la pantalla, de la zapata y de los aleros se verifica con AASHTO LRFD Seccion 5 y E.060 se calcula al lado como contraste, por analogia; el cabezal de gravedad se verifica como concreto ciclopeo. Aqui, del proyecto, van las piezas que no dependen del punto: la cadena sismica (9.2), los recubrimientos (9.4) y las cuantias minimas de referencia. Que funciones de M9 quedan sin llamador de produccion, y por que cada una, se declara en UN SOLO SITIO -- M9.FUNCIONES_SIN_CONSUMIDOR -- y esta CLI lo lee de alli en vez de repetirlo.",
+      "La estabilidad del cabezal (E1 a E3) se ensambla POR PUNTO y por cabezal, en la Fase 9 de cada punto dimensionado (T-7b, M9.ensamble_estabilidad), y en DOS MARCOS que no se cruzan: el de estados limite de AASHTO LRFD 11.6 -- cargas factoradas contra resistencias minoradas, y la excentricidad de la resultante en lugar del volteo -- y el de factores de seguridad de E.050, por analogia, sobre cargas de servicio. Cual rige lo declara 'marco_estabilidad_cabezal' [A]; las verificaciones del otro informan. La excentricidad bajo sismo, que antes era la fila suelta E6, es la fila E2 del marco LRFD en condicion sismica. E4 y E5 -- estabilidad global del muro y del talud -- NO las calcula este programa: quedan diferidas al estudio de suelos (fuera del alcance del programa), y cada punto lo dice, salvo que el punto declare el factor de seguridad del analisis externo (`estabilidad_global_declarada`, con su documento), que se contrasta en los dos marcos (VE-4a). Detras de la estabilidad, y con la misma geometria, cada cabezal se ARMA (T-7c, M9.armar_elemento): la resistencia de la pantalla, de la zapata y de los aleros se verifica con AASHTO LRFD Seccion 5 y E.060 se calcula al lado como contraste, por analogia; el cabezal de gravedad se verifica como concreto ciclopeo. Aqui, del proyecto, van las piezas que no dependen del punto: la cadena sismica (9.2), los recubrimientos (9.4) y las cuantias minimas de referencia. Que funciones de M9 quedan sin llamador de produccion, y por que cada una, se declara en UN SOLO SITIO -- M9.FUNCIONES_SIN_CONSUMIDOR -- y esta CLI lo lee de alli en vez de repetirlo.",
       "Cuantia minima de refuerzo del muro: se aplica integra la de num. 14.3.1 · 'REFUERZO MÍNIMO' · pag. impresa 133 · PDF 133. El E.060 Art. 14.8.2, pag. 134 permite exceptuarla en muros de contencion -- \"El refuerzo mínimo será el indicado en 14.3. Este requisito podrá exceptuarse cuando el Ingeniero Proyectista disponga juntas de contracción y señale procedimientos constructivos que controlen los efectos de contracción y temperatura\" --, y este expediente NO ejerce esa excepcion: no declara juntas de contraccion ni procedimientos constructivos de control de contraccion y temperatura, que son las dos condiciones que el articulo exige a la vez. Ejercerla es una decision del proyectista y obliga a declarar las dos en el expediente"
     ],
     "bloqueos": [

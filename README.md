@@ -266,23 +266,30 @@ Por decisión declarada (cada punto con su ficha en
 [`docs/decisiones_diferidas.md`](docs/decisiones_diferidas.md) y su símbolo; la misma lista
 la imprimen la memoria, la CLI y el JSON, `modelos.ALCANCE_DECLARADO`):
 
-- **El armado de la sección del marco de concreto de la Familia C** no se diseña: el
-  expediente llega al dimensionamiento y a la demanda de la losa superior (ficha T5-07).
-- **El cabezal paralelo a la vía** no se calcula: en las tres familias el cabezal es
-  normal al eje del conducto (ficha T7A-03).
-- **El ancho de la zapata del cabezal no se itera**: la geometría la propone una regla o
-  la declara el proyectista, y la estabilidad la juzga como llega (ficha T7B-09).
+- **Del pórtico del marco de concreto** se calculan el análisis y el armado por sección y
+  cara, el agua exterior, el mínimo de 5.10.6, el acero longitudinal y la distribución de
+  9.7.3.2; si no cumple, se busca el menor canto uniforme que lo cierra y se pide
+  declararlo. Siguen fuera los cantos separados de losa y pared en la geometría del
+  programa, las vigas de borde sin la losa portante declarada, el desarrollo y los
+  empalmes, y el V_c de la Eq. 5.12.7.3-1 (ficha T5-07).
+- **El cabezal paralelo a la vía** solo se calcula en un marco sin aleros con una fila de
+  la Carta 11 del HDS-5; en los tubos y con aleros el cabezal es normal al eje del conducto
+  (ficha T7A-03).
+- **El cabezal se dimensiona solo como zapata corrida**: el ancho por la estabilidad, el
+  peralte y la pantalla por su armado; si ninguna zapata corrida cumple, se declara no
+  factible, y una dimensión declarada no se itera (ficha T7B-09).
 - **Los aleros se verifican como muro en cinco franjas** de su longitud (0, L/4, L/2, 3L/4
   y L), no entre ellas: E1 a E3 (y el cuerpo ciclópeo en el de gravedad); su zapata es
   corrida, de un solo ancho y un solo peralte por cabezal, y el cuerpo del alero de gravedad
   no se itera (ficha VE7-01).
-- **V7 del marco no pesa el concreto del marco** (del lado seguro), hasta tener la sección
-  real del canal (ficha T3-08).
 - **Donde las Figuras 3.3 y 3.4 de HEC-14 no dan el tirante de borde** (una forma que no
   es circular ni rectangular, un caudal o un TW fuera de su familia de curvas, o una
   lectura que no queda bajo el crítico), la velocidad de salida con el TW bajo el crítico
   se toma al tirante crítico: es una cota inferior y su contraste con la Tabla N.º 11 es
   un indicador que no concluye (ficha T8-08).
+- **Los asentamientos del conducto y la capacidad portante bajo él** (AASHTO LRFD 12.6.2.2
+  y 12.6.3.1) no se evalúan: son del EMS. La portante se verifica solo bajo la zapata de
+  los cabezales (ficha AUD2-01).
 - **El escalón de la regla de control de salida del HDS-5 en HW/D = 1.2** no se suaviza:
   es el umbral que la fuente escribe (ficha T7V-01).
 

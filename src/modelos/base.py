@@ -441,6 +441,36 @@ class CajaEntrada:
         return self.ancho_interior_m * self.largo_interior_m
 
 
+# --- aud2 (pre-vuelo de iter17) --- DE DONDE SALE LA COTA DE FONDO DE LA
+# ENTRADA QUE TRAE EL CSV. La columna `cota_fondo_entrada` es, por contrato,
+# la nivelacion del fondo del cauce en el cruce, y la memoria la rotulaba
+# MEDIDA siempre; en iter17 cuatro obras (1+680, 4+396, 4+205 y 2+055) traen
+# en ella una cota DE PROYECTO (la del fondo de la obra que el proyecto fija,
+# con su documento). El punto lo declara en --datos-externos
+# (`origen_cota_fondo_entrada_del_punto`); sin declaracion, rige el contrato.
+ORIGEN_COTA_MEDIDA = "medida"
+ORIGEN_COTA_DE_PROYECTO = "de_proyecto"
+ORIGENES_COTA_DEL_CSV: Tuple[str, ...] = (ORIGEN_COTA_MEDIDA,
+                                          ORIGEN_COTA_DE_PROYECTO)
+
+
+@dataclass(frozen=True)
+class OrigenDeCotaDeEntrada:
+    """
+    Que es la `cota_fondo_entrada` que la fila del CSV trae: una nivelacion
+    (`ORIGEN_COTA_MEDIDA`) o una cota de proyecto
+    (`ORIGEN_COTA_DE_PROYECTO`), con el documento de donde sale (`fuente`:
+    la libreta, el levantamiento, el informe o el plano, con su seccion).
+    """
+
+    tipo: str
+    fuente: str
+
+    @property
+    def de_proyecto(self) -> bool:
+        return self.tipo == ORIGEN_COTA_DE_PROYECTO
+
+
 @dataclass(frozen=True)
 class OpcionesDeObra:
     """
@@ -516,6 +546,8 @@ class OpcionesDeObra:
     via_de_entrada_confina_embalse: Optional[bool] = None
     secciones_cajon: Optional[Tuple[Tuple[float, float], ...]] = None
     motivo_secciones_cajon: Optional[str] = None
+    # --- aud2 (pre-vuelo de iter17) --- el origen de la cota del CSV.
+    origen_cota_fondo_entrada: Optional[OrigenDeCotaDeEntrada] = None
 
     @property
     def declaradas(self) -> Tuple[str, ...]:
@@ -691,10 +723,19 @@ class CotaDeEntrada:
     # posterior cambiaba la regla impresa al lado de una cota que no cambio.
     # La regla que gobierna un numero viaja con el numero.
     regla: Optional[str] = None
+    # --- aud2 (pre-vuelo de iter17) --- La columna del CSV no siempre es
+    # una nivelacion: con `de_proyecto` la fila trae la cota de PROYECTO del
+    # fondo de la obra, y `fuente` dice de que documento sale (tambien la de
+    # una cota medida, si el punto la declara). `medida` sigue diciendo que
+    # el numero vino de la columna y no de la regla del criterio.
+    de_proyecto: bool = False
+    fuente: str = ""
 
     @property
     def rotulo(self) -> str:
-        """«MEDIDA» o «ADOPTADA», para los rotulos cortos del volcado."""
+        """«MEDIDA», «DE PROYECTO» o «ADOPTADA», para los rotulos cortos."""
+        if self.medida and self.de_proyecto:
+            return "DE PROYECTO"
         return "MEDIDA" if self.medida else "ADOPTADA"
 
     # --- T-10 ---
@@ -705,9 +746,15 @@ class CotaDeEntrada:
         el adaptador del JSON (`cli._geometria_json`) y la memoria decia otra
         frase; una sola fuente, tres vistas (el JSON, la CLI y la memoria).
         """
+        de_donde = f" ({self.fuente})" if self.fuente else ""
+        if self.medida and self.de_proyecto:
+            return ("cota DE PROYECTO: columna cota_fondo_entrada del CSV, "
+                    f"declarada de proyecto por el punto{de_donde}; no es "
+                    "una nivelacion del cauce, y el criterio no se aplico en "
+                    "este punto")
         if self.medida:
-            return ("cota MEDIDA: columna cota_fondo_entrada del CSV; el "
-                    "criterio no se aplico en este punto")
+            return ("cota MEDIDA: columna cota_fondo_entrada del CSV"
+                    f"{de_donde}; el criterio no se aplico en este punto")
         return ("no es cota medida: sale de la regla declarada en ese "
                 "criterio mientras el expediente no entregue la cota de "
                 "invert de entrada por punto")
