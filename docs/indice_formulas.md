@@ -7,7 +7,7 @@
 > Si difieren, lo que hay que corregir es el cálculo o el registro, no
 > este archivo.
 >
-> **Sello.** Fecha de generación: 2026-12-08 · Commit del árbol de origen: `dcf615f` · Suite: PROVISIONAL: suite completa sin medir tras unir aud2-memoria (9fe6285) y aud2-estructura (28e1ef1) y la fila 3.2 (80cf29f); Windows, Python 3.13, NORMAS_DIR si
+> **Sello.** Fecha de generación: 2026-12-08 · Commit del árbol de origen: `18ab704` · Suite: 10062 passed, 39 skipped (PROVISIONAL: par del sello de 9974994; la suite completa no se ha medido tras unir aud2-memoria 9fe6285, aud2-estructura 28e1ef1 y la fila 3.2; Windows, Python 3.13, NORMAS_DIR si)
 >
 > **Qué es una fila.** Una fórmula distinta que la corrida evaluó:
 > fase, módulo emisor (derivado del AST de `src/modulos/`, no de una
