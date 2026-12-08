@@ -118,6 +118,7 @@ from src.modelos import (AporteDelAlivio,             # --- T-9 (correcciones) -
 from src.modelos import LADO_MAYOR, LADO_MENOR   # --- Fase 10 con bordillo ---
 from src.modelos import (ALMACENAMIENTO_TRANSITO,     # --- almacenamiento ---
                          CLAVE_CURVA_COTA_VOLUMEN)
+from src.modelos import CLAVE_PROCEDENCIA_CAUDAL  # --- cierre de condiciones ---
 from src.dominios import METROS_POR_KM           # --- Fase 10 con bordillo ---
 from src.modelos import ObstaculoAnticipado                    # --- VE-4b ---
 from src.modelos import (FilaCompatibilidadRasante,   # --- VE-5 met ---
@@ -687,6 +688,8 @@ FASE_CLASIFICACION = "Fase 2 - Clasificacion y TR (M1)"
 FASE_HIDROLOGIA = "Fase 1-bis - Hidrologia: caudal de diseno (MH)"
 ETAPA_CAUDAL_CALCULADO = "caudal de diseno por el metodo racional"
 ETAPA_AREA_DE_LA_CUENCA = "area de la cuenca (area_ha frente a area_km2)"
+ETAPA_PROCEDENCIA_CAUDAL = ("procedencia del caudal declarado (suma de sus "
+                            "partes)")
 ORIGEN_Q_DE_COLUMNA = "CSV Sec. 1.2, columna Q_m3s"
 FASE_DISENO = "Fases 3-5 - Diseno hidraulico (MD: M2/M3/M4/M5)"
 FASE_PROTECCION = "Fase 6 - Proteccion de entrada y salida (M6)"
@@ -1283,6 +1286,12 @@ def fundir_sobrecarga_del_punto(declarados: Optional[dict], *,
 # `ML.validar_licuefaccion_declarada` al CARGAR.
 CLAVE_LICUEFACCION_EMS = ML.CLAVE_LICUEFACCION_EMS
 CLAVES_DE_LICUEFACCION: Tuple[str, ...] = (CLAVE_LICUEFACCION_EMS,)
+# --- desempeño de la licuacion (2026-12-08) --- EL SUELO LATERAL DEL CONDUCTO
+# BAJO EL FREATICO, cuando el proyecto lo reemplaza por uno que no es el
+# natural licuable (fila V7-L). SOLO por punto: es el relleno de UNA obra.
+# Lo valida `ML.validar_suelo_lateral` al CARGAR.
+CLAVE_SUELO_LATERAL_BAJO_NF = ML.CLAVE_SUELO_LATERAL
+CLAVES_DE_LICUEFACCION += (CLAVE_SUELO_LATERAL_BAJO_NF,)
 # --- almacenamiento-terraplen (2026-12-06; ficha TPE-01) --- LA CURVA
 # COTA-VOLUMEN DEL EMBALSE AL PIE DEL TERRAPLEN, por punto: dato de sitio [S]
 # con su trazabilidad (`MH.validar_curva_cota_volumen` la valida al CARGAR).
@@ -1300,6 +1309,13 @@ CLAVES_DE_TRANSITO: Tuple[str, ...] = (CLAVE_CURVA_COTA_VOLUMEN,)
 # otra, y en terreno plano, con fondos parecidos, pasaria la comprobacion del
 # fondo de entrada sin que nada lo dijera.
 CLAVES_SOLO_POR_PUNTO += (CLAVE_CURVA_COTA_VOLUMEN,)
+CLAVES_SOLO_POR_PUNTO += (CLAVE_SUELO_LATERAL_BAJO_NF,)
+# --- cierre de condiciones (2026-12-08) --- LA PROCEDENCIA DE UN CAUDAL
+# DECLARADO, por partes (`MH.validar_procedencia_caudal`): FUERA de
+# `CLAVES_EXTERNAS` porque ninguna etapa la exige; la imprime el punto y la
+# lee la fila 3.2 del Tablero 3. SOLO por punto: es el caudal de una obra.
+CLAVES_DE_PROCEDENCIA: Tuple[str, ...] = (CLAVE_PROCEDENCIA_CAUDAL,)
+CLAVES_SOLO_POR_PUNTO += (CLAVE_PROCEDENCIA_CAUDAL,)
 ETAPA_TRANSITO = ("hidrograma de entrada y transito por embalse al pie del "
                   "terraplen")
 DETALLE_TRANSITO_SIN_COTA = (
@@ -1516,6 +1532,16 @@ def _dato_externo(clave: str, bruto: Any, origen: str) -> DatoDeclarado:
         # --- VE-5 (catlic) --- el resultado del EMS, validado en la puerta.
         return DatoDeclarado(
             nombre=clave, valor=ML.validar_licuefaccion_declarada(bruto),
+            origen=origen)
+    if clave == CLAVE_PROCEDENCIA_CAUDAL:
+        # --- cierre de condiciones --- la procedencia del caudal declarado.
+        return DatoDeclarado(
+            nombre=clave, valor=MH.validar_procedencia_caudal(bruto),
+            origen=origen)
+    if clave == CLAVE_SUELO_LATERAL_BAJO_NF:
+        # --- desempeño de la licuacion --- el suelo lateral de V7-L.
+        return DatoDeclarado(
+            nombre=clave, valor=ML.validar_suelo_lateral(bruto),
             origen=origen)
     if clave == CLAVE_TALUD_DELANTE_DEL_PUNTO:
         # --- VE-7 (lote A, A6) --- el talud de delante del punto.
@@ -2403,9 +2429,9 @@ def cargar_datos_externos(ruta: Optional[Path],
                 raise DatoInvalidoError(
                     "datos_externos", valor=clave,
                     motivo=f"'{clave}' va solo por punto, en 'puntos' de "
-                           f"'{ruta.name}': es el resultado del analisis de "
-                           "un cabezal concreto, no un dato de todos los "
-                           "puntos")
+                           f"'{ruta.name}': es un dato de una obra concreta "
+                           "(el analisis de su cabezal, su embalse o su "
+                           "relleno), no de todos los puntos")
             globales[clave] = _dato_externo(clave, bruto,
                                             "datos externos (globales)")
         for id_punto, campos in (crudo.get("puntos") or {}).items():
@@ -2444,7 +2470,8 @@ def _exige_clave(clave: str, donde: str) -> None:
     if (clave not in CLAVES_EXTERNAS and clave not in CLAVES_DE_DURABILIDAD
             and clave not in CLAVES_DE_CABEZAL
             and clave not in CLAVES_DE_LICUEFACCION
-            and clave not in CLAVES_DE_TRANSITO):
+            and clave not in CLAVES_DE_TRANSITO
+            and clave not in CLAVES_DE_PROCEDENCIA):
         raise DatoInvalidoError(
             "datos_externos", valor=clave,
             motivo=f"clave no reconocida en {donde}. Las admitidas son: "
@@ -2454,10 +2481,13 @@ def _exige_clave(clave: str, donde: str) -> None:
                    + "; y los datos del cabezal (dimensiones, suelo de "
                      "fundacion y FS declarado de E4/E5), opcionales: "
                    + ", ".join(CLAVES_DE_CABEZAL)
-                   + "; y el resultado de licuefaccion del EMS: "
+                   + "; y el resultado de licuefaccion del EMS y el suelo "
+                     "lateral del conducto bajo el freatico: "
                    + ", ".join(CLAVES_DE_LICUEFACCION)
                    + "; y la curva cota-volumen del transito por embalse: "
-                   + ", ".join(CLAVES_DE_TRANSITO),
+                   + ", ".join(CLAVES_DE_TRANSITO)
+                   + "; y la procedencia de un caudal declarado: "
+                   + ", ".join(CLAVES_DE_PROCEDENCIA),
         )
 
 
@@ -2564,11 +2594,16 @@ CONDICION_TABLERO = "tablero"
 CONDICION_SOCAVACION = "socavacion_salida"
 CONDICION_VELOCIDAD_SALIDA = "velocidad_salida"
 CONDICION_VELOCIDAD_ENTRADA = "velocidad_entrada"
+# --- desempeño de la licuacion --- el diseño por desempeño declarado SIN la
+# aceptacion del riesgo residual: lo que falta es quien lo acepta.
+CONDICION_LICUEFACCION_SIN_ACEPTACION = "licuefaccion_sin_aceptacion"
 
 # El rotulo de cada clase en la lista agrupada del titular.
 ROTULOS_DE_CONDICION: Dict[str, str] = {
     CONDICION_ESTABILIDAD_GLOBAL: "E4/E5 sin evaluar",
     CONDICION_LICUEFACCION: "licuefaccion con mitigacion no verificada",
+    CONDICION_LICUEFACCION_SIN_ACEPTACION: "licuefaccion por desempeño sin "
+                                           "el riesgo residual aceptado",
     CONDICION_TABLERO: "fila de criticidad maxima abierta en los tableros "
                        "de la hoja de ruta",
     CONDICION_SOCAVACION: "socavacion a la salida sin estimar",
@@ -2599,6 +2634,61 @@ class CondicionDelCierre:
     def como_texto(self) -> str:
         donde = self.punto if self.punto is not None else "proyecto"
         return f"[{donde}] {self.que} (falta {self.dato})"
+
+
+# ===========================================================================
+# --- desempeño de la licuacion (decision del autor, 2026-12-08) --- Riesgos
+# aceptados por desempeño
+# ===========================================================================
+# UNA CLASE PROPIA, NI CUMPLIMIENTO NI CONDICION. El suelo del punto licua
+# (el EMS lo declara) y el proyecto lo trata por desempeño: acepta que licue
+# y diseña para un nivel declarado, con medidas que limitan el daño. El
+# programa no evalua ese desempeño --lo evalua un estudio, fuera de la app--,
+# asi que la fila no puede decir «cumple»; y no falta ningun dato --el
+# estudio y la aceptacion del riesgo residual estan declarados--, asi que
+# tampoco es una condicion del cierre. Es un RIESGO ACEPTADO, y el titular lo
+# nombra con el estudio que lo evalua y quien lo acepta: un «si» que lo
+# callara diria mas de lo que el expediente sostiene.
+RIESGO_LICUEFACCION_DESEMPENO = "licuefaccion_desempeno"
+ROTULOS_DE_RIESGO: Dict[str, str] = {
+    RIESGO_LICUEFACCION_DESEMPENO: "licuefaccion tratada por desempeño",
+}
+ROTULO_CLASE_RIESGO = ("riesgo aceptado por desempeño, evaluado fuera de la "
+                       "app")
+
+
+@dataclass(frozen=True)
+class RiesgoAceptado:
+    """
+    --- desempeño de la licuacion --- Una fila que el programa no da por
+    cumplida ni por pendiente: el riesgo residual de un diseño por
+    desempeño, evaluado fuera de la app (`estudio`) y aceptado por quien
+    declara `aceptado_por`.
+    """
+
+    clase: str                     # una de ROTULOS_DE_RIESGO
+    punto: Optional[str]
+    que: str
+    estudio: str
+    aceptado_por: str
+
+    def como_texto(self) -> str:
+        donde = self.punto if self.punto is not None else "proyecto"
+        return (f"[{donde}] {self.que} ({ROTULO_CLASE_RIESGO}: "
+                f"{self.estudio}; aceptado por {self.aceptado_por})")
+
+
+def _dato_de_la_socavacion(motivo: str) -> str:
+    """
+    --- cierre de condiciones (2026-12-08) --- Lo que levanta la condicion
+    de la socavacion a la salida, segun por que no se estimo: el suelo del
+    lecho si es lo que falta (o le falta un campo), y si no, la profundidad
+    declarada de un estudio del cauce, que siempre la levanta.
+    """
+    declarada = f"'{CLAVE_SOCAVACION_DECLARADA}'"
+    if CLAVE_MATERIAL_LECHO in motivo:
+        return f"'{CLAVE_MATERIAL_LECHO}' o {declarada}"
+    return declarada
 
 
 @dataclass
@@ -2699,6 +2789,18 @@ class InformePunto:
     # --- VE-5 (catlic) --- la Fase 0-bis del punto (`ML.evaluar_licuefaccion`):
     # no aplica, o el resultado del EMS contrastado. Lo que falta es Bloqueo.
     licuefaccion: Optional[Verificacion] = None
+    # --- desempeño de la licuacion --- el `licuefaccion_ems` validado con
+    # que corrio la Fase 0-bis (del punto o de `globales`), o None: dice si
+    # el suelo que licua se trata por mitigacion o por desempeño.
+    licuefaccion_declarada: Optional[dict] = None
+    # --- desempeño de la licuacion --- la fila V7-L (flotacion con la
+    # sobrepresion de poros del suelo lateral licuado), o None si el punto
+    # no la necesita (no licua, o la base queda sobre el freatico medido).
+    flotacion_licuada: Optional[Verificacion] = None
+    # --- cierre de condiciones (2026-12-08) --- la procedencia declarada
+    # del caudal del punto, por partes (`MH.validar_procedencia_caudal`),
+    # comprobada contra su Q; None si el punto no la declara.
+    procedencia_caudal: Optional[dict] = None
     # --- VE-5 (ficha T8-11) --- los datos de la Fase 6 por encima de su
     # techo de transcripcion declarado (`M6.avisos_de_transcripcion`).
     avisos_de_transcripcion: List[str] = field(default_factory=list)
@@ -2822,6 +2924,10 @@ class InformePunto:
         if self.tramo_alivio_mayor is not None and \
                 self.tramo_alivio_mayor.verificacion is not None:
             filas.append((FASE_ALIVIO, self.tramo_alivio_mayor.verificacion))
+        # --- desempeño de la licuacion --- V7-L, la flotacion con la
+        # sobrepresion de poros del suelo lateral licuado: puede fallar.
+        if self.flotacion_licuada is not None:
+            filas.append((FASE_LICUEFACCION, self.flotacion_licuada))
         return tuple(filas)
 
     def incumplidas(self) -> Tuple[Verificacion, ...]:
@@ -3058,16 +3164,20 @@ class InformePunto:
         id_punto = self.punto.id
         # --- aud2 M-04 --- el suelo que licua con una mitigacion declarada
         # y no verificada: la Fase 0-bis y las filas sismicas E1 a E3.
-        licua = ML.condicion_de_licuefaccion(self.licuefaccion)
+        # --- desempeño de la licuacion --- o con el diseño por desempeño
+        # declarado sin la aceptacion del riesgo residual. Con la aceptacion
+        # no hay condicion: es un riesgo aceptado (`riesgos_aceptados`).
+        declarada = self.licuefaccion_declarada
+        licua = ML.condicion_de_licuefaccion(self.licuefaccion, declarada)
         if licua is not None:
+            desempeno = ML.es_desempeno(declarada)
             condiciones.append(CondicionDelCierre(
-                CONDICION_LICUEFACCION, id_punto,
+                (CONDICION_LICUEFACCION_SIN_ACEPTACION if desempeno
+                 else CONDICION_LICUEFACCION), id_punto,
                 f"licuefaccion (Fase 0-bis, 0B.1): {licua}; las filas "
                 "sismicas E1 a E3 de los cabezales quedan condicionadas a "
-                "la mitigacion",
-                f"'{ML.CLAVE_LICUEFACCION_EMS}' con el resultado del EMS "
-                "sobre el terreno mitigado, o la verificacion de la "
-                "mitigacion"))
+                + ("esa aceptacion" if desempeno else "la mitigacion"),
+                ML.dato_de_la_condicion(declarada)))
         for pieza, donde, clase in (
                 (self.proteccion, "salida", CONDICION_VELOCIDAD_SALIDA),
                 (self.proteccion_entrada, "entrada",
@@ -3082,13 +3192,16 @@ class InformePunto:
                     " y ".join(f"'{d}'" for d in faltan)))
         if self.socavacion is not None \
                 and self.socavacion.profundidad_para_desplante is None:
+            # --- cierre de condiciones (2026-12-08) --- con el motivo REAL
+            # (`motivo_no_estimada`): no siempre falta el suelo del lecho.
+            motivo = self.socavacion.motivo_no_estimada
             condiciones.append(CondicionDelCierre(
                 CONDICION_SOCAVACION, id_punto,
-                "socavacion a la salida sin estimar (HEC-14 Cap. 5): el "
-                "desplante del cabezal de salida queda sin profundidad de "
-                "socavacion",
-                f"'{CLAVE_MATERIAL_LECHO}' o "
-                f"'{CLAVE_SOCAVACION_DECLARADA}'"))
+                "socavacion a la salida sin estimar (HEC-14 Cap. 5): "
+                + (f"{motivo}; " if motivo else "")
+                + "el desplante del cabezal de salida queda sin profundidad "
+                "de socavacion",
+                _dato_de_la_socavacion(motivo)))
         if self.cabezal is not None:
             por_extremo: Dict[str, set] = {}
             for e in self.cabezal.estabilidad:
@@ -3107,6 +3220,36 @@ class InformePunto:
                     "equilibrio limite con el EMS",
                     f"'{CLAVE_ESTABILIDAD_GLOBAL_DECLARADA}'"))
         return tuple(condiciones)
+
+    def partes_de_la_lluvia(self) -> Tuple[dict, ...]:
+        """
+        --- cierre de condiciones (2026-12-08) --- Las partes del caudal
+        declarado que dependen de la lluvia, segun su procedencia
+        (`procedencia_caudal`); vacio si el punto no la declara. La lee la
+        fila 3.2 del Tablero 3 (`tableros._serie_con_los_anios_fen`).
+        """
+        if self.procedencia_caudal is None:
+            return ()
+        return tuple(c for c in self.procedencia_caudal["componentes"]
+                     if c["depende_de_la_lluvia"])
+
+    def riesgos_aceptados(self) -> Tuple[RiesgoAceptado, ...]:
+        """
+        --- desempeño de la licuacion --- Los riesgos del punto aceptados
+        por desempeño: hoy, el suelo que licua tratado por desempeño con su
+        estudio y la aceptacion del riesgo residual declarados.
+        """
+        declarada = self.licuefaccion_declarada
+        que = ML.riesgo_aceptado_de_licuefaccion(self.licuefaccion, declarada)
+        if que is None:
+            return ()
+        a = declarada[ML.CAMPO_ACEPTADO_POR]
+        return (RiesgoAceptado(
+            RIESGO_LICUEFACCION_DESEMPENO, self.punto.id,
+            f"licuefaccion (Fase 0-bis, 0B.1): {que}; las filas sismicas E1 "
+            "a E3 de los cabezales valen para la configuracion no licuada",
+            declarada[ML.CAMPO_ESTUDIO_DESEMPENO],
+            f"{a['quien']} ({a['fecha']})"),)
 
 
 @dataclass
@@ -3155,6 +3298,10 @@ class ResumenDeCorrida:
     # --- aud2 B-01 --- las verificaciones no evaluadas por falta de un
     # dato (`Informe.condiciones_del_cierre`); no cambian `cerrado`.
     condiciones: int = 0
+    # --- desempeño de la licuacion --- los riesgos aceptados por desempeño
+    # (`Informe.riesgos_aceptados`): ni cumplen ni son condiciones, y no
+    # cambian `cerrado`.
+    riesgos_aceptados: int = 0
 
 
 @dataclass
@@ -3219,7 +3366,29 @@ class Informe:
             con_aviso=sum(len(i.con_aviso()) + len(i.indicadores_de_hidrologia())
                           + len(i.indicadores_de_proteccion())
                           for i in self.puntos),
-            condiciones=len(self.condiciones_del_cierre()))
+            condiciones=len(self.condiciones_del_cierre()),
+            riesgos_aceptados=len(self.riesgos_aceptados()))
+
+    def riesgos_aceptados(self) -> Tuple[RiesgoAceptado, ...]:
+        """
+        --- desempeño de la licuacion --- Todos los riesgos aceptados por
+        desempeño de la corrida, en el orden del CSV.
+        """
+        return tuple(r for i in self.puntos for r in i.riesgos_aceptados())
+
+    def riesgos_agrupados(self) -> Tuple[Tuple[str, str, str, int], ...]:
+        """
+        --- desempeño de la licuacion --- (rotulo, estudio, aceptado_por,
+        cuantos) por clase, estudio y aceptacion, en el orden en que
+        aparecen: la lista del titular.
+        """
+        cuenta: Dict[Tuple[str, str, str], int] = {}
+        for r in self.riesgos_aceptados():
+            llave = (ROTULOS_DE_RIESGO.get(r.clase, r.clase), r.estudio,
+                     r.aceptado_por)
+            cuenta[llave] = cuenta.get(llave, 0) + 1
+        return tuple((rotulo, estudio, quien, n)
+                     for (rotulo, estudio, quien), n in cuenta.items())
 
     def condiciones_del_cierre(self) -> Tuple[CondicionDelCierre, ...]:
         """
@@ -3272,6 +3441,8 @@ class Informe:
             no                                     (no cierra)
             si                                     (cierra sin condiciones)
             si, con N condiciones (lista)          (cierra con condiciones)
+            si, con [N condiciones (lista) y] M riesgos aceptados por
+                desempeño, evaluados fuera de la app (lista)
 
         La lista agrupa por clase y dato faltante: «58 E4/E5 sin evaluar
         (falta 'estabilidad_global_declarada' ...)». `cerrado` no cambia de
@@ -3280,12 +3451,26 @@ class Informe:
         if not self.cerrado:
             return "no"
         grupos = self.condiciones_agrupadas()
-        if not grupos:
+        riesgos = self.riesgos_agrupados()
+        partes: List[str] = []
+        if grupos:
+            n = sum(k for _, _, k in grupos)
+            lista = "; ".join(f"{k} {rotulo} (falta {dato})"
+                              for rotulo, dato, k in grupos)
+            partes.append(f"{n} condicion{'es' if n != 1 else ''} ({lista})")
+        # --- desempeño de la licuacion --- y los riesgos aceptados por
+        # desempeño, en su clase: el «si» no los calla.
+        if riesgos:
+            m = sum(k for *_, k in riesgos)
+            lista = "; ".join(f"{k} {rotulo}: {estudio}; aceptado por {quien}"
+                              for rotulo, estudio, quien, k in riesgos)
+            partes.append(
+                f"{m} riesgo{'s' if m != 1 else ''} "
+                f"aceptado{'s' if m != 1 else ''} por desempeño, "
+                f"evaluado{'s' if m != 1 else ''} fuera de la app ({lista})")
+        if not partes:
             return "si"
-        n = sum(k for _, _, k in grupos)
-        lista = "; ".join(f"{k} {rotulo} (falta {dato})"
-                          for rotulo, dato, k in grupos)
-        return (f"si, con {n} condicion{'es' if n != 1 else ''} ({lista})")
+        return "si, con " + " y ".join(partes)
 
     @property
     def cerrado(self) -> bool:
@@ -4291,6 +4476,32 @@ def anticipar_fase_hidrologia(hidrologia: Optional[EntradaHidrologica],
     return tuple(salida)
 
 
+def _fase_procedencia_caudal(informe: InformePunto,
+                             externos: DatosExternos) -> None:
+    """
+    --- cierre de condiciones (2026-12-08) --- La procedencia declarada del
+    caudal del punto (`procedencia_caudal_del_punto`), si la trae: sus
+    partes tienen que sumar el Q con que se diseña (el declarado en
+    --datos-externos o el de la columna `Q_m3s`; `MH.exigir_procedencia_
+    coherente`), y el punto lo avisa con cada parte y su fuente. Si no
+    suman, es un `Bloqueo` de la Fase 1-bis: el programa no elige.
+    """
+    procedencia = externos.valor(informe.punto.id, CLAVE_PROCEDENCIA_CAUDAL)
+    if procedencia is None:
+        return
+    externo = externos.dato(informe.punto.id, COLUMNA_CAUDAL)
+    Q = informe.punto.Q_m3s if externo is None else externo.valor
+    aviso = _etapa(
+        informe.bloqueos, FASE_HIDROLOGIA, ETAPA_PROCEDENCIA_CAUDAL,
+        lambda: MH.exigir_procedencia_coherente(procedencia, Q,
+                                                informe.punto.id))
+    if aviso is None:
+        return
+    informe.procedencia_caudal = procedencia
+    if aviso not in informe.avisos_de_expediente:
+        informe.avisos_de_expediente.append(aviso)
+
+
 def _fase_hidrologia(informe: InformePunto, externos: DatosExternos,
                      hidrologia: Optional[EntradaHidrologica]) -> bool:
     """
@@ -4393,11 +4604,13 @@ def _fase_licuefaccion(informe: InformePunto, externos: DatosExternos) -> None:
     no deja cerrar el expediente.
     """
     punto = informe.punto
+    declarada = externos.valor(punto.id, CLAVE_LICUEFACCION_EMS)
+    informe.licuefaccion_declarada = declarada
     informe.licuefaccion = _etapa(
         informe.bloqueos, FASE_LICUEFACCION, ML.ETAPA_LICUEFACCION,
         lambda: ML.evaluar_licuefaccion(
             id_punto=punto.id, NF_profundidad_m=punto.NF_profundidad_m,
-            declarada=externos.valor(punto.id, CLAVE_LICUEFACCION_EMS)))
+            declarada=declarada))
     # --- VE-6 (dictamen Fable) --- con la Fase 0-bis abierta (sin el
     # resultado del EMS, o «licua» sin mitigacion) la cimentacion del
     # cabezal de la Fase 9 se verifico sin saber si el suelo licua: aviso.
@@ -5266,10 +5479,20 @@ def _fase_9_cabezales(informe: InformePunto,
                                                      estabilidades)
     # --- aud2 M-04 --- con suelo que licua y una mitigacion que nadie
     # verifica, las filas sismicas E1 a E3 quedan condicionadas a ella.
-    licua = ML.condicion_de_licuefaccion(informe.licuefaccion)
+    declarada = informe.licuefaccion_declarada
+    licua = ML.condicion_de_licuefaccion(informe.licuefaccion, declarada)
     if licua is not None:
         estabilidades = tuple(condicionar_por_licuefaccion(e, licua)
                               for e in estabilidades)
+    elif ML.riesgo_aceptado_de_licuefaccion(informe.licuefaccion,
+                                            declarada) is not None:
+        # --- desempeño de la licuacion --- con el riesgo aceptado, las
+        # filas sismicas son la configuracion NO licuada de 10.5.4.2.
+        rotulo = ML.texto_configuracion_no_licuada(declarada)
+        estabilidades = tuple(
+            condicionar_por_licuefaccion(e, rotulo,
+                                         configuracion_no_licuada=True)
+            for e in estabilidades)
     informe.cabezal = integrar_estabilidad(informe.cabezal, estabilidades)
     entornos, verificados = _fase_9_aleros(informe, entornos, declarados,
                                            vacio)
@@ -5856,6 +6079,31 @@ def _fase_8_conducto(informe: InformePunto) -> None:
     informe.estructural = _etapa(
         informe.bloqueos, FASE_ESTRUCTURAL, ETAPA_ESTRUCTURAL_CONDUCTO,
         _con_el_perfil)
+
+
+def _fase_flotacion_licuada(informe: InformePunto,
+                            externos: DatosExternos) -> None:
+    """
+    --- desempeño de la licuacion (decision del autor, 2026-12-08) --- La
+    fila V7-L del punto (`ML.flotacion_con_suelo_lateral_licuado`): la
+    flotacion del conducto vacio con la sobrepresion de poros del suelo
+    lateral licuado. Corre solo si la Fase 0-bis cerro con «licua» (por
+    mitigacion o por desempeño) y la seccion esta aceptada; la funcion
+    devuelve None si la base exterior queda sobre el freatico medido. Lo que
+    falta (el NF del punto) es un `Bloqueo` de la Fase 0-bis.
+    """
+    v = informe.licuefaccion
+    if v is None or v.valor_obtenido != ML.RESULTADO_LICUA:
+        return
+    resultado = informe.resultado
+    punto = informe.punto_de_calculo
+    informe.flotacion_licuada = _etapa(
+        informe.bloqueos, FASE_LICUEFACCION, ML.ETAPA_FLOTACION_LICUADA,
+        lambda: ML.flotacion_con_suelo_lateral_licuado(
+            punto=punto, material=resultado.material,
+            seccion=resultado.seccion,
+            suelo_lateral=externos.valor(informe.punto.id,
+                                         CLAVE_SUELO_LATERAL_BAJO_NF)))
 
 
 def _fase_8(informe: InformePunto) -> None:
@@ -6876,6 +7124,7 @@ def _correr_punto(punto: PuntoCritico, externos: DatosExternos,
     # la Fase 2, tenga caudal o no: no lo necesita.
     clasificado = _fase_2(informe, externos)
     con_caudal = _fase_hidrologia(informe, externos, hidrologia)
+    _fase_procedencia_caudal(informe, externos)
     if clasificado:
         _fase_durabilidad(informe, externos)
     # --- VE-5 (catlic) --- la Fase 0-bis, a expediente: no depende del
@@ -6899,6 +7148,9 @@ def _correr_punto(punto: PuntoCritico, externos: DatosExternos,
             _fase_7_canales(informe, externos)
             _fase_6_socavacion(informe, externos)
             _fase_8_conducto(informe)
+            # --- desempeño de la licuacion --- V7-L, con la Fase 0-bis.
+            if not _difiere(alcance, "ML_licuefaccion"):
+                _fase_flotacion_licuada(informe, externos)
             if _difiere(alcance, "M8_estructural"):
                 _diferir_fase_8(informe)
             else:

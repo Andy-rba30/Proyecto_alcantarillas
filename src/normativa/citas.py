@@ -159,6 +159,13 @@ _SHA = {
 FECHA_N1MP = "2026-11-24"
 POR_N1MP = "normas2/N1 · lectura directa de la pagina por la sesion"
 N1MP = (FECHA_N1MP, POR_N1MP)
+# --- desempeño de la licuacion (2026-12-08) --- Mismo regimen que T-0 a N1:
+# la propia sesion abrio cada pagina por su capa de texto (AASHTO LRFD 9a
+# ed., pag. PDF 1323; E.050, pag. 51) y comprobo cada literal con
+# `extraccion.pdf.aparece_en_pagina`.
+FECHA_DES = "2026-12-08"
+POR_DES = "desempeno-licuacion · lectura directa de la pagina por la sesion"
+DES = (FECHA_DES, POR_DES)
 
 _TODAS = []
 
@@ -3979,6 +3986,84 @@ AASHTO_LICUEFACCION_ESPECTRO = _cita(
           "decir: AASHTO ESPERA que a un sitio licuable le aplique un factor "
           "de sitio TABULADO de 3.10.3.2. Eso es incompatible con que la "
           "licuefaccion lo hiciera Clase F por si sola."),
+)
+
+# --- desempeño de la licuacion (2026-12-08) --- Las tres frases que
+# sostienen el diseño POR DESEMPEÑO frente a la licuacion: que AASHTO pide
+# dos configuraciones (las filas E1 a E3 son la NO licuada), y por que el
+# suelo que licua empuja el conducto hacia arriba (la sobrepresion de poros
+# que anula el esfuerzo efectivo), que es la fila V7-L.
+AASHTO_LICUEFACCION_DOS_CONFIGURACIONES = _cita(
+    id="AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="10.5.4.2, configuraciones no licuada y licuada",
+    titulo_numeral="Liquefaction Design Requirements",
+    pagina_impresa="10-34",
+    pagina_pdf=1323,
+    texto_literal=Verbatim(
+        texto=("For sites where liquefaction occurs around bridge "
+               "foundations, bridges should be analyzed and designed in two "
+               "configurations as follows:"),
+        pagina_pdf=1323),
+    caracter=Caracter.RECOMENDACION,
+    sesion=DES,
+    nota=("La primera de las dos es la NO licuada: «The structure should be "
+          "analyzed and designed, assuming no liquefaction occurs, using the "
+          "ground response spectrum appropriate for the site soil conditions "
+          "in a nonliquefied state» (misma pagina). Es la que calculan las "
+          "filas sismicas E1 a E3 de los cabezales, con el suelo de "
+          "fundacion sin degradar. La configuracion LICUADA no la calcula el "
+          "programa: con el diseño por desempeño la evalua el estudio que la "
+          "declaracion `licuefaccion_ems` nombra. Dice «should», como el "
+          "resto del numeral fuera de su primera frase."),
+)
+
+AASHTO_C10_5_4_2_PRESION_DE_POROS = _cita(
+    id="AASHTO_LRFD_9.C10.5.4.2#PRESION_DE_POROS",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C10.5.4.2",
+    titulo_numeral="Liquefaction Design Requirements",
+    pagina_impresa="10-34",
+    pagina_pdf=1323,
+    texto_literal=Verbatim(
+        texto=("A sustained ground acceleration that is large enough and "
+               "acting over a long enough period of time to develop excess "
+               "pore-water pressure, thereby reducing effective stress and "
+               "soil strength."),
+        pagina_pdf=1323),
+    caracter=Caracter.DEFINICION,
+    sesion=DES,
+    nota=("Es la primera de las condiciones generales que el comentario "
+          "pone para que haya licuacion. Lo que la fila V7-L toma de ella es "
+          "el mecanismo: la sobrepresion de poros crece a costa del esfuerzo "
+          "efectivo. Que en el suelo LICUADO la sobrepresion iguale al "
+          "esfuerzo efectivo inicial (ru = 1) es la lectura de la ficha "
+          "'ru_suelo_lateral_licuado' con la definicion de E.050 38.1 "
+          "(E050.38.1#PRESION_DE_POROS)."),
+)
+
+E050_ART_38_1_PRESION_DE_POROS = _cita(
+    id="E050.38.1#PRESION_DE_POROS",
+    fuente_id="E050",
+    numeral="Art. 38, 38.1",
+    titulo_numeral="Licuación de suelos",
+    pagina_impresa="51",
+    pagina_pdf=51,
+    texto_literal=Verbatim(
+        texto=("consiste en la pérdida momentánea de la resistencia al corte "
+               "del suelo, como consecuencia del incremento de la presión de "
+               "poros que se genera en el agua contenida en sus vacíos"),
+        pagina_pdf=51),
+    caracter=Caracter.DEFINICION,
+    sesion=DES,
+    nota=("La misma frase que E050.38.1, entera: la cita anterior se corta "
+          "en «resistencia al corte del suelo» y deja fuera la causa. En un "
+          "suelo sin cohesion la resistencia al corte es la friccion sobre "
+          "el esfuerzo efectivo; perderla entera es llevar el esfuerzo "
+          "efectivo a cero, o sea una sobrepresion de poros igual al "
+          "esfuerzo efectivo inicial: ru = 1. Esa deduccion es del "
+          "proyecto, no de la norma, y la declara la ficha "
+          "'ru_suelo_lateral_licuado'."),
 )
 
 # ---------------------------- Manual de Puentes ----------------------------

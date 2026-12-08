@@ -808,6 +808,13 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # pasos del punto.
         "F8.LOSA_APROXIMACION", "F8.LOSA_APROX_CORTANTE",
         "F8.LOSA_APROX_QUIEBRE", "F8.VIGA_BORDE",
+        # --- desempeño de la licuacion (ficha LIC-01) --- la fila V7-L solo
+        # sale si el EMS declara que el suelo licua y la base exterior del
+        # conducto queda bajo el freatico medido; esta corrida no declara el
+        # EMS de licuefaccion. La emite la octava corrida de referencia
+        # (`licuacion_desempeno`) y la miden `tests/test_desempeno_licuacion.py`
+        # y `tests/test_ve7_lote_c_cuarta_corrida.py` (`EJERCITA_LA_OCTAVA`).
+        "F0.FLOTACION_LICUADA",
     }
     declarados = set(F.FUNDAMENTOS)
     huerfanos = declarados - emitidos - del_bloque_fijo - sin_alcanzar

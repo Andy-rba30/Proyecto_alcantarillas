@@ -895,7 +895,8 @@ PERFIL_SIN_VALOR_QUE_ESPERA_UNA_ENTRADA = {
     # perfil se detiene en el.
     "peso_especifico_saturado_relleno_kn_m3": (
         "el ensayo del material de cantera del relleno (lo lee el cabezal "
-        "con agua en el relleno, y V7 solo con 'nivel_agua_diseno_v7' = "
+        "con agua en el relleno, V7-L si el punto licua y su base queda "
+        "bajo el freatico medido, y V7 solo con 'nivel_agua_diseno_v7' = "
         "'nf_del_punto' y el nivel sobre la clave)"),
     # --- VE-5 (mh, ficha T1-05) --- medido con
     # `ca.criterios_de_perfil_sin_valor()`.

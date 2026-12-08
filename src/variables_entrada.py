@@ -870,11 +870,13 @@ _COLUMNAS: Dict[str, _Columna] = {
         # La discrepancia de la hoja de ruta (§1.2: «la lee V7», sin esa
         # condicion) se declaraba aqui hasta que el dueño la corrigio
         # (2026-11-18, ficha VE1-01, D3, cerrada).
-        concepto="Profundidad del nivel freatico bajo el terreno natural en "
-                 "el cruce. La leen el cabezal (Fase 9) y su metrado (Fase "
-                 "11), el agua sobre un TMC o un HDPE (Fase 8) y V7 solo con "
-                 "'nivel_agua_diseno_v7' = 'nf_del_punto', no con el de "
-                 "archivo: ficha VE2-C",
+        # --- desempeño de la licuacion --- y V7-L (Fase 0-bis), si el punto
+        # licua; el texto se acorta para seguir bajo los 250 caracteres.
+        concepto="Profundidad del freatico bajo el terreno del cruce. La "
+                 "leen el cabezal (Fase 9) y su metrado (Fase 11), el agua "
+                 "sobre TMC o HDPE (Fase 8), V7-L si licua (LIC-01) y V7 "
+                 "solo con 'nivel_agua_diseno_v7' = 'nf_del_punto', no "
+                 "con el de archivo: ficha VE2-C",
         unidad="m",
         resolucion=DeEnsayo(
             ensayo="medicion del nivel freatico en la calicata o el "
@@ -2168,6 +2170,8 @@ _META_CRITERIOS: Dict[str, _Meta] = {
     "cuantia_vertical_cortante_alto_e060_art_11_10_10_3": _Meta(unidad="-"),
     "regimen_cortante_muro_e060_art_11_10_2": _Meta(unidad="-"),
     "demanda_sismica_licuefaccion": _Meta(unidad="años"),   # VE-5: la consume ML_licuefaccion
+    # desempeño de la licuacion: el ru del suelo lateral licuado de V7-L.
+    "ru_suelo_lateral_licuado": _Meta(unidad="-"),   # la consume ML_licuefaccion
     "distribucion_precipitacion_maxima": _Meta(unidad="-"),
     "duracion_minima_lluvia_min": _Meta(unidad="min"),
     # almacenamiento-terraplen (ficha TPE-01): si el pico del racional se

@@ -1335,6 +1335,21 @@ def _lineas_durabilidad(informe: InformePunto) -> List[str]:
     return out
 
 
+def _procedencia_caudal_json(procedencia: Optional[dict]
+                             ) -> Optional[Dict[str, Any]]:
+    """
+    --- cierre de condiciones (2026-12-08) --- La procedencia declarada del
+    caudal del punto, por partes, tal como se valido; None sin ella.
+    """
+    if procedencia is None:
+        return None
+    return {"componentes": [
+                {**c, **({"anios": list(c["anios"])} if "anios" in c else {})}
+                for c in procedencia["componentes"]],
+            "documento": procedencia["documento"],
+            "fecha": procedencia["fecha"]}
+
+
 def _licuefaccion_json(v: Optional[Verificacion]) -> Optional[Dict[str, Any]]:
     """
     --- VE-7, lote C (C4; VE5-CAT-03; decision del consultor Fable, triaje
@@ -1433,6 +1448,13 @@ def _punto_json(informe: InformePunto) -> Dict[str, Any]:
         "verificaciones_no_evaluadas": (
             list(M5.verificaciones_no_evaluadas())
             + [c.como_texto() for c in informe.condiciones_del_cierre()]),
+        # --- desempeño de la licuacion --- los riesgos del punto aceptados
+        # por desempeño: ni cumplen ni son condiciones del cierre.
+        "riesgos_aceptados": [r.como_texto()
+                              for r in informe.riesgos_aceptados()],
+        # --- cierre de condiciones --- la procedencia declarada del caudal.
+        "procedencia_caudal": _procedencia_caudal_json(
+            informe.procedencia_caudal),
         "bloqueos": [_bloqueo_json(b) for b in informe.bloqueos],
     }
     # --- T-5 --- La Fase 8: lo que eligio y su relleno maximo (los dos
@@ -1811,7 +1833,12 @@ def _informe_json_base(informe: Informe, bloqueantes: Any,
             "condiciones_del_cierre": [
                 {"punto": c.punto, "clase": c.clase, "que": c.que,
                  "dato": c.dato}
-                for c in informe.condiciones_del_cierre()]},
+                for c in informe.condiciones_del_cierre()],
+            # --- desempeño de la licuacion --- su clase propia.
+            "riesgos_aceptados": [
+                {"punto": r.punto, "clase": r.clase, "que": r.que,
+                 "estudio": r.estudio, "aceptado_por": r.aceptado_por}
+                for r in informe.riesgos_aceptados()]},
         # Constancia del alcance de la corrida (no cosmetica: es la
         # declaracion que la memoria necesita). "cerrado" de arriba se lee AL
         # ALCANCE declarado aqui: lo diferido no cuenta como bloqueo, pero
@@ -2748,6 +2775,26 @@ def _lineas_condiciones(informe: Informe) -> List[str]:
     return out
 
 
+def _lineas_riesgos_aceptados(informe: Informe) -> List[str]:
+    """
+    --- desempeño de la licuacion --- Los riesgos aceptados por desempeño,
+    uno por linea, con el estudio que los evalua fuera de la app y quien los
+    acepta. Sin ninguno, nada: la seccion solo existe si hay que decirla.
+    """
+    riesgos = informe.riesgos_aceptados()
+    if not riesgos:
+        return []
+    out = _titulo("RIESGOS ACEPTADOS POR DESEMPEÑO")
+    out.append(f"{len(riesgos)} fila(s) que el programa no da por cumplidas "
+               "ni por pendientes: el riesgo residual de un diseño por "
+               "desempeño, evaluado fuera de la app y aceptado por quien "
+               "nombra cada fila. "
+               "No cambian el cierre:")
+    for r in riesgos:
+        out.append(f"{SANGRIA}{r.como_texto()}")
+    return out
+
+
 def _lineas_resumen(informe: Informe) -> List[str]:
     # Las cifras salen de `Informe.resumen`, la misma que leen la GUI y la
     # memoria (EXT-G-02): aqui no se cuenta nada.
@@ -2773,6 +2820,9 @@ def _lineas_resumen(informe: Informe) -> List[str]:
     if not informe.cerrado and r.condiciones:
         out.append(f"Condiciones del cierre  : {r.condiciones} (ver "
                    "CONDICIONES DEL CIERRE)")
+    if not informe.cerrado and r.riesgos_aceptados:
+        out.append(f"Riesgos aceptados      : {r.riesgos_aceptados} (ver "
+                   "RIESGOS ACEPTADOS POR DESEMPEÑO)")
     if not informe.cerrado:
         out.append("")
         if r.bloqueadas or not r.incumplidas:
@@ -2841,6 +2891,7 @@ def volcar(informe: Informe, con_criterios: bool = False) -> str:
     lineas.append("")
     lineas.extend(_lineas_criterios_bloqueantes(informe))
     lineas.extend(_lineas_condiciones(informe))   # --- aud2 B-01 ---
+    lineas.extend(_lineas_riesgos_aceptados(informe))   # --- desempeño ---
     lineas.extend(_lineas_resumen(informe))
     if con_criterios:
         # La foto de la corrida, no el registro vivo del proceso (EXT-4).

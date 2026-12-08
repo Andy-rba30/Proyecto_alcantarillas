@@ -286,6 +286,19 @@ CORRIDAS_DE_REFERENCIA: Tuple[CorridaDeReferencia, ...] = (
                 "marco somero bajo losa portante (losas de aproximacion y "
                 "vigas de borde) y A-12 con un marco cuyo portico cierra con "
                 "cartelas ('cartelas_portico' declarado). Ver su LEEME.md.")),
+    # --- desempeño de la licuacion (decision del autor, 2026-12-08) --- La
+    # OCTAVA: la licuacion tratada por desempeño y la fila V7-L, que ninguna
+    # de las siete alcanza (todas declaran «no_licua»).
+    CorridaDeReferencia(
+        nombre="licuacion_desempeno", alcance="expediente",
+        rotulo=("DATOS DE PRUEBA, NO DEL PROYECTO, NO ES UN DISEÑO VÁLIDO: "
+                "la fila de A-10 de la septima, sin canales, dos veces, con "
+                "la licuacion declarada por desempeño y aceptada, el fondo "
+                "de entrada a 41.50 msnm y el freatico a 0.30 m: A-13 con el "
+                "suelo natural licuado a los lados (ru del criterio) flota "
+                "en V7-L, y A-14 con un relleno lateral de ru = 0 declarado "
+                "no. Con el agua tan alta los cabezales no cumplen la "
+                "estabilidad (medido). Ver su LEEME.md.")),
 )
 
 # El sello, en una linea que `leer_sello` reconoce. Los tres campos van

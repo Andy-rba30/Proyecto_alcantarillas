@@ -5,7 +5,7 @@ Segunda auditoria Fable, hallazgo M-10 (decision f)): la cara RAPIDA del
 censo de fundamentos sin puerta.
 
 El censo (`SIN_EJERCITAR` y su trinquete `MAX_SIN_EJERCITAR`, en
-`tests/test_ve7_lote_c_cuarta_corrida.py`) corre las siete corridas de
+`tests/test_ve7_lote_c_cuarta_corrida.py`) corre las ocho corridas de
 referencia y por eso es `lento`. Las integraciones de #59, #60 y #61 se
 sellaron con la suite rapida (`-m "not lento"`), y trece fundamentos (el
 canal excavado, la losa portante y las cartelas) entraron sin censarse: lo

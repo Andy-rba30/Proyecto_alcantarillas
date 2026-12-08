@@ -231,8 +231,8 @@ from src.modelos import (
     FRONTERA_NORMAL, FRONTERA_RECEPTOR, FRONTERA_RESALTO, FRONTERA_S2,
     RamaDeSalidaPorElPerfil)
 from src.modelos import CajaEntrada, IngresoACaja, Verificacion
-from src.dominios import PORCENTAJE_POR_UNIDAD
-from src.tolerancias import TOL_UMBRAL_NORMATIVO
+from src.dominios import MILIMETROS_POR_METRO, PORCENTAJE_POR_UNIDAD
+from src.tolerancias import TOL_ABS_COTA_DECLARADA_M, TOL_UMBRAL_NORMATIVO
 
 NUMERAL_LAUSHEY = "4.1.1.3.7 c)"
 
@@ -681,8 +681,21 @@ def froude_salida(*, V: Magnitud, Q_celda: float, seccion: Seccion,
 # Velocidad admisible del cauce (Manual MTC, Tabla Nº 11)
 # ---------------------------------------------------------------------------
 
+def regimen_indiferente(tipo_terreno: Optional[str]) -> bool:
+    """
+    --- cierre de condiciones (2026-12-08) --- True si la fila de la Tabla
+    Nº 11 del terreno da el MISMO valor en las dos columnas de regimen
+    (intermitente y permanente): para ese terreno la comparacion no depende
+    del regimen, y no declararlo no deja nada sin comparar. Es una lectura
+    de la tabla, no un supuesto sobre el flujo: el regimen sigue sin
+    declarar y la memoria lo dice.
+    """
+    fila = V_MAX_NO_REVESTIDOS.get(tipo_terreno) if tipo_terreno else None
+    return fila is not None and len(set(fila.values())) == 1
+
+
 def velocidad_admisible_del_cauce(*, V: Magnitud, tipo_terreno: str,
-                                  regimen_flujo: str,
+                                  regimen_flujo: Optional[str],
                                   donde: str = DONDE_SALIDA,
                                   cota_inferior: bool = False
                                   ) -> VelocidadAdmisible:
@@ -698,6 +711,9 @@ def velocidad_admisible_del_cauce(*, V: Magnitud, tipo_terreno: str,
 
     `tipo_terreno` y `regimen_flujo` son datos de SITIO: una clave de fila y
     una columna de la tabla. No tienen valor por defecto y no se deducen.
+    `regimen_flujo` puede faltar (None) solo si la fila del terreno da el
+    mismo valor en las dos columnas (`regimen_indiferente`): entonces la
+    comparacion no depende de el, y el paso dice que no se declaro.
 
     EL CONTRASTE INFORMA, NO DECIDE (decision del dueño del 2026-11-12).
     Superar la admisible no es un incumplimiento del diseño --el veredicto
@@ -721,10 +737,32 @@ def velocidad_admisible_del_cauce(*, V: Magnitud, tipo_terreno: str,
     _exigir_texto_de(dato, tipo_terreno, V_MAX_NO_REVESTIDOS,
                      "no es una fila de la Tabla Nº 11 del Manual. Las filas "
                      "son: " + ", ".join(V_MAX_NO_REVESTIDOS))
-    _exigir_texto_de(DATO_REGIMEN_FLUJO, regimen_flujo, REGIMENES_DE_FLUJO_T11,
-                     "no es una columna de la Tabla Nº 11 del Manual: "
-                     + " o ".join(REGIMENES_DE_FLUJO_T11))
-    V_adm = V_MAX_NO_REVESTIDOS[tipo_terreno][regimen_flujo]
+    if regimen_flujo is None and not regimen_indiferente(tipo_terreno):
+        raise DatoFaltanteError(
+            DATO_REGIMEN_FLUJO,
+            detalle=(f"la fila «{TERRENO_T11_ROTULO[tipo_terreno]}» de la "
+                     "Tabla Nº 11 da valores distintos para flujo "
+                     "intermitente y permanente: sin el regimen no hay "
+                     "columna que leer"))
+    if regimen_flujo is not None:
+        _exigir_texto_de(DATO_REGIMEN_FLUJO, regimen_flujo,
+                         REGIMENES_DE_FLUJO_T11,
+                         "no es una columna de la Tabla Nº 11 del Manual: "
+                         + " o ".join(REGIMENES_DE_FLUJO_T11))
+        V_adm = V_MAX_NO_REVESTIDOS[tipo_terreno][regimen_flujo]
+        con_flujo = f"con flujo {regimen_flujo}"
+        procedencia_flujo = (f"dato de sitio del punto, `{DATO_REGIMEN_FLUJO}`: "
+                             "columna de la Tabla Nº 11")
+        valor_flujo = regimen_flujo
+    else:
+        V_adm = V_MAX_NO_REVESTIDOS[tipo_terreno][REGIMENES_DE_FLUJO_T11[0]]
+        con_flujo = ("con flujo " + " o ".join(REGIMENES_DE_FLUJO_T11)
+                     + " (la fila da el mismo valor en las dos columnas)")
+        procedencia_flujo = (f"`{DATO_REGIMEN_FLUJO}` sin declarar: la fila "
+                             "del terreno da el mismo valor en las dos "
+                             "columnas de la Tabla Nº 11, de modo que la "
+                             "comparacion no depende del regimen")
+        valor_flujo = "sin declarar (indiferente en esta fila)"
     supera = V.valor > V_adm + TOL_UMBRAL_NORMATIVO
     concluyente = supera or not cota_inferior
     rotulo = TERRENO_T11_ROTULO[tipo_terreno]
@@ -753,16 +791,16 @@ def velocidad_admisible_del_cauce(*, V: Magnitud, tipo_terreno: str,
         veredicto = Veredicto(
             tipo=TipoDeVeredicto.INDICADOR, margen=margen, unidad="m/s",
             explicacion=f"la velocidad {lugar} ({V.valor:.2f} m/s) supera la "
-                        f"maxima admisible del terreno «{rotulo}» con flujo "
-                        f"{regimen_flujo} ({V_adm:.2f} m/s, Tabla Nº 11): el "
+                        f"maxima admisible del terreno «{rotulo}» "
+                        f"{con_flujo} ({V_adm:.2f} m/s, Tabla Nº 11): el "
                         "cauce se protege")
     elif not concluyente:
         veredicto = Veredicto(
             tipo=TipoDeVeredicto.INDICADOR, margen=margen, unidad="m/s",
             explicacion=f"el contraste con la Tabla Nº 11 no concluye: la "
                         f"velocidad {lugar} ({V.valor:.2f} m/s) no supera la "
-                        f"maxima admisible del terreno «{rotulo}» con flujo "
-                        f"{regimen_flujo} ({V_adm:.2f} m/s), pero es una "
+                        f"maxima admisible del terreno «{rotulo}» "
+                        f"{con_flujo} ({V_adm:.2f} m/s), pero es una "
                         "cota inferior de la real (se tomo al tirante "
                         "critico y el de borde es menor, HEC-14 num. 3.1.3). "
                         "No se afirma que el terreno la resista")
@@ -775,7 +813,7 @@ def velocidad_admisible_del_cauce(*, V: Magnitud, tipo_terreno: str,
         veredicto = Veredicto(
             tipo=TipoDeVeredicto.CUMPLE, margen=margen, unidad="m/s",
             explicacion=f"la velocidad {lugar} no supera la maxima admisible "
-                        f"del terreno «{rotulo}» con flujo {regimen_flujo}: "
+                        f"del terreno «{rotulo}» {con_flujo}: "
                         "segun la tabla el terreno natural la resistiria, y "
                         "asi lo lee el proyecto; " + resto)
     return VelocidadAdmisible(
@@ -794,9 +832,7 @@ def velocidad_admisible_del_cauce(*, V: Magnitud, tipo_terreno: str,
                 Magnitud("terreno", rotulo, "",
                          f"dato de sitio del punto, `{dato}`: fila de la "
                          "Tabla Nº 11"),
-                Magnitud("flujo", regimen_flujo, "",
-                         f"dato de sitio del punto, `{DATO_REGIMEN_FLUJO}`: "
-                         "columna de la Tabla Nº 11")),
+                Magnitud("flujo", valor_flujo, "", procedencia_flujo)),
             resultado=Magnitud("V_adm", V_adm, "m/s",
                                "celda de la Tabla Nº 11 "
                                "(`constantes_normativas.V_MAX_NO_REVESTIDOS`)",
@@ -2307,11 +2343,24 @@ def _faltan_para_el_contraste(donde: str, tipo_terreno: Optional[str],
     --- aud2 B-01 --- Los datos externos que faltan para comparar la
     velocidad con la admisible del terreno (Tabla Nº 11 del Manual): el
     terreno del extremo y el regimen del flujo. Vacio si estan los dos.
+
+    --- cierre de condiciones (2026-12-08) --- El regimen no falta si el
+    terreno declarado esta en una fila que da el mismo valor en las dos
+    columnas (`regimen_indiferente`): la comparacion se hace sin el.
     """
     dato = DATO_TERRENO_RECEPTOR if donde == DONDE_SALIDA else DATO_TERRENO_ENTRADA
-    return tuple(d for d, v in ((dato, tipo_terreno),
-                                (DATO_REGIMEN_FLUJO, regimen_flujo))
-                 if v is None)
+    falta_regimen = regimen_flujo is None and not regimen_indiferente(
+        tipo_terreno)
+    return tuple(d for d, falta in ((dato, tipo_terreno is None),
+                                    (DATO_REGIMEN_FLUJO, falta_regimen))
+                 if falta)
+
+
+def _se_puede_comparar(tipo_terreno: Optional[str],
+                       regimen_flujo: Optional[str]) -> bool:
+    """El terreno declarado y, si su fila lo distingue, el regimen."""
+    return tipo_terreno is not None and (
+        regimen_flujo is not None or regimen_indiferente(tipo_terreno))
 
 
 def _aviso_sin_terreno(donde: str, tipo_terreno: Optional[str],
@@ -3247,7 +3296,7 @@ def proteccion_salida(*, V: Magnitud,
         avisos.extend(_aviso_ramas_de_salida_distintas(resultado))
 
     admisible = None
-    if tipo_terreno is not None and regimen_flujo is not None:
+    if _se_puede_comparar(tipo_terreno, regimen_flujo):
         admisible = velocidad_admisible_del_cauce(
             V=V, tipo_terreno=tipo_terreno, regimen_flujo=regimen_flujo,
             donde=DONDE_SALIDA, cota_inferior=al_critico)
@@ -3556,7 +3605,7 @@ def proteccion_entrada(*, resultado: ResultadoHidraulico,
             "la longitud y el espesor del zampeado y el dentellon son "
             "geometria del cabezal, no de este paso.")
     admisible = None
-    if tipo_terreno is not None and regimen_flujo is not None:
+    if _se_puede_comparar(tipo_terreno, regimen_flujo):
         admisible = velocidad_admisible_del_cauce(
             V=V, tipo_terreno=tipo_terreno, regimen_flujo=regimen_flujo,
             donde=DONDE_ENTRADA)
@@ -4388,6 +4437,18 @@ def socavacion_salida(*, resultado: ResultadoHidraulico, seccion: Seccion,
     estimada = None
     motivo = ""
     avisos: List[str] = []
+    # --- cierre de condiciones (2026-12-08) --- una salida a menos de
+    # medio milimetro bajo el fondo del receptor esta a ras del lecho: la
+    # diferencia es la aritmetica de S*L sobre cotas declaradas al mm.
+    if altura_caida_m is not None and (
+            -TOL_ABS_COTA_DECLARADA_M <= altura_caida_m < 0):
+        avisos.append(
+            f"Socavacion a la salida: la salida queda "
+            f"{-altura_caida_m * MILIMETROS_POR_METRO:.3f} mm bajo el fondo "
+            "del receptor, "
+            "menos que la resolucion de las cotas declaradas (al milimetro): "
+            "se toma a ras del lecho, con altura de caida nula")
+        altura_caida_m = 0.0
     if material is None or material.tipo is None:
         motivo = (f"falta el suelo del lecho (`{DATO_MATERIAL_LECHO}`, dato "
                   "del EMS: tipo, y D84 y D16 si no es cohesivo o indice de "

@@ -235,6 +235,24 @@ TOL_ABS_COTA_TRANSITO_M = 1e-9
 # M(y_c) que no baja de M(y1) ya no es ruido sino un error, y se lanza.
 TOL_CONJUGADO_CASI_CRITICO_M = 1e-3
 
+# --- cierre de condiciones (2026-12-08) --- LA RESOLUCION DE UNA COTA
+# DECLARADA. Las cotas del CSV vienen al milimetro, y la de salida de 7.B
+# sale de la de entrada menos S*L: en C7-L2 (iteracion 17) quedaba 0.004 mm
+# bajo el fondo del receptor, y la socavacion de HEC-14 leia una caida
+# NEGATIVA donde la salida esta a ras del lecho. Una diferencia de cotas
+# por debajo de medio milimetro (la mitad del ultimo digito declarado) no
+# es una medida: la salida esta a ras. Es tolerancia de PRESENTACION de un
+# dato, no un umbral de proyecto.
+TOL_ABS_COTA_DECLARADA_M = 5e-4
+
+# --- cierre de condiciones (2026-12-08) --- LA RESOLUCION DE UN CAUDAL
+# DECLARADO. Los caudales del CSV vienen al litro por segundo (tres
+# decimales en m3/s): la suma de las partes de la procedencia declarada de un
+# caudal (`MH.validar_procedencia_caudal`) se compara con el Q del punto con
+# medio litro por segundo, la mitad del ultimo digito. Presentacion de un
+# dato, no un umbral de proyecto.
+TOL_ABS_CAUDAL_DECLARADO_M3S = 5e-4
+
 # ---------------------------------------------------------------------------
 # El comparador de dos `informe_json` (E-B, E14): cuando dos numeros de dos
 # volcados son "el mismo numero"

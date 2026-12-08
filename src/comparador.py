@@ -386,7 +386,9 @@ def comparar(a: Dict[str, Any], b: Dict[str, Any]) -> ComparacionDeInformes:
     # corridas que cierran con distintas condiciones no cierran igual
     # (tests/test_pf6_cabos.py: lo que no se omite, cuenta).
     for campo in ("csv_sha1", "criterios_sha1", "puntos", "dimensionados", "cerrado",
-                  "corredor_del_proyecto", "titular", "condiciones_del_cierre"):
+                  "corredor_del_proyecto", "titular", "condiciones_del_cierre",
+                  # --- desempeño de la licuacion --- su clase propia.
+                  "riesgos_aceptados"):
         _comparar_valor(EXPEDIENTE, campo, ea.get(campo), eb.get(campo), diferencias)
     # UI-1: la hidrologia, sin sus rutas. Con un bloque y sin el otro, la
     # diferencia es el bloque entero (una corrida calculo el caudal y la

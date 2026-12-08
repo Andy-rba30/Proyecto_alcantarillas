@@ -3,7 +3,7 @@
     "csv": "tests/ejemplo_puntos.csv",
     "generado_utc": "<UTC>",
     "csv_sha1": "7ae59002159b228f3681ec0d34a4e8ae65052015",
-    "criterios_sha1": "d9032e799b1cb2bf487f00f5790003da19d69d36",
+    "criterios_sha1": "a31839ee236b5efa995899e0ac2e1d2f67e14da8",
     "corredor_del_proyecto": {
       "valor": "terraplen de ~5 km de la Fase 0-bis de la hoja de ruta, num. 150",
       "origen": "src/datos_sitio.py"
@@ -28,7 +28,7 @@
       {
         "punto": "A-01",
         "clase": "socavacion_salida",
-        "que": "socavacion a la salida sin estimar (HEC-14 Cap. 5): el desplante del cabezal de salida queda sin profundidad de socavacion",
+        "que": "socavacion a la salida sin estimar (HEC-14 Cap. 5): falta el suelo del lecho (`material_lecho_salida`, dato del EMS: tipo, y D84 y D16 si no es cohesivo o indice de plasticidad y resistencia al corte saturada si lo es); el desplante del cabezal de salida queda sin profundidad de socavacion",
         "dato": "'material_lecho_salida' o 'profundidad_socavacion_estimada_m'"
       },
       {
@@ -46,10 +46,11 @@
       {
         "punto": "A-02",
         "clase": "socavacion_salida",
-        "que": "socavacion a la salida sin estimar (HEC-14 Cap. 5): el desplante del cabezal de salida queda sin profundidad de socavacion",
+        "que": "socavacion a la salida sin estimar (HEC-14 Cap. 5): falta el suelo del lecho (`material_lecho_salida`, dato del EMS: tipo, y D84 y D16 si no es cohesivo o indice de plasticidad y resistencia al corte saturada si lo es); el desplante del cabezal de salida queda sin profundidad de socavacion",
         "dato": "'material_lecho_salida' o 'profundidad_socavacion_estimada_m'"
       }
-    ]
+    ],
+    "riesgos_aceptados": []
   },
   "alcance": {
     "nivel": "perfil",
@@ -252,13 +253,13 @@
       },
       {
         "clave": "iteracion_ancho_zapata_cabezal",
-        "texto": "El cabezal se dimensiona solo como zapata CORRIDA sobre la grilla de 'dimensionamiento_zapata_cabezal': el ancho por la estabilidad (VE-3.5, con la punta si el talon llega al tope), el peralte por el armado de la zapata (VE-3.9) y la pantalla por su armado (VE-3.14). Si ninguna zapata corrida cumple dentro del tope, el cabezal se declara NO FACTIBLE con estos criterios y no se proponen dentellon, llave de corte, mejoramiento del suelo ni pilotes; una dimension declarada (`cabezal_declarado`) no se itera y la estabilidad la juzga como llega; los parametros son los de prueba hasta el EMS",
+        "texto": "El cabezal se dimensiona solo como zapata CORRIDA sobre la grilla de 'dimensionamiento_zapata_cabezal': el ancho por la estabilidad (VE-3.5, con la punta si el talon llega al tope), el peralte por el armado de la zapata (VE-3.9) y la pantalla por su armado (VE-3.14). Si ninguna zapata corrida cumple dentro del tope, el cabezal se declara NO FACTIBLE con estos criterios y no se proponen dentellon, llave de corte, mejoramiento del suelo ni pilotes; una dimension declarada (`cabezal_declarado`) se usa tal como llega: el programa no la cambia, la estabilidad la verifica con ella y, si no cumple, la fila sale NO CUMPLE y hay que declarar otra; los parametros son los de prueba hasta el EMS",
         "ficha": "T7B-09",
         "simbolo": "M9_cabezal.dimensionar_zapata_por_estabilidad"
       },
       {
         "clave": "aleros_como_muro",
-        "texto": "Los aleros se verifican como muro (E1 a E3, y el cuerpo ciclopeo en el de gravedad) en cinco franjas de su longitud (0, L/4, L/2, 3L/4 y L), no entre ellas; su zapata es una zapata CORRIDA de un solo ancho y un solo peralte por cabezal, y el cuerpo del alero de gravedad no se itera",
+        "texto": "Los aleros se verifican como muro (E1 a E3, y el cuerpo ciclopeo en el de gravedad) en cinco franjas de su longitud (0, L/4, L/2, 3L/4 y L), no entre ellas; su zapata es una zapata CORRIDA de un solo ancho y un solo peralte por cabezal, y el cuerpo del alero de gravedad se verifica con las dimensiones de la regla o las declaradas, sin agrandarlo: si no cumple, la fila sale NO CUMPLE",
         "ficha": "VE7-01",
         "simbolo": "M9_cabezal.estabilidad_del_alero"
       },
@@ -273,6 +274,12 @@
         "texto": "Los asentamientos del conducto (AASHTO LRFD 12.6.2.2: el diferencial a lo largo del conducto, el del conducto frente al relleno y el de las zapatas) y la capacidad portante del suelo bajo el conducto (12.6.3.1) NO SE EVALUAN: son dato del estudio de mecanica de suelos (EMS), fuera del alcance del programa. La capacidad portante se verifica solo bajo la zapata de los cabezales (fila E1, con 'suelo_fundacion'); bajo la losa inferior del marco el suelo entra solo como la reaccion con que se analiza el portico",
         "ficha": "AUD2-01",
         "simbolo": "M9_cabezal.ensamble_estabilidad"
+      },
+      {
+        "clave": "configuracion_licuada",
+        "texto": "La configuracion LICUADA de AASHTO LRFD 10.5.4.2 (el flujo, el corrimiento lateral y el asentamiento de los extremos con el suelo licuado) NO SE CALCULA: las filas sismicas E1 a E3 de los cabezales son la configuracion no licuada. Con el enfoque por desempeño de 'licuefaccion_ems' la evalua el estudio declarado, y con su aceptacion la fila 0B.1 es un riesgo aceptado, no un cumplimiento; de esa configuracion el programa verifica solo la flotacion del conducto con la sobrepresion de poros del suelo lateral (V7-L), donde la base queda bajo el freatico medido",
+        "ficha": "LIC-01",
+        "simbolo": "ML_licuefaccion.flotacion_con_suelo_lateral_licuado"
       },
       {
         "clave": "escalon_regla_salida_hw_1_2_d",
@@ -885,8 +892,10 @@
       "verificaciones_no_evaluadas": [
         "[A-01] velocidad de salida sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual) (falta 'tipo_terreno_receptor' y 'regimen_flujo_descarga')",
         "[A-01] velocidad de entrada sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual) (falta 'tipo_terreno_entrada' y 'regimen_flujo_descarga')",
-        "[A-01] socavacion a la salida sin estimar (HEC-14 Cap. 5): el desplante del cabezal de salida queda sin profundidad de socavacion (falta 'material_lecho_salida' o 'profundidad_socavacion_estimada_m')"
+        "[A-01] socavacion a la salida sin estimar (HEC-14 Cap. 5): falta el suelo del lecho (`material_lecho_salida`, dato del EMS: tipo, y D84 y D16 si no es cohesivo o indice de plasticidad y resistencia al corte saturada si lo es); el desplante del cabezal de salida queda sin profundidad de socavacion (falta 'material_lecho_salida' o 'profundidad_socavacion_estimada_m')"
       ],
+      "riesgos_aceptados": [],
+      "procedencia_caudal": null,
       "bloqueos": [
         {
           "fase": "Fase 0-bis - Licuefaccion (ML)",
@@ -1561,8 +1570,10 @@
       "verificaciones_no_evaluadas": [
         "[A-02] velocidad de salida sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual) (falta 'tipo_terreno_receptor' y 'regimen_flujo_descarga')",
         "[A-02] velocidad de entrada sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual) (falta 'tipo_terreno_entrada' y 'regimen_flujo_descarga')",
-        "[A-02] socavacion a la salida sin estimar (HEC-14 Cap. 5): el desplante del cabezal de salida queda sin profundidad de socavacion (falta 'material_lecho_salida' o 'profundidad_socavacion_estimada_m')"
+        "[A-02] socavacion a la salida sin estimar (HEC-14 Cap. 5): falta el suelo del lecho (`material_lecho_salida`, dato del EMS: tipo, y D84 y D16 si no es cohesivo o indice de plasticidad y resistencia al corte saturada si lo es); el desplante del cabezal de salida queda sin profundidad de socavacion (falta 'material_lecho_salida' o 'profundidad_socavacion_estimada_m')"
       ],
+      "riesgos_aceptados": [],
+      "procedencia_caudal": null,
       "bloqueos": [
         {
           "fase": "Fase 0-bis - Licuefaccion (ML)",
@@ -1997,6 +2008,8 @@
         }
       ],
       "verificaciones_no_evaluadas": [],
+      "riesgos_aceptados": [],
+      "procedencia_caudal": null,
       "bloqueos": [
         {
           "fase": "Fase 0-bis - Licuefaccion (ML)",
@@ -2192,6 +2205,8 @@
         }
       ],
       "verificaciones_no_evaluadas": [],
+      "riesgos_aceptados": [],
+      "procedencia_caudal": null,
       "bloqueos": [
         {
           "fase": "Fase 0-bis - Licuefaccion (ML)",

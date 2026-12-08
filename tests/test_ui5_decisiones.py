@@ -1410,7 +1410,9 @@ def test_4_el_barrido_cubre_los_141_y_censa_lo_que_no_barre(candidatos):
     # 'separacion_secciones_relleno_m' [N→], ventana 5 a 20 m.
     # 195 con la reserva de la losa superior del marco (segunda auditoria
     # Fable, M-03): 'aprovechamiento_max_losa_superior_marco' [A], 0.85-1.00.
-    assert len(por_clave) == len(ca.CRITERIOS) == 195
+    # 196 con el desempeño de la licuacion: 'ru_suelo_lateral_licuado' [C],
+    # sin ventana; se barre su valor de archivo (ru = 1).
+    assert len(por_clave) == len(ca.CRITERIOS) == 196
     assert fuera == FILAS_FUERA_DE_SU_VENTANA
     assert {k for k, cs in por_clave.items() if not cs} == SIN_NADA_QUE_BARRER
     # Y el barrido no es de juguete: cada valor de archivo esta, y mas.

@@ -167,6 +167,7 @@ from src.modelos.hidrologia import (
     RegistroDeLluvia, SerieDeEstacion, EntradaHidrologica,
     AjusteDeDistribucion, CaudalDeDiseno, ALMACENAMIENTO_SIN,
     ALMACENAMIENTO_TRANSITO, METODOS_ALMACENAMIENTO, CLAVE_CURVA_COTA_VOLUMEN,
+    CLAVE_PROCEDENCIA_CAUDAL,
     CurvaCotaVolumen,
     HidrogramaDeEntrada, TransitoPorEmbalse,
 )

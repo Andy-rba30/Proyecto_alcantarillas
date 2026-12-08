@@ -327,6 +327,15 @@ def _serie_con_los_anios_fen(informe: Any, celdas: Tuple[str, ...]):
     hizo (`MH.AVISO_FEN_DEL_CAUDAL_DECLARADO`): con una sola, la fila sigue
     abierta y dice cual. Si ninguna obra depende de la lluvia, la fila no
     gobierna ninguna.
+
+    --- cierre de condiciones (2026-12-08) --- Un cruce de canal cuyo Q
+    declarado SUMA una parte calculada con la lluvia (la procedencia
+    declarada del punto, `InformePunto.partes_de_la_lluvia`; C1-L2 en
+    iter17, con la cuenca E-13) ya no se nombra «no depende de la serie»: se
+    dice la parte, que se calculo fuera del programa y con que serie. Si la
+    estacion y los años declarados son los de la serie de la corrida, la
+    respuesta de la fila vale tambien para ella (segun lo declarado: el
+    programa no rehace ese calculo); si no, la fila queda abierta por ella.
     """
     from src.modelos import ORIGEN_CAUDAL_CALCULADO
     from src.modulos.M0_carga import FAMILIAS_CON_CAUDAL_HIDROLOGICO
@@ -336,12 +345,35 @@ def _serie_con_los_anios_fen(informe: Any, celdas: Tuple[str, ...]):
         return None
     de_la_lluvia = [p for p in informe.puntos
                     if p.punto.familia in FAMILIAS_CON_CAUDAL_HIDROLOGICO]
-    del_canal = [p.punto.id for p in informe.puntos
-                 if p.punto.familia not in FAMILIAS_CON_CAUDAL_HIDROLOGICO]
+    canales = [p for p in informe.puntos
+               if p.punto.familia not in FAMILIAS_CON_CAUDAL_HIDROLOGICO]
+    del_canal = [p.punto.id for p in canales
+                 if not p.partes_de_la_lluvia()]
     declarado = (f". {', '.join(del_canal)}: Q declarado, no depende de la "
                  "serie (Familia C, el caudal del canal que cruza)"
                  if del_canal else "")
-    if not de_la_lluvia:
+    otra_serie: List[str] = []
+    for p in canales:
+        for parte in p.partes_de_la_lluvia():
+            serie = hidrologia.estaciones.get(parte["estacion"])
+            presentes = (set() if serie is None
+                         else {r.anio for r in serie.registros})
+            misma = bool(presentes) and tuple(parte["anios"]) == (
+                min(presentes), max(presentes))
+            if not misma:
+                otra_serie.append(p.punto.id)
+            declarado += (
+                f". {p.punto.id}: Q declarado; {parte['caudal_m3s']:.3f} m3/s "
+                f"de el ({parte['que']}) dependen de la lluvia y se "
+                "calcularon FUERA del programa con la estacion "
+                f"{parte['estacion']} {parte['anios'][0]}-"
+                f"{parte['anios'][1]} ({parte['fuente']}), "
+                + ("la misma serie de la corrida, segun la procedencia "
+                   "declarada; el programa no rehace ese calculo" if misma
+                   else "que NO es la serie de la corrida: la fila no "
+                        "contesta por esa parte"))
+    if not de_la_lluvia and not otra_serie and not any(
+            p.partes_de_la_lluvia() for p in canales):
         return (ESTADO_FILA_NO_GOBIERNA,
                 "ninguna obra de esta corrida tiene un caudal que dependa de "
                 "la lluvia" + declarado)
@@ -350,6 +382,7 @@ def _serie_con_los_anios_fen(informe: Any, celdas: Tuple[str, ...]):
     sin_serie = [p.punto.id for p in de_la_lluvia
                  if p.caudal is None
                  or p.caudal.origen != ORIGEN_CAUDAL_CALCULADO]
+    sin_serie += sorted(set(otra_serie))
     if sin_serie:
         return (ESTADO_FILA_ABIERTA,
                 f"el caudal de {', '.join(sin_serie)} depende de la lluvia y "
@@ -373,9 +406,11 @@ def _serie_con_los_anios_fen(informe: Any, celdas: Tuple[str, ...]):
     tratamientos = sorted({str(p.caudal.tratamiento_fen)
                            for p in calculados})
     texto = ("contestada por la serie que declara la corrida: "
-             + "; ".join(partes) + f". El caudal de las {len(calculados)} "
-             "obras que dependen de la lluvia se calculo con esa serie y "
-             "'homogeneidad_serie_fen' = " + ", ".join(tratamientos)
+             + "; ".join(partes)
+             + (f". El caudal de las {len(calculados)} obras que dependen "
+                "de la lluvia se calculo con esa serie y "
+                "'homogeneidad_serie_fen' = " + ", ".join(tratamientos)
+                if calculados else "")
              + declarado)
     if faltan:
         return (ESTADO_FILA_ABIERTA,

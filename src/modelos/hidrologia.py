@@ -230,6 +230,10 @@ METODOS_ALMACENAMIENTO = (ALMACENAMIENTO_SIN, ALMACENAMIENTO_TRANSITO)
 # La clave de --datos-externos de la curva cota-volumen de cada obra: la leen
 # `servicio` (que carga MH bajo demanda) y MH, y vive aqui para no ser dos.
 CLAVE_CURVA_COTA_VOLUMEN = "curva_cota_volumen"
+# La clave de --datos-externos de la procedencia de un caudal declarado, por
+# partes: la leen `servicio` (que carga MH bajo demanda) y MH, igual que la
+# curva cota-volumen.
+CLAVE_PROCEDENCIA_CAUDAL = "procedencia_caudal_del_punto"
 
 
 @dataclass(frozen=True)
