@@ -114,6 +114,7 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.1.3.4` | 1.3.4 | «1.3.4—Redundancy» | pág. impresa **1-6** · PDF 21 | exigencia | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.1.3.5` | 1.3.5 | «1.3.5—Operational Importance» | pág. impresa **1-7** · PDF 22 | permiso | 2026-11-12 · texto |
 | `AASHTO_LRFD_9.10.5.4.2` | 10.5.4.2 | «Liquefaction Design Requirements» | pág. impresa **10-34** · PDF 1323 | exigencia | 2026-08-29 · texto |
+| `AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES` | 10.5.4.2, configuraciones no licuada y licuada | «Liquefaction Design Requirements» | pág. impresa **10-34** · PDF 1323 | recomendacion | 2026-12-08 · texto |
 | `AASHTO_LRFD_9.10.5.4.2#ESPECTRO` | 10.5.4.2, configuracion licuada | «Liquefaction Design Requirements» | pág. impresa **10-34** · PDF 1323 | recomendacion | 2026-08-29 · texto |
 | `AASHTO_LRFD_9.10.5.5.2.2#T1` | 10.5.5.2.2, Tabla 10.5.5.2.2-1 | «Spread Footings» | pág. impresa **10-42** · PDF 1331 | exigencia | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.10.6.1.2#DESPLANTE` | 10.6.1.2 | «Bearing Depth» | pág. impresa **10-52** · PDF 1341 | exigencia | 2026-11-12 · texto |
@@ -265,6 +266,7 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION` | 9.7.3.2 | «9.7.3.2—Distribution Reinforcement» | pág. impresa **9-12** · PDF 1251 | exigencia | 2026-12-06 · ambos |
 | `AASHTO_LRFD_9.A11.3.1#KAE` | A11.3.1, ec. A11.3.1-1 | «Mononobe–Okabe Method» | pág. impresa **11-145** · PDF 1614 | aproximacion | 2026-08-28 · imagen renderizada |
 | `AASHTO_LRFD_9.C10.5.2.2.1#LOSA_APROXIMACION` | C10.5.2.2.1 | «C10.5.2.2.1» | pág. impresa **10-30** · PDF 1319 | recomendacion | 2026-12-06 · texto |
+| `AASHTO_LRFD_9.C10.5.4.2#PRESION_DE_POROS` | C10.5.4.2 | «Liquefaction Design Requirements» | pág. impresa **10-34** · PDF 1323 | definicion | 2026-12-08 · texto |
 | `AASHTO_LRFD_9.C10.5.5.2.2#ASD` | C10.5.5.2.2 | «Spread Footings» | pág. impresa **10-42** · PDF 1331 | definicion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.C10.6.3.3#EQUIVALENCIA` | C10.6.3.3 | «Eccentric Load Limitations» | pág. impresa **10-84** · PDF 1373 | definicion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.C11.5.6#FIGURAS` | C11.5.6, Figuras C11.5.6-1 y C11.5.6-2 | «Load Combinations and Load Factors» | pág. impresa **11-13** · PDF 1482 | definicion | 2026-11-13 · ambos |
@@ -339,6 +341,8 @@ línea que se pueda romper.
 > **`AASHTO_LRFD_9.1.3.5`** — Es quien fija eta_I: el Propietario. La misma pagina gradua eta_I >= 1.05 (critical or essential), 1.00 (typical) y >= 0.95 (relatively less important), que es la graduacion que el Manual de Puentes 2.3.2.5 traduce. NINGUNA de las dos prescribe 1.05 para una estructura enterrada: 12.5.4 solo fija la redundancia.
 
 > **`AASHTO_LRFD_9.10.5.4.2`** — POR DONDE ENTRA LA LICUEFACCION EN AASHTO, que no es por la clase de sitio: es la Seccion 10, Cimentaciones, bajo 10.5.4 «Extreme Events Limit States». Y el disparador lo dice todo -- zona sismica 3 o 4, MAS napa freatica en los 50 ft superiores, MAS caracteristicas de suelo por (N1)60, q_ciN, V_s1 o unidad geologica con antecedente de licuefaccion --: ninguna de las tres condiciones menciona la clase de sitio. «Site Class F» no aparece en NINGUNA pagina de la Seccion 10.
+
+> **`AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES`** — La primera de las dos es la NO licuada: «The structure should be analyzed and designed, assuming no liquefaction occurs, using the ground response spectrum appropriate for the site soil conditions in a nonliquefied state» (misma pagina). Es la que calculan las filas sismicas E1 a E3 de los cabezales, con el suelo de fundacion sin degradar. La configuracion LICUADA no la calcula el programa: con el diseño por desempeño la evalua el estudio que la declaracion `licuefaccion_ems` nombra. Dice «should», como el resto del numeral fuera de su primera frase.
 
 > **`AASHTO_LRFD_9.10.5.4.2#ESPECTRO`** — EL ARGUMENTO POSITIVO, y es el que convierte NOR-AAS-02 de argumento por silencio en argumento por coherencia interna de la fuente. Si un suelo licuable fuera Clase F por serlo, su fila no tendria factor -- son cinco asteriscos -- y no habria espectro «no licuado» con que empezar. AASHTO manda justo lo contrario: analizar primero SIN licuefaccion y despues CON ella, con el mismo espectro; y en la pag. impresa 10-35 acota el espectro especifico de sitio a no menos de dos tercios del que da el procedimiento general «modified by the site factors in Article 3.10.3.2». Es decir: AASHTO ESPERA que a un sitio licuable le aplique un factor de sitio TABULADO de 3.10.3.2. Eso es incompatible con que la licuefaccion lo hiciera Clase F por si sola.
 
@@ -609,6 +613,8 @@ línea que se pueda romper.
 > **`AASHTO_LRFD_9.A11.3.1#KAE`** — El ENCABEZADO del articulo se imprime en la pag. impresa 11-144 (PDF 1613) y la ECUACION en la 11-145 (PDF 1614). La forma exacta del corchete -- «[1 + raiz(...)]» -- NO ES VERIFICABLE por extraccion de texto: la capa devuelve la formula rota. Se decide sobre la imagen renderizada, y por eso el metodo es IMAGEN. Las unidades de la fuente son imperiales (kcf, ft).
 
 > **`AASHTO_LRFD_9.C10.5.2.2.1#LOSA_APROXIMACION`** — Por analogia [N->]: entre la losa superior del marco (el tramo) y la losa de aproximacion, el quiebre angular es el asentamiento diferencial del relleno bajo el extremo libre de la losa dividido por su luz. Es la regla que liga la longitud de la losa con el asentamiento que tiene que cubrir.
+
+> **`AASHTO_LRFD_9.C10.5.4.2#PRESION_DE_POROS`** — Es la primera de las condiciones generales que el comentario pone para que haya licuacion. Lo que la fila V7-L toma de ella es el mecanismo: la sobrepresion de poros crece a costa del esfuerzo efectivo. Que en el suelo LICUADO la sobrepresion iguale al esfuerzo efectivo inicial (ru = 1) es la lectura de la ficha 'ru_suelo_lateral_licuado' con la definicion de E.050 38.1 (E050.38.1#PRESION_DE_POROS).
 
 > **`AASHTO_LRFD_9.C10.5.5.2.2#ASD`** — El comentario dice de donde salen los phi: de la calibracion contra los FS de tensiones admisibles. Los FS de E.050 (3,0 y 2,5 al portante; 1,5 al deslizamiento) son esos mismos, de modo que los dos marcos son dos escrituras de un nivel de seguridad parecido y por eso se pueden imprimir lado a lado SIN mezclar sus numeros.
 
@@ -978,6 +984,7 @@ línea que se pueda romper.
 | `E050.26.2#PROFUNDIDAD` | Art. 26.2 | «Profundidad de cimentación» | pág. impresa **38** · PDF 38 | exigencia | 2026-11-12 · texto |
 | `E050.30.3` | Art. 30.3 | «Cimentaciones superficiales en taludes o en su cercanía» | pág. impresa **39** · PDF 39 | exigencia | 2026-08-28 · texto |
 | `E050.38.1` | Art. 38, 38.1 | «Licuación de suelos» | pág. impresa **51** · PDF 51 | definicion | 2026-11-11 · texto |
+| `E050.38.1#PRESION_DE_POROS` | Art. 38, 38.1 | «Licuación de suelos» | pág. impresa **51** · PDF 51 | definicion | 2026-12-08 · texto |
 | `E050.38.3` | Art. 38, 38.3 | «Licuación de suelos» | pág. impresa **51** · PDF 51 | exigencia | 2026-08-28 · texto |
 | `E050.38.4.3` | 38.4.3 | Licuación de suelos › «Exploración de campo» | pág. impresa **51** · PDF 51 | exigencia | 2026-08-28 · texto |
 | `E050.39.13.6` | 39.13.6 a) y b) | Sostenimiento de excavaciones › «Muros de contención» | pág. impresa **72** · PDF 72 | exigencia | 2026-08-28 · ambos |
@@ -999,6 +1006,8 @@ línea que se pueda romper.
 > **`E050.30.3`** — AQUI la norma SI dice «condiciones sismicas». Es el unico de los tres numerales de FS que usa esa palabra.
 
 > **`E050.38.1`** — El 38.1 lo dice de los suelos granulares y de algunos suelos granulares con finos cohesivos ubicados bajo la napa freatica; el 38.2, en la misma pagina, lista las caracteristicas que el suelo tiene que presentar a la vez para ser susceptible, y el 38.5 (pag. 52) manda el analisis del potencial de licuacion por Seed e Idriss. ESTE PROGRAMA NO EVALUA LA LICUACION: la cita existe para que la linea «no esta entre los grupos declarados deficientes» de un suelo SM, SP o ML no se lea como «apto» (H9).
+
+> **`E050.38.1#PRESION_DE_POROS`** — La misma frase que E050.38.1, entera: la cita anterior se corta en «resistencia al corte del suelo» y deja fuera la causa. En un suelo sin cohesion la resistencia al corte es la friccion sobre el esfuerzo efectivo; perderla entera es llevar el esfuerzo efectivo a cero, o sea una sobrepresion de poros igual al esfuerzo efectivo inicial: ru = 1. Esa deduccion es del proyecto, no de la norma, y la declara la ficha 'ru_suelo_lateral_licuado'.
 
 > **`E050.38.3`** — «En estos casos» son los del 38.2: suelo granular (arena, arena limosa, arena arcillosa, limo arenoso no plastico o grava en esa matriz) y sumergido. E.050 es norma de edificaciones: para la obra vial rige por analogia [N->], como en el resto del cabezal; lo que se toma de ella es A QUIEN le toca el analisis (el PR del EMS), no el disparador, que es el de AASHTO 10.5.4.2.
 
@@ -3894,7 +3903,8 @@ recomienda.
 
 | id | Fase | Paso | Verbo | Citas |
 |---|---|---|---|---|
-| `F0.LICUEFACCION` | Fase 0-bis - Licuefaccion | Evaluacion de licuefaccion del punto: donde AASHTO 10.5.4.2 la exige, el resultado declarado del EMS y, si licua, su medida de mitigacion | **obliga** | `AASHTO_LRFD_9.10.5.4.2`, `E050.38.3` |
+| `F0.FLOTACION_LICUADA` | Fase 0-bis - Licuefaccion | V7-L - Flotacion del conducto vacio con la sobrepresion de poros del suelo lateral licuado | **obliga** | `AASHTO_LRFD_9.12.6.1#FLOTACION`, `AASHTO_LRFD_9.C10.5.4.2#PRESION_DE_POROS`, `E050.38.1#PRESION_DE_POROS`, `MP.2.4.3.8.2`, `MP.2.4.5.3.1#MINIMO`, `AASHTO_LRFD_9.12.6.1#GAMMA_EV_MAX` |
+| `F0.LICUEFACCION` | Fase 0-bis - Licuefaccion | Evaluacion de licuefaccion del punto: donde AASHTO 10.5.4.2 la exige, el resultado declarado del EMS y, si licua, su medida de mitigacion | **obliga** | `AASHTO_LRFD_9.10.5.4.2`, `E050.38.3`, `AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES` |
 | `F1.TW` | Fase 1 - Datos de entrada | TW en el cuerpo receptor: nivel de agua durante la avenida, por Manning en la seccion del receptor (Sec. 1.3) | **define** | `MC_HHD.4.1.1.3.6` |
 | `F10.APORTE` | Fase 10 - Alcantarillas de alivio: espaciamiento | Caudal aportante por metro de cuneta: escorrentia especifica del area tributaria por su ancho | **define** | `MC_HHD.4.1.2.1b`, `MC_HHD.4.1.2a` |
 | `F10.APORTE_CAPACIDAD` | Fase 10 - Alcantarillas de alivio: espaciamiento | Verificacion VB2: el caudal de aporte del alivio contra la capacidad admisible de la cuneta | **obliga** | `MC_HHD.4.1.2.1a#CONDICION`, `MC_HHD.4.1.2.1a`, `MC_HHD.4.1.2.1b` |
@@ -4244,7 +4254,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 774.
+Citas sin firma de verificación: **26** de 777.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`
