@@ -2821,7 +2821,7 @@ def _lineas_resumen(informe: Informe) -> List[str]:
         out.append(f"Condiciones del cierre  : {r.condiciones} (ver "
                    "CONDICIONES DEL CIERRE)")
     if not informe.cerrado and r.riesgos_aceptados:
-        out.append(f"Riesgos aceptados      : {r.riesgos_aceptados} (ver "
+        out.append(f"Riesgos aceptados       : {r.riesgos_aceptados} (ver "
                    "RIESGOS ACEPTADOS POR DESEMPEÑO)")
     if not informe.cerrado:
         out.append("")
