@@ -313,17 +313,49 @@ def _serie_con_los_anios_fen(informe: Any, celdas: Tuple[str, ...]):
     3.2: si la serie de la estacion contiene los años que la fila nombra.
     Los años se leen de la propia fila (no se transcriben aqui). Contestada
     por la corrida; queda RESUELTA solo si estan todos y si el caudal de
-    TODAS las obras lo calculo el programa con esa serie.
+    TODAS las obras cuyo caudal depende de la lluvia (las familias de
+    `M0.FAMILIAS_CON_CAUDAL_HIDROLOGICO`, A y B) lo calculo el programa con
+    esa serie.
+
+    --- banco de iter17 --- Antes pedia el caudal calculado en TODAS las
+    obras, y una corrida con cruces de canal quedaba siempre abierta: el Q de
+    la Familia C es el del canal (hoja de ruta, Sec. 2.3: «Q = caudal de
+    diseño del canal (ANA / Junta)»), no sale de la serie de lluvia y la
+    Fase 1-bis no lo calcula (`servicio._fase_hidrologia`). Esas obras se
+    nombran «Q declarado, no depende de la serie». Una obra A o B con el Q
+    declarado SI depende de la lluvia y el programa no sabe con que serie se
+    hizo (`MH.AVISO_FEN_DEL_CAUDAL_DECLARADO`): con una sola, la fila sigue
+    abierta y dice cual. Si ninguna obra depende de la lluvia, la fila no
+    gobierna ninguna.
     """
     from src.modelos import ORIGEN_CAUDAL_CALCULADO
+    from src.modulos.M0_carga import FAMILIAS_CON_CAUDAL_HIDROLOGICO
     anios = sorted({int(a) for a in _RE_ANIO.findall(" ".join(celdas))})
     hidrologia = getattr(informe, "hidrologia", None)
     if not anios or hidrologia is None or not hidrologia.estaciones:
         return None
-    calculados = [p for p in informe.puntos if p.caudal is not None
+    de_la_lluvia = [p for p in informe.puntos
+                    if p.punto.familia in FAMILIAS_CON_CAUDAL_HIDROLOGICO]
+    del_canal = [p.punto.id for p in informe.puntos
+                 if p.punto.familia not in FAMILIAS_CON_CAUDAL_HIDROLOGICO]
+    declarado = (f". {', '.join(del_canal)}: Q declarado, no depende de la "
+                 "serie (Familia C, el caudal del canal que cruza)"
+                 if del_canal else "")
+    if not de_la_lluvia:
+        return (ESTADO_FILA_NO_GOBIERNA,
+                "ninguna obra de esta corrida tiene un caudal que dependa de "
+                "la lluvia" + declarado)
+    calculados = [p for p in de_la_lluvia if p.caudal is not None
                   and p.caudal.origen == ORIGEN_CAUDAL_CALCULADO]
-    if len(calculados) != len(informe.puntos):
-        return None
+    sin_serie = [p.punto.id for p in de_la_lluvia
+                 if p.caudal is None
+                 or p.caudal.origen != ORIGEN_CAUDAL_CALCULADO]
+    if sin_serie:
+        return (ESTADO_FILA_ABIERTA,
+                f"el caudal de {', '.join(sin_serie)} depende de la lluvia y "
+                "no lo calculo el programa con la serie de la corrida (entro "
+                "declarado o su calculo se detuvo): la corrida no contesta "
+                "por el" + declarado)
     partes, faltan = [], []
     for nombre, serie in hidrologia.estaciones.items():
         presentes = {r.anio for r in serie.registros}
@@ -342,8 +374,9 @@ def _serie_con_los_anios_fen(informe: Any, celdas: Tuple[str, ...]):
                            for p in calculados})
     texto = ("contestada por la serie que declara la corrida: "
              + "; ".join(partes) + f". El caudal de las {len(calculados)} "
-             "obras se calculo con esa serie y 'homogeneidad_serie_fen' = "
-             + ", ".join(tratamientos))
+             "obras que dependen de la lluvia se calculo con esa serie y "
+             "'homogeneidad_serie_fen' = " + ", ".join(tratamientos)
+             + declarado)
     if faltan:
         return (ESTADO_FILA_ABIERTA,
                 texto + ". Falta en la serie " + ", ".join(

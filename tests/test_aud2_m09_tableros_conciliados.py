@@ -56,6 +56,71 @@ def test_la_serie_sin_2017_deja_la_3_2_abierta_y_lo_dice(informe):
     assert "2017 NO esta" in f.como
 
 
+# --- banco de iter17 --- La 3.2 juzga solo las obras cuyo caudal depende de
+# la lluvia. Se arma sobre el mismo expediente: la serie con un año 2017 FEN
+# añadido (la de Bernal 1964-2023 lo trae) y, segun la prueba, una de las
+# dos obras pasada a cruce de canal (Familia C: la Fase 1-bis no la toca y
+# su caudal queda en None) o con el caudal declarado.
+
+def _con_2017(informe):
+    from src.modelos import RegistroDeLluvia
+    h = informe.hidrologia
+    estaciones = {
+        nombre: replace(serie, registros=serie.registros + (
+            RegistroDeLluvia(anio=2017, p24_mm=serie.registros[-1].p24_mm,
+                             fen=True),))
+        for nombre, serie in h.estaciones.items()}
+    return replace(informe, hidrologia=replace(h, estaciones=estaciones))
+
+
+def _con_el_segundo(informe, **cambios):
+    tubo, marco = informe.puntos
+    return replace(informe, puntos=(tubo, replace(marco, **cambios)))
+
+
+def test_con_2017_y_todo_calculado_la_3_2_queda_resuelta(informe):
+    f = _por_item(_con_2017(informe))["3.2"]
+    assert f.estado == M11.ESTADO_FILA_RESUELTA
+    assert "2017 esta (FEN)" in f.como
+    assert "El caudal de las 2 obras que dependen de la lluvia" in f.como
+    assert "Q declarado" not in f.como
+
+
+def test_un_cruce_de_canal_no_deja_la_3_2_abierta_y_se_nombra(informe):
+    from src.modelos import Familia
+    marco = informe.puntos[1]
+    cruce = _con_el_segundo(
+        _con_2017(informe), caudal=None,
+        punto=replace(marco.punto, familia=Familia.C))
+    f = _por_item(cruce)["3.2"]
+    assert f.estado == M11.ESTADO_FILA_RESUELTA
+    assert "El caudal de las 1 obras que dependen de la lluvia" in f.como
+    assert f"{marco.punto.id}: Q declarado, no depende de la serie" in f.como
+    assert M11.filas_abiertas_de_criticidad_maxima(cruce) == ()
+
+
+def test_una_obra_A_con_Q_declarado_si_deja_la_3_2_abierta(informe):
+    from src.modelos import ORIGEN_CAUDAL_DECLARADO
+    marco = informe.puntos[1]
+    declarada = _con_el_segundo(
+        _con_2017(informe),
+        caudal=replace(marco.caudal, origen=ORIGEN_CAUDAL_DECLARADO))
+    f = _por_item(declarada)["3.2"]
+    assert f.abierta and f.criticidad_maxima
+    assert f"el caudal de {marco.punto.id} depende de la lluvia" in f.como
+    assert "Q declarado, no depende" not in f.como
+
+
+def test_sin_obras_que_dependan_de_la_lluvia_la_3_2_no_gobierna(informe):
+    from src.modelos import Familia
+    solo_cruces = replace(_con_2017(informe), puntos=tuple(
+        replace(p, caudal=None, punto=replace(p.punto, familia=Familia.C))
+        for p in informe.puntos))
+    f = _por_item(solo_cruces)["3.2"]
+    assert f.estado == M11.ESTADO_FILA_NO_GOBIERNA
+    assert "Q declarado, no depende de la serie" in f.como
+
+
 def test_una_fila_abierta_de_criticidad_maxima_es_condicion_del_cierre(informe):
     abiertas = M11.filas_abiertas_de_criticidad_maxima(informe)
     assert [f.item for f in abiertas] == ["3.2"]
