@@ -3051,3 +3051,23 @@ Frente al sello de `be43459` (suite rápida `9664 passed, 36 skipped`): no compa
 ## Auditoría de la memoria (2026-12-07), hallazgo m-16: la prueba del arnés de mutación pasa a `aislado`
 
 El «10062 passed» del sello de `9974994` es compuesto, y así está declarado arriba: `test_ext11_mutacion.py::test_el_arnes_mata_de_verdad_un_mutante_conocido` falló por tiempo bajo `-n auto` y se contó en su repetición sola. Desde la rama `claude/aud2-memoria` esa prueba lleva la marca `aislado` (`TESTS_AISLADOS` de `tests/test_guardias_de_la_suite.py` la nombra): con xdist se deselecciona y corre en el paso `-m aislado` sin `-n`, de modo que el par del sello vuelve a ser la suma de dos invocaciones sin repeticiones a mano. Desde aquí el paso aislado tiene dos pruebas, no una.
+
+## Integración de la segunda auditoría (2026-12-08): el par MEDIDO, sellado sobre `494e955`
+
+Árbol del código sellado: `claude/cierre-definitivo` en `494e955` = `ab8e2f9` unida con `--no-ff` a `origin/claude/aud2-memoria` (`9fe6285`, merge `abc7a53`, sin conflictos) y a `origin/claude/aud2-estructura` (`28e1ef1`, merge `ed31d47`; conflictos en `M12_metrados.py`, `decisiones_diferidas.md` y los generados, ver su mensaje), más la fila 3.2 del Tablero 3 (`80cf29f`), los generados regenerados (`dcf615f`, `18ab704`, `a1446bf`), los arreglos de la primera suite completa (`d9bd36c`) y el sello PROVISIONAL (`494e955`). 195 criterios, 432 fichas, 774 citas de 27 fuentes.
+
+Entorno medido: Windows 11 Home (`10.0.26300`), `16` hilos lógicos (i7-11800H), Python `3.13.2`, PyMuPDF sí, ventana Tk sí, `NORMAS_DIR` = clon en `18fc144`, worktree limpio. **`-n 6`** y no `-n auto`, por pedido de la sesión (no saturar el equipo), una suite a la vez y nada más en paralelo. Corrida paralela de `06:16:56` a `07:11:33` (`3277 s`, `54 min 37 s`); paso aislado a las `07:11:41` (`47.25 s`).
+
+| Suite y árbol | `NORMAS_DIR` | Ventana Tk | `passed` | `skipped` | `collected` |
+|---|---|---|---|---|---|
+| entregable, `a1446bf`, worktree limpio Windows, `-n 6` `--dist loadfile` (54 min 41 s) | sí (`18fc144`) | sí | 10196 y 2 `failed` | 39 | 10237 (+2 `aislado` deseleccionados) |
+| entregable, `494e955`, worktree limpio Windows, `-n 6` `--dist loadfile` | sí (`18fc144`) | sí | 10198 | 39 | 10237 (+2 `aislado` deseleccionados) |
+| entregable, `494e955`, paso `-m aislado` sin `-n` (47.25 s) | sí | sí | 2 | 0 | 2 (10237 deseleccionados) |
+| **entregable, `494e955`, par del sello** | sí | sí | **10200** | **39** | **10239** |
+
+La primera suite completa, sobre `a1446bf`, dio `2 failed, 10196 passed, 39 skipped`. Las dos son del cruce de las ramas o de una prueba `lento` que la rama de memoria no corrió (midió solo la suite rápida), y se corrigieron de raíz en `d9bd36c`:
+
+- `tests/test_aud2_m02_alcance_en_sincronia.py::test_los_pasos_del_portico_de_una_corrida_estan_dichos`: el pórtico de M-03 (estructura) emite las filas `A1-3D` y `A2-3D`, que el alcance de M-02 (memoria) no decía. El alcance declarado y `M8.DIFERIDO_PORTICO` las dicen ahora en «SE CALCULA», y la prueba las reconoce por `M8.FILA_RESERVA_FLEXION` y `FILA_RESERVA_CORTANTE`.
+- `tests/test_ui4_recorrido_ventana.py::test_c7_la_sesion_v3_se_abre_reproduce_y_se_reescribe`: el comparador ve en el expediente las claves nuevas `titular` y `condiciones_del_cierre` (B-01), que la sesión v3 no tenía. Clase (9) de `_diferencia_admitida`, solo si en v3 faltan; la ficha VE7C-07 la registra.
+
+Frente al sello de `9974994` (`10062 passed, 39 skipped`, `10101` recogidos): `+138` pasados, los mismos `39` saltos y `0` fallos. El paso aislado pasa de una prueba a dos (m-16). Duración (`--durations=10`): las preparaciones más largas son `tests/test_t11_sensibilidad.py` (`1769.01 s`), las dos de `tests/test_t11_validacion_integral.py` (`941.86 s` y `671.61 s`) y `tests/test_ui4_recorrido_ventana.py` (`752.58 s`).
