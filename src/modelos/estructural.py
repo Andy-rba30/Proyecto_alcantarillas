@@ -189,6 +189,12 @@ class DisenoPortico:
     # sin perfil.
     distribucion: Tuple[Any, ...] = ()
     relleno_max_m: Optional[float] = None
+    # --- segunda auditoria Fable (M-08) --- el f'c con que se armo el
+    # portico ('fc_cabezal_mpa', `M9.materiales_del_armado`): el metrado
+    # clasifica con el el concreto del marco (Tabla 503-07). Y (m-15) el fy,
+    # que la partida 504.A del portico escribe como la de los cabezales.
+    fc_mpa: Optional[float] = None
+    fy_mpa: Optional[float] = None
 
     @property
     def cumple(self) -> bool:

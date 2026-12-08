@@ -78,7 +78,7 @@ Modelo de D1: `tests/fixtures/validacion_estructural/modelo_sap2000_D1.json` (hu
 | pared 1, inferior | exterior | M_u (kN·m/m) | 32.01 | 32.01 | -0.0 % | coincide | 31.58 | -1.3 % | coincide | 30.82 a 31.80 |  |
 | pared 1, inferior | — | V_u (kN/m) | 22.98 | 22.98 | -0.0 % | coincide | 22.61 | -1.6 % | coincide | 22.15 a 22.75 | phi V_c = 191 kN/m: V_u es el 12% (el mayor de los tres) |
 
-**Acero de flexión** (mm²/m). «App» es el que exige la flexión: el mayor del de resistencia y del mínimo de flexión (5.6.3.3); el adoptado sale además de los mínimos constructivos y de la barra. SAP2000: «AASHTO Concrete 07» sobre el modelo igual a la app.
+**Acero de flexión** (mm²/m). «App» es el que exige la flexión: el mayor del de resistencia y del mínimo de flexión (5.6.3.3); el adoptado sale además de los mínimos constructivos, de la barra y, en la losa superior del marco, de la reserva 'aprovechamiento_max_losa_superior_marco' (ficha VE-3D-01). SAP2000: «AASHTO Concrete 07» sobre el modelo igual a la app.
 
 | Sección | Cara | d (m) | A_s resistencia | A_s mínimo flexión | App | SAP2000 | Combinación | Dif. | Juicio | Adoptado (barra) | Causa |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -141,12 +141,12 @@ SAP2000 pide estribos (A_v/s = 1187 mm²/m por metro) en las secciones de borde 
 | pared 1, inferior | exterior | M_u (kN·m/m) | 120.42 | 120.42 | -0.0 % | coincide | 113.99 | -5.3 % | difiere, se explica | 102.26 a 118.07 | reaccion del suelo: el modelo igual la toma lineal (rigida) y Winkler la concentra bajo las paredes; la reaccion lineal queda del lado seguro (ficha VE-EST-02: desde el #56 la app arma con la envolvente) |
 | pared 1, inferior | — | V_u (kN/m) | 117.82 | 117.82 | -0.0 % | coincide | 115.77 | -1.7 % | coincide | 112.47 a 117.05 | phi V_c = 270 kN/m: V_u es el 44% (el mayor de los tres) |
 
-**Acero de flexión** (mm²/m). «App» es el que exige la flexión: el mayor del de resistencia y del mínimo de flexión (5.6.3.3); el adoptado sale además de los mínimos constructivos y de la barra. SAP2000: «AASHTO Concrete 07» sobre el modelo igual a la app.
+**Acero de flexión** (mm²/m). «App» es el que exige la flexión: el mayor del de resistencia y del mínimo de flexión (5.6.3.3); el adoptado sale además de los mínimos constructivos, de la barra y, en la losa superior del marco, de la reserva 'aprovechamiento_max_losa_superior_marco' (ficha VE-3D-01). SAP2000: «AASHTO Concrete 07» sobre el modelo igual a la app.
 
 | Sección | Cara | d (m) | A_s resistencia | A_s mínimo flexión | App | SAP2000 | Combinación | Dif. | Juicio | Adoptado (barra) | Causa |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | losa superior, celda 1, izquierda | exterior | 0.3327 | 611 | 817 | 817 | 819 | R1 | +0.3 % | coincide | 817 (Ø 1/2" @ 0.150) |  |
-| losa superior, celda 1, centro | interior | 0.3311 | 1 367 | 868 | 1 367 | 1 367 | R3r | -0.0 % | coincide | 1 367 (Ø 5/8" @ 0.125) | manda la resistencia: el mismo bloque de compresiones y el mismo phi = 0.90 |
+| losa superior, celda 1, centro | interior | 0.3311 | 1 367 | 868 | 1 367 | 1 367 | R3r | -0.0 % | coincide | 1 524 (Ø 5/8" @ 0.125) | manda la resistencia: el mismo bloque de compresiones y el mismo phi = 0.90; el adoptado lo sube la reserva de la losa superior (M_u <= 0.90 phi M_n: A_s = 1524, VE-3D-01) |
 | losa superior, celda 1, derecha | exterior | 0.3327 | 611 | 817 | 817 | 823 | R1 | +0.8 % | coincide | 817 (Ø 1/2" @ 0.150) |  |
 | losa inferior, celda 1, derecha | exterior | 0.3236 | 774 | 888 | 888 | 935 | R2 | +5.2 % | difiere, se explica | 888 (Ø 1/2" @ 0.125) | manda el MINIMO de flexion, que cambia de edicion: AASHTO 2007 5.7.3.3.2 (el menor de 1.2 M_cr con f_r = 0.37 raiz(f'c) ksi y 1.33 M_u) frente a la 9.a ed. 5.6.3.3 (M_cr = gamma_3 gamma_1 f_r S_c con f_r = 0.24 raiz(f'c), o 1.33 M_u); 1.33 A_s por resistencia = 1030 |
 | losa inferior, celda 1, centro | interior | 0.3311 | 1 459 | 868 | 1 459 | 1 459 | R3 | +0.0 % | coincide | 1 459 (Ø 5/8" @ 0.125) | manda la resistencia: el mismo bloque de compresiones y el mismo phi = 0.90 |

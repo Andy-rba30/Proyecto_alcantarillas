@@ -76,7 +76,14 @@ Ninguna de las tres es una segunda copia que pueda divergir:
      el caudal declarado y los regimenes ALTERNOS de los criterios que valen
      para toda la corrida, mas tres puntos dedicados. Su LEEME lo detalla.
 
-Las cinco corren con el estado de declaraciones VACIO y lo reponen al salir
+  6. `caja_y_transito` (arreglos de fallas, punto 5): la tercera reducida a
+     dos obras, una con caja de entrada y otra con el transito por embalse.
+
+  7. `canal_losa_cartelas` (segunda auditoria Fable, M-10): la sexta sin el
+     transito y con tres obras: el canal excavado de entrada y de salida,
+     la losa portante sobre un marco somero y el portico con cartelas.
+
+Todas corren con el estado de declaraciones VACIO y lo reponen al salir
 (`correr_referencia`). La razon es la de siempre: la suite declara criterios
 de prueba en `conftest.py`, y un indice que dijera una cosa generado desde la
 CLI y otra bajo pytest seria un documento sin referencia.
@@ -268,6 +275,17 @@ CORRIDAS_DE_REFERENCIA: Tuple[CorridaDeReferencia, ...] = (
                 "la tercera corrida reducida a dos obras: A-09 con caja de "
                 "entrada declarada y A-08 con el transito por embalse "
                 "declarado, cuenca y vaso SINTETICOS. Ver su LEEME.md.")),
+    # --- segunda auditoria Fable (M-10, decision f)) --- La SEPTIMA: el
+    # canal excavado, la losa portante sobre un marco somero y la pasada
+    # hidraulica con cartelas, que ninguna de las seis declara.
+    CorridaDeReferencia(
+        nombre="canal_losa_cartelas", alcance="expediente",
+        rotulo=("DATOS DE PRUEBA, NO DEL PROYECTO, NO ES UN DISEÑO VÁLIDO: "
+                "la sexta corrida sin el transito y con tres obras: A-10 con "
+                "un canal excavado de entrada y otro de salida, A-11 con un "
+                "marco somero bajo losa portante (losas de aproximacion y "
+                "vigas de borde) y A-12 con un marco cuyo portico cierra con "
+                "cartelas ('cartelas_portico' declarado). Ver su LEEME.md.")),
 )
 
 # El sello, en una linea que `leer_sello` reconoce. Los tres campos van
@@ -579,9 +597,14 @@ _VALOR_EN_PROCEDENCIA = re.compile(r"(=\s*)[-+]?\d+(?:\.\d+)?(?:e[-+]?\d+)?")
 # tercera corrida de referencia llega a la procedencia de la cuña sobre el
 # talon del cabezal del marco («(0.290 m2)»), y sin la unidad el «0.290 m»
 # del resultado de otro paso quedaba impreso dentro de «0.290 m2».
+# --- segunda auditoria Fable (M-10) --- `m3`, por la misma razon: los
+# metrados de los cimientos del cabezal imprimen en su procedencia el
+# volumen bajo el freatico («0.000 m3 bajo el nivel freatico»), y la
+# septima corrida, cuyo canal de entrada empalma con desajuste nulo (CE4),
+# dejaba su «0.000 m» impreso dentro de ese «0.000 m3».
 _MAGNITUD_EN_PROCEDENCIA = re.compile(
     r"(?<![\w.])[-+]?\d+(?:\.\d+)?(?=\s*(?:m3/s|m/s2|m/s|m/m|msnm|"
-    r"kN·m/m|kN/m|kN|kPa|MPa|mm2/m|mm|m2|m|%)(?![\w/²³]))")
+    r"kN·m/m|kN/m|kN|kPa|MPa|mm2/m|mm|m3|m2|m|%)(?![\w/²³]))")
 
 
 def _sin_valores(texto: str) -> str:
@@ -879,7 +902,7 @@ def indice_de_formulas(corridas: Any, sello: Sello) -> str:
     A("")
     A("## 1. Las corridas de referencia")
     A("")
-    A("Cinco corridas con DATOS DE PRUEBA de")
+    A("Siete corridas con DATOS DE PRUEBA de")
     A("`tests/fixtures/corridas_de_referencia/` (ver `CORRIDAS_DE_REFERENCIA`")
     A("en `src/indice_formulas.py`): la de la guía de perfil, que dimensiona")
     A("los cuatro puntos; la de punta a punta de T-7b/T-7c, que lleva a A-01")
@@ -889,8 +912,10 @@ def indice_de_formulas(corridas: Any, sello: Sello) -> str:
     A("HDPE hasta la Fase 8, el cabezal ciclópeo, el filtro, la socavación y")
     A("el racional modificado); y la de los regímenes alternos de los")
     A("criterios de toda la corrida (remanso por perfil, desborde, selva")
-    A("alta) con tres puntos dedicados. Ningún valor de entrada es del")
-    A("proyecto, y las dos de VE-7 no son un diseño válido.")
+    A("alta) con tres puntos dedicados; la de la caja de entrada y el")
+    A("tránsito por embalse; y la del canal excavado, la losa portante y")
+    A("las cartelas del pórtico. Ningún valor de entrada es del proyecto, y")
+    A("las cuatro últimas no son un diseño válido.")
     A("")
     for corrida, informe in corridas:
         L.extend(_resumen_de_la_corrida(corrida, informe))

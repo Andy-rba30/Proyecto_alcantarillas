@@ -7031,9 +7031,12 @@ def _fase_11_metrados(informe: InformePunto) -> None:
     portico_c = getattr(informe.estructural, "portico", None)
     cartela = (0.0 if portico_c is None
                else portico_c.geometria.cartela_m)
+    # --- segunda auditoria Fable (M-08) --- y con el f'c con que se armo
+    # el portico, la clase del concreto del marco.
     _rubro(ETAPA_METRADO_CONDUCTO, lambda: M12.renglones_conducto(
         material=material, seccion=seccion, celdas=celdas, espesor=t,
-        cabezal=c, S=g.S_conducto, cartela_m=cartela))
+        cabezal=c, S=g.S_conducto, cartela_m=cartela,
+        fc_mpa=None if portico_c is None else portico_c.fc_mpa))
     _rubro(ETAPA_METRADO_EXCAVACION, lambda: M12.renglones_excavacion(
         punto=informe.punto_de_calculo, material=material, seccion=seccion,
         celdas=celdas, espesor=t, cabezal=c,

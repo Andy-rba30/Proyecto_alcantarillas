@@ -2504,7 +2504,8 @@ def _cabezal_del_punto_json(informe: InformePunto) -> Optional[Dict[str, Any]]:
                 "profundidad_dentellon_m": _num(g.losa.profundidad_dentellon),
                 "ancho_dentellon_m": _num(g.losa.ancho_dentellon),
                 "cota_terreno_msnm": _num(g.losa.cota_terreno),
-                "cota_base_dentellon_msnm": _num(g.losa.cota_base_dentellon)}),
+                "cota_base_dentellon_msnm": _num(g.losa.cota_base_dentellon),
+                "cota_cara_superior_msnm": _num(g.losa.cota_cara_superior)}),
             "dimensiones": [{"nombre": d.nombre, "valor": _num(d.valor),
                              "unidad": d.unidad, "origen": d.origen,
                              "regla": d.regla, "criterio": d.criterio}

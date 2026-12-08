@@ -391,7 +391,10 @@ def test_n2_ningun_otro_criterio_declara_positivo():
                                 CLAVE_SATURADO,
                                 "longitud_losa_aproximacion_m",
                                 "apoyo_losa_aproximacion_m",
-                                "separacion_secciones_relleno_m"])
+                                "separacion_secciones_relleno_m",
+                                # segunda auditoria Fable (M-03): una
+                                # reserva de cero no deja capacidad que usar.
+                                "aprovechamiento_max_losa_superior_marco"])
 
 
 @pytest.mark.parametrize("valor", [0, 0.0, -20.0])

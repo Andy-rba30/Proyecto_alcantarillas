@@ -54,9 +54,14 @@ SOLERA_E, SOLERA_S = 99.90, 99.78     # fondo del conducto en los extremos
 NF = 0.10                             # profundidad del freatico
 
 
-def _losa():
+def _losa(terreno, solera):
+    """--- segunda auditoria Fable (M-07) --- la cara superior de la losa
+    en la solera del extremo; el dentellon, 0.80 m bajo el terreno del pie."""
     return SimpleNamespace(longitud=1.5, espesor=0.30,
-                           profundidad_dentellon=0.80, ancho_dentellon=0.40)
+                           profundidad_dentellon=0.80, ancho_dentellon=0.40,
+                           cota_terreno=terreno,
+                           cota_base_dentellon=terreno - 0.80,
+                           cota_cara_superior=solera)
 
 
 def _aleros_45():
@@ -68,11 +73,12 @@ def _aleros_45():
 
 
 def _geometria(extremo, *, desplante, aleros=None, tipo=TIPO_VOLADIZO):
+    solera = SOLERA_E if extremo == "entrada" else SOLERA_S
     return SimpleNamespace(
         extremo=extremo, tipo=tipo, H=2.0, B=3.0, D_f=1.0,
         espesor_corona=0.30, espesor_base_muro=0.30, espesor_zapata=0.40,
         ancho_talon=1.5, longitud=1.8, cota_desplante=desplante,
-        aleros=aleros, losa=_losa())
+        aleros=aleros, losa=_losa(desplante + 1.0, solera))
 
 
 def _barra(designacion, s):
@@ -201,13 +207,16 @@ def test_zanja_del_conducto_a_mano():
 
 def test_cimientos_del_cabezal_recto_a_mano():
     """
-    Zapata B·L_c·D_f = 3.0·1.8·1.0 = 5.40 m3; dentellon b·ancho·h =
-    0.4·1.8·0.8 = 0.576 m3 (sin aleros la losa tiene el ancho del cabezal).
-    Bajo el freatico (NF = 0.10): 3.0·1.8·0.9 + 0.4·1.8·0.7 = 4.86 + 0.504.
+    Zapata B·L_c·D_f = 3.0·1.8·1.0 = 5.40 m3. --- M-07 --- La losa, con la
+    cara superior en la solera (99.90) y el terreno del pie a 100.00, entra
+    d_c = 100.00 - 99.60 = 0.40 m: cajeo 1.8·1.5·0.40 = 1.08 m3; bajo el, la
+    zanja del dentellon b·ancho·(h_d - d_c) = 0.4·1.8·0.40 = 0.288 m3 (sin
+    aleros la losa tiene el ancho del cabezal). Bajo el freatico (NF =
+    0.10): 3.0·1.8·0.9 + 2.7·0.30 + 0.4·1.8·0.40 = 4.86 + 0.81 + 0.288.
     """
     r = _por_elemento(_excavacion())
-    total = 5.40 + 0.576
-    agua = 4.86 + 0.504
+    total = 5.40 + 1.08 + 0.288
+    agua = 4.86 + 0.81 + 0.288
     assert (total, agua) == pytest.approx(
         (CP["cimientos_entrada_m3"], CP["cimientos_entrada_agua_m3"]),
         abs=TOL_CP)
@@ -224,6 +233,9 @@ def test_cimientos_del_cabezal_con_aleros_y_sobreancho_declarado():
         aleros  (3.0 + 0.9)(2.0 + 0.9)·1.0 = 11.31, cada uno
         dentellon 0.4·(1.8 + 2·2·sen45)·0.8 (la losa de 1.5 m pasa el
         alcance de los aleros, 2·cos45 = 1.414 m: se abre lo que el alero)
+    --- M-07 --- La cara inferior de la losa (99.78 - 0.30 = 99.48) queda
+    sobre el terreno del pie (99.00): sin cajeo, y la zanja del dentellon
+    sigue siendo sus 0.80 m desde el terreno.
     """
     ca.establecer_valor_dinamico("sobreancho_excavacion_estructuras_m", 0.45)
     try:
@@ -360,11 +372,17 @@ def test_un_cabezal_armado_sin_armado_no_se_metra_en_silencio():
 
 def test_losa_de_entrega_entre_los_aleros_a_mano():
     """
-    Entrada (sin aleros): 0.3·1.8·1.5 + 0.4·0.8·1.8 = 0.81 + 0.576.
+    --- segunda auditoria Fable (M-07) --- La cara superior de la losa en la
+    solera; el dentellon, de su cara inferior a la base, 0.80 m bajo el
+    terreno del pie.
+    Entrada (sin aleros): solera 99.90, terreno 100.00, base 99.20; bajo la
+    losa (99.60) quedan 0.40 m: 0.3·1.8·1.5 + 0.4·0.40·1.8 = 0.81 + 0.288.
     Salida: cada alero de 2.0 m a 45 grados llega a 2·cos45 = 1.4142 m del
     cabezal y se abre 2·sen45 = 1.4142 m; la losa de 1.5 m lo pasa:
         area = 1.8·1.5 + 2·[tan45·1.4142^2/2 + 1.4142·(1.5 - 1.4142)]
-        dentellon = 0.4·0.8·(1.8 + 2·1.4142)
+    solera 99.78, terreno 99.00, base 98.20: bajo la losa (99.48) quedan
+    1.28 m:
+        dentellon = 0.4·1.28·(1.8 + 2·1.4142)
     """
     with pytest.raises(CriterioPendienteError,
                        match="clase_concreto_losa_entrega"):
@@ -374,10 +392,10 @@ def test_losa_de_entrega_entre_los_aleros_a_mano():
         ent, sal = M12.renglones_losa_entrega(cabezal=_cabezal())
     finally:
         ca.quitar_valor_dinamico("clase_concreto_losa_entrega")
-    assert ent.cantidad == pytest.approx(0.81 + 0.576, abs=TOL)
+    assert ent.cantidad == pytest.approx(0.81 + 0.288, abs=TOL)
     a = 2.0 * math.cos(math.radians(45))
     area = 1.8 * 1.5 + 2 * (a ** 2 / 2 + a * (1.5 - a))
-    esperado = 0.3 * area + 0.4 * 0.8 * (1.8 + 2 * a)
+    esperado = 0.3 * area + 0.4 * 1.28 * (1.8 + 2 * a)
     assert sal.cantidad == pytest.approx(esperado, abs=TOL)
     assert "Clase E" in sal.descripcion
     assert ent.cantidad == pytest.approx(CP["losa_entrada_m3"], abs=TOL_CP)

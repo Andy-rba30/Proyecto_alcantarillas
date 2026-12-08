@@ -372,5 +372,16 @@ def test_el_indice_no_imprime_los_valores_de_la_corrida(pasos, texto_en_disco):
         # «0.0015·b·h» de la procedencia del minimo constructivo ---, y esa
         # coincidencia no es un valor de la corrida impreso en el indice.
         if isinstance(r.valor, float) and r.cifras is not None and r.unidad:
-            assert f"{r.valor:.{r.cifras}f} {r.unidad}".strip() not in cuerpo, (
-                paso.codigo, r.simbolo)
+            texto = f"{r.valor:.{r.cifras}f} {r.unidad}".strip()
+            # --- segunda auditoria Fable (M-10) --- la misma coincidencia con
+            # unidad: la septima corrida da el quiebre angular de la losa de
+            # aproximacion (F8.LA_QUIEBRE) en 0.0037 rad, que con tres
+            # decimales se escribe «0.004 rad», el limite de C10.5.2.2.1 que el
+            # modulo escribe en la formula del MISMO paso («theta = delta / L
+            # <= 0.004 rad»). Ese texto del indice es la formula, no el valor:
+            # se busca fuera de ella, y en todo lo demas el valor sigue sin
+            # poder aparecer.
+            donde = cuerpo
+            if texto in paso.formula:
+                donde = cuerpo.replace(f"`{ind._celda(paso.formula)}`", "")
+            assert texto not in donde, (paso.codigo, r.simbolo)

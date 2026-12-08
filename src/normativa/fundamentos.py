@@ -3651,6 +3651,41 @@ PORTICO_MARCO = _fundamento(
 )
 
 
+# --- segunda auditoria Fable (M-03, decision e)) --- La reserva de la losa
+# superior del marco frente al 3D de cascaras (ficha VE-3D-01). Verbo PERMITE:
+# la norma deja usar un metodo mas preciso que la franja de 3.6.1.2.6b, y el
+# proyecto usa la medida de ese metodo para fijar cuanto margen deja; el 0.90
+# es una adopcion [A], no una exigencia de la fuente.
+PORTICO_RESERVA_3D = _fundamento(
+    id="F8.PORTICO_RESERVA_3D",
+    fase=F8,
+    que_paso=("Marco de concreto: reserva de la losa superior frente al "
+              "modelo tridimensional (demanda entre capacidad, en flexion y "
+              "en cortante, en los apoyos y en el centro)"),
+    por_que=(
+        "La carga viva llega a la losa superior repartida en una franja de "
+        "ancho unico, que es el metodo de la norma. Un modelo "
+        "tridimensional del conducto entero, rueda por rueda, mostro que "
+        "junto a la pared la losa superior recibe entre un 5 y un 11 % mas "
+        "de momento y de cortante que con la franja; la losa inferior y "
+        "las paredes quedan del lado seguro. La norma permite un metodo mas "
+        "preciso, y el proyecto mantiene el de la franja pero no deja que "
+        "la losa superior use toda su resistencia: adopta una fraccion "
+        "maxima elegida para que el margen que queda absorba el mayor "
+        "exceso medido. Si la fraccion no se cumple, la flexion se cierra "
+        "con mas acero y el cortante con cartelas antes que con mas canto; "
+        "si nada de eso alcanza, el portico no cumple y lo dice."),
+    verbo=Verbo.PERMITE,
+    citas=("AASHTO_LRFD_9.3.6.1.2.6a#MAS_PRECISO",   # PERMISO
+           "AASHTO_LRFD_9.3.6.1.2.6a#UN_CARRIL"),
+    que_pasa_si_no_se_hace=(
+        "La losa superior de un marco somero podria quedar con menos del "
+        "margen que el propio 3D de la tesis midio: con la franja cumple "
+        "por poco y con la carga real junto a la pared pasaria de su "
+        "resistencia."),
+)
+
+
 # --- T-3 --- (cadena T, INF-0.4) Los tres pasos que 7.B emite para un paso
 # de canal: la geometria del marco, el empalme de la salida con el fondo del
 # canal (VC2) y el remanso aguas arriba. Ninguno lleva verbo de obligacion:

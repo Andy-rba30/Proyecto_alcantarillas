@@ -412,6 +412,34 @@ def test_h3_el_dentellon_de_salida_de_a01_baja_desde_el_receptor(a01):
     assert a01.cabezal.salida.cota_desplante == pytest.approx(40.50, rel=REL)
 
 
+# Media unidad de la tercera cifra: la cota del docstring, redondeada.
+ABS_TRES_CIFRAS = 0.0005
+
+
+def test_m07_la_cara_superior_de_la_losa_queda_en_la_solera(a01):
+    """
+    --- segunda auditoria Fable (M-07) --- La losa de entrega pone su cara
+    superior en la solera de su extremo (el agua pasa de la boca a la losa
+    sin escalon); el dentellon sigue bajando desde el terreno del pie. En la
+    salida de A-01 el pie (el receptor, 41.30) queda 0.687 m bajo la solera:
+    la cara inferior de la losa (41.687) queda sobre el terreno, y el
+    dentellon propio va de ella a su base (40.50), 1.187 m.
+    """
+    from src.modulos import M12_metrados as M12
+    g = a01.geometria
+    assert a01.cabezal.entrada.losa.cota_cara_superior == pytest.approx(
+        g.cota_entrada.valor, rel=REL)
+    lo = a01.cabezal.salida.losa
+    assert lo.cota_cara_superior == pytest.approx(g.cota_salida, rel=REL)
+    # la solera de A-01 a la salida, con las tres cifras del docstring
+    assert lo.cota_cara_superior == pytest.approx(41.987,
+                                                  abs=ABS_TRES_CIFRAS)
+    d_c, h_bajo, h_exc = M12.cortes_de_la_losa(lo)
+    assert d_c == pytest.approx(0.0, abs=ABS_CERO)    # max(0, ...)
+    assert h_bajo == pytest.approx(g.cota_salida - 0.30 - 40.50, rel=REL)
+    assert h_exc == pytest.approx(0.80, rel=REL)
+
+
 def test_h3_la_nota_de_la_lamina_04_dice_desde_donde_se_mide():
     nota = construir().cita("MC_HHD.LAMINA_04#DENTELLON").nota
     assert "TERRENO NATURAL" in nota

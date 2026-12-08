@@ -212,6 +212,7 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.3.6.1.2.6a#CONCRETO_SOMERO` | 3.6.1.2.6a | «3.6.1.2.6a—General» | pág. impresa **3-26** · PDF 80 | exigencia | 2026-11-12 · texto |
 | `AASHTO_LRFD_9.3.6.1.2.6a#DESPRECIABLE` | 3.6.1.2.6a | «3.6.1.2.6a—General» | pág. impresa **3-26** · PDF 80 | permiso | 2026-11-12 · texto |
 | `AASHTO_LRFD_9.3.6.1.2.6a#EJES` | 3.6.1.2.6a | «3.6.1.2.6a—General» | pág. impresa **3-26** · PDF 80 | exigencia | 2026-11-12 · texto |
+| `AASHTO_LRFD_9.3.6.1.2.6a#MAS_PRECISO` | 3.6.1.2.6a | «3.6.1.2.6a—General» | pág. impresa **3-26** · PDF 80 | permiso | 2026-12-07 · texto |
 | `AASHTO_LRFD_9.3.6.1.2.6a#MENOS_DE_UN_PIE` | 3.6.1.2.6a | «3.6.1.2.6a—General» | pág. impresa **3-26** · PDF 80 | exigencia | 2026-11-20 · texto |
 | `AASHTO_LRFD_9.3.6.1.2.6a#RELLENO` | 3.6.1.2.6a | «3.6.1.2.6a—General» | pág. impresa **3-26** · PDF 80 | exigencia | 2026-11-12 · texto |
 | `AASHTO_LRFD_9.3.6.1.2.6a#UN_CARRIL` | 3.6.1.2.6a | «3.6.1.2.6a—General» | pág. impresa **3-26** · PDF 80 | exigencia | 2026-11-12 · texto |
@@ -506,6 +507,8 @@ línea que se pueda romper.
 > **`AASHTO_LRFD_9.3.6.1.2.6a#CONCRETO_SOMERO`** — DESDE VE-4f SE IMPLEMENTA (hasta entonces la Fase 8 se detenia con MetodoNoEvaluableError): con 1.0 ft o mas y menos de 2.0 ft (0.3048 a 0.6096 m) hasta la rasante, el eje se reparte a lo largo del tubo en el ancho E de la Eq. 4.6.2.10.2-1 y el tubo se diseña a la profundidad de 1.0 ft (cita #UN_PIE); con menos de 1.0 ft la fuente manda «more comprehensive methods» (cita #MENOS_DE_UN_PIE), que siguen sin implementarse. Que largo se le da al area cargada A TRAVES del tubo la fuente no lo dice para el tubo, y lo declara el criterio [A] 'carga_viva_tubo_concreto_somero' (ficha VE4F-01).
 
 > **`AASHTO_LRFD_9.3.6.1.2.6a#EJES`** — «respectively shall» SIN coma: asi lo entrega la capa de texto del ejemplar. Es lo que deja fuera la carga de carril del HL-93: en una alcantarilla solo cuentan los ejes del camion y del tandem.
+
+> **`AASHTO_LRFD_9.3.6.1.2.6a#MAS_PRECISO`** — Cierra el parrafo de la rueda distribuida a traves del relleno (cita #RELLENO). El 3D de cascaras de la tesis es ese metodo mas preciso: el programa NO lo adopta (sigue con la franja de 3.6.1.2.6b), pero con su medida (+5 a +11 % en M_u y V_u de la losa superior junto a la pared) fija la reserva 'aprovechamiento_max_losa_superior_marco' [A], la lectura (3) de la ficha VE-3D-01.
 
 > **`AASHTO_LRFD_9.3.6.1.2.6a#MENOS_DE_UN_PIE`** — Es lo unico que sigue sin implementarse (MetodoNoEvaluableError). Casi nunca se alcanza: la Tabla 12.6.6.3-1 pide al menos 12.0 in de cobertura a todo conducto redondo del catalogo salvo al tubo de concreto bajo pavimento rigido (9.0 in), de modo que un tubo con menos de 1.0 ft hasta la rasante INCUMPLE la cobertura minima (F8.COBERTURA) y solo el de concreto bajo pavimento rigido, entre 9 y 12 in, queda sin metodo.
 
@@ -4015,6 +4018,7 @@ recomienda.
 | `F8.LOSA_APROX_QUIEBRE` | Fase 8 - Verificacion estructural del conducto | Losa de aproximacion: quiebre angular por el asentamiento del relleno bajo su extremo libre | **recomienda** | `AASHTO_LRFD_9.C10.5.2.2.1#LOSA_APROXIMACION` |
 | `F8.MARCO_DEMANDA` | Fase 8 - Verificacion estructural del conducto | Marco de concreto: cargas sobre la losa superior y momento de referencia; el diseño de la seccion se difiere | **obliga** | `AASHTO_LRFD_9.12.11.2.2.1`, `AASHTO_LRFD_9.12.11.2.1#LL` |
 | `F8.PORTICO` | Fase 8 - Verificacion estructural del conducto | Marco de concreto: analisis del portico cerrado y armado de sus losas, paredes y tabiques | **obliga** | `AASHTO_LRFD_9.12.11.5.1`, `AASHTO_LRFD_9.12.11.2.1#CARGAS`, `AASHTO_LRFD_9.12.11.2.3`, `AASHTO_LRFD_9.C12.11.2.1#COMBINACIONES`, `AASHTO_LRFD_9.3.11.5.2#K0`, `AASHTO_LRFD_9.3.11.7`, `AASHTO_LRFD_9.3.11.6.4#APLICA`, `AASHTO_LRFD_9.T3.11.6.4-1`, `AASHTO_LRFD_9.T12.5.5-1#CAJON_IN_SITU`, `AASHTO_LRFD_9.12.5.5`, `AASHTO_LRFD_9.12.11.4`, `AASHTO_LRFD_9.12.11.5.3.1`, `AASHTO_LRFD_9.12.11.5.1#CORTANTE`, `AASHTO_LRFD_9.5.12.7.3`, `AASHTO_LRFD_9.12.11.2.1#DISTRIBUCION`, `AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION`, `AASHTO_LRFD_9.9.7.2.3#LUZ`, `AASHTO_LRFD_9.C12.11.2.3#REFINADO`, `AASHTO_LRFD_9.C12.11.2.3#IN_SITU`, `AASHTO_LRFD_9.5.4.2.5`, `AASHTO_LRFD_9.C5.4.2.4#EC`, `MS.14.1.1#FIGURA_14_1`, `AASHTO_LRFD_9.C5.12.8.6.1#CARTELA`, `AASHTO_LRFD_9.12.11.5.2`, `AASHTO_LRFD_9.5.7.2.8#DV` |
+| `F8.PORTICO_RESERVA_3D` | Fase 8 - Verificacion estructural del conducto | Marco de concreto: reserva de la losa superior frente al modelo tridimensional (demanda entre capacidad, en flexion y en cortante, en los apoyos y en el centro) | **permite** | `AASHTO_LRFD_9.3.6.1.2.6a#MAS_PRECISO`, `AASHTO_LRFD_9.3.6.1.2.6a#UN_CARRIL` |
 | `F8.RECUBRIMIENTO` | Fase 8 - Verificacion estructural del conducto | Recubrimiento del refuerzo, por la regla del mayor entre E.060 y AASHTO | **obliga** | `E060.7.7.1`, `AASHTO_LRFD_9.T5.10.1-1` |
 | `F8.TMC_AREA` | Fase 8 - Verificacion estructural del conducto | Tuberia metalica corrugada: empuje de anillo mayorado frente a la resistencia de la pared, con el pandeo | **obliga** | `AASHTO_LRFD_9.12.7.2.2`, `AASHTO_LRFD_9.C12.7.2.2`, `AASHTO_LRFD_9.12.7.2.3`, `AASHTO_LRFD_9.12.7.2.4`, `AASHTO_LRFD_9.12.5.4`, `AASHTO_LRFD_9.1.3.5`, `AASHTO_LRFD_9.12.5.5`, `AASHTO_LRFD_9.TA12-9`, `MP.2.3.2.5`, `ASTM_A796.9.1`, `ASTM_A796.T5`, `EG2013.T507-01` |
 | `F8.TMC_ASD` | Fase 8 - Verificacion estructural del conducto | Tuberia metalica corrugada: contraste por tensiones admisibles (ASTM A796, num. 8), que no rige | **permite** | `ASTM_A796.7.1`, `ASTM_A796.8.1.1.2#SELECCION`, `ASTM_A796.6.2.2.1` |
@@ -4240,7 +4244,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 773.
+Citas sin firma de verificación: **26** de 774.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`

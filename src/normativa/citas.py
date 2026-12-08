@@ -10405,6 +10405,36 @@ AASHTO_3_6_1_2_6A_UN_CARRIL = _cita(
           "del proyecto y la dice el paso de la carga viva."),
 )
 
+# --- segunda auditoria Fable (M-03, decision e)) --- El permiso de un metodo
+# mas preciso, en la misma columna de la pag. 3-26 (PDF 80), leido en la capa
+# de texto por la sesion: es lo que deja medir la franja de 3.6.1.2.6b contra
+# el 3D de cascaras (docs/validacion_portico_3d.md, ficha VE-3D-01) y
+# calibrar con esa medida la reserva de la losa superior del marco.
+FECHA_AUD2 = "2026-12-07"
+POR_AUD2 = ("aud2-estructura · lectura directa de la pagina por la sesion")
+AUD2 = (FECHA_AUD2, POR_AUD2)
+
+AASHTO_3_6_1_2_6A_MAS_PRECISO = _cita(
+    id="AASHTO_LRFD_9.3.6.1.2.6a#MAS_PRECISO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="3.6.1.2.6a",
+    titulo_numeral="3.6.1.2.6a—General",
+    pagina_impresa="3-26",
+    pagina_pdf=80,
+    texto_literal=Verbatim(
+        texto="More precise methods of analysis may be used.",
+        pagina_pdf=80),
+    caracter=Caracter.PERMISO,
+    sesion=AUD2,
+    nota=("Cierra el parrafo de la rueda distribuida a traves del relleno "
+          "(cita #RELLENO). El 3D de cascaras de la tesis es ese metodo mas "
+          "preciso: el programa NO lo adopta (sigue con la franja de "
+          "3.6.1.2.6b), pero con su medida (+5 a +11 % en M_u y V_u de la "
+          "losa superior junto a la pared) fija la reserva "
+          "'aprovechamiento_max_losa_superior_marco' [A], la lectura (3) de "
+          "la ficha VE-3D-01."),
+)
+
 AASHTO_3_6_1_2_6A_DESPRECIABLE = _cita(
     id="AASHTO_LRFD_9.3.6.1.2.6a#DESPRECIABLE",
     fuente_id="AASHTO_LRFD_9",

@@ -665,6 +665,13 @@ def filas_acero(obra: str, sap: dict) -> List[dict]:
                          "ed. 5.6.3.3 (M_cr = gamma_3 gamma_1 f_r S_c con "
                          "f_r = 0.24 raiz(f'c), o 1.33 M_u); "
                          f"1.33 A_s por resistencia = {1.33 * a.As_resistencia:.0f}")
+            # --- segunda auditoria Fable (M-03) --- la losa superior del
+            # marco se arma con la reserva de VE-3D-01: el adoptado sube por
+            # encima del de resistencia, que sigue siendo el normativo.
+            if a.As_reserva is not None and a.As_reserva > As_app:
+                causa += ("; el adoptado lo sube la reserva de la losa "
+                          f"superior (M_u <= {a.aprovechamiento_maximo:.2f} "
+                          f"phi M_n: A_s = {a.As_reserva:.0f}, VE-3D-01)")
             filas.append({
                 "seccion": s["nombre"], "descripcion": s["descripcion"],
                 "cara": cara, "d": a.d, "As_res": a.As_resistencia,
@@ -995,7 +1002,9 @@ def generar() -> str:
         A("")
         A("**Acero de flexión** (mm²/m). «App» es el que exige la flexión: "
           "el mayor del de resistencia y del mínimo de flexión (5.6.3.3); el "
-          "adoptado sale además de los mínimos constructivos y de la barra. "
+          "adoptado sale además de los mínimos constructivos, de la barra "
+          "y, en la losa superior del marco, de la reserva "
+          "'aprovechamiento_max_losa_superior_marco' (ficha VE-3D-01). "
           "SAP2000: «AASHTO Concrete 07» sobre el modelo igual a la app.")
         A("")
         A("| Sección | Cara | d (m) | A_s resistencia | A_s mínimo flexión "

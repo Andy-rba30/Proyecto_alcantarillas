@@ -60,9 +60,15 @@ REL_ESTATICA = REL_CERRADA
 # Un marco de 5.50 x 0.80 (la seccion de E-10) con t = 0.45 m y 1.50 m de
 # relleno: sin cartela el cortante falla SOLO en las cuatro secciones de
 # borde de las losas (A2 a 0.97-1.0 del limite con la cartela de 0.15 m).
+# --- segunda auditoria Fable (M-03) --- Estas pruebas miden la BUSQUEDA
+# de la cartela con el limite de la norma (A2 <= 1): declaran la reserva de
+# la losa superior en 1.00 (sin reserva, la conducta anterior). Con el valor
+# de archivo (0.90) el mismo marco cierra con 0.25 m: lo fija
+# tests/test_reserva_losa_superior.py.
 B_E10, H_E10, T_E10, H_REL_E10 = 5.50, 0.80, 0.45, 1.50
 DECLARACIONES_E10 = dict(DECLARACIONES_CAJON, espesor_pared_cajon=T_E10,
-                         secciones_cajon_normalizadas=((B_E10, H_E10),))
+                         secciones_cajon_normalizadas=((B_E10, H_E10),),
+                         aprovechamiento_max_losa_superior_marco=1.0)
 CON_CARTELAS = dict(DECLARACIONES_E10,
                     cartelas_portico=M8.CARTELAS_SI_EL_CORTANTE_NO_CIERRA)
 

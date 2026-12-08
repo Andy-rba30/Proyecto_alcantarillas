@@ -2281,6 +2281,12 @@ PARTIDA_EXCAVACION_EG2013 = {
                              "común bajo agua"),
 }
 PARTIDA_CONCRETO_EG2013 = ("503.A", "Concreto Estructural (Clase {clase})")
+# --- segunda auditoria Fable (M-08) --- El concreto REFORZADO de la Tabla
+# 503-07 llega a la Clase C (28 MPa); las A y B son de concreto pre y
+# postensado. Un armado con f'c mayor no tiene clase de concreto reforzado
+# en la tabla y se entrega como partida especial con su f'c.
+PARTIDA_CONCRETO_ESPECIAL_FC = ("Concreto estructural de f'c = {fc:g} MPa "
+                                "(partida especial)")
 PARTIDA_ACERO_EG2013 = ("504.A", "Acero de Refuerzo")
 # --- cierre C2 --- 502.11 (pag. impresa 902): «502.A Rellenos para
 # estructuras», metro cubico (cita EG2013.502.10).

@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **429** fichas del documento (`92` cerradas, `158` abiertas/parciales, `179` diferidas/declaradas).
+> Tabla derivada automáticamente de las **432** fichas del documento (`93` cerradas, `158` abiertas/parciales, `181` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -491,7 +491,10 @@ registro.
 | VE-EST-02 | La reacción lineal del suelo bajo el marco frente a Winkler — CERRADA por el #56 (losa inferior sobre resortes y envolvente) | cerrada |
 | VE-EST-03 | La estabilidad del cabezal en ASD queda por debajo de GEO5: cuatro decisiones del lado seguro | diferida / declarada |
 | RHC-01 | La rasante hidráulica de la Familia C: VC3 la juzga como sobreelevación de la energía aguas arriba, con límite cero | cerrada |
-| VE-3D-01 | La franja w_w de 3.6.1.2.6 queda corta en la losa superior junto a la pared: el 3D de cáscaras da +5 a +11 % en M_u y V_u | diferida / declarada |
+| VE-3D-01 | La franja w_w de 3.6.1.2.6 queda corta en la losa superior junto a la pared: el 3D de cáscaras da +5 a +11 % en M_u y V_u | cerrada |
+| MC-01 | El canal excavado de entrada y de salida se comprueba con lámina uniforme y talud referencial; no se traza ni cambia la obra (#59) | diferida / declarada |
+| M8B-01 | Losas de aproximación y viga de borde de la losa portante: sin acción en dos direcciones, sin estribos de la viga y sin esviaje (#61) | diferida / declarada |
+| C6-01 | Cartelas del pórtico: solo cuando falla el cortante de los bordes, y la hidráulica se repite una vez con la sección que se construye | diferida / declarada |
 | AUD2-01 | Asentamientos y portante bajo el conducto: dato del EMS, no se evalúan | diferida / declarada |
 
 ---
@@ -11090,34 +11093,91 @@ sigue diferida.
 
 - **Qué se difirió:** el 3D de cáscaras del conducto entero en SAP2000
   (`docs/validacion_portico_3d.md`, 1+100 y D1, k bajo y k alto) reproduce
-  el pórtico 2D de la app con las cargas permanentes (≤ 1.2 %) y, con el
-  HL-93 rueda por rueda (3.6.1.2.6a), da en la LOSA SUPERIOR junto a la
-  pared más que la app: M_u exterior +10.0 % (1+100) y +5.4 % (D1), V_u
-  +9.9 % y +10.6 % (frente a la app con la carga viva del cierre C5; antes
-  de C5, +10.1 % en 1+100); en 1+100 también el M+ del centro, +5.4 %. La carga
-  viva sola en el apoyo es 1.11 a 1.36 veces la del 2D (ancho efectivo
-  2.96 a 4.36 m frente a w_w de 3.84 y 5.11 m). La losa inferior y el
-  momento exterior de las paredes quedan del lado seguro (-16 a -29 %). La
-  mayor demanda 3D es el 74 % (1+100) y el 86 % (D1) de la resistencia
-  adoptada: el exceso come margen, no lo agota.
+  el pórtico 2D con las cargas permanentes (≤ 1.2 %) y, con el HL-93 rueda
+  por rueda (3.6.1.2.6a), da en la LOSA SUPERIOR junto a la pared más que la
+  app: M_u +10.0 % (1+100) y +5.4 % (D1), V_u +9.9 % y +10.6 %; en 1+100 el
+  M+ del centro, +5.4 %. La losa inferior y las paredes quedan del lado
+  seguro. La rueda junto al extremo y dos carriles (fuera de la norma,
+  sección 6) suben el 3D otro 4 a 20 %.
 - **Por qué:** la app aplica el método de AASHTO (3.6.1.2.6b, un carril con
-  m = 1.2, cita `AASHTO_LRFD_9.3.6.1.2.6a#UN_CARRIL`), que la norma admite;
-  el 3D es el «more precise method» de 3.6.1.2.6a y muestra el límite de un
-  ancho único para el M+ del centro (en D1 coincide, +0.3 %) y para el M− y
-  el V del apoyo (no). Es la norma medida contra un modelo mejor, no un
-  error de la app; la tarea pidió proponer la corrección y no aplicarla.
-- **Qué haría falta:** elegir una (ninguna aplicada): (1) un criterio `[C]`
-  de concentración de la carga viva en el M− y el V de la losa superior en
-  el apoyo y el V de las paredes, el cociente 3D/2D medido (1.36 como cota),
-  con su sensibilidad; (2) un ancho de reparto propio del apoyo (sin el
-  0.06·D_i ni el solape de las ruedas del eje), verificado contra este 3D;
-  (3) mantener AASHTO y exigir demanda/capacidad ≤ 0.90 en la losa superior
-  junto a la pared, que absorbe el +11 %. Antes: un 3D más con relleno
-  intermedio y, en la iteración 17, contar las obras con la losa superior
-  en el apoyo por encima de 0.90. La rueda junto al extremo y dos carriles
-  (fuera de la norma, sección 6) suben el 3D otro 4 a 20 % (0.96 de la
-  resistencia en D1).
-- **Dónde vive:** `src/modulos/M8_estructural.py::carga_viva_enterrada`
+  m = 1.2, cita `AASHTO_LRFD_9.3.6.1.2.6a#UN_CARRIL`); el 3D es el «more
+  precise method» de 3.6.1.2.6a. Es la norma medida contra un modelo mejor,
+  no un error de la app.
+- **Cerrado (2026-12-07, segunda auditoría Fable, M-03 / decisión e)):** de
+  las tres lecturas (un `[C]` de concentración, un ancho propio del apoyo, o
+  mantener AASHTO con una reserva) se adoptó la tercera: la losa superior
+  del marco se arma con demanda/capacidad ≤
+  'aprovechamiento_max_losa_superior_marco' = 0.90 `[A]` (ventana 0.85–1.00;
+  1/0.90 = 1.11 cubre el +10.6 %), fundamento `F8.PORTICO_RESERVA_3D` con el
+  PERMISO de 3.6.1.2.6a (cita `AASHTO_LRFD_9.3.6.1.2.6a#MAS_PRECISO`). La
+  flexión la cierra más acero; el cortante simplificado, cartelas o canto;
+  lo que no cierra es incumplimiento con su motivo (filas A1-3D y A2-3D).
+  Con las entradas de la comprobación: 3+660 y E-15 cierran con acero, 1+680
+  con cartelas de 0.15 m y acero; la mayor D/C de las 29 queda en 0.871.
+- **Qué haría falta:** para retirar o afinar la reserva, un 3D más con
+  relleno intermedio y con menos de 1.2 m (bajo ese relleno la medida se
+  extrapola).
+- **Dónde vive:** `src/modulos/M8_estructural.py::_reserva_de_la_losa_superior`
+  (la reserva; el acero, en `M9.diseno_flexion_corte`; la franja, en
+  `carga_viva_enterrada`).
+
+## MC-01 · El canal excavado de entrada y de salida se comprueba con lámina uniforme y talud referencial; no se traza ni cambia la obra (#59)
+
+- **Qué se difirió:** `MC_canales` comprueba el canal que la obra declara
+  (`canal_entrada_del_punto`, `canal_salida_del_punto`): tirantes,
+  velocidad, borde libre, talud, empalme con la boca y el borde que impone
+  (CE1–CE5, CS1–CS5) y su metrado (208.A, 209.A, 510.A). No traza el canal
+  ni lee el MDT, no calcula su remanso (lámina uniforme), no verifica la
+  estabilidad del talud por equilibrio límite y no cambia el TW ni el fondo
+  de entrada de la obra.
+- **Por qué:** el MC-HHD nombra el encauzamiento (4.1.1.3.2) pero no fija
+  borde libre de canal ni método de talud; el DG-2018 subordina su Tabla
+  304.10 al estudio de suelos, que no da parámetros de corte. La traza y el
+  perfil son datos del trazo, con su fuente. Ninguna obra de la comprobación
+  declara canal; desde la segunda auditoría Fable lo ejercita la séptima
+  corrida de referencia (`canal_losa_cartelas`).
+- **Qué haría falta:** el perfil del canal medido en campo o en el MDT
+  confiable por obra; el remanso del canal si el TW del receptor lo
+  gobierna; la estabilidad del talud con los parámetros del EMS.
+- **Dónde vive:** `src/modulos/MC_canales.py::disenar_canal`
+
+## M8B-01 · Losas de aproximación y viga de borde de la losa portante: sin acción en dos direcciones, sin estribos de la viga y sin esviaje (#61)
+
+- **Qué se difirió:** con `losa_portante_del_punto`, `M8b` dimensiona la
+  losa de aproximación de cada lado y, con menos de 2.0 ft de relleno, la
+  viga de borde de C12.11.2.1. Quedan fuera: la acción en dos direcciones de
+  5.12.8.6 bajo la rueda, los estribos de la viga de borde (si A2 no
+  cierra, un aviso pide engrosar o armarlos), el esviaje de la losa y del
+  extremo del barril, las juntas de dilatación del barril y la suma de la
+  reacción de la losa al pórtico; el apoyo en el relleno se juzga por el
+  quiebre angular con un asentamiento `[A]`, no por capacidad portante.
+- **Por qué:** son los límites que el módulo declara en su docstring: la
+  obra no declara juntas, el EMS no da capacidad del relleno de la
+  plataforma y la reacción baja por la pared en compresión. El portico
+  tampoco verifica la acción en dos direcciones.
+- **Qué haría falta:** el asentamiento del relleno del EMS en lugar del
+  `[A]`; el esviaje medido de cada obra con losa portante (0+776, 3+480,
+  4+396); y, si una viga de borde no cierra A2, su diseño con estribos.
+- **Dónde vive:** `src/modulos/M8b_losa_aproximacion.py::disenar_losa_portante`
+
+## C6-01 · Cartelas del pórtico: solo cuando falla el cortante de los bordes, y la hidráulica se repite una vez con la sección que se construye
+
+- **Qué se difirió:** con 'cartelas_portico' = si_el_cortante_no_cierra,
+  el pórtico prueba las cartelas de 'rango_cartelas_portico' solo si lo que
+  falla es el cortante junto a los nudos (A2 y, desde M-03, A2-3D); si falla
+  otra cosa sigue la búsqueda del canto, que no se adopta. Con cartela, las
+  Fases 4 y 5 se repiten UNA vez con la sección con cartelas (paso 4.C,
+  `F4.CARTELAS`); si algo deja de cumplir la obra queda bloqueada y no se
+  vuelve a la sección sin cartelas.
+- **Por qué:** la cartela no mueve la clave, V4, V7 ni G1, y el canto sí;
+  la lectura del cortante a d_v pasada la cartela es de C5.12.8.6.1 por
+  analogía `[N→]`. No se itera hidráulica–estructura porque la sección que
+  se construye es una sola.
+- **Qué haría falta:** leer el cortante a d_v de la cara también sin
+  cartela (5.7.3.2) sería otra decisión, que la búsqueda no toma; y, si una
+  pasada con cartelas no cumpliera, decidir entre canto y otra sección.
+- **Dónde vive:** `src/modulos/M8_estructural.py::_con_la_cartela_que_cierra`
+  (la hidráulica, en `MD.pasada_con_cartelas`).
 
 # Parte LXVIII — Lo que la auditoría de la memoria (07/12) dejó escrito
 
