@@ -186,7 +186,11 @@ def test_los_juicios_del_anexo(medidas):
             "metodo_longitud_conducto",
             "momento_talon_cabezal",
             "peso_especifico_relleno_kn_m3",
-            "talud_terraplen"},
+            "talud_terraplen",
+            # --- segunda auditoria Fable (M-03) --- la reserva de la losa
+            # superior del marco (ventana 0.85-1.00) mueve las filas A1-3D y
+            # A2-3D del portico de C-01; ninguna seccion ni HW se mueve.
+            "aprovechamiento_max_losa_superior_marco"},
         "MUEVE EL HW": {"n_manning_cajon", "ke_entrada"},
         "LEÍDO, SIN EFECTO MEDIBLE": {
             # --- paso 5 --- el apoyo de la losa inferior del portico: en el
