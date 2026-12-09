@@ -4094,6 +4094,7 @@ def proteccion_salida(*, V: Magnitud,
         regla=regla, d50_laushey=d50_laushey, mult_espesor=mult_espesor,
         longitud_adoptada=longitud_adoptada, apron=apron, poza=poza,
         tw_alto=tw_alto)
+    longitud_regla = rige.longitud
     if extension is not None:
         rige = _con_la_extension(rige, extension, regla=regla,
                                  mult_espesor=mult_espesor)
@@ -4169,6 +4170,7 @@ def proteccion_salida(*, V: Magnitud,
         espesor_adoptado=espesor_adoptado, longitud_adoptada=longitud_adoptada,
         d50_laushey=d50_laushey, rige_la_envolvente=rige.rige_la_envolvente,
         poza=poza, tw_alto=tw_alto, extension=extension,
+        longitud_sin_extension=longitud_regla,
         extension_no_evaluable=no_evaluable, rige_el_piso=rige.piso,
         faltan_para_el_contraste=_faltan_para_el_contraste(
             DONDE_SALIDA, tipo_terreno, regimen_flujo),

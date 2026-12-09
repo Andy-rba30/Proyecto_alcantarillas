@@ -1595,6 +1595,9 @@ class ProteccionSalida:
     # (Figura 10.3 de HEC-14, paso 6.6v) donde el receptor es alto (TW/yo >
     # 0.75) y no hay poza ni tw_alto que ya la traigan. None si no aplica.
     extension: Optional["ExtensionTWAlto"] = None
+    # La longitud que daba la regla, antes de la extension: hasta ella se
+    # abre el apron (abocinado 1:3) en el metrado; la cola sigue recta.
+    longitud_sin_extension: Optional[float] = None
     # --- aud3 m-1 --- El motivo por el que la Figura 10.3 no da la longitud
     # que el receptor alto pide: no es un aviso, detiene la etapa
     # (`M6.exigir_proteccion_dentro_de_la_tabla`).

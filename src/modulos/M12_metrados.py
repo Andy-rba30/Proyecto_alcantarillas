@@ -89,7 +89,7 @@ from src.constantes_normativas import (
     HEC14_APRON_ABOCINADO_POR_LONGITUD, HEC14_APRON_ANCHO_EN_LA_BOCA_EN_D,
     PARTIDA_ACERO_EG2013, PARTIDA_CONCRETO_EG2013, PARTIDA_EXCAVACION_EG2013,
     PARTIDA_CUNETA_REVESTIDA_EG2013, PARTIDA_DME_EG2013,
-    PARTIDA_ENCAUZAMIENTO_EG2013,
+    PARTIDA_ENCAUZAMIENTO_EG2013, PARTIDA_TERRAPLEN_EG2013,
     PARTIDA_GEOTEXTIL_EG2013, PARTIDA_RELLENO_EG2013, PARTIDA_TUBERIA_EG2013,
     PESO_BARRA_KG_M_EG2013,
     REGLA_ZANJA_EXTERIOR_MAS, SIMBOLOS_SUCS,
@@ -137,6 +137,7 @@ CODIGO_ACERO = "11.5"
 CODIGO_LOSA = "11.6"
 CODIGO_ENROCADO = "11.7"
 CODIGO_GEOTEXTIL = "11.8"
+CODIGO_EXCAVACION_ENROCADO = "11.7.e"      # --- aud3 m-2 ---
 
 # Lo que dice cada renglon de excavacion segun la clase (501.01).
 _EN_SECO = "en seco"
@@ -326,6 +327,36 @@ def cortes_de_la_losa(losa) -> Tuple[float, float, float]:
     h_bajo = max(0.0, inferior - losa.cota_base_dentellon)
     h_exc = max(0.0, losa.profundidad_dentellon - d_c)
     return d_c, h_bajo, h_exc
+
+
+def solape_losa_y_zapatas(g, s: float) -> float:
+    """
+    --- aud3 m-4 (2026-12-09) --- El area de la losa de entrega que cae sobre
+    la excavacion de las zapatas, en planta, m2: la losa arranca en la cara
+    del muro y la zapata del cabezal sale `punta` + s delante de ella; la de
+    cada alero sale lo mismo hacia adentro, a lo largo del alero. Ahi el
+    cajeo de la losa ya va dentro de la excavacion de la zapata, que baja
+    mas.
+
+        A = L_c·x_0 + Σ (punta + s)·max(0, min(L_losa, L_i·cos alfa) - x_0)
+                                    / cos alfa,   x_0 = min(punta + s, L_losa)
+
+    sin pasar de A_losa. La punta de los aleros es la del cabezal
+    (`M9.predimensionar_cabezal` la usa para las dos). Sin `ancho_punta`
+    (una geometria de tanteo) es 0.
+    """
+    ancho_punta = getattr(g, "ancho_punta", None)
+    if g.losa is None or ancho_punta is None:
+        return 0.0
+    punta = ancho_punta + s
+    x_0 = min(punta, g.losa.longitud)
+    area = g.longitud * x_0
+    for _nombre, L, alfa in _aleros(g):
+        coseno = math.cos(math.radians(alfa))
+        hasta = min(g.losa.longitud, L * coseno)
+        if hasta > x_0 + TOL_UMBRAL_NORMATIVO:
+            area += punta * (hasta - x_0) / coseno
+    return min(area, area_losa(g))
 
 
 def area_exterior_del_conducto(seccion, espesor: float,
@@ -524,8 +555,9 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
 
         zapata      (B + 2s)(L_c + 2s) · D_f
         aleros      (B_al + 2s)(L_i + 2s) · D_f, cada uno
-        cajeo       A_losa · d_c  (la losa, con su cara superior en la
-                    solera; segunda auditoria Fable, M-07)
+        cajeo       (A_losa - solape con las zapatas) · d_c  (la losa, con
+                    su cara superior en la solera; segunda auditoria Fable,
+                    M-07; `solape_losa_y_zapatas`, aud3 m-4)
         dentellon   b_d · ancho de la losa en su borde · (h_d - d_c)
 
     (`cortes_de_la_losa`: d_c = max(0, terreno - (solera - e)).)
@@ -653,10 +685,11 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
             # --- M-07 --- el cajeo de la losa (su cara superior en la
             # solera) y, bajo el, la zanja del dentellon hasta su base.
             d_c, _h_bajo, h_exc = cortes_de_la_losa(lo)
-            A_losa = area_losa(g)
+            # --- aud3 m-4 --- sin lo que ya excava la zapata.
+            A_cajeo = area_losa(g) - solape_losa_y_zapatas(g, s)
             if d_c > TOL_UMBRAL_NORMATIVO:
-                partes.append(("cajeo de la losa de entrega", A_losa * d_c,
-                               A_losa * max(0.0, d_c - NF)))
+                partes.append(("cajeo de la losa de entrega", A_cajeo * d_c,
+                               A_cajeo * max(0.0, d_c - NF)))
             A_dent = lo.ancho_dentellon * ancho_losa(g, lo.longitud)
             partes.append(("dentellon de la losa", A_dent * h_exc,
                            A_dent * max(0.0, lo.profundidad_dentellon
@@ -668,7 +701,8 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
             que=f"Metrado de la excavacion de los cimientos del cabezal de "
                 f"{extremo}",
             formula="V = Σ A_i · h_i;  zapata (B + 2s)(L_c + 2s)·D_f; aleros "
-                    "(B_al + 2s)(L_i + 2s)·D_f; cajeo de la losa A_losa·d_c; "
+                    "(B_al + 2s)(L_i + 2s)·D_f; cajeo de la losa, fuera de "
+                    "las zapatas, (A_losa - A_solape)·d_c; "
                     "dentellon b_d·ancho·(h_d - d_c)",
             formula_cita_id="EG2013.501.09",
             sustitucion=(
@@ -802,6 +836,14 @@ class PartidaDeConcreto(NamedTuple):
     rotulo: str
     aviso: str
 
+    @property
+    def rotulo_con_tabla(self) -> str:
+        """--- aud3 m-13 --- El rotulo con su procedencia: la Tabla 503-07
+        da las clases del EG-2013; una partida especial no es de la tabla."""
+        return (f"{self.rotulo} (Tabla 503-07)"
+                if self.etiqueta == PARTIDA_DEL_EG2013 else
+                f"{self.rotulo} (su f'c no esta en la Tabla 503-07)")
+
 
 def partida_del_concreto(fc_mpa: Optional[float], tipo: Optional[str],
                          elemento: str, sin_fc: str) -> PartidaDeConcreto:
@@ -907,7 +949,7 @@ def renglones_concreto_cabezales(*, cabezal, seccion, celdas: int,
                 _m("f'c", armado.fc_mpa if armado else "sin armado", "MPa",
                    "con el que se armo el cabezal (Fase 9)")) + tuple(
                 _m(parte, v, "m3", "parte del cabezal") for parte, v in partes),
-            resultado=_m("V", V, "m3", f"{pc.rotulo} (Tabla 503-07)"),
+            resultado=_m("V", V, "m3", pc.rotulo_con_tabla),
             veredicto=_sin_veredicto("metrado: no se contrasta"),
             citas_textuales=("EG2013.503.12", "EG2013.503.13#DESPERDICIOS",
                              "EG2013.503.04#T503_07"),
@@ -1153,7 +1195,7 @@ def renglones_caja_entrada(*, cabezal, seccion, celdas: int
             _m("f'c", caja.fc_mpa, "MPa", "con el que se armo la caja (Fase "
                "9)")) + tuple(_m(parte, v, "m3", "parte de la caja")
                              for parte, v in partes),
-        resultado=_m("V", V, "m3", f"{pc.rotulo} (Tabla 503-07)"),
+        resultado=_m("V", V, "m3", pc.rotulo_con_tabla),
         veredicto=_sin_veredicto("metrado: no se contrasta"),
         citas_textuales=("EG2013.503.12", "EG2013.503.13#DESPERDICIOS",
                          "EG2013.503.04#T503_07"),
@@ -1470,7 +1512,47 @@ def renglones_losa_entrega(*, cabezal) -> Tuple[RenglonDeMetrado, ...]:
     return tuple(renglones)
 
 
-def renglones_proteccion_salida(*, proteccion, seccion, celdas: int
+def _perimetro_del_canal(canal) -> Optional[float]:
+    """
+    --- aud3 M-1 y M-3 --- El perimetro mojado del canal de salida con su
+    tirante normal, m: lo que se reviste con enrocado por metro de canal
+    («the channel can be lined with the same size rock», HEC-14 pag. 10-8).
+    None sin canal.
+    """
+    if canal is None:
+        return None
+    c = canal.canal
+    return c.ancho_fondo_m + 2 * canal.y_n * math.sqrt(1 + c.talud_HV ** 2)
+
+
+def _planta_del_enrocado(*, proteccion, seccion, celdas: int, canal):
+    """
+    La planta del enrocado de salida segun la pieza de HEC-14 que rige (ver
+    `renglones_proteccion_salida`): (A, sustitucion, formula, citas, la poza
+    si rige o None).
+    """
+    if celdas > 1:
+        raise MetodoNoEvaluableError(
+            "area del enrocado de salida", procedimiento="la planta del "
+            "enrocado de varios barriles en los planos del expediente",
+            motivo="el apron de HEC-14 (Figura 10.4) es el de un conducto",
+            rotulo=MOTIVO_METODO_NO_EVALUABLE_METRADO)
+    L = proteccion.longitud
+    if L is None or proteccion.espesor is None:
+        raise DatoFaltanteError(
+            "proteccion de salida", detalle="la Fase 6 no fijo la longitud o "
+            "el espesor del enrocado")
+    poza = getattr(proteccion, "poza", None)
+    perimetro = _perimetro_del_canal(canal)
+    if poza is not None and getattr(proteccion, "rige_la_envolvente", False):
+        return (*_planta_de_la_poza(poza, L, perimetro), poza)
+    return (*_planta_del_apron(
+        seccion, L, getattr(proteccion, "longitud_sin_extension", None),
+        perimetro), None)
+
+
+def renglones_proteccion_salida(*, proteccion, seccion, celdas: int,
+                                canal=None
                                 ) -> Tuple[RenglonDeMetrado, ...]:
     """
     El enrocado de salida y el geotextil bajo el. La planta depende de la
@@ -1499,26 +1581,20 @@ def renglones_proteccion_salida(*, proteccion, seccion, celdas: int
       conducto (num. 10.1.4) dependen del terreno en la salida y se miden
       en los planos del expediente.
 
+    --- aud3 (2026-12-09) --- CON EL CANAL DE SALIDA (`canal`, su
+    `ResultadoCanal`) el enrocado se ajusta a el: el apron no se abre mas que
+    el perimetro mojado del canal (HEC-14 num. 10.2: el ancho «should conform
+    to the dimensions of the downstream channel»), y la cola pasada la poza
+    lo reviste. La cola que agrega el paso 6.6v pasada la longitud propia del
+    apron sigue recta, sin abrirse mas.
+
         V_enrocado = A · e        A_geotextil = A   (511.13, traslapes dentro)
+
+    Su excavacion la mide `renglones_excavacion_enrocado` (aud3 m-2).
     """
-    if celdas > 1:
-        raise MetodoNoEvaluableError(
-            "area del enrocado de salida", procedimiento="la planta del "
-            "enrocado de varios barriles en los planos del expediente",
-            motivo="el apron de HEC-14 (Figura 10.4) es el de un conducto",
-            rotulo=MOTIVO_METODO_NO_EVALUABLE_METRADO)
-    L, e = proteccion.longitud, proteccion.espesor
-    if L is None or e is None:
-        raise DatoFaltanteError(
-            "proteccion de salida", detalle="la Fase 6 no fijo la longitud o "
-            "el espesor del enrocado")
-    poza = getattr(proteccion, "poza", None)
-    rige_la_poza = (poza is not None
-                    and getattr(proteccion, "rige_la_envolvente", False))
-    if rige_la_poza:
-        A, sust, formula_area, citas = _planta_de_la_poza(poza, L)
-    else:
-        A, sust, formula_area, citas = _planta_del_apron(seccion, L)
+    A, sust, formula_area, citas, poza = _planta_del_enrocado(
+        proteccion=proteccion, seccion=seccion, celdas=celdas, canal=canal)
+    e = proteccion.espesor
     V = A * e
     p_enr = paso(
         "F11.ENROCADO", codigo=CODIGO_ENROCADO,
@@ -1531,7 +1607,7 @@ def renglones_proteccion_salida(*, proteccion, seccion, celdas: int
         veredicto=_sin_veredicto("metrado: no se contrasta"),
         citas_textuales=citas + ("EG2013.603.10",),
         nota_del_proyecto=SIN_PARTIDA_ENROCADO_SALIDA_EG2013
-        + (NOTA_PLANTA_DE_LA_POZA if rige_la_poza else ""))
+        + (NOTA_PLANTA_DE_LA_POZA if poza is not None else ""))
     renglones = [RenglonDeMetrado(
         rubro=RUBRO_ENROCADO, elemento="enrocado de salida", partida="",
         descripcion=("Enrocado de proteccion de salida (partida especial"
@@ -1565,6 +1641,57 @@ def renglones_proteccion_salida(*, proteccion, seccion, celdas: int
     return tuple(renglones)
 
 
+def renglones_excavacion_enrocado(*, punto, proteccion, seccion, celdas: int,
+                                  canal=None) -> Tuple[RenglonDeMetrado, ...]:
+    """
+    --- aud3 m-2 (2026-12-09) --- La excavacion (501.09) que aloja el
+    enrocado de salida bajo la solera: el espesor en toda la planta y, con la
+    poza de HEC-14, la profundidad hs en el piso del pozo (de la boca a Ls):
+
+        V = A·e + A_pozo·hs
+
+    Lo que haya que cortar sobre la solera es del canal de salida (208).
+    """
+    A, sust, formula_area, _citas, poza = _planta_del_enrocado(
+        proteccion=proteccion, seccion=seccion, celdas=celdas, canal=canal)
+    e = proteccion.espesor
+    NF = punto.exigir("NF_profundidad_m")
+    hs, A_pozo = 0.0, 0.0
+    if poza is not None:
+        hs = poza.hs
+        W_pozo = poza.Wo + (poza.ancho_final - poza.Wo) \
+            * poza.longitud_poza / poza.longitud_total
+        A_pozo = (poza.Wo + W_pozo) / 2 * poza.longitud_poza
+    V = A * e + A_pozo * hs
+    V_agua = ((A - A_pozo) * max(0.0, e - NF)
+              + A_pozo * max(0.0, hs + e - NF))
+    p = paso(
+        "F11.EXCAVACION", codigo=CODIGO_EXCAVACION_ENROCADO,
+        que="Metrado de la excavacion del enrocado de salida",
+        formula="V = A·e + A_pozo·hs;  " + formula_area,
+        formula_cita_id="EG2013.501.09",
+        sustitucion=sust + (
+            _m("e", e, "m", "espesor del enrocado (Fase 6)"),
+            _m("A_pozo", A_pozo, "m2", "piso del pozo de la poza de HEC-14, "
+               "de la boca a Ls (cero sin poza)"),
+            _m("hs", hs, "m", "profundidad de la poza bajo la solera, paso "
+               "6.5p (cero sin poza)"),
+            _m("NF", NF, "m", "profundidad del nivel freatico del punto")),
+        resultado=_m("V", V, "m3", f"de ellos {V_agua:.3f} m3 bajo el nivel "
+                     "freatico"),
+        veredicto=_sin_veredicto("metrado: no se contrasta"),
+        citas_textuales=("EG2013.501.09", "EG2013.501.01#CLASES"),
+        nota_del_proyecto=(
+            "Bajo la solera de salida: lo que haya que cortar sobre ella es "
+            "del canal de salida (208). La planta se mide desde la boca, como "
+            "el enrocado, sin descontar la losa de entrega; el pozo, con "
+            "paredes verticales. En su posicion original: sin "
+            "esponjamiento."))
+    return _renglones_por_agua(
+        punto=punto, en_roca=_clasificacion_del_material(punto),
+        elemento="enrocado de salida", V=V, V_agua=V_agua, paso_=p)
+
+
 # --- enrocado-hec14 (2026-12-08) --- Lo que la planta de la poza NO mide.
 NOTA_PLANTA_DE_LA_POZA = (
     " La planta es la del PISO de la poza de enrocado de HEC-14 (de Wo a WB "
@@ -1579,51 +1706,88 @@ def _ancho_de_la_boca(seccion) -> float:
     return seccion.B if isinstance(seccion, SeccionRectangular) else seccion.D
 
 
-def _planta_del_apron(seccion, L: float):
+def _planta_del_apron(seccion, L: float,
+                      L_abocinado: Optional[float] = None,
+                      ancho_canal: Optional[float] = None):
     """
     --- enrocado-hec14 --- La planta del apron de HEC-14 Sec. 10.2: W_0 =
     max(3D, B) en la boca y abocinado 1:3 por lado. Devuelve (A,
     sustitucion, formula del area, citas).
+
+    --- aud3 M-1 --- El abocinado llega hasta `L_abocinado` (la longitud
+    propia del apron, sin la extension por la Figura 10.3) y no pasa del
+    perimetro mojado del canal de salida (`ancho_canal`), que nunca lo deja
+    mas angosto que W_0; de ahi en adelante sigue con ese ancho.
     """
     D = seccion.altura
     B = _ancho_de_la_boca(seccion)
     W0 = max(HEC14_APRON_ANCHO_EN_LA_BOCA_EN_D * D, B)
-    WL = W0 + HEC14_APRON_ABOCINADO_POR_LONGITUD * L
-    A = (W0 + WL) / 2 * L
+    x_1 = L if L_abocinado is None else min(L, L_abocinado)
+    if ancho_canal is not None:
+        x_1 = min(x_1, max(0.0, ancho_canal - W0)
+                  / HEC14_APRON_ABOCINADO_POR_LONGITUD)
+    recto = L > x_1 + TOL_UMBRAL_NORMATIVO
+    if not recto:
+        x_1 = L
+    W1 = W0 + HEC14_APRON_ABOCINADO_POR_LONGITUD * x_1
+    A = (W0 + W1) / 2 * x_1 + W1 * (L - x_1)
     sust = (_m("D", D, "m", "altura del conducto adoptado"),
             _m("B", B, "m", "ancho del conducto en la boca (el del marco; "
                "en un tubo, D)"),
             _m("L", L, "m", "longitud de la proteccion que rige (Fase 6)"),
-            _m("W_0 / W_L", f"{W0:.3f} / {WL:.3f}", "m", "ancho en la boca "
+            _m("W_0 / W_L", f"{W0:.3f} / {W1:.3f}", "m", "ancho en la boca "
                "(el mayor de 3D y B) y al final del apron (HEC-14, "
                "abocinado 1:3)"))
-    return (A, sust, "A = (W_0 + W_L)/2·L;  W_0 = max(3D, B);  "
-            "W_L = W_0 + (2/3)L", ("HEC14.10.2#ANCHO",))
+    if not recto:
+        return (A, sust, "A = (W_0 + W_L)/2·L;  W_0 = max(3D, B);  "
+                "W_L = W_0 + (2/3)L", ("HEC14.10.2#ANCHO",))
+    sust += (_m("x_1", x_1, "m", "hasta donde se abre: la longitud propia "
+                "del apron, sin la extension del paso 6.6v"
+                + ("" if ancho_canal is None else
+                   ", o donde llega al perimetro mojado del canal de salida "
+                   f"({ancho_canal:.3f} m)")),)
+    return (A, sust, "A = (W_0 + W_L)/2·x_1 + W_L·(L - x_1);  "
+            "W_0 = max(3D, B);  W_L = W_0 + (2/3)x_1", ("HEC14.10.2#ANCHO",))
 
 
-def _planta_de_la_poza(poza, L: float):
+def _planta_de_la_poza(poza, L: float, ancho_canal: Optional[float] = None):
     """
     --- enrocado-hec14 (2026-12-08) --- La planta de la poza de enrocado de
     HEC-14 Sec. 10.1, cuando rige: de Wo a WB a lo largo de LB (Figura 10.2)
-    y la cola de ancho WB hasta L, la longitud que rige (la Figura 10.3 con
-    el receptor alto). Si L no llegara a LB --- la envolvente no lo deja ---,
-    se mide la poza hasta L con su abocinado. Devuelve (A, sustitucion,
-    formula del area, citas).
+    y la cola hasta L, la longitud que rige (la Figura 10.3 con el receptor
+    alto). Si L no llegara a LB --- la envolvente no lo deja ---, se mide la
+    poza hasta L con su abocinado, y la formula lo dice (aud3 m-13). La cola
+    lleva el ancho WB o, con el canal de salida, su perimetro mojado si es
+    mayor (aud3 M-3). Devuelve (A, sustitucion, formula del area, citas).
     """
     Wo, WB, LB = poza.Wo, poza.ancho_final, poza.longitud_total
     tramo = min(L, LB)
     W_tramo = Wo + (WB - Wo) * tramo / LB
     cola = max(0.0, L - LB)
-    A = (Wo + W_tramo) / 2 * tramo + WB * cola
+    W_cola = WB if ancho_canal is None else max(WB, ancho_canal)
+    A = (Wo + W_tramo) / 2 * tramo + W_cola * cola
     sust = (_m("Wo", Wo, "m", "ancho del conducto en la boca, paso 6.6p"),
             _m("WB", WB, "m", "ancho de la poza en su salida, paso 6.6p "
-               "(abocinado 3:1)"),
+               + ("(el del canal de salida)"
+                  if getattr(poza, "ajustada_al_canal", False)
+                  else "(abocinado 3:1)")),
             _m("LB", LB, "m", "longitud de la poza, paso 6.6p"),
             _m("L", L, "m", "longitud de la proteccion que rige (Fase 6, "
-               "paso 6.6c)"),
-            _m("L - LB", cola, "m", "cola pasada la poza, con el ancho WB "
-               "(la Figura 10.3 con el receptor alto, paso 6.6q)"))
-    return (A, sust, "A = (Wo + WB)/2·LB + WB·(L - LB)",
+               "paso 6.6c)"))
+    if L < LB - TOL_UMBRAL_NORMATIVO:
+        sust += (_m("W(L)", W_tramo, "m", "ancho de la poza a la distancia "
+                    "L, antes de su salida"),)
+        formula = "A = (Wo + W(L))/2·L;  W(L) = Wo + (WB - Wo)·L/LB"
+    else:
+        sust += (_m("L - LB", cola, "m",
+                    "cola pasada la poza, con el ancho WB (la Figura 10.3 "
+                    "con el receptor alto, paso 6.6q)"
+                    if ancho_canal is None else
+                    f"cola pasada la poza, revistiendo el canal de salida "
+                    f"({W_cola:.3f} m de perimetro; pasos 6.6q y 6.6r)"),)
+        formula = ("A = (Wo + WB)/2·LB + WB·(L - LB)" if ancho_canal is None
+                   else "A = (Wo + WB)/2·LB + W_cola·(L - LB)")
+    return (A, sust, formula,
             ("HEC14.10.1.2#ABOCINADO", "HEC14.10.1#LONGITUDES",
              "HEC14.10.1#MAS_ALLA_DE_LA_POZA"))
 
@@ -2122,7 +2286,8 @@ def renglones_relleno_estructuras(*, punto, material, seccion, celdas: int,
                  largo, sin talud) queda como comprobacion en la memoria
         cimientos   excavacion de zapatas y aleros - lo que la estructura
                     ocupa bajo el terreno (zapatas, fustes, conducto sobre
-                    el talon); la losa de entrega y el dentellon llenan
+                    el talon, y la losa de entrega donde cae sobre ellas,
+                    aud3 m-4); fuera de ellas la losa y el dentellon llenan
                     su propia excavacion (cajeo y zanja, M-07)
         trasdos  talon·L_c·(relleno retenido - terreno) - conducto sobre
                  el terreno, sobre el talon; el relleno retenido es la
@@ -2221,6 +2386,11 @@ def renglones_relleno_estructuras(*, punto, material, seccion, celdas: int,
             estructura += L_i * (a.ancho_zapata * a.espesor_zapata
                                  + a.espesor * b
                                  + k * (b * h_media - b * b / 2))
+        # --- aud3 m-4 --- la losa de entrega sobre la punta de las zapatas
+        # ocupa parte de su excavacion: no se rellena.
+        if g.losa is not None:
+            d_c, _h_bajo, _h_exc = cortes_de_la_losa(g.losa)
+            estructura += solape_losa_y_zapatas(g, s) * min(d_c, h0)
         V_cim = max(0.0, excav - estructura)
         # --- segunda auditoria Fable (m-11) --- el trasdos se llena hasta
         # la superficie del relleno que el muro retiene (coronacion menos el
@@ -2279,7 +2449,8 @@ def renglones_relleno_estructuras(*, punto, material, seccion, celdas: int,
             "Seccion, cimientos con su sobreancho) y, sobre el terreno, el "
             "relleno del conducto con el ancho de la zanja hasta h_s sobre la "
             "clave sin pasar la superficie del terraplen, y el trasdos de "
-            "cada cabezal sobre su talon hasta la coronacion. "
+            "cada cabezal sobre su talon hasta la superficie del relleno que "
+            "el muro retiene (la coronacion menos el bordillo). "
             "GEOMETRIA REAL, SECCION POR SECCION: el fondo y la clave siguen "
             "la pendiente del conducto; la superficie del terraplen es, bajo "
             "la plataforma, la subrasante ("
@@ -2559,6 +2730,7 @@ def totales_por_partida(metrados: Sequence) -> Tuple[TotalDePartida, ...]:
 CODIGO_CANAL_CORTE = {"entrada": "11.KE1", "salida": "11.KS1"}
 CODIGO_CANAL_DME = {"entrada": "11.KE2", "salida": "11.KS2"}
 CODIGO_CANAL_REVESTIMIENTO = {"entrada": "11.KE3", "salida": "11.KS3"}
+CODIGO_CANAL_BORDOS = {"entrada": "11.KE4", "salida": "11.KS4"}
 
 
 def _simpson(f, a: float, b: float) -> float:
@@ -2604,6 +2776,15 @@ def renglones_canal(resultado) -> Tuple[RenglonDeMetrado, ...]:
         V_DME   = V_corte                     (209.A, sin esponjamiento)
         L_rev   = L                           (510.A, solo revestido)
 
+    --- aud3 M-2 --- Con `bordos` (altura H sobre el fondo, corona c, talud
+    exterior z_e) ademas su relleno, 205.A, hecho con el corte (208.05):
+
+        h(s)     = max(H - d, 0)              (alto del bordo sobre el
+                                              terreno, a los dos lados)
+        V_bordos = ∫ [2·(c·h + (z + z_e)/2·h²) + lecho] ds
+        lecho    = b·|d| - z·d², donde el fondo queda sobre el terreno
+        V_DME    = max(V_corte - V_bordos, 0)
+
     El sobrecorte del revestimiento se mide como lamina (espesor por area
     revestida). Un tramo donde el fondo queda sobre el terreno (d < 0) no se
     excava: el relleno que pediria no se mide aqui y se avisa.
@@ -2630,13 +2811,26 @@ def renglones_canal(resultado) -> Tuple[RenglonDeMetrado, ...]:
         h = min(max(d, 0.0), h_rev)
         return b + 2 * h * pendiente_lateral
 
+    bordos = canal.bordos
+    H_bordo = 0.0 if bordos is None else bordos.altura_sobre_fondo_m
+
+    def seccion_de_los_bordos(d: float) -> float:
+        h = max(H_bordo - d, 0.0)
+        lecho = 0.0 if d >= 0 else max(0.0, -b * d - z * d ** 2)
+        return (2 * (bordos.ancho_corona_m * h
+                     + (z + bordos.talud_exterior_HV) / 2 * h ** 2) + lecho)
+
     V_canal = integral_por_tramos(perfil, area, cortes=(0.0,))
-    A_rev = (integral_por_tramos(perfil, perimetro, cortes=(0.0, h_rev))
-             if revestido else 0.0)
+    V_bordos = (0.0 if bordos is None else integral_por_tramos(
+        perfil, seccion_de_los_bordos, cortes=(0.0, H_bordo)))
+    # El revestimiento sube por el bordo donde el terreno no llega.
+    A_rev = (integral_por_tramos(
+        [(s, max(d, H_bordo)) for s, d in perfil], perimetro,
+        cortes=(0.0, h_rev)) if revestido else 0.0)
     V_rev = e * A_rev
     V = V_canal + V_rev
     en_relleno = [s for s, d in perfil if d < -TOL_UMBRAL_NORMATIVO]
-    avisos = (() if not en_relleno else (
+    avisos = (() if not en_relleno or bordos is not None else (
         f"canal de {extremo}: el fondo queda sobre el terreno en s = "
         f"{min(en_relleno):.1f} a {max(en_relleno):.1f} m; ese tramo no se "
         "excava y el relleno que pediria no se mide",))
@@ -2672,26 +2866,64 @@ def renglones_canal(resultado) -> Tuple[RenglonDeMetrado, ...]:
         paso=p_corte, avisos=avisos,
         desglose=(("seccion del canal (m3)", V_canal),
                   ("sobrecorte del revestimiento (m3)", V_rev)))]
+    if bordos is not None:
+        codigo, texto = PARTIDA_TERRAPLEN_EG2013
+        p_bordo = paso(
+            "F11.CANAL", codigo=CODIGO_CANAL_BORDOS[extremo],
+            que=f"Metrado de los bordos del canal de {extremo}",
+            formula="V = ∫ [2·(c·h + (z + z_e)/2·h²) + lecho] ds;  "
+                    "h = max(H - d, 0)",
+            formula_cita_id="EG2013.208.05",
+            sustitucion=sust + (
+                _m("H", H_bordo, "m", "coronacion sobre el fondo, "
+                   "declarada"),
+                _m("c", bordos.ancho_corona_m, "m", "corona declarada"),
+                _m("z_e", bordos.talud_exterior_HV, "H:V", "talud exterior "
+                   "declarado")),
+            resultado=_m("V", V_bordos, "m3", f"partida {codigo}, "
+                         "compactado en su posicion final"),
+            veredicto=_sin_veredicto("metrado: no se contrasta"),
+            citas_textuales=("EG2013.208.05", "EG2013.208.09"),
+            nota_del_proyecto=(
+                "Los dos bordos se conforman con el corte del canal (208.05 "
+                "remite a la Seccion 205); lo que falte viene de prestamo "
+                "lateral, que 205.14 paga en la misma partida. «Lecho» es el "
+                "relleno bajo el fondo donde este queda sobre el terreno."))
+        renglones.append(RenglonDeMetrado(
+            rubro=RUBRO_CANAL, elemento=f"bordos del canal de {extremo}",
+            partida=codigo, descripcion=texto, unidad=UNIDAD_M3,
+            cantidad=V_bordos, paso=p_bordo,
+            desglose=(("del corte del canal (m3)", min(V, V_bordos)),
+                      ("de prestamo lateral (m3)",
+                       max(0.0, V_bordos - V)))))
     codigo, texto = PARTIDA_DME_EG2013
+    V_dme = max(0.0, V - V_bordos)
     p_dme = paso(
         "F11.CANAL", codigo=CODIGO_CANAL_DME[extremo],
         que=f"Metrado del deposito del material excedente del canal de "
             f"{extremo}",
-        formula="V_DME = V_corte",
+        formula="V_DME = V_corte" if bordos is None else
+                "V_DME = max(V_corte - V_bordos, 0)",
         formula_cita_id="EG2013.209.04",
         sustitucion=(_m("V_corte", V, "m3", f"paso "
-                        f"{CODIGO_CANAL_CORTE[extremo]}"),),
-        resultado=_m("V_DME", V, "m3", f"partida {codigo}"),
+                        f"{CODIGO_CANAL_CORTE[extremo]}"),)
+        + (() if bordos is None else (
+            _m("V_bordos", V_bordos, "m3",
+               f"paso {CODIGO_CANAL_BORDOS[extremo]}"),)),
+        resultado=_m("V_DME", V_dme, "m3", f"partida {codigo}"),
         veredicto=_sin_veredicto("metrado: no se contrasta"),
         citas_textuales=("EG2013.209.04", "EG2013.208.05"),
         nota_del_proyecto=(
-            "Todo el corte va al DME: el reuso en el lecho o en las riberas "
-            "que 208.05 permite con autorizacion del Supervisor no se "
-            "supone. Sin esponjamiento; el transporte es de la Seccion 700 "
+            ("Todo el corte va al DME: el reuso en el lecho o en las riberas "
+             "que 208.05 permite con autorizacion del Supervisor no se "
+             "supone. " if bordos is None else
+             "El corte conforma primero los bordos del canal y solo el "
+             "sobrante va al DME (208.05, con autorizacion del Supervisor). ")
+            + "Sin esponjamiento; el transporte es de la Seccion 700 "
             "(209.05) y no se mide aqui."))
     renglones.append(RenglonDeMetrado(
         rubro=RUBRO_CANAL, elemento=f"DME del canal de {extremo}",
-        partida=codigo, descripcion=texto, unidad=UNIDAD_M3, cantidad=V,
+        partida=codigo, descripcion=texto, unidad=UNIDAD_M3, cantidad=V_dme,
         paso=p_dme))
     if revestido:
         codigo, texto = PARTIDA_CUNETA_REVESTIDA_EG2013
@@ -2799,7 +3031,7 @@ def renglones_losa_portante(*, losa_portante, portico
                f"{lo.ancho_m:.3f} / {lo.espesor_m:.3f}", "m",
                "losa de aproximacion (Fase 8)"),
             _m("f'c", d.fc_mpa, "MPa", "con el que se armo")),
-        resultado=_m("V", V, "m3", f"{pc.rotulo} (Tabla 503-07)"),
+        resultado=_m("V", V, "m3", pc.rotulo_con_tabla),
         veredicto=_sin_veredicto("metrado: no se contrasta"),
         citas_textuales=("EG2013.503.12", "EG2013.503.04#T503_07"),
         nota_del_proyecto=("La viga de borde es la franja de la losa "

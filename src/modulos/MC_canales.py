@@ -26,10 +26,12 @@ LO QUE HACE, por canal declarado (`validar_canal` en la puerta,
                   Nº 11 (num. 4.1.2.1 e) o si la pendiente pasa del 2 % (num.
                   4.1.2.2), los dos por analogia de la cuneta y la zanja de
                   coronacion con el canal excavado
-    *2 borde libre  el terreno contiene y_n + borde libre (criterio [C]
-                  'borde_libre_canal_excavado_m', WSDOT 5-5); AVISO, nunca
-                  bloquea: el MC-HHD no fija borde libre de canal y la fuente
-                  admite menos en terreno plano
+    *2 contencion  el terreno, o el bordo declarado, contiene el agua: con el
+                  tirante normal, NO CUMPLE si no cabe (aud3 M-2: sin eso no
+                  hay canal ni el TW con que se diseño la obra); con el borde
+                  libre (criterio [C] 'borde_libre_canal_excavado_m', WSDOT
+                  5-5) AVISO: el MC-HHD no fija borde libre de canal y la
+                  fuente admite menos en terreno plano
     *3 talud      el talud declarado frente al referencial de corte de la
                   Tabla 304.10 del DG-2018 (por analogia), con la mayor
                   altura de corte del canal
@@ -69,7 +71,8 @@ from src.modelos import (
 from src.modelos.canal import (
     EXTREMO_CANAL_ENTRADA, EXTREMO_CANAL_SALIDA, EXTREMOS_CANAL,
     REVESTIMIENTO_CANAL_CONCRETO, REVESTIMIENTO_CANAL_NINGUNO,
-    REVESTIMIENTOS_CANAL, CanalExcavado, ResultadoCanal)
+    REVESTIMIENTOS_CANAL, TIPOS_ZONA_INUNDADA, BordosCanal, CanalExcavado,
+    ResultadoCanal, ZonaInundada)
 from src.modulos.M3_hidraulica import (area_trapecial,
                                        tirante_critico_trapecial,
                                        tirante_normal_trapecial)
@@ -102,11 +105,18 @@ CAMPOS_CANAL_OBLIGATORIOS: Tuple[str, ...] = (
     "cota_fondo_fin_msnm", "perfil_terreno", "tipo_terreno",
     "regimen_flujo", "material_corte")
 CAMPOS_CANAL_OPCIONALES: Tuple[str, ...] = (
-    "revestimiento", "cota_agua_fin_msnm", "fuente")
+    "revestimiento", "cota_agua_fin_msnm", "fuente", "bordos",
+    "zona_inundada")
+# --- aud3 M-2 --- los dos objetos opcionales: entran completos o no entran.
+CAMPOS_BORDOS: Tuple[str, ...] = (
+    "altura_sobre_fondo_m", "ancho_corona_m", "talud_exterior_HV")
+CAMPOS_ZONA_INUNDADA: Tuple[str, ...] = (
+    "tipo", "cota_agua_msnm", "documento", "fecha", "metodo")
 
 # Los textos de numeral de cada verificacion (presentacion).
 NUMERAL_VELOCIDAD = "MC-HHD Tablas Nº 11 y Nº 33; num. 4.1.2.1 e) y 4.1.2.2"
-NUMERAL_BORDE_LIBRE = "WSDOT HM 5-5 (borde libre de zanja) [C]"
+NUMERAL_BORDE_LIBRE = ("Contencion del agua en el canal; borde libre de "
+                       "zanja, WSDOT HM 5-5 [C]")
 NUMERAL_TALUD = "DG-2018 304.10, Tabla 304.10 (talud de corte)"
 NUMERAL_EMPALME = "MC-HHD 4.1.1.3.2; empalme del canal con la obra"
 NUMERAL_TW_CANAL = "Nivel aguas abajo que impone el canal de salida"
@@ -137,7 +147,11 @@ def validar_canal(bruto: Any, *, extremo: str, clave: str,
       y `material_corte` (columna de la Tabla 304.10 del DG-2018);
     - opcionales `revestimiento` («ninguno» o «concreto»; sin el, lo decide
       el calculo), `cota_agua_fin_msnm` (solo el canal de salida: el nivel
-      del receptor donde entrega) y `fuente` (texto).
+      del receptor donde entrega), `fuente` (texto), `bordos` (los dos bordos
+      de tierra: {altura_sobre_fondo_m, ancho_corona_m, talud_exterior_HV},
+      positivos) y `zona_inundada` (solo el canal de salida: el agua en que
+      desemboca, {tipo, cota_agua_msnm, documento, fecha, metodo}, con `tipo`
+      «embalse_de_obra» o «bajo_inundable»).
 
     Entra completo o no entra: un campo que falta, uno que sobra o un valor
     fuera de su dominio es `DatoInvalidoError`.
@@ -234,13 +248,59 @@ def validar_canal(bruto: Any, *, extremo: str, clave: str,
     fuente = bruto.get("fuente", "")
     if not isinstance(fuente, str):
         raise invalido("'fuente' tiene que ser texto")
+
+    def objeto(campo: str, campos: Tuple[str, ...]) -> Optional[dict]:
+        """Un objeto opcional con exactamente esos campos."""
+        v = bruto.get(campo)
+        if v is None:
+            return None
+        if not isinstance(v, dict) or set(v) != set(campos):
+            raise invalido(f"'{campo}' tiene que ser un objeto con "
+                           + ", ".join(campos) + " y nada mas")
+        return v
+
+    bordos = None
+    declarados = objeto("bordos", CAMPOS_BORDOS)
+    if declarados is not None:
+        for campo in CAMPOS_BORDOS:
+            if not es_numero(declarados[campo]) or not declarados[campo] > 0:
+                raise invalido(f"'bordos.{campo}' tiene que ser un numero "
+                               "positivo")
+        bordos = BordosCanal(**{c: float(declarados[c])
+                                for c in CAMPOS_BORDOS})
+    zona = None
+    declarada = objeto("zona_inundada", CAMPOS_ZONA_INUNDADA)
+    if declarada is not None:
+        if extremo != EXTREMO_CANAL_SALIDA:
+            raise invalido("'zona_inundada' solo va en el canal de salida: "
+                           "es el agua en que desemboca")
+        if declarada["tipo"] not in TIPOS_ZONA_INUNDADA:
+            raise invalido("'zona_inundada.tipo' es uno de "
+                           + ", ".join(TIPOS_ZONA_INUNDADA))
+        if not es_numero(declarada["cota_agua_msnm"]) \
+                or not declarada["cota_agua_msnm"] >= z_fin:
+            raise invalido("'zona_inundada.cota_agua_msnm' tiene que ser un "
+                           f"numero no menor que el fondo del fin del canal "
+                           f"({z_fin:g})")
+        for campo in ("documento", "fecha", "metodo"):
+            v = declarada[campo]
+            if not isinstance(v, str) or not v.strip():
+                raise invalido(f"'zona_inundada.{campo}' tiene que ser texto "
+                               "y no puede ir vacio: la inundacion que el "
+                               "canal supone se sustenta")
+        zona = ZonaInundada(
+            tipo=declarada["tipo"],
+            cota_agua_msnm=float(declarada["cota_agua_msnm"]),
+            documento=declarada["documento"].strip(),
+            fecha=declarada["fecha"].strip(),
+            metodo=declarada["metodo"].strip())
     return CanalExcavado(
         extremo=extremo, longitud_m=L, ancho_fondo_m=b, talud_HV=z,
         cota_fondo_inicio_msnm=z_ini, cota_fondo_fin_msnm=z_fin,
         perfil_terreno=tuple(puntos), tipo_terreno=tipo,
         regimen_flujo=regimen, material_corte=material,
         revestimiento=revestimiento, cota_agua_fin_msnm=agua,
-        fuente=fuente.strip())
+        fuente=fuente.strip(), bordos=bordos, zona_inundada=zona)
 
 
 # ===========================================================================
@@ -561,95 +621,182 @@ def _verificar_borde_libre(canal: CanalExcavado, *, pre: str, donde: str,
                            origen_nivel: str = ""
                            ) -> Tuple[Verificacion, float]:
     """
-    --- aud2 m-04 --- Con `nivel_obra_msnm` (el canal de entrada: cota de
-    entrada + HW, el nivel que la obra embalsa) el tirante de cada punto del
-    perfil es el mayor de y_n y de ese nivel menos el fondo en el punto, y
-    el borde libre se mide sobre el.
+    *2: el canal contiene el agua, desde la obra hasta donde nace o entrega.
+    La altura que contiene es la del terreno sobre el fondo o, si el canal
+    lleva `bordos`, la del bordo donde queda mas alto.
 
-    *2: el terreno contiene y_n + borde libre. Se recorre el perfil DESDE LA
-    OBRA: el tramo encajonado es el que va de la boca hasta el primer punto
-    en que la profundidad del canal ya no alcanza y_n + BL; mas alla queda el
-    tramo de empalme con el terreno, donde el canal nace o muere en el
-    terreno natural. Cumple si el canal esta encajonado hasta ese empalme y
-    no vuelve a estarlo despues (el agua no sale y vuelve a entrar). Si no,
-    AVISO: el MC-HHD no fija borde libre de canal (verificado en sus 225
-    paginas) y la fuente del valor [C] admite menos en terreno plano.
+    DOS PREGUNTAS, y no pesan lo mismo (aud3 M-2, 2026-12-09):
+
+      * EL AGUA CABE: la altura no baja del tirante. NO CUMPLE si no cabe. No
+        es un borde libre corto: el tirante normal es el de un canal, y sin
+        paredes que lo contengan el agua sale al terreno y el nivel aguas
+        abajo con que se diseño la obra no existe. Hasta esa fecha salia
+        como aviso.
+      * EL BORDE LIBRE: la altura no baja del tirante mas el criterio [C]
+        'borde_libre_canal_excavado_m'. Si falta, AVISO: el MC-HHD no fija
+        borde libre de canal (verificado en sus 225 paginas) y la fuente del
+        valor admite menos en terreno plano si la profundidad basta.
+
+    DONDE SE MIRA. El canal de SALIDA lleva el agua hasta su fin: tiene que
+    caber en todo el perfil. El de ENTRADA nace en el terreno natural, que es
+    por donde el agua le entra: tiene que caber desde la boca hasta el primer
+    punto en que el terreno ya no alcanza, y no volver a encajonarse mas alla
+    (el agua no sale y vuelve a entrar).
+
+    LA ZONA INUNDADA (solo salida). Donde la cota de agua declarada --el
+    embalse de otra obra, un bajo que la crecida llena, con su documento--
+    queda sobre el nivel que el canal llevaria solo, el terreno ya esta bajo
+    el agua: ese punto esta AHOGADO y no tiene nada que contener. Sale como
+    AVISO con el documento, no como cumplimiento, y CS5 exige que el TW de la
+    obra no quede bajo esa cota. Un punto que el agua declarada no alcanza se
+    juzga igual que sin ella.
+
+    EL NIVEL QUE LA OBRA EMBALSA (aud2 m-04; solo entrada). Con
+    `nivel_obra_msnm` (cota de entrada + HW) el tirante de cada punto, para
+    el borde libre, es el mayor de y_n y de ese nivel menos el fondo. Que el
+    embalse pase del terreno no es que el canal no contenga su caudal: es el
+    remanso de la obra, que juzgan V4 y V5.
     """
     BL = ca.valor(CRITERIO_BORDE_LIBRE_CANAL)
-    orden = sorted(canal.profundidades(),
+    salida = canal.extremo == EXTREMO_CANAL_SALIDA
+    orden = sorted(canal.contencion(),
                    key=lambda p: canal.distancia_a_la_obra(p[0]))
+    terreno = dict(canal.profundidades())
+    zona = canal.zona_inundada
 
     def _tirante(s: float) -> float:
         if nivel_obra_msnm is None:
             return y_n
         return max(y_n, nivel_obra_msnm - canal.cota_fondo_en(s))
 
-    requeridos = [_tirante(s_) + BL for s_, _d in orden]
+    def _ahogado(s: float) -> bool:
+        return zona is not None and zona.cota_agua_msnm >= \
+            canal.cota_fondo_en(s) + y_n - TOL_UMBRAL_NORMATIVO
+
+    ahogados = [_ahogado(s) for s, _d in orden]
+    caben = [a or d >= y_n - TOL_UMBRAL_NORMATIVO
+             for (_s, d), a in zip(orden, ahogados)]
+    requeridos = [_tirante(s) + BL for s, _d in orden]
     requerido = requeridos[0]
     embalsada = nivel_obra_msnm is not None and _tirante(orden[0][0]) > y_n
-    encajonados = [d >= r - TOL_UMBRAL_NORMATIVO
-                   for (_s, d), r in zip(orden, requeridos)]
-    k = 0
-    while k < len(orden) and encajonados[k]:
-        k += 1
+    con_bl = [a or d >= r - TOL_UMBRAL_NORMATIVO
+              for (_s, d), r, a in zip(orden, requeridos, ahogados)]
+
+    def _tramo(marcas: List[bool]) -> Tuple[int, bool]:
+        """(puntos seguidos desde la obra, si vuelve despues)."""
+        n = 0
+        while n < len(marcas) and marcas[n]:
+            n += 1
+        return n, any(marcas[n:])
+
+    k, vuelve = _tramo(con_bl)
+    k_cabe, vuelve_cabe = _tramo(caben)
+    contiene = (all(caben) if salida else k_cabe > 0 and not vuelve_cabe)
+    con_borde_libre = (all(con_bl) if salida else k > 0 and not vuelve)
+    # Lo ahogado no lo contiene el terreno: es aviso, no cumplimiento.
+    cubre_la_zona = any(
+        a and not d >= y_n - TOL_UMBRAL_NORMATIVO
+        for (_s, d), a in zip(orden, ahogados))
     encajonada = (canal.distancia_a_la_obra(orden[k - 1][0]) if k > 0
                   else 0.0)
-    vuelve = any(encajonados[k:])
     d_obra = orden[0][1]
-    cumple_estricto = k > 0 and not vuelve
-    que_pide = ("el nivel que embalsa la obra mas el borde libre"
-                if embalsada else "el tirante normal mas el borde libre")
-    if k == 0:
-        texto = (f"en la boca el canal tiene {d_obra:.3f} m de profundidad y "
-                 f"{que_pide} pide "
-                 f"{requerido:.3f} m: el agua sale al terreno desde la obra")
-    elif vuelve:
-        texto = (f"el canal esta encajonado {encajonada:.2f} m desde la "
-                 "obra, sale al terreno y vuelve a encajonarse mas alla: "
-                 "revisar la traza o la profundidad")
+    quien = ("el terreno y los bordos" if canal.bordos is not None
+             else "el terreno")
+    if not contiene:
+        s_malo, d_malo = min(
+            ((s, d) for (s, d), c in zip(orden, caben) if not c),
+            key=lambda p: p[1])
+        en_la_boca = k_cabe == 0
+        texto = (
+            (f"en la boca el canal tiene {d_obra:.3f} m de profundidad y el "
+             f"tirante normal es {y_n:.3f} m: el agua sale al terreno desde "
+             "la obra" if en_la_boca else
+             f"el canal no contiene el tirante normal ({y_n:.3f} m): a "
+             f"{canal.distancia_a_la_obra(s_malo):.1f} m de la obra {quien} "
+             f"queda a {d_malo:.3f} m sobre el fondo")
+            + (" y el TW con que se diseño la obra no se sostiene" if salida
+               else "")
+            + ". Profundizar o ensanchar el canal, o darle bordos "
+            "(`bordos`)")
+    elif cubre_la_zona:
+        texto = (
+            f"el terreno no contiene el tirante normal ({y_n:.3f} m) donde "
+            f"el canal ya esta bajo el agua: {zona.tipo.replace('_', ' ')} "
+            f"a {zona.cota_agua_msnm:.3f} msnm ({zona.documento}, "
+            f"{zona.fecha}; {zona.metodo}). Ahi el canal no lleva flujo "
+            "propio que contener")
+    elif con_borde_libre:
+        texto = (f"{quien} contiene el tirante normal mas el borde libre"
+                 + (" en todo el canal" if salida else
+                    f" en {encajonada:.2f} m desde la obra; los "
+                    f"{canal.longitud_m - encajonada:.2f} m restantes son "
+                    "donde el canal nace en el terreno natural"))
+    elif k == 0:
+        que_pide = ("el nivel que embalsa la obra mas el borde libre"
+                    if embalsada else "el tirante normal mas el borde libre")
+        texto = (f"el agua cabe en el canal, pero en la boca hay "
+                 f"{d_obra:.3f} m de profundidad y {que_pide} pide "
+                 f"{requerido:.3f} m")
     else:
-        texto = (f"el canal contiene "
-                 + ("max(y_n, nivel embalsado) + BL" if nivel_obra_msnm
-                    is not None else "y_n + BL")
-                 + f" en {encajonada:.2f} m desde la "
-                 f"obra; los {canal.longitud_m - encajonada:.2f} m restantes "
-                 "son el empalme con el terreno natural")
-    if not cumple_estricto:
+        texto = (f"el agua cabe en el canal, y el borde libre se cumple solo "
+                 f"en {encajonada:.2f} m desde la obra")
+    if contiene and not con_borde_libre:
         texto += (". En terreno plano la fuente del borde libre admite menos "
                   "si la profundidad basta para evacuar el agua (WSDOT 5-5)")
-    margen = min(d - r for (_s, d), r in zip(orden[:max(k, 1)],
-                                             requeridos[:max(k, 1)]))
+    juzgados = orden if salida else orden[:max(k, 1)]
+    margen = min(d - r for (_s, d), r in zip(juzgados, requeridos))
+    if not contiene:
+        tipo = TipoDeVeredicto.NO_CUMPLE
+    elif con_borde_libre and not cubre_la_zona:
+        tipo = TipoDeVeredicto.CUMPLE
+    else:
+        tipo = TipoDeVeredicto.INDICADOR
+    sustitucion = [
+        _m("y_n", y_n, "m", "paso 7K.1"),
+        _m("BL", BL, "m", f"criterio '{CRITERIO_BORDE_LIBRE_CANAL}' [C]"),
+        _m("profundidad en la boca", terreno[orden[0][0]], "m",
+           "terreno - fondo en el extremo de la obra"),
+        _m("altura minima que contiene", min(d for _s, d in orden), "m",
+           f"la menor de {quien} sobre el fondo, en todo el canal"),
+        _m("tramo con borde libre", encajonada, "m",
+           "desde la boca de la obra")]
+    if canal.bordos is not None:
+        sustitucion.append(
+            _m("bordo", canal.bordos.altura_sobre_fondo_m, "m",
+               "coronacion de los bordos sobre el fondo, declarada"))
+    if zona is not None:
+        sustitucion.append(
+            _m("agua de la zona", zona.cota_agua_msnm, "msnm",
+               f"{zona.tipo.replace('_', ' ')}: {zona.documento}, "
+               f"{zona.fecha}; {zona.metodo}"))
+    if nivel_obra_msnm is not None:
+        sustitucion.append(
+            _m("nivel_obra", nivel_obra_msnm, "msnm",
+               origen_nivel or "nivel que la obra embalsa en su boca: cota "
+               "de entrada + HW"))
     return Verificacion(
-        cumple=True, numeral=NUMERAL_BORDE_LIBRE, valor_obtenido=d_obra,
-        valor_admisible=requerido, criterio_aplicado=CRITERIO_BORDE_LIBRE_CANAL,
-        codigo=f"{pre}2",
+        cumple=contiene, numeral=NUMERAL_BORDE_LIBRE, valor_obtenido=d_obra,
+        valor_admisible=requerido,
+        criterio_aplicado=CRITERIO_BORDE_LIBRE_CANAL, codigo=f"{pre}2",
         paso=paso(
             "F7K.BORDE_LIBRE",
             codigo=f"{pre}2",
-            que=f"Canal de {canal.extremo}: el terreno contiene el tirante "
-                "normal mas el borde libre",
-            formula=("terreno(s) - fondo(s) >= max(y_n, nivel_obra - "
-                     "fondo(s)) + BL" if nivel_obra_msnm is not None else
-                     "terreno(s) - fondo(s) >= y_n + BL")
-                    + ", desde la obra hasta el empalme con el terreno",
+            que=f"Canal de {canal.extremo}: el canal contiene el tirante "
+                "normal y el borde libre",
+            formula=("altura(s) >= y_n (exigencia) ;  altura(s) >= max(y_n, "
+                     "nivel_obra - fondo(s)) + BL (aviso) ;  altura(s) = "
+                     "max(terreno(s) - fondo(s), bordo)"
+                     if nivel_obra_msnm is not None else
+                     "altura(s) >= y_n (exigencia) ;  altura(s) >= y_n + BL "
+                     "(aviso) ;  altura(s) = max(terreno(s) - fondo(s), "
+                     "bordo)"),
             citas_textuales=("WSDOT_HM.5-5#BORDE_LIBRE",
                              "MC_HHD.4.1.1.4.1e#RANGO"),
-            sustitucion=(
-                _m("y_n", y_n, "m", "paso 7K.1"),
-                _m("BL", BL, "m", f"criterio '{CRITERIO_BORDE_LIBRE_CANAL}' "
-                   "[C]"),
-                _m("profundidad en la boca", d_obra, "m",
-                   "terreno - fondo en el extremo de la obra"),
-                _m("tramo encajonado", encajonada, "m",
-                   "desde la boca de la obra"))
-            + ((_m("nivel_obra", nivel_obra_msnm, "msnm",
-                   origen_nivel or "nivel que la obra embalsa en su boca: "
-                   "cota de entrada + HW"),)
-               if nivel_obra_msnm is not None else ()),
+            sustitucion=tuple(sustitucion),
             resultado=_m("max(y_n, nivel_obra - fondo) + BL"
                          if nivel_obra_msnm is not None else "y_n + BL",
-                         requerido, "m", "profundidad que pide "
-                         "el canal en la boca"),
+                         requerido, "m", "altura que pide el canal en la "
+                         "boca, con el borde libre"),
             umbral=Umbral(
                 descripcion="borde libre de una zanja de drenaje (0.5 ft "
                             "sobre el nivel de diseño)",
@@ -658,12 +805,13 @@ def _verificar_borde_libre(canal: CanalExcavado, *, pre: str, donde: str,
                 aplicacion=("[C]: el MC-HHD no fija borde libre de canal "
                             "(sus dos apartados son de la alcantarilla y "
                             "del baden); se toma el de la zanja al pie de "
-                            "la via de WSDOT. AVISO, no bloquea"),
+                            "la via de WSDOT. El borde libre AVISA; que el "
+                            "agua no quepa en el canal NO CUMPLE, porque es "
+                            "la condicion del tirante normal y del TW con "
+                            "que se diseño la obra"),
                 criterio_aplicado=CRITERIO_BORDE_LIBRE_CANAL),
-            veredicto=Veredicto(
-                tipo=(TipoDeVeredicto.CUMPLE if cumple_estricto
-                      else TipoDeVeredicto.INDICADOR),
-                margen=margen, unidad="m", explicacion=texto))), encajonada
+            veredicto=Veredicto(tipo=tipo, margen=margen, unidad="m",
+                                explicacion=texto))), encajonada
 
 
 def _verificar_talud(canal: CanalExcavado, *, pre: str, donde: str,
@@ -806,7 +954,7 @@ def _verificar_tw(canal: CanalExcavado, *, pre: str, y_n: float, y_c: float,
     nivel = z0 + max(y_n, y_c)
     via = ("z + y_n (canal subcritico)" if y_n >= y_c
            else "z + y_c (canal de pendiente fuerte: critico en el inicio)")
-    receptor = canal.cota_agua_fin_msnm
+    receptor = canal.nivel_del_receptor_msnm
     if receptor is not None and y_n >= y_c and receptor > nivel:
         nivel, via = receptor, ("nivel del receptor donde entrega el canal "
                                 "(la lamina de un canal subcritico baja en "

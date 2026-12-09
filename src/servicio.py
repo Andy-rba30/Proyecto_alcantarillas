@@ -708,6 +708,8 @@ FASE_ALIVIO = "Fase 10 - Espaciamiento de alivio (M10)"
 FASE_METRADOS = "Fase 11 - Metrados y compatibilidad rasante (M12)"
 ETAPA_METRADO_CONDUCTO = "metrado del conducto (EG-2013 503, 506 a 508)"
 ETAPA_METRADO_EXCAVACION = "metrado de la excavacion (EG-2013 501)"
+ETAPA_METRADO_EXCAVACION_ENROCADO = ("metrado de la excavacion del enrocado de "
+                                     "salida (EG-2013 501)")
 ETAPA_METRADO_CONCRETO = "metrado del concreto de los cabezales (EG-2013 503)"
 ETAPA_METRADO_ACERO = "metrado del acero de los cabezales (EG-2013 504)"
 ETAPA_METRADO_LOSA = "metrado de la losa de entrega (EG-2013 503)"
@@ -7326,11 +7328,20 @@ def _fase_11_metrados(informe: InformePunto) -> None:
         _rubro(M12.ETAPA_METRADO_CAJA, lambda: M12.renglones_caja_entrada(
             cabezal=c, seccion=seccion, celdas=celdas))
     _rubro(ETAPA_METRADO_LOSA, lambda: M12.renglones_losa_entrega(cabezal=c))
+    # --- aud3 M-1 y M-3 --- el enrocado se ajusta al canal de salida.
+    canal_salida = next((x for x in informe.canales
+                         if x.canal.extremo == MC.EXTREMO_CANAL_SALIDA), None)
     if informe.proteccion is not None:
         _rubro(ETAPA_METRADO_PROTECCION,
                lambda: M12.renglones_proteccion_salida(
                    proteccion=informe.proteccion, seccion=seccion,
-                   celdas=celdas))
+                   celdas=celdas, canal=canal_salida))
+        # --- aud3 m-2 --- y la excavacion que lo aloja.
+        _rubro(ETAPA_METRADO_EXCAVACION_ENROCADO,
+               lambda: M12.renglones_excavacion_enrocado(
+                   punto=informe.punto_de_calculo,
+                   proteccion=informe.proteccion, seccion=seccion,
+                   celdas=celdas, canal=canal_salida))
     # --- canales excavados --- el corte, el DME y el revestimiento de cada
     # canal declarado.
     for canal in informe.canales:

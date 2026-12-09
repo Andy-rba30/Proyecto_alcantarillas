@@ -7141,6 +7141,9 @@ DEPRESION_ENTRADA_USUAL_HEC14_M = 0.61              # m (2 ft)
 PARTIDA_ENCAUZAMIENTO_EG2013 = ("208.A", "Obras de encauzamiento de ríos y "
                                          "quebradas")
 PARTIDA_DME_EG2013 = ("209.A", "Depósito de Materiales Excedentes (DME)")
+# --- aud3 M-2 --- 205.14 (pag. impresa 195, PDF 203): «205.A Terraplenes»,
+# metro cubico; 208.05 remite a la Seccion 205 el relleno con lo excavado.
+PARTIDA_TERRAPLEN_EG2013 = ("205.A", "Terraplenes")
 PARTIDA_CUNETA_REVESTIDA_EG2013 = ("510.A", "Cunetas revestidas en concreto")
 # ---- [C] Losas de aproximacion y vigas de borde de la losa portante (M8b) ---
 # AASHTO LRFD 9a ed. (el Manual de Puentes transcribe 4.6.2.1.4b en su

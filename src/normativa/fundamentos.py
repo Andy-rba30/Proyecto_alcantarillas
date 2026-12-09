@@ -5466,16 +5466,19 @@ CANAL_VELOCIDAD = _fundamento(
 CANAL_BORDE_LIBRE = _fundamento(
     id="F7K.BORDE_LIBRE",
     fase=F7,
-    que_paso=("Canal excavado: el terreno contiene el tirante normal mas el "
-              "borde libre desde la boca hasta el empalme con el terreno"),
+    que_paso=("Canal excavado: el terreno, o los bordos, contienen el tirante "
+              "normal mas el borde libre"),
     por_que=(
-        "Un canal excavado contiene el agua con el terreno que lo rodea, y "
-        "la seccion se diseña con una holgura sobre el nivel de diseño. El "
-        "Manual no fija esa holgura para un canal (sus dos borde libre son "
-        "de la alcantarilla y del baden), de modo que se toma la de la zanja "
-        "al pie de la via de una fuente tecnica reconocida, que admite menos "
-        "en terreno plano si la profundidad basta para evacuar el agua. Por "
-        "eso la comprobacion avisa y no detiene."),
+        "Un canal excavado contiene el agua con el terreno que lo rodea o "
+        "con los bordos que se le dan, y la seccion se diseña con una "
+        "holgura sobre el nivel de diseño. Que el agua quepa no se negocia: "
+        "el tirante normal es el de un canal, y si sus paredes no llegan a "
+        "el, el agua sale al terreno y el nivel aguas abajo con que se "
+        "diseño la obra no existe; eso no cumple. La holgura, en cambio, el "
+        "Manual no la fija para un canal (sus dos borde libre son de la "
+        "alcantarilla y del baden): se toma la de la zanja al pie de la via "
+        "de una fuente tecnica reconocida, que admite menos en terreno plano "
+        "si la profundidad basta, y por eso solo se avisa."),
     verbo=Verbo.OBLIGA,
     citas=("WSDOT_HM.5-5#BORDE_LIBRE", "MC_HHD.4.1.1.4.1e#RANGO"),
     que_pasa_si_no_se_hace=(
