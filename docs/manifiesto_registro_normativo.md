@@ -259,7 +259,7 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.5.7.2.5#MINIMO` | 5.7.2.5 | «5.7.2.5—Minimum Transverse Reinforcement» | pág. impresa **5-62** · PDF 421 | exigencia | 2026-12-09 · ambos |
 | `AASHTO_LRFD_9.5.7.2.6#ESPACIAMIENTO` | 5.7.2.6 | «5.7.2.6—Maximum Spacing of Transverse Reinforcement» | pág. impresa **5-63** · PDF 422 | exigencia | 2026-12-09 · ambos |
 | `AASHTO_LRFD_9.5.7.2.8#DV` | 5.7.2.8 | «Shear Stress on Concrete» | pág. impresa **5-65** · PDF 424 | definicion | 2026-11-13 · texto |
-| `AASHTO_LRFD_9.5.7.3.2#CARA` | 5.7.3.2 | «5.7.3.2—Sections near Supports» | pág. impresa **5-66 a 5-67** · PDF 426 | exigencia | 2026-12-09 · texto |
+| `AASHTO_LRFD_9.5.7.3.2#CARA` | 5.7.3.2 | «5.7.3.2—Sections near Supports» | pág. impresa **5-67** · PDF 426 | exigencia | 2026-12-09 · texto |
 | `AASHTO_LRFD_9.5.7.3.3#VN` | 5.7.3.3 | «Nominal Shear Resistance» | pág. impresa **5-67** · PDF 426 | exigencia | 2026-11-13 · ambos |
 | `AASHTO_LRFD_9.5.7.3.4.1#SIMPLIFICADO` | 5.7.3.4.1 | «Simplified Procedure for Nonprestressed Sections» | pág. impresa **5-70** · PDF 429 | permiso | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.5.7.3.4.2#GENERAL` | 5.7.3.4.2 | «General Procedure» | pág. impresa **5-70** · PDF 429 | permiso | 2026-11-17 · ambos |
