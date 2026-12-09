@@ -744,7 +744,7 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
 # margen ni correccion numerica: la cantidad es la de la lectura.
 AVISO_PARTIDA_BAJO_AGUA = (
     "excavacion bajo agua: el reparto entre seco y bajo agua sale de "
-    "NF_profundidad_m, la lectura de campo del EMS, y no del freatico mas "
+    "NF_profundidad_m, la lectura de campo del punto, y no del freatico mas "
     "alto previsto; la partida definitiva la fija el Supervisor en obra, "
     "por las lineas «aprobadas por el Supervisor» (EG-2013 501.09) y donde "
     "«la presencia permanente de agua dificulte los trabajos de excavacion» "

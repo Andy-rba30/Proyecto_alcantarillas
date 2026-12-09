@@ -12,7 +12,7 @@ archivos.
 
 | Dato | Qué ejercita |
 |---|---|
-| `licuefaccion_ems` de PRUEBA con `resultado` = «licua», `enfoque` = «desempeno», su nivel, el estudio, el riesgo residual y `aceptado_por` | el riesgo aceptado por desempeño en su clase propia (ni «cumple» ni condición del cierre) y las filas sísmicas E1 a E3 como configuración NO licuada (AASHTO LRFD 10.5.4.2) |
+| `licuefaccion_ems` de PRUEBA con `resultado` = «licua», `enfoque` = «desempeno», su nivel, el estudio, el riesgo residual y `aceptado_por` (una aceptación con el rol «asesor») | el riesgo aceptado por desempeño en su clase propia (ni «cumple» ni condición del cierre) y las filas sísmicas E1 a E3 como configuración NO licuada (AASHTO LRFD 10.5.4.2) |
 | A-13 y A-14: la fila de A-10 de la séptima sin sus canales (tubo de Ø 0.90 m, Q = 1.167 m³/s declarado), con el fondo de entrada a 41.50 msnm y el freático a 0.30 m bajo el terreno (41.80 msnm), sobre la base exterior del tubo | la fila V7-L, la flotación del conducto vacío con la sobrepresión de poros del suelo lateral licuado, U<sub>d</sub> = r<sub>u</sub>·σ'<sub>v0</sub>·B<sub>c</sub> (`F0.FLOTACION_LICUADA`) |
 | A-13 sin `suelo_lateral_bajo_nf` | el r<sub>u</sub> del criterio `ru_suelo_lateral_licuado` [C] (= 1, el suelo natural licuado entero): V7-L no cumple, flota; la fila dice que deja de cumplir con r<sub>u</sub> > 0.64 |
 | A-14 con `suelo_lateral_bajo_nf` (relleno granular de PRUEBA, r<sub>u</sub> = 0) | el r<sub>u</sub> declarado por punto: V7-L cumple |

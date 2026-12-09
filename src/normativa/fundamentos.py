@@ -136,7 +136,11 @@ LICUEFACCION = _fundamento(
     citas=("AASHTO_LRFD_9.10.5.4.2",       # EXIGENCIA -> sostiene OBLIGA
            "E050.38.3",                    # EXIGENCIA
            # --- desempeño de la licuacion --- las dos configuraciones
-           "AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES"),   # RECOMENDACION
+           "AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES",   # RECOMENDACION
+           # --- auditoria Fable 09/12 (M-6) --- lo que la E.050 dice del
+           # suelo que licua y de los muros; solo se imprimen si licua.
+           "E050.38.6.1",                  # EXIGENCIA
+           "E050.6.2.1g"),                 # EXIGENCIA
     que_pasa_si_no_se_hace=(
         "El expediente se cerraria sobre la llanura licuable del Bajo Piura "
         "sin que nadie hubiera dicho si el suelo licua, que es el "
@@ -169,14 +173,19 @@ FLOTACION_LICUADA = _fundamento(
         "suelo lateral (1 si es el natural que licua, o la que el estudio "
         "asigna al relleno que lo reemplaza). Se imprime tambien el ru con el "
         "que dejaria de cumplir, para que se vea cuanto margen deja la medida "
-        "del proyecto."),
+        "del proyecto. No se combina con la crecida de V7: el sismo y la "
+        "crecida son dos acciones extremas que no se aplican a la vez, y el "
+        "freatico que acompaña al sismo es el medio, no el maximo."),
     verbo=Verbo.OBLIGA,
     citas=("AASHTO_LRFD_9.12.6.1#FLOTACION",          # EXIGENCIA -> OBLIGA
            "AASHTO_LRFD_9.C10.5.4.2#PRESION_DE_POROS",  # DEFINICION
            "E050.38.1#PRESION_DE_POROS",              # DEFINICION
            "MP.2.4.3.8.2",                            # EXIGENCIA (subpresion)
            "MP.2.4.5.3.1#MINIMO",                     # EXIGENCIA: minorar
-           "AASHTO_LRFD_9.12.6.1#GAMMA_EV_MAX"),      # la que apunta al reves
+           "AASHTO_LRFD_9.12.6.1#GAMMA_EV_MAX",       # la que apunta al reves
+           # --- auditoria Fable 09/12 (B-1, Codex 2) --- sin la crecida
+           "AASHTO_LRFD_9.C3.4.1#EVENTOS_SEPARADOS",  # RECOMENDACION
+           "AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO"),  # RECOMENDACION
     que_pasa_si_no_se_hace=(
         "El conducto que cruza bajo el freatico en suelo licuable se daria "
         "por estable con la flotacion hidrostatica, que es la de un suelo que "

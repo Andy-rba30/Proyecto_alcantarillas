@@ -102,6 +102,7 @@ from __future__ import annotations
 import csv
 import io
 import math
+from datetime import date
 from dataclasses import dataclass
 from pathlib import Path
 from statistics import NormalDist, fmean, median, stdev
@@ -5052,6 +5053,13 @@ def transitar_por_embalse(hidrograma: HidrogramaDeEntrada, *,
 # imprime, y el Tablero 3 (fila 3.2) lo lee para no decir que ese caudal no
 # depende de la serie. El programa NO rehace el calculo de las partes.
 CAMPOS_PROCEDENCIA_CAUDAL = ("componentes", "documento", "fecha")
+# --- auditoria Fable del 09/12/2026 (M-5) --- LA CONFIRMACION DEL OPERADOR del
+# canal o dren (ANA, la Junta de Usuarios): el documento en que consta que el
+# caudal y la seccion declarados son los suyos. Es lo que la fila 3.1 del
+# Tablero 3 de la hoja de ruta pide a esas dos entidades; medirlo en campo no
+# lo suple. Opcional: sin ella la fila sigue abierta.
+CAMPO_CONFIRMACION_OPERADOR = "confirmacion_operador"
+CAMPOS_CONFIRMACION_OPERADOR = ("entidad", "documento", "fecha")
 CAMPOS_COMPONENTE_CAUDAL = ("que", "caudal_m3s", "depende_de_la_lluvia",
                             "fuente")
 CAMPOS_COMPONENTE_DE_LA_LLUVIA = ("estacion", "anios")
@@ -5076,18 +5084,21 @@ def validar_procedencia_caudal(bruto: Any) -> dict:
             {"que": "...", "caudal_m3s": <real > 0>,
              "depende_de_la_lluvia": true, "fuente": "...",
              "estacion": "<nombre>", "anios": [<primero>, <ultimo>]}],
-         "documento": "...", "fecha": "..."}
+         "documento": "...", "fecha": "...",
+         "confirmacion_operador": {"entidad": "...", "documento": "...",
+                                   "fecha": "AAAA-MM-DD"}}   (opcional)
 
     Una parte que depende de la lluvia nombra la estacion y los años de la
     serie con que se calculo; una que no, no los lleva. Que las partes sumen
     el Q del punto se comprueba en la corrida
     (`exigir_procedencia_coherente`), donde se conoce el Q.
     """
-    if not isinstance(bruto, dict) or set(bruto) != set(
-            CAMPOS_PROCEDENCIA_CAUDAL):
+    if not isinstance(bruto, dict) or set(bruto) - {
+            CAMPO_CONFIRMACION_OPERADOR} != set(CAMPOS_PROCEDENCIA_CAUDAL):
         raise DatoInvalidoError(
             CLAVE_PROCEDENCIA_CAUDAL, valor=bruto,
-            motivo="es un objeto con " + ", ".join(CAMPOS_PROCEDENCIA_CAUDAL))
+            motivo="es un objeto con " + ", ".join(CAMPOS_PROCEDENCIA_CAUDAL)
+                   + f" y, si la hay, {CAMPO_CONFIRMACION_OPERADOR}")
     componentes = bruto["componentes"]
     if not isinstance(componentes, list) or not componentes:
         raise DatoInvalidoError(
@@ -5139,7 +5150,44 @@ def validar_procedencia_caudal(bruto: Any) -> dict:
         normales.append(normal)
     return {"componentes": tuple(normales),
             "documento": _texto_de_procedencia("documento", bruto["documento"]),
-            "fecha": _texto_de_procedencia("fecha", bruto["fecha"])}
+            "fecha": _texto_de_procedencia("fecha", bruto["fecha"]),
+            CAMPO_CONFIRMACION_OPERADOR: _confirmacion_del_operador(
+                bruto.get(CAMPO_CONFIRMACION_OPERADOR))}
+
+
+def _confirmacion_del_operador(bruto: Any) -> Optional[dict]:
+    """--- auditoria Fable 09/12 (M-5) --- `confirmacion_operador`, o None."""
+    if bruto is None:
+        return None
+    if not isinstance(bruto, dict) or set(bruto) != set(
+            CAMPOS_CONFIRMACION_OPERADOR):
+        raise DatoInvalidoError(
+            f"{CLAVE_PROCEDENCIA_CAUDAL}.{CAMPO_CONFIRMACION_OPERADOR}",
+            valor=bruto,
+            motivo="es un objeto con "
+                   + ", ".join(CAMPOS_CONFIRMACION_OPERADOR)
+                   + ": quien opera el canal, el documento en que confirma su "
+                     "caudal y su seccion, y cuando")
+    normal = {c: _texto_de_procedencia(f"{CAMPO_CONFIRMACION_OPERADOR}.{c}",
+                                       bruto[c])
+              for c in CAMPOS_CONFIRMACION_OPERADOR}
+    try:
+        date.fromisoformat(normal["fecha"])
+    except ValueError:
+        raise DatoInvalidoError(
+            f"{CLAVE_PROCEDENCIA_CAUDAL}.{CAMPO_CONFIRMACION_OPERADOR}.fecha",
+            valor=bruto["fecha"],
+            motivo="es una fecha ISO (AAAA-MM-DD)") from None
+    return normal
+
+
+def confirmada_por_el_operador(procedencia: Optional[dict]) -> bool:
+    """
+    --- auditoria Fable 09/12 (M-5) --- True si la procedencia declarada del
+    caudal trae la confirmacion del operador del canal.
+    """
+    return (procedencia is not None and
+            procedencia.get(CAMPO_CONFIRMACION_OPERADOR) is not None)
 
 
 def exigir_procedencia_coherente(procedencia: dict, Q_m3s: Optional[float],

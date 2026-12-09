@@ -166,6 +166,13 @@ N1MP = (FECHA_N1MP, POR_N1MP)
 FECHA_DES = "2026-12-08"
 POR_DES = "desempeno-licuacion · lectura directa de la pagina por la sesion"
 DES = (FECHA_DES, POR_DES)
+# --- auditoria Fable del 09/12/2026 --- Mismo regimen que DES: la propia
+# sesion abrio cada pagina por su capa de texto (E.050, pags. 13 y 53; AASHTO
+# LRFD 9a ed., pags. PDF 65 y 1481) y el literal se comprueba con
+# `extraccion.pdf.aparece_en_pagina`.
+FECHA_AUD3 = "2026-12-09"
+POR_AUD3 = "auditoria-fable-3 · lectura directa de la pagina por la sesion"
+AUD3 = (FECHA_AUD3, POR_AUD3)
 
 _TODAS = []
 
@@ -3520,6 +3527,33 @@ AASHTO_C3_4_1 = _cita(
           "issue is not resolved». Quien lo determina es el PROYECTO "
           "(«project-specific basis», Art. 3.4.1, pag. impresa 3-19), no «el "
           "propietario»."),
+)
+
+AASHTO_C3_4_1_EVENTOS_SEPARADOS = _cita(
+    id="AASHTO_LRFD_9.C3.4.1#EVENTOS_SEPARADOS",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C3.4.1",
+    titulo_numeral="3.4.1-Load Factors and Load Combinations",
+    pagina_impresa="3-11",
+    pagina_pdf=65,
+    pagina_pdf_titulo=63,
+    texto_literal=Verbatim(
+        texto=("The joint probability of these events is extremely low, "
+               "and, therefore, the events are specified to be applied "
+               "separately."),
+        pagina_pdf=65),
+    caracter=Caracter.RECOMENDACION,
+    sesion=AUD3,
+    nota=("Comentario de los dos estados de Evento Extremo (abre en la pag. "
+          "impresa 3-10: «The following applies to both Extreme Event I and "
+          "II»). El I es el sismo; el II incluye la crecida de verificacion "
+          "(«check flood»). Es lo que sostiene que V7-L, que es del sismo, "
+          "no se combine con el nivel de la crecida de V7. MATIZ: la carga "
+          "de agua (WA) SI entra en el Evento Extremo I con factor 1.0, y "
+          "V7-L la lleva (la subpresion bajo el freatico medido); lo que no "
+          "se suma es una SEGUNDA accion extrema. La crecida de diseño de la "
+          "alcantarilla no es literalmente la «check flood» de la fuente: la "
+          "lectura es por analogia."),
 )
 
 
@@ -7276,6 +7310,56 @@ E050_ART_38_1 = _cita(
           "Idriss. ESTE PROGRAMA NO EVALUA LA LICUACION: la cita existe para "
           "que la linea «no esta entre los grupos declarados deficientes» "
           "de un suelo SM, SP o ML no se lea como «apto» (H9)."),
+)
+
+# --- auditoria Fable del 09/12/2026 (M-6) --- Lo que la E.050 dice del suelo
+# que licua y de los muros, y que la memoria callaba. Las dos se imprimen en
+# la fila 0B.1 con la lectura que el proyecto les da (`ML.NOTA_E050`).
+E050_38_6_1 = _cita(
+    id="E050.38.6.1",
+    fuente_id="E050",
+    numeral="Art. 38, 38.6.1",
+    titulo_numeral="Cimentaciones en áreas de suelos licuables.",
+    pagina_impresa="53",
+    pagina_pdf=53,
+    texto_literal=Verbatim(
+        texto=("no está permitido cimentar directamente sobre suelos "
+               "licuables."),
+        pagina_pdf=53),
+    caracter=Caracter.EXIGENCIA,
+    sesion=AUD3,
+    nota=("El numeral abre: las cimentaciones construidas sobre suelos que "
+          "se licuan (PL>10%) «están sometidas a grandes asentamientos, "
+          "desplazamiento lateral y falla de la cimentación y de la "
+          "estructura. Por lo tanto,» y sigue el literal. El 38.6.2 manda "
+          "apoyar sobre suelo no licuable o de potencial bajo, y el 38.6.4 "
+          "deja al PR proponer la cimentacion o la mejora del terreno. El "
+          "programa NO comprueba este numeral: lo imprime en la fila 0B.1 "
+          "con la lectura declarada del proyecto (E.050 Art. 1: cimentacion "
+          "de edificaciones «y otras obras indicadas en esta Norma»)."),
+)
+
+E050_6_2_1_G = _cita(
+    id="E050.6.2.1g",
+    fuente_id="E050",
+    numeral="Art. 6, 6.2.1 g)",
+    titulo_numeral="Casos donde existe obligatoriedad de un EMS",
+    pagina_impresa="13",
+    pagina_pdf=13,
+    pagina_pdf_titulo=12,
+    texto_literal=Verbatim(
+        texto=("Muros de contención con alturas mayores a 2.00 m y cercos "
+               "perimétricos ubicados en terrenos que no tengan EMS."),
+        pagina_pdf=13),
+    caracter=Caracter.EXIGENCIA,
+    sesion=AUD3,
+    nota=("La lista de casos con EMS obligatorio abre en la pag. 12 "
+          "(«6.2.1 Los casos donde existe obligatoriedad de un EMS son los "
+          "siguientes»). Es una de las «otras obras indicadas en esta "
+          "Norma» del Art. 1, y por eso la lectura de que la E.050 solo "
+          "alcanza a las edificaciones no es entera: un cabezal de mas de "
+          "2.00 m es un muro de contencion. Lo que la fila 0B.1 dice de "
+          "esto es lo que el proyecto declara, no un cumplimiento."),
 )
 
 EG2013_508_02_A = _cita(
@@ -14000,6 +14084,30 @@ AASHTO_C11_5_6_SOBRECARGA = _cita(
           "for both vertical and horizontal load effects»; en Evento "
           "Extremo I ese factor es gamma_EQ. El mismo comentario fija que el "
           "factor de WA «is always 1.0»."),
+)
+
+AASHTO_C11_5_6_FREATICO = _cita(
+    id="AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C11.5.6",
+    titulo_numeral="Load Combinations and Load Factors",
+    pagina_impresa="11-12",
+    pagina_pdf=1481,
+    pagina_pdf_titulo=1480,
+    texto_literal=Verbatim(
+        texto=("Instead, it is more appropriate to use the time-averaged "
+               "mean groundwater elevation or a reasonable engineering "
+               "estimate of this elevation."),
+        pagina_pdf=1481),
+    caracter=Caracter.RECOMENDACION,
+    sesion=AUD3,
+    nota=("El numeral lo dice del empuje sismico de un muro: «the peak "
+          "seismic lateral pressures acting on the wall should not be based "
+          "on the maximum ground water elevation due to the low probability "
+          "that the design peak seismic acceleration would be combined with "
+          "the maximum ground water level». V7-L lo aplica por analogia a la "
+          "flotacion del conducto con el suelo lateral licuado: el freatico "
+          "medido, no el de la crecida."),
 )
 
 AASHTO_C11_5_6_FIGURAS = _cita(

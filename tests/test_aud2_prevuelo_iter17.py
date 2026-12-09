@@ -231,8 +231,11 @@ def test_3_la_cota_de_proyecto_se_rotula_de_proyecto_con_su_fuente():
 def test_3_sin_origen_declarado_rige_el_contrato_de_la_columna():
     sin = M5.cota_de_entrada(_punto_con_cota())
     assert sin.rotulo == "MEDIDA" and not sin.de_proyecto and sin.fuente == ""
-    assert "nivelacion del fondo del cauce en el cruce. Es un dato MEDIDO" \
-        in sin.procedencia
+    # --- auditoria Fable 09/12 (m-10) --- una columna llena no prueba que
+    # alguien nivelara: se dice que es el valor de la columna y que el origen
+    # no esta declarado.
+    assert "el punto no declara su origen" in sin.procedencia
+    assert "MEDIDO" not in sin.procedencia
     medida = M5.cota_de_entrada(_punto_con_cota(
         OrigenDeCotaDeEntrada(ORIGEN_COTA_MEDIDA, "libreta de nivelacion 3")))
     assert medida.rotulo == "MEDIDA"

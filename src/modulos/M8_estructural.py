@@ -539,6 +539,10 @@ NIVEL_V7_EN_LA_CLAVE = "en_la_clave"
 NIVEL_V7_NF_DEL_PUNTO = "nf_del_punto"
 NIVELES_AGUA_V7 = (NIVEL_V7_EN_LA_CLAVE, NIVEL_V7_NF_DEL_PUNTO)
 CRITERIO_MARGEN_NF_V7 = "margen_estacional_nf_v7_m"
+# Como empieza el aviso del portico con el agua en la lectura cruda del
+# freatico: `servicio` lo busca para contarlo como condicion del cierre
+# (auditoria Fable 09/12, M-8).
+AVISO_NIVEL_SIN_ASCENSO = "portico del marco: nivel sin ascenso estacional"
 # El MISMO dato de ensayo que el cabezal lee para su relleno bajo el agua
 # (`M9.CRITERIO_GAMMA_SATURADO`): el proyecto usa un solo relleno, y su peso
 # humedo ya es uno solo ('peso_especifico_relleno_kn_m3', que leen V7 y M9).
@@ -4618,7 +4622,7 @@ def _casos_de_carga(*, punto: PuntoCritico, material: Material,
     mags_sumergido: Tuple[Magnitud, ...] = ()
     if agua is not None and agua[2] is None:
         avisos_agua = (
-            f"portico del marco: nivel sin ascenso estacional -- el agua "
+            f"{AVISO_NIVEL_SIN_ASCENSO} -- el agua "
             f"exterior se toma en la lectura de NF_profundidad_m; "
             f"'{CRITERIO_MARGEN_NF_V7}' [A] no esta declarado (con el, el "
             "nivel sube como en V7)",)

@@ -11235,9 +11235,19 @@ sigue diferida.
   del suelo lateral declarado (`suelo_lateral_bajo_nf`) o el del natural licuado
   (`ru_suelo_lateral_licuado` [C] = 1, la lectura del proyecto sobre E.050 38.1 y AASHTO
   C10.5.4.2).
-- **Abierto:** sin la aceptación declarada la fila 0B.1 es condición del cierre
-  (`licuefaccion_ems.aceptado_por`). La lectura de E.050 38.6 y 6.2.1 g) para los
-  cabezales de más de 2,00 m la decide el asesor del proyecto, no el programa.
+- **Abierto:** sin la aceptación del **asesor** o de la **entidad** la fila 0B.1 es
+  condición del cierre (`licuefaccion_ems.aceptado_por`, una lista de aceptaciones con
+  quién, rol, documento y fecha). La del autor del diseño sola no la levanta (auditoría
+  Fable del 09/12/2026, B-1), y si el dato es de `globales` la condición es UNA del
+  proyecto. La lectura de E.050 38.6.1 y 6.2.1 g) para los cabezales de más de 2,00 m la
+  decide quien acepta el riesgo, no el programa: la fila 0B.1 imprime las dos citas
+  (`E050.38.6.1`, `E050.6.2.1g`) con la lectura que el proyecto declara (M-6).
+- **V7-L y la crecida:** no se combinan; el sismo y la crecida son dos acciones extremas
+  que AASHTO manda aplicar por separado (`AASHTO_LRFD_9.C3.4.1#EVENTOS_SEPARADOS`) y el
+  freático que acompaña al sismo es el medio (`AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO`,
+  por analogía). Con la base sobre el freático medido la fila sale «no aplica», con los
+  metros que la separan (m-6); con un `ru` adoptado sin ensayo, imprime la sensibilidad y
+  el `ru` con que dejaría de cumplir, y eso es una condición del cierre (m-5).
 - **Qué haría falta:** para calcular la configuración licuada en el programa, la
   resistencia residual del suelo por obra (SPT o CPT), el análisis de flujo y de
   desplazamiento de los extremos y un criterio [A] del desplazamiento tolerable.

@@ -2275,12 +2275,18 @@ def cota_de_entrada(punto: PuntoCritico) -> CotaDeEntrada:
                             "en este punto")
         return CotaDeEntrada(
             valor=medida, medida=True, fuente=fuente,
-            procedencia="columna cota_fondo_entrada del CSV (Sec. 1.2): "
-                        "nivelacion del fondo del cauce en el cruce"
-                        + (f" ({fuente})" if fuente else "")
-                        + ". Es un dato MEDIDO y no una regla, de modo que "
-                        f"el criterio '{CRITERIO_ORIGEN_COTA_ENTRADA}' no se "
-                        "aplica en este punto")
+            # --- auditoria Fable 09/12 (m-10) --- la columna llena no prueba
+            # que alguien nivelara: si el punto no declara el origen, la
+            # procedencia lo dice en vez de afirmar que es un dato medido.
+            procedencia="columna cota_fondo_entrada del CSV (Sec. 1.2), "
+                        + (f"declarada nivelacion del fondo del cauce ({fuente})"
+                           if fuente else
+                           "que el contrato reserva a la nivelacion del fondo "
+                           "del cauce; el punto no declara su origen "
+                           "(`origen_cota_fondo_entrada_del_punto`)")
+                        + ". Es el valor de la columna y no una regla, de "
+                        f"modo que el criterio '{CRITERIO_ORIGEN_COTA_ENTRADA}' "
+                        "no se aplica en este punto")
 
     origen = ca.valor(CRITERIO_ORIGEN_COTA_ENTRADA)
     if origen not in ORIGENES_COTA_ENTRADA:

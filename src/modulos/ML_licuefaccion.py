@@ -85,6 +85,7 @@ from __future__ import annotations
 import math
 import numbers
 from dataclasses import replace
+from datetime import date
 from typing import Any, Optional, Tuple
 
 from src import criterios_adoptados as ca
@@ -133,6 +134,12 @@ CAMPO_TR = "periodo_retorno_anios"
 #     aceptacion declarados la fila no es un cumplimiento ni una condicion
 #     abierta: es un RIESGO ACEPTADO POR DESEMPEÑO, y el titular lo cuenta
 #     aparte. Sin la aceptacion, vuelve a ser una condicion del cierre.
+# --- auditoria Fable del 09/12/2026 (B-1) --- LA ACEPTACION NO ES UN TEXTO
+# LIBRE. Hasta aqui bastaba con que `aceptado_por` no fuera nulo, y el dato
+# real decia «falta la conformidad del asesor» y salia como riesgo aceptado.
+# Hoy es una LISTA de aceptaciones con quien, rol, documento y fecha ISO, y
+# cuenta la de quien NO es el autor del diseño: un riesgo residual que solo
+# acepta quien lo propone no esta aceptado por nadie mas.
 CAMPO_ENFOQUE = "enfoque"
 ENFOQUE_MITIGACION = "mitigacion"
 ENFOQUE_DESEMPENO = "desempeno"
@@ -141,7 +148,14 @@ CAMPO_NIVEL_DESEMPENO = "nivel_desempeno"
 CAMPO_ESTUDIO_DESEMPENO = "estudio_desempeno"
 CAMPO_RIESGO_RESIDUAL = "riesgo_residual"
 CAMPO_ACEPTADO_POR = "aceptado_por"
-CAMPOS_ACEPTACION = ("quien", "fecha")
+CAMPO_ROL = "rol"
+CAMPOS_ACEPTACION = ("quien", CAMPO_ROL, "documento", "fecha")
+ROL_AUTOR = "autor"
+ROL_ASESOR = "asesor"
+ROL_ENTIDAD = "entidad"
+ROLES_DE_ACEPTACION = (ROL_AUTOR, ROL_ASESOR, ROL_ENTIDAD)
+# Las que levantan la condicion: cualquiera menos la del propio autor.
+ROLES_QUE_ACEPTAN = (ROL_ASESOR, ROL_ENTIDAD)
 CAMPOS_DE_DESEMPENO = (CAMPO_NIVEL_DESEMPENO, CAMPO_ESTUDIO_DESEMPENO,
                        CAMPO_RIESGO_RESIDUAL, CAMPO_ACEPTADO_POR)
 CAMPOS = (("resultado", CAMPO_MW, CAMPO_TR, CAMPO_MITIGACION, CAMPO_ENFOQUE)
@@ -191,7 +205,10 @@ def validar_licuefaccion_declarada(bruto: Any) -> dict:
          -- solo con "desempeno" (y "licua"):
          "nivel_desempeno": "...", "estudio_desempeno": "...",
          "riesgo_residual": "...",
-         "aceptado_por": {"quien": "...", "fecha": "..."} (opcional)}
+         "aceptado_por": [{"quien": "...",               (opcional)
+                           "rol": "autor" | "asesor" | "entidad",
+                           "documento": "...",
+                           "fecha": "AAAA-MM-DD"}, ...]}
 
     Con «desempeno», `mitigacion` lleva las medidas del diseño.
 
@@ -274,16 +291,46 @@ def _enfoque_declarado(bruto: dict, resultado: str) -> dict:
     if aceptacion is None:
         normal[CAMPO_ACEPTADO_POR] = None
         return normal
-    if not isinstance(aceptacion, dict) \
-            or set(aceptacion) != set(CAMPOS_ACEPTACION):
-        raise DatoInvalidoError(
-            f"{CLAVE_LICUEFACCION_EMS}.{CAMPO_ACEPTADO_POR}", valor=aceptacion,
-            motivo="es un objeto con " + " y ".join(CAMPOS_ACEPTACION)
-                   + ": quien acepta el riesgo residual y cuando")
-    normal[CAMPO_ACEPTADO_POR] = {
-        c: _texto(f"{CAMPO_ACEPTADO_POR}.{c}", aceptacion[c])
-        for c in CAMPOS_ACEPTACION}
+    normal[CAMPO_ACEPTADO_POR] = _aceptaciones(aceptacion)
     return normal
+
+
+def _aceptaciones(bruto: Any) -> Tuple[dict, ...]:
+    """
+    --- auditoria Fable 09/12 (B-1) --- La lista `aceptado_por`: cada
+    aceptacion con quien, su rol, el documento donde consta y la fecha ISO.
+    """
+    donde = f"{CLAVE_LICUEFACCION_EMS}.{CAMPO_ACEPTADO_POR}"
+    if not isinstance(bruto, (list, tuple)) or not bruto:
+        raise DatoInvalidoError(
+            donde, valor=bruto,
+            motivo="es una lista con una aceptacion por firmante, cada una "
+                   "con " + ", ".join(CAMPOS_ACEPTACION)
+                   + " (sin ninguna, el campo no se declara)")
+    normales = []
+    for k, a in enumerate(bruto):
+        if not isinstance(a, dict) or set(a) != set(CAMPOS_ACEPTACION):
+            raise DatoInvalidoError(
+                f"{donde}[{k}]", valor=a,
+                motivo="es un objeto con " + ", ".join(CAMPOS_ACEPTACION)
+                       + ": quien acepta el riesgo residual, en que calidad, "
+                         "en que documento consta y cuando")
+        normal = {c: _texto(f"{CAMPO_ACEPTADO_POR}[{k}].{c}", a[c])
+                  for c in CAMPOS_ACEPTACION}
+        if normal[CAMPO_ROL] not in ROLES_DE_ACEPTACION:
+            raise DatoInvalidoError(
+                f"{donde}[{k}].{CAMPO_ROL}", valor=a[CAMPO_ROL],
+                motivo="es " + ", ".join(ROLES_DE_ACEPTACION[:-1])
+                       + f" o {ROLES_DE_ACEPTACION[-1]}")
+        try:
+            date.fromisoformat(normal["fecha"])
+        except ValueError:
+            raise DatoInvalidoError(
+                f"{donde}[{k}].fecha", valor=a["fecha"],
+                motivo="es una fecha ISO (AAAA-MM-DD) del documento en que "
+                       "consta la aceptacion") from None
+        normales.append(normal)
+    return tuple(normales)
 
 
 def es_desempeno(declarada: Optional[dict]) -> bool:
@@ -297,14 +344,34 @@ def desempeno_aceptado(declarada: Optional[dict]) -> bool:
     True si el dato declara el diseño por desempeño CON el estudio y la
     aceptacion del riesgo residual: lo que lo hace riesgo aceptado y no
     condicion del cierre.
+
+    --- auditoria Fable 09/12 (B-1) --- La aceptacion es la de alguien
+    DISTINTO del autor (el asesor o la entidad, `ROLES_QUE_ACEPTAN`), con el
+    documento en que consta. La del autor sola es su propuesta, no una
+    aceptacion: queda como condicion del cierre.
     """
-    return (es_desempeno(declarada)
-            and declarada.get(CAMPO_ACEPTADO_POR) is not None)
+    return es_desempeno(declarada) and any(
+        a[CAMPO_ROL] in ROLES_QUE_ACEPTAN
+        for a in declarada.get(CAMPO_ACEPTADO_POR) or ())
 
 
-def _aceptacion_texto(declarada: dict) -> str:
-    a = declarada[CAMPO_ACEPTADO_POR]
-    return f"{a['quien']} ({a['fecha']})"
+def texto_de_las_aceptaciones(declarada: dict) -> str:
+    """Quien acepta el riesgo, con su rol, su documento y su fecha."""
+    return "; ".join(
+        f"{a['quien']} ({a[CAMPO_ROL]}; {a['documento']}, {a['fecha']})"
+        for a in declarada.get(CAMPO_ACEPTADO_POR) or ())
+
+
+def _estado_de_la_aceptacion(declarada: dict) -> str:
+    """Lo que hay y lo que falta, en una frase."""
+    if desempeno_aceptado(declarada):
+        return ("riesgo residual aceptado por "
+                + texto_de_las_aceptaciones(declarada))
+    if declarada.get(CAMPO_ACEPTADO_POR):
+        return ("riesgo residual aceptado SOLO por "
+                + texto_de_las_aceptaciones(declarada)
+                + ": falta la aceptacion del asesor o de la entidad")
+    return "SIN la aceptacion del riesgo residual declarada"
 
 
 # ===========================================================================
@@ -453,13 +520,13 @@ def _contrastar_declarada(id_punto: str, declarada: dict) -> Verificacion:
     if licua and not declarada[CAMPO_MITIGACION]:
         raise DatoFaltanteError(
             f"{CLAVE_LICUEFACCION_EMS}.{CAMPO_MITIGACION}",
-            detalle=(("el EMS declara que el suelo LICUA y el diseño por "
-                      "desempeño no declara sus medidas (el campo "
+            detalle=(("el expediente declara que el suelo LICUA y el diseño "
+                      "por desempeño no declara sus medidas (el campo "
                       f"'{CAMPO_MITIGACION}' las lleva): sin ellas no hay "
                       "desempeño que el estudio haya evaluado"
                       if es_desempeno(declarada) else
-                      "el EMS declara que el suelo LICUA y no declara la "
-                      "medida de mitigacion")
+                      "el expediente declara que el suelo LICUA y no declara "
+                      "la medida de mitigacion")
                      + "; AASHTO 10.5.4.2 manda evaluar la perdida de "
                      "resistencia, el asentamiento y el flujo o "
                      "desplazamiento lateral: el expediente no se cierra sin "
@@ -471,7 +538,8 @@ def _contrastar_declarada(id_punto: str, declarada: dict) -> Verificacion:
     if desempeno:
         avisos = (_aviso_de_desempeno(declarada, traza),)
     elif licua:
-        avisos = (f"licuefaccion: el EMS declara que el suelo LICUA ({traza}); "
+        avisos = ("licuefaccion: el expediente declara que el suelo LICUA "
+                  f"(documento: {traza}); "
                   f"mitigacion declarada: {declarada[CAMPO_MITIGACION]}. El "
                   "programa no la verifica: la Fase 0-bis queda CONDICIONADA "
                   "y las filas sismicas E1 a E3 de los cabezales, que usan "
@@ -486,25 +554,28 @@ def _contrastar_declarada(id_punto: str, declarada: dict) -> Verificacion:
     # aceptado si el estudio y la aceptacion estan declarados).
     if desempeno:
         explicacion = (
-            "resultado del EMS declarado y contrastado con la demanda y la "
+            "resultado declarado por el expediente "
+            f"({declarada['documento']}) y contrastado con la demanda y la "
             "magnitud adoptadas; licua, y el proyecto lo trata POR "
             f"DESEMPEÑO (nivel: {declarada[CAMPO_NIVEL_DESEMPENO]}), "
             "evaluado FUERA del programa en "
             f"{declarada[CAMPO_ESTUDIO_DESEMPENO]}: "
-            + (f"RIESGO ACEPTADO por {_aceptacion_texto(declarada)}, no un "
-               "cumplimiento" if desempeno_aceptado(declarada) else
-               "sin la aceptacion del riesgo residual declarada: "
-               "CONDICIONADO a ella"))
+            + ("RIESGO ACEPTADO por "
+               f"{texto_de_las_aceptaciones(declarada)}, no un cumplimiento"
+               if desempeno_aceptado(declarada) else
+               f"{_estado_de_la_aceptacion(declarada)}; CONDICIONADO a ella"))
     else:
-        explicacion = ("resultado del EMS declarado y contrastado con la "
+        explicacion = ("resultado declarado por el expediente "
+                       f"({declarada['documento']}) y contrastado con la "
                        "demanda y la magnitud adoptadas"
                        + ("; licua, con medida de mitigacion declarada y NO "
                           "verificada: CONDICIONADO a que la mitigacion "
                           "funcione" if licua else ""))
     p = paso(
         "F0.LICUEFACCION", codigo=CODIGO_LICUEFACCION,
-        que="Evaluacion de licuefaccion del punto: resultado declarado del EMS",
-        formula="Tr_EMS >= Tr adoptado ; M_w EMS >= M_w adoptada ; si licua, "
+        que="Evaluacion de licuefaccion del punto: resultado declarado",
+        formula="Tr declarado >= Tr adoptado ; M_w declarada >= M_w adoptada ; "
+                "si licua, "
                 "medida de mitigacion declarada",
         formula_cita_id=CITA_E050,
         citas_textuales=(CITA_AASHTO, CITA_E050),
@@ -512,11 +583,12 @@ def _contrastar_declarada(id_punto: str, declarada: dict) -> Verificacion:
             Magnitud("resultado", declarada["resultado"], "",
                      f"dato externo '{CLAVE_LICUEFACCION_EMS}': {traza}",
                      cifras=None),
-            Magnitud("Tr_EMS", Tr, "años", "periodo de retorno del a_max del "
-                     "EMS", cifras=None),
+            Magnitud("Tr_declarado", Tr, "años", "periodo de retorno del a_max "
+                     "de la evaluacion declarada", cifras=None),
             Magnitud("Tr", Tr_adoptado, "años", f"criterio '{CRITERIO_TR}' [A]",
                      cifras=None),
-            Magnitud("Mw_EMS", Mw, "", "magnitud con que evaluo el EMS",
+            Magnitud("Mw_declarada", Mw, "", "magnitud de la evaluacion "
+                     "declarada",
                      cifras=CIFRAS_FACTOR),
             Magnitud("Mw", Mw_adoptada, "", f"criterio '{CRITERIO_MW}' [A]",
                      cifras=CIFRAS_FACTOR)),
@@ -545,7 +617,13 @@ def _contrastar_declarada(id_punto: str, declarada: dict) -> Verificacion:
             + (NOTA_DESEMPENO if desempeno else
                "Una mitigacion declarada no se verifica: con «licua» la fila "
                "queda CONDICIONADA (indicador), y lo mismo las filas sismicas "
-               "E1 a E3 de los cabezales del punto.")))
+               "E1 a E3 de los cabezales del punto.")
+            + (" " + NOTA_E050 if licua else "")))
+    if licua:
+        # --- auditoria Fable 09/12 (M-6) --- lo que la E.050 dice del suelo
+        # que licua y de los muros, con la lectura que el proyecto declara.
+        p = replace(p, citas_textuales=p.citas_textuales + (
+            CITA_E050_CIMENTAR, CITA_E050_MUROS))
     if desempeno:
         p = replace(p, citas_textuales=p.citas_textuales + (
             CITA_DOS_CONFIGURACIONES,), sustitucion=p.sustitucion + (
@@ -559,10 +637,10 @@ def _contrastar_declarada(id_punto: str, declarada: dict) -> Verificacion:
                      "evaluacion de la configuracion licuada, fuera del "
                      "programa", cifras=None),
             Magnitud("aceptado_por",
-                     (_aceptacion_texto(declarada)
-                      if desempeno_aceptado(declarada) else "sin declarar"),
-                     "", "quien acepta el riesgo residual y cuando",
-                     cifras=None)))
+                     texto_de_las_aceptaciones(declarada) or "sin declarar",
+                     "", "quien acepta el riesgo residual, en que calidad, en "
+                     "que documento y cuando; solo cuenta la de quien no es "
+                     "el autor del diseño", cifras=None)))
     return Verificacion(
         cumple=True, numeral=NUMERAL_LICUEFACCION,
         valor_obtenido=declarada["resultado"],
@@ -570,6 +648,23 @@ def _contrastar_declarada(id_punto: str, declarada: dict) -> Verificacion:
         criterio_aplicado=CRITERIO_MW, codigo=CODIGO_LICUEFACCION, paso=p,
         avisos=avisos)
 
+
+# --- auditoria Fable del 09/12/2026 (M-6) --- Lo que la E.050 dice y la
+# memoria callaba, con la lectura del proyecto DECLARADA como lectura.
+CITA_E050_CIMENTAR = "E050.38.6.1"
+CITA_E050_MUROS = "E050.6.2.1g"
+NOTA_E050 = (
+    "LO QUE LA E.050 DICE DE CIMENTAR SOBRE ESTE SUELO: el 38.6.1 no permite "
+    "cimentar directamente sobre suelos licuables, y el 6.2.1 g) exige el "
+    "EMS para los muros de contencion de mas de 2.00 m, que un cabezal alto "
+    "puede ser. Lectura que el proyecto declara [N→], no un cumplimiento: "
+    "para la obra vial rigen el Manual de Puentes (2.4.3.11.1, que diseña "
+    "para baja probabilidad de colapso y admite daños) y AASHTO LRFD "
+    "10.5.4.2, que no prohibe el apoyo sino que obliga a evaluar los efectos "
+    "de la licuacion; la E.050 trata de edificaciones «y otras obras "
+    "indicadas en esta Norma» (Art. 1), de modo que su 38.6.1 no se descarta "
+    "para los muros: aplicarlo o no a los cabezales lo decide, por escrito, "
+    "quien acepta el riesgo residual.")
 
 # --- desempeño de la licuacion --- La cita de las dos configuraciones de
 # AASHTO 10.5.4.2: la NO licuada es la que calculan E1 a E3.
@@ -585,18 +680,16 @@ NOTA_DESEMPENO = (
     "licuada que el programa SI verifica es la flotacion del conducto con la "
     "sobrepresion de poros del suelo lateral (fila V7-L), donde la base "
     "exterior queda bajo el freatico medido. La fila no es un cumplimiento: "
-    "con la aceptacion declarada es un RIESGO ACEPTADO POR DESEMPEÑO, que el "
-    "titular cuenta aparte; sin ella, una condicion del cierre.")
+    "con la aceptacion del asesor o de la entidad declarada es un RIESGO "
+    "ACEPTADO POR DESEMPEÑO, que el titular cuenta aparte; sin ella --o solo "
+    "con la del autor del diseño-- es una condicion del cierre.")
 
 
 def _aviso_de_desempeno(declarada: dict, traza: str) -> str:
     """El aviso del punto con el diseño por desempeño declarado."""
-    aceptacion = (f"riesgo residual aceptado por {_aceptacion_texto(declarada)}"
-                  if desempeno_aceptado(declarada) else
-                  "SIN la aceptacion del riesgo residual declarada "
-                  f"('{CLAVE_LICUEFACCION_EMS}.{CAMPO_ACEPTADO_POR}')")
-    return (f"licuefaccion: el EMS declara que el suelo LICUA ({traza}); el "
-            "proyecto la trata POR DESEMPEÑO "
+    aceptacion = _estado_de_la_aceptacion(declarada)
+    return ("licuefaccion: el expediente declara que el suelo LICUA "
+            f"(documento: {traza}); el proyecto la trata POR DESEMPEÑO "
             f"(nivel: {declarada[CAMPO_NIVEL_DESEMPENO]}), evaluado fuera del "
             f"programa en {declarada[CAMPO_ESTUDIO_DESEMPENO]}; medidas: "
             f"{declarada[CAMPO_MITIGACION]}; {aceptacion}. No es un "
@@ -613,8 +706,8 @@ def condicion_de_licuefaccion(v: Optional[Verificacion],
                               declarada: Optional[dict] = None
                               ) -> Optional[str]:
     """
-    --- aud2 M-04 --- El texto de la condicion cuando el EMS declara que el
-    suelo del punto LICUA y la mitigacion declarada no se verifica (la fila
+    --- aud2 M-04 --- El texto de la condicion cuando el expediente declara
+    que el suelo del punto LICUA y la mitigacion declarada no se verifica (la fila
     0B.1 en estado INDICADOR); None en cualquier otro caso (no licua, no
     aplica, no evaluada).
 
@@ -627,25 +720,27 @@ def condicion_de_licuefaccion(v: Optional[Verificacion],
     --- desempeño de la licuacion --- `declarada` es el dato validado del
     punto. Con el enfoque por desempeño Y la aceptacion declarada no hay
     condicion: es un riesgo aceptado (`riesgo_aceptado_de_licuefaccion`).
-    Con el enfoque por desempeño sin la aceptacion, la condicion es esa.
+    Con el enfoque por desempeño sin la aceptacion --o solo con la del autor
+    (auditoria Fable 09/12, B-1)--, la condicion es esa.
     """
     if not _licua_y_condicionada(v) or desempeno_aceptado(declarada):
         return None
     if es_desempeno(declarada):
-        return ("el EMS declara que el suelo de fundacion LICUA y el diseño "
-                "por desempeño declarado (evaluado fuera del programa en "
-                f"{declarada[CAMPO_ESTUDIO_DESEMPENO]}) no tiene la aceptacion "
-                "del riesgo residual")
-    return ("el EMS declara que el suelo de fundacion LICUA y la mitigacion "
-            "declarada no se verifica (AASHTO LRFD 10.5.4.2: perdida de "
+        return ("el expediente declara que el suelo de fundacion LICUA y lo "
+                "trata por desempeño, evaluado fuera del programa en "
+                f"{declarada[CAMPO_ESTUDIO_DESEMPENO]}; "
+                f"{_estado_de_la_aceptacion(declarada)}")
+    return ("el expediente declara que el suelo de fundacion LICUA y la "
+            "mitigacion declarada no se verifica (AASHTO LRFD 10.5.4.2: perdida de "
             "resistencia, asentamiento y desplazamiento lateral)")
 
 
 def dato_de_la_condicion(declarada: Optional[dict]) -> str:
     """Lo que levanta la condicion de `condicion_de_licuefaccion`."""
     if es_desempeno(declarada):
-        return (f"'{CLAVE_LICUEFACCION_EMS}.{CAMPO_ACEPTADO_POR}': quien acepta "
-                "el riesgo residual del diseño por desempeño, y cuando")
+        return (f"'{CLAVE_LICUEFACCION_EMS}.{CAMPO_ACEPTADO_POR}' con el rol "
+                f"{' o '.join(ROLES_QUE_ACEPTAN)}: la aceptacion escrita del "
+                "riesgo residual por quien no es el autor del diseño")
     return (f"'{CLAVE_LICUEFACCION_EMS}' con el resultado del EMS sobre el "
             "terreno mitigado, o la verificacion de la mitigacion")
 
@@ -655,7 +750,7 @@ def riesgo_aceptado_de_licuefaccion(v: Optional[Verificacion],
                                     ) -> Optional[str]:
     """
     --- desempeño de la licuacion --- El texto del RIESGO ACEPTADO POR
-    DESEMPEÑO del punto: el EMS declara que el suelo licua (fila 0B.1 en
+    DESEMPEÑO del punto: el expediente declara que el suelo licua (fila 0B.1 en
     INDICADOR) y el dato declara el diseño por desempeño con su estudio y la
     aceptacion del riesgo residual. None en cualquier otro caso.
 
@@ -665,25 +760,48 @@ def riesgo_aceptado_de_licuefaccion(v: Optional[Verificacion],
     """
     if not _licua_y_condicionada(v) or not desempeno_aceptado(declarada):
         return None
-    return ("el EMS declara que el suelo de fundacion LICUA; diseño por "
-            f"desempeño (nivel: {declarada[CAMPO_NIVEL_DESEMPENO]}), evaluado "
-            f"fuera del programa en {declarada[CAMPO_ESTUDIO_DESEMPENO]}; "
-            "riesgo residual aceptado por "
-            f"{_aceptacion_texto(declarada)}")
+    return ("el expediente declara que el suelo de fundacion LICUA; diseño "
+            f"por desempeño (nivel: {declarada[CAMPO_NIVEL_DESEMPENO]}), "
+            f"evaluado fuera del programa en "
+            f"{declarada[CAMPO_ESTUDIO_DESEMPENO]}; "
+            f"{_estado_de_la_aceptacion(declarada)}")
+
+
+# La marca corta de una fila que solo vale para la configuracion no licuada:
+# la que la CLI y el JSON ponen al lado del veredicto (auditoria Fable 09/12,
+# M-7), y con la que empieza el rotulo largo de la explicacion.
+MARCA_CONFIGURACION_NO_LICUADA = "configuracion NO licuada"
 
 
 def texto_configuracion_no_licuada(declarada: dict) -> str:
     """
     --- desempeño de la licuacion --- Lo que las filas sismicas E1 a E3 de
-    un cabezal dicen con el diseño por desempeño aceptado: valen para la
-    configuracion NO licuada de AASHTO 10.5.4.2; la licuada esta en el
-    estudio.
+    un muro (el cabezal y sus aleros) dicen con el diseño por desempeño:
+    valen para la configuracion NO licuada de AASHTO 10.5.4.2; la licuada
+    esta en el estudio. Dice tambien quien acepta el riesgo o lo que falta.
     """
-    return ("configuracion NO licuada de AASHTO LRFD 10.5.4.2 (suelo de "
-            "fundacion sin degradar); la licuada la evalua "
-            f"{declarada[CAMPO_ESTUDIO_DESEMPENO]}, fuera del programa, y su "
-            "riesgo residual esta aceptado por "
-            f"{_aceptacion_texto(declarada)}")
+    return (f"{MARCA_CONFIGURACION_NO_LICUADA} de AASHTO LRFD 10.5.4.2 (suelo "
+            "de fundacion sin degradar); la licuada la evalua "
+            f"{declarada[CAMPO_ESTUDIO_DESEMPENO]}, fuera del programa; "
+            f"{_estado_de_la_aceptacion(declarada)}")
+
+
+def marca_de_las_filas_sismicas(v: Optional[Verificacion],
+                                declarada: Optional[dict]
+                                ) -> Optional[Tuple[str, bool]]:
+    """
+    --- auditoria Fable 09/12 (M-7) --- Con que se marcan las filas sismicas
+    E1 a E3 de los muros del punto (cabezales Y aleros) cuando su suelo
+    licua: (texto, es_configuracion_no_licuada), los dos argumentos de
+    `M9.condicionar_por_licuefaccion`. Por desempeño, la configuracion no
+    licuada, este o no aceptado el riesgo; con una mitigacion que nadie
+    verifica, la condicion. None si el suelo no licua.
+    """
+    if not _licua_y_condicionada(v):
+        return None
+    if es_desempeno(declarada):
+        return texto_configuracion_no_licuada(declarada), True
+    return condicion_de_licuefaccion(v, declarada), False
 
 
 # ===========================================================================
@@ -703,11 +821,34 @@ def texto_configuracion_no_licuada(declarada: dict) -> str:
 CLAVE_SUELO_LATERAL = "suelo_lateral_bajo_nf"
 CAMPO_RU = "ru"
 CAMPOS_SUELO_LATERAL = ("descripcion", CAMPO_RU) + CAMPOS_DE_TRAZA
+# --- auditoria Fable del 09/12/2026 (m-5) --- DE DONDE SALE EL ru. Un ru
+# menor que 1 rebaja la sobrepresion que empuja el conducto; si no lo respalda
+# un ensayo ciclico es una adopcion, y la fila que cumple gracias a ella lo
+# dice y deja una condicion. Opcional: sin el campo se lee «adoptado», el lado
+# que no calla.
+CAMPO_ORIGEN_RU = "origen_ru"
+ORIGEN_RU_ENSAYO = "ensayo"
+ORIGEN_RU_ADOPTADO = "adoptado"
+ORIGENES_RU = (ORIGEN_RU_ENSAYO, ORIGEN_RU_ADOPTADO)
+# Los ru con que el paso imprime la sensibilidad de la fila.
+RU_DE_LA_SENSIBILIDAD = (0.0, 0.25, 0.5, 0.75, 1.0)   # literal-ok: escalones de un barrido impreso, no un umbral
+SIMBOLO_RU_LIMITE = "ru_limite"
 CRITERIO_RU_LICUADO = "ru_suelo_lateral_licuado"
 CODIGO_FLOTACION_LICUADA = "V7-L"
 CITA_FLOTACION = "AASHTO_LRFD_9.12.6.1#FLOTACION"
 CITA_PRESION_DE_POROS = "AASHTO_LRFD_9.C10.5.4.2#PRESION_DE_POROS"
 CITA_E050_PRESION_DE_POROS = "E050.38.1#PRESION_DE_POROS"
+# --- auditoria Fable del 09/12/2026 (B-1, Codex 2) --- V7-L no se combina
+# con la crecida.
+CITA_EVENTOS_SEPARADOS = "AASHTO_LRFD_9.C3.4.1#EVENTOS_SEPARADOS"
+CITA_FREATICO_SISMICO = "AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO"
+NOTA_SIN_LA_CRECIDA = (
+    "NO SE COMBINA CON LA CRECIDA: el sismo y la crecida son dos acciones "
+    "extremas independientes, y AASHTO LRFD manda aplicarlas por separado "
+    "porque su probabilidad conjunta es muy baja (C3.4.1); el freatico que "
+    "acompaña al sismo es el medio o una estimacion razonable, no el maximo "
+    "(C11.5.6, que lo dice del empuje sismico de los muros; aqui, por "
+    "analogia [N→]). El nivel de la crecida lo verifica V7.")
 NUMERAL_FLOTACION_LICUADA = ReferenciaNormativa(
     seccion_hoja_ruta="Fase 0-bis",
     numeral_norma="AASHTO LRFD 9a ed., 12.6.1, pag. impresa 12-14, y "
@@ -726,17 +867,26 @@ def validar_suelo_lateral(bruto: Any) -> dict:
     relleno granular compactado que el proyecto especifica):
 
         {"descripcion": "...", "ru": <real en [0, 1]>,
-         "documento": "...", "fecha": "...", "metodo": "..."}
+         "documento": "...", "fecha": "...", "metodo": "...",
+         "origen_ru": "ensayo" | "adoptado"}          (opcional)
 
     `ru` es la razon de sobrepresion de poros que el estudio le asigna con el
     sismo de evaluacion: 0 si no genera sobrepresion, 1 si licua entero. Es
     dato del estudio, con su traza; V7-L imprime al lado el ru con que
-    dejaria de cumplir.
+    dejaria de cumplir. `origen_ru` dice si lo da un ensayo ciclico o se
+    adopta; sin el campo, adoptado.
     """
-    if not isinstance(bruto, dict) or set(bruto) != set(CAMPOS_SUELO_LATERAL):
+    if not isinstance(bruto, dict) or \
+            set(bruto) - {CAMPO_ORIGEN_RU} != set(CAMPOS_SUELO_LATERAL):
         raise DatoInvalidoError(
             CLAVE_SUELO_LATERAL, valor=bruto,
-            motivo="es un objeto con " + ", ".join(CAMPOS_SUELO_LATERAL))
+            motivo="es un objeto con " + ", ".join(CAMPOS_SUELO_LATERAL)
+                   + f" y, si se quiere, {CAMPO_ORIGEN_RU}")
+    origen_ru = bruto.get(CAMPO_ORIGEN_RU, ORIGEN_RU_ADOPTADO)
+    if origen_ru not in ORIGENES_RU:
+        raise DatoInvalidoError(
+            f"{CLAVE_SUELO_LATERAL}.{CAMPO_ORIGEN_RU}", valor=origen_ru,
+            motivo="es " + " o ".join(ORIGENES_RU))
     ru = bruto[CAMPO_RU]
     if isinstance(ru, bool) or not isinstance(ru, numbers.Real) \
             or not math.isfinite(ru) or ru < 0 or ru > RU_MAX_FISICO:
@@ -744,7 +894,7 @@ def validar_suelo_lateral(bruto: Any) -> dict:
             f"{CLAVE_SUELO_LATERAL}.{CAMPO_RU}", valor=ru,
             motivo="la razon de sobrepresion de poros es un real entre 0 y "
                    f"{RU_MAX_FISICO:g}")
-    normal = {CAMPO_RU: float(ru)}
+    normal = {CAMPO_RU: float(ru), CAMPO_ORIGEN_RU: origen_ru}
     for campo in ("descripcion",) + CAMPOS_DE_TRAZA:
         normal[campo] = _texto(campo, bruto[campo])
     return normal
@@ -753,7 +903,7 @@ def validar_suelo_lateral(bruto: Any) -> dict:
 def flotacion_con_suelo_lateral_licuado(*, punto: Any, material: Any,
                                         seccion: Any,
                                         suelo_lateral: Optional[dict]
-                                        ) -> Optional[Verificacion]:
+                                        ) -> Verificacion:
     """
     Fila V7-L: el conducto VACIO no flota con la sobrepresion de poros del
     suelo lateral licuado. Mismo equilibrio de factores de carga que V7
@@ -777,15 +927,22 @@ def flotacion_con_suelo_lateral_licuado(*, punto: Any, material: Any,
     del estudio), o, si no declara ninguno, el del suelo natural que el EMS
     declara licuable: 'ru_suelo_lateral_licuado' [C].
 
-    Devuelve None si la base exterior queda sobre el freatico medido (no hay
-    suelo licuable a los lados que empuje la base): la fila no se emite. Se
-    detiene con `DatoFaltanteError` si el punto no trae NF_profundidad_m.
+    NO SE COMBINA CON LA CRECIDA. El sismo y la crecida son dos acciones
+    extremas que AASHTO manda aplicar por separado (C3.4.1), y el freatico
+    que acompaña al sismo es el medio y no el maximo (C11.5.6, que lo dice
+    del empuje sismico de los muros; aqui, por analogia).
+
+    Con la base exterior SOBRE el freatico medido no hay suelo licuado a los
+    lados que empuje la base: la fila sale NO APLICA, con los metros que la
+    separan (auditoria Fable 09/12, m-6: antes no salia y la memoria callaba
+    que se hubiera mirado). Se detiene con `DatoFaltanteError` si el punto no
+    trae NF_profundidad_m.
     """
     nf = punto.NF_profundidad_m
     if nf is None:
         raise DatoFaltanteError(
             "NF_profundidad_m", id_punto=punto.id,
-            detalle=("el EMS declara que el suelo licua y la fila V7-L "
+            detalle=("el expediente declara que el suelo licua y la fila V7-L "
                      "necesita el freatico medido del punto para saber si la "
                      "base del conducto queda bajo el (AASHTO 12.6.1)"))
     t = espesor_pared(material, seccion.altura)
@@ -795,7 +952,8 @@ def flotacion_con_suelo_lateral_licuado(*, punto: Any, material: Any,
     fondo_ext = clave_ext - canto
     h_agua = cota_nivel - fondo_ext
     if not h_agua > TOL_UMBRAL_NORMATIVO:
-        return None
+        return _v7l_no_aplica(cota_nivel=cota_nivel, fondo_ext=fondo_ext,
+                              nf=nf)
     altura_relleno = max(0.0, altura_relleno_sobre_clave(
         punto=punto, material=material, seccion=seccion))
     U = empuje_flotacion_bajo_el_nivel_kn_m(seccion=seccion, espesor=t,
@@ -815,7 +973,7 @@ def flotacion_con_suelo_lateral_licuado(*, punto: Any, material: Any,
     if suelo_lateral is None:
         ru = ca.valor(CRITERIO_RU_LICUADO)
         procedencia_ru = (f"criterio '{CRITERIO_RU_LICUADO}' [C]: el suelo "
-                          "lateral es el natural, que el EMS declara "
+                          "lateral es el natural, que el expediente declara "
                           "licuable; licuado entero, la sobrepresion iguala al "
                           "esfuerzo efectivo inicial (E.050 38.1)")
     else:
@@ -824,7 +982,11 @@ def flotacion_con_suelo_lateral_licuado(*, punto: Any, material: Any,
                           f"{suelo_lateral['descripcion']} "
                           f"({suelo_lateral['documento']}, "
                           f"{suelo_lateral['fecha']}; "
-                          f"{suelo_lateral['metodo']})")
+                          f"{suelo_lateral['metodo']}), "
+                          + ("de un ensayo ciclico"
+                             if suelo_lateral[CAMPO_ORIGEN_RU]
+                             == ORIGEN_RU_ENSAYO else
+                             "ADOPTADO, sin ensayo ciclico"))
     Ud = ru * sigma_v0 * Bc
     estabilizante = g.gamma_DC * DC + g.gamma_EV * EV
     desestabilizante = g.gamma_WA * (U + Ud)
@@ -835,6 +997,13 @@ def flotacion_con_suelo_lateral_licuado(*, punto: Any, material: Any,
     texto_limite = ("" if ru_limite is None else
                     f"; con estas cargas deja de cumplir con ru > "
                     f"{ru_limite:.2f}")
+    # --- auditoria Fable 09/12 (m-5) --- la sensibilidad al ru, impresa.
+    holguras = [(x, estabilizante - g.gamma_WA * U - x * empuje_por_ru)
+                for x in RU_DE_LA_SENSIBILIDAD]
+    sensibilidad = "; ".join(
+        f"ru = {x:.2f}, "
+        + ("cumple" if h >= -TOL_UMBRAL_NORMATIVO else "NO cumple")
+        + f" ({h:+.1f} kN/m)" for x, h in holguras)
     p = paso(
         "F0.FLOTACION_LICUADA", codigo=CODIGO_FLOTACION_LICUADA,
         que=("Flotacion del conducto vacio con la sobrepresion de poros del "
@@ -843,7 +1012,8 @@ def flotacion_con_suelo_lateral_licuado(*, punto: Any, material: Any,
                  "Ud = ru*sigma'_v0*Bc"),
         formula_cita_id=CITA_FLOTACION,
         citas_textuales=(CITA_FLOTACION, CITA_PRESION_DE_POROS,
-                         CITA_E050_PRESION_DE_POROS),
+                         CITA_E050_PRESION_DE_POROS,
+                         CITA_EVENTOS_SEPARADOS, CITA_FREATICO_SISMICO),
         sustitucion=(
             Magnitud("cota_freatico", cota_nivel, "msnm",
                      "cota_terreno - NF_profundidad_m: el freatico MEDIDO del "
@@ -872,7 +1042,12 @@ def flotacion_con_suelo_lateral_licuado(*, punto: Any, material: Any,
                      cifras=CIFRAS_FACTOR),
             Magnitud("gamma_WA", g.gamma_WA, "", "el de V7, aplicado tambien "
                      "a Ud: la sobrepresion es presion de agua",
-                     cifras=CIFRAS_FACTOR)),
+                     cifras=CIFRAS_FACTOR),
+            *(() if ru_limite is None else (
+                Magnitud(SIMBOLO_RU_LIMITE, ru_limite, "",
+                         "el ru con que la fila deja de cumplir: "
+                         "(gamma_DC*DC + gamma_EV*EV - gamma_WA*U)/"
+                         "(gamma_WA*sigma'_v0*Bc)", cifras=CIFRAS_FACTOR),))),
         resultado=Magnitud("accion estabilizante", estabilizante, "kN/m",
                            "gamma_DC*DC + gamma_EV*EV", cifras=CIFRAS_MAGNITUD),
         umbral=Umbral(
@@ -901,10 +1076,12 @@ def flotacion_con_suelo_lateral_licuado(*, punto: Any, material: Any,
         nota_del_proyecto=(
             "La flotacion de V7 es hidrostatica y no ve la licuacion. Esta "
             "fila es la parte de la configuracion licuada que el programa "
-            "verifica: se emite solo donde la base exterior queda bajo el "
+            "verifica: se calcula solo donde la base exterior queda bajo el "
             "freatico medido; donde queda sobre el, el suelo que licua esta "
-            "debajo y no a los lados, y no hay sobrepresion que empuje la "
-            "base. El esfuerzo efectivo se calcula con los pesos "
+            "debajo y no a los lados, no hay sobrepresion que empuje la base "
+            "y la fila sale «no aplica». " + NOTA_SIN_LA_CRECIDA
+            + " Sensibilidad al ru, que es lo que decide la fila: "
+            + sensibilidad + ". El esfuerzo efectivo se calcula con los pesos "
             "especificos del relleno, que son los del suelo lateral cuando "
             "el proyecto lo reemplaza y una aproximacion del natural cuando "
             "no."))
@@ -914,6 +1091,73 @@ def flotacion_con_suelo_lateral_licuado(*, punto: Any, material: Any,
         criterio_aplicado=(CRITERIO_RU_LICUADO if suelo_lateral is None
                            else None),
         codigo=CODIGO_FLOTACION_LICUADA, paso=p)
+
+
+def _v7l_no_aplica(*, cota_nivel: float, fondo_ext: float,
+                   nf: float) -> Verificacion:
+    """
+    --- auditoria Fable 09/12 (m-6) --- V7-L con la base exterior sobre el
+    freatico medido: NO APLICA, con los metros que la separan y lo que ese
+    margen no incluye.
+    """
+    sobre = fondo_ext - cota_nivel
+    motivo = (f"base exterior {sobre:.2f} m sobre el nivel freatico medido "
+              f"(NF a {nf:.2f} m del terreno, cota {cota_nivel:.2f} msnm): no "
+              "hay suelo licuado a los lados que empuje la base. El ascenso "
+              "estacional del freatico no esta medido y ese margen no lo "
+              "incluye")
+    p = paso(
+        "F0.FLOTACION_LICUADA", codigo=CODIGO_FLOTACION_LICUADA,
+        que=("Flotacion del conducto vacio con la sobrepresion de poros del "
+             "suelo lateral licuado (configuracion licuada)"),
+        formula="exigible si cota_base_exterior < cota_freatico",
+        formula_cita_id=CITA_FLOTACION,
+        citas_textuales=(CITA_FLOTACION, CITA_FREATICO_SISMICO),
+        sustitucion=(
+            Magnitud("cota_base_exterior", fondo_ext, "msnm",
+                     "fondo exterior del conducto", cifras=CIFRAS_MAGNITUD),
+            Magnitud("cota_freatico", cota_nivel, "msnm",
+                     "cota_terreno - NF_profundidad_m: el freatico MEDIDO del "
+                     "punto", cifras=CIFRAS_MAGNITUD)),
+        resultado=Magnitud("base sobre el freatico", sobre, "m",
+                           "cota_base_exterior - cota_freatico",
+                           cifras=CIFRAS_MAGNITUD),
+        veredicto=Veredicto(tipo=TipoDeVeredicto.SIN_VEREDICTO,
+                            explicacion=motivo),
+        nota_del_proyecto=NOTA_SIN_LA_CRECIDA)
+    return Verificacion(
+        cumple=True, numeral=NUMERAL_FLOTACION_LICUADA,
+        valor_obtenido=None, valor_admisible=None, criterio_aplicado=None,
+        codigo=CODIGO_FLOTACION_LICUADA, paso=p,
+        estado=EstadoDeVerificacion.NO_APLICA, motivo_no_aplica=motivo)
+
+
+def condicion_del_ru_adoptado(v: Optional[Verificacion],
+                              suelo_lateral: Optional[dict]
+                              ) -> Optional[Tuple[str, str]]:
+    """
+    --- auditoria Fable 09/12 (m-5) --- (que, dato) de la condicion del
+    cierre cuando V7-L CUMPLE con el ru de un suelo lateral ADOPTADO, sin
+    ensayo, y dejaria de cumplir con un ru fisicamente posible. None si no:
+    V7-L no se calculo, no cumple (ya es un incumplimiento), el suelo es el
+    natural licuado entero, el ru sale de un ensayo, o la fila cumple con
+    cualquier ru hasta 1.
+    """
+    if (v is None or v.estado is not EstadoDeVerificacion.CUMPLE
+            or suelo_lateral is None
+            or suelo_lateral[CAMPO_ORIGEN_RU] != ORIGEN_RU_ADOPTADO):
+        return None
+    limite = next((m.valor for m in v.paso.sustitucion
+                   if m.simbolo == SIMBOLO_RU_LIMITE), None)
+    if limite is None or limite >= RU_MAX_FISICO - TOL_UMBRAL_NORMATIVO:
+        return None
+    return (f"flotacion con el suelo lateral licuado (V7-L): cumple con el "
+            f"ru = {suelo_lateral[CAMPO_RU]:.2f} ADOPTADO para el suelo "
+            f"lateral declarado ({suelo_lateral['documento']}), y dejaria de "
+            f"cumplir con ru > {limite:.2f}; ningun ensayo lo respalda",
+            f"el ensayo ciclico que confirme ru <= {limite:.2f}, en "
+            f"'{CLAVE_SUELO_LATERAL}' con '{CAMPO_ORIGEN_RU}' = "
+            f"«{ORIGEN_RU_ENSAYO}»")
 
 
 # ===========================================================================
