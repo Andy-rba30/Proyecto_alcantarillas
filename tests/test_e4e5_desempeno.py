@@ -30,8 +30,10 @@ from src import servicio
 from src.modelos import CondicionAnalisis, DatoInvalidoError, \
     EstadoDeVerificacion
 from src.modulos import M9_cabezal as M9
-from src.modulos.M9_cabezal import newmark as NW
+from tests.apoyo.aproximacion import REL_TRANSPORTE
 from tests.apoyo.criterios import declarados
+
+ABS_A_MANO_M = 2e-4     # la cuenta a mano del desplazamiento, en metros
 
 FIRMA = {"quien": "el asesor", "rol": "asesor", "documento": "acta",
          "fecha": "2026-12-09"}
@@ -58,8 +60,8 @@ def test_newmark_a_mano():
             + 1.59·log(46.17) = -1.51 + 0.24750 - 0.88291 + 0.21409
             + 2.64626 = 0.71494; d = 5.187 in = 0.13176 m."""
     d = M9.desplazamiento_newmark(k_y=0.25, k_max=0.54, PGV=1.1727)
-    assert d == pytest.approx(0.13176, abs=2e-4)
-    assert M9.desplazamiento_newmark(k_y=0.54, k_max=0.54, PGV=1.0) == 0.0
+    assert d == pytest.approx(0.13176, abs=ABS_A_MANO_M)
+    assert not M9.desplazamiento_newmark(k_y=0.54, k_max=0.54, PGV=1.0)
     # baja cuando k_y sube
     ds = [M9.desplazamiento_newmark(k_y=k, k_max=0.54, PGV=1.17)
           for k in (0.15, 0.2, 0.3, 0.4, 0.5)]
@@ -72,10 +74,18 @@ def test_newmark_a_mano():
 
 def test_lo_declarado_se_normaliza_en_cada_extremo():
     n = M9.validar_estabilidad_global_declarada(_declarada())
-    assert n["entrada"]["E4"]["k_y"] == 0.27
-    assert n["entrada"]["desempeno_sismico"]["desplazamiento_admisible_m"] \
-        == 0.15
-    assert M9.aceptado(n["entrada"]["desempeno_sismico"])
+    assert n["entrada"]["E4"]["k_y"] == pytest.approx(
+        0.27, rel=REL_TRANSPORTE)
+    d = n["entrada"]["desempeno_sismico"]
+    assert d["desplazamiento_admisible_m"] == pytest.approx(
+        0.15, rel=REL_TRANSPORTE)
+    assert "asesor" in M9.texto_de_la_aceptacion(d)
+    assert M9.aceptado(d)
+    d = M9.validar_desempeno_sismico(
+        {k: v for k, v in DESEMPENO.items() if k != "aceptado_por"},
+        campo="x")
+    assert not M9.aceptado(d)
+    assert "SIN aceptacion" in M9.texto_de_la_aceptacion(d)
     # sin nada nuevo, la forma de siempre
     n = M9.validar_estabilidad_global_declarada(
         {"documento": "d", "fecha": "texto libre", "metodo": "m",
@@ -102,6 +112,8 @@ def test_el_admisible_se_fija_antes_del_analisis():
         M9.validar_estabilidad_global_declarada(
             _declarada(desempeno_sismico=tarde))
     assert "antes del analisis" in str(exc.value)
+    previo = M9.validar_desempeno_sismico(DESEMPENO, campo="x")
+    M9.exigir_admisible_previo(previo, "2026-12-08", campo="x")
     with pytest.raises(DatoInvalidoError):     # y la del analisis es ISO
         M9.validar_estabilidad_global_declarada(_declarada(fecha="ayer"))
 
@@ -125,6 +137,13 @@ def test_k_y_sin_el_admisible_no_entra():
     assert "desempeno_sismico" in str(exc.value)
 
 
+@pytest.mark.parametrize("malo", [0, -1.0, True, "0.3", float("nan")])
+def test_los_campos_por_codigo_son_reales_positivos(malo):
+    assert M9.validar_campos_por_codigo({"estatico": 1.6}, campo="x") == {}
+    with pytest.raises(DatoInvalidoError):
+        M9.validar_campos_por_codigo({"k_y": malo}, campo="x")
+
+
 @pytest.mark.parametrize("fs, k_y, k_h, k_max, vale", [
     (1.05, 0.27, 0.25, 0.54, True), (1.05, 0.22, 0.25, 0.54, False),
     (0.90, 0.22, 0.25, 0.54, True), (0.90, 0.27, 0.25, 0.54, False),
@@ -132,7 +151,7 @@ def test_k_y_sin_el_admisible_no_entra():
 ])
 def test_el_fs_y_k_y_hablan_del_mismo_analisis(fs, k_y, k_h, k_max, vale):
     def prueba():
-        NW.exigir_coherencia(fs, k_y, k_h, {"k_max": k_max}, 0.5, campo="x")
+        M9.exigir_coherencia(fs, k_y, k_h, {"k_max": k_max}, 0.5, campo="x")
     if vale:
         prueba()
     else:

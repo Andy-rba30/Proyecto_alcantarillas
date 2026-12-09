@@ -848,6 +848,8 @@ from src.modulos.M9_cabezal.estabilidad_cargas import (
     CAMPO_ESTRATO_INFERIOR,
     CAMPO_CU_ESTRATO,
     CAMPOS_DE_LA_CAPA,
+    MOTIVO_CAPA_COHESIVA,
+    _capa_y_estrato,
     validar_suelo_fundacion_del_punto,
     traza_del_suelo,
     DATO_ESTABILIDAD_GLOBAL,
@@ -966,17 +968,48 @@ from src.modulos.M9_cabezal.geometria import (
 )
 from src.modulos.M9_cabezal import newmark as _mod_newmark
 from src.modulos.M9_cabezal.newmark import (
+    date,
+    COEFICIENTES_NEWMARK_A11_5_2_3,
+    DESPLAZAMIENTO_REFERENCIA_SUPERIOR_M,
+    TOL_FS_DECLARADO,
     CAMPO_DESEMPENO_SISMICO,
     CAMPO_K_Y,
     CAMPO_LICUACION_ACEPTADA,
     CAMPO_POST_LICUACION,
+    CAMPOS_POR_CODIGO_OPCIONALES,
+    CAMPO_D_ADM,
+    CAMPO_FECHA_ADM,
+    CAMPO_SUSTENTO,
+    CAMPO_K_MAX,
+    CAMPO_PGV,
+    CAMPO_CONSECUENCIAS,
+    CAMPO_ACEPTACION,
+    CAMPOS_NUMERICOS,
+    CAMPOS_OBLIGATORIOS,
+    CAMPOS_DE_DESEMPENO,
+    CAMPOS_DE_ACEPTACION,
+    ROLES,
+    ROLES_QUE_ACEPTAN,
+    D_SIN_REVISION_M,
+    CODIGO_NEWMARK,
+    CODIGO_LICUADA,
+    _fecha,
+    _texto,
+    _aceptaciones,
     aceptado,
+    exigir_admisible_previo,
+    exigir_coherencia,
     texto_de_la_aceptacion,
+    validar_campos_por_codigo,
     validar_desempeno_sismico,
     desplazamiento_newmark,
 )
 from src.modulos.M9_cabezal import estratos as _mod_estratos
 from src.modulos.M9_cabezal.estratos import (
+    DOS_ESTRATOS_DRENADO_COEFICIENTE,
+    DOS_ESTRATOS_HCRIT_COEFICIENTE,
+    NUMERAL_DOS_ESTRATOS,
+    _exigir_capa_friccionante,
     CODIGO_PORTANTE_ESTRATOS,
     CODIGO_DESLIZAMIENTO_CONTACTO,
     tiene_dos_estratos,
@@ -992,6 +1025,13 @@ from src.modulos.M9_cabezal.estratos import (
 )
 from src.modulos.M9_cabezal import estabilidad as _mod_estabilidad
 from src.modulos.M9_cabezal.estabilidad import (
+    SimpleNamespace,
+    _longitud_de_la_zapata,               # --- aud3 B-2 ---
+    _presion_de_la_combinacion,
+    _filas_del_estrato,
+    _fila_de_newmark,                     # --- E4/E5 por desempeño ---
+    _fila_licuada,
+    _filas_por_desempeno,
     factores_de_resistencia,
     _empotramiento_delante,
     _q_nominal,
