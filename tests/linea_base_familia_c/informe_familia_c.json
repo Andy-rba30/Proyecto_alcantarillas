@@ -2170,6 +2170,7 @@
         "VC2: indicador disparado; el diseño no se detiene -- la salida queda 0.614 m SOBRE el fondo del canal aguas abajo: no empalma. Lo corrige medir la cota de fondo de la entrada en el cauce o declarar la pendiente que une las dos cotas del canal (S = (entrada - fondo aguas abajo) / L), no otra seccion. Con estas cotas, la pendiente que cerraria el empalme es S = (cota_entrada - cota_fondo_receptor) / L = (36.900 - 36.200) / 21.445 = 0.0326 m/m (valor calculado con la L de esta corrida, de primer orden: la longitud cambia con S). El punto NO se detiene por esto",
         "Proteccion de salida: no se comparo la velocidad con la maxima admisible del terreno (Tabla Nº 11 del Manual) porque falta 'tipo_terreno_receptor' y 'regimen_flujo_descarga' en los datos externos del punto; el enrocado se dimensiona igual, sin saber si el terreno lo necesita",
         "Proteccion de salida: el apron de HEC-14 NO se evaluo -- la Ec. (10.4) es la que la fuente recomienda «for circular culverts» y el conducto es un marco. Hace falta: la poza de enrocado de HEC-14 (Sec. 10.1), que vale para marcos y que la Fase 6 evalua en su lugar (`poza_de_enrocado_hec14`)",
+        "Poza de enrocado: el marco tiene B/H = 1.3, fuera de los marcos ensayados (B/H de 2 a 4: «Tests were conducted with pipes from 152 mm (6 in) to 914 mm (24 in) and 152 mm (6 in) high model box culverts from 305 mm (12 in) to 610 mm (24 in) in width.»): la Ec. (10.1) y las longitudes del num. 10.1 se aplican a una forma que los ensayos no cubren, y la poza es una estimacion fuera de su rango",
         "Poza de enrocado: sin la velocidad admisible del cauce (dato de sitio 'tipo_terreno_receptor' y 'regimen_flujo_descarga') el paso 4 no se contrasta: la velocidad en la salida de la poza es 1.19 m/s y no se sabe si el cauce la resiste",
         "Poza de enrocado: con la piedra que se pone (0.158 m) la hoya no llega a hs/D50 = 2; la poza se dimensiona con la piedra de hs/D50 = 2 (0.067 m) y se reviste con la que se pone: «(A basin sized for smaller riprap may be lined with larger riprap.)»",
         "Poza de enrocado: TW/yo = 0.81 supera 0.75: con el tirante del receptor alto la corriente atraviesa la poza y la fuente pide proteccion aguas abajo, con la atenuacion de la velocidad de su Figura 10.3; sin la velocidad admisible del cauce su extension NO se dimensiona",
@@ -2269,7 +2270,8 @@
         "advertencias": [
           "d50 no es un diseño de enrocado: falta la granulometria completa (Sec. 6 de la hoja de ruta, 4.1.1.3.7 c))",
           "El filtro no se dimensiona: se declara como requisito. Sin filtro el enrocado se socava por debajo y falla (Sec. 6 de la hoja de ruta; Lámina Nº 05 del Manual; HEC-14 Sec. 10.2; EG-2013 num. 511.08)",
-          "Alcance: rige la ENVOLVENTE del Manual MTC (num. 4.1.1.3.7 c), d50 de Laushey) y de la POZA DE ENROCADO de HEC-14 Sec. 10.1, que la Tabla 1.1 de esa fuente da donde el apron de la Sec. 10.2 no llega (marco o conducto de mas de 60 in). La piedra es la mayor de las dos, y el espesor y la longitud los mayores de lo adoptado y de la poza; la profundidad, el ancho y la velocidad a su salida estan en los pasos 6.5p y 6.6p. La geometria de la proteccion se cierra en el expediente tecnico"
+          "Alcance: rige la ENVOLVENTE del Manual MTC (num. 4.1.1.3.7 c), d50 de Laushey) y de la POZA DE ENROCADO de HEC-14 Sec. 10.1, que la Tabla 1.1 de esa fuente da donde el apron de la Sec. 10.2 no llega (marco o conducto de mas de 60 in). La piedra es la mayor de las dos, y el espesor y la longitud los mayores de lo adoptado y de la poza; la profundidad, el ancho y la velocidad a su salida estan en los pasos 6.5p y 6.6p. La geometria de la proteccion se cierra en el expediente tecnico",
+          "Alcance: la poza de enrocado se aplica a un marco de B/H = 1.3, fuera de los marcos con que HEC-14 la ensayo (B/H de 2 a 4, num. 10.1.1). La profundidad, las longitudes y el abocinado de la poza son una extrapolacion de la Ec. (10.1) y del num. 10.1 a esa forma, no un resultado cubierto por los ensayos: se revisan en el expediente tecnico"
         ],
         "d50_laushey_m": 0.15770496298265965,
         "rige_la_envolvente": true,
@@ -2297,6 +2299,7 @@
           "longitud_poza_m": 3.5999999999999996,
           "longitud_apron_m": 1.2000000000000002,
           "longitud_total_m": 4.8,
+          "longitud_sin_extender_m": 4.8,
           "ancho_final_m": 4.3999999999999995,
           "espesor_m": 0.3154099259653193,
           "espesor_talud_m": 0.47311488894797893,
@@ -2306,7 +2309,12 @@
           "extendida": false,
           "proteccion_adicional": true,
           "proteccion_adicional_hasta_m": null,
-          "D50_proteccion_adicional_m": null
+          "D50_proteccion_adicional_m": null,
+          "no_se_alarga_por_tw_alto": false,
+          "ancho_canal_salida_m": null,
+          "limitada_por_el_canal": false,
+          "relacion_ancho_alto": 1.3333333333333333,
+          "fuera_del_rango_ensayado": true
         },
         "tw_alto_hec14": null,
         "clase_hec14_de_la_piedra": null,
