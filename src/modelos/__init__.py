@@ -174,7 +174,8 @@ from src.modelos.hidrologia import (
 from src.modelos.estructural import (
     CargaVivaEnterrada, DemandaMarco, GeometriaPortico, EsfuerzoDeSeccion,
     DisenoPortico, ResultadoEstructural,
-    DisenoLosaAproximacion, DisenoVigaBorde, DisenoLosaPortante,
+    DisenoBordeDeLosa, DisenoLosaAproximacion, DisenoVigaBorde,
+    DisenoLosaPortante,
     MOTIVO_METODO_NO_EVALUABLE_ESTRUCTURAL,
 )
 from src.modelos.remanso import (

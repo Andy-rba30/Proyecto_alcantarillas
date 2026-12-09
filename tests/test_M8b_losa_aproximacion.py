@@ -7,7 +7,9 @@ borde que la losa portante exige (auditoria del 2026-12-06, decision 3).
   2. Las franjas: 4.6.2.3 (E1, E2) y 4.6.2.1.4b (borde), a mano en in y ft.
   3. El ORACULO A MANO de la losa de aproximacion (M_u, V_u, el acero de la
      flexion y el V_c de 5.7) y de la viga de borde (M_u+, M_u-, V_u).
-  4. El cortante de la losa: el permiso de 5.12.2.1 o el 5.7 que decide.
+  4. El cortante de la losa: 5.7 decide (la franja interior y la viga de
+     borde con estribos, a mano; auditoria Fable 09/12, M-10) o el permiso
+     de 5.12.2.1.
   5. El servicio: con la losa portante se diseñan y el aviso «el programa
      no las diseña» desaparece; sin ella nada cambia (sin fugas); y M12
      mide su concreto y su acero.
@@ -55,7 +57,8 @@ REL_AS_CUADRATICA = 1e-4
 REL_VC_SI = 1e-3
 PULG_EN_M = PIE_EN_METROS / 12
 FUNDAMENTOS_M8B = {"F8.LOSA_APROXIMACION", "F8.LOSA_APROX_CORTANTE",
-                   "F8.LOSA_APROX_QUIEBRE", "F8.VIGA_BORDE"}
+                   "F8.LOSA_APROX_QUIEBRE", "F8.VIGA_BORDE",
+                   "F8.LOSA_APROX_BORDE"}
 P_CAMION = 32.0 * KIP_EN_KN           # un eje del camion HL-93
 P_TANDEM = 25.0 * KIP_EN_KN           # un eje del tandem
 A_TANDEM = 4.0 * PIE_EN_METROS        # separacion de los ejes del tandem
@@ -205,6 +208,11 @@ def test_oraculo_de_la_losa_de_aproximacion(portante):
       carril  w L^2/8 y w L/2, w = 0.64 klf
       interior m = [1.33 M_veh + M_w]/E, borde m = 1.2 [1.33 M_veh/2 +
       (b_e/10 ft) M_w]/b_e; M_u = eta [1.25 M_DC + 1.50 M_DW + 1.75 m]
+
+    La reaccion es la del eje del apoyo; el cortante, el de la franja
+    interior en la cara, a x = 0.15 m (5.7.3.2):
+      camion  V(x) = P (L - x)/L    tandem  V(x) = P [(L - x) + (L - x - a)]/L
+      carril  V(x) = w (L - x)^2/(2L)
     """
     H, longitud, apoyo = 0.70, 3.0, 0.30
     L = longitud - apoyo
@@ -229,11 +237,22 @@ def test_oraculo_de_la_losa_de_aproximacion(portante):
     t = losa.espesor_m
     M_u = eta * (1.25 * gamma_c * t * L ** 2 / 8
                  + 1.50 * gamma_p * (H - t) * L ** 2 / 8 + g_ll * m_ll)
-    V_u = eta * (1.25 * gamma_c * t * L / 2
-                 + 1.50 * gamma_p * (H - t) * L / 2 + g_ll * v_ll)
+    w_u = 1.25 * gamma_c * t + 1.50 * gamma_p * (H - t)
+    R_u = eta * (w_u * L / 2 + g_ll * v_ll)
+    x = apoyo / 2
+    V_x = max(P_CAMION * (L - x) / L,
+              P_TANDEM * ((L - x) + (L - x - A_TANDEM)) / L)
+    W_x = w * (L - x) ** 2 / (2 * L)
+    v_int = (1.33 * V_x + W_x) / E
+    v_bor = 1.2 * (1.33 * V_x / 2 + trib * W_x) / b_e
+    V_u = eta * (w_u * (L / 2 - x) + g_ll * v_int)
+    V_borde = eta * (w_u * (L / 2 - x) + g_ll * v_bor)
     assert losa.luz_m == pytest.approx(L, rel=REL_CERRADA)
     assert losa.M_u == pytest.approx(M_u, rel=REL_CERRADA)
     assert losa.V_u == pytest.approx(V_u, rel=REL_CERRADA)
+    assert losa.reaccion_u_kn_m == pytest.approx(R_u, rel=REL_CERRADA)
+    assert losa.borde.V_u == pytest.approx(V_borde, rel=REL_CERRADA)
+    assert losa.borde.ancho_m == pytest.approx(b_e, rel=REL_CERRADA)
     # Flexion: el acero que pide M_u, de M_u/phi = A_s f_y (d - a/2) con
     # a = A_s f_y/(0.85 f'c b), por metro.
     a = losa.armado
@@ -354,8 +373,12 @@ def _a2(losa):
                 if v.codigo.startswith("A2."))
 
 
-def test_con_el_permiso_de_C5_12_2_1_A2_informa(portante):
-    with declarados(DECLARACIONES_CAJON):
+CON_EL_PERMISO = dict(DECLARACIONES_CAJON,
+                      cortante_losa_aproximacion=M8b.CORTANTE_POR_MOMENTO)
+
+
+def test_con_el_permiso_de_5_12_2_1_A2_informa(portante):
+    with declarados(CON_EL_PERMISO):
         losa, pasos, ver, _a = M8b.disenar_losa_aproximacion(
             punto=portante, relleno_m=0.70, t_pared_m=0.20)
     a2 = _a2(losa)
@@ -364,13 +387,14 @@ def test_con_el_permiso_de_C5_12_2_1_A2_informa(portante):
         assert a2.paso.veredicto.tipo is TipoDeVeredicto.INDICADOR
         assert "5.12.2.1" in a2.paso.veredicto.explicacion
     assert losa.cumple_armado and all(v.cumple for v in ver)
+    assert losa.borde is None       # el permiso no la diseña
     (p,) = [p for p in pasos if p.codigo == M8b.CODIGO_PASO_LOSA_CORTANTE]
     assert p.formula_cita_id == "AASHTO_LRFD_9.5.12.2.1#CORTANTE"
 
 
 def test_con_verificar_5_7_el_cortante_decide(portante):
     """Sin el permiso, A2 decide el espesor: sale mas grueso o no cumple."""
-    with declarados(DECLARACIONES_CAJON):
+    with declarados(CON_EL_PERMISO):
         con, *_ = M8b.disenar_losa_aproximacion(
             punto=portante, relleno_m=0.70, t_pared_m=0.20)
     with declarados(dict(DECLARACIONES_CAJON,
@@ -381,6 +405,100 @@ def test_con_verificar_5_7_el_cortante_decide(portante):
     assert a2.paso.veredicto.tipo is not TipoDeVeredicto.INDICADOR
     assert sin.espesor_m >= con.espesor_m
     assert a2.cumple or not sin.cumple_armado
+    assert sin.borde is not None
+
+
+# --- auditoria Fable 09/12 (M-10) --- la viga de borde con estribos
+D_ESTRIBO, A_ESTRIBO = 0.0095, 71.0       # Ø 3/8": m y mm2
+
+
+@pytest.mark.parametrize("V_u", [150.0, 260.0, 300.0, 420.0])
+def test_oraculo_de_los_estribos_de_la_viga_de_borde(portante, V_u):
+    """A mano, con el armado de la losa y una franja de 0.90 m:
+
+      d_b = d - 9.5 mm;  V_c = 0.0316·√6.895·2·√f'c·d_v
+      s_max = 0.8 d_v (v_u < 0.125 f'c);  ramas = ceil((0.90 - 2 rec)/s_max)+1
+      A_v/s = ramas·71/(s·0.90) >= max[(V_u/0.9 - V_c)/(f_y d_v),
+                                       0.083 √f'c/f_y]
+      V_r = 0.9 (V_c + A_v/s f_y d_v)
+    """
+    b = 0.90
+    with declarados(DECLARACIONES_CAJON):
+        losa, *_ = M8b.disenar_losa_aproximacion(
+            punto=portante, relleno_m=0.70, t_pared_m=0.20)
+        mat = M9.materiales_del_armado()
+        borde = M8b.disenar_borde_de_la_losa(
+            armado=losa.armado, M_u=100.0, M_s=60.0, V_u=V_u, ancho_m=b)
+        catalogo = M9.catalogo_de_barras()
+    fc, fy, rec = mat["fc"], mat["fy"], losa.armado.recubrimiento_mm / 1000
+    As = losa.armado.barra.As_provisto
+    d = losa.armado.d - D_ESTRIBO
+    a = As * fy / (0.85 * fc * 1000.0) / 1000.0          # m
+    d_v = min(max(d - a / 2, 0.9 * d, 0.72 * losa.espesor_m), d)
+    V_c = _vc_simplificado(fc, d_v)
+    assert borde.d_m == pytest.approx(d, rel=REL_CERRADA)
+    assert borde.V_c == pytest.approx(V_c, rel=REL_VC_SI)
+    assert V_u / (0.9 * d_v) < 0.125 * fc * 1000.0
+    s_max = 0.8 * d_v
+    ramas = math.ceil((b - 2 * rec) / s_max) + 1
+    Av_min = 0.0316 * math.sqrt(6.894757) * math.sqrt(fc) / fy * 1e6
+    Av_req = max(0.0, V_u / 0.9 - V_c) / (fy * 1000.0 * d_v) * 1e6
+    s = max(x for x in catalogo["espaciamientos"] if x <= s_max
+            and ramas * A_ESTRIBO / (x * b) >= max(Av_req, Av_min))
+    assert (borde.barra, borde.ramas, borde.espaciamiento_m) == (
+        "3/8", ramas, s)
+    assert borde.separacion_ramas_m <= s_max
+    Av = ramas * A_ESTRIBO / (s * b)
+    assert borde.Av_s == pytest.approx(Av, rel=REL_CERRADA)
+    assert borde.V_r == pytest.approx(
+        0.9 * (V_c + Av / 1e6 * fy * 1000.0 * d_v), rel=REL_VC_SI)
+    assert borde.M_r == pytest.approx(
+        0.9 * As / 1e6 * fy * 1000.0 * (d - a / 2), rel=REL_ARMADO)
+    assert borde.cumple and {v.codigo.split(".")[0]
+                             for v in borde.verificaciones} == {"A1", "A2",
+                                                                "A6"}
+
+
+def test_el_borde_sin_demanda_no_lleva_estribos_y_el_exceso_no_cumple(
+        portante):
+    with declarados(DECLARACIONES_CAJON):
+        losa, *_ = M8b.disenar_losa_aproximacion(
+            punto=portante, relleno_m=0.70, t_pared_m=0.20)
+
+        def borde(V_u, M_u=10.0):
+            return M8b.disenar_borde_de_la_losa(
+                armado=losa.armado, M_u=M_u, M_s=5.0, V_u=V_u, ancho_m=0.90)
+        sin = borde(0.4 * 0.9 * losa.armado.V_c)
+        assert sin.estribos == "" and sin.cumple and sin.V_s == 0.0
+        # 0.25 f'c d_v es el techo de V_n: ningun estribo lo pasa.
+        mucho = borde(0.3 * 1000.0 * 21.0)
+        assert not mucho.cumple
+        (a1,) = [v for v in borde(10.0, M_u=1e4).verificaciones
+                 if v.codigo.startswith("A1.")]
+        assert not a1.cumple
+
+
+def test_los_estribos_se_miden(portante):
+    """Dos losas, dos bordes por losa; cada juego, sus ramas y los dos
+    tramos horizontales."""
+    por = _portico(portante)
+    with declarados(DECLARACIONES_CAJON):
+        d = M8b.disenar_losa_portante(punto=portante, portico=por,
+                                      relleno_m=0.70)
+        con = M12.renglones_losa_portante(losa_portante=d, portico=por)
+        sin = M12.renglones_losa_portante(
+            losa_portante=replace(d, losa=replace(d.losa, borde=None)),
+            portico=por)
+    lo, b = d.losa, d.losa.borde
+    rec = lo.armado.recubrimiento_mm / 1000
+    n = math.floor((lo.longitud_m - 2 * rec) / b.espaciamiento_m) + 1
+    largo = b.ramas * (lo.espesor_m - 2 * rec) + 2 * (b.ancho_m - 2 * rec)
+    kg = 2 * 2 * n * largo * CN.PESO_BARRA_KG_M_EG2013[b.barra]
+    (a,), (s,) = ([r for r in x if r.rubro == M12.RUBRO_ACERO]
+                  for x in (con, sin))
+    assert a.cantidad - s.cantidad == pytest.approx(
+        kg * (1 + DECLARACIONES_CAJON["incremento_acero_por_despiece"]),
+        rel=REL_CERRADA)
 
 
 def test_la_puerta_rechaza_una_lectura_del_cortante_fuera_del_conjunto():
@@ -413,7 +531,7 @@ def test_la_lectura_del_cortante_y_los_efectos_de_la_carga_viva():
     """`lectura_del_cortante` devuelve la del archivo; los efectos de la
     carga viva gobiernan por el borde con la luz de 2.7 m (la franja del
     borde es la mitad de angosta y lleva media linea de ejes con m)."""
-    assert M8b.lectura_del_cortante() == M8b.CORTANTE_POR_MOMENTO
+    assert M8b.lectura_del_cortante() == M8b.CORTANTE_5_7
     ll = M8b.efectos_de_la_carga_viva_en_la_losa(luz_m=2.7, ancho_m=13.2)
     assert ll["gobierna"] == "borde"
     assert ll["m_LL"] == pytest.approx(ll["m_borde"], rel=REL_CERRADA)

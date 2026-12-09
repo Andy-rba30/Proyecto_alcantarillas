@@ -1584,7 +1584,7 @@ def _losa_portante_json(d: Any) -> Optional[Dict[str, Any]]:
         return {"posicion": f.posicion, "As_adoptado_mm2_m": _num(f.As_adoptado),
                 "barra": None if f.barra is None else f.barra.texto}
 
-    lo, v = d.losa, d.viga_borde
+    lo, v, b = d.losa, d.viga_borde, d.losa.borde
     return {
         "cumple": d.cumple, "relleno_m": _num(d.relleno_m),
         "losas_de_aproximacion": {
@@ -1597,6 +1597,11 @@ def _losa_portante_json(d: Any) -> Optional[Dict[str, Any]]:
             "presion_relleno_kPa": _num(lo.presion_relleno_kpa),
             "quiebre_rad": _num(lo.quiebre_rad),
             "armado": _armado(lo.armado),
+            # --- auditoria Fable 09/12 (M-10) --- la viga de los dos bordes
+            "viga_de_borde": (None if b is None else {
+                "ancho_m": _num(b.ancho_m), "V_u_kN_m": _num(b.V_u),
+                "V_r_kN_m": _num(b.V_r), "estribos": b.estribos or None,
+                "cumple": b.cumple}),
             "distribucion": _fila(lo.distribucion),
             "cara_superior": _fila(lo.temperatura)},
         "vigas_de_borde": (None if v is None else {

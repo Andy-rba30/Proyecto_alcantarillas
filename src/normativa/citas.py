@@ -21589,9 +21589,147 @@ AASHTO_5_12_2_1_CORTANTE = _cita(
           "Superstructures), no su comentario. La losa de aproximacion es "
           "una losa maciza "
           "vaciada en sitio, armada en la direccion del trafico y calculada "
-          "por momento con las franjas de 4.6.2.3: el permiso la alcanza. "
-          "Tomarlo es la eleccion 'cortante_losa_aproximacion' [A]; con "
-          "«verificar_5_7» el cortante de 5.7 decide."),
+          "por momento con las franjas de 4.6.2.3, pero no es un puente losa "
+          "(«Slab Superstructures»; Tabla 4.6.2.3-1): el permiso le llega "
+          "por analogia [N->]. Y el mismo articulo lo acompaña de las vigas "
+          "de borde de 9.7.1.4 (cita #VIGAS_DE_BORDE). Tomarlo es la eleccion "
+          "'cortante_losa_aproximacion' [A]; con «verificar_5_7» el cortante "
+          "de 5.7 decide."),
+)
+
+# --- auditoria Fable 09/12 (M-10) --- el cortante de la losa de aproximacion
+# sin el permiso: las vigas de borde y sus estribos.
+AASHTO_5_12_2_1_VIGAS_DE_BORDE = _cita(
+    id="AASHTO_LRFD_9.5.12.2.1#VIGAS_DE_BORDE",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="5.12.2.1",
+    titulo_numeral="5.12.2.1—Cast-in-Place Solid Slab Superstructures",
+    pagina_impresa="5-205",
+    pagina_pdf=564,
+    texto_literal=Verbatim(
+        texto=("Edge beams shall be provided as specified in Article "
+               "9.7.1.4."),
+        pagina_pdf=564),
+    caracter=Caracter.EXIGENCIA,
+    sesion=AUD3,
+    nota=("La frase que sigue al permiso del cortante, en el mismo parrafo: "
+          "quien toma el permiso tiene que dar las vigas de borde."),
+)
+
+AASHTO_9_7_1_4_BORDE = _cita(
+    id="AASHTO_LRFD_9.9.7.1.4#BORDE",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="9.7.1.4",
+    titulo_numeral="9.7.1.4—Edge Support",
+    pagina_impresa="9-8",
+    pagina_pdf=1247,
+    texto_literal=Verbatim(
+        texto=("Unless otherwise specified, at lines of discontinuity, the "
+               "edge of the deck shall either be strengthened or be "
+               "supported by a beam or other line component."),
+        pagina_pdf=1247),
+    caracter=Caracter.EXIGENCIA,
+    sesion=AUD3,
+    nota=("El articulo exime el borde cuando la direccion principal es la "
+          "transversal o hay una barrera continua compuesta con la losa; la "
+          "losa de aproximacion se arma en la direccion del trafico y no "
+          "lleva barrera: sus dos bordes se refuerzan."),
+)
+
+AASHTO_9_7_1_4_ANCHO = _cita(
+    id="AASHTO_LRFD_9.9.7.1.4#ANCHO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="9.7.1.4",
+    titulo_numeral="9.7.1.4—Edge Support",
+    pagina_impresa="9-8",
+    pagina_pdf=1247,
+    texto_literal=Verbatim(
+        texto=("The edge beams may be designed as beams whose width may be "
+               "taken as the effective width of the deck specified in "
+               "Article 4.6.2.1.4."),
+        pagina_pdf=1247),
+    caracter=Caracter.PERMISO,
+    sesion=AUD3,
+    nota=("Al diseñarla como viga rige la regla de las vigas de 5.7.2.3 "
+          "(estribos con V_u > 0.5·φ·V_c), de la que las losas estan "
+          "exceptuadas."),
+)
+
+AASHTO_5_7_2_5_MINIMO = _cita(
+    id="AASHTO_LRFD_9.5.7.2.5#MINIMO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="5.7.2.5",
+    titulo_numeral="5.7.2.5—Minimum Transverse Reinforcement",
+    pagina_impresa="5-62",
+    pagina_pdf=421,
+    texto_literal=Verbatim(
+        texto=("Where transverse reinforcement is required as specified in "
+               "either Article 5.7.2.3 or Article 5.12.5.3.8c, and "
+               "nonprestressed reinforcement is used to satisfy that "
+               "requirement, the area of steel shall satisfy:"),
+        pagina_pdf=421),
+    caracter=Caracter.EXIGENCIA,
+    metodo=AMBOS,
+    sesion=AUD3,
+    nota=("Ec. 5.7.2.5-1, leida por imagen: A_v >= 0.0316·λ·√f'c·b_v·s / f_y "
+          "(in2, ksi, in); en SI, A_v/(b_v·s) >= 0.0830·√f'c/f_y con f'c y "
+          "f_y en MPa."),
+)
+
+AASHTO_5_7_2_6_ESPACIAMIENTO = _cita(
+    id="AASHTO_LRFD_9.5.7.2.6#ESPACIAMIENTO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="5.7.2.6",
+    titulo_numeral="5.7.2.6—Maximum Spacing of Transverse Reinforcement",
+    pagina_impresa="5-63",
+    pagina_pdf=422,
+    texto_literal=Verbatim(
+        texto=("The spacing of the transverse reinforcement shall not exceed "
+               "the maximum permitted spacing, smax, determined as:"),
+        pagina_pdf=422),
+    caracter=Caracter.EXIGENCIA,
+    metodo=AMBOS,
+    sesion=AUD3,
+    nota=("Ecs. 5.7.2.6-1 y -2, leidas por imagen: s_max = 0.8·d_v <= 24.0 in "
+          "si v_u < 0.125·f'c; s_max = 0.4·d_v <= 12.0 in si no."),
+)
+
+AASHTO_C5_7_3_3_VS = _cita(
+    id="AASHTO_LRFD_9.C5.7.3.3#VS",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C5.7.3.3",
+    titulo_numeral="5.7.3.3—Nominal Shear Resistance",
+    pagina_impresa="5-67",
+    pagina_pdf=426,
+    texto_literal=Verbatim(
+        texto="Where α = 90 degrees, Eq. 5.7.3.3-4 reduces to:",
+        pagina_pdf=426),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=AUD3,
+    nota=("Ec. C5.7.3.3-1, leida por imagen: V_s = A_v·f_y·d_v·cot θ·λ_duct / "
+          "s. Sin ductos λ_duct = 1; con el simplificado de 5.7.3.4.1, θ = 45 "
+          "grados."),
+)
+
+AASHTO_5_7_3_2_CARA = _cita(
+    id="AASHTO_LRFD_9.5.7.3.2#CARA",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="5.7.3.2",
+    titulo_numeral="5.7.3.2—Sections near Supports",
+    pagina_impresa="5-66 a 5-67",
+    pagina_pdf=426,
+    pagina_pdf_titulo=425,
+    texto_literal=Verbatim(
+        texto=("face of a support, the shear load and shear resistance "
+               "shall be calculated at the face of the support."),
+        pagina_pdf=426),
+    caracter=Caracter.EXIGENCIA,
+    sesion=AUD3,
+    nota=("La frase abre en la pag. 5-66: «In those cases where the "
+          "sectional design model is used and a concentrated load exists "
+          "within dv from the». La rueda puede estar junto al apoyo, de "
+          "modo que el cortante se toma en la cara y no a d_v de ella."),
 )
 
 AASHTO_5_12_7_3_SOMERO = _cita(

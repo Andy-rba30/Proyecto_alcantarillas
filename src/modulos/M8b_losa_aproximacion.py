@@ -16,10 +16,13 @@ Este modulo las DIMENSIONA (Fase 8, a expediente):
      franja del borde (4.6.2.1.4b), que lleva una linea de ruedas en su
      ancho; se arma con la mayor de las dos demandas por metro
      (`M9.diseno_flexion_corte`, A1 a A6) y se adopta el primer espesor de
-     'espesor_losa_aproximacion' [A] con el que cumple; con
-     'cortante_losa_aproximacion' [A] = satisfactorio_por_momento se toma el
-     permiso de 5.12.2.1 (la losa calculada por momento con 4.6.2.3 se da
-     por satisfactoria a cortante) y A2 informa sin decidir; el fondo lleva la
+     'espesor_losa_aproximacion' [A] con el que cumple; el cortante se toma
+     en la cara del apoyo (5.7.3.2) y lo decide 'cortante_losa_aproximacion'
+     [A]: con «verificar_5_7» (auditoria del 09/12, M-10) la franja interior
+     cierra 5.7 sin estribos y los dos bordes llevan la VIGA DE BORDE de
+     9.7.1.4, la franja de 4.6.2.1.4b con el canto de la losa y estribos
+     cerrados; con «satisfactorio_por_momento» se toma el permiso de 5.12.2.1
+     y A2 informa sin decidir; el fondo lleva la
      distribucion de 9.7.3.2 y la cara superior el minimo de 5.10.6; los dos
      apoyos se reportan (reaccion sobre la pared y presion en el relleno) y
      el quiebre angular del asentamiento del relleno se verifica contra los
@@ -50,8 +53,10 @@ LECTURAS DEL PROYECTO, declaradas en los pasos:
     vano, y su acero reemplaza al del portico en esa franja.
 
 LIMITES DECLARADOS: la accion en dos direcciones de 5.12.8.6 bajo la rueda
-no se verifica (como en el portico); los estribos de la viga de borde no se
-diseñan (si A2 no cierra, un aviso pide engrosar o armarlos); el esviaje de
+no se verifica (como en el portico); los estribos de la viga de borde DEL
+MARCO no se diseñan (si A2 no cierra, un aviso pide engrosar o armarlos); la
+carga de carril se suma aunque 3.6.1.3.3 deja solo los ejes con menos de 15
+ft de luz (lado seguro); el esviaje de
 la losa de aproximacion y del extremo del
 barril no se cuenta; las juntas de dilatacion del barril (la segunda vineta
 de C12.11.2.1) no se diseñan porque la obra no las declara; la reaccion de
@@ -73,6 +78,7 @@ from src.modelos import (
     CIFRAS_MAGNITUD,
     CondicionAnalisis,
     DatoInvalidoError,
+    DisenoBordeDeLosa,
     DisenoLosaAproximacion,
     DisenoLosaPortante,
     DisenoVigaBorde,
@@ -86,6 +92,8 @@ from src.modelos import (
     Verificacion,
     paso,
 )
+from src.constantes_fisicas import KPA_POR_MPA
+from src.dominios import MILIMETROS_POR_METRO
 from src.tolerancias import (DECIMALES_SERIE_DE_ESPESORES,
                              DIVISIONES_CARGA_MOVIL,
                              DIVISIONES_HUELLA_DE_RUEDA, TOL_UMBRAL_NORMATIVO)
@@ -105,6 +113,7 @@ CRITERIOS_LOSA_APROXIMACION = (CRITERIO_LONGITUD, CRITERIO_ESPESOR,
 ELEMENTO_LOSA_APROXIMACION = "losa de aproximacion"
 ELEMENTO_VIGA_BORDE = "viga de borde"
 SECCION_LOSA_APROXIMACION = "losa_aproximacion.centro"
+SECCION_LOSA_APROXIMACION_BORDE = "losa_aproximacion.borde"
 SECCION_VIGA_BORDE_CENTRO = "viga_borde.centro"
 SECCION_VIGA_BORDE_APOYO = "viga_borde.apoyo"
 CARA_INFERIOR = "inferior"
@@ -120,6 +129,8 @@ CODIGO_PASO_LOSA_CORTANTE = "F8.LA_CORTANTE"
 CODIGO_QUIEBRE = "F8.LA_QUIEBRE"
 CODIGO_PASO_VIGA_BORDE = "F8.VB_CARGAS"
 
+NUMERAL_BORDE_DE_LOSA = "AASHTO LRFD 9.7.1.4, 4.6.2.1.4b y 5.7"
+NUMERAL_FLEXION_DEL_BORDE = "AASHTO LRFD 9.7.1.4, 4.6.2.1.4b y 5.6.3.2"
 COMBINACION_LOSA = "Resistencia I: DC, DW y LL+IM con la carga de carril"
 COMBINACION_VIGA = "Resistencia I: DC, DW y una linea de ruedas con IM y m"
 
@@ -438,8 +449,8 @@ def _solicitacion(nombre: str, M: float, V: float) -> SolicitacionDeArmado:
 
 
 def efectos_de_la_carga_viva_en_la_losa(*, luz_m: float, ancho_m: float,
-                                        id_punto: Optional[str] = None
-                                        ) -> dict:
+                                        id_punto: Optional[str] = None,
+                                        cara_m: float = 0.0) -> dict:
     """
     Los efectos SIN FACTORAR de la carga viva por metro de ancho de la losa
     de aproximacion de luz L (kN·m/m y kN/m en el apoyo):
@@ -451,7 +462,11 @@ def efectos_de_la_carga_viva_en_la_losa(*, luz_m: float, ancho_m: float,
                                                      (4.6.2.1.4b, b_e <= 10 ft)
 
     con IM de la Tabla 3.6.2.1-1 y w la carga de carril de 3.6.1.2.4; se
-    arma con la mayor de las dos por metro.
+    arma con la mayor de las dos por metro. --- auditoria Fable 09/12 (M-10)
+    --- `v_interior_cara` y `v_borde_cara` son los mismos cortantes en la
+    cara del apoyo, a `cara_m` de su eje (5.7.3.2): alli se verifica 5.7, y
+    la reaccion sigue siendo la del eje. El carril da w (L - x)^2/(2L), con
+    la carga solo del lado de la seccion que la aumenta.
     """
     exigir_luz_del_hl93(luz_m, id_punto)
     L = luz_m
@@ -473,12 +488,19 @@ def efectos_de_la_carga_viva_en_la_losa(*, luz_m: float, ancho_m: float,
     v_int = ((1 + IM) * V_veh + V_carril) / E
     m_bor = m * ((1 + IM) * M_veh / 2 + trib * M_carril) / b_e
     v_bor = m * ((1 + IM) * V_veh / 2 + trib * V_carril) / b_e
+    V_veh_x = max(cortante_maximo_simple(ejes_camion(), L, cara_m),
+                  cortante_maximo_simple(ejes_tandem(), L, cara_m))
+    V_carril_x = w * (L - cara_m) ** 2 / (2 * L)
+    v_int_x = ((1 + IM) * V_veh_x + V_carril_x) / E
+    v_bor_x = m * ((1 + IM) * V_veh_x / 2 + trib * V_carril_x) / b_e
     return {"IM": IM, "m": m, "w": w, "M_camion": M_c, "M_tandem": M_t,
             "V_camion": V_c, "V_tandem": V_t, "M_carril": M_carril,
             "V_carril": V_carril, "franja": fr, "E": E, "b_e": b_e,
             "fraccion_carril": trib, "m_interior": m_int,
             "v_interior": v_int, "m_borde": m_bor, "v_borde": v_bor,
             "m_LL": max(m_int, m_bor), "v_LL": max(v_int, v_bor),
+            "x_cara": cara_m, "v_interior_cara": v_int_x,
+            "v_borde_cara": v_bor_x,
             "gobierna": "borde" if m_bor > m_int else "interior"}
 
 
@@ -495,11 +517,17 @@ def disenar_losa_aproximacion(*, punto, relleno_m: float, t_pared_m: float
         L = longitud - apoyo                                  (4.6.2.1.6)
         M_u = eta [gamma_DC gamma_c t L^2/8 + gamma_DW gamma_p (H - t) L^2/8
                    + gamma_LL m_LL]
-        V_u = eta [gamma_DC gamma_c t L/2 + gamma_DW gamma_p (H - t) L/2
-                   + gamma_LL v_LL]
+        R_u = eta [gamma_DC gamma_c t L/2 + gamma_DW gamma_p (H - t) L/2
+                   + gamma_LL v_LL]                        (eje del apoyo)
+        V_u = eta [(gamma_DC gamma_c t + gamma_DW gamma_p (H - t))
+                   (L/2 - x_c) + gamma_LL v_LL(x_c)]       (cara: x_c =
+                                                            apoyo/2)
 
     y se adopta el primer espesor de 'espesor_losa_aproximacion' (no mayor
-    que H) con el que el armado de la cara inferior cumple A1 a A6.
+    que H) con el que el armado de la cara inferior cumple A1 a A6 y --
+    con «verificar_5_7» -- la viga de borde (`disenar_borde_de_la_losa`)
+    tambien. Con «verificar_5_7» el V_u de A2 es el de la franja interior;
+    con el permiso, el mayor de las dos franjas, que informa.
     """
     from src.modulos import M9_cabezal as M9
     if not (_finito(relleno_m) and relleno_m > 0):
@@ -532,10 +560,12 @@ def disenar_losa_aproximacion(*, punto, relleno_m: float, t_pared_m: float
             motivo=f"el relleno sobre la losa superior ({relleno_m:.3f} m) "
                    "no deja sitio a la losa de aproximacion mas delgada",
             rotulo="método no evaluable (losa de aproximacion)")
+    x_c = apoyo / 2
     ll = efectos_de_la_carga_viva_en_la_losa(luz_m=L, ancho_m=W,
-                                             id_punto=punto.id)
+                                             id_punto=punto.id, cara_m=x_c)
     f = _factores()
     gamma_c, gamma_p = _gammas_de_peso()
+    con_5_7 = lectura_v == CORTANTE_5_7
     probados: List[float] = []
     elegido = None
     for t in espesores:
@@ -546,8 +576,17 @@ def disenar_losa_aproximacion(*, punto, relleno_m: float, t_pared_m: float
         V_dc, V_dw = w_dc * L / 2, w_dw * L / 2
         M_u = f["eta"] * (f["DC"] * M_dc + f["DW"] * M_dw
                           + f["LL"] * ll["m_LL"])
-        V_u = f["eta"] * (f["DC"] * V_dc + f["DW"] * V_dw
+        R_u = f["eta"] * (f["DC"] * V_dc + f["DW"] * V_dw
                           + f["LL"] * ll["v_LL"])
+
+        def en_la_cara(v_ll):
+            """V_u en la cara del apoyo con el cortante de la carga viva."""
+            return f["eta"] * ((f["DC"] * w_dc + f["DW"] * w_dw)
+                               * (L / 2 - x_c) + f["LL"] * v_ll)
+
+        V_int = en_la_cara(ll["v_interior_cara"])
+        V_bor = en_la_cara(ll["v_borde_cara"])
+        V_u = V_int if con_5_7 else max(V_int, V_bor)
         M_s = M_dc + M_dw + ll["m_LL"]
         armado = M9.diseno_flexion_corte(
             solicitaciones=(_solicitacion(COMBINACION_LOSA, M_u, V_u),),
@@ -557,17 +596,28 @@ def disenar_losa_aproximacion(*, punto, relleno_m: float, t_pared_m: float
             cara=CARA_INFERIOR, es_zapata=True, momento_servicio=M_s,
             ancho_seccion=longitud, contra_el_suelo=True,
             regimen=REGIMEN_LOSA, id_punto=punto.id)
-        elegido = (t, h_pav, w_dc, w_dw, M_u, V_u, M_s, V_dc, V_dw, armado)
+        borde = None
+        if con_5_7:
+            # El mayor momento de las dos franjas es el que arma todo el
+            # ancho: cubre tambien el borde si gobierna el interior.
+            borde = disenar_borde_de_la_losa(
+                armado=armado, M_u=M_u, M_s=M_s, V_u=V_bor, ancho_m=ll["b_e"],
+                id_punto=punto.id)
+        elegido = (t, h_pav, w_dc, w_dw, M_u, V_u, M_s, V_dc, V_dw, R_u,
+                   armado, borde)
         if all(v.cumple for v in armado.verificaciones
-               if not (lectura_v == CORTANTE_POR_MOMENTO and _es_a2(v))):
+               if con_5_7 or not _es_a2(v)) and (borde is None
+                                                 or borde.cumple):
             break
-    t, h_pav, w_dc, w_dw, M_u, V_u, M_s, V_dc, V_dw, armado = elegido
+    (t, h_pav, w_dc, w_dw, M_u, V_u, M_s, V_dc, V_dw, R_u, armado,
+     borde) = elegido
     armado, p_cortante = _cortante_de_la_losa(armado, lectura_v,
-                                              franja_borde_m=ll["b_e"])
-    cumple_armado = all(v.cumple for v in armado.verificaciones)
+                                              franja_borde_m=ll["b_e"],
+                                              cara_m=x_c, borde=borde)
+    cumple_armado = all(v.cumple for v in armado.verificaciones) and (
+        borde is None or borde.cumple)
     distribucion, temperatura, p_reparto = _reparto_de_la_losa(
         M9, armado=armado, t=t, L=L, longitud=longitud, ancho=W)
-    R_u = V_u
     R_s = V_dc + V_dw + ll["v_LL"]
     q = R_s / apoyo
     theta = asentamiento / L
@@ -578,7 +628,7 @@ def disenar_losa_aproximacion(*, punto, relleno_m: float, t_pared_m: float
         reaccion_u_kn_m=R_u, reaccion_s_kn_m=R_s, presion_relleno_kpa=q,
         quiebre_rad=theta, armado=armado, distribucion=distribucion,
         temperatura=temperatura, espesores_probados=tuple(probados),
-        cumple_armado=cumple_armado)
+        cumple_armado=cumple_armado, borde=borde)
     p_cargas = _paso_de_la_losa(losa=losa, ll=ll, f=f, gamma_c=gamma_c,
                                 gamma_p=gamma_p, relleno=relleno_m,
                                 w_dc=w_dc, w_dw=w_dw)
@@ -604,15 +654,284 @@ def disenar_losa_aproximacion(*, punto, relleno_m: float, t_pared_m: float
             f"({esviaje:g} grados) y la losa se calcula recta (sin la "
             "reduccion de 4.6.2.3-3 ni el borde oblicuo)")
     avisos.extend(a for a in armado.avisos if a not in avisos)
+    v_borde = borde.verificaciones if borde is not None else ()
     pasos = ((p_cargas,) + tuple(armado.pasos)
-             + (p_cortante, p_reparto, p_apoyos)
+             + (p_cortante,) + tuple(v.paso for v in v_borde)
+             + (p_reparto, p_apoyos)
              + ((v_quiebre.paso,) if v_quiebre.paso is not None else ()))
-    verificaciones = tuple(armado.verificaciones) + (v_quiebre,)
+    verificaciones = (tuple(armado.verificaciones) + tuple(v_borde)
+                      + (v_quiebre,))
     return losa, pasos, verificaciones, tuple(avisos)
 
 
+def _espaciamiento_maximo_de_estribos(v_u_kpa: float, d_v: float,
+                                      fc_mpa: float) -> float:
+    """El s_max de 5.7.2.6, m: 0.8 d_v <= 24.0 in con v_u < 0.125 f'c; si no,
+    0.4 d_v <= 12.0 in."""
+    limite = (_CN.TENSION_CORTANTE_ESTRIBOS_SOBRE_FC_AASHTO * fc_mpa
+              * KPA_POR_MPA)
+    if v_u_kpa < limite:
+        return min(_CN.S_ESTRIBOS_SOBRE_DV_AASHTO * d_v,
+                   _CN.S_ESTRIBOS_MAX_AASHTO_M)
+    return min(_CN.S_ESTRIBOS_SOBRE_DV_TENSION_ALTA_AASHTO * d_v,
+               _CN.S_ESTRIBOS_MAX_TENSION_ALTA_AASHTO_M)
+
+
+def disenar_borde_de_la_losa(*, armado, M_u: float, M_s: float, V_u: float,
+                             ancho_m: float, id_punto: Optional[str] = None
+                             ) -> DisenoBordeDeLosa:
+    """
+    --- auditoria Fable 09/12 (M-10) --- La viga de borde de la losa de
+    aproximacion (9.7.1.4): la franja de 4.6.2.1.4b, de ancho `ancho_m` y el
+    canto de la losa, con el acero principal de `armado` (el mismo de todo el
+    ancho) y estribos cerrados que lo encierran:
+
+        d_b = d - φ_estribo                    (el estribo va por fuera)
+        V_c = 0.0830·β·√f'c·d_v (β = 2, 5.7.3.4.1), V_s = (A_v/s)·f_y·d_v
+        A_v/s >= max[(V_u/φ - V_c)/(f_y·d_v), 0.0830·√f'c/f_y]
+        s <= s_max de 5.7.2.6, tambien entre ramas
+
+    Estribos si V_u > 0.5·φ·V_c (5.7.2.3: es una viga, no la losa que el
+    articulo exceptua) o si el canto llega a 16.0 in (5.7.3.4.1 los pide para
+    β = 2). Se propone la barra de reparto del catalogo, o la siguiente, con
+    el mayor espaciamiento de la serie que alcanza. Verifica la flexion con
+    d_b (A1), el cortante (A2) y la fisuracion con d_b (A6). Por metro de
+    ancho de la franja.
+    """
+    from src.modulos import M9_cabezal as M9
+    mat = M9.materiales_del_armado()
+    fc, fy = mat["fc"], mat["fy"]
+    proc = M9._procedimiento()
+    catalogo = M9.catalogo_de_barras()
+    t = armado.espesor
+    phi_v, phi_m = proc["phi_corte"], proc["phi_flexion"]
+    barra_p = armado.barra
+    As_p = barra_p.As_provisto if barra_p is not None else armado.As_adoptado
+    rec_m = armado.recubrimiento_mm / MILIMETROS_POR_METRO
+
+    def seccion(diametro_mm):
+        """(d, resistencia a flexion, cortante del concreto) de la franja
+        con un estribo de ese diametro por fuera del acero principal."""
+        d = armado.d - diametro_mm / MILIMETROS_POR_METRO
+        r = M9.resistencia_a_flexion(As=As_p, d=d, fc=fc, fy=fy)
+        c = M9.cortante_del_concreto(d=d, a=r["a"], espesor=t, fc=fc,
+                                     beta=proc["beta_simplificado"])
+        return d, r, c
+
+    d, res, cort = seccion(0.0)
+    sin_16_in, _por = M9.simplificado_permitido(
+        es_zapata=False, espesor=t, vuelo=None, d_v=cort["d_v_letra"])
+    lleva = (not sin_16_in or V_u > _CN.FRACCION_VC_QUE_PIDE_ESTRIBOS_AASHTO
+             * phi_v * cort["V_c"] + TOL_UMBRAL_NORMATIVO)
+    Av_min = (_CN.AV_MINIMO_COEFICIENTE_AASHTO_SI * math.sqrt(fc) / fy
+              * MILIMETROS_POR_METRO ** 2)
+    Av_req, Av, V_s, s_max, propuesta = 0.0, 0.0, 0.0, None, None
+    if lleva:
+        activo = False
+        for diametro, area, nombre in catalogo["barras"]:
+            activo = activo or nombre == catalogo["reparto"]
+            if not activo:
+                continue
+            d, res, cort = seccion(diametro)
+            d_v = cort["d_v"]
+            s_max = _espaciamiento_maximo_de_estribos(V_u / (phi_v * d_v),
+                                                      d_v, fc)
+            Av_req = (max(0.0, V_u / phi_v - cort["V_c"])
+                      / (fy * KPA_POR_MPA * d_v
+                         * _CN.COT_THETA_SIMPLIFICADO_AASHTO)
+                      * MILIMETROS_POR_METRO ** 2)
+            util = ancho_m - 2 * rec_m
+            ramas = max(2, math.ceil(util / s_max - TOL_UMBRAL_NORMATIVO) + 1)
+            for s in catalogo["espaciamientos"]:
+                if s > s_max + TOL_UMBRAL_NORMATIVO:
+                    continue
+                Av = ramas * area / (s * ancho_m)
+                if Av >= max(Av_req, Av_min) - TOL_UMBRAL_NORMATIVO:
+                    propuesta = (nombre, diametro, ramas, util / (ramas - 1),
+                                 s)
+                    break
+            if propuesta is not None:
+                break
+        V_s = (Av / MILIMETROS_POR_METRO ** 2 * fy * KPA_POR_MPA * cort["d_v"]
+               * _CN.COT_THETA_SIMPLIFICADO_AASHTO
+               if propuesta is not None else 0.0)
+    V_n = min(cort["V_c"] + V_s, _CN.VN_TOPE_SOBRE_FC_AASHTO * fc
+              * KPA_POR_MPA * cort["d_v"])
+    V_r, M_r = phi_v * V_n, phi_m * res["M_n"]
+    nombre, diametro, ramas, sep, s = propuesta or ("", 0.0, 0, None, None)
+    borde = DisenoBordeDeLosa(
+        ancho_m=ancho_m, canto_m=t, d_m=d, d_v_m=cort["d_v"], M_u=M_u,
+        V_u=V_u, V_c=cort["V_c"], V_s=V_s, V_r=V_r, M_r=M_r,
+        Av_s_requerido=Av_req, Av_s_minimo=Av_min if lleva else 0.0,
+        Av_s=Av if propuesta is not None else 0.0, s_max_m=s_max,
+        barra=nombre, ramas=ramas, separacion_ramas_m=sep, espaciamiento_m=s)
+    eps = res["epsilon_t"]
+    controlada = (eps is None
+                  or eps >= _CN.EPSILON_TL_AASHTO - TOL_UMBRAL_NORMATIVO)
+    verificaciones = [
+        _flexion_del_borde(borde, As_p=As_p, a=res["a"], phi=phi_m,
+                           diametro_mm=diametro, controlada=controlada,
+                           d_losa=armado.d),
+        _cortante_del_borde(borde, phi=phi_v, fc=fc, fy=fy, lleva=lleva)]
+    if barra_p is not None:
+        fis = M9.fisuracion_aashto(
+            M_s=M_s, As=As_p, d=d, espesor=t,
+            d_c=t - d, fc=fc, fy=fy)
+        verificaciones.append(M9._fila_de_fisuracion(
+            fis=fis, s_prop=barra_p.espaciamiento,
+            clase=M9.clase_de_exposicion(),
+            codigo=f"A6.{SECCION_LOSA_APROXIMACION_BORDE}.{CARA_INFERIOR}",
+            donde="borde de la losa de aproximacion, con el estribo por "
+                  "fuera" + (f" ({id_punto})" if id_punto else ""),
+            M_s=M_s, As=As_p, rec=armado.recubrimiento_mm + diametro,
+            barra=barra_p))
+    return replace(borde, verificaciones=tuple(verificaciones))
+
+
+def _flexion_del_borde(borde: DisenoBordeDeLosa, *, As_p: float, a: float,
+                       phi: float, diametro_mm: float, controlada: bool,
+                       d_losa: float) -> Verificacion:
+    """A1 de la viga de borde: el momento de la franja con el peralte que
+    deja el estribo."""
+    from src.modulos.M9_cabezal._criterios import CRITERIO_FLEXION_CORTE
+    cumple = controlada and borde.M_u <= borde.M_r + TOL_UMBRAL_NORMATIVO
+    cita = "AASHTO_LRFD_9.5.6.3.2.1#MR"
+    codigo = f"A1.{SECCION_LOSA_APROXIMACION_BORDE}.{CARA_INFERIOR}"
+    p = paso(
+        "F8.LOSA_APROX_BORDE", codigo=codigo,
+        que=("Losa de aproximacion, viga de borde: flexion con el peralte "
+             "que deja el estribo"),
+        formula="M_u <= M_r = phi·A_s·f_y·(d_b - a/2);  d_b = d - Ø estribo",
+        formula_cita_id="AASHTO_LRFD_9.9.7.1.4#ANCHO",
+        citas_textuales=(cita,),
+        sustitucion=(
+            Magnitud("M_u", borde.M_u, "kN·m/m", "el de la franja del borde "
+                     "(4.6.2.1.4b) o el de la interior si es mayor: arma "
+                     "todo el ancho", cifras=CIFRAS_MAGNITUD),
+            Magnitud("d", d_losa, "m", "peralte del acero principal de la "
+                     "losa", cifras=CIFRAS_MAGNITUD),
+            Magnitud("Ø estribo", diametro_mm, "mm", "el estribo va por "
+                     "fuera del acero principal"),
+            Magnitud("d_b", borde.d_m, "m", "peralte en la viga de borde",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("A_s", As_p, "mm2/m", "el acero principal de la losa, "
+                     "el mismo en el borde", cifras=CIFRAS_MAGNITUD),
+            Magnitud("a", a, "m", "bloque de compresiones",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("phi", phi, "", "AASHTO 5.5.4.2")),
+        resultado=Magnitud("M_r", borde.M_r, "kN·m/m", "resistencia de la "
+                           "viga de borde", cifras=CIFRAS_MAGNITUD),
+        umbral=Umbral(descripcion="M_u <= M_r, controlada por traccion",
+                      valor=borde.M_r, unidad="kN·m/m", cita_id=cita,
+                      caracter="exigencia",
+                      aplicacion="exigencia de la fuente que rige la "
+                                 "resistencia (AASHTO LRFD Seccion 5, [C])",
+                      criterio_aplicado=CRITERIO_FLEXION_CORTE),
+        veredicto=Veredicto(
+            tipo=(TipoDeVeredicto.CUMPLE if cumple
+                  else TipoDeVeredicto.NO_CUMPLE),
+            margen=borde.M_r - borde.M_u, unidad="kN·m/m",
+            explicacion=("cumple" if cumple else
+                         "con el estribo por fuera el acero principal no "
+                         "alcanza: aumentar el espesor de la losa")),
+        nota_del_proyecto=(
+            "El acero principal de la losa se arma con el mayor momento de "
+            "las dos franjas y es el mismo en todo el ancho; en la viga de "
+            "borde pierde el diametro del estribo de peralte, y aqui se "
+            "comprueba con el que le queda."))
+    return Verificacion(cumple=cumple, numeral=NUMERAL_FLEXION_DEL_BORDE,
+                        valor_obtenido=borde.M_u, valor_admisible=borde.M_r,
+                        criterio_aplicado=CRITERIO_FLEXION_CORTE,
+                        codigo=codigo, paso=p)
+
+
+def _cortante_del_borde(borde: DisenoBordeDeLosa, *, phi: float, fc: float,
+                        fy: float, lleva: bool) -> Verificacion:
+    """A2 de la viga de borde: V_u <= phi (V_c + V_s), con sus estribos."""
+    cumple = (borde.V_u <= borde.V_r + TOL_UMBRAL_NORMATIVO
+              and (not lleva or borde.espaciamiento_m is not None))
+    cita = "AASHTO_LRFD_9.5.7.3.3#VN"
+    codigo = f"A2.{SECCION_LOSA_APROXIMACION_BORDE}.{CARA_INFERIOR}"
+    estribos = borde.estribos or (
+        "sin estribos: V_u <= 0.5·phi·V_c" if not lleva else
+        "ninguna barra del catalogo da los estribos")
+    p = paso(
+        "F8.LOSA_APROX_BORDE", codigo=codigo,
+        que=("Losa de aproximacion, viga de borde: cortante en la cara del "
+             "apoyo y estribos"),
+        formula=("V_u <= V_r = phi·min(V_c + V_s, 0.25·f'c·d_v);  V_s = "
+                 "(A_v/s)·f_y·d_v (cot θ = 1);  A_v/s >= max[(V_u/phi - "
+                 "V_c)/(f_y·d_v), 0.0830·√f'c/f_y];  s <= 0.8·d_v <= 24.0 "
+                 "in (0.4·d_v <= 12.0 in si v_u >= 0.125·f'c)"),
+        formula_cita_id="AASHTO_LRFD_9.C5.7.3.3#VS",
+        citas_textuales=("AASHTO_LRFD_9.9.7.1.4#BORDE",
+                         "AASHTO_LRFD_9.5.12.2.1#VIGAS_DE_BORDE", cita,
+                         "AASHTO_LRFD_9.5.7.3.2#CARA",
+                         "AASHTO_LRFD_9.5.7.2.3#TRANSVERSAL",
+                         "AASHTO_LRFD_9.5.7.3.4.1#SIMPLIFICADO",
+                         "AASHTO_LRFD_9.5.7.2.8#DV",
+                         "AASHTO_LRFD_9.5.7.2.5#MINIMO",
+                         "AASHTO_LRFD_9.5.7.2.6#ESPACIAMIENTO",
+                         "AASHTO_LRFD_9.5.5.4.2#CORTE",
+                         "AASHTO_LRFD_9.4.6.2.1.4b#UNA_LINEA",
+                         "AASHTO_LRFD_9.4.6.2.1.4b#ANCHO"),
+        sustitucion=(
+            Magnitud("b_e", borde.ancho_m, "m", "ancho de la viga de borde: "
+                     "la franja de 4.6.2.1.4b", cifras=CIFRAS_MAGNITUD),
+            Magnitud("V_u", borde.V_u, "kN/m", "una linea de ruedas con m = "
+                     "1.20, en la cara del apoyo, por metro de la franja",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("d_v", borde.d_v_m, "m", "con d_b, acotado a el (5.7.2.8)",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("V_c", borde.V_c, "kN/m", "β = 2.0 (5.7.3.4.1)",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("A_v/s requerido / minimo",
+                     f"{borde.Av_s_requerido:.0f} / {borde.Av_s_minimo:.0f}",
+                     "mm2/m2", f"f_y {fy:g} MPa, f'c {fc:g} MPa"),
+            Magnitud("A_v/s", borde.Av_s, "mm2/m2", estribos,
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("s / s_max", "-" if borde.espaciamiento_m is None else
+                     f"{borde.espaciamiento_m:.3f} / {borde.s_max_m:.3f}",
+                     "m", "a lo largo de la viga (5.7.2.6)"),
+            Magnitud("separacion entre ramas",
+                     "-" if borde.separacion_ramas_m is None else
+                     f"{borde.separacion_ramas_m:.3f}", "m",
+                     "en el ancho, no mayor que s_max (lectura del "
+                     "proyecto: la norma no la fija)"),
+            Magnitud("V_s", borde.V_s, "kN/m", "(A_v/s)·f_y·d_v",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("phi", phi, "", "AASHTO 5.5.4.2")),
+        resultado=Magnitud("V_r", borde.V_r, "kN/m", "phi·V_n",
+                           cifras=CIFRAS_MAGNITUD),
+        umbral=Umbral(descripcion="V_u <= V_r, con los estribos que 5.7 pide",
+                      valor=borde.V_r, unidad="kN/m", cita_id=cita,
+                      caracter="exigencia",
+                      aplicacion="exigencia de la fuente que rige la "
+                                 "resistencia (AASHTO LRFD Seccion 5, [C])",
+                      criterio_aplicado=CRITERIO_CORTANTE),
+        veredicto=Veredicto(
+            tipo=(TipoDeVeredicto.CUMPLE if cumple
+                  else TipoDeVeredicto.NO_CUMPLE),
+            margen=borde.V_r - borde.V_u, unidad="kN/m",
+            explicacion=("cumple, " + estribos if cumple else
+                         estribos + ": aumentar el espesor de la losa")),
+        nota_del_proyecto=(
+            "Los dos bordes laterales de cada losa son una viga del canto de "
+            "la losa y del ancho de la franja de 4.6.2.1.4b, que 9.7.1.4 pide "
+            "reforzar y deja diseñar como viga: por eso se le pide el "
+            "estribo desde 0.5·phi·V_c, aunque las losas esten exceptuadas. "
+            "Los estribos, cerrados y anclados en el acero principal y en el "
+            "de la cara superior, van en todo el largo de la losa."))
+    return Verificacion(cumple=cumple, numeral=NUMERAL_BORDE_DE_LOSA,
+                        valor_obtenido=borde.V_u, valor_admisible=borde.V_r,
+                        criterio_aplicado=CRITERIO_CORTANTE, codigo=codigo,
+                        paso=p)
+
+
 def _cortante_de_la_losa(armado, lectura: str,
-                         franja_borde_m: Optional[float] = None):
+                         franja_borde_m: Optional[float] = None,
+                         cara_m: Optional[float] = None,
+                         borde: Optional[DisenoBordeDeLosa] = None):
     """
     --- aud2 m-09 --- `franja_borde_m` es el b_e de la franja del borde
     (4.6.2.1.4b) con que se calculo la losa: la nota dice que el cortante de
@@ -620,7 +939,8 @@ def _cortante_de_la_losa(armado, lectura: str,
 
     El cortante de la losa de aproximacion con 'cortante_losa_aproximacion'
     [A]. Con el permiso de 5.12.2.1 un A2 que no cumple pasa a INDICADOR
-    (informa y no decide); con `CORTANTE_5_7` queda como lo dio el armado.
+    (informa y no decide); con `CORTANTE_5_7` queda como lo dio el armado y,
+    desde la auditoria del 09/12 (M-10), el borde lo lleva su viga (`borde`).
     Devuelve (armado, paso F8.LA_CORTANTE).
     """
     a2 = next(v for v in armado.verificaciones if _es_a2(v))
@@ -649,12 +969,23 @@ def _cortante_de_la_losa(armado, lectura: str,
         formula=("5.12.2.1: losa calculada por momento con 4.6.2.3 => "
                  "satisfactoria a cortante; A2 (5.7): V_u <= phi V_n"),
         formula_cita_id="AASHTO_LRFD_9.5.12.2.1#CORTANTE",
+        citas_textuales=("AASHTO_LRFD_9.5.12.2.1#VIGAS_DE_BORDE",
+                         "AASHTO_LRFD_9.5.7.3.2#CARA"),
         sustitucion=(
             Magnitud("eleccion", lectura, "", f"'{CRITERIO_CORTANTE}' [A]"),
-            Magnitud("V_u", V_u, "kN/m", "el de la franja que gobierna, en "
-                     "el apoyo", cifras=CIFRAS_MAGNITUD),
+            Magnitud("V_u", V_u, "kN/m",
+                     ("el mayor de las dos franjas" if permiso else
+                      "el de la franja interior")
+                     + (f", en la cara del apoyo (a {cara_m:.3f} m de su "
+                        "eje, 5.7.3.2)" if cara_m is not None else ""),
+                     cifras=CIFRAS_MAGNITUD),
             Magnitud("V_r", V_r, "kN/m", "phi V_n de 5.7 sin refuerzo "
                      "transversal (A2)", cifras=CIFRAS_MAGNITUD))
+        + (() if borde is None else (
+            Magnitud("V_u / V_r del borde",
+                     f"{borde.V_u:.1f} / {borde.V_r:.1f}", "kN/m",
+                     "la viga de borde, " + (borde.estribos
+                                             or "sin estribos")),))
         + ((Magnitud("b_e", franja_borde_m, "m", "franja del borde "
                      "(4.6.2.1.4b) con que se calculo la losa: lleva una "
                      "linea de ruedas", cifras=CIFRAS_MAGNITUD),)
@@ -664,13 +995,19 @@ def _cortante_de_la_losa(armado, lectura: str,
         veredicto=Veredicto(
             tipo=TipoDeVeredicto.SIN_VEREDICTO,
             explicacion=("se toma el permiso: A2 informa" if permiso else
-                         "no se toma el permiso: A2 decide")),
+                         "no se toma el permiso: A2 decide el interior y la "
+                         "viga de borde, el borde")),
         nota_del_proyecto=(
             "La losa de aproximacion es una losa maciza vaciada en sitio, "
             "armada en la direccion del trafico y calculada por momento con "
-            "las franjas de 4.6.2.3: el caso de 5.12.2.1. El cortante de la "
-            "franja del borde concentra una linea de ruedas en menos de "
-            "0.9 m y la losa real lo reparte en las dos direcciones."))
+            "las franjas de 4.6.2.3, pero no es un puente losa, que es a lo "
+            "que 5.12.2.1 da el permiso (lectura por analogia), y el mismo "
+            "parrafo pide las vigas de borde. "
+            + ("El proyecto toma el permiso: sus bordes no llevan viga y el "
+               "cortante que se imprime informa." if permiso else
+               "El proyecto no lo toma: la franja interior da el espesor sin "
+               "estribos y cada borde, que concentra una linea de ruedas en "
+               "una franja angosta, lleva su viga con estribos.")))
     return armado, p
 
 
@@ -823,7 +1160,11 @@ def _paso_de_la_losa(*, losa: DisenoLosaAproximacion, ll: dict, f: dict,
                      f"{f['eta'] * f['DC']:.3f} / {f['eta'] * f['DW']:.3f} / "
                      f"{f['eta'] * f['LL']:.3f}", "", "Resistencia I (Tablas "
                      "2.4.5.3.1-1 y -2; DW: superficie de rodadura)"),
-            Magnitud("V_u", losa.V_u, "kN/m", "en el apoyo",
+            Magnitud("V_u", losa.V_u, "kN/m", f"en la cara del apoyo, a "
+                     f"{ll['x_cara']:.3f} m de su eje: "
+                     + ("la franja interior (el borde va en su viga)"
+                        if losa.borde is not None else
+                        "la mayor de las dos franjas"),
                      cifras=CIFRAS_MAGNITUD),
             Magnitud("M_s", losa.M_s, "kN·m/m", "Servicio I",
                      cifras=CIFRAS_MAGNITUD)),
@@ -854,7 +1195,8 @@ def _paso_de_los_apoyos(*, losa: DisenoLosaAproximacion, t_pared: float):
         "F8.LOSA_APROXIMACION", codigo=CODIGO_PASO_LOSA_APOYOS,
         que=("Losa de aproximacion: apoyo sobre la pared del marco y sobre "
              "el relleno"),
-        formula=("R_u = V_u; R_s = V_DC + V_DW + v_LL (Servicio I); q_s = "
+        formula=("R_u = eta [1.25 V_DC + 1.50 V_DW + 1.75 v_LL] en el eje "
+                 "del apoyo; R_s = V_DC + V_DW + v_LL (Servicio I); q_s = "
                  "R_s / apoyo"),
         formula_cita_id="AASHTO_LRFD_9.C3.11.6.5#LOSA_APROXIMACION",
         sustitucion=(

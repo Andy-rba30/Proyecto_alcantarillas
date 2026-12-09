@@ -160,34 +160,37 @@ CRITERIOS: Dict[str, Criterio] = {
     # Lo consume `M8b.disenar_losa_aproximacion`: decide si el cortante de
     # 5.7 (A2 del armado) decide el espesor o solo informa.
     "cortante_losa_aproximacion": Criterio(
-        valor="satisfactorio_por_momento",
+        valor="verificar_5_7",
         nivel=NIVEL_EXPEDIENTE,
         etiqueta="A",
         forma=FORMA_CATEGORIA,
         # EL CONJUNTO CERRADO.
+        #   verificar_5_7   el cortante de 5.7 decide: la franja interior,
+        #       sin refuerzo transversal (A2), da el espesor; los dos bordes
+        #       llevan su viga de 9.7.1.4 con estribos.
         #   satisfactorio_por_momento   se toma el permiso de 5.12.2.1: la
         #       losa calculada por momento con las franjas de 4.6.2.3 se da
         #       por satisfactoria a cortante; A2 se calcula e INFORMA.
-        #   verificar_5_7   no se toma: A2 (5.7, sin refuerzo transversal)
-        #       decide el espesor como las demas filas del armado.
         sensibilidad=("satisfactorio_por_momento", "verificar_5_7"),
-        concepto="Si el cortante de 5.7 decide el espesor de la losa de "
-                 "aproximacion o, con el permiso de 5.12.2.1, solo informa",
-        justificacion="La losa de aproximacion es una losa maciza vaciada en "
-                      "sitio, armada en la direccion del trafico y calculada "
-                      "por momento con las franjas de 4.6.2.3: es el caso de "
-                      "5.12.2.1, que permite darla por satisfactoria a "
-                      "cortante (cita AASHTO_LRFD_9.5.12.2.1#CORTANTE). Sin "
-                      "el permiso manda la franja del borde de "
-                      "4.6.2.1.4b, que concentra una linea de ruedas en "
-                      "menos de 0.9 m y da un cortante por metro que la losa "
-                      "real reparte en las dos direcciones: con una luz de "
-                      "2.7 m ningun espesor hasta 0.40 m lo cierra sin "
-                      "estribos (corrida de las obras de la candidata de la "
-                      "iteracion 17). Se toma el permiso y A2 queda en la "
-                      "memoria como indicador",
-        fuente="Adopcion del proyectista sobre el permiso de AASHTO LRFD 9a "
-               "ed. 5.12.2.1 (cuerpo del articulo, pag. 5-205)",
+        concepto="Si el cortante de 5.7 decide la losa de aproximacion (el "
+                 "espesor y la viga de borde con estribos) o, con el permiso "
+                 "de 5.12.2.1, solo informa",
+        justificacion="El permiso de 5.12.2.1 es de las superestructuras de "
+                      "losa y de los puentes losa; la losa de aproximacion "
+                      "se calcula con sus franjas (4.6.2.3), pero no es uno, "
+                      "y el mismo parrafo que da el permiso pide las vigas "
+                      "de borde de 9.7.1.4. Tomarlo dejaba un cortante de "
+                      "hasta 1.7 veces la resistencia sin nada que lo "
+                      "resista en el borde libre (auditoria del 09/12/2026, "
+                      "M-10). Con 5.7, en la cara del apoyo (5.7.3.2), la "
+                      "franja interior cierra sin estribos con unos 0.10 m "
+                      "mas de espesor y el borde con los estribos de una "
+                      "viga de su mismo canto: una losa defendible sin "
+                      "permiso ninguno. La otra lectura queda para el "
+                      "proyecto que la quiera sostener",
+        fuente="Adopcion del proyectista: AASHTO LRFD 9a ed. 5.7 y 9.7.1.4 "
+               "en lugar del permiso de 5.12.2.1 (cuerpo del articulo, pag. "
+               "5-205)",
         reemplazado_por="La decision del revisor estructural del expediente",
         resolucion=Libre(
             que_lo_fija="el proyectista o el revisor estructural",

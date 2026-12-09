@@ -93,11 +93,13 @@ from src.constantes_normativas import (
     PARTIDA_GEOTEXTIL_EG2013, PARTIDA_RELLENO_EG2013, PARTIDA_TUBERIA_EG2013,
     PESO_BARRA_KG_M_EG2013,
     REGLA_ZANJA_EXTERIOR_MAS, SIMBOLOS_SUCS,
-    SIN_PARTIDA_ENROCADO_SALIDA_EG2013, UNIDAD_KG, UNIDAD_M, UNIDAD_M2,
+    SIN_PARTIDA_ENROCADO_SALIDA_EG2013, SULFATOS, UNIDAD_KG, UNIDAD_M,
+    UNIDAD_M2,
     UNIDAD_M3)
 from src.dominios import MILIMETROS_POR_METRO, PORCENTAJE_POR_UNIDAD
 from src.modulos.M7_geometria import factor_esviaje
-from src.modulos.M9_cabezal import TIPO_GRAVEDAD
+from src.modulos.M9_cabezal import (TIPO_GRAVEDAD,
+                                    requisitos_durabilidad_concreto)
 from src.modelos import SECCION_ALERO, SECCION_ALERO_MITAD  # --- VE-6 ---
 from src.modelos import ELEMENTO_ZAPATA_ALEROS  # --- VE-7 ---
 from src.modelos import (
@@ -107,7 +109,8 @@ from src.modelos import (
     PARTIDA_DEL_EG2013, PARTIDA_ESPECIAL, RUBRO_ACERO, RUBRO_CAMA,
     RUBRO_CONCRETO, RUBRO_CONDUCTO, RUBRO_ENROCADO, RUBRO_EXCAVACION,
     RUBRO_GEOTEXTIL, RUBRO_LOSA, RUBRO_REEMPLAZO, RUBRO_RELLENO, RUBRO_REVESTIMIENTO,
-    DatoFaltanteError, DatoInvalidoError, FilaCompatibilidadRasante,
+    CriterioPendienteError, DatoFaltanteError, DatoInvalidoError,
+    FilaCompatibilidadRasante,
     REVESTIMIENTO_CANAL_CONCRETO, RUBRO_CANAL,
     FormaSeccion, Magnitud, MetodoNoEvaluableError, RenglonDeMetrado,
     SeccionRectangular, TipoDeVeredicto, TotalDePartida, Veredicto, paso)
@@ -1397,10 +1400,70 @@ NOTA_LOSA_Y_DENTELLON_SIN_CRUCE = (
     "losa en el terreno va a la excavacion (501).")
 
 
+def concreto_de_la_losa(id_punto: Optional[str] = None
+                        ) -> Tuple[PartidaDeConcreto, float, str]:
+    """
+    --- auditoria Fable 09/12 (M-4) --- El concreto de la losa de entrega y su
+    dentellon: (la partida, su f'c en MPa, lo que el contraste con la
+    exposicion dice). 'clase_concreto_losa_entrega' [A] es una clase de la
+    Tabla 503-07 o un f'c en MPa.
+
+    EL CONTRASTE: la losa esta en el mismo suelo y la misma agua que el
+    cabezal, cuyo f'c la fila A7 ya juzga contra E.060. Con el analisis
+    quimico del EMS declarado ('exposicion_quimica_ems'), un f'c por debajo
+    del minimo de la Tabla 4.4 (sulfatos, que atacan a cualquier concreto) es
+    `DatoInvalidoError`: hasta aqui la losa se metraba en Clase C (28 MPa)
+    con una exposicion severa, que pide 31. Las filas de la Tabla 4.2 que el
+    expediente declara (la de cloruros protege el refuerzo, y la losa no
+    lleva acero calculado) no detienen: si piden mas, el renglon lo avisa.
+    Sin el analisis no hay contraste y el renglon tambien lo dice.
+    """
+    declarado = ca.valor(CRITERIO_CLASE_LOSA)
+    if isinstance(declarado, str):
+        codigo, plantilla = PARTIDA_CONCRETO_EG2013
+        fc = CLASES_CONCRETO_EG2013_MPA[declarado]
+        pc = PartidaDeConcreto(codigo, plantilla.format(clase=declarado),
+                               PARTIDA_DEL_EG2013, f"Clase {declarado}", "")
+    else:
+        fc = float(declarado)
+        if not (math.isfinite(fc) and fc > 0):
+            raise DatoInvalidoError(
+                CRITERIO_CLASE_LOSA, valor=declarado, id_punto=id_punto,
+                motivo="el f'c de la losa de entrega es un numero positivo, "
+                       "en MPa")
+        pc = partida_del_concreto(fc, None, "losa de entrega", "")
+    try:
+        requisitos = requisitos_durabilidad_concreto()
+    except CriterioPendienteError:
+        return pc, fc, ("el f'c no se contrasto con el minimo por durabilidad "
+                        "de E.060 (Tablas 4.2 y 4.4): falta el analisis "
+                        "quimico del EMS ('exposicion_quimica_ems')")
+    minimo = next(fila["fc_min_MPa"] for fila in SULFATOS
+                  if fila["exposicion"] == requisitos.clase_sulfatos)
+    if minimo is not None and not fc >= minimo - TOL_UMBRAL_NORMATIVO:
+        raise DatoInvalidoError(
+            CRITERIO_CLASE_LOSA, valor=declarado, id_punto=id_punto,
+            motivo=f"f'c = {fc:g} MPa, menor que el minimo de {minimo:g} MPa "
+                   f"que E.060 (Tabla 4.4) exige por la exposicion a "
+                   f"sulfatos «{requisitos.clase_sulfatos}»: la losa de "
+                   "entrega y su dentellon estan en el mismo suelo y la "
+                   "misma agua que el cabezal. Declarar el f'c (en MPa) o "
+                   "una clase que lo alcance")
+    if requisitos.fc_min_MPa is not None and \
+            fc < requisitos.fc_min_MPa - TOL_UMBRAL_NORMATIVO:
+        return pc, fc, (
+            f"f'c = {fc:g} MPa cumple el minimo por sulfatos, pero "
+            f"{requisitos.gobierna_fc} pide {requisitos.fc_min_MPa:g} MPa "
+            "al concreto con refuerzo del cabezal: si la losa lleva acero, "
+            "usar ese f'c")
+    return pc, fc, ""
+
+
 def renglones_losa_entrega(*, cabezal) -> Tuple[RenglonDeMetrado, ...]:
     """
-    El concreto de la losa de entrega y su dentellon (503.12), con la clase
-    que declare 'clase_concreto_losa_entrega' [A]:
+    El concreto de la losa de entrega y su dentellon (503.12), con el
+    concreto que declare 'clase_concreto_losa_entrega' [A]
+    (`concreto_de_la_losa`):
 
         V = e_losa · A_losa + b_d · h_bajo · ancho(L_losa)
 
@@ -1415,11 +1478,12 @@ def renglones_losa_entrega(*, cabezal) -> Tuple[RenglonDeMetrado, ...]:
     losas = [(e, g) for e, g in _extremos(cabezal) if g.losa is not None]
     if not losas:
         return ()
-    clase = ca.valor(CRITERIO_CLASE_LOSA)
-    codigo, plantilla = PARTIDA_CONCRETO_EG2013
+    pc, fc, sin_contraste = concreto_de_la_losa()
     renglones = []
     for extremo, g in losas:
         lo = g.losa
+        avisos = tuple(f"losa de entrega del cabezal de {extremo}: {a}"
+                       for a in (sin_contraste,) if a)
         A = area_losa(g)
         ancho_borde = ancho_losa(g, lo.longitud)
         V_losa = lo.espesor * A
@@ -1448,10 +1512,12 @@ def renglones_losa_entrega(*, cabezal) -> Tuple[RenglonDeMetrado, ...]:
                    "extremo), terreno del pie y base del dentellon"),
                 _m("h_bajo", h_bajo, "m", "dentellon bajo la cara inferior "
                    "de la losa"),
-                _m("clase", clase, "", f"'{CRITERIO_CLASE_LOSA}' [A]")),
-            resultado=_m("V", V_losa + V_dent, "m3", f"Clase {clase}"),
+                _m("f'c", fc, "MPa", f"'{CRITERIO_CLASE_LOSA}' [A]: "
+                   f"{pc.rotulo}")),
+            resultado=_m("V", V_losa + V_dent, "m3", pc.rotulo),
             veredicto=_sin_veredicto("metrado: no se contrasta"),
-            citas_textuales=("EG2013.503.12", "EG2013.503.04#T503_07"),
+            citas_textuales=("EG2013.503.12", "EG2013.503.04#T503_07",
+                             "E060.T4.4", "E060.T4.2"),
             nota_del_proyecto=(
                 "La losa ocupa el espacio entre los aleros; cada alero se "
                 "abre L·sen(alfa) desde el extremo del cabezal. "
@@ -1463,10 +1529,11 @@ def renglones_losa_entrega(*, cabezal) -> Tuple[RenglonDeMetrado, ...]:
                 + NOTA_SIN_DESPERDICIO))
         renglones.append(RenglonDeMetrado(
             rubro=RUBRO_LOSA, elemento=f"losa de entrega y dentellon del "
-            f"cabezal de {extremo}", partida=codigo,
-            descripcion=plantilla.format(clase=clase), unidad=UNIDAD_M3,
-            cantidad=V_losa + V_dent, paso=p,
-            desglose=(("losa", V_losa), ("dentellon", V_dent))))
+            f"cabezal de {extremo}", partida=pc.partida,
+            descripcion=pc.descripcion, etiqueta_partida=pc.etiqueta,
+            unidad=UNIDAD_M3, cantidad=V_losa + V_dent, paso=p,
+            desglose=(("losa", V_losa), ("dentellon", V_dent)),
+            avisos=avisos))
     return tuple(renglones)
 
 
@@ -2779,7 +2846,12 @@ def renglones_losa_portante(*, losa_portante, portico
     con la barra que el armado propone en cada cara (la cara inferior en la
     direccion del trafico; la distribucion en el fondo y el minimo arriba en
     las dos direcciones), el largo de cada barra entre recubrimientos y el
-    incremento i de 'incremento_acero_por_despiece' [A].
+    incremento i de 'incremento_acero_por_despiece' [A]. --- auditoria Fable
+    09/12 (M-10) --- Los estribos de las dos vigas de borde de cada losa
+    (`DisenoLosaAproximacion.borde`) suman su peso al acero de la losa:
+
+        P_estribos = (1 + i) · n_losas · 2 · (largo/s + 1) · w
+                     · [ramas (t - 2 rec) + 2 (b_e - 2 rec)]
     """
     d = losa_portante
     lo = d.losa
@@ -2834,6 +2906,24 @@ def renglones_losa_portante(*, losa_portante, portico
         sust.append(_m(donde, peso, "kg",
                        f"{b.texto}: {n}·({ancho:.3f}/{b.espaciamiento:.3f})"
                        f"·{largo:.3f}·{w:.2f} kg/m"))
+    borde = lo.borde
+    if borde is not None and borde.espaciamiento_m is not None:
+        if borde.barra not in PESO_BARRA_KG_M_EG2013:
+            raise DatoInvalidoError(
+                "estribo de la viga de borde", valor=borde.barra,
+                id_punto=id_punto,
+                motivo="la Tabla 504-01 del EG-2013 no tiene esa barra")
+        w_e = PESO_BARRA_KG_M_EG2013[borde.barra]
+        n_e = math.floor(L_b / borde.espaciamiento_m
+                         + TOL_UMBRAL_NORMATIVO) + 1
+        largo_e = (borde.ramas * (lo.espesor_m - 2 * rec)
+                   + 2 * (borde.ancho_m - 2 * rec))
+        peso = n * 2 * n_e * largo_e * w_e
+        clave = f"Ø {borde.barra}\""
+        por_barra[clave] = por_barra.get(clave, 0.0) + peso
+        sust.append(_m("estribos de las vigas de borde de las losas", peso,
+                       "kg", f"{borde.estribos}: {n} losas·2 bordes·{n_e} "
+                       f"estribos·{largo_e:.3f} m·{w_e:.2f} kg/m"))
     viga = d.viga_borde
     if viga is not None:
         rec_v = (viga.armado_positivo.recubrimiento_mm
