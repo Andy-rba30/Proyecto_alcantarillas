@@ -61,6 +61,47 @@ def test_cerrado_no_cambia_de_semantica_y_las_condiciones_se_cuentan(informe):
         assert c.dato.startswith("'"), c
 
 
+# --- auditoria Fable 09/12 (M-8 y m-11) --- lo que el contador callaba.
+
+def _velocidad(informe_punto, **pieza):
+    from types import SimpleNamespace as N
+    ip = replace(informe_punto, proteccion=None, proteccion_entrada=N(**pieza))
+    return [c for c in ip.condiciones_del_cierre()
+            if c.clase == servicio.CONDICION_VELOCIDAD_ENTRADA]
+
+
+def test_la_velocidad_de_entrada_que_no_concluye_es_condicion(informe):
+    """Con los dos datos declarados: sin velocidad publicada o con un
+    contraste que no concluye hay condicion; con uno hecho, no."""
+    from types import SimpleNamespace as N
+    ip = informe.puntos[0]
+    kw = dict(faltan_para_el_contraste=())
+    (c,) = _velocidad(ip, velocidad_admisible=None, **kw)
+    assert "no publica la velocidad" in c.que
+    (c,) = _velocidad(ip, velocidad_admisible=N(concluyente=False), **kw)
+    assert "no concluye" in c.que
+    assert not _velocidad(ip, velocidad_admisible=N(concluyente=True), **kw)
+
+
+def test_el_portico_sin_el_ascenso_del_freatico_es_una_condicion(informe):
+    """Una del proyecto, con las obras que alcanza, y no una por obra."""
+    from types import SimpleNamespace as N
+    from src.modulos import M8_estructural as M8
+
+    def con(avisos):
+        return replace(informe, puntos=tuple(
+            replace(p, estructural=N(portico=N(avisos=avisos)))
+            for p in informe.puntos))
+
+    def las(i):
+        return [c for c in i._condiciones_del_proyecto()
+                if c.clase == servicio.CONDICION_NF_ESTACIONAL]
+    (c,) = las(con((f"{M8.AVISO_NIVEL_SIN_ASCENSO} -- el agua ...",)))
+    assert c.punto is None and "2 obras: 0+200, 1+100" in c.que
+    assert c.dato.startswith("'margen_estacional_nf_v7_m'")
+    assert not las(con(("otro aviso",)))
+
+
 def test_el_titular_dice_si_con_n_condiciones_y_las_lista(informe):
     titular = informe.titular_del_cierre()
     assert titular.startswith("si, con 14 condiciones (")
