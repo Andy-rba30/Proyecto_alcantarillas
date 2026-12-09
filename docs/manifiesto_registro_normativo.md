@@ -1137,6 +1137,7 @@ línea que se pueda romper.
 | `EG2013.102.03d#SECCIONES` | 102.03 | «Requerimientos de construcción» | pág. impresa **103** · PDF 111 | exigencia | 2026-12-07 · texto |
 | `EG2013.205.12#COMPACTACION` | 205.12 c) 1 | «Compactación» | pág. impresa **193** · PDF 201 | exigencia | 2026-11-12 · texto |
 | `EG2013.205.12c1` | 205.12 c) 1. | «205.12 Criterio» | pág. impresa **193** · PDF 201 | exigencia | 2026-08-28 · texto |
+| `EG2013.205.14` | 205.14 | «Pago» | pág. impresa **195** · PDF 203 | exigencia | 2026-12-06 · texto |
 | `EG2013.208.01` | 208.01 | «Descripción» | pág. impresa **221** · PDF 229 | definicion | 2026-12-06 · texto |
 | `EG2013.208.05` | 208.05 | «Disposición de los materiales» | pág. impresa **222** · PDF 230 | exigencia | 2026-12-06 · texto |
 | `EG2013.208.09` | 208.09 | «Obras de encauzamiento de ríos y quebradas» | pág. impresa **224** · PDF 232 | exigencia | 2026-12-06 · texto |
@@ -1192,6 +1193,8 @@ línea que se pueda romper.
 > **`EG2013.205.12#COMPACTACION`** — Y «el 95% ... cuando se verifique la compactación de la corona del terraplén». La Seccion 502 (rellenos para estructuras) remite a estos mismos niveles (502.09(c)(1)).
 
 > **`EG2013.205.12c1`** — ES LA REMISION DE SEGUNDO NIVEL de tres de las cuatro fichas de cama y relleno: el «95 % MDS» que el expediente les atribuia no es literal de las Secciones 505, 506 ni 507 -- llega desde aqui, por remision. El valor es correcto; lo que faltaba era decir por que via llega, que es la diferencia entre una cita y una deduccion.
+
+> **`EG2013.205.14`** — La partida es 205.A «Terraplenes», en m3. Con ella se miden los bordos del canal excavado, que 208.05 permite hacer con lo excavado conforme a la Seccion 205.
 
 > **`EG2013.208.01`** — Seccion 208 «Obras de Encauzamiento». Es la partida que mide el corte del canal excavado de entrada o de salida: profundizar el cauce para el funcionamiento de la obra de drenaje. Sigue: «Incluye la eliminación de huaycos o aluviones y materiales que resulten excedentes de las labores de encauzamiento.»
 
@@ -3925,7 +3928,7 @@ recomienda.
 | `F10.TRAMO` | Fase 10 - Alcantarillas de alivio: espaciamiento | Verificacion VB1: espaciamiento adoptado entre alcantarillas de alivio contra el espaciamiento maximo | **obliga** | `MC_HHD.4.1.2.1d`, `DG2018.304.11#DESAGUE`, `MC_HHD.4.1.2.1d#ALIVIO` |
 | `F11.ACERO` | Fase 11 - Entregables | Metrado del acero de refuerzo de los cabezales: peso de las barras propuestas por cara, con los pesos unitarios de la Tabla 504-01 | **obliga** | `EG2013.504.10`, `EG2013.504.01#PESOS` |
 | `F11.CAMA` | Fase 11 - Entregables | Metrado de la cama de apoyo del marco | **obliga** | `EG2013.506.07#ESPESOR` |
-| `F11.CANAL` | Fase 11 - Entregables | Metrado del canal excavado de entrada o de salida: volumen de corte, su disposicion en el DME y, si va revestido, la longitud de canal revestido | **obliga** | `EG2013.208.01`, `EG2013.208.09`, `EG2013.208.05`, `EG2013.209.04`, `EG2013.510.09`, `MC_HHD.4.1.2.1e` |
+| `F11.CANAL` | Fase 11 - Entregables | Metrado del canal excavado de entrada o de salida: volumen de corte, el de sus bordos, su disposicion en el DME y, si va revestido, la longitud de canal revestido | **obliga** | `EG2013.208.01`, `EG2013.208.09`, `EG2013.208.05`, `EG2013.205.14`, `EG2013.209.04`, `EG2013.510.09`, `MC_HHD.4.1.2.1e` |
 | `F11.CONCRETO` | Fase 11 - Entregables | Metrado del concreto estructural de los cabezales: muro, zapata y aleros, con el vano del conducto descontado | **obliga** | `EG2013.503.12`, `EG2013.503.13#DESPERDICIOS`, `EG2013.503.04#T503_07` |
 | `F11.CONDUCTO` | Fase 11 - Entregables | Metrado del conducto: longitud entre las caras exteriores de los cabezales, a lo largo del eje y siguiendo la pendiente | **obliga** | `EG2013.506.14#LONGITUD`, `EG2013.507.12#LONGITUD`, `EG2013.508.11#LONGITUD`, `EG2013.503.12` |
 | `F11.ENROCADO` | Fase 11 - Entregables | Metrado del enrocado de salida y del geotextil bajo el: area en planta del apron o de la poza con su abocinado y volumen con el espesor que rige | **permite** | `HEC14.10.2#ANCHO`, `HEC14.10.1#LONGITUDES`, `HEC14.10.1.2#ABOCINADO`, `HEC14.10.1#MAS_ALLA_DE_LA_POZA`, `EG2013.603.10`, `EG2013.511.13` |
@@ -3997,6 +4000,7 @@ recomienda.
 | `F6.FROUDE` | Fase 6 - Proteccion de entrada y salida | Numero de Froude de HEC-14 a la salida del conducto, Fr_e = V / (g·ye)^0.5, con el tirante equivalente | **define** | `HEC14.10.1.1#YE`, `HDS5_3ED.3.1.6#V_SALIDA`, `HEC14.3#CONTINUIDAD`, `HEC14.1#T1_1_APRON` |
 | `F6.GEOMETRIA_ADOPTADA` | Fase 6 - Proteccion de entrada y salida | Espesor y longitud de la proteccion de salida que el proyecto adopta | **recomienda** | `MC_HHD.4.1.1.3.7c#REVESTIMIENTOS`, `MC_HHD.4.1.1.3.7c`, `HEC14.10.2#T10_1`, `HEC14.10.2#PROFUNDIDAD`, `HEC14.10.2#EC_10_4` |
 | `F6.LAUSHEY` | Fase 6 - Proteccion de entrada y salida | Diametro medio del enrocado de proteccion a la salida, d50 = V^2 / (3.1 g) | **define** | `MC_HHD.4.1.1.3.7c` |
+| `F6.LONGITUD_TW_ALTO` | Fase 6 - Proteccion de entrada y salida | Longitud de la proteccion de salida con el receptor alto y sin poza, hasta donde la velocidad baja a la admisible (Figura 10.3 de HEC-14) | **recomienda** | `MC_HHD.4.1.1.3.7c#REVESTIMIENTOS`, `HEC14.10.1.3#FIGURA_10_3`, `HEC14.10.1#HASTA_VALLOW`, `HEC14.10.3#EC_10_6` |
 | `F6.PISO_ENROCADO` | Fase 6 - Proteccion de entrada y salida | Piso constructivo de la proteccion de salida: espesor minimo de la capa y piedra minima | **recomienda** | `HEC11.4.3#300_MM`, `HEC14.10.2#T10_1` |
 | `F6.POZA` | Fase 6 - Proteccion de entrada y salida | Profundidad de la poza de enrocado de HEC-14 y piedra con que se dimensiona, por la Ec. (10.1) | **recomienda** | `HEC14.1#T1_1_POZA`, `HEC14.10.1#EC_10_1`, `HEC14.10.1#CO_ENVOLVENTE`, `HEC14.10.1.5#RANGO`, `HEC14.10.1#MAYOR_REVISTE`, `HEC14.10.1.1#ENSAYOS`, `HEC14.10.1.1#YE`, `HEC14.10.1#DOS_D50`, `HEC14.10.1.4#TALUD` |
 | `F6.POZA_SALIDA` | Fase 6 - Proteccion de entrada y salida | Longitud y ancho de la poza de enrocado y velocidad a su salida contra la admisible | **recomienda** | `HEC14.10.1#LONGITUDES`, `HEC14.10.1.2#ABOCINADO`, `HEC14.10.1.5#SALIDA`, `HEC14.10.1#EXTENDER`, `HEC14.10.1.5#PASO_3`, `HEC14.10.1.1#TW_ALTO`, `HEC14.10.1.5#PASO_5`, `MC_HHD.4.1.1.3.6#T11` |
@@ -4018,7 +4022,7 @@ recomienda.
 | `F7.REMANSO_CANAL` | Fase 7 - Compatibilidad geometrica | Sobreelevacion de la lamina del canal en el cruce y longitud del remanso aguas arriba (aviso) | **define** | `MC_HHD.4.1.1.3.6`, `HDS5_3ED.3.5#PERFIL`, `HDS5_3ED.3.1.4#HW_ENERGIA`, `HDS5_3ED.3.1.4#VELOCIDAD_LLEGADA` |
 | `F7.TUBOS_PARALELOS` | Fase 7 - Compatibilidad geometrica | Geometria de los tubos en paralelo: separacion entre sus superficies externas y ancho exterior del conjunto | **obliga** | `EG2013.506.08#MULTIPLES`, `MC_HHD.4.1.1.3.4a#SEPARACION` |
 | `F7.VC3` | Fase 7 - Compatibilidad geometrica | VC3: rasante hidraulica del canal -- sobreelevacion aguas arriba, con las perdidas de la obra frente al desnivel que el perfil del canal provee en el cruce | **recomienda** | `USBR_DSCS.2-6#CHECK`, `USBR_DSCS.2-6#F`, `HDS5_3ED.3.1.4#HW_ENERGIA`, `HDS5_3ED.3.1.4#VELOCIDADES`, `HDS5_3ED.3.1.4#PERDIDA_SALIDA`, `USBR_DSCS.2-5#PLANTILLA` |
-| `F7K.BORDE_LIBRE` | Fase 7 - Compatibilidad geometrica | Canal excavado: el terreno contiene el tirante normal mas el borde libre desde la boca hasta el empalme con el terreno | **obliga** | `WSDOT_HM.5-5#BORDE_LIBRE`, `MC_HHD.4.1.1.4.1e#RANGO` |
+| `F7K.BORDE_LIBRE` | Fase 7 - Compatibilidad geometrica | Canal excavado: el terreno, o los bordos, contienen el tirante normal mas el borde libre | **obliga** | `WSDOT_HM.5-5#BORDE_LIBRE`, `MC_HHD.4.1.1.4.1e#RANGO` |
 | `F7K.EMPALME` | Fase 7 - Compatibilidad geometrica | Canal excavado: su fondo en la boca frente a la cota de fondo de la obra en ese extremo | **obliga** | `EG2013.503.11g#COTAS`, `MC_HHD.4.1.1.3.2` |
 | `F7K.LLEGADA` | Fase 7 - Compatibilidad geometrica | Canal de entrada: el regimen con que el agua llega a la boca y la profundidad de la entrada bajo el terreno | **define** | `HEC14.2.1.1#APROXIMACION`, `HDS5_3ED.A.3.1#CRITICO`, `HEC14.2.1.2#DEPRIMIDA` |
 | `F7K.NIVEL_SALIDA` | Fase 7 - Compatibilidad geometrica | Canal de salida: el nivel del agua que impone en la boca de salida frente al TW con que se diseño la obra | **obliga** | `EG2013.503.11g#COTAS`, `MC_HHD.4.1.1.3.2` |
@@ -4264,7 +4268,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 780.
+Citas sin firma de verificación: **26** de 781.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`
