@@ -1818,6 +1818,27 @@ _EXTERNOS: Dict[str, _Externo] = {
              "declarados; sin el, V8 se detiene con DatoFaltanteError",
     ),
 
+    # --- aud3 M-9 --- el tirante minimo del receptor, para la poza.
+    "TW_minimo_m": _Externo(
+        concepto="Tirante MINIMO del cuerpo receptor sobre el fondo de la "
+                 "salida que puede coincidir con el caudal de diseño, m. Con "
+                 "el se dimensiona la poza de enrocado (HEC-14 usa el TW mas "
+                 "bajo del rango); la proteccion aguas abajo va con el de "
+                 "diseño. Admite 0 (salida libre)",
+        unidad="m",
+        resolucion=Libre(
+            que_lo_fija="el estudio hidrologico o hidraulico del receptor; "
+                        "entrada por punto, opcional y sin valor por defecto",
+            dominio="m >= 0, finito y no mayor que el TW de diseño",
+        ),
+        fase_declarada=_FASE_DE_MODULO["M6_proteccion"],
+        nota="Hace falta donde el receptor puede estar mas bajo mientras la "
+             "obra descarga su caudal (un bajo o un embalse que se llena "
+             "despues). Sin el, la poza se dimensiona con el TW de diseño y "
+             "la memoria lo declara en su alcance. Solo lo lee la poza de "
+             "enrocado (`M6.poza_de_enrocado_hec14`)",
+    ),
+
     # --- VE-4d --- la longitud de la cresta del vertedero de la plataforma.
     "longitud_cresta_desborde_m": _Externo(
         concepto="Longitud de la cresta por la que la plataforma desborda en "

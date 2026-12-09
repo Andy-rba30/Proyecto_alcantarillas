@@ -301,6 +301,8 @@ def test_las_ocho_claves_del_json_tienen_ficha_y_sale_del_censo():
                     # --- T-7b --- las tres de V5 y V8 (PUNTO 0): veinte.
                     "ancho_derecho_via_m", "Q_evento_extremo_m3s",
                     "TW_evento_extremo_m",
+                    # --- aud3 M-9 --- el tirante minimo del receptor.
+                    "TW_minimo_m",
                     # --- cierre de T-7b (H2) --- la cota de afectacion del
                     # metodo de cota de V5: veintiuna.
                     "cota_afectacion_aguas_arriba_msnm",

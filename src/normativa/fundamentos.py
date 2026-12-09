@@ -1388,6 +1388,33 @@ POZA_TW_ALTO = _fundamento(
         "poza aunque la velocidad del eje siguiera sobre la admisible."),
 )
 
+# --- aud3 M-1 (2026-12-09) --- La longitud de la proteccion sin poza.
+LONGITUD_TW_ALTO = _fundamento(
+    id="F6.LONGITUD_TW_ALTO",
+    fase=F6,
+    que_paso=("Longitud de la proteccion de salida con el receptor alto y "
+              "sin poza, hasta donde la velocidad baja a la admisible "
+              "(Figura 10.3 de HEC-14)"),
+    por_que=(
+        "El Manual pide que el revestimiento de la salida se extienda hasta "
+        "donde la socavacion local no incida sobre el, y no da con que "
+        "medirlo. La socavacion local es la del flujo rapido que sale del "
+        "conducto, y deja de actuar donde su velocidad baja a la que el "
+        "cauce resiste. Con el receptor alto ese flujo no se abre ni cae: "
+        "atraviesa el agua quieta y se atenua despacio, y HEC-14 da la "
+        "atenuacion en su Figura 10.3 y dice que sirve para fijar hasta "
+        "donde hace falta el enrocado. La figura no depende de que haya "
+        "una poza, de modo que se aplica igual donde la salida lleva solo "
+        "enrocado."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("MC_HHD.4.1.1.3.7c#REVESTIMIENTOS", "HEC14.10.1.3#FIGURA_10_3",
+           "HEC14.10.1#HASTA_VALLOW", "HEC14.10.3#EC_10_6"),
+    que_pasa_si_no_se_hace=(
+        "La proteccion terminaria donde la corriente todavia va mas rapido "
+        "de lo que el cauce resiste, y la erosion empezaria al pie del "
+        "enrocado."),
+)
+
 # --- VE-5 (lote m6) --- La Figura 10.3 de HEC-14: el tirante alto.
 TW_ALTO = _fundamento(
     id="F6.TW_ALTO",

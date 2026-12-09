@@ -185,10 +185,12 @@ from src.modulos.M2_material import (CRITERIO_BUSQUEDA_ALTERNATIVAS,
                                      cabezal_de_la_embocadura,
                                      clave_del_canto, matriz_durabilidad,
                                      numero_de_barriles)
-from src.modulos.M6_proteccion import (avisos_de_transcripcion,
+from src.modulos.M6_proteccion import (DATO_TW_MINIMO,
+                                       avisos_de_transcripcion,
                                        exigir_proteccion_dentro_de_la_tabla,
-                                       proteccion_entrada, proteccion_salida,
-                                       socavacion_salida)
+                                       proteccion_entrada,
+                                       proteccion_hasta_la_hoya,
+                                       proteccion_salida, socavacion_salida)
 from src.modulos import M3_hidraulica as M3
 from src.modulos import M4_control as M4                # --- T-7b --- (V8)
 from src.tolerancias import TOL_UMBRAL_NORMATIVO        # --- T-7b ---
@@ -955,6 +957,10 @@ CLAVE_ANCHO_DERECHO_VIA = "ancho_derecho_via_m"
 CLAVE_COTA_AFECTACION = "cota_afectacion_aguas_arriba_msnm"
 CLAVE_Q_EVENTO_EXTREMO = "Q_evento_extremo_m3s"
 CLAVE_TW_EVENTO_EXTREMO = "TW_evento_extremo_m"
+# --- aud3 M-9 --- El tirante MINIMO del receptor que puede coincidir con el
+# caudal de diseño (`M6.poza_de_enrocado_hec14`): HEC-14 dimensiona la poza
+# con el TW mas bajo del rango. Opcional; admite 0 (salida libre).
+CLAVE_TW_MINIMO = DATO_TW_MINIMO
 # --- VE-4c --- (ficha T7B-01) Y una QUINTA, la del metodo del perfil de
 # remanso de V5:
 #
@@ -976,6 +982,10 @@ CLAVES_EXTERNAS += CLAVES_DE_V5_Y_V8
 CLAVES_OBJETO += (CLAVE_SECCION_CAUCE_APROXIMACION,)
 CLAVES_QUE_ADMITEN_CERO += (CLAVE_TW_EVENTO_EXTREMO, CLAVE_COTA_AFECTACION)
 CLAVES_CON_SIGNO += (CLAVE_COTA_AFECTACION,)
+CLAVES_EXTERNAS += (CLAVE_TW_MINIMO,)
+EXTERNOS_CON_VIA_ALTERNA += (CLAVE_TW_MINIMO,)
+CLAVES_QUE_ADMITEN_CERO += (CLAVE_TW_MINIMO,)
+FAMILIAS_QUE_USAN[CLAVE_TW_MINIMO] = (Familia.A, Familia.B)
 FAMILIAS_QUE_USAN[CLAVE_ANCHO_DERECHO_VIA] = (Familia.A, Familia.B)
 FAMILIAS_QUE_USAN[CLAVE_COTA_AFECTACION] = (Familia.A, Familia.B)
 FAMILIAS_QUE_USAN[CLAVE_SECCION_CAUCE_APROXIMACION] = (Familia.A, Familia.B)
@@ -5874,7 +5884,9 @@ def _fase_6(informe: InformePunto,
             D85_lecho=None if lecho is None else lecho.D85_m,
             D15_lecho=None if lecho is None else lecho.D15_m,
             ancho_canal_salida=(None if canal_salida is None
-                                else canal_salida.ancho_fondo_m)), id_punto))
+                                else canal_salida.ancho_fondo_m),
+            # --- aud3 M-9 ---
+            TW_min=dato(CLAVE_TW_MINIMO)), id_punto))
     # --- T-7a --- LA EMBOCADURA DEL PUNTO, ya no la adoptada para todo el
     # proyecto (ficha T8-03): la resolvio `_fase_embocadura` antes del bucle
     # de MD, y un punto dimensionado la tiene siempre.
@@ -5940,6 +5952,11 @@ def _fase_6_socavacion(informe: InformePunto,
             pendiente_maxima_gobierna=(
                 informe.pendiente is not None
                 and informe.pendiente.origen is OrigenPendiente.MAXIMA)))
+    # --- aud3 M-1 --- la proteccion no mas corta que la hoya donde ninguna
+    # pieza de HEC-14 dio su longitud.
+    if informe.proteccion is not None:
+        informe.proteccion = proteccion_hasta_la_hoya(informe.proteccion,
+                                                      informe.socavacion)
 
 
 def _fase_7(informe: InformePunto,

@@ -626,6 +626,11 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # la poza, que esta corrida no evalua. Que se emite lo mide
         # tests/test_ve4g_hec14_limites.py (E-10 y el ejemplo SI con TW alto).
         "F6.POZA_TW_ALTO",
+        # --- aud3 M-1 --- LA LONGITUD POR LA FIGURA 10.3 SIN POZA (6.6v):
+        # solo con el receptor alto y la velocidad sobre la admisible del
+        # terreno, que esta corrida no declara. Que se emite lo mide
+        # tests/test_aud3_hidraulica.py.
+        "F6.LONGITUD_TW_ALTO",
         # --- VE-5 (lote m6) --- LA CAIDA RECTA de HEC-14 Cap. 11: solo con
         # la salida colgada (pendiente maxima o mas alla de la Tabla 5.2), y
         # esta corrida no tiene ningun punto asi. Que se emiten lo mide

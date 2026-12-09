@@ -97,6 +97,9 @@ diferencia importa porque se corrigen en sitios distintos:
       Y, desde VE-4d, `longitud_cresta_desborde_m` (m; la longitud de la
       cresta por la que la plataforma desborda, del perfil de la via), que
       lee V8 con el umbral «desborde_admitido_con_terraplen_protegido».
+      Y, desde la auditoria del 09/12, `TW_minimo_m` (m; el menor tirante del
+      receptor que puede coincidir con el caudal de diseño; admite 0), con el
+      que la Fase 6 dimensiona la poza de enrocado.
       Y, desde VE-5, `arrastre_de_solidos` (booleano, [S] por punto de la
       inspeccion del cauce: si arrastra palizada, troncos o material de
       cauce), que lee V6 con mas de una celda: con `false` acepta la
@@ -889,6 +892,11 @@ def _proteccion_json(p: ProteccionSalida) -> Dict[str, Any]:
         "no_se_alarga_por_tw_alto": z.no_se_alarga_por_tw_alto,
         "ancho_canal_salida_m": _num(z.ancho_canal_salida),
         "limitada_por_el_canal": z.limitada_por_el_canal,
+        # --- aud3 --- el ajuste al canal (M-3), el TW minimo (M-9) y la
+        # figura que no llega (m-1).
+        "ajustada_al_canal": z.ajustada_al_canal,
+        "TW_min_m": _num(z.TW_min),
+        "extension_no_evaluable": z.extension_no_evaluable,
         "relacion_ancho_alto": _num(z.relacion_ancho_alto),
         "fuera_del_rango_ensayado": z.fuera_del_rango_ensayado}
     # --- VE-5 (lote m6) --- el TW sobre 1.0·D: Figura 10.3 y Ec. (10.6).
@@ -897,6 +905,13 @@ def _proteccion_json(p: ProteccionSalida) -> Dict[str, Any]:
         "De_m": _num(t.De), "Vo_m_s": _num(t.Vo),
         "V_admisible_m_s": _num(t.V_admisible), "D50_m": _num(t.D50),
         "longitud_m": _num(t.longitud), "espesor_m": _num(t.espesor)}
+    # --- aud3 M-1 --- la longitud por la Figura 10.3 sin poza (paso 6.6v).
+    x = p.extension
+    salida["extension_tw_alto"] = None if x is None else {
+        "De_m": _num(x.De), "Vo_m_s": _num(x.Vo),
+        "V_admisible_m_s": _num(x.V_admisible),
+        "TW_sobre_yo": _num(x.TW_sobre_yo), "longitud_m": _num(x.longitud),
+        "D50_m": _num(x.D50)}
     c = p.clase_de_la_piedra
     salida["clase_hec14_de_la_piedra"] = None if c is None else {
         "d50_m": _num(c.d50_de_partida), "clase": c.clase,
