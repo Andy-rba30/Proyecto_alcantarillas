@@ -123,7 +123,7 @@
 | conducto | `longitud_losa_aproximacion_m` | [A] | 3.0–6.0 | 3.0, 6.0 | juego | NO LO LEE LA CORRIDA | sólo lo lee el diseño de las losas de aproximación (M8b), que sólo corre con `losa_portante_del_punto` sobre un marco somero; ninguna obra del juego declara losa portante (lo mide `tests/test_M8b_losa_aproximacion.py`) |
 | conducto | `apoyo_losa_aproximacion_m` | [A] | 0.25–0.4 | 0.3, 0.25, 0.4 | juego | NO LO LEE LA CORRIDA | sólo lo lee el diseño de las losas de aproximación (M8b), que sólo corre con `losa_portante_del_punto` sobre un marco somero; ninguna obra del juego declara losa portante (lo mide `tests/test_M8b_losa_aproximacion.py`) |
 | conducto | `asentamiento_relleno_losa_aproximacion_m` | [A] | 0.005–0.02 | 0.01, 0.005, 0.02 | juego | NO LO LEE LA CORRIDA | sólo lo lee el diseño de las losas de aproximación (M8b), que sólo corre con `losa_portante_del_punto` sobre un marco somero; ninguna obra del juego declara losa portante (lo mide `tests/test_M8b_losa_aproximacion.py`) |
-| conducto | `cortante_losa_aproximacion` | [A] | satisfactorio_por_momento / verificar_5_7 | 'satisfactorio_por_momento', 'verificar_5_7' | juego | NO LO LEE LA CORRIDA | sólo lo lee el diseño de las losas de aproximación (M8b), que sólo corre con `losa_portante_del_punto` sobre un marco somero; ninguna obra del juego declara losa portante (lo mide `tests/test_M8b_losa_aproximacion.py`) |
+| conducto | `cortante_losa_aproximacion` | [A] | satisfactorio_por_momento / verificar_5_7 | 'verificar_5_7', 'satisfactorio_por_momento' | juego | NO LO LEE LA CORRIDA | sólo lo lee el diseño de las losas de aproximación (M8b), que sólo corre con `losa_portante_del_punto` sobre un marco somero; ninguna obra del juego declara losa portante (lo mide `tests/test_M8b_losa_aproximacion.py`) |
 
 ## 3. Lo que el resumen dice, por clase
 
@@ -2095,14 +2095,14 @@ derivado del censo (valor efectivo y ventana legible por máquina; correcciones 
 
 | Valor | Punto | Material y sección | HW (m) | Control | Verificaciones que cambian frente al primer valor | Incumplidas o bloqueo si no dimensiona | Comparable |
 |---|---|---|---|---|---|---|---|
-| 'satisfactorio_por_momento' | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
-| 'satisfactorio_por_momento' | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
-| 'satisfactorio_por_momento' | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
-| 'satisfactorio_por_momento' | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
 | 'verificar_5_7' | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
 | 'verificar_5_7' | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
 | 'verificar_5_7' | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
 | 'verificar_5_7' | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
+| 'satisfactorio_por_momento' | A-01 | Concreto reforzado, Ø 0.90 m | 1.042 | entrada | ninguna | — | sí |
+| 'satisfactorio_por_momento' | A-02 | Concreto reforzado, Ø 0.90 m | 0.572 | entrada | ninguna | — | sí |
+| 'satisfactorio_por_momento' | B-01 | Concreto reforzado, Ø 0.90 m | 0.232 | entrada | ninguna | — | sí |
+| 'satisfactorio_por_momento' | C-01 | Concreto reforzado, marco 1.20 × 0.90 m | 0.623 | salida | ninguna | — | sí |
 
 ## 5. Los criterios que no se barren, por nombre
 
