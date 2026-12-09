@@ -260,8 +260,11 @@ def ventana_legible(clave: str) -> Optional[Tuple[Any, ...]]:
     c = ca.criterio(clave)
     s = c.sensibilidad
     efectivo = _efectivo(clave)
-    if c.forma == "categoria" and isinstance(s, tuple) and s and \
-            all(isinstance(x, str) for x in s):
+    # Una forma mixta (una categoria o un numero: 'clase_concreto_losa_entrega',
+    # auditoria Fable 09/12) se barre como la de su valor efectivo.
+    formas = c.forma if isinstance(c.forma, tuple) else (c.forma,)
+    if "categoria" in formas and isinstance(efectivo, str) and \
+            isinstance(s, tuple) and s and all(isinstance(x, str) for x in s):
         return tuple(v for v in s if v != efectivo)
     if c.forma in ("float", "int") and isinstance(s, tuple) and len(s) == 2 \
             and all(isinstance(x, (int, float)) and not isinstance(x, bool)
