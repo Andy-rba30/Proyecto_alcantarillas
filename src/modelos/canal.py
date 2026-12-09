@@ -83,6 +83,53 @@ class ZonaInundada:
 
 
 @dataclass(frozen=True)
+class RapidaConBloques:
+    """
+    --- aud3 (cierre, 2026-12-09) --- La rapida con bloques (USBR Tipo IX,
+    HEC-14 num. 7.3) en que termina el canal de salida cuando su receptor
+    queda mas abajo: el talud de un dren, de un cauce. Lo que el proyectista
+    declara; lo demas lo dimensiona `MC_canales.disenar_rapida`.
+
+    - `ancho_m`: ancho B de la rapida y de su embocadura, m (> 0).
+    - `talud_HV`: pendiente de la losa, H:V (> 0; HEC-14 admite de 2 a 4).
+    - `cota_entrega_msnm`: el nivel al que entrega: el lecho del receptor o,
+      si lleva agua y el lecho no se ve, su espejo. La ultima fila de bloques
+      queda bajo esa cota.
+    - `perfil_terreno`: ((s, cota), ...) sobre el eje de la rapida, con s = 0
+      en el fin del canal.
+    - `espesor_concreto_m`: de la losa, los muros y los dentellones, m.
+    - `profundidad_dentellon_m`: de los dos dentellones, m.
+    - `receptor`: que es y quien lo opera (texto).
+    """
+
+    ancho_m: float
+    talud_HV: float
+    cota_entrega_msnm: float
+    perfil_terreno: Tuple[Tuple[float, float], ...]
+    espesor_concreto_m: float
+    profundidad_dentellon_m: float
+    receptor: str
+
+
+@dataclass(frozen=True)
+class EnraseDelEnrocado:
+    """
+    --- aud3 (cierre) --- Donde no hay canal de salida y el terreno queda sobre
+    la solera, el enrocado sube desde ella y termina al ras del terreno: el
+    agua sale sobre el. Lo declara el proyectista.
+
+    - `cota_fin_msnm`: la cara superior del enrocado en su final.
+    - `perfil_terreno`: ((s, cota), ...) desde la boca (s = 0) hasta el final
+      del enrocado o mas alla.
+    - `fuente`: de donde salen (texto).
+    """
+
+    cota_fin_msnm: float
+    perfil_terreno: Tuple[Tuple[float, float], ...]
+    fuente: str
+
+
+@dataclass(frozen=True)
 class CanalExcavado:
     """
     El canal excavado de un extremo de la obra, como lo declara el
@@ -116,6 +163,8 @@ class CanalExcavado:
       terreno contiene el agua).
     - `zona_inundada`: solo canal de salida y opcional: el agua en que
       desemboca (`ZonaInundada`).
+    - `rapida`: solo canal de salida y opcional: la rapida con bloques con que
+      baja a un receptor mas hondo (`RapidaConBloques`).
     - `fuente`: de donde salen la traza, el perfil y las cotas.
     """
 
@@ -134,6 +183,7 @@ class CanalExcavado:
     fuente: str = ""
     bordos: Optional[BordosCanal] = None
     zona_inundada: Optional[ZonaInundada] = None
+    rapida: Optional[RapidaConBloques] = None
 
     @property
     def nivel_del_receptor_msnm(self) -> Optional[float]:
@@ -184,6 +234,48 @@ class CanalExcavado:
 
 
 @dataclass(frozen=True)
+class ResultadoRapida:
+    """
+    --- aud3 (cierre) --- La rapida con bloques, dimensionada:
+
+    - `rapida`: la declaracion.
+    - `q`, `y_c`, `V_c`: caudal unitario (m2/s), tirante y velocidad criticos.
+    - `V_pie`: velocidad al pie, V_c/3 (HEC-14 7.3).
+    - `cota_cresta_msnm`: la cresta, que fija la lamina del canal en su
+      tirante normal (sobre el fondo del canal, umbral; bajo el, embocadura
+      rehundida).
+    - `altura_bloque_m` (H), `ancho_bloque_m` (bloque y hueco),
+      `tope_bloque_m`, `n_filas`, `separacion_filas_m` (sobre la losa).
+    - `cota_pie_msnm`: el fondo de la losa en su extremo, bajo la entrega.
+    - `longitud_embocadura_m`, `longitud_losa_m` (sobre el talud),
+      `longitud_planta_m` (en horizontal).
+    - `altura_muro_m` (3H, normal a la losa), `altura_muro_embocadura_m`.
+    - `espesor_enrocado_m`, `area_enrocado_m2`: las dos franjas de piedra junto
+      a los muros y su remate al pie.
+    """
+
+    rapida: RapidaConBloques
+    q: float
+    y_c: float
+    V_c: float
+    V_pie: float
+    cota_cresta_msnm: float
+    altura_bloque_m: float
+    ancho_bloque_m: float
+    tope_bloque_m: float
+    n_filas: int
+    separacion_filas_m: float
+    cota_pie_msnm: float
+    longitud_embocadura_m: float
+    longitud_losa_m: float
+    longitud_planta_m: float
+    altura_muro_m: float
+    altura_muro_embocadura_m: float
+    espesor_enrocado_m: float
+    area_enrocado_m2: float
+
+
+@dataclass(frozen=True)
 class ResultadoCanal:
     """
     El canal excavado de un extremo de la obra, calculado (`MC_canales`):
@@ -204,6 +296,7 @@ class ResultadoCanal:
     - `altura_revestimiento_m`: hasta donde sube el revestimiento sobre el
       fondo (y_n + borde libre, sin pasar del terreno al medirlo); None sin
       revestir.
+    - `rapida`: la rapida con bloques del fin del canal, o None.
     - `pasos`: los pasos sin veredicto (tirantes y regimen).
     - `verificaciones`: las del canal (codigos CE* en la entrada, CS* en la
       salida).
@@ -224,6 +317,7 @@ class ResultadoCanal:
     altura_corte_max_m: float
     longitud_encajonada_m: float
     altura_revestimiento_m: Optional[float] = None
+    rapida: Optional[ResultadoRapida] = None
     pasos: Tuple[PasoDeMemoria, ...] = ()
     verificaciones: Tuple[Verificacion, ...] = ()
     avisos: Tuple[str, ...] = ()

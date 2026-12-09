@@ -5204,6 +5204,48 @@ HEC14_CAIDA_HO_SOBRE_YC_MIN = 1.0
 HEC14_CAIDA_HO_SOBRE_YC_MAX = 15.0
 HEC14_CAIDA_WO_MIN_EN_YC = 1.5
 
+# --- HEC-14 num. 7.3, la RAPIDA CON BLOQUES (USBR Tipo IX), para el canal que
+# entrega a un receptor mas bajo (pags. impresas 7-32 a 7-35, PDF 109 a 112).
+# Limites (cita HEC14.7.3#LIMITES): «slopes of no greater than 50 percent (1:2)
+# and no less than 25 percent (1:4)»; «Unit discharge less than or equal to
+# 5.6 m3/s/m»; «Froude number prior to drop less than 1».
+HEC14_RAPIDA_PENDIENTE_MIN = 0.25
+HEC14_RAPIDA_PENDIENTE_MAX = 0.50
+HEC14_RAPIDA_Q_UNITARIO_MAX = 5.6      # m2/s
+# Bloques (cita HEC14.7.3#BLOQUES): H de 0.8 a 0.9 yc; ancho y separacion
+# «equal to 1.5H, but not less than H».
+HEC14_RAPIDA_BLOQUE_EN_YC = (0.8, 0.9)
+HEC14_RAPIDA_BLOQUE_ANCHO_MAX_EN_H = 1.5
+# El medio bloque o hueco junto al muro no mide menos de H/3 (USBR 6-3
+# (d)(5); Figura 7.9 de HEC-14: «Partial block width 1/3 H to 2/3 H»).
+HEC14_RAPIDA_BLOQUE_PARCIAL_MIN_EN_H = 1.0 / 3.0
+# Su perfil, por la Figura 7.9 (leida por imagen): tope «0.2H, 9\" min.» y
+# base «H/2 + 0.2H», o sea el tope mas H/2.
+HEC14_RAPIDA_BLOQUE_TOPE_EN_H = 0.2
+HEC14_RAPIDA_BLOQUE_TOPE_MIN_M = 0.2286            # 9 in
+HEC14_RAPIDA_BLOQUE_TALUD_EN_H = 0.5
+# Filas (cita HEC14.7.3#FILAS): «Four rows of baffles are required»; «the
+# vertical drop between baffle rows is 0.89H»; «the lower row of baffles
+# buried». La primera, a no mas de 12 in bajo la cresta (USBR 6-3 (d)(3)).
+HEC14_RAPIDA_FILAS_MIN = 4
+HEC14_RAPIDA_DESNIVEL_ENTRE_FILAS_EN_H = 0.89
+USBR_RAPIDA_PRIMERA_FILA_MAX_M = 0.3048            # 12 in
+# «Minimum sidewall height = 3H» (pag. impresa 7-35; USBR 6-3 (d)(9): normal a
+# la losa).
+HEC14_RAPIDA_MURO_EN_H = 3.0
+# Velocidad al pie (cita HEC14.7.3#VELOCIDAD): «no more than one-third of the
+# critical velocity».
+HEC14_RAPIDA_V_PIE_EN_VC = 1.0 / 3.0
+# Piedra junto a los muros: «6 to 12-inch rock».
+HEC14_RAPIDA_PIEDRA_M = (0.1524, 0.3048)           # 6 y 12 in
+# La embocadura (USBR 6-3 (c)(1), cita USBR_DSCS.6-3c#UMBRAL): «The inlet
+# length should be at least 2d1»; perdida de entrada hi = 0.5·Δhv.
+USBR_RAPIDA_EMBOCADURA_EN_D1 = 2.0
+USBR_RAPIDA_PERDIDA_ENTRADA = 0.5
+# HEC-11 num. 4.3 (cita HEC11.4.3#BAJO_AGUA): la capa colocada bajo agua se
+# aumenta un 50 %.
+HEC11_ENROCADO_FACTOR_BAJO_AGUA = 1.5
+
 # --- HEC-14 num. 3.1.3, Figuras 3.3 y 3.4: tirante de borde (T8-08) --------
 # Las dos familias de curvas yo/D = f(TW/D, KuQ/(B·D^1.5)) (marco, pag.
 # impresa 3-5, PDF 36) y yo/D = f(TW/D, KuQ/D^2.5) (tubo, pag. impresa 3-6,

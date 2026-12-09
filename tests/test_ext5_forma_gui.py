@@ -110,6 +110,8 @@ SEIS_EXTERNAS = ("luz_m", "TW_m", "longitud_m", "S_conducto",
                  "longitud_cresta_desborde_m",
                  # --- aud3 M-9 --- el TW minimo de la poza de enrocado.
                  "TW_minimo_m",
+                 # --- aud3 (cierre) --- el enrase del enrocado de salida.
+                 "enrase_enrocado_salida",
                  # --- VE-4c --- la seccion del cauce de aproximacion (el
                  # perfil de remanso de V5); faltaba aqui desde VE-4c.
                  "seccion_cauce_aproximacion",

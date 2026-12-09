@@ -5565,6 +5565,32 @@ CANAL_LLEGADA = _fundamento(
         "hubiera dicho."),
 )
 
+CANAL_RAPIDA = _fundamento(
+    id="F7K.RAPIDA",
+    fase=F7,
+    que_paso=("Canal de salida que entrega a un receptor mas bajo: la rapida "
+              "con bloques (USBR Tipo IX) que baja el agua sin acelerarla"),
+    por_que=(
+        "Donde el canal termina sobre el talud de un cauce mas hondo, el agua "
+        "baja ese desnivel y llega abajo con toda su energia: erosiona el "
+        "talud, se come el canal hacia atras y socava el receptor. La rapida "
+        "con bloques rompe esa energia fila por fila en vez de disiparla al "
+        "pie, de modo que la velocidad de salida depende del caudal por metro "
+        "de ancho y no de la altura, y no necesita que el receptor lleve agua. "
+        "Su cresta se fija con el balance de energia del canal para que la "
+        "lamina de aguas arriba quede en el tirante normal con que se diseño "
+        "la obra: sin esa seccion de control el agua se aceleraria en tierra "
+        "antes de caer. Si el receptor es un cauce o un dren, la obra la "
+        "aprueba la autoridad del agua."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("HEC14.7.3#LIMITES", "HEC14.7.3#VELOCIDAD", "HEC14.7.3#BLOQUES",
+           "HEC14.7.3#FILAS", "USBR_DSCS.6-3c#UMBRAL", "LEY_29338.104",
+           "MC_HHD.4.1.1.3.6#T11"),
+    que_pasa_si_no_se_hace=(
+        "El talud del receptor se erosionaria bajo la entrega y el canal "
+        "retrocederia hasta la obra."),
+)
+
 METRADO_CANAL = _fundamento(
     id="F11.CANAL",
     fase=F11,

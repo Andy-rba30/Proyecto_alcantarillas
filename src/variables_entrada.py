@@ -1411,10 +1411,12 @@ _EXTERNOS: Dict[str, _Externo] = {
                  "al receptor: los mismos campos que el de entrada, con el "
                  "inicio en la boca, y opcionales el nivel del receptor "
                  "donde entrega (cota_agua_fin_msnm) y la zona inundada en "
-                 "que desemboca, con su documento. Tiene que contener el "
-                 "agua hasta su fin, y se comprueba contra la cota "
-                 "de salida de 7.B y contra el TW con que se diseño la obra "
-                 "(CS1 a CS5). Objeto, opcional",
+                 "que desemboca, con su documento, o la rapida con bloques "
+                 "(USBR Tipo IX, HEC-14 7.3) con que baja a un receptor mas "
+                 "hondo. Tiene que contener el agua hasta su fin, y se "
+                 "comprueba contra la cota de salida de 7.B y contra el TW "
+                 "con que se diseño la obra (CS1 a CS5; la rapida, CS6 y "
+                 "CS7). Objeto, opcional",
         unidad="objeto (m, msnm, texto)",
         resolucion=Libre(
             que_lo_fija="el proyectista, punto a punto, con la traza y el "
@@ -1423,12 +1425,16 @@ _EXTERNOS: Dict[str, _Externo] = {
             dominio="los del canal de entrada, mas cota_agua_fin_msnm no "
                     "menor que el fondo del fin y zona_inundada {tipo: "
                     "«embalse_de_obra» o «bajo_inundable», cota_agua_msnm, "
-                    "documento, fecha, metodo}; Familias A y B",
+                    "documento, fecha, metodo}, y rapida {ancho_m, talud_HV, "
+                    "cota_entrega_msnm, perfil_terreno desde el fin del "
+                    "canal, espesor_concreto_m, profundidad_dentellon_m, "
+                    "receptor}; Familias A y B",
         ),
         fase_declarada=_FASE_DE_MODULO["MC_canales"],
         nota="Lo valida `MC.validar_canal` en la puerta y lo calculan "
              "`MC.disenar_canal` (`InformePunto.canales`) y, a expediente, "
-             "`M12.renglones_canal` (208.A, 205.A, 209.A y 510.A)",
+             "`M12.renglones_canal` (208.A, 205.A, 209.A y 510.A; la "
+             "rapida, 503, 504, 501, 511.A y su enrocado)",
     ),
     "n_barriles_del_punto": _Externo(
         concepto="Barriles de la obra: tubos en paralelo (Familias A y B) o "
@@ -1843,6 +1849,26 @@ _EXTERNOS: Dict[str, _Externo] = {
              "despues). Sin el, la poza se dimensiona con el TW de diseño y "
              "la memoria lo declara en su alcance. Solo lo lee la poza de "
              "enrocado (`M6.poza_de_enrocado_hec14`)",
+    ),
+
+    # --- aud3 (cierre) --- el enrase del enrocado de salida con el terreno.
+    "enrase_enrocado_salida": _Externo(
+        concepto="El enrase del final del enrocado de salida con el terreno, "
+                 "donde el terreno queda sobre la solera y no hay canal de "
+                 "salida: el enrocado sube de la solera a la cota declarada "
+                 "y el agua sale sobre el terreno. Objeto, opcional",
+        unidad="objeto (msnm, m, texto)",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, con el perfil del terreno desde la "
+                        "boca de salida; sin el, el enrocado es horizontal a "
+                        "la cota de la solera",
+            dominio="{cota_fin_msnm, perfil_terreno [[s, cota], ...] desde "
+                    "s = 0 en la boca, fuente}",
+        ),
+        fase_declarada=_FASE_DE_MODULO["M12_metrados"],
+        nota="Lo valida `MC.validar_enrase` en la puerta y, a expediente, lo "
+             "mide `M12.renglones_enrase_enrocado` (501): el corte sobre el "
+             "enrocado hasta el terreno",
     ),
 
     # --- VE-4d --- la longitud de la cresta del vertedero de la plataforma.

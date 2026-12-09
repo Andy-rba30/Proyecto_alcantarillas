@@ -21529,4 +21529,118 @@ AASHTO_5_12_7_3_SOMERO = _cita(
           "declarado de M8b, como en el portico)."),
 )
 
+# ---- --- aud3 (cierre) --- HEC-14 num. 7.3, la rapida con bloques (USBR Tipo
+# IX), y el umbral de su embocadura (USBR, Small Canal Structures, 6-3).
+HEC14_7_3_VELOCIDAD = _cita(
+    id="HEC14.7.3#VELOCIDAD",
+    fuente_id="HEC14",
+    numeral="7.3",
+    titulo_numeral="7.3 USBR TYPE IX BAFFLED APRON",
+    pagina_impresa="7-32",
+    pagina_pdf=109,
+    texto_literal=Verbatim(
+        texto=("Based on model studies reported by Peterka, the baffled apron "
+               "design produces velocities at the bottom of the apron equal to "
+               "no more than one-third of the critical velocity if the design "
+               "guidance is followed."),
+        pagina_pdf=109),
+    caracter=Caracter.APROXIMACION,
+    sesion=CANALES,
+    nota=("Sigue: «This approach works satisfactorily with or without "
+          "downstream tailwater and is generally not susceptible to trash or "
+          "debris accumulation». Es la razon de usarla donde el nivel del "
+          "receptor no se conoce o varia."),
+)
+
+HEC14_7_3_LIMITES = _cita(
+    id="HEC14.7.3#LIMITES",
+    fuente_id="HEC14",
+    numeral="7.3",
+    titulo_numeral="7.3 USBR TYPE IX BAFFLED APRON",
+    pagina_impresa="7-33",
+    pagina_pdf=110,
+    pagina_pdf_titulo=109,
+    texto_literal=Verbatim(
+        texto=("The USBR Type IX baffled apron is limited to the following "
+               "site conditions and design limits:"),
+        pagina_pdf=110),
+    caracter=Caracter.APROXIMACION,
+    sesion=CANALES,
+    nota=("Siguen las tres: «1. Culvert/chute slopes of no greater than 50 "
+          "percent (1:2) and no less than 25 percent (1:4). 2. Unit discharge "
+          "less than or equal to 5.6 m3/s/m (60 ft3/s/ft). 3. Approach "
+          "velocity less than critical velocity (Froude number prior to drop "
+          "less than 1)». La velocidad de llegada «recommended», 1.5 m/s menor "
+          "que la critica, es para que el agua no salte sobre las primeras "
+          "filas: con caudales unitarios chicos la critica no llega a 1.5 m/s "
+          "y la recomendacion no se puede cumplir."),
+)
+
+HEC14_7_3_BLOQUES = _cita(
+    id="HEC14.7.3#BLOQUES",
+    fuente_id="HEC14",
+    numeral="7.3",
+    titulo_numeral="7.3 USBR TYPE IX BAFFLED APRON",
+    pagina_impresa="7-33",
+    pagina_pdf=110,
+    pagina_pdf_titulo=109,
+    texto_literal=Verbatim(
+        texto=("The height may be increased as high as 0.9yc, but should not "
+               "be less than 0.8yc."),
+        pagina_pdf=110),
+    caracter=Caracter.RECOMENDACION,
+    sesion=CANALES,
+    nota=("En la pagina siguiente (7-34, PDF 111): «the baffle widths and "
+          "horizontal baffle spacing should be equal to 1.5H, but not less "
+          "than H. Each row should be alternating and partial blocks will "
+          "likely be necessary at the culvert/chute walls». La Figura 7.9 (por "
+          "imagen) da el perfil del bloque: tope de 0.2H, 9 in como minimo, y "
+          "base de H/2 + 0.2H."),
+)
+
+HEC14_7_3_FILAS = _cita(
+    id="HEC14.7.3#FILAS",
+    fuente_id="HEC14",
+    numeral="7.3",
+    titulo_numeral="7.3 USBR TYPE IX BAFFLED APRON",
+    pagina_impresa="7-34",
+    pagina_pdf=111,
+    pagina_pdf_titulo=109,
+    texto_literal=Verbatim(
+        texto=("Four rows of baffles are required to establish full control of "
+               "the flow, although fewer rows have been successful."),
+        pagina_pdf=111),
+    caracter=Caracter.RECOMENDACION,
+    sesion=CANALES,
+    nota=("Antes: «the spacing along the apron slope may be increased such "
+          "that the vertical drop between baffle rows is 0.89H». Despues: «the "
+          "chute is generally extended below the bed level of the downstream "
+          "channel with the lower row of baffles buried to control scour. "
+          "Riprap consisting of 6 to 12-inch rock should be placed at the "
+          "downstream ends of the sidewalls»."),
+)
+
+USBR_DSCS_6_3_UMBRAL = _cita(
+    id="USBR_DSCS.6-3c#UMBRAL",
+    fuente_id="USBR_DSCS",
+    numeral="6-3",
+    titulo_numeral="6-3. Design Considerations",
+    pagina_impresa="302",
+    pagina_pdf=325,
+    pagina_pdf_titulo=324,
+    texto_literal=Verbatim(
+        texto="balance between the inlet and the upstream",
+        pagina_pdf=325),
+    caracter=Caracter.RECOMENDACION,
+    sesion=CANALES,
+    nota=("Apartado (c)(1) «Sill control»: la altura del umbral sale del "
+          "balance de energia entre la embocadura y el canal, hs = Es1 - Esc - "
+          "hi, con hi = 0.5·Δhv y el flujo critico en la cresta. Con hs "
+          "negativo la embocadura baja bajo el fondo del canal, que es la "
+          "llegada rehundida que HEC-14 admite («providing a recessed "
+          "approach»). El mismo apartado pide una embocadura de 2·d1, y el "
+          "(d)(9) muros de tres veces el bloque, normales a la losa. Escaneo "
+          "con OCR: se cita el tramo que sale limpio."),
+)
+
 CITAS: Dict[str, Cita] = {c.id: c for c in _TODAS}

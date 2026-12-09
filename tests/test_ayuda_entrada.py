@@ -303,6 +303,8 @@ def test_las_ocho_claves_del_json_tienen_ficha_y_sale_del_censo():
                     "TW_evento_extremo_m",
                     # --- aud3 M-9 --- el tirante minimo del receptor.
                     "TW_minimo_m",
+                    # --- aud3 (cierre) --- el enrase del enrocado.
+                    "enrase_enrocado_salida",
                     # --- cierre de T-7b (H2) --- la cota de afectacion del
                     # metodo de cota de V5: veintiuna.
                     "cota_afectacion_aguas_arriba_msnm",

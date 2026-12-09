@@ -29,6 +29,7 @@ from src.modulos import MC_canales as MC
 from src.modulos import M12_metrados as M12
 from tests.apoyo.aproximacion import REL_TRANSPORTE
 from tests.fixtures.casos_patron import CP_MC_CANAL
+from tests.test_ve4g_hec14_limites import ABS_DOS_DECIMALES
 
 RAIZ = Path(__file__).resolve().parents[1]
 CSV_PERFIL = RAIZ / "tests" / "ejemplo_puntos_perfil.csv"
@@ -430,14 +431,178 @@ def test_cada_paso_lleva_su_fundamento():
         cota_obra_msnm=15.00)
     fundamentos = {p.fundamento_id for r in (entrada, salida)
                    for p in r.pasos}
-    fundamentos |= {v.paso.fundamento_id for r in (entrada, salida)
+    rapida = _con_rapida(_q_caso())
+    fundamentos |= {v.paso.fundamento_id for r in (entrada, salida, rapida)
                     for v in r.verificaciones}
     fundamentos |= {x.paso.fundamento_id
                     for x in M12.renglones_canal(revestido)}
     assert fundamentos == {"F7K.TIRANTES", "F7K.VELOCIDAD",
                            "F7K.BORDE_LIBRE", "F7K.TALUD", "F7K.EMPALME",
-                           "F7K.NIVEL_SALIDA", "F7K.LLEGADA", "F11.CANAL"}
+                           "F7K.NIVEL_SALIDA", "F7K.LLEGADA", "F7K.RAPIDA",
+                           "F11.CANAL"}
     assert {x.partida for x in M12.renglones_canal(revestido)} ==         {"208.A", "209.A", "510.A"}
+
+
+# ===========================================================================
+# --- aud3 (cierre) --- La rapida con bloques (HEC-14 num. 7.3)
+# ===========================================================================
+
+def _rapida(**cambios):
+    """De la cresta del canal (fondo 13.80) a 11.00, a 2H:1V, en un talud
+    paralelo a la losa."""
+    base = dict(ancho_m=1.0, talud_HV=2.0, cota_entrega_msnm=11.00,
+                perfil_terreno=[[0.0, 13.80], [8.0, 9.80]],
+                espesor_concreto_m=0.20, profundidad_dentellon_m=0.60,
+                receptor="dren de prueba")
+    base.update(cambios)
+    return base
+
+
+def _con_rapida(Q, canal=None, **cambios):
+    return MC.disenar_canal(
+        canal=_salida(rapida=_rapida(**cambios), **(canal or {})), Q=Q,
+        id_punto="T", cota_obra_msnm=14.00, tw_obra_msnm=14.60)
+
+
+def test_la_rapida_reproduce_el_ejemplo_de_hec_14():
+    """
+    HEC-14, ejemplo SI del num. 7.3 (pags. impresas 7-34 y 7-35): Q = 2.8
+    m3/s, B = 1.2 m, losa a 3H:1V -> q = 2.33, Vc = 2.84, V = 0.95 m/s, yc =
+    0.82, H = 0.66 m, desnivel entre filas 0.59, muro 1.98 m.
+    """
+    canal = _salida(rapida=_rapida(ancho_m=1.2, talud_HV=3.0,
+                                   cota_entrega_msnm=8.0,
+                                   perfil_terreno=[[0.0, 13.8], [30.0, 4.0]]))
+    r = MC.disenar_rapida(canal=canal, Q=2.8, y_n=1.20, V=0.5, id_punto="T")
+    impreso = dict(q=2.33, V_c=2.84, V_pie=0.95, y_c=0.82,
+                   altura_bloque_m=0.66, altura_muro_m=1.98)
+    for campo, valor in impreso.items():
+        assert getattr(r, campo) == pytest.approx(
+            valor, abs=ABS_DOS_DECIMALES), campo
+    assert r.separacion_filas_m / math.sqrt(10) == pytest.approx(
+        0.59, abs=ABS_DOS_DECIMALES)
+
+
+def test_la_cresta_conserva_el_tirante_normal_y_el_pie_queda_enterrado():
+    """
+    Bernoulli con critico en la cresta y 0.5·Δhv de entrada (USBR 6-3 (c)):
+    cresta = 13.80 + y_n + V²/2g - 1.5·yc - 0.5·(Vc² - V²)/2g. La ultima fila
+    de bloques queda entera bajo la entrega y la anterior no.
+    """
+    Q = _q_caso()
+    d = _con_rapida(Q)
+    r, q = d.rapida, Q / 1.0
+    yc = (q ** 2 / G) ** (1 / 3)
+    vc = (q * G) ** (1 / 3)
+    hv, hvc = d.V ** 2 / (2 * G), vc ** 2 / (2 * G)
+    assert r.cota_cresta_msnm == pytest.approx(
+        13.80 + d.y_n + hv - 1.5 * yc - 0.5 * (hvc - hv), rel=TOL_REL)
+    assert 0.8 * yc <= r.altura_bloque_m <= 0.9 * yc
+    h_fila = 0.89 * r.altura_bloque_m
+    primera = min(h_fila, 12 * 0.0254)          # 12 in (USBR 6-3 (d)(3))
+    alto = r.altura_bloque_m * 2 / math.sqrt(5)
+    tope = [r.cota_cresta_msnm - primera - h_fila * k + alto
+            for k in range(r.n_filas)]
+    assert tope[-1] <= 11.00 < tope[-2]
+    assert r.cota_pie_msnm == pytest.approx(
+        r.cota_cresta_msnm - primera - h_fila * r.n_filas, rel=TOL_REL)
+    assert _verif(d, "CS6").cumple and _verif(d, "CS7").cumple
+    assert any("29338" in a for a in d.avisos)
+
+
+@pytest.mark.parametrize("cambio", [
+    {"talud_HV": 1.5}, {"talud_HV": 4.5, "perfil_terreno":
+                        [[0.0, 13.8], [30.0, 9.8]]}, {"ancho_m": 0.20}])
+def test_la_rapida_fuera_de_los_limites_de_hec_14_no_cumple(cambio):
+    d = _con_rapida(_q_caso() / 4, **cambio)
+    assert not _verif(d, "CS6").cumple
+
+
+@pytest.mark.parametrize("q, cumple", [(1.10, True), (1.25, False)])
+def test_la_rapida_angosta_entrega_mas_rapido_que_la_admisible(q, cumple):
+    """V = (q·g)^(1/3)/3 con el terreno de arena fina: 0.75 m/s lo pasa q =
+    (3·0.75)³/9.81 = 1.16 m2/s."""
+    d = _con_rapida(_q_caso(),
+                    canal=dict(tipo_terreno="arena_fina_no_coloidal"),
+                    ancho_m=_q_caso() / q,
+                    perfil_terreno=[[0.0, 13.8], [14.0, 6.8]])
+    assert _verif(d, "CS7").cumple is cumple
+
+
+def test_el_metrado_de_la_rapida():
+    """
+    W = 1.00 + 2·0.20 = 1.40 m. Losa 0.20·1.40·(L_emb + L_losa); muros
+    2·0.20·(h_emb·L_emb + h_m·L_losa); bloques N·0.50·H·(tope + H/4). El
+    terreno, paralelo a la losa, esta (13.80 - cresta) sobre ella: el corte
+    es 1.40·L·(13.80 - cresta + 0.20·sqrt(5)/2).
+    """
+    d = _con_rapida(_q_caso())
+    r = d.rapida
+    criterios = {"clase_concreto_losa_entrega": "C",
+                 "incremento_acero_por_despiece": 0.10}
+    for clave, valor in criterios.items():
+        ca.establecer_valor_dinamico(clave, valor)
+    try:
+        renglones = M12.renglones_rapida(d)
+    finally:
+        for clave in criterios:
+            ca.quitar_valor_dinamico(clave)
+    concreto = renglones[0]
+    partes = dict(concreto.desglose)
+    assert partes["losa"] == pytest.approx(
+        0.20 * 1.40 * (r.longitud_embocadura_m + r.longitud_losa_m),
+        rel=TOL_REL)
+    assert partes["bloques"] == pytest.approx(
+        r.n_filas * 0.50 * r.altura_bloque_m
+        * (r.tope_bloque_m + r.altura_bloque_m / 4), rel=TOL_REL)
+    assert concreto.cantidad == pytest.approx(sum(partes.values()),
+                                              rel=TOL_REL)
+    assert concreto.partida.startswith("503")
+    por = {x.partida: x for x in renglones}
+    assert set(por) >= {"504.A", "511.A", ""}
+    assert por["511.A"].cantidad == pytest.approx(
+        2 * r.altura_muro_m * (r.longitud_losa_m + r.altura_muro_m),
+        rel=TOL_REL)
+    corte = 1.40 * r.longitud_planta_m * (
+        13.80 - r.cota_cresta_msnm + 0.20 * math.sqrt(5) / 2)
+    valores = {m.simbolo: m.valor for x in renglones if x.partida in
+               ("501.C", "501.D") for m in x.paso.sustitucion}
+    assert valores["corte"] == pytest.approx(corte, rel=1e-3)
+
+
+@pytest.mark.parametrize("extremo, rapida", [
+    ("entrada", _rapida()),
+    ("salida", {"ancho_m": 1.0}),
+    ("salida", _rapida(ancho_m=0)),
+    ("salida", _rapida(cota_entrega_msnm=15.10)),
+    ("salida", _rapida(perfil_terreno=[[1.0, 13.8], [8.0, 9.8]])),
+    ("salida", _rapida(receptor=" ")),
+    ("salida", 3.0),
+])
+def test_la_puerta_rechaza_la_rapida_mal_declarada(extremo, rapida):
+    with pytest.raises(DatoInvalidoError):
+        MC.validar_canal(_bruto(rapida=rapida), extremo=extremo, clave="k")
+
+
+def test_el_perfil_de_la_rapida_llega_hasta_el_pie():
+    with pytest.raises(DatoInvalidoError, match="hasta el pie"):
+        _con_rapida(_q_caso(), perfil_terreno=[[0.0, 13.8], [2.0, 12.8]])
+
+
+# ===========================================================================
+# --- aud3 (cierre) --- El enrase del enrocado de salida con el terreno
+# ===========================================================================
+
+def test_el_enrase_se_valida_en_la_puerta():
+    bueno = {"cota_fin_msnm": 10.2, "fuente": "topografia",
+             "perfil_terreno": [[0.0, 10.5], [6.0, 10.2]]}
+    e = MC.validar_enrase(bueno, clave="enrase_enrocado_salida")
+    assert e.perfil_terreno == ((0.0, 10.5), (6.0, 10.2))
+    for malo in ({**bueno, "fuente": " "}, {**bueno, "cota_fin_msnm": None},
+                 {**bueno, "perfil_terreno": [[1.0, 10.5], [6.0, 10.2]]},
+                 {**bueno, "otra": 1}, 10.2):
+        with pytest.raises(DatoInvalidoError):
+            MC.validar_enrase(malo, clave="enrase_enrocado_salida")
 
 
 # ===========================================================================

@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **434** fichas del documento (`94` cerradas, `159` abiertas/parciales, `181` diferidas/declaradas).
+> Tabla derivada automáticamente de las **435** fichas del documento (`95` cerradas, `159` abiertas/parciales, `181` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -498,6 +498,7 @@ registro.
 | AUD2-01 | Asentamientos y portante bajo el conducto: dato del EMS, no se evalúan | diferida / declarada |
 | LIC-01 | La configuración licuada se evalúa fuera de la app: riesgo aceptado por desempeño y V7-L | abierta / parcial |
 | AUD3-01 | Hasta dónde llega el enrocado de salida: la Figura 10.3 también sin poza, la poza ajustada al canal y el TW mínimo | cerrada |
+| AUD3-04 | Cómo entrega el canal de salida a un receptor más hondo: la rápida con bloques, y el enrase del enrocado | cerrada |
 
 ---
 
@@ -11274,3 +11275,26 @@ sigue diferida.
   varios TW el ejemplo del núm. 10.1 usa el más bajo: da el Co menor y la poza más honda.
 - **Qué haría falta:** nada; para acortar los tubos, otra lectura del núm. 4.1.1.3.7 c).
 - **Dónde vive:** `src/modulos/M6_proteccion.py::extension_tw_alto_hec14`
+
+## AUD3-04 · Cómo entrega el canal de salida a un receptor más hondo: la rápida con bloques, y el enrase del enrocado
+
+- **Cerrado:** (a) `rapida` en `canal_salida_del_punto`: la rápida con bloques (USBR Tipo IX,
+  HEC-14 núm. 7.3) que baja el canal al talud de un dren. `MC.disenar_rapida` fija la cresta
+  (USBR, *Design of Small Canal Structures*, 6-3: conserva el tirante normal del canal), los
+  bloques, las filas y el pie enterrado; CS6 juzga los límites de HEC-14, CS7 la velocidad al
+  pie con la Tabla Nº 11, y un aviso pide la autorización del cauce (Ley 29338, art. 104).
+  `M12.renglones_rapida` mide 503, 504, 501, 511.A y el enrocado de los muros. (b)
+  `enrase_enrocado_salida`: donde el terreno queda sobre la solera, el enrocado sube hasta él
+  en su final y su corte se mide (501).
+- **Por qué:** en la tesis, los canales de 1+490 y 1+680 acababan en el borde del Dren Sechura,
+  3,2 m sobre su agua. Alternativas: terminar en lámina sobre el borde deja al agua bajar por
+  un talud del 28 % sin protección; otro bajo del DEM queda al otro lado de una carretera y
+  pediría otra alcantarilla; el canal de la obra 30 y el embalse de 1+680 quedan aguas arriba;
+  el enrocado suelto a esa pendiente no tiene criterio en las fuentes del proyecto; la caída
+  recta (HEC-14 Cap. 11, ya en la app) pide un muro de más de 3 m y un estanque dentro del
+  dren. La rápida no depende del nivel del dren y llega abajo a Vc/3, 0,6 m/s.
+- **Qué haría falta:** nada en la app. En obra: el lecho del dren, que el dron no ve (el pie se
+  alarga con él y la velocidad no cambia), la autorización y el paso del camino de vigilancia.
+- **Dónde vive:** `src/modulos/MC_canales.py::disenar_rapida`,
+  `src/modulos/M12_metrados.py::renglones_rapida` y `::renglones_enrase_enrocado`;
+  `tests/test_MC_canales.py` (ejemplo SI de HEC-14) y `tests/test_M12_metrados.py`.
