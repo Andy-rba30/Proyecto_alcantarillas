@@ -1606,6 +1606,10 @@ class ProteccionSalida:
     # que el receptor alto pide: no es un aviso, detiene la etapa
     # (`M6.exigir_proteccion_dentro_de_la_tabla`).
     extension_no_evaluable: Optional[str] = None
+    # --- aud3 M-8.5 --- El motivo por el que la poza de un marco (o de un
+    # conducto de mas de 60 in) queda fuera de metodo por su Froude: detiene
+    # la etapa por la misma puerta.
+    poza_fuera_de_metodo: Optional[str] = None
 
     @property
     def sin_pieza_de_hec14(self) -> bool:

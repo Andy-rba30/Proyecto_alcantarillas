@@ -246,6 +246,7 @@ from src.modulos.M9_cabezal import (EMBOCADURA_CORTADA_AL_TALUD,
                                     verificar_coherencia_embocadura_cajon)
 # --- T-7b --- el ensamble de estabilidad del cabezal y la puerta del suelo.
 from src.modulos.M9_cabezal import DIRECCIONES_CUANTIA_MURO  # --- VE-6 ---
+from src.modulos.M9_cabezal.armado import armado_minimo_de_losa
 from src.modulos.M9_cabezal import (ELEMENTOS_ARMADOS,  # --- T-7c ---
                                     TIPO_GRAVEDAD, armar_elemento,
                                     ensamblar_armado, integrar_armado,
@@ -7267,6 +7268,17 @@ def _fase_11_compatibilidad(informe: InformePunto) -> None:
         motivo=motivo)
 
 
+def _armado_de_la_rapida(canal):
+    """--- aud3 (cierre) --- El acero de la rapida con bloques del canal."""
+    if canal.rapida is None:
+        return None
+    r = canal.rapida.rapida
+    return armado_minimo_de_losa(
+        elemento="rapida con bloques", posicion="rapida: losa y muros",
+        espesor=r.espesor_concreto_m,
+        ancho=r.ancho_m + 2 * r.espesor_concreto_m)
+
+
 def _sin_cabezal_no_hay_metrado(informe: InformePunto) -> None:
     """
     --- VE-6 (dictamen Fable) --- Lanza la falta del cabezal para el metrado,
@@ -7370,7 +7382,8 @@ def _fase_11_metrados(informe: InformePunto) -> None:
     # canal declarado.
     for canal in informe.canales:
         _rubro(ETAPA_METRADO_CANAL[canal.canal.extremo],
-               lambda canal=canal: M12.renglones_canal(canal))
+               lambda canal=canal: M12.renglones_canal(
+                   canal, _armado_de_la_rapida(canal)))
     # --- VE-7 lote B, B6 --- el acero del portico del marco, si se armo.
     portico = getattr(informe.estructural, "portico", None)
     if portico is not None:

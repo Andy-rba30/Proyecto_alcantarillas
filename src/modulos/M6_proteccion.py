@@ -3812,7 +3812,8 @@ def _poza_de_la_fase(*, V: Magnitud, resultado: ResultadoHidraulico,
     --- VE-4g --- La poza de la Fase 6, revestida con la piedra de Laushey
     (la que el Manual pone). Dentro de la Fase 6 un `MetodoNoEvaluableError`
     NO viaja como `Bloqueo`: se convierte en aviso y rige Laushey con lo
-    adoptado (CLAUDE.md, «Excepciones»). `ancho_canal_salida` es la solera
+    adoptado (CLAUDE.md, «Excepciones»); salvo el Froude de 3 o mas, que la
+    fase entrega en `poza_fuera_de_metodo` (aud3 M-8.5). `ancho_canal_salida` es la solera
     del canal de salida declarado, si lo hay (enrocado-hec14). `TW_min` es
     el tirante minimo del receptor, si el punto lo declara (aud3 M-9).
     """
@@ -4037,7 +4038,7 @@ def proteccion_salida(*, V: Magnitud,
     if admisible is not None:
         pasos.append(admisible.paso)
 
-    apron = poza = tw_alto = None
+    apron = poza = tw_alto = fuera_de_metodo = None
     if resultado is not None and seccion is not None:
         faltan = [nombre for nombre, valor in (
             ("el tirante del receptor (TW)", resultado.TW_m),
@@ -4075,6 +4076,13 @@ def proteccion_salida(*, V: Magnitud,
                         avisos=avisos,
                         ancho_canal_salida=ancho_canal_salida,
                         TW_min=TW_min)
+                    # --- aud3 M-8.5 --- con Froude de 3 o mas no es que la
+                    # poza sobre: la salida pide un disipador.
+                    if not froude.Fr < HEC14_POZA_FROUDE_MAX:
+                        fuera_de_metodo = (
+                            f"el numero de Froude de la salida es "
+                            f"{froude.Fr:.2f} y la Tabla 1.1 de HEC-14 "
+                            f"limita la poza a Fr < {HEC14_POZA_FROUDE_MAX:g}")
     # --- aud3 M-1 --- sin poza ni receptor sobre la clave, la longitud por
     # la velocidad con el receptor alto.
     extension, no_evaluable = None, None
@@ -4171,7 +4179,8 @@ def proteccion_salida(*, V: Magnitud,
         d50_laushey=d50_laushey, rige_la_envolvente=rige.rige_la_envolvente,
         poza=poza, tw_alto=tw_alto, extension=extension,
         longitud_sin_extension=longitud_regla,
-        extension_no_evaluable=no_evaluable, rige_el_piso=rige.piso,
+        extension_no_evaluable=no_evaluable,
+        poza_fuera_de_metodo=fuera_de_metodo, rige_el_piso=rige.piso,
         faltan_para_el_contraste=_faltan_para_el_contraste(
             DONDE_SALIDA, tipo_terreno, regimen_flujo),
     )
@@ -4182,7 +4191,10 @@ def exigir_proteccion_dentro_de_la_tabla(proteccion: ProteccionSalida,
                                          ) -> ProteccionSalida:
     """
     --- aud2 B-01 --- La proteccion de salida, si su piedra cabe en la Tabla
-    10.1 de HEC-14; si no, `MetodoNoEvaluableError`.
+    10.1 de HEC-14; si no, `MetodoNoEvaluableError`. --- aud3 M-8.5 --- Vale
+    para todo conducto: la piedra de un marco, que no pasa por la tabla,
+    tampoco puede ser mayor que su ultima clase, y una poza con Froude de 3
+    o mas (Tabla 1.1) detiene igual.
 
     HEC-14 num. 10.2 (Tabla 10.1) da clase, profundidad y longitud del
     apron hasta la clase 6 (D50 de 0.55 m); para piedras mayores la tabla
@@ -4211,14 +4223,24 @@ def exigir_proteccion_dentro_de_la_tabla(proteccion: ProteccionSalida,
                            "hasta un tramo que resista esa velocidad"),
             motivo=proteccion.extension_no_evaluable, id_punto=id_punto,
             rotulo=MOTIVO_METODO_NO_EVALUABLE_HEC14)
-    if not proteccion.fuera_de_la_tabla_10_1:
-        return proteccion
+    if proteccion.poza_fuera_de_metodo is not None:
+        raise MetodoNoEvaluableError(
+            "proteccion de salida con poza de enrocado (HEC-14 Sec. 10.1)",
+            procedimiento=("un disipador de energia de HEC-14 para Froude "
+                           "alto (Caps. 7 a 9), o bajar la velocidad de "
+                           "salida (cota de entrada o pendiente del "
+                           "conducto)"),
+            motivo=proteccion.poza_fuera_de_metodo, id_punto=id_punto,
+            rotulo=MOTIVO_METODO_NO_EVALUABLE_HEC14)
     mayor = HEC14_TABLA_10_1[-1]
+    piedra_mayor = proteccion.d50 > mayor[1] + TOL_UMBRAL_NORMATIVO
+    if not (proteccion.fuera_de_la_tabla_10_1 or piedra_mayor):
+        return proteccion
     piedras = []
     if proteccion.apron is not None and proteccion.apron.clase is None:
         piedras.append(f"la Ec. (10.4) de HEC-14 pide D50 = "
                        f"{proteccion.apron.D50_requerido:.3f} m")
-    if proteccion.clase_de_la_piedra is not None             and proteccion.clase_de_la_piedra.clase is None:
+    if piedra_mayor:
         piedras.append(f"la piedra que rige tiene d50 = "
                        f"{proteccion.d50:.3f} m")
     raise MetodoNoEvaluableError(
