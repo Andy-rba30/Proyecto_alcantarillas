@@ -497,9 +497,16 @@ def test_hec14_la_cita_T8_y_wsdot_las_tiene_desde_t4():
     # Se amplia declarandolo.
     de_canales = {c.id for c in hec14 if "canales-excavados" in c.verificado.por}
     assert de_canales == {"HEC14.2.1.1#APROXIMACION", "HEC14.2.1.2#DEPRIMIDA"}
+    # La correccion del enrocado (2026-12-08) suma TRES de la Sec. 10.1 (el
+    # receptor alto, la salida de la poza ajustada al canal y la proteccion
+    # mas alla de la poza del ejemplo SI), firmadas por su propia sesion. Se
+    # amplia declarandolo.
+    de_enrocado = {c.id for c in hec14 if "enrocado-hec14" in c.verificado.por}
+    assert de_enrocado == {"HEC14.10.1.1#TW_ALTO", "HEC14.10.1.5#PASO_3",
+                           "HEC14.10.1#MAS_ALLA_DE_LA_POZA"}
     assert all("T-8" in c.verificado.por for c in hec14
                if c.id not in de_ve2 | de_t8_08 | de_ve5_m45 | de_ve4g
-               | de_canales)
+               | de_canales | de_enrocado)
     assert {"WSDOT_HM.2-6.3#TC_MINIMO", "WSDOT_HM.2-6.2#T2-2",
             "WSDOT_HM.2-6.2#FRECUENCIA"} <= {c.id for c in reg.citas_de("WSDOT_HM")}
 

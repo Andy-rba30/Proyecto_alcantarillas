@@ -5122,7 +5122,20 @@ HEC14_POZA_TALUD_LATERAL_Z = 2.0
 # (`HEC14_ESPESOR_MIN_EN_D50`).
 HEC14_POZA_ESPESOR_TALUD_EN_D50 = 3.0
 # Paso 5 (pag. 10-5): «If TW/yo ≤ 0.75, no additional riprap is needed».
+# --- enrocado-hec14 (2026-12-08) --- Es tambien el borde del alargamiento
+# por velocidad del paso 4: «For high tailwater (TW/yo > 0.75), the high
+# velocity core of water passes through the basin» (num. 10.1.1, pag. 10-2),
+# y el ejemplo de la fuente alarga la poza solo con TW/yo = 0.70 (pag. 10-8).
 HEC14_POZA_TW_SOBRE_YO_SIN_PROTECCION_ADICIONAL = 0.75
+# --- enrocado-hec14 (2026-12-08) --- num. 10.1.1 (pag. impresa 10-2, PDF
+# 203): «152 mm (6 in) high model box culverts from 305 mm (12 in) to 610 mm
+# (24 in) in width». La relacion ancho/alto de los marcos ensayados va de
+# 12/6 = 2 a 24/6 = 4 en las unidades del ensayo (305/152 y 610/152 dan
+# 2.007 y 4.013 solo por el redondeo de la conversion a mm). Fuera de ese
+# rango la poza se aplica a una forma que los ensayos no cubren: se declara
+# en el alcance, no se bloquea.
+HEC14_POZA_ENSAYO_MARCO_B_SOBRE_H_MIN = 2.0
+HEC14_POZA_ENSAYO_MARCO_B_SOBRE_H_MAX = 4.0
 # Figura 10.3 «Distribution of Centerline Velocity for Flow from Submerged
 # Outlets» (num. 10.1.3, pag. impresa 10-4, PDF 205), la CURVA DE DISEÑO:
 # (L/De, VL/Vo) en escala log-log. LEIDA POR IMAGEN (render a 4x, trazado de

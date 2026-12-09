@@ -1752,6 +1752,20 @@ class PozaDeEnrocado:
     # piedra en la salida de la poza (Ec. 10.6). None si no aplica.
     proteccion_adicional_hasta: Optional[float] = None
     D50_proteccion_adicional: Optional[float] = None
+    # --- enrocado-hec14 (2026-12-08) --- El alargamiento por velocidad del
+    # paso 4 solo con el receptor bajo (TW/yo <= 0.75):
+    # `no_se_alarga_por_tw_alto` dice que Vc superaba la admisible y la poza
+    # NO se alargo porque el receptor es alto (la longitud la da la Figura
+    # 10.3, paso 6.6q). Con el canal de salida declarado la poza no se abre
+    # mas que su solera (`ancho_canal_salida`): `limitada_por_el_canal`
+    # dice que ese tope corto el alargamiento y Vc quedo sobre la admisible.
+    no_se_alarga_por_tw_alto: bool = False
+    ancho_canal_salida: Optional[float] = None
+    limitada_por_el_canal: bool = False
+    # La relacion ancho/alto del marco (None en un tubo) y si queda fuera
+    # de la de los marcos ensayados (num. 10.1.1: de 2 a 4).
+    relacion_ancho_alto: Optional[float] = None
+    fuera_del_rango_ensayado: bool = False
 
 
 @dataclass(frozen=True)

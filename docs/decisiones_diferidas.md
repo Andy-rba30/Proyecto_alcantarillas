@@ -9030,12 +9030,16 @@ la línea base se regeneró y su diff es la frase de la remisión en la resumida
   como aviso (la poza lo dice con «barriles»). (2) **Froude ≥ 3**: la Tabla 1.1 limita la
   poza a Fr < 3; por encima, los disipadores de los Caps. 7 a 9, fuera de alcance (D). (3)
   La hoya que no llega a 2·D50 ni con la piedra de 0.1·ye no se extrapola. (4) Vallow es la
-  de la Tabla N° 11 (criterio de estabilidad); la fuente admite la normal del cauce si es
-  mayor, que el programa no tiene: lado conservador, declarado en el umbral del paso 6.6p.
+  de la Tabla N° 11, no la mayor de ella y de la normal del cauce: lado seguro (umbral 6.6p).
   (5) **IP fuera de 5–16** en la hoya cohesiva (Ec. 5.2 y 5.3): la fuente limita sus
   ecuaciones y no da otra; sigue como aviso.
 - **Qué haría falta:** para (1), una fuente que dé la protección de varios barriles (o un
   modelo físico); para (2), los disipadores de los Caps. 7–9, que el dueño dejó fuera.
+- **Enmendado (enrocado-hec14, 2026-12-08):** el alargamiento hasta Vc = Vallow es solo con
+  TW/yo ≤ 0.75 (citas `HEC14.10.1#EXTENDER` y `HEC14.10.1.1#TW_ALTO`); con el receptor alto
+  la longitud la da la Figura 10.3 (paso 6.6q), y con canal de salida la poza no pasa su
+  solera. (4) queda justificado (`M6.LECTURA_VALLOW_POZA`). Nuevo (6): marco fuera de B/H 2–4
+  de los ensayos, en el alcance.
 - **Dónde vive:** `src/modulos/M6_proteccion.py::poza_de_enrocado_hec14`
 
 ## VE5-M6-02 · La Figura 10.3 de HEC-14 está digitalizada: el TW sobre 1.0·D y el paso 5 de la poza (VE-5, lote m6)

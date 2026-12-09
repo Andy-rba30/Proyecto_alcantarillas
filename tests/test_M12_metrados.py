@@ -40,6 +40,7 @@ from tests.fixtures.casos_patron import CP_M12_METRADOS as CP
 
 TOL = 1e-6
 TOL_CP = 1e-5          # las cifras del caso patron van a seis decimales
+TOL_DOCSTRING = 1e-3   # las areas que la docstring escribe a cuatro decimales
 
 
 # ===========================================================================
@@ -430,6 +431,75 @@ def test_sin_filtro_no_hay_geotextil():
     renglones = M12.renglones_proteccion_salida(
         proteccion=prot, seccion=SeccionCircular(D=D), celdas=1)
     assert [r.rubro for r in renglones] == ["enrocado"]
+
+
+# --- enrocado-hec14 (2026-12-08) --- La planta de la poza cuando rige, y el
+# apron que no es mas angosto que la boca de un marco.
+
+def _poza_e10():
+    """La poza de E-10 (marco 5.50 x 0.80): Wo = 5.50, LB = 4·Wo = 22.0 m,
+    WB = 5.50 + (2/3)·22.0 = 20.1667 m."""
+    return SimpleNamespace(Wo=5.5, longitud_total=22.0,
+                           ancho_final=5.5 + 2 / 3 * 22.0)
+
+
+def test_con_la_poza_la_planta_es_la_suya_mas_la_cola():
+    """
+    E-10 con la poza que rige y la proteccion hasta L = 24.0147 m (Figura
+    10.3): A = (Wo + WB)/2·LB + WB·(L - LB) = (5.50 + 20.1667)/2·22.0 +
+    20.1667·2.0147 = 282.3333 + 40.6298 = 322.9631 m2; con e = 0.626 m, V =
+    202.18 m3. Antes, con la planta del apron (3D = 2.40 m en la boca y la
+    poza alargada a 73.3 m), salian 1 233 m3.
+    """
+    from src.modelos import SeccionRectangular
+    L, e = 24.0147, 0.626
+    prot = SimpleNamespace(longitud=L, espesor=e, d50=0.313,
+                           filtro=SimpleNamespace(clase_geotextil="Clase 1"),
+                           poza=_poza_e10(), rige_la_envolvente=True)
+    enr, geo = M12.renglones_proteccion_salida(
+        proteccion=prot, seccion=SeccionRectangular(B=5.5, H=0.8), celdas=1)
+    WB = 5.5 + 2 / 3 * 22.0
+    A = (5.5 + WB) / 2 * 22.0 + WB * (L - 22.0)
+    assert A == pytest.approx(322.9631, abs=TOL_DOCSTRING)
+    assert enr.cantidad == pytest.approx(A * e, abs=TOL)
+    assert dict(enr.desglose)["area en planta (m2)"] == pytest.approx(A,
+                                                                      abs=TOL)
+    assert geo.cantidad == pytest.approx(A, abs=TOL)
+    assert "WB·(L - LB)" in enr.paso.formula
+    assert "HEC14.10.1#MAS_ALLA_DE_LA_POZA" in enr.paso.citas_textuales
+    # Sin cola (la proteccion acaba en la poza): el trapecio solo.
+    prot_sin_cola = SimpleNamespace(longitud=22.0, espesor=e, d50=0.313,
+                                    filtro=None, poza=_poza_e10(),
+                                    rige_la_envolvente=True)
+    (enr,) = M12.renglones_proteccion_salida(
+        proteccion=prot_sin_cola, seccion=SeccionRectangular(B=5.5, H=0.8),
+        celdas=1)
+    assert enr.cantidad == pytest.approx((5.5 + WB) / 2 * 22.0 * e, abs=TOL)
+
+
+def test_el_apron_de_un_marco_no_es_mas_angosto_que_su_boca():
+    """
+    Con la regla «manual» la poza es solo contraste y la planta es la del
+    apron: W_0 = max(3D, B). E-10: 3·0.80 = 2.40 < B = 5.50 -> W_0 = 5.50;
+    con L = 5.0, W_L = 5.50 + (2/3)·5.0 = 8.8333 y A = (5.50 + 8.8333)/2·5.0
+    = 35.8333 m2 (con 3D salian 2.40 en la boca y 23.0 m2).
+    """
+    from src.modelos import SeccionRectangular
+    prot = SimpleNamespace(longitud=5.0, espesor=0.6, d50=0.313, filtro=None,
+                           poza=_poza_e10(), rige_la_envolvente=False)
+    (enr,) = M12.renglones_proteccion_salida(
+        proteccion=prot, seccion=SeccionRectangular(B=5.5, H=0.8), celdas=1)
+    A = (5.5 + 5.5 + 2 / 3 * 5.0) / 2 * 5.0
+    assert A == pytest.approx(35.8333, abs=TOL_DOCSTRING)
+    assert enr.cantidad == pytest.approx(A * 0.6, abs=TOL)
+    assert "max(3D, B)" in enr.paso.formula
+    # En un marco angosto (B < 3D) sigue rigiendo 3D: 1.20 x 0.90 -> 2.70.
+    (enr,) = M12.renglones_proteccion_salida(
+        proteccion=SimpleNamespace(longitud=5.0, espesor=0.6, d50=None,
+                                   filtro=None),
+        seccion=SeccionRectangular(B=1.2, H=0.9), celdas=1)
+    A = (2.7 + 2.7 + 2 / 3 * 5.0) / 2 * 5.0
+    assert enr.cantidad == pytest.approx(A * 0.6, abs=TOL)
 
 
 # ===========================================================================

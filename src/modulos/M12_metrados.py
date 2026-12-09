@@ -1473,14 +1473,33 @@ def renglones_losa_entrega(*, cabezal) -> Tuple[RenglonDeMetrado, ...]:
 def renglones_proteccion_salida(*, proteccion, seccion, celdas: int
                                 ) -> Tuple[RenglonDeMetrado, ...]:
     """
-    El enrocado de salida y el geotextil bajo el. La planta es la del apron
-    de HEC-14 (cita HEC14.10.2#ANCHO): 3D en la boca y abocinado 1:3 por
-    lado hasta la longitud que rige:
+    El enrocado de salida y el geotextil bajo el. La planta depende de la
+    pieza de HEC-14 que rige en la Fase 6:
 
-        A = (W_0 + W_L)/2 · L,   W_0 = 3D,   W_L = 3D + (2/3)L
+    * El APRON (Sec. 10.2, cita HEC14.10.2#ANCHO): el ancho de la boca y
+      abocinado 1:3 por lado hasta la longitud que rige,
+
+        A = (W_0 + W_L)/2 · L,   W_0 = max(3D, B),   W_L = W_0 + (2/3)L
+
+      D es la altura del conducto («D is the culvert rise», como en M6) y B
+      su ancho (el del marco; en un tubo, D). --- enrocado-hec14 --- El 3D
+      del apron de la Figura 10.4 es el de un tubo: un marco mas ancho que
+      tres alturas no descarga en un apron mas angosto que su boca.
+
+    * --- enrocado-hec14 (2026-12-08) --- LA POZA DE ENROCADO (Sec. 10.1),
+      cuando rige (envolvente con la poza): su planta, de Wo en la boca a
+      WB en su salida a lo largo de LB (abocinado 3:1 de la Figura 10.2), y
+      la cola que sigue con el ancho WB hasta la longitud que rige (la
+      Figura 10.3 con el receptor alto, o la adoptada):
+
+        A = (Wo + WB)/2 · LB + WB · (L - LB)
+
+      Es la planta del PISO: los taludes laterales 2:1 de la poza (Figura
+      10.2) y el engrosamiento a 3·D50 en el talud de la salida del
+      conducto (num. 10.1.4) dependen del terreno en la salida y se miden
+      en los planos del expediente.
+
         V_enrocado = A · e        A_geotextil = A   (511.13, traslapes dentro)
-
-    D es la altura del conducto («D is the culvert rise», como en M6).
     """
     if celdas > 1:
         raise MetodoNoEvaluableError(
@@ -1493,26 +1512,26 @@ def renglones_proteccion_salida(*, proteccion, seccion, celdas: int
         raise DatoFaltanteError(
             "proteccion de salida", detalle="la Fase 6 no fijo la longitud o "
             "el espesor del enrocado")
-    D = seccion.altura
-    W0 = HEC14_APRON_ANCHO_EN_LA_BOCA_EN_D * D
-    WL = W0 + HEC14_APRON_ABOCINADO_POR_LONGITUD * L
-    A = (W0 + WL) / 2 * L
+    poza = getattr(proteccion, "poza", None)
+    rige_la_poza = (poza is not None
+                    and getattr(proteccion, "rige_la_envolvente", False))
+    if rige_la_poza:
+        A, sust, formula_area, citas = _planta_de_la_poza(poza, L)
+    else:
+        A, sust, formula_area, citas = _planta_del_apron(seccion, L)
     V = A * e
-    sust = (_m("D", D, "m", "altura del conducto adoptado"),
-            _m("L", L, "m", "longitud de la proteccion que rige (Fase 6)"),
-            _m("W_0 / W_L", f"{W0:.3f} / {WL:.3f}", "m", "ancho en la boca "
-               "y al final del apron (HEC-14, abocinado 1:3)"))
     p_enr = paso(
         "F11.ENROCADO", codigo=CODIGO_ENROCADO,
         que="Metrado del enrocado de salida",
-        formula="V = (W_0 + W_L)/2·L·e;  W_0 = 3D;  W_L = 3D + (2/3)L",
-        formula_cita_id="HEC14.10.2#ANCHO",
+        formula="V = A·e;  " + formula_area,
+        formula_cita_id=citas[0],
         sustitucion=sust + (_m("e", e, "m", "espesor de la proteccion que "
                                "rige (Fase 6)"),),
         resultado=_m("V", V, "m3", "partida especial del proyecto"),
         veredicto=_sin_veredicto("metrado: no se contrasta"),
-        citas_textuales=("HEC14.10.2#ANCHO", "EG2013.603.10"),
-        nota_del_proyecto=SIN_PARTIDA_ENROCADO_SALIDA_EG2013)
+        citas_textuales=citas + ("EG2013.603.10",),
+        nota_del_proyecto=SIN_PARTIDA_ENROCADO_SALIDA_EG2013
+        + (NOTA_PLANTA_DE_LA_POZA if rige_la_poza else ""))
     renglones = [RenglonDeMetrado(
         rubro=RUBRO_ENROCADO, elemento="enrocado de salida", partida="",
         descripcion=("Enrocado de proteccion de salida (partida especial"
@@ -1526,13 +1545,13 @@ def renglones_proteccion_salida(*, proteccion, seccion, celdas: int
         p_geo = paso(
             "F11.ENROCADO", codigo=CODIGO_GEOTEXTIL,
             que="Metrado del geotextil de filtro bajo el enrocado de salida",
-            formula="A = (W_0 + W_L)/2·L",
+            formula=formula_area,
             formula_cita_id="EG2013.511.13",
             sustitucion=sust,
             resultado=_m("A", A, "m2", f"partida {codigo}, traslapes "
                          "incluidos en la medida"),
             veredicto=_sin_veredicto("metrado: no se contrasta"),
-            citas_textuales=("EG2013.511.13", "HEC14.10.2#ANCHO"),
+            citas_textuales=("EG2013.511.13",) + citas,
             nota_del_proyecto=(
                 "El geotextil cubre la planta del enrocado; los traslapes y "
                 "costuras estan en la medida y en el precio (511.13, "
@@ -1544,6 +1563,69 @@ def renglones_proteccion_salida(*, proteccion, seccion, celdas: int
             descripcion=f"{texto} ({proteccion.filtro.clase_geotextil})",
             unidad=UNIDAD_M2, cantidad=A, paso=p_geo))
     return tuple(renglones)
+
+
+# --- enrocado-hec14 (2026-12-08) --- Lo que la planta de la poza NO mide.
+NOTA_PLANTA_DE_LA_POZA = (
+    " La planta es la del PISO de la poza de enrocado de HEC-14 (de Wo a WB "
+    "a lo largo de LB, Figura 10.2) y de la cola que sigue con el ancho WB: "
+    "los taludes laterales 2:1 de la poza y el engrosamiento a 3·D50 en el "
+    "talud de la salida del conducto (num. 10.1.4) dependen del terreno en "
+    "la salida y se miden en los planos del expediente.")
+
+
+def _ancho_de_la_boca(seccion) -> float:
+    """El ancho libre del conducto en la boca: B del marco, D del tubo."""
+    return seccion.B if isinstance(seccion, SeccionRectangular) else seccion.D
+
+
+def _planta_del_apron(seccion, L: float):
+    """
+    --- enrocado-hec14 --- La planta del apron de HEC-14 Sec. 10.2: W_0 =
+    max(3D, B) en la boca y abocinado 1:3 por lado. Devuelve (A,
+    sustitucion, formula del area, citas).
+    """
+    D = seccion.altura
+    B = _ancho_de_la_boca(seccion)
+    W0 = max(HEC14_APRON_ANCHO_EN_LA_BOCA_EN_D * D, B)
+    WL = W0 + HEC14_APRON_ABOCINADO_POR_LONGITUD * L
+    A = (W0 + WL) / 2 * L
+    sust = (_m("D", D, "m", "altura del conducto adoptado"),
+            _m("B", B, "m", "ancho del conducto en la boca (el del marco; "
+               "en un tubo, D)"),
+            _m("L", L, "m", "longitud de la proteccion que rige (Fase 6)"),
+            _m("W_0 / W_L", f"{W0:.3f} / {WL:.3f}", "m", "ancho en la boca "
+               "(el mayor de 3D y B) y al final del apron (HEC-14, "
+               "abocinado 1:3)"))
+    return (A, sust, "A = (W_0 + W_L)/2·L;  W_0 = max(3D, B);  "
+            "W_L = W_0 + (2/3)L", ("HEC14.10.2#ANCHO",))
+
+
+def _planta_de_la_poza(poza, L: float):
+    """
+    --- enrocado-hec14 (2026-12-08) --- La planta de la poza de enrocado de
+    HEC-14 Sec. 10.1, cuando rige: de Wo a WB a lo largo de LB (Figura 10.2)
+    y la cola de ancho WB hasta L, la longitud que rige (la Figura 10.3 con
+    el receptor alto). Si L no llegara a LB --- la envolvente no lo deja ---,
+    se mide la poza hasta L con su abocinado. Devuelve (A, sustitucion,
+    formula del area, citas).
+    """
+    Wo, WB, LB = poza.Wo, poza.ancho_final, poza.longitud_total
+    tramo = min(L, LB)
+    W_tramo = Wo + (WB - Wo) * tramo / LB
+    cola = max(0.0, L - LB)
+    A = (Wo + W_tramo) / 2 * tramo + WB * cola
+    sust = (_m("Wo", Wo, "m", "ancho del conducto en la boca, paso 6.6p"),
+            _m("WB", WB, "m", "ancho de la poza en su salida, paso 6.6p "
+               "(abocinado 3:1)"),
+            _m("LB", LB, "m", "longitud de la poza, paso 6.6p"),
+            _m("L", L, "m", "longitud de la proteccion que rige (Fase 6, "
+               "paso 6.6c)"),
+            _m("L - LB", cola, "m", "cola pasada la poza, con el ancho WB "
+               "(la Figura 10.3 con el receptor alto, paso 6.6q)"))
+    return (A, sust, "A = (Wo + WB)/2·LB + WB·(L - LB)",
+            ("HEC14.10.1.2#ABOCINADO", "HEC14.10.1#LONGITUDES",
+             "HEC14.10.1#MAS_ALLA_DE_LA_POZA"))
 
 
 # ===========================================================================

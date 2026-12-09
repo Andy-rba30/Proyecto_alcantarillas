@@ -1338,19 +1338,54 @@ POZA_SALIDA = _fundamento(
         "profundidad de la hoya, con un minimo en anchos del conducto, la "
         "abre en planta a razon de 1:3 y comprueba que el tirante critico "
         "a la salida, con los taludes laterales de la poza, deje una "
-        "velocidad no mayor que la admisible. Si la supera, su propio "
-        "ejemplo alarga el apron con el mismo abocinado hasta bajarla. Con "
-        "el tirante del receptor alto la corriente atraviesa la poza y "
-        "hace falta proteccion aguas abajo, que la fuente estima con la "
+        "velocidad no mayor que la admisible. Si la supera con el receptor "
+        "bajo, su propio ejemplo alarga el apron con el mismo abocinado "
+        "hasta bajarla, y la salida de la poza tiene que ajustarse a la "
+        "seccion del cauce que la recibe: no se abre mas que el canal de "
+        "salida, y si asi no baja hace falta revestir el tramo o un "
+        "disipador. Con el tirante del receptor alto la corriente atraviesa "
+        "la poza y no sale en el critico que esa comprobacion supone: la "
+        "poza no se alarga, y la proteccion aguas abajo se estima con la "
         "atenuacion de la velocidad de su Figura 10.3."),
     verbo=Verbo.RECOMIENDA,
     citas=("HEC14.10.1#LONGITUDES", "HEC14.10.1.2#ABOCINADO",
            "HEC14.10.1.5#SALIDA", "HEC14.10.1#EXTENDER",
+           "HEC14.10.1.5#PASO_3", "HEC14.10.1.1#TW_ALTO",
            "HEC14.10.1.5#PASO_5", "MC_HHD.4.1.1.3.6#T11"),
     que_pasa_si_no_se_hace=(
         "La poza podria entregar al cauce una corriente mas rapida que la "
         "que el terreno resiste, y la erosion solo se correria aguas "
         "abajo."),
+)
+
+# --- enrocado-hec14 (2026-12-08) --- La poza con el receptor alto: no se
+# alarga por velocidad; la longitud de la proteccion la da la Figura 10.3.
+POZA_TW_ALTO = _fundamento(
+    id="F6.POZA_TW_ALTO",
+    fase=F6,
+    que_paso=("Longitud de la proteccion de salida de la poza de enrocado "
+              "con el tirante del receptor alto, por la Figura 10.3 de "
+              "HEC-14"),
+    por_que=(
+        "Con el receptor alto el nucleo rapido de la descarga atraviesa la "
+        "poza y se difunde aguas abajo: la poza no sale en el tirante "
+        "critico, y alargarla y abrirla hasta que la velocidad critica baje "
+        "a la admisible es aplicar su comprobacion de salida fuera del caso "
+        "en que vale --- el ejemplo de la fuente solo la alarga con el "
+        "receptor bajo ---. Lo que la fuente pide entonces es estimar la "
+        "velocidad en el eje aguas abajo con la atenuacion de su Figura "
+        "10.3 y llevar la proteccion hasta donde baja a la admisible, con "
+        "la piedra que esa velocidad pide; si llega mas lejos que la poza, "
+        "la proteccion sigue por el cauce, y si no, la poza basta."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("HEC14.10.1.5#PASO_5", "HEC14.10.1.1#TW_ALTO",
+           "HEC14.10.1.3#FIGURA_10_3", "HEC14.10.1#HASTA_VALLOW",
+           "HEC14.10.1#MAS_ALLA_DE_LA_POZA", "HEC14.10.3#EC_10_6"),
+    que_pasa_si_no_se_hace=(
+        "Con el receptor alto la poza se alargaria por una comprobacion que "
+        "no describe el flujo --- decenas de metros de enrocado que la "
+        "fuente no pide --- o la proteccion se cortaria en la salida de la "
+        "poza aunque la velocidad del eje siguiera sobre la admisible."),
 )
 
 # --- VE-5 (lote m6) --- La Figura 10.3 de HEC-14: el tirante alto.
@@ -5527,20 +5562,27 @@ METRADO_ENROCADO = _fundamento(
     id="F11.ENROCADO",
     fase=F11,
     que_paso=("Metrado del enrocado de salida y del geotextil bajo el: area "
-              "en planta del apron con su abocinado y volumen con el espesor "
-              "que rige"),
+              "en planta del apron o de la poza con su abocinado y volumen "
+              "con el espesor que rige"),
     por_que=(
         "La proteccion de salida tiene longitud y espesor, que la Fase 6 "
-        "fija; el ancho lo da HEC-14 con el apron que empieza en tres veces "
-        "la altura del conducto y se abre 1:3 a cada lado. Con eso el "
-        "enrocado tiene area y volumen. La especificacion general no tiene "
-        "partida para el enrocado de salida --- la unica que mide enrocado es "
-        "la de defensas riberenas, por metro lineal ---, de modo que se "
-        "entrega en volumen para una partida especial. El geotextil de "
-        "filtro se mide por metro cuadrado, con los traslapes incluidos en "
-        "la medida: el area en planta del enrocado."),
+        "fija; el ancho lo da HEC-14. Con el apron, que empieza en tres "
+        "veces la altura del conducto --- y nunca mas angosto que la boca "
+        "--- y se abre 1:3 a cada lado. Con la poza de enrocado, la planta "
+        "es la suya: arranca en el ancho del conducto, se abre 1:3 hasta su "
+        "ancho de salida a lo largo de su longitud y, si la proteccion "
+        "sigue mas alla, el cauce se reviste con ese ancho hasta donde "
+        "llega. Con eso el enrocado tiene area y volumen. La especificacion "
+        "general no tiene partida para el enrocado de salida --- la unica "
+        "que mide enrocado es la de defensas riberenas, por metro lineal "
+        "---, de modo que se entrega en volumen para una partida especial. "
+        "El geotextil de filtro se mide por metro cuadrado, con los "
+        "traslapes incluidos en la medida: el area en planta del "
+        "enrocado."),
     verbo=Verbo.PERMITE,
-    citas=("HEC14.10.2#ANCHO", "EG2013.603.10", "EG2013.511.13"),
+    citas=("HEC14.10.2#ANCHO", "HEC14.10.1#LONGITUDES",
+           "HEC14.10.1.2#ABOCINADO", "HEC14.10.1#MAS_ALLA_DE_LA_POZA",
+           "EG2013.603.10", "EG2013.511.13"),
     que_pasa_si_no_se_hace=(
         "La proteccion de salida se quedaria en un tamaño de piedra sin "
         "cantidad, y el expediente sin la partida que la paga."),
