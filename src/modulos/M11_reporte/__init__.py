@@ -455,6 +455,8 @@ from src.modulos.M11_reporte.bloques_punto import (
     memoria_de_punto,
     TITULO_CONDICIONES_DEL_PUNTO,
     _condiciones_del_punto,
+    TITULO_RIESGOS_DEL_PUNTO,
+    _riesgos_del_punto,
 )
 from src.modulos.M11_reporte import proyecto as _mod_proyecto
 from src.modulos.M11_reporte.proyecto import (
@@ -521,6 +523,7 @@ from src.modulos.M11_reporte.memoria import (
     memoria_html,
     memoria_html_por_partes,
     bloque_condiciones,
+    bloque_riesgos_aceptados,
 )
 from src.modulos.M11_reporte import resumida as _mod_resumida
 from src.modulos.M11_reporte.resumida import (

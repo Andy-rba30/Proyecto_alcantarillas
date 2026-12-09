@@ -2106,7 +2106,7 @@ derivado del censo (valor efectivo y ventana legible por máquina; correcciones 
 
 ## 5. Los criterios que no se barren, por nombre
 
-111 barridos sobre 109 criterios; estos 86 no se barren, y la razón:
+111 barridos sobre 109 criterios; estos 87 no se barren, y la razón:
 
 | Criterio | Etiqueta | Por qué no se barre |
 |---|---|---|
@@ -2142,6 +2142,7 @@ derivado del censo (valor efectivo y ventana legible por máquina; correcciones 
 | `coeficientes_desborde_plataforma` | [C] | la Figura 3.11 del HDS-5 digitalizada (curvas por superficie); valor de una fuente ([N→] o [C]) sin ventana: no hay rango que barrer; y el juego no lo lee (umbral sin desborde) |
 | `capacidad_portante_adm` | [S] | sin valor de archivo y el juego no lo declara: no hay valor efectivo desde el que barrer; dato de ensayo o de sitio, sin ventana: se declara con su trazabilidad, no se elige |
 | `Mw_licuefaccion` | [A] | el juego lo declara (8.0, dato de prueba) pero no tiene ventana: dato de ensayo o de sitio, sin ventana: se declara con su trazabilidad, no se elige |
+| `ru_suelo_lateral_licuado` | [C] | valor de una fuente ([N→] o [C]) sin ventana: no hay rango que barrer (es el extremo fisico de la definicion de licuacion, ru = 1); y solo lo lee la fila V7-L, en un punto que licua con la base del conducto bajo el freatico medido |
 | `factores_idf_regional` | [S] | sin valor de archivo y el juego no lo declara: no hay valor efectivo desde el que barrer; dato de ensayo o de sitio, sin ventana: se declara con su trazabilidad, no se elige; y sólo los lee el caudal calculado con 'relacion_intensidad_duracion' = 'idf_regional_ec17' |
 | `incremento_acero_por_despiece` | [A] | el juego lo declara (0.10, dato de prueba) pero la ficha no tiene ventana (lo fija el despiece de los planos); y sólo mueve el metrado del acero, que el anexo no compara |
 | `sobreancho_excavacion_estructuras_m` | [A] | [A] OPCIONAL sin valor: sin declararlo rige la regla escrita en su ficha; el juego no lo declara; y sólo mueve el metrado de la excavación, que el anexo no compara |

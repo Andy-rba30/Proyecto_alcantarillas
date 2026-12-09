@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **432** fichas del documento (`93` cerradas, `158` abiertas/parciales, `181` diferidas/declaradas).
+> Tabla derivada automáticamente de las **433** fichas del documento (`93` cerradas, `159` abiertas/parciales, `181` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -496,6 +496,7 @@ registro.
 | M8B-01 | Losas de aproximación y viga de borde de la losa portante: sin acción en dos direcciones, sin estribos de la viga y sin esviaje (#61) | diferida / declarada |
 | C6-01 | Cartelas del pórtico: solo cuando falla el cortante de los bordes, y la hidráulica se repite una vez con la sección que se construye | diferida / declarada |
 | AUD2-01 | Asentamientos y portante bajo el conducto: dato del EMS, no se evalúan | diferida / declarada |
+| LIC-01 | La configuración licuada se evalúa fuera de la app: riesgo aceptado por desempeño y V7-L | abierta / parcial |
 
 ---
 
@@ -10011,6 +10012,9 @@ Fable (triaje VE-7, 2026-11-20): Fable decidió QUÉ hacer; estas fichas dicen c
   el diferido de VC1 que el #60 retiró y (9) el titular del cierre y sus condiciones
   (segunda auditoría Fable, B-01), claves nuevas del expediente que v3 no tenía: solo si en
   v3 faltan. Medida la (9) con la suite completa del 08/12, tras unir `claude/aud2-memoria`.
+  Y (10) `riesgos_aceptados` del expediente y de cada punto (licuación por desempeño, ficha
+  LIC-01): solo si en v3 falta y hoy sale vacía; un riesgo de verdad cae. Medida con la
+  suite completa de `claude/desempeno-licuacion` (08/12).
 - **Abierto:** otro lote que sume claves o avisos añade una clase: se mide y se registra.
 - **Qué haría falta:** nada, mientras v3 sea la sesión de la versión anterior.
 - **Dónde vive:** `tests/test_ui4_recorrido_ventana.py::_diferencia_admitida`
@@ -11204,3 +11208,36 @@ sigue diferida.
   portante bajo el conducto, y una fila que los contraste con el movimiento tolerable de
   12.6.2.1, que el proyecto tendría que fijar como [A].
 - **Dónde vive:** `src/modelos/hidraulica.py::ALCANCE_DECLARADO`
+
+## LIC-01 · La configuración licuada se evalúa fuera de la app: riesgo aceptado por desempeño y V7-L
+
+- **Qué se difirió:** la configuración LICUADA que AASHTO LRFD 9a ed., 10.5.4.2 (pág.
+  impresa 10-34, PDF 1323, leída) pide analizar junto a la no licuada: «For sites where
+  liquefaction occurs around bridge foundations, bridges should be analyzed and designed in
+  two configurations as follows:» (cita `AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES`). El
+  programa no calcula el flujo, el corrimiento lateral ni el asentamiento de los extremos
+  con el suelo licuado; las filas sísmicas E1 a E3 de los cabezales usan el suelo sin
+  degradar, que es la configuración no licuada.
+- **Por qué:** la decisión del autor del 08/12/2026 trata la licuación POR DESEMPEÑO
+  (nivel 3, sin colapso; `ESTUDIOS BASE/ESTUDIO DE SUELOS/LICUACION_ALTERNATIVAS/LEEME.md`
+  del proyecto): la configuración licuada la evalúa ese estudio, con métodos (resistencia
+  residual, Newmark, Ishihara y Yoshimine) que el programa no tiene. El dato
+  `licuefaccion_ems` declara el enfoque, el estudio, el riesgo residual y quién lo acepta;
+  con la aceptación la fila 0B.1 sale como **riesgo aceptado por desempeño, evaluado fuera
+  de la app**, ni cumplimiento ni condición del cierre, y el titular lo cuenta aparte. Lo
+  único de esa configuración que el programa sí verifica es la flotación del conducto con
+  la sobrepresión de poros del suelo lateral, Ud = ru·σ'v0·Bc (fila V7-L, fundamento
+  `F0.FLOTACION_LICUADA`), donde la base exterior queda bajo el freático medido; ru es el
+  del suelo lateral declarado (`suelo_lateral_bajo_nf`) o el del natural licuado
+  (`ru_suelo_lateral_licuado` [C] = 1, la lectura del proyecto sobre E.050 38.1 y AASHTO
+  C10.5.4.2).
+- **Abierto:** sin la aceptación declarada la fila 0B.1 es condición del cierre
+  (`licuefaccion_ems.aceptado_por`). La lectura de E.050 38.6 y 6.2.1 g) para los
+  cabezales de más de 2,00 m la decide el asesor del proyecto, no el programa.
+- **Qué haría falta:** para calcular la configuración licuada en el programa, la
+  resistencia residual del suelo por obra (SPT o CPT), el análisis de flujo y de
+  desplazamiento de los extremos y un criterio [A] del desplazamiento tolerable.
+- **Dónde vive:** `src/modelos/hidraulica.py::ALCANCE_DECLARADO`,
+  `src/modulos/ML_licuefaccion.py` y `src/servicio.py::RiesgoAceptado`; la corrida de
+  referencia que lo ejercita es la octava, `licuacion_desempeno` (datos de PRUEBA), y lo
+  miden `tests/test_desempeno_licuacion.py` y `tests/test_ve7_lote_c_cuarta_corrida.py`.

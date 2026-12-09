@@ -397,7 +397,9 @@ def dimensionar_zapata_por_estabilidad(
                 f"hasta el tope B_max = {tope:.3f} m ({fraccion:g}·H_c, "
                 f"criterio '{CRITERIO_DIMENSIONAMIENTO_ZAPATA}'), hacen "
                 f"cumplir {pendientes}; queda B = "
-                f"{anchos.get(e, ultimo.B):.3f} m y el peralte no se itera. "
+                f"{anchos.get(e, ultimo.B):.3f} m y el peralte no crece por su "
+                "armado (sin una zapata que cumpla la estabilidad, "
+                "engrosarla no es diseño). "
                 "Ampliar el tope, añadir un dentellon de corte (y contar el "
                 "pasivo, AASHTO 11.6.3.5), mejorar el suelo de fundacion o "
                 "declarar la zapata (`cabezal_declarado`)")

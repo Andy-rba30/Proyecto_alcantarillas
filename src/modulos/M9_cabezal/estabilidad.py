@@ -2340,7 +2340,9 @@ def integrar_estabilidad(cabezal: CabezalDelPunto,
 
 
 def condicionar_por_licuefaccion(estabilidad: EstabilidadDelCabezal,
-                                 condicion: str) -> EstabilidadDelCabezal:
+                                 condicion: str, *,
+                                 configuracion_no_licuada: bool = False
+                                 ) -> EstabilidadDelCabezal:
     """
     --- aud2 M-04 --- Las filas SISMICAS E1 a E3 de un cabezal, condicionadas
     a la mitigacion de la licuefaccion que el EMS declara y el programa no
@@ -2353,20 +2355,34 @@ def condicionar_por_licuefaccion(estabilidad: EstabilidadDelCabezal,
     el veredicto (cumplir o no cumplir con el suelo sin degradar es lo que
     la fila calcula): se le añade la condicion a la explicacion del paso y
     un aviso a la fila y al cabezal. La condicion estatica no se toca.
+
+    --- desempeño de la licuacion --- Con `configuracion_no_licuada` el
+    suelo se trata por desempeño, con el estudio y la aceptacion del riesgo
+    residual declarados: las filas no quedan condicionadas a nada que falte,
+    sino ROTULADAS como la configuracion no licuada de AASHTO 10.5.4.2 (la
+    licuada la evalua el estudio). `condicion` es entonces ese rotulo
+    (`ML.texto_configuracion_no_licuada`).
     """
     if estabilidad.condicion is not CondicionAnalisis.SISMICO:
         return estabilidad
-    aviso = (f"Cabezal de {estabilidad.extremo} de {estabilidad.id_punto}: "
-             "las filas sismicas E1 a E3 quedan CONDICIONADAS: "
-             f"{condicion}; usan el suelo de fundacion sin degradar")
+    if configuracion_no_licuada:
+        marca = " -- " + condicion
+        aviso = (f"Cabezal de {estabilidad.extremo} de "
+                 f"{estabilidad.id_punto}: las filas sismicas E1 a E3 son la "
+                 f"{condicion}")
+    else:
+        marca = " -- CONDICIONADO: " + condicion
+        aviso = (f"Cabezal de {estabilidad.extremo} de "
+                 f"{estabilidad.id_punto}: las filas sismicas E1 a E3 quedan "
+                 f"CONDICIONADAS: {condicion}; usan el suelo de fundacion sin "
+                 "degradar")
     verificaciones = []
     for v in estabilidad.verificaciones:
         paso_v = v.paso
         if paso_v is not None and paso_v.veredicto is not None:
             veredicto = replace(
                 paso_v.veredicto,
-                explicacion=(paso_v.veredicto.explicacion
-                             + " -- CONDICIONADO: " + condicion))
+                explicacion=paso_v.veredicto.explicacion + marca)
             paso_v = replace(paso_v, veredicto=veredicto)
         verificaciones.append(replace(
             v, paso=paso_v,

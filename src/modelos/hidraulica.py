@@ -1016,8 +1016,10 @@ ALCANCE_DECLARADO: Tuple[AlcanceDeclarado, ...] = (
                "cumple dentro del tope, el cabezal se declara NO FACTIBLE con "
                "estos criterios y no se proponen dentellon, llave de corte, "
                "mejoramiento del suelo ni pilotes; una dimension declarada "
-               "(`cabezal_declarado`) no se itera y la estabilidad la juzga "
-               "como llega; los parametros son los de prueba hasta el EMS"),
+               "(`cabezal_declarado`) se usa tal como llega: el programa no "
+               "la cambia, la estabilidad la verifica con ella y, si no "
+               "cumple, la fila sale NO CUMPLE y hay que declarar otra; los "
+               "parametros son los de prueba hasta el EMS"),
         ficha="T7B-09",
         simbolo="M9_cabezal.dimensionar_zapata_por_estabilidad"),
     AlcanceDeclarado(
@@ -1029,7 +1031,9 @@ ALCANCE_DECLARADO: Tuple[AlcanceDeclarado, ...] = (
                "ciclopeo en el de gravedad) en cinco franjas de su longitud "
                "(0, L/4, L/2, 3L/4 y L), no entre ellas; su zapata es una "
                "zapata CORRIDA de un solo ancho y un solo peralte por cabezal, "
-               "y el cuerpo del alero de gravedad no se itera"),
+               "y el cuerpo del alero de gravedad se verifica con las "
+               "dimensiones de la regla o las declaradas, sin agrandarlo: si "
+               "no cumple, la fila sale NO CUMPLE"),
         ficha="VE7-01", simbolo="M9_cabezal.estabilidad_del_alero"),
     # --- VE-5 (m8, item 26 del censo) --- 'flotacion_marco_sin_peso_propio'
     # SALIO: V7 pesa el concreto del marco (`M5.peso_propio_conducto_kn_m`,
@@ -1066,6 +1070,22 @@ ALCANCE_DECLARADO: Tuple[AlcanceDeclarado, ...] = (
                "bajo la losa inferior del marco el suelo entra solo como la "
                "reaccion con que se analiza el portico"),
         ficha="AUD2-01", simbolo="M9_cabezal.ensamble_estabilidad"),
+    # --- desempeño de la licuacion (decision del autor, 2026-12-08) --- la
+    # configuracion licuada de AASHTO 10.5.4.2 que el programa NO calcula.
+    AlcanceDeclarado(
+        clave="configuracion_licuada",
+        texto=("La configuracion LICUADA de AASHTO LRFD 10.5.4.2 (el "
+               "flujo, el corrimiento lateral y el asentamiento de los "
+               "extremos con el suelo licuado) NO SE CALCULA: las filas "
+               "sismicas E1 a E3 de los cabezales son la configuracion no "
+               "licuada. Con el enfoque por desempeño de 'licuefaccion_ems' "
+               "la evalua el estudio declarado, y con su aceptacion la fila "
+               "0B.1 es un riesgo aceptado, no un cumplimiento; de esa "
+               "configuracion el programa verifica solo la flotacion del "
+               "conducto con la sobrepresion de poros del suelo lateral "
+               "(V7-L), donde la base queda bajo el freatico medido"),
+        ficha="LIC-01",
+        simbolo="ML_licuefaccion.flotacion_con_suelo_lateral_licuado"),
     # --- T-11 --- El escalon de la regla de E-A en HW/D = 1.2 (medido por
     # la verificacion de T-7, no corregido), que el dueño dejo fuera
     # (PRECISIONES_T-11, punto 4 (ii)).
@@ -1622,7 +1642,9 @@ class VelocidadAdmisible:
 
     donde: str                            # "salida" o "entrada"
     tipo_terreno: str                     # clave de fila de la Tabla Nº 11
-    regimen_flujo: str                    # "intermitente" o "permanente"
+    # "intermitente" o "permanente"; None si no se declaro y la fila del
+    # terreno da el mismo valor en las dos columnas (`M6.regimen_indiferente`)
+    regimen_flujo: Optional[str]
     V: float                              # m/s
     V_admisible: float                    # m/s
     supera: bool

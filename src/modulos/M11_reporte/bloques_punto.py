@@ -372,12 +372,31 @@ def memoria_de_punto(informe: Any) -> str:
     cuerpo = "".join(partes)
     return (cuerpo + _avisos_que_faltan(informe, cuerpo)
             + _condiciones_del_punto(informe)
+            + _riesgos_del_punto(informe)
             + _tabla_bloqueos(informe.bloqueos) + "</div>")
 
 
 TITULO_CONDICIONES_DEL_PUNTO = ("Condiciones del cierre de este punto "
                                 "(verificaciones no evaluadas por falta de "
                                 "un dato)")
+TITULO_RIESGOS_DEL_PUNTO = ("Riesgos aceptados por desempeño en este punto "
+                            "(evaluados fuera de la app; ni cumplen ni son "
+                            "condiciones)")
+
+
+def _riesgos_del_punto(informe: Any) -> str:
+    """
+    --- desempeño de la licuacion --- Los riesgos aceptados por desempeño
+    del punto, con el MISMO texto que el JSON publica en
+    `riesgos_aceptados` y la CLI en RIESGOS ACEPTADOS POR DESEMPEÑO.
+    """
+    riesgos = getattr(informe, "riesgos_aceptados", None)
+    riesgos = () if riesgos is None else riesgos()
+    if not riesgos:
+        return ""
+    return (f"<h4>{_esc(TITULO_RIESGOS_DEL_PUNTO)}</h4><ul>"
+            + "".join(f"<li>{_esc(r.como_texto())}</li>" for r in riesgos)
+            + "</ul>")
 
 
 def _condiciones_del_punto(informe: Any) -> str:

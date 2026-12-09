@@ -152,6 +152,7 @@ from src.dominios import (HECTAREAS_POR_KM2, METROS_POR_KM, MILIMETROS_POR_CM,
                           S_CAUCE_MAX, SEGUNDOS_POR_MINUTO)
 from src.modelos import (ALMACENAMIENTO_SIN, ALMACENAMIENTO_TRANSITO,
                          METODOS_ALMACENAMIENTO, CLAVE_CURVA_COTA_VOLUMEN,
+                         CLAVE_PROCEDENCIA_CAUDAL,
                          CurvaCotaVolumen,
                          HidrogramaDeEntrada, TransitoPorEmbalse,
                          CIFRAS_FINA, CIFRAS_MAGNITUD, LEYENDA_CAUDAL_CALCULADO,
@@ -168,6 +169,7 @@ from src.modelos import (ALMACENAMIENTO_SIN, ALMACENAMIENTO_TRANSITO,
                          SerieDeEstacion,
                          TipoDeVeredicto, Umbral, Veredicto, eleccion, paso)
 from src.normativa import registro as _registro_normativo
+from src.tolerancias import TOL_ABS_CAUDAL_DECLARADO_M3S
 from src.tolerancias import (ITERACIONES_MAX_PUNTO_FIJO_TC,
                              PUNTOS_CURVA_DESCARGA_TRANSITO,
                              TOL_ABS_COTA_TRANSITO_M,
@@ -5034,3 +5036,136 @@ def transitar_por_embalse(hidrograma: HidrogramaDeEntrada, *,
         t_pico_entrada_min=hidrograma.t_pico_min, t_pico_salida_min=t_salida,
         seccion=seccion, pasos=hidrograma.pasos + (paso_transito,),
         avisos=tuple(avisos), HW_con_tw_m=HW_tw)
+
+
+# ===========================================================================
+# --- cierre de condiciones (2026-12-08) --- La procedencia de un caudal
+# DECLARADO, por partes
+# ===========================================================================
+# UN CAUDAL DECLARADO PUEDE TENER PARTES QUE DEPENDEN DE LA LLUVIA. El de un
+# cruce de canal (Familia C) es el del canal, y la memoria lo daba por
+# independiente de la serie; pero una cuenca puede entregar al canal justo
+# aguas arriba del cruce, y entonces el Q declarado SUMA el del canal y el
+# de esa cuenca, calculado con la lluvia FUERA del programa (C1-L2, iteracion
+# 17: 0,150 del canal + 0,826 de la cuenca E-13). El dato dice de donde sale
+# cada parte; el programa comprueba que las partes suman el Q del punto y lo
+# imprime, y el Tablero 3 (fila 3.2) lo lee para no decir que ese caudal no
+# depende de la serie. El programa NO rehace el calculo de las partes.
+CAMPOS_PROCEDENCIA_CAUDAL = ("componentes", "documento", "fecha")
+CAMPOS_COMPONENTE_CAUDAL = ("que", "caudal_m3s", "depende_de_la_lluvia",
+                            "fuente")
+CAMPOS_COMPONENTE_DE_LA_LLUVIA = ("estacion", "anios")
+
+
+def _texto_de_procedencia(campo: str, valor: Any) -> str:
+    if not isinstance(valor, str) or not valor.strip():
+        raise DatoInvalidoError(
+            f"{CLAVE_PROCEDENCIA_CAUDAL}.{campo}", valor=valor,
+            motivo="tiene que ser un texto no vacio")
+    return valor.strip()
+
+
+def validar_procedencia_caudal(bruto: Any) -> dict:
+    """
+    El dato `procedencia_caudal_del_punto` de --datos-externos, validado al
+    CARGAR:
+
+        {"componentes": [
+            {"que": "...", "caudal_m3s": <real > 0>,
+             "depende_de_la_lluvia": false, "fuente": "..."},
+            {"que": "...", "caudal_m3s": <real > 0>,
+             "depende_de_la_lluvia": true, "fuente": "...",
+             "estacion": "<nombre>", "anios": [<primero>, <ultimo>]}],
+         "documento": "...", "fecha": "..."}
+
+    Una parte que depende de la lluvia nombra la estacion y los años de la
+    serie con que se calculo; una que no, no los lleva. Que las partes sumen
+    el Q del punto se comprueba en la corrida
+    (`exigir_procedencia_coherente`), donde se conoce el Q.
+    """
+    if not isinstance(bruto, dict) or set(bruto) != set(
+            CAMPOS_PROCEDENCIA_CAUDAL):
+        raise DatoInvalidoError(
+            CLAVE_PROCEDENCIA_CAUDAL, valor=bruto,
+            motivo="es un objeto con " + ", ".join(CAMPOS_PROCEDENCIA_CAUDAL))
+    componentes = bruto["componentes"]
+    if not isinstance(componentes, list) or not componentes:
+        raise DatoInvalidoError(
+            f"{CLAVE_PROCEDENCIA_CAUDAL}.componentes", valor=componentes,
+            motivo="es una lista no vacia de las partes del caudal")
+    normales = []
+    for i, c in enumerate(componentes):
+        donde = f"componentes[{i}]"
+        if not isinstance(c, dict):
+            raise DatoInvalidoError(
+                f"{CLAVE_PROCEDENCIA_CAUDAL}.{donde}", valor=c,
+                motivo="es un objeto con " + ", ".join(CAMPOS_COMPONENTE_CAUDAL))
+        lluvia = c.get("depende_de_la_lluvia")
+        if not isinstance(lluvia, bool):
+            raise DatoInvalidoError(
+                f"{CLAVE_PROCEDENCIA_CAUDAL}.{donde}.depende_de_la_lluvia",
+                valor=lluvia, motivo="es true o false")
+        esperados = set(CAMPOS_COMPONENTE_CAUDAL) | (
+            set(CAMPOS_COMPONENTE_DE_LA_LLUVIA) if lluvia else set())
+        if set(c) != esperados:
+            raise DatoInvalidoError(
+                f"{CLAVE_PROCEDENCIA_CAUDAL}.{donde}", valor=sorted(c),
+                motivo="los campos son " + ", ".join(sorted(esperados))
+                       + (" (una parte que depende de la lluvia nombra la "
+                          "estacion y los años de su serie)" if lluvia else
+                          " (sin estacion ni años: no depende de la lluvia)"))
+        Q = c["caudal_m3s"]
+        if isinstance(Q, bool) or not isinstance(Q, (int, float)) \
+                or not math.isfinite(Q) or not Q > 0:
+            raise DatoInvalidoError(
+                f"{CLAVE_PROCEDENCIA_CAUDAL}.{donde}.caudal_m3s", valor=Q,
+                motivo="es un caudal real positivo, en m3/s")
+        normal = {"que": _texto_de_procedencia(f"{donde}.que", c["que"]),
+                  "caudal_m3s": float(Q), "depende_de_la_lluvia": lluvia,
+                  "fuente": _texto_de_procedencia(f"{donde}.fuente",
+                                                  c["fuente"])}
+        if lluvia:
+            anios = c["anios"]
+            if not (isinstance(anios, list) and len(anios) == 2
+                    and all(isinstance(a, int) and not isinstance(a, bool)
+                            for a in anios) and anios[0] <= anios[1]):
+                raise DatoInvalidoError(
+                    f"{CLAVE_PROCEDENCIA_CAUDAL}.{donde}.anios", valor=anios,
+                    motivo="es [primero, ultimo]: los años de la serie con "
+                           "que se calculo la parte")
+            normal["estacion"] = _texto_de_procedencia(f"{donde}.estacion",
+                                                       c["estacion"])
+            normal["anios"] = (anios[0], anios[1])
+        normales.append(normal)
+    return {"componentes": tuple(normales),
+            "documento": _texto_de_procedencia("documento", bruto["documento"]),
+            "fecha": _texto_de_procedencia("fecha", bruto["fecha"])}
+
+
+def exigir_procedencia_coherente(procedencia: dict, Q_m3s: Optional[float],
+                                 id_punto: str) -> str:
+    """
+    Las partes de la procedencia declarada suman el Q del punto (con la
+    resolucion de un caudal declarado, `TOL_ABS_CAUDAL_DECLARADO_M3S`); si
+    no, `DatoInvalidoError`: el programa no elige cual de los dos vale.
+    Devuelve el texto con que el punto lo avisa.
+    """
+    suma = sum(c["caudal_m3s"] for c in procedencia["componentes"])
+    if Q_m3s is None or abs(suma - Q_m3s) > TOL_ABS_CAUDAL_DECLARADO_M3S:
+        raise DatoInvalidoError(
+            CLAVE_PROCEDENCIA_CAUDAL, valor=suma, id_punto=id_punto,
+            motivo=f"las partes suman {suma:.3f} m3/s y el Q del punto es "
+                   + ("desconocido" if Q_m3s is None else f"{Q_m3s:.3f} m3/s")
+                   + ": la procedencia no describe el caudal con que se "
+                     "diseña")
+    partes = "; ".join(
+        f"{c['caudal_m3s']:.3f} m3/s de {c['que']} ("
+        + (f"calculado con la lluvia FUERA del programa, estacion "
+           f"{c['estacion']} {c['anios'][0]}-{c['anios'][1]}: {c['fuente']}"
+           if c["depende_de_la_lluvia"] else
+           f"no depende de la lluvia: {c['fuente']}") + ")"
+        for c in procedencia["componentes"])
+    return (f"Caudal de {id_punto}: Q = {Q_m3s:.3f} m3/s declarado, suma de "
+            f"{partes}. Procedencia declarada en "
+            f"{procedencia['documento']} ({procedencia['fecha']}); el "
+            "programa comprueba la suma y no rehace el calculo de las partes")

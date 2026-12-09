@@ -1136,3 +1136,23 @@ S·L. Lo que se mueve:
   `HDS5_3ED.3.5.3#OPCIONES`.
 
 **Diámetros, secciones, materiales, HW gobernante, controles y verificaciones movidos: ninguno.**
+
+## 32. Licuación por desempeño y cierre de condiciones (2026-12-08)
+
+Regenerada con `sh tests/linea_base_familia_c/regenerar.sh` (con `PYTHON` apuntando al Python 3.13
+del proyecto), en la rama `claude/desempeno-licuacion` (ficha LIC-01). Lo que se mueve:
+
+- La huella `criterios_sha1` y el conteo de la memoria (195 → 196 criterios): entra
+  `ru_suelo_lateral_licuado` [C] (= 1), el r<sub>u</sub> del suelo lateral licuado de V7-L.
+- El alcance declarado suma la entrada `configuracion_licuada` (ficha LIC-01: la configuración
+  licuada de AASHTO 10.5.4.2 no se calcula) y reescribe las de T7B-09 y VE7-01, que decían «no
+  se itera», con lo que de verdad pasa (se verifica tal como llega y, si no cumple, la fila sale
+  NO CUMPLE).
+- El JSON suma `riesgos_aceptados` en el expediente y en cada punto (vacíos: ningún punto de la
+  línea base declara la licuación por desempeño) y `procedencia_caudal` en cada punto (`null`).
+  La memoria completa y la resumida suman la fila «Riesgos aceptados por desempeño» (0).
+- La condición y la verificación no evaluada de la socavación dicen qué falta: «falta el suelo
+  del lecho (`material_lecho_salida`, …)» en vez de remitir a dos claves.
+
+**Diámetros, secciones, materiales, HW, verificaciones y bloqueos movidos: ninguno.** Los CSV de
+resumen y la memoria del punto cajón no cambian.

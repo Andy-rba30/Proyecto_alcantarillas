@@ -406,6 +406,12 @@ NO_BARRIBLES: Dict[str, str] = {
     # contrastar `licuefaccion_ems`) y desde VE-5 lo lee la Fase 0-bis.
     "Mw_licuefaccion": ("el juego lo declara (8.0, dato de prueba) pero no "
                         "tiene ventana: " + _R_ENSAYO),
+    # --- desempeño de la licuacion --- el ru del suelo lateral licuado de
+    # la fila V7-L: su valor es el extremo fisico (ru = 1), no una eleccion.
+    "ru_suelo_lateral_licuado": (
+        _R_ANALOGIA + " (es el extremo fisico de la definicion de "
+        "licuacion, ru = 1); y solo lo lee la fila V7-L, en un punto que "
+        "licua con la base del conducto bajo el freatico medido"),
     # --- VE-5 (mh, ficha T1-05) --- los K, m y n de la IDF regional.
     "factores_idf_regional": (
         _R_SIN_VALOR + "; " + _R_ENSAYO + "; y sólo los lee el caudal "

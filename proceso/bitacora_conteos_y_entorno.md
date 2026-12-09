@@ -3071,3 +3071,27 @@ La primera suite completa, sobre `a1446bf`, dio `2 failed, 10196 passed, 39 skip
 - `tests/test_ui4_recorrido_ventana.py::test_c7_la_sesion_v3_se_abre_reproduce_y_se_reescribe`: el comparador ve en el expediente las claves nuevas `titular` y `condiciones_del_cierre` (B-01), que la sesión v3 no tenía. Clase (9) de `_diferencia_admitida`, solo si en v3 faltan; la ficha VE7C-07 la registra.
 
 Frente al sello de `9974994` (`10062 passed, 39 skipped`, `10101` recogidos): `+138` pasados, los mismos `39` saltos y `0` fallos. El paso aislado pasa de una prueba a dos (m-16). Duración (`--durations=10`): las preparaciones más largas son `tests/test_t11_sensibilidad.py` (`1769.01 s`), las dos de `tests/test_t11_validacion_integral.py` (`941.86 s` y `671.61 s`) y `tests/test_ui4_recorrido_ventana.py` (`752.58 s`).
+
+## Licuación por desempeño (2026-12-08 y 09): el par MEDIDO, sellado sobre `5a79117`
+
+Árbol del código sellado: `claude/desempeno-licuacion` en `5a79117` = `dc6af03` más la licuación por desempeño, V7-L y el cierre de condiciones (`10a6096`), los generados con sello PROVISIONAL (`4615854`), la línea de riesgos del resumen de la CLI (`95504d7`) y los arreglos de la primera suite completa (`5a79117`). 196 criterios, 433 fichas, 777 citas de 27 fuentes y ocho corridas de referencia (la octava, `licuacion_desempeno`, da puerta a `F0.FLOTACION_LICUADA`).
+
+Entorno medido: Windows 11 Home (`10.0.26300`), `16` hilos lógicos (i7-11800H), Python `3.13.2`, PyMuPDF sí, ventana Tk sí, `NORMAS_DIR` = clon en `18fc144`, worktree limpio. **`-n 4`** `--dist loadfile`, por pedido de la sesión (el equipo se cuelga con más), una suite a la vez.
+
+| Suite y árbol | `NORMAS_DIR` | Ventana Tk | `passed` | `skipped` | `collected` |
+|---|---|---|---|---|---|
+| rápida `-m "not lento"`, árbol de trabajo sin commit (antes de `10a6096`), con los generados de `dc6af03` | sí (`18fc144`) | sí | 9845 y 28 `failed` | 36 | 9909 |
+| rápida `-m "not lento"`, `4615854` (15 min 53 s) | sí | sí | 9875 | 36 | 9911 |
+| entregable, `95504d7`, `-n 4` `--dist loadfile` | sí | sí | 10253 y 4 `failed` | 39 | 10296 (+2 `aislado` deseleccionados) |
+| entregable, `5a79117`, `-n 4` `--dist loadfile` (65 min 05 s, de `12:52:24` a `13:57:31` del 09/12) | sí | sí | 10257 | 39 | 10296 (+2 `aislado` deseleccionados) |
+| entregable, `5a79117`, paso `-m aislado` sin `-n`, intentos 1 y 2 (`13:57` y `14:02`) | sí | sí | 1 y 1 `failed` | 0 | 2 |
+| entregable, `5a79117`, paso `-m aislado` sin `-n`, intento 3 con el equipo libre (`14:16:10`, 51.84 s) | sí | sí | 2 | 0 | 2 (10296 deseleccionados) |
+| **entregable, `5a79117`, par del sello** | sí | sí | **10259** | **39** | **10298** |
+
+La primera suite rápida (28 fallas) era la esperada antes de regenerar: los generados (manifiesto, trazabilidad, índice, anexo de sensibilidad, índice de fichas, línea base) y los censos que suman el criterio `ru_suelo_lateral_licuado` (195 → 196), la clave `procedencia_caudal` y `riesgos_aceptados`, más tres arreglos de código: `MH_hidrologia` dejó de cargarse al importar la CLI (la clave de la procedencia vive en `src/modelos/hidrologia.py`, como la curva cota-volumen), el componente de la procedencia pasó de `Q_m3s` a `caudal_m3s` (la Fase 1-bis no lee el caudal de un canal) y V7-L se sumó a los lectores del NF de la guardia de VE-1.
+
+La primera suite completa, sobre `95504d7`, dio `4 failed, 10253 passed, 39 skipped`, todas `lento` y corregidas en `5a79117` (ver su mensaje): el README sin la ficha LIC-01, la clase (10) de la sesión v3 en `test_c7` (`riesgos_aceptados`), la §7 del contrato con dos filas que no detienen nada y `docs/validacion_integral.md` (sin `regimen_flujo_descarga` el juego da 8 avisos nuevos y no 11). Esa corrida duró `26 h 48 min` de reloj porque el equipo se suspendió durante la preparación de `tests/test_t11_sensibilidad.py` (`94307 s` contra `1582 s` en la segunda); no cambia el conteo.
+
+El paso aislado falló dos veces en `test_ext8_rendimiento_gui.py::test_pc10_import_cli_cabe_en_el_presupuesto_sin_weasyprint` (`0.312 s` y `0.422 s` de CPU contra `0.3 s`) mientras otra sesión corría su suite rápida `-n 4` en el mismo equipo (procesos desde las `13:59`). Medido en el mismo momento, alternando 60 importaciones de cada árbol, `import cli` de `5a79117` no cuesta más que el de `dc6af03` (mínimo `0.4375` contra `0.4531 s`, media `0.540` contra `0.621 s`). Con el equipo libre pasó (`2 passed`): se cuenta ese intento y no se cambió el presupuesto.
+
+Frente al sello de `494e955` (`10200 passed, 39 skipped`, `10239` recogidos): `+59` pasados (las pruebas nuevas de `tests/test_desempeno_licuacion.py`, la octava corrida y los censos), los mismos `39` saltos y `0` fallos.

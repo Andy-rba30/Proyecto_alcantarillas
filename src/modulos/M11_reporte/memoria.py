@@ -155,13 +155,16 @@ def bloque_alcance(informe: Any) -> str:
         # de un dato, la frase era falsa (58 E4/E5, 29 socavaciones y 58
         # contrastes de velocidad en la corrida de comprobacion).
         condiciones = informe.condiciones_del_cierre()
+        riesgos = bloque_riesgos_aceptados(informe)
         if not condiciones:
             return tabla + (
                 '<div class="nota"><p>Ninguna etapa quedo diferida por '
                 "alcance: esta corrida ejecuto el pipeline completo, y el "
                 "estado del expediente que declara el bloque 0 se lee sin "
-                "reservas de alcance.</p></div>")
-        return tabla + bloque_condiciones(informe)
+                "reservas de alcance"
+                + (", salvo los riesgos aceptados por desempeño de abajo"
+                   if riesgos else "") + ".</p></div>") + riesgos
+        return tabla + bloque_condiciones(informe) + riesgos
 
     filas = [_fila(["<th>Punto</th>", "<th>Fase</th>", "<th>Etapa diferida</th>",
                     "<th>Fundamento</th>"])]
@@ -177,7 +180,38 @@ def bloque_alcance(informe: Any) -> str:
         filas.append(_fila([_td(donde), _td(_esc(b.fase)), _td(_esc(b.etapa)),
                             _td(fundamento)]))
 
-    return tabla + '<table class="ancha">' + "".join(filas) + "</table>"
+    return (tabla + '<table class="ancha">' + "".join(filas) + "</table>"
+            + bloque_riesgos_aceptados(informe))
+
+
+def bloque_riesgos_aceptados(informe: Any) -> str:
+    """
+    --- desempeño de la licuacion (2026-12-08) --- Los riesgos aceptados por
+    desempeño: filas que el programa no da por cumplidas ni por pendientes,
+    porque las evalua un estudio fuera de la app y su riesgo residual esta
+    aceptado por escrito. Vacio si no hay ninguno.
+    """
+    riesgos = informe.riesgos_aceptados()
+    if not riesgos:
+        return ""
+    n = len(riesgos)
+    filas = [_fila(["<th>Punto</th>", "<th>Que se acepta</th>",
+                    "<th>Estudio (fuera de la app)</th>",
+                    "<th>Aceptado por</th>"])]
+    for r in riesgos:
+        filas.append(_fila([
+            _td(_esc(r.punto) if r.punto is not None else "<i>proyecto</i>"),
+            _td(_esc(r.que)), _td(_esc(r.estudio)),
+            _td(_esc(r.aceptado_por))]))
+    return (
+        f'<div class="aviso"><p><b>{n} riesgo{"s" if n != 1 else ""} '
+        f"aceptado{'s' if n != 1 else ''} por desempeño, "
+        f"evaluado{'s' if n != 1 else ''} fuera de la app.</b> No "
+        "son un cumplimiento: el programa no evalua el desempeño, lo evalua "
+        "el estudio que se nombra. Tampoco son condiciones del cierre: no "
+        "falta ningun dato, porque el estudio y la aceptacion del riesgo "
+        "residual estan declarados.</p></div>"
+        '<table class="ancha">' + "".join(filas) + "</table>")
 
 
 def bloque_condiciones(informe: Any) -> str:
@@ -287,6 +321,13 @@ def _resumen_expediente(informe: Any) -> str:
                    "evaluadas por falta de un dato; el detalle esta en el "
                    "bloque de alcance)"),
                _td(str(r.condiciones), "num")]),
+        # --- desempeño de la licuacion ---
+        _fila([_td("<b>Riesgos aceptados por desempeño</b> (evaluados "
+                   "fuera de la app y aceptados por quien declara el "
+                   "dato; ni cumplen ni son condiciones; el detalle, con "
+                   "el estudio y quien acepta, esta en el bloque de "
+                   "alcance)"),
+               _td(str(r.riesgos_aceptados), "num")]),
     ]
     return '<table class="compacta">' + "".join(filas) + "</table>"
 

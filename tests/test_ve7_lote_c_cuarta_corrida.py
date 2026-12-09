@@ -157,11 +157,12 @@ def emitidos():
     return por_corrida
 
 
-def test_C6_hay_siete_corridas_y_la_cuarta_es_de_prueba_rotulada():
+def test_C6_hay_ocho_corridas_y_la_cuarta_es_de_prueba_rotulada():
+    # --- desempeño de la licuacion --- ocho desde la octava (`OCTAVA`).
     nombres = [c.nombre for c in ind.CORRIDAS_DE_REFERENCIA]
     assert nombres == ["perfil_guia", "expediente_cabezal",
                        "hidrologia_calculada", NOMBRE, QUINTA, SEXTA,
-                       SEPTIMA]
+                       SEPTIMA, OCTAVA]
     cuarta = ind.CORRIDAS_DE_REFERENCIA[3]
     assert cuarta.alcance == "expediente"
     assert cuarta.rotulo.startswith("DATOS DE PRUEBA, NO DEL PROYECTO")
@@ -278,6 +279,47 @@ def test_la_septima_es_de_prueba_y_ejercita_el_canal_la_losa_y_las_cartelas(
         a12.estructural.portico.geometria.cartela_m, abs=ABS_MM)
     assert "4.C" in {p.codigo for p in ind.pasos_de_la_corrida(a12)
                      if p.fundamento_id == "F4.CARTELAS"}
+
+
+# --- desempeño de la licuacion (decision del autor, 2026-12-08) --- LA
+# OCTAVA (`licuacion_desempeno`): la licuacion tratada por desempeño y la fila
+# V7-L, que ninguna de las siete alcanza (todas declaran «no_licua»).
+OCTAVA = "licuacion_desempeno"
+EJERCITA_LA_OCTAVA = frozenset({"F0.FLOTACION_LICUADA"})
+# Medido: las dos obras dimensionan; A-13 (el ru del criterio, = 1) flota en
+# V7-L, y en las dos los cabezales no cumplen la estabilidad con el agua a
+# 0.30 m, que no es el objeto de la corrida (su LEEME lo dice).
+NO_CUMPLE_EN_LA_OCTAVA = {"A-13": {"E1-LRFD", "E3-LRFD", "V7-L"},
+                          "A-14": {"E1-LRFD", "E3-LRFD"}}
+
+
+def test_la_octava_es_de_prueba_y_ejercita_la_flotacion_licuada(emitidos):
+    from src.modulos import ML_licuefaccion as ML
+
+    octava = ind.CORRIDAS_DE_REFERENCIA[7]
+    assert octava.nombre == OCTAVA and octava.alcance == "expediente"
+    assert octava.rotulo.startswith(
+        "DATOS DE PRUEBA, NO DEL PROYECTO, NO ES UN DISEÑO VÁLIDO:")
+    leeme = octava.carpeta.joinpath("LEEME.md").read_text(encoding="utf-8")
+    assert leeme.startswith("# DATOS DE PRUEBA, NO DEL PROYECTO")
+    for f in EJERCITA_LA_OCTAVA:
+        assert f in leeme, f
+    propios, _el, informe = emitidos[OCTAVA]
+    assert EJERCITA_LA_OCTAVA <= propios
+    pasos_otras = tuple(p for n, (_e, _el, i) in emitidos.items()
+                        if n != OCTAVA for p in ind.pasos_de_la_corrida(i))
+    otras = set().union(*ind.puertas_de_los_fundamentos(pasos_otras).values())
+    assert not (EJERCITA_LA_OCTAVA & otras)
+    assert {pid: set(r) for pid, r in
+            ind.raices_que_no_cumplen(informe).items()} == \
+        NO_CUMPLE_EN_LA_OCTAVA
+    por_id = {p.punto.id: p for p in informe.puntos}
+    assert all(p.dimensionado for p in por_id.values())
+    a13, a14 = por_id["A-13"].flotacion_licuada, por_id["A-14"].flotacion_licuada
+    assert a13.criterio_aplicado == ML.CRITERIO_RU_LICUADO and not a13.cumple
+    assert a14.criterio_aplicado is None and a14.cumple
+    # el riesgo aceptado por desempeño, en su clase y no como condicion
+    assert [r.punto for r in informe.riesgos_aceptados()] == ["A-13", "A-14"]
 
 
 def test_ic_la_quinta_es_de_prueba_y_ejercita_lo_que_las_cuatro_no(emitidos):

@@ -125,14 +125,63 @@ LICUEFACCION = _fundamento(
         "declarado del EMS donde la norma exige la evaluacion, contrasta que "
         "use la demanda sismica y la magnitud que el proyecto adopta, y no "
         "cierra el expediente con un suelo que licua sin medida de "
-        "mitigacion."),
+        "mitigacion. Si el proyecto responde a ese suelo POR DESEMPEÑO "
+        "--acepta que licue y diseña para un nivel declarado--, AASHTO "
+        "recomienda analizar la obra en dos configuraciones, sin licuar y "
+        "licuada: el programa calcula la primera, la segunda la evalua el "
+        "estudio que el dato declara, y el riesgo residual lo acepta por "
+        "escrito quien corresponde. Eso no es un cumplimiento y se cuenta "
+        "aparte."),
     verbo=Verbo.OBLIGA,
     citas=("AASHTO_LRFD_9.10.5.4.2",       # EXIGENCIA -> sostiene OBLIGA
-           "E050.38.3"),                   # EXIGENCIA
+           "E050.38.3",                    # EXIGENCIA
+           # --- desempeño de la licuacion --- las dos configuraciones
+           "AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES"),   # RECOMENDACION
     que_pasa_si_no_se_hace=(
         "El expediente se cerraria sobre la llanura licuable del Bajo Piura "
         "sin que nadie hubiera dicho si el suelo licua, que es el "
         "condicionante mayor del proyecto (Fase 0-bis de la hoja de ruta)."),
+)
+
+
+# --- desempeño de la licuacion (decision del autor, 2026-12-08) --- La fila
+# V7-L: la parte de la configuracion licuada que el programa SI verifica. Verbo
+# OBLIGA por 12.6.1 («shall be evaluated»), que es la exigencia de evaluar la
+# flotacion; las dos definiciones (C10.5.4.2 y E.050 38.1) dan el mecanismo y
+# no exigen nada. Lleva las mismas citas de los factores que V7, incluida la
+# que apunta al reves (gamma_EV maximo): V7-L usa el mismo minimo.
+FLOTACION_LICUADA = _fundamento(
+    id="F0.FLOTACION_LICUADA",
+    fase=F0_BIS,
+    que_paso=("V7-L - Flotacion del conducto vacio con la sobrepresion de "
+              "poros del suelo lateral licuado"),
+    por_que=(
+        "Un suelo saturado que licua pierde su resistencia porque la presion "
+        "del agua de sus poros sube hasta comerse el esfuerzo efectivo. Si "
+        "ese suelo esta a los lados de un conducto cuya base queda bajo el "
+        "freatico, la sobrepresion empuja la base hacia arriba ademas de la "
+        "subpresion hidrostatica, y un conducto que V7 da por estable puede "
+        "flotar durante el sismo. AASHTO obliga a evaluar la flotacion de "
+        "las estructuras enterradas con el invert bajo el freatico; no trata "
+        "la sobrepresion de la licuacion, que es una EXTENSION del proyecto: "
+        "al mismo equilibrio de factores de V7 se le suma Ud = ru*sigma'_v0*Bc "
+        "con el freatico medido, donde ru es la razon de sobrepresion del "
+        "suelo lateral (1 si es el natural que licua, o la que el estudio "
+        "asigna al relleno que lo reemplaza). Se imprime tambien el ru con el "
+        "que dejaria de cumplir, para que se vea cuanto margen deja la medida "
+        "del proyecto."),
+    verbo=Verbo.OBLIGA,
+    citas=("AASHTO_LRFD_9.12.6.1#FLOTACION",          # EXIGENCIA -> OBLIGA
+           "AASHTO_LRFD_9.C10.5.4.2#PRESION_DE_POROS",  # DEFINICION
+           "E050.38.1#PRESION_DE_POROS",              # DEFINICION
+           "MP.2.4.3.8.2",                            # EXIGENCIA (subpresion)
+           "MP.2.4.5.3.1#MINIMO",                     # EXIGENCIA: minorar
+           "AASHTO_LRFD_9.12.6.1#GAMMA_EV_MAX"),      # la que apunta al reves
+    que_pasa_si_no_se_hace=(
+        "El conducto que cruza bajo el freatico en suelo licuable se daria "
+        "por estable con la flotacion hidrostatica, que es la de un suelo que "
+        "no licua: la configuracion licuada quedaria sin la unica comprobacion "
+        "que se puede hacer con los datos del expediente."),
 )
 
 

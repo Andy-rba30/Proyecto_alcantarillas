@@ -4993,8 +4993,11 @@ def refinar_con_longitud_entre_cabezales(*, seccion: Seccion,
         "pendiente del diseño, con la longitud entre cabezales del paso "
         "9.0.5 y el TW de la Sec. 1.3 con la cota de salida de esa longitud "
         "(cota de entrada - S·L_cab, como con una longitud declarada). NO "
-        "sustituye al diseño: no se itera, porque la longitud entre cabezales "
-        "depende de la coronacion y esta de la seccion. "
+        "sustituye al diseño: es una sola pasada y el punto no se vuelve a "
+        "dimensionar con ella, porque la longitud entre cabezales depende de "
+        "la coronacion y esta de la seccion, y ese ciclo sobre un catalogo "
+        "discreto puede no converger. Para verificar el punto con esta "
+        "longitud se declara `longitud_m`. "
         + ("AVISO: la carga sube o el control cambia; ver los avisos del "
            "punto." if aviso else
            "La carga del diseño es igual o mayor y el control no cambia: el "
