@@ -66,7 +66,7 @@ CRITERIOS: Dict[str, Criterio] = {
     ),
 
     "espesor_losa_aproximacion": Criterio(
-        valor={"minimo_m": 0.20, "maximo_m": 0.40, "paso_m": 0.025},
+        valor={"minimo_m": 0.20, "maximo_m": 0.40, "paso_m": 0.05},
         nivel=NIVEL_EXPEDIENTE,
         etiqueta="A",
         # Los tres campos son NUMEROS: `campos_obligatorios` es para campos
@@ -84,11 +84,18 @@ CRITERIOS: Dict[str, Criterio] = {
                       "encima de las 7.0 in (0.178 m) que AASHTO 9.7.1.1 pide "
                       "a un tablero; 0.40 m es el tope en el que una losa de "
                       "aproximacion de hasta 6 m deja de ser la solucion "
-                      "racional; el paso de 0.025 m es el modulo fino de "
-                      "encofrado. Con el paquete del pavimento sobre la losa "
+                      "racional; el paso es el modulo constructivo de 0.05 m "
+                      "y no el fino de 0.025 m: el EG-2013 admite en el "
+                      "espesor de una placa de -10 a +20 mm, una banda de 30 "
+                      "mm, y dos espesores separados 25 mm no se distinguen "
+                      "en obra; ademas el modulo fino se queda en el primer "
+                      "espesor que apenas cumple. Con el paquete del pavimento sobre la losa "
                       "superior del marco, el espesor ademas no puede pasar "
                       "el relleno hasta la rasante (lo comprueba el programa)",
-        fuente="Adopcion del proyectista. " + _BUSQUEDA,
+        fuente="Adopcion del proyectista. " + _BUSQUEDA
+               + ". La banda de ejecucion del paso: EG-2013 503.11 g), "
+               "«Calidad del trabajo terminado», 2, «Espesores de placas: "
+               "-10 mm a +20 mm» (pag. impresa 934, PDF 942)",
         reemplazado_por="El espesor del plano del expediente",
         resolucion=Libre(
             que_lo_fija="el proyectista: minimo, maximo y paso de los "
