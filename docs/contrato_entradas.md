@@ -610,8 +610,6 @@ tabla: detienen sólo en una rama que ninguna de las dos bases recorre.
 | `exposicion_quimica_ems` | entrada del proyecto ([S] pendiente de ensayo) | EMS | Las cuatro etapas de la 9.4 de la Fase 9 del proyecto (§3.4) |
 | `desnivel_perfil_canal_m` | entrada del proyecto (del canal) | ANA / Junta de Usuarios (perfil del canal) | VC3 de la Familia C, y con ella el punto, a los dos alcances (desde VE-3.10; hasta entonces sólo un aviso de 7.B) |
 | `licuefaccion_ems` | entrada del proyecto | EMS (E.050 38.3) | La Fase 0-bis de cada punto (VE-5): con la zona sísmica de AASHTO sin leer y el NF en los 50 ft superiores, AASHTO 10.5.4.2 exige el resultado del EMS (§3.3) |
-| `suelo_lateral_bajo_nf` | entrada del proyecto (del estudio de licuación) | Estudio de licuación | La fila V7-L del punto que licua con la base bajo el freático medido |
-| `ru_suelo_lateral_licuado` | criterio de archivo [C] (ru = 1) | Definición de licuación (E.050 38.1; AASHTO C10.5.4.2) | La fila V7-L cuando el punto no declara `suelo_lateral_bajo_nf` |
 | `Mw_licuefaccion` | entrada del proyecto (estudio de peligro) | Desagregación del peligro sísmico (o la adopción justificada del sismo de subducción) | El contraste del resultado del EMS en la Fase 0-bis de cada punto |
 | `incremento_acero_por_despiece` | criterio que se declara | Proyectista (despiece de los planos) | El metrado del acero de los cabezales de cada punto (Fase 11, §3.4) |
 | `clase_concreto_losa_entrega` | criterio que se declara | Proyectista (especificación del zampeado) | El metrado de la losa de entrega de cada punto (Fase 11, §3.4) |

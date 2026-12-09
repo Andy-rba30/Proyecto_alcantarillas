@@ -277,11 +277,14 @@ la imprimen la memoria, la CLI y el JSON, `modelos.ALCANCE_DECLARADO`):
   (ficha T7A-03).
 - **El cabezal se dimensiona solo como zapata corrida**: el ancho por la estabilidad, el
   peralte y la pantalla por su armado; si ninguna zapata corrida cumple, se declara no
-  factible, y una dimensión declarada no se itera (ficha T7B-09).
+  factible. Una dimensión declarada se usa tal como llega: el programa no la cambia, la
+  estabilidad la verifica con ella y, si no cumple, la fila sale NO CUMPLE y hay que
+  declarar otra (ficha T7B-09).
 - **Los aleros se verifican como muro en cinco franjas** de su longitud (0, L/4, L/2, 3L/4
   y L), no entre ellas: E1 a E3 (y el cuerpo ciclópeo en el de gravedad); su zapata es
   corrida, de un solo ancho y un solo peralte por cabezal, y el cuerpo del alero de gravedad
-  no se itera (ficha VE7-01).
+  se verifica con las dimensiones de la regla o las declaradas, sin agrandarlo: si no
+  cumple, la fila sale NO CUMPLE (ficha VE7-01).
 - **Donde las Figuras 3.3 y 3.4 de HEC-14 no dan el tirante de borde** (una forma que no
   es circular ni rectangular, un caudal o un TW fuera de su familia de curvas, o una
   lectura que no queda bajo el crítico), la velocidad de salida con el TW bajo el crítico
@@ -292,6 +295,13 @@ la imprimen la memoria, la CLI y el JSON, `modelos.ALCANCE_DECLARADO`):
   los cabezales (ficha AUD2-01).
 - **El escalón de la regla de control de salida del HDS-5 en HW/D = 1.2** no se suaviza:
   es el umbral que la fuente escribe (ficha T7V-01).
+- **La configuración licuada de AASHTO LRFD 10.5.4.2** (el flujo, el corrimiento lateral y
+  el asentamiento de los extremos con el suelo licuado) no se calcula: las filas sísmicas
+  E1 a E3 de los cabezales son la configuración no licuada. Con el enfoque por desempeño
+  de `licuefaccion_ems` la evalúa un estudio fuera del programa y, con la aceptación
+  declarada, la fila 0B.1 sale como riesgo aceptado por desempeño, ni cumplimiento ni
+  condición del cierre; el programa solo verifica la flotación del conducto con la
+  sobrepresión de poros del suelo lateral (fila V7-L) (ficha LIC-01).
 
 Además: **no produce planos** (la memoria no remite a láminas); **la hidrología es la del
 método racional** del Manual de Hidrología del MTC (cuencas de menos de 10 km²; fuera de su

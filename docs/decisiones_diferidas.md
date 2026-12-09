@@ -10012,6 +10012,9 @@ Fable (triaje VE-7, 2026-11-20): Fable decidió QUÉ hacer; estas fichas dicen c
   el diferido de VC1 que el #60 retiró y (9) el titular del cierre y sus condiciones
   (segunda auditoría Fable, B-01), claves nuevas del expediente que v3 no tenía: solo si en
   v3 faltan. Medida la (9) con la suite completa del 08/12, tras unir `claude/aud2-memoria`.
+  Y (10) `riesgos_aceptados` del expediente y de cada punto (licuación por desempeño, ficha
+  LIC-01): solo si en v3 falta y hoy sale vacía; un riesgo de verdad cae. Medida con la
+  suite completa de `claude/desempeno-licuacion` (08/12).
 - **Abierto:** otro lote que sume claves o avisos añade una clase: se mide y se registra.
 - **Qué haría falta:** nada, mientras v3 sea la sesión de la versión anterior.
 - **Dónde vive:** `tests/test_ui4_recorrido_ventana.py::_diferencia_admitida`

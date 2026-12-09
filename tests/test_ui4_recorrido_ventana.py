@@ -650,6 +650,11 @@ def _diferencia_admitida(d, v3) -> bool:
     if donde == "expediente" and campo in ("titular",
                                            "condiciones_del_cierre"):
         return b == "None"
+    # 10) los riesgos aceptados por desempeño (ficha LIC-01): clave nueva del
+    #     expediente y de cada punto que la corrida v3 no tenia. Solo si la v3
+    #     no la trae (None) y hoy sale vacia: un riesgo de verdad cae.
+    if campo == "riesgos_aceptados":
+        return b == "None" and a == "[]"
     # 7) la fuente de un criterio que bloqueo, en la lista global (N2)
     if donde == "criterios.bloquearon":
         return _fuente_vigente(d)
