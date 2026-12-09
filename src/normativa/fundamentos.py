@@ -5569,19 +5569,22 @@ METRADO_CANAL = _fundamento(
     id="F11.CANAL",
     fase=F11,
     que_paso=("Metrado del canal excavado de entrada o de salida: volumen de "
-              "corte, su disposicion en el DME y, si va revestido, la "
-              "longitud de canal revestido"),
+              "corte, el de sus bordos, su disposicion en el DME y, si va "
+              "revestido, la longitud de canal revestido"),
     por_que=(
         "El canal es una obra de encauzamiento: profundiza el cauce para el "
         "funcionamiento de la obra de drenaje, y su corte se mide por metro "
-        "cubico, geometricamente, segun los perfiles del proyecto. El "
+        "cubico, geometricamente, segun los perfiles del proyecto. Los "
+        "bordos, si los lleva, se conforman con ese corte y se miden como "
+        "terraplen. El "
         "material que no se reutiliza va a un deposito de material "
         "excedente, que se mide por el volumen depositado. El canal revestido "
         "se mide como una cuneta revestida, por metro lineal, con el espesor "
         "de revestimiento que el Manual recomienda."),
     verbo=Verbo.OBLIGA,
     citas=("EG2013.208.01", "EG2013.208.09", "EG2013.208.05",
-           "EG2013.209.04", "EG2013.510.09", "MC_HHD.4.1.2.1e"),
+           "EG2013.205.14", "EG2013.209.04", "EG2013.510.09",
+           "MC_HHD.4.1.2.1e"),
     que_pasa_si_no_se_hace=(
         "El canal se excavaria sin partida que lo pague, y el presupuesto de "
         "la obra quedaria corto en el movimiento de tierras."),

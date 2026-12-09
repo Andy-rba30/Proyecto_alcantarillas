@@ -9040,6 +9040,12 @@ la línea base se regeneró y su diff es la frase de la remisión en la resumida
   la longitud la da la Figura 10.3 (paso 6.6q), y con canal de salida la poza no pasa su
   solera. (4) queda justificado (`M6.LECTURA_VALLOW_POZA`). Nuevo (6): marco fuera de B/H 2–4
   de los ensayos, en el alcance.
+- **Enmendado (auditoría 3, M-3 y M-9, 2026-12-09):** con canal de salida declarado WB es el
+  menor del abocinado 3:1 y de la solera del canal (sin bajar de Wo), con el receptor alto y
+  con el bajo (núm. 10.1.2); si la velocidad de salida sigue sobre la admisible, la
+  protección continúa por el canal con la Figura 10.3 (paso 6.6r) y, si la figura no es
+  evaluable, es bloqueo y no aviso. `TW_minimo_m` [dato] dimensiona la poza con el TW más
+  bajo del rango (ejemplo del núm. 10.1): el más bajo da el Co **menor** y la poza más honda.
 - **Dónde vive:** `src/modulos/M6_proteccion.py::poza_de_enrocado_hec14`
 
 ## VE5-M6-02 · La Figura 10.3 de HEC-14 está digitalizada: el TW sobre 1.0·D y el paso 5 de la poza (VE-5, lote m6)
@@ -9072,6 +9078,15 @@ la línea base se regeneró y su diff es la frase de la remisión en la resumida
   HEC-11 trata revestimientos de talud y de cauce y no da el ancho de la protección a la
   salida de una alcantarilla; su detalle de bordes (Sec. 4.6, Figuras 20 y 21) es de talud.
   (2) y (3) no dependen de HEC-11 y siguen como estaban.
+- **Enmendado (auditoría 3, M-1, 2026-12-09):** la longitud por la Figura 10.3 vale también
+  sin poza: con TW/yo > 0.75 y la velocidad de salida sobre la admisible, el apron de un
+  tubo o la regla del Manual en un marco no quedan más cortos que ella (paso 6.6v). La hoya
+  del Cap. 5 **no** es esa longitud: HEC-14 la da (Tabla 1.1) como alternativa de disipador,
+  sin enrocado y con TW bajo; solo rige donde ninguna pieza de la fuente da una (paso 6.6h).
+  El núm. 4.1.1.3.7 c) pide llegar «hasta zonas donde la socavación local no tenga
+  incidencia», que es donde la velocidad baja a la admisible. **(4) se cierra:** el
+  enrocado no se abre más que el canal de salida (Sec. 10.2, citas `HEC14.10.2#ANCHO`) y la
+  cola de la Figura 10.3 sigue recta.
 - **Dónde vive:** `src/modulos/M6_proteccion.py::proteccion_tw_alto_hec14`
 
 ## VE5-M6-03 · La salida colgada se cierra con la caída recta de HEC-14 Cap. 11 (decisión del dueño: dentro del alcance)
@@ -11138,7 +11153,7 @@ sigue diferida.
 - **Qué se difirió:** `MC_canales` comprueba el canal que la obra declara
   (`canal_entrada_del_punto`, `canal_salida_del_punto`): tirantes,
   velocidad, borde libre, talud, empalme con la boca y el borde que impone
-  (CE1–CE5, CS1–CS5) y su metrado (208.A, 209.A, 510.A). No traza el canal
+  (CE1–CE5, CS1–CS5) y su metrado (208.A, 205.A, 209.A, 510.A). No traza el canal
   ni lee el MDT, no calcula su remanso (lámina uniforme), no verifica la
   estabilidad del talud por equilibrio límite y no cambia el TW ni el fondo
   de entrada de la obra.
@@ -11151,6 +11166,12 @@ sigue diferida.
 - **Qué haría falta:** el perfil del canal medido en campo o en el MDT
   confiable por obra; el remanso del canal si el TW del receptor lo
   gobierna; la estabilidad del talud con los parámetros del EMS.
+- **Enmendado (auditoría 3, M-2, 2026-12-09):** que el tirante normal no quepa en el canal
+  es NO CUMPLE (CE2/CS2), no aviso: sin paredes no hay canal, ni el TW con que se diseñó la
+  obra. El borde libre sigue siendo aviso. Lectura del proyecto: el MC-HHD no lo escribe. La
+  salida es física (`bordos`, que se metran en 205.A) o un dato con documento
+  (`zona_inundada`: el embalse de otra obra o un bajo que la crecida llena), que solo vale
+  donde esa agua cubre el nivel del canal y obliga a que el TW de la obra no quede debajo.
 - **Dónde vive:** `src/modulos/MC_canales.py::disenar_canal`
 
 ## M8B-01 · Losas de aproximación y viga de borde de la losa portante: sin acción en dos direcciones, sin estribos de la viga y sin esviaje (#61)
