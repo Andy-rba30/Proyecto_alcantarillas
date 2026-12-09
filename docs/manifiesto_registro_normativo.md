@@ -1649,6 +1649,10 @@ línea que se pueda romper.
 | `HEC14.6.2.2#FROUDE` | 6.2.2 | «6.2.2 Circular Channels» | pág. impresa **6-9** · PDF 72 | definicion | 2026-11-20 · texto |
 | `HEC14.6.2.2#LLENO` | 6.2.2 | «6.2.2 Circular Channels» | pág. impresa **6-8** · PDF 71 | definicion | 2026-11-20 · texto |
 | `HEC14.6.3#PENDIENTE` | 6.3 | «6.3 HYDRAULIC JUMP IN SLOPING CHANNELS» | pág. impresa **6-13** · PDF 76 | permiso | 2026-11-20 · texto |
+| `HEC14.7.3#BLOQUES` | 7.3 | «7.3 USBR TYPE IX BAFFLED APRON» | pág. impresa **7-33** · PDF 110 | recomendacion | 2026-12-06 · texto |
+| `HEC14.7.3#FILAS` | 7.3 | «7.3 USBR TYPE IX BAFFLED APRON» | pág. impresa **7-34** · PDF 111 | recomendacion | 2026-12-06 · texto |
+| `HEC14.7.3#LIMITES` | 7.3 | «7.3 USBR TYPE IX BAFFLED APRON» | pág. impresa **7-33** · PDF 110 | aproximacion | 2026-12-06 · texto |
+| `HEC14.7.3#VELOCIDAD` | 7.3 | «7.3 USBR TYPE IX BAFFLED APRON» | pág. impresa **7-32** · PDF 109 | aproximacion | 2026-12-06 · texto |
 | `HEC14.D#SOLO_VELOCIDAD` | D | «APPENDIX D: RIPRAP APRON SIZING EQUATIONS» | pág. impresa **D-2** · PDF 281 | recomendacion | 2026-11-12 · texto |
 | `HEC14.F3.3` | 3.1.3, Figure 3.3 | «3.1.3 Unsubmerged Outlets (Brink Depth)» | pág. impresa **3-5** · PDF 36 | definicion | 2026-11-18 · imagen renderizada |
 | `HEC14.F3.4` | 3.1.3, Figure 3.4 | «3.1.3 Unsubmerged Outlets (Brink Depth)» | pág. impresa **3-6** · PDF 37 | definicion | 2026-11-18 · imagen renderizada |
@@ -1776,6 +1780,14 @@ línea que se pueda romper.
 > **`HEC14.6.2.2#LLENO`** — La Ec. (6.5), «For y2 greater than or equal to D», resta 0.5 C2 D / (C1 y1): la seccion 2 va llena, con el centroide a D/2 y y2 como carga piezometrica sobre la solera. `M3._MomentoDelBarril` lo escribe para cualquier forma: por encima de la clave el primer momento crece A_llena por metro de carga.
 
 > **`HEC14.6.3#PENDIENTE`** — El volumen es el del agua dentro del resalto, cuyo peso entra a la ecuacion de cantidad de movimiento en un canal inclinado. Es el dominio de `M3.resalto_hidraulico` (`HEC14_RESALTO_PENDIENTE_HORIZONTAL_MAX`); por encima, la fuente remite a Bradley (1961) y a ensayos de modelo.
+
+> **`HEC14.7.3#BLOQUES`** — En la pagina siguiente (7-34, PDF 111): «the baffle widths and horizontal baffle spacing should be equal to 1.5H, but not less than H. Each row should be alternating and partial blocks will likely be necessary at the culvert/chute walls». La Figura 7.9 (por imagen) da el perfil del bloque: tope de 0.2H, 9 in como minimo, y base de H/2 + 0.2H.
+
+> **`HEC14.7.3#FILAS`** — Antes: «the spacing along the apron slope may be increased such that the vertical drop between baffle rows is 0.89H». Despues: «the chute is generally extended below the bed level of the downstream channel with the lower row of baffles buried to control scour. Riprap consisting of 6 to 12-inch rock should be placed at the downstream ends of the sidewalls».
+
+> **`HEC14.7.3#LIMITES`** — Siguen las tres: «1. Culvert/chute slopes of no greater than 50 percent (1:2) and no less than 25 percent (1:4). 2. Unit discharge less than or equal to 5.6 m3/s/m (60 ft3/s/ft). 3. Approach velocity less than critical velocity (Froude number prior to drop less than 1)». La velocidad de llegada «recommended», 1.5 m/s menor que la critica, es para que el agua no salte sobre las primeras filas: con caudales unitarios chicos la critica no llega a 1.5 m/s y la recomendacion no se puede cumplir.
+
+> **`HEC14.7.3#VELOCIDAD`** — Sigue: «This approach works satisfactorily with or without downstream tailwater and is generally not susceptible to trash or debris accumulation». Es la razon de usarla donde el nivel del receptor no se conoce o varia.
 
 > **`HEC14.D#SOLO_VELOCIDAD`** — Las dos ecuaciones que HEC-14 descarta son las que dimensionan la piedra SOLO con la velocidad de salida: D.2 (Berry, 1948; Peterka, 1978), D50 = α·V² con α = 0.0413 en SI, y D.3 (Searcy, 1967; la de la edicion anterior de HEC-14 y de HEC 11), D50 = 0.692/(S − 1)·V²/(2g). Ninguna de las dos es la de Laushey, que HEC-14 no nombra. El apendice compara seis relaciones sobre diez casos de HY8 y retiene la de Fletcher y Grace (Ec. D.5), que es la Ec. (10.4) del Capitulo 10 escrita sin la gravedad. La lectura de que la ec. (49) del Manual pertenece a la misma familia que D.2 y D.3 es del proyecto y va en `M6_proteccion`, no aqui.
 
@@ -2452,12 +2464,15 @@ línea que se pueda romper.
 | `USBR_DSCS.2-5#PLANTILLA` | 2-5 (a) | ROAD CROSSINGS › «2-5. Design Considerations» | pág. impresa **22** · PDF 45 | recomendacion | 2026-12-06 · texto |
 | `USBR_DSCS.2-6#CHECK` | 2-6 | ROAD CROSSINGS › «2-6. Design Example» | pág. impresa **24** · PDF 47 | recomendacion | 2026-11-17 · texto |
 | `USBR_DSCS.2-6#F` | 2-6 | ROAD CROSSINGS › «2-6. Design Example» | pág. impresa **23** · PDF 46 | definicion | 2026-11-17 · texto |
+| `USBR_DSCS.6-3c#UMBRAL` | 6-3 | «6-3. Design Considerations» | pág. impresa **302** · PDF 325 | recomendacion | 2026-12-06 · texto |
 
 > **`USBR_DSCS.2-5#PLANTILLA`** — La lectura de la rasante como FONDO del canal: el cruce puede hundir su plantilla bajo la del canal (para ganar cobertura), pero no mas de medio diametro. Las obras C del proyecto arrancan en la plantilla del canal (columna cota_fondo_entrada) y VC2 controla el empalme de la salida con ella, de modo que el canal conserva fondo y pendiente; la cita queda para el dia que una obra se hunda.
 
 > **`USBR_DSCS.2-6#CHECK`** — Paso (c)(1) «Check of Design» del mismo ejemplo: perdidas calculadas 0.27 ft contra F = 0.30 ft; «The excess head of 0.03 foot (0.30 - 0.27) provided on the profile sheet is inconsequential and the hydraulic design is considered adequate». Es el paso de un procedimiento de diseño (por eso RECOMENDACION, no EXIGENCIA): el diseño es adecuado si las perdidas de la obra no superan el desnivel que el perfil provee. Las perdidas del ejemplo son las de entrada y salida mas la friccion del tubo (paso (b)(11)); el proyecto las mide como la diferencia de lamina entre la entrada y la salida de la obra (ver VC3).
 
 > **`USBR_DSCS.2-6#F`** — Dato (a)(10) del ejemplo resuelto de un cruce de camino sobre un canal: F es el desnivel de la lamina NORMAL del canal (NWS) entre la estacion aguas arriba y la aguas abajo del cruce, tomado del perfil del canal («from a profile sheet»): 5408.10 - 5407.80 = 0.30 ft en el ejemplo. Es un dato del proyecto del CANAL, no de la obra.
+
+> **`USBR_DSCS.6-3c#UMBRAL`** — Apartado (c)(1) «Sill control»: la altura del umbral sale del balance de energia entre la embocadura y el canal, hs = Es1 - Esc - hi, con hi = 0.5·Δhv y el flujo critico en la cresta. Con hs negativo la embocadura baja bajo el fondo del canal, que es la llegada rehundida que HEC-14 admite («providing a recessed approach»). El mismo apartado pide una embocadura de 2·d1, y el (d)(9) muros de tres veces el bloque, normales a la losa. Escaneo con OCR: se cita el tramo que sale limpio.
 
 ### WSDOT Hydraulics Manual (M 23-03)  (`WSDOT_HM`)
 
@@ -4026,6 +4041,7 @@ recomienda.
 | `F7K.EMPALME` | Fase 7 - Compatibilidad geometrica | Canal excavado: su fondo en la boca frente a la cota de fondo de la obra en ese extremo | **obliga** | `EG2013.503.11g#COTAS`, `MC_HHD.4.1.1.3.2` |
 | `F7K.LLEGADA` | Fase 7 - Compatibilidad geometrica | Canal de entrada: el regimen con que el agua llega a la boca y la profundidad de la entrada bajo el terreno | **define** | `HEC14.2.1.1#APROXIMACION`, `HDS5_3ED.A.3.1#CRITICO`, `HEC14.2.1.2#DEPRIMIDA` |
 | `F7K.NIVEL_SALIDA` | Fase 7 - Compatibilidad geometrica | Canal de salida: el nivel del agua que impone en la boca de salida frente al TW con que se diseño la obra | **obliga** | `EG2013.503.11g#COTAS`, `MC_HHD.4.1.1.3.2` |
+| `F7K.RAPIDA` | Fase 7 - Compatibilidad geometrica | Canal de salida que entrega a un receptor mas bajo: la rapida con bloques (USBR Tipo IX) que baja el agua sin acelerarla | **recomienda** | `HEC14.7.3#LIMITES`, `HEC14.7.3#VELOCIDAD`, `HEC14.7.3#BLOQUES`, `HEC14.7.3#FILAS`, `USBR_DSCS.6-3c#UMBRAL`, `LEY_29338.104`, `MC_HHD.4.1.1.3.6#T11` |
 | `F7K.TALUD` | Fase 7 - Compatibilidad geometrica | Canal excavado: talud de corte frente al valor referencial de la Tabla 304.10 del DG-2018 para su material y su altura | **define** | `DG2018.304.10#T304_10`, `DG2018.304.10` |
 | `F7K.TIRANTES` | Fase 7 - Compatibilidad geometrica | Canal excavado de entrada o de salida: tirante normal por Manning y tirante critico con el caudal de diseño de la obra, velocidad y regimen | **define** | `MC_HHD.4.1.2.1a#MANNING`, `MC_HHD.4.1.2.1#T32`, `HDS5_3ED.A.3.1#CRITICO`, `MC_HHD.4.1.1.3.2`, `MC_HHD.4.1.2.3` |
 | `F7K.VELOCIDAD` | Fase 7 - Compatibilidad geometrica | Canal excavado: revestimiento y velocidad frente a la admisible del terreno (Tabla Nº 11) o del concreto (Tabla Nº 33) | **obliga** | `MC_HHD.4.1.1.3.6#T11`, `MC_HHD.4.1.2.1#T33`, `MC_HHD.4.1.2.1e`, `MC_HHD.4.1.2.2#RECUBRIMIENTO`, `MC_HHD.4.1.2.1#T32` |
@@ -4268,7 +4284,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 781.
+Citas sin firma de verificación: **26** de 786.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`
