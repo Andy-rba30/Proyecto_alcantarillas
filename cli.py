@@ -97,6 +97,9 @@ diferencia importa porque se corrigen en sitios distintos:
       Y, desde VE-4d, `longitud_cresta_desborde_m` (m; la longitud de la
       cresta por la que la plataforma desborda, del perfil de la via), que
       lee V8 con el umbral «desborde_admitido_con_terraplen_protegido».
+      Y, desde la auditoria del 09/12, `TW_minimo_m` (m; el menor tirante del
+      receptor que puede coincidir con el caudal de diseño; admite 0), con el
+      que la Fase 6 dimensiona la poza de enrocado.
       Y, desde VE-5, `arrastre_de_solidos` (booleano, [S] por punto de la
       inspeccion del cauce: si arrastra palizada, troncos o material de
       cauce), que lee V6 con mas de una celda: con `false` acepta la
@@ -132,7 +135,9 @@ diferencia importa porque se corrigen en sitios distintos:
       Y `canal_entrada_del_punto` y `canal_salida_del_punto` (objeto: el
       canal excavado que lleva el agua a la boca de entrada o la saca de la
       de salida, con su seccion trapecial, la pendiente, el n del terreno y
-      el perfil del terreno a lo largo del eje; Fase 7, complemento, MC).
+      el perfil del terreno a lo largo del eje; Fase 7, complemento, MC; con
+      `bordos` si los lleva y, en el de salida, la `zona_inundada` en que
+      desemboca).
       Y `origen_cota_fondo_entrada_del_punto` (objeto {tipo, fuente}: si la
       `cota_fondo_entrada` de la fila es una nivelacion o la cota de
       PROYECTO del fondo de la obra, con su documento; la Fase 7 la rotula
@@ -929,6 +934,11 @@ def _proteccion_json(p: ProteccionSalida) -> Dict[str, Any]:
         "no_se_alarga_por_tw_alto": z.no_se_alarga_por_tw_alto,
         "ancho_canal_salida_m": _num(z.ancho_canal_salida),
         "limitada_por_el_canal": z.limitada_por_el_canal,
+        # --- aud3 --- el ajuste al canal (M-3), el TW minimo (M-9) y la
+        # figura que no llega (m-1).
+        "ajustada_al_canal": z.ajustada_al_canal,
+        "TW_min_m": _num(z.TW_min),
+        "extension_no_evaluable": z.extension_no_evaluable,
         "relacion_ancho_alto": _num(z.relacion_ancho_alto),
         "fuera_del_rango_ensayado": z.fuera_del_rango_ensayado}
     # --- VE-5 (lote m6) --- el TW sobre 1.0·D: Figura 10.3 y Ec. (10.6).
@@ -937,6 +947,13 @@ def _proteccion_json(p: ProteccionSalida) -> Dict[str, Any]:
         "De_m": _num(t.De), "Vo_m_s": _num(t.Vo),
         "V_admisible_m_s": _num(t.V_admisible), "D50_m": _num(t.D50),
         "longitud_m": _num(t.longitud), "espesor_m": _num(t.espesor)}
+    # --- aud3 M-1 --- la longitud por la Figura 10.3 sin poza (paso 6.6v).
+    x = p.extension
+    salida["extension_tw_alto"] = None if x is None else {
+        "De_m": _num(x.De), "Vo_m_s": _num(x.Vo),
+        "V_admisible_m_s": _num(x.V_admisible),
+        "TW_sobre_yo": _num(x.TW_sobre_yo), "longitud_m": _num(x.longitud),
+        "D50_m": _num(x.D50)}
     c = p.clase_de_la_piedra
     salida["clase_hec14_de_la_piedra"] = None if c is None else {
         "d50_m": _num(c.d50_de_partida), "clase": c.clase,
@@ -1779,6 +1796,17 @@ def _canal_json(r: Any) -> Dict[str, Any]:
             "V_admisible_m_s": _num(r.V_admisible),
             "altura_corte_max_m": _num(r.altura_corte_max_m),
             "longitud_encajonada_m": _num(r.longitud_encajonada_m),
+            # --- aud3 M-2 --- lo que contiene el agua, declarado.
+            "bordos": None if c.bordos is None else {
+                "altura_sobre_fondo_m": _num(c.bordos.altura_sobre_fondo_m),
+                "ancho_corona_m": _num(c.bordos.ancho_corona_m),
+                "talud_exterior_HV": _num(c.bordos.talud_exterior_HV)},
+            "zona_inundada": None if c.zona_inundada is None else {
+                "tipo": c.zona_inundada.tipo,
+                "cota_agua_msnm": _num(c.zona_inundada.cota_agua_msnm),
+                "documento": c.zona_inundada.documento,
+                "fecha": c.zona_inundada.fecha,
+                "metodo": c.zona_inundada.metodo},
             "fuente": c.fuente, "avisos": list(r.avisos)}
 
 

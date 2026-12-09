@@ -556,6 +556,149 @@ def test_el_apron_de_un_marco_no_es_mas_angosto_que_su_boca():
     assert enr.cantidad == pytest.approx(A * 0.6, abs=TOL)
 
 
+# --- aud3 (2026-12-09) --- El enrocado con el canal de salida, su cola y su
+# excavacion (M-1, M-3, m-2, m-13); el solape losa-zapata (m-4).
+
+def _canal_de_salida(b=4.0, z=2.0, y_n=0.5):
+    """Lo que M12 lee del `ResultadoCanal` del canal de salida."""
+    return SimpleNamespace(canal=SimpleNamespace(ancho_fondo_m=b, talud_HV=z),
+                           y_n=y_n)
+
+
+def test_la_cola_por_la_figura_10_3_no_sigue_abriendose():
+    """
+    Tubo de 1.0 m, L = 12.0 m de los que 5.0 son los propios del apron: se
+    abre de 3.0 a 6.3333 m en ellos y sigue recto 7.0 m. A = 23.3333 +
+    6.3333·7.0 = 67.6667 m2 (abriendose hasta el final serian 84.0).
+    """
+    prot = SimpleNamespace(longitud=12.0, longitud_sin_extension=5.0,
+                           espesor=0.6, d50=0.25, filtro=None)
+    (enr,) = M12.renglones_proteccion_salida(
+        proteccion=prot, seccion=SeccionCircular(D=D), celdas=1)
+    W1 = 3.0 + 2 / 3 * 5.0
+    A = (3.0 + W1) / 2 * 5.0 + W1 * 7.0
+    assert A == pytest.approx(67.6667, abs=TOL_DOCSTRING)
+    assert enr.cantidad == pytest.approx(A * 0.6, abs=TOL)
+    assert "x_1" in enr.paso.formula
+
+
+def test_el_enrocado_no_se_abre_mas_que_el_canal_de_salida():
+    """
+    El mismo tubo con un canal de 1.0 m de solera, z = 2 y y_n = 0.5 m: su
+    perimetro mojado es 1.0 + 2·0.5·5^0.5 = 3.2361 m. El apron se abre de
+    3.0 a 3.2361 en 0.3541 m y sigue recto. Un canal mas angosto que la boca
+    del apron (3D) no lo estrecha.
+    """
+    prot = SimpleNamespace(longitud=12.0, longitud_sin_extension=5.0,
+                           espesor=0.6, d50=0.25, filtro=None)
+    (enr,) = M12.renglones_proteccion_salida(
+        proteccion=prot, seccion=SeccionCircular(D=D), celdas=1,
+        canal=_canal_de_salida(b=1.0))
+    P = 1.0 + 2 * 0.5 * math.sqrt(5.0)
+    x_1 = (P - 3.0) * 3 / 2
+    A = (3.0 + P) / 2 * x_1 + P * (12.0 - x_1)
+    assert enr.cantidad == pytest.approx(A * 0.6, abs=TOL)
+    (angosto,) = M12.renglones_proteccion_salida(
+        proteccion=prot, seccion=SeccionCircular(D=D), celdas=1,
+        canal=_canal_de_salida(b=0.2, y_n=0.1))
+    assert angosto.cantidad == pytest.approx(3.0 * 12.0 * 0.6, abs=TOL)
+
+
+def _poza_ajustada(L):
+    """La poza de E-10 ajustada a un canal de 6.00 m (aud3 M-3)."""
+    poza = SimpleNamespace(Wo=5.5, longitud_total=22.0, longitud_poza=16.5,
+                           ancho_final=6.0, hs=0.135, ajustada_al_canal=True)
+    return SimpleNamespace(longitud=L, espesor=0.626, d50=0.313, filtro=None,
+                           poza=poza, rige_la_envolvente=True)
+
+
+def test_la_cola_de_la_poza_reviste_el_canal_de_salida():
+    """
+    E-10 ajustada al canal: (5.5 + 6.0)/2·22.0 = 126.5 m2 de poza y 2.0 m de
+    cola por el perimetro mojado del canal, 6.0 + 2·0.5·5^0.5 = 8.2361 m.
+    Y, si L no llegara a LB, la formula es la de la poza cortada (m-13).
+    """
+    from src.modelos import SeccionRectangular
+    seccion = SeccionRectangular(B=5.5, H=0.8)
+    (enr,) = M12.renglones_proteccion_salida(
+        proteccion=_poza_ajustada(24.0), seccion=seccion, celdas=1,
+        canal=_canal_de_salida(b=6.0))
+    A = 126.5 + 2.0 * (6.0 + math.sqrt(5.0))
+    assert enr.cantidad == pytest.approx(A * 0.626, abs=TOL)
+    (corta,) = M12.renglones_proteccion_salida(
+        proteccion=_poza_ajustada(11.0), seccion=seccion, celdas=1)
+    assert corta.cantidad == pytest.approx(
+        (5.5 + 5.75) / 2 * 11.0 * 0.626, abs=TOL)
+    assert "W(L)" in corta.paso.formula
+    assert "WB·(L - LB)" not in corta.paso.formula
+
+
+def test_la_excavacion_del_enrocado_y_del_pozo_de_la_poza():
+    """
+    V = A·e + A_pozo·hs: con L = LB = 22.0 m, A = 126.5 m2; el pozo llega a
+    Ls = 16.5 m, donde el ancho es 5.5 + 0.5·16.5/22 = 5.875 m: A_pozo =
+    (5.5 + 5.875)/2·16.5 = 93.84 m2. Sin poza, solo A·e. Con el agua a 0.50
+    m, lo que queda por debajo va a la partida bajo agua.
+    """
+    from src.modelos import SeccionRectangular
+    seccion = SeccionRectangular(B=5.5, H=0.8)
+    kw = dict(proteccion=_poza_ajustada(22.0), seccion=seccion, celdas=1)
+    (seco,) = M12.renglones_excavacion_enrocado(
+        punto=_punto(NF_profundidad_m=5.0), **kw)
+    A, A_pozo, e, hs = 126.5, (5.5 + 5.875) / 2 * 16.5, 0.626, 0.135
+    assert seco.cantidad == pytest.approx(A * e + A_pozo * hs, abs=TOL)
+    assert seco.rubro == M12.RUBRO_EXCAVACION
+    seco, agua = M12.renglones_excavacion_enrocado(
+        punto=_punto(NF_profundidad_m=0.50), **kw)
+    bajo = (A - A_pozo) * (e - 0.50) + A_pozo * (hs + e - 0.50)
+    assert agua.cantidad == pytest.approx(bajo, abs=TOL)
+    assert seco.cantidad + agua.cantidad == pytest.approx(
+        A * e + A_pozo * hs, abs=TOL)
+    prot = SimpleNamespace(longitud=5.0, espesor=0.6, d50=None, filtro=None)
+    (sin_poza,) = M12.renglones_excavacion_enrocado(
+        punto=_punto(NF_profundidad_m=5.0), proteccion=prot,
+        seccion=SeccionCircular(D=D), celdas=1)
+    assert sin_poza.cantidad == pytest.approx(CP["enrocado_m3"], abs=TOL_CP)
+
+
+def test_el_cajeo_de_la_losa_no_repite_la_excavacion_de_la_zapata():
+    """
+    m-4. El cabezal de entrada (recto, L_c = 1.8 m, losa de 1.5 m, cajeo de
+    0.40 m) con una punta de 0.5 m: los primeros 0.5 m del cajeo ya los
+    excava la zapata, 1.8·0.5·0.40 = 0.36 m3 de los 1.08. El de salida, con
+    dos aleros de 2.0 m a 45 grados (alcance 1.4142 m): 1.8·0.5 + 2·0.5·
+    (1.4142 - 0.5)/cos 45 = 2.1929 m2.
+    """
+    cab = _cabezal()
+    cab.entrada.ancho_punta = 0.5
+    kw = dict(punto=_punto(NF_profundidad_m=5.0), material=_material(),
+              seccion=SeccionCircular(D=D), celdas=1, espesor=T, cabezal=cab,
+              cota_solera_entrada=100.00, cota_solera_salida=99.80)
+    con = {x.elemento: x for x in M12.renglones_excavacion(**kw)}
+    cab.entrada.ancho_punta = None
+    sin = {x.elemento: x for x in M12.renglones_excavacion(**kw)}
+    nombre = "cimientos del cabezal de entrada, en seco"
+    assert sin[nombre].cantidad - con[nombre].cantidad == pytest.approx(
+        1.8 * 0.5 * 0.40, abs=TOL)
+    g = cab.salida
+    g.ancho_punta = 0.5
+    raiz = math.sqrt(2.0)
+    alcances = [min(L / raiz, g.losa.longitud) for L in
+                (g.aleros.longitud_corto, g.aleros.longitud_largo)]
+    esperado = g.longitud * 0.5 + sum(
+        0.5 * max(0.0, x - 0.5) * raiz for x in alcances)
+    assert M12.solape_losa_y_zapatas(g, 0.0) == pytest.approx(
+        min(esperado, M12.area_losa(g)), abs=TOL)
+
+
+def test_una_partida_especial_no_dice_que_sale_de_la_tabla_503_07():
+    """m-13: f'c de 35 MPa no esta en la tabla; el de 28 si."""
+    especial = M12.partida_del_concreto(35.0, "voladizo_armado", "x", "y")
+    de_tabla = M12.partida_del_concreto(28.0, "voladizo_armado", "x", "y")
+    assert "no esta en la Tabla 503-07" in especial.rotulo_con_tabla
+    assert de_tabla.rotulo_con_tabla.endswith("(Tabla 503-07)")
+
+
 # ===========================================================================
 # Totales y cuadro de compatibilidad
 # ===========================================================================

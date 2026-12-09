@@ -35,6 +35,53 @@ REVESTIMIENTOS_CANAL = (REVESTIMIENTO_CANAL_NINGUNO,
                         REVESTIMIENTO_CANAL_CONCRETO)
 
 
+# --- aud3 M-2 (2026-12-09) --- De que es la zona inundada donde desemboca el
+# canal de salida: el embalse de otra obra o un bajo que la crecida llena.
+ZONA_EMBALSE_DE_OBRA = "embalse_de_obra"
+ZONA_BAJO_INUNDABLE = "bajo_inundable"
+TIPOS_ZONA_INUNDADA = (ZONA_EMBALSE_DE_OBRA, ZONA_BAJO_INUNDABLE)
+
+
+@dataclass(frozen=True)
+class BordosCanal:
+    """
+    --- aud3 M-2 (2026-12-09) --- Los dos bordos de tierra que hacen que el
+    canal contenga el agua donde el terreno no alcanza: un relleno a cada
+    lado, con la coronacion paralela al fondo del canal y la cara interior en
+    el talud del canal. Donde el terreno ya esta sobre la coronacion no hay
+    bordo.
+
+    - `altura_sobre_fondo_m`: coronacion del bordo sobre el fondo, m (> 0).
+    - `ancho_corona_m`: ancho de la coronacion, m (> 0).
+    - `talud_exterior_HV`: talud de la cara exterior, H:V (> 0).
+    """
+
+    altura_sobre_fondo_m: float
+    ancho_corona_m: float
+    talud_exterior_HV: float
+
+
+@dataclass(frozen=True)
+class ZonaInundada:
+    """
+    --- aud3 M-2 (2026-12-09) --- El agua en la que desemboca el canal de
+    salida, declarada con su documento: el embalse de otra obra o un bajo que
+    la crecida de diseño llena. Donde su nivel queda sobre el que el canal
+    llevaria solo, el canal esta AHOGADO: el terreno ya esta bajo el agua y
+    no hay nada que contener. No excusa ningun otro punto.
+
+    - `tipo`: uno de `TIPOS_ZONA_INUNDADA`.
+    - `cota_agua_msnm`: el nivel de esa agua durante la crecida de diseño.
+    - `documento`, `fecha`, `metodo`: de donde sale.
+    """
+
+    tipo: str
+    cota_agua_msnm: float
+    documento: str
+    fecha: str
+    metodo: str
+
+
 @dataclass(frozen=True)
 class CanalExcavado:
     """
@@ -65,6 +112,10 @@ class CanalExcavado:
       calculo por la velocidad y la pendiente).
     - `cota_agua_fin_msnm`: solo canal de salida y opcional: el nivel del
       agua del receptor donde el canal entrega (un dren con nivel propio).
+    - `bordos`: los dos bordos de tierra (`BordosCanal`), o None (solo el
+      terreno contiene el agua).
+    - `zona_inundada`: solo canal de salida y opcional: el agua en que
+      desemboca (`ZonaInundada`).
     - `fuente`: de donde salen la traza, el perfil y las cotas.
     """
 
@@ -81,6 +132,18 @@ class CanalExcavado:
     revestimiento: Optional[str] = None
     cota_agua_fin_msnm: Optional[float] = None
     fuente: str = ""
+    bordos: Optional[BordosCanal] = None
+    zona_inundada: Optional[ZonaInundada] = None
+
+    @property
+    def nivel_del_receptor_msnm(self) -> Optional[float]:
+        """El nivel del agua donde entrega el canal de salida: el mayor del
+        receptor y de la zona inundada que se hayan declarado."""
+        niveles = [z for z in (
+            self.cota_agua_fin_msnm,
+            None if self.zona_inundada is None
+            else self.zona_inundada.cota_agua_msnm) if z is not None]
+        return max(niveles) if niveles else None
 
     @property
     def pendiente(self) -> float:
@@ -104,6 +167,14 @@ class CanalExcavado:
         """((s, terreno - fondo), ...) en los puntos del perfil, m."""
         return tuple((s, z - self.cota_fondo_en(s))
                      for s, z in self.perfil_terreno)
+
+    def contencion(self) -> Tuple[Tuple[float, float], ...]:
+        """((s, altura que contiene el agua sobre el fondo), ...) en los
+        puntos del perfil, m: el terreno, o el bordo donde queda mas alto."""
+        if self.bordos is None:
+            return self.profundidades()
+        H = self.bordos.altura_sobre_fondo_m
+        return tuple((s, max(d, H)) for s, d in self.profundidades())
 
     def distancia_a_la_obra(self, s: float) -> float:
         """Cuanto dista el punto s de la boca de la obra, a lo largo del

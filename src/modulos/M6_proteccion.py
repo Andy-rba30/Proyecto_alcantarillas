@@ -85,8 +85,7 @@ POZA DE ENROCADO (`poza_de_enrocado_hec14`, desde VE-4g)
 LO QUE ESTE MODULO NO HACE, dicho para que no se lea de mas: no dimensiona
 los disipadores internos de su Capitulo 7, ni el aliviadero escalonado de la Lámina Nº 04 del
 Manual (la medida que el num. 4.1.1.3.7 c) da para REDUCIR la velocidad); no
-digitaliza la Figura 10.3 (atenuacion de la velocidad con el TW sobre la
-clave), no diseña un filtro granular de VARIAS capas (HEC-11 Sec. 4.4.1 las
+diseña un filtro granular de VARIAS capas (HEC-11 Sec. 4.4.1 las
 pide cuando una no basta, y el programa lo avisa y declara la ventana de una
 sola) y no da dimensiones al revestimiento de la entrada, porque ninguna
 fuente de normas/ las da. Cada uno tiene su ficha en
@@ -224,7 +223,7 @@ from src.modelos import (
     MetodoNoEvaluableError, MOTIVO_METODO_NO_EVALUABLE_HEC14,
     ORIGEN_SOCAVACION_DECLARADA,
     ORIGEN_SOCAVACION_ESTIMADA, ORIGEN_SOCAVACION_SIN_DATO, PasoDeMemoria,
-    PozaDeEnrocado, ProteccionTWAlto,
+    PozaDeEnrocado, ProteccionTWAlto, ExtensionTWAlto,
     ProteccionEntrada, ProteccionSalida, RelacionesDeFiltro,
     RequisitoDeFiltro,
     ResultadoHidraulico, Seccion, SeccionCircular, SeccionRectangular,
@@ -347,6 +346,26 @@ def _alcance_fuera_de_ensayos(poza: Optional[PozaDeEnrocado]
         relacion=f"{poza.relacion_ancho_alto:.2f}",
         minimo=f"{HEC14_POZA_ENSAYO_MARCO_B_SOBRE_H_MIN:g}",
         maximo=f"{HEC14_POZA_ENSAYO_MARCO_B_SOBRE_H_MAX:g}"),)
+
+
+# --- aud3 M-9 (2026-12-09) --- El alcance de la poza con un solo TW.
+ADVERTENCIA_ALCANCE_POZA_UN_SOLO_TW = (
+    "Alcance: la poza de enrocado se dimensiona con un solo tirante del "
+    "receptor, el de diseño, que es alto. HEC-14 la dimensiona con el mas "
+    "bajo del rango (num. 10.1.5, ejemplo resuelto): si el receptor puede "
+    "estar mas bajo mientras la obra descarga su caudal --un bajo o un "
+    "embalse que se llena despues-- hay que declarar ese tirante "
+    "(`TW_minimo_m`); si el tirante es el del propio canal de salida con el "
+    "mismo caudal, los dos van juntos y no hay otro"
+)
+
+
+def _alcance_un_solo_tw(poza: Optional[PozaDeEnrocado]) -> Tuple[str, ...]:
+    """La advertencia de la poza con el receptor alto y sin `TW_minimo_m`."""
+    if poza is None or poza.TW_min is not None \
+            or not poza.proteccion_adicional:
+        return ()
+    return (ADVERTENCIA_ALCANCE_POZA_UN_SOLO_TW,)
 
 # ---------------------------------------------------------------------------
 # Tipos de embocadura que la proteccion de entrada distingue
@@ -1200,6 +1219,28 @@ def distancia_figura_10_3(V_sobre_Vo: float) -> float:
         rotulo=MOTIVO_METODO_NO_EVALUABLE_HEC14)
 
 
+def longitud_por_figura_10_3(*, Q_celda: float, V: float,
+                             V_admisible: float) -> Tuple[float, float]:
+    """
+    --- aud3 M-1 --- (De, L): hasta donde baja la velocidad del eje a la
+    admisible con el receptor alto, por la Figura 10.3 de HEC-14:
+
+        De = (4·A/pi)^0.5,  A = Q_celda / V     (area de borde)
+        L  = De · (L/De en que VL/V = V_admisible/V)
+
+    L se mide desde la seccion donde la velocidad es V (la boca del conducto;
+    la salida de la poza en la cola por el canal). Con V <= V_admisible, 0.
+    Es la UNICA puerta a la figura de la poza (6.6q, 6.6r), de la salida sin
+    poza (6.6v) y del receptor sobre la clave (6.5t). Mas alla de la figura,
+    `MetodoNoEvaluableError`.
+    """
+    _exigir_positivo("Q_celda", Q_celda, "caudal de un barril, m3/s")
+    _exigir_positivo("V", V, "velocidad, m/s")
+    _exigir_positivo("V_admisible", V_admisible, "velocidad admisible, m/s")
+    De = diametro_equivalente(Q_celda / V)
+    return De, De * distancia_figura_10_3(V_admisible / V)
+
+
 def d50_ec_10_6(*, V: float) -> float:
     """
     D50 = 0.692/(S - 1)·V^2/(2g), Ec. (10.6) de HEC-14 Sec. 10.3 (Searcy,
@@ -1264,8 +1305,8 @@ def proteccion_tw_alto_hec14(*, V: Magnitud, Q_celda: float, TW: float,
                     "sin el terreno del receptor (Tabla Nº 11) no hay "
                     "admisible")
     _exigir_positivo("V_admisible", V_admisible, "velocidad admisible, m/s")
-    De = diametro_equivalente(Q_celda / V.valor)
-    L = De * distancia_figura_10_3(V_admisible / V.valor)
+    De, L = longitud_por_figura_10_3(Q_celda=Q_celda, V=V.valor,
+                                     V_admisible=V_admisible)
     D50 = d50_ec_10_6(V=V.valor)
     espesor = max(HEC14_ESPESOR_MIN_EN_D50 * D50, HEC11_ENROCADO_ESPESOR_MIN_M)
     # La COMPROBACION del primer criterio de HEC-11 Sec. 4.3, que no entra
@@ -1337,10 +1378,109 @@ def proteccion_tw_alto_hec14(*, V: Magnitud, Q_celda: float, TW: float,
 
 
 # ---------------------------------------------------------------------------
+# --- aud3 M-1 (2026-12-09) --- La longitud por la velocidad, sin poza
+# ---------------------------------------------------------------------------
+
+# Las dos ramas de la regla de doble n en un mismo paso (aud3 m-12): la
+# velocidad es la de n minimo y el tirante de borde el de n maximo.
+NOTA_RAMAS_DE_N = (
+    "El paso mezcla las dos ramas de la regla de doble n (Sec. 4.1), a "
+    "proposito: Vo y A son los de la estimacion ALTA de la velocidad (n "
+    "minimo bajo control de entrada; el chorro que sale del barril, aunque "
+    "el receptor lo cubra) y yo es el tirante de borde de n maximo. Queda "
+    "del lado seguro en la longitud, que crece con Vo; y con el yo de n "
+    "minimo, que es menor, TW/yo seria mayor: un receptor alto lo sigue "
+    "siendo.")
+
+
+def extension_tw_alto_hec14(*, V: Magnitud, Q_celda: float, TW: float,
+                            y_salida: Optional[float], V_admisible: float
+                            ) -> ExtensionTWAlto:
+    """
+    --- aud3 M-1 --- Hasta donde llega la proteccion de salida con el
+    receptor alto (TW/yo > 0.75) en una salida SIN poza: el tubo con apron y
+    el marco cuya Ec. (10.1) no da poza. HEC-14 num. 10.1.3: «under high
+    tailwater conditions, it is appropriate to estimate the attenuation of
+    the flow velocity downstream of the culvert outlet using Figure 10.3.
+    This attenuation can be used to determine the extent of riprap protection
+    required». El num. 10.1 es el de la poza, pero la frase es de la salida
+    de una alcantarilla con receptor alto y la poza no entra en ella; es
+    ademas lo que el Manual pide (num. 4.1.1.3.7 c): que el revestimiento
+    llegue «hasta zonas donde la socavacion local no tenga incidencia», y la
+    socavacion local es la del flujo rapido hasta que su velocidad baja a la
+    que el cauce resiste (HEC-14 num. 2.2.1).
+
+    POR QUE NO ES LA LONGITUD DE LA HOYA del Cap. 5: esa hoya es la MAXIMA de
+    los ensayos, sin proteccion y con el receptor bajo («maximum scour
+    geometry occurring at tailwater depths less than half the culvert
+    height», num. 5.1), y la Tabla 1.1 de la misma fuente la da como una
+    ALTERNATIVA al enrocado, no como su medida.
+
+    Sin `y_salida` no se sabe si el receptor es alto: se mide igual, del lado
+    seguro (solo puede alargar).
+    """
+    _exigir_velocidad(V, "extension_tw_alto_hec14")
+    _exigir_no_negativo("TW", TW, "tirante del receptor, m")
+    De, L = longitud_por_figura_10_3(Q_celda=Q_celda, V=V.valor,
+                                     V_admisible=V_admisible)
+    D50 = d50_ec_10_6(V=V.valor)
+    tw_yo = None if y_salida is None else TW / y_salida
+    sustitucion = [
+        Magnitud("Vo", V.valor, "m/s", V.procedencia, cifras=CIFRAS_MAGNITUD),
+        Magnitud("A", Q_celda / V.valor, "m2", "area de borde por "
+                 "continuidad, Q_celda / Vo", cifras=CIFRAS_FINA),
+        Magnitud("De", De, "m", "diametro equivalente del area de borde",
+                 cifras=CIFRAS_MAGNITUD),
+        Magnitud("Vallow", V_admisible, "m/s", "admisible del terreno del "
+                 "receptor, Tabla Nº 11 del Manual", cifras=CIFRAS_FACTOR),
+        Magnitud("L/De", L / De, "-", "Figura 10.3 en VL/Vo = "
+                 f"{V_admisible / V.valor:.3f}", cifras=CIFRAS_FACTOR),
+        Magnitud("D50 Ec. 10.6", D50, "m", "la piedra que la Sec. 10.3 pide "
+                 "con Vo, en la boca", cifras=CIFRAS_MAGNITUD)]
+    if y_salida is not None:
+        sustitucion.insert(0, Magnitud(
+            "TW/yo", tw_yo, "-",
+            f"sobre {HEC14_POZA_TW_SOBRE_YO_SIN_PROTECCION_ADICIONAL:g}: "
+            "receptor alto", cifras=CIFRAS_FACTOR))
+    paso_l = paso(
+        "F6.LONGITUD_TW_ALTO",
+        codigo="6.6v",
+        que="Longitud de la proteccion de salida con el receptor alto: hasta "
+            "donde la velocidad baja a la admisible (Figura 10.3 de HEC-14)",
+        formula="TW/yo > 0.75;  De = (4 A / pi)^0.5;  "
+                "L = De * (L/De)[VL/Vo = Vallow/Vo]",
+        formula_cita_id="HEC14.10.1.3#FIGURA_10_3",
+        citas_textuales=("MC_HHD.4.1.1.3.7c", "HEC14.10.1.3#FIGURA_10_3",
+                         "HEC14.10.1#HASTA_VALLOW", "HEC14.10.3#EC_10_6"),
+        sustitucion=tuple(sustitucion),
+        resultado=Magnitud("L", L, "m", "longitud de la proteccion medida "
+                           "desde la boca del conducto",
+                           cifras=CIFRAS_MAGNITUD),
+        veredicto=Veredicto(
+            tipo=TipoDeVeredicto.SIN_VEREDICTO,
+            explicacion="dimensionamiento [C]: el Manual pide que el "
+                        "revestimiento llegue hasta donde la socavacion "
+                        "local no incida, y la Figura 10.3 da donde la "
+                        "velocidad baja a la admisible del cauce"),
+        nota_del_proyecto=(
+            "La hoya de HEC-14 Cap. 5 no entra en esta longitud: es la "
+            "maxima de los ensayos, sin proteccion y con el receptor bajo, y "
+            "la Tabla 1.1 de la fuente la da como alternativa al enrocado. "
+            "La Figura 10.3 esta leida por imagen (tolerancia 0.015 en "
+            "VL/Vo). " + NOTA_RAMAS_DE_N))
+    return ExtensionTWAlto(De=De, Vo=V.valor, V_admisible=V_admisible,
+                           TW_sobre_yo=tw_yo, longitud=L, D50=D50,
+                           pasos=(paso_l,))
+
+
+# ---------------------------------------------------------------------------
 # --- VE-4g --- Poza de enrocado de HEC-14 (Sec. 10.1)
 # ---------------------------------------------------------------------------
 
 CRITERIO_RELACION_CO = "relacion_co_poza_enrocado_hec14"
+# --- aud3 M-9 --- el dato del punto con el menor tirante del receptor que
+# puede coincidir con el caudal de diseño.
+DATO_TW_MINIMO = "TW_minimo_m"
 
 # --- enrocado-hec14 (2026-12-08) --- Por que Vallow es la de la Tabla Nº 11
 # y no el mayor de ella y de la velocidad normal del cauce receptor, que el
@@ -1439,7 +1579,8 @@ def poza_de_enrocado_hec14(*, V: Magnitud, Q_celda: float, seccion: Seccion,
                            d50_piedra: float, origen_piedra: str,
                            V_admisible: Optional[float] = None,
                            numero_celdas: int = 1,
-                           ancho_canal_salida: Optional[float] = None
+                           ancho_canal_salida: Optional[float] = None,
+                           TW_min: Optional[float] = None
                            ) -> PozaDeEnrocado:
     """
     Poza de enrocado (riprap basin) de HEC-14 Sec. 10.1, por el procedimiento
@@ -1460,16 +1601,25 @@ def poza_de_enrocado_hec14(*, V: Magnitud, Q_celda: float, seccion: Seccion,
               extrapola: `MetodoNoEvaluableError`.
       Paso 3  Ls = max(10·hs, 3·Wo); LB = max(15·hs, 4·Wo); LA = LB - Ls;
               WB = Wo + (2/3)·LB. Wo es el ancho del conducto en la boca: B
-              en un marco, D en un tubo.
+              en un marco, D en un tubo. --- aud3 M-3 --- Con el canal de
+              salida declarado (`ancho_canal_salida`, su solera) la salida de
+              la poza se ajusta a el, con el receptor alto o bajo («the cross
+              section of the basin at the exit conforms to the cross section
+              of the natural channel», y el paso 4: «reduce the flare on the
+              apron to reduce the exit width to better fit the downstream
+              channel»): WB = min(Wo + (2/3)·LB, max(Wo, canal)), con LB y el
+              pozo sin cambiar (`ajustada_al_canal`).
       Paso 4  yc y Vc en la salida, Ec. (7.14) con z = 2 (Figura 10.2),
               contra `V_admisible`. Si la supera CON EL RECEPTOR BAJO (TW/yo
               <= 0.75, el umbral del paso 5), el apron se alarga con el mismo
               abocinado hasta Vc = Vallow, como el ejemplo de la fuente, que
               lo hace con TW/yo = 0.70 (`extendida`). Con el canal de salida
-              declarado (`ancho_canal_salida`, su solera) no se abre mas que
-              el: la salida se ajusta al cauce (paso 3); si asi Vc no baja,
-              `limitada_por_el_canal` y aviso (revestir el tramo o un
-              disipador). CON EL RECEPTOR ALTO NO se alarga
+              declarado no se abre mas que el; si asi Vc no baja
+              (`limitada_por_el_canal`), la proteccion SIGUE por el canal
+              hasta donde la velocidad baja a la admisible (Sec. 10.3, «The
+              length of protection can be judged based on the magnitude of
+              the exit velocity», con la Figura 10.3 desde la salida de la
+              poza, paso 6.6r). CON EL RECEPTOR ALTO NO se alarga
               (`no_se_alarga_por_tw_alto`): el nucleo rapido atraviesa la
               poza (num. 10.1.1) y su salida no va en el critico que el paso
               4 supone; la longitud la da la Figura 10.3 (paso 5), como en el
@@ -1478,7 +1628,16 @@ def poza_de_enrocado_hec14(*, V: Magnitud, Q_celda: float, seccion: Seccion,
               y se avisa. Sin `V_admisible` no se contrasta, y se avisa.
       Paso 5  TW/yo > 0.75 pide proteccion aguas abajo por la Figura 10.3:
               `proteccion_adicional`, hasta donde la velocidad del eje baja a
-              la admisible (`proteccion_adicional_hasta`, paso 6.6q).
+              la admisible (`proteccion_adicional_hasta`, paso 6.6q). Si la
+              figura no llega a esa velocidad, `extension_no_evaluable`: la
+              Fase 6 detiene la etapa (aud3 m-1).
+
+    EL RANGO DE TW (aud3 M-9). El ejemplo de la fuente, con dos tirantes del
+    receptor, dimensiona la poza con el mas BAJO («use the lowest to
+    determine the basin size that will serve the tailwater range», pag.
+    10-6) y la proteccion aguas abajo con el mas alto. Con `TW_min`
+    declarado, los pasos 2 y 4 van con el menor de los dos y el 5 con `TW`,
+    el de diseño. Sin el hay un solo TW.
 
     Vallow es la de la Tabla Nº 11 para el terreno declarado del receptor, y
     no el mayor de ella y de la velocidad normal del cauce, que la fuente
@@ -1507,6 +1666,15 @@ def poza_de_enrocado_hec14(*, V: Magnitud, Q_celda: float, seccion: Seccion,
     if ancho_canal_salida is not None:
         _exigir_no_negativo("ancho_canal_salida", ancho_canal_salida,
                             "solera del canal de salida declarado, m")
+    if TW_min is not None:
+        _exigir_no_negativo("TW_min", TW_min,
+                            "tirante minimo del receptor, m")
+        if TW_min > TW + TOL_UMBRAL_NORMATIVO:
+            raise DatoInvalidoError(
+                DATO_TW_MINIMO, valor=TW_min,
+                motivo=f"es el tirante MINIMO del receptor y pasa el de "
+                       f"diseño ({TW:.3f} m)")
+    TW_poza = TW if TW_min is None else min(TW, TW_min)
     que = "poza de enrocado (HEC-14 Sec. 10.1)"
     if numero_celdas != 1:
         raise MetodoNoEvaluableError(
@@ -1530,7 +1698,7 @@ def poza_de_enrocado_hec14(*, V: Magnitud, Q_celda: float, seccion: Seccion,
                    f"{HEC14_POZA_FROUDE_MAX:g}",
             rotulo=MOTIVO_METODO_NO_EVALUABLE_HEC14)
     relacion = ca.valor(CRITERIO_RELACION_CO)
-    Co = parametro_co_poza(TW / ye, relacion)
+    Co = parametro_co_poza(TW_poza / ye, relacion)
     termino = HEC14_POZA_COEFICIENTE_HS * Fr
 
     def hs_sobre_ye(x: float) -> float:
@@ -1559,7 +1727,7 @@ def poza_de_enrocado_hec14(*, V: Magnitud, Q_celda: float, seccion: Seccion,
                        f"= {HEC14_POZA_D50_SOBRE_YE_MIN:g}, D50 = "
                        f"{D50_minimo:.3f} m) deja la hoya en hs/D50 >= "
                        f"{HEC14_POZA_HS_SOBRE_D50_MIN:g} (Fr = {Fr:.2f}, TW/ye "
-                       f"= {TW / ye:.2f}, Co = {Co:.2f}): la fuente descarto "
+                       f"= {TW_poza / ye:.2f}, Co = {Co:.2f}): la fuente descarto "
                        "los ensayos de hs/D50 < 2",
                 rotulo=MOTIVO_METODO_NO_EVALUABLE_HEC14)
         from scipy.optimize import brentq   # perezoso: `import cli` no carga scipy (PC-10)
@@ -1570,7 +1738,12 @@ def poza_de_enrocado_hec14(*, V: Magnitud, Q_celda: float, seccion: Seccion,
     Wo = seccion.B if isinstance(seccion, SeccionRectangular) else seccion.D
     Ls = max(HEC14_POZA_LS_EN_HS * hs, HEC14_POZA_LS_MIN_EN_WO * Wo)
     LB0 = max(HEC14_POZA_LB_EN_HS * hs, HEC14_POZA_LB_MIN_EN_WO * Wo)
-    WB0 = Wo + HEC14_POZA_ABOCINADO_POR_LONGITUD * LB0
+    # --- aud3 M-3 --- la salida de la poza se ajusta al canal de salida.
+    WB_libre = Wo + HEC14_POZA_ABOCINADO_POR_LONGITUD * LB0
+    tope = (math.inf if ancho_canal_salida is None
+            else max(Wo, ancho_canal_salida))
+    ajustada = WB_libre > tope + TOL_UMBRAL_NORMATIVO
+    WB0 = tope if ajustada else WB_libre
     yc, Ac, Vc = salida_critica_de_la_poza(Q=Q_celda, ancho_fondo=WB0)
     avisos: List[str] = []
     # --- enrocado-hec14 (2026-12-08) --- El paso 5 se decide ANTES que el
@@ -1579,6 +1752,11 @@ def poza_de_enrocado_hec14(*, V: Magnitud, Q_celda: float, seccion: Seccion,
     proteccion_adicional = (
         None if y_salida is None else
         TW / y_salida > umbral_tw + TOL_UMBRAL_NORMATIVO)
+    # El alargamiento del paso 4 lo decide el TW con que se dimensiona la
+    # poza (el minimo, si se declaro).
+    receptor_alto_en_la_poza = (
+        y_salida is not None
+        and TW_poza / y_salida > umbral_tw + TOL_UMBRAL_NORMATIVO)
     relacion_BH = (seccion.B / seccion.H
                    if isinstance(seccion, SeccionRectangular) else None)
     fuera_de_ensayos = relacion_BH is not None and (
@@ -1599,25 +1777,41 @@ def poza_de_enrocado_hec14(*, V: Magnitud, Q_celda: float, seccion: Seccion,
     Vc0 = Vc
     supera = (V_admisible is not None
               and Vc0 > V_admisible + TOL_UMBRAL_NORMATIVO)
+    if ajustada:
+        avisos.append(
+            f"Poza de enrocado: el abocinado 3:1 la abriria a "
+            f"{WB_libre:.2f} m y el canal de salida declarado tiene "
+            f"{ancho_canal_salida:.2f} m de solera: la poza se abre de "
+            f"{Wo:.2f} m en la boca a {WB0:.2f} m en su salida, a lo largo "
+            f"de los mismos {LB0:.2f} m («" + _literal("HEC14.10.1.5#PASO_3")
+            + "»)")
     extendida = limitada = no_se_alarga = False
-    if supera and proteccion_adicional:
+    De_figura = hasta = D50_adicional = extension_no_evaluable = None
+    if proteccion_adicional and V_admisible is not None:
+        try:
+            De_figura, hasta = longitud_por_figura_10_3(
+                Q_celda=Q_celda, V=V.valor, V_admisible=V_admisible)
+        except MetodoNoEvaluableError as error:
+            extension_no_evaluable = error.motivo
+    if supera and receptor_alto_en_la_poza:
         no_se_alarga = True
         avisos.append(
             f"Poza de enrocado: con LB = {LB0:.2f} m la velocidad critica en "
             f"la salida ({Vc0:.2f} m/s) supera la admisible "
             f"({V_admisible:.2f} m/s), pero el receptor es alto (TW/yo = "
-            f"{TW / y_salida:.2f} > {umbral_tw:g}): «"
+            f"{TW_poza / y_salida:.2f} > {umbral_tw:g}): «"
             + _literal("HEC14.10.1.1#TW_ALTO") + "» La salida de la poza no "
             "va en el critico que el paso 4 supone, y la poza NO se alarga "
             "por velocidad --el ejemplo de la fuente lo hace con TW/yo = "
-            "0.70--: la longitud de la proteccion la da la Figura 10.3 "
-            "(paso 6.6q)")
+            "0.70--: la longitud de la proteccion "
+            + ("la da la Figura 10.3 (paso 6.6q)"
+               if extension_no_evaluable is None else
+               "la daria la Figura 10.3, que aqui no es evaluable"))
     elif supera:
         WB_vel = _ancho_para_la_velocidad(Q_celda, V_admisible, WB0,
                                           HEC14_POZA_TALUD_LATERAL_Z)
-        limitada = (ancho_canal_salida is not None
-                    and WB_vel > ancho_canal_salida + TOL_UMBRAL_NORMATIVO)
-        WB = max(WB0, ancho_canal_salida) if limitada else WB_vel
+        limitada = WB_vel > tope + TOL_UMBRAL_NORMATIVO
+        WB = tope if limitada else WB_vel
         extendida = WB > WB0 + TOL_UMBRAL_NORMATIVO
         if extendida:
             LB = (WB - Wo) / HEC14_POZA_ABOCINADO_POR_LONGITUD
@@ -1633,16 +1827,6 @@ def poza_de_enrocado_hec14(*, V: Magnitud, Q_celda: float, seccion: Seccion,
                 f"abocinado hasta LB = {LB:.2f} m (WB = {WB:.2f} m), como el "
                 "ejemplo de la fuente: «" + _literal("HEC14.10.1#EXTENDER")
                 + "»" + sin_yo)
-        if limitada:
-            avisos.append(
-                f"Poza de enrocado: la salida de la poza se ajusta al canal "
-                f"de salida declarado («" + _literal("HEC14.10.1.5#PASO_3")
-                + f"») y no se abre mas que su solera "
-                f"({ancho_canal_salida:.2f} m): con WB = {WB:.2f} m la "
-                f"velocidad en la salida queda en {Vc:.2f} m/s, sobre la "
-                f"admisible ({V_admisible:.2f} m/s; bajarla pediria WB = "
-                f"{WB_vel:.2f} m). Hace falta revestir el tramo de canal "
-                "donde la velocidad pase la admisible o poner un disipador")
     elif V_admisible is None:
         avisos.append(
             f"Poza de enrocado: sin la velocidad admisible del cauce (dato "
@@ -1668,8 +1852,7 @@ def poza_de_enrocado_hec14(*, V: Magnitud, Q_celda: float, seccion: Seccion,
             f"piedra de hs/D50 = {HEC14_POZA_HS_SOBRE_D50_MIN:g} "
             f"({D50_dim:.3f} m) y se reviste con la que se pone: «"
             + _literal("HEC14.10.1#MAYOR_REVISTE") + "»")
-    hasta = D50_adicional = None
-    paso_tw_alto = None
+    pasos_de_la_cola: List[PasoDeMemoria] = []
     if proteccion_adicional is None:
         avisos.append(
             "Poza de enrocado: sin el tirante de borde (yo) no se decide el "
@@ -1683,31 +1866,56 @@ def poza_de_enrocado_hec14(*, V: Magnitud, Q_celda: float, seccion: Seccion,
         if V_admisible is None:
             avisos.append(base + "; sin la velocidad admisible del cauce su "
                           "extension NO se dimensiona")
+        elif extension_no_evaluable is not None:
+            avisos.append(base + f"; su extension NO es evaluable -- "
+                          f"{extension_no_evaluable}")
         else:
-            De = diametro_equivalente(Q_celda / V.valor)
-            try:
-                hasta = De * distancia_figura_10_3(V_admisible / V.valor)
-            except MetodoNoEvaluableError as error:
-                avisos.append(base + f"; su extension NO se dimensiona -- "
-                              f"{error.motivo}")
+            if hasta > LB + TOL_UMBRAL_NORMATIVO:
+                D50_adicional = d50_ec_10_6(
+                    V=V.valor * atenuacion_figura_10_3(LB / De_figura))
+                avisos.append(
+                    base + f": la proteccion llega hasta {hasta:.2f} m "
+                    f"de la boca ({hasta - LB:.2f} m pasada la poza), "
+                    f"con piedra de al menos {D50_adicional:.3f} m en la "
+                    "salida de la poza (Ec. 10.6)")
             else:
-                if hasta > LB + TOL_UMBRAL_NORMATIVO:
-                    D50_adicional = d50_ec_10_6(
-                        V=V.valor * atenuacion_figura_10_3(LB / De))
-                    avisos.append(
-                        base + f": la proteccion llega hasta {hasta:.2f} m "
-                        f"de la boca ({hasta - LB:.2f} m pasada la poza), "
-                        f"con piedra de al menos {D50_adicional:.3f} m en la "
-                        "salida de la poza (Ec. 10.6)")
-                else:
-                    avisos.append(
-                        base + f": la velocidad del eje baja a la admisible "
-                        f"a {hasta:.2f} m de la boca, dentro de la poza "
-                        f"({LB:.2f} m)")
-                paso_tw_alto = _paso_poza_tw_alto(
-                    V=V, Q_celda=Q_celda, TW=TW, y_salida=y_salida, De=De,
-                    V_admisible=V_admisible, hasta=hasta, LB=LB, Vc=Vc,
-                    D50_adicional=D50_adicional, no_se_alarga=no_se_alarga)
+                avisos.append(
+                    base + f": la velocidad del eje baja a la admisible "
+                    f"a {hasta:.2f} m de la boca, dentro de la poza "
+                    f"({LB:.2f} m)")
+            pasos_de_la_cola.append(_paso_poza_tw_alto(
+                V=V, Q_celda=Q_celda, TW=TW, y_salida=y_salida, De=De_figura,
+                V_admisible=V_admisible, hasta=hasta, LB=LB, Vc=Vc,
+                D50_adicional=D50_adicional, no_se_alarga=no_se_alarga,
+                con_tw_min=TW_min is not None))
+    if limitada:
+        # --- aud3 M-3 --- La poza no puede abrirse mas que el canal y sale
+        # de ella mas rapido que lo que el terreno admite: la proteccion
+        # sigue por el canal (HEC-14 Sec. 10.3).
+        intro = (f"Poza de enrocado: la salida de la poza no se abre mas que "
+                 f"la solera del canal de salida ({tope:.2f} m; «"
+                 + _literal("HEC14.10.1.5#PASO_3") + f"») y la velocidad en "
+                 f"ella es {Vc:.2f} m/s, sobre la admisible "
+                 f"({V_admisible:.2f} m/s)")
+        try:
+            De_cola, L_cola = longitud_por_figura_10_3(
+                Q_celda=Q_celda, V=Vc, V_admisible=V_admisible)
+        except MetodoNoEvaluableError as error:
+            extension_no_evaluable = error.motivo
+            avisos.append(intro + f"; la proteccion por el canal NO es "
+                          f"evaluable -- {error.motivo}")
+        else:
+            D50_cola = d50_ec_10_6(V=Vc)
+            D50_adicional = max(D50_cola, D50_adicional or 0.0)
+            hasta = max(LB + L_cola, hasta or 0.0)
+            avisos.append(
+                intro + f": la proteccion sigue {L_cola:.2f} m por el canal, "
+                f"hasta {LB + L_cola:.2f} m de la boca, donde la velocidad "
+                "baja a la admisible, con piedra de al menos "
+                f"{D50_cola:.3f} m (HEC-14 Sec. 10.3)")
+            pasos_de_la_cola.append(_paso_cola_por_el_canal(
+                Q_celda=Q_celda, Vc=Vc, V_admisible=V_admisible, De=De_cola,
+                L_cola=L_cola, LB=LB, D50=D50_cola, tope=tope))
 
     elecciones = (EleccionDeProyecto(
         que_se_adopto="relacion del parametro Co de la poza",
@@ -1733,10 +1941,15 @@ def poza_de_enrocado_hec14(*, V: Magnitud, Q_celda: float, seccion: Seccion,
                      cifras=CIFRAS_FINA),
             Magnitud("Fr", Fr, "-", "Froude de HEC-14 en la salida, paso 6.3",
                      cifras=CIFRAS_MAGNITUD),
-            Magnitud("TW", TW, "m", "tirante del cuerpo receptor del punto",
+            Magnitud("TW", TW_poza, "m",
+                     "tirante del cuerpo receptor del punto"
+                     if TW_min is None else
+                     f"el MENOR del rango: el minimo declarado, {TW_min:.3f} "
+                     f"m, y el de diseño, {TW:.3f} m («use the lowest to "
+                     "determine the basin size», pag. 10-6)",
                      cifras=CIFRAS_MAGNITUD),
             Magnitud("Co", Co, "-", f"Ec. (10.2)/(10.3), relacion «{relacion}» "
-                     f"con TW/ye = {TW / ye:.3f}", cifras=CIFRAS_FACTOR),
+                     f"con TW/ye = {TW_poza / ye:.3f}", cifras=CIFRAS_FACTOR),
             Magnitud("D50", D50_dim, "m",
                      (f"la piedra de hs/D50 = "
                       f"{HEC14_POZA_HS_SOBRE_D50_MIN:g} exacto: la que se "
@@ -1762,7 +1975,12 @@ def poza_de_enrocado_hec14(*, V: Magnitud, Q_celda: float, seccion: Seccion,
             "LECTURA DEL PROYECTO: la piedra que se pone es la que la regla "
             "de la proteccion de salida deja rigiendo (Laushey, o la que se "
             "declare). La fuente pide elegirla entre las disponibles en la "
-            "zona, que no es un dato del programa."))
+            "zona, que no es un dato del programa."
+            + ("" if TW_min is None else
+               " El ejemplo de la fuente, con dos tirantes del receptor, "
+               "dimensiona la poza con el mas bajo y la proteccion aguas "
+               "abajo con el mas alto: aqui van el minimo declarado y el de "
+               "diseño. La velocidad de salida es en los dos la de M4.")))
 
     sustitucion_salida = [
         Magnitud("hs", hs, "m", "paso 6.5p", cifras=CIFRAS_MAGNITUD),
@@ -1772,22 +1990,30 @@ def poza_de_enrocado_hec14(*, V: Magnitud, Q_celda: float, seccion: Seccion,
                  f"{HEC14_POZA_LS_MIN_EN_WO:g}·Wo)", cifras=CIFRAS_MAGNITUD),
         Magnitud("LB", LB0, "m", f"max({HEC14_POZA_LB_EN_HS:g}·hs, "
                  f"{HEC14_POZA_LB_MIN_EN_WO:g}·Wo)", cifras=CIFRAS_MAGNITUD),
-        Magnitud("WB", WB0, "m", "Wo + (2/3)·LB (abocinado 3:1)",
+        Magnitud("WB", WB0, "m",
+                 f"el ancho del canal de salida, y no los {WB_libre:.2f} m "
+                 "de Wo + (2/3)·LB: la salida se ajusta al cauce (pasos 3 y "
+                 "4)" if ajustada else "Wo + (2/3)·LB (abocinado 3:1)",
                  cifras=CIFRAS_MAGNITUD),
         Magnitud("z", HEC14_POZA_TALUD_LATERAL_Z, "-",
                  "talud lateral de la poza, Figura 10.2", cifras=CIFRAS_FACTOR),
         Magnitud("Q", Q_celda, "m3/s", "caudal del barril",
                  cifras=CIFRAS_FINA)]
     if y_salida is not None:
-        receptor = "alto" if proteccion_adicional else "bajo"
+        receptor = "alto" if receptor_alto_en_la_poza else "bajo"
         sustitucion_salida.append(Magnitud(
-            "TW/yo", TW / y_salida, "-", f"receptor {receptor}: el paso 4 "
+            "TW/yo", TW_poza / y_salida, "-", f"receptor {receptor}: el paso 4 "
             f"alarga la poza por velocidad solo con TW/yo <= {umbral_tw:g} "
             "(paso 5)", cifras=CIFRAS_FACTOR))
     if ancho_canal_salida is not None:
         sustitucion_salida.append(Magnitud(
             "b canal", ancho_canal_salida, "m", "solera del canal de salida "
-            "declarado: la poza no se abre mas que ella (paso 3)",
+            "declarado: "
+            + ("la poza no se abre mas que ella (pasos 3 y 4)"
+               if ajustada or limitada else
+               "mas angosta que el conducto, que es el minimo"
+               if ancho_canal_salida < Wo else
+               "no limita el abocinado de la poza"),
             cifras=CIFRAS_MAGNITUD))
     if extendida:
         sustitucion_salida.append(Magnitud(
@@ -1814,14 +2040,20 @@ def poza_de_enrocado_hec14(*, V: Magnitud, Q_celda: float, seccion: Seccion,
                            f"({Vc:.2f} m/s) supera la admisible "
                            f"({V_admisible:.2f} m/s), pero con el receptor "
                            "alto la salida no va en el critico: la poza no "
-                           "se alarga y la longitud de la proteccion la da "
-                           "la Figura 10.3 (paso 6.6q)")
+                           "se alarga y la longitud de la proteccion "
+                           + ("la da la Figura 10.3 (paso 6.6q)"
+                              if extension_no_evaluable is None else
+                              "la daria la Figura 10.3, que aqui no es "
+                              "evaluable: la etapa se detiene"))
         elif limitada:
             explicacion = (f"la velocidad en la salida de la poza ({Vc:.2f} "
                            f"m/s) supera la admisible ({V_admisible:.2f} "
                            "m/s) con la poza abierta hasta la solera del "
-                           "canal de salida: revestir el tramo o poner un "
-                           "disipador")
+                           "canal de salida: la proteccion sigue por el "
+                           "canal hasta donde baja "
+                           + ("(paso 6.6r)" if extension_no_evaluable is None
+                              else "y la Figura 10.3 no da hasta donde: la "
+                              "etapa se detiene"))
         else:
             explicacion = (f"la velocidad en la salida de la poza ({Vc:.2f} "
                            f"m/s) supera la admisible ({V_admisible:.2f} "
@@ -1848,7 +2080,7 @@ def poza_de_enrocado_hec14(*, V: Magnitud, Q_celda: float, seccion: Seccion,
                          "HEC14.10.1.5#SALIDA", "HEC14.10.1.5#PASO_5")
         + (("HEC14.10.1#EXTENDER",) if extendida else ())
         + (("HEC14.10.1.1#TW_ALTO",) if no_se_alarga else ())
-        + (("HEC14.10.1.5#PASO_3",) if limitada else ()),
+        + (("HEC14.10.1.5#PASO_3",) if ajustada or limitada else ()),
         sustitucion=tuple(sustitucion_salida),
         resultado=Magnitud("Vc", Vc, "m/s",
                            f"velocidad en la salida de la poza; yc = "
@@ -1868,11 +2100,12 @@ def poza_de_enrocado_hec14(*, V: Magnitud, Q_celda: float, seccion: Seccion,
         ancho_final=WB, espesor=espesor, espesor_talud=espesor_talud,
         yc_salida=yc, V_salida_poza=Vc, V_admisible=V_admisible,
         extendida=extendida, proteccion_adicional=proteccion_adicional,
-        pasos=(paso_hs, paso_salida)
-        + (() if paso_tw_alto is None else (paso_tw_alto,)),
+        pasos=(paso_hs, paso_salida) + tuple(pasos_de_la_cola),
         avisos=tuple(avisos),
         proteccion_adicional_hasta=hasta,
         D50_proteccion_adicional=D50_adicional,
+        extension_no_evaluable=extension_no_evaluable,
+        ajustada_al_canal=ajustada, TW_min=TW_min,
         no_se_alarga_por_tw_alto=no_se_alarga,
         ancho_canal_salida=ancho_canal_salida,
         limitada_por_el_canal=limitada,
@@ -1884,7 +2117,8 @@ def _paso_poza_tw_alto(*, V: Magnitud, Q_celda: float, TW: float,
                        y_salida: float, De: float, V_admisible: float,
                        hasta: float, LB: float, Vc: float,
                        D50_adicional: Optional[float],
-                       no_se_alarga: bool) -> PasoDeMemoria:
+                       no_se_alarga: bool,
+                       con_tw_min: bool = False) -> PasoDeMemoria:
     """
     --- enrocado-hec14 (2026-12-08) --- Paso 6.6q: con el receptor alto
     (TW/yo > 0.75) la longitud de la proteccion de la poza la da la Figura
@@ -1927,6 +2161,9 @@ def _paso_poza_tw_alto(*, V: Magnitud, Q_celda: float, TW: float,
     alargamiento = ("la velocidad critica de la poza superaba la admisible y "
                     "la poza NO se alargo por eso: con el receptor alto su "
                     "salida no va en el critico" if no_se_alarga else
+                    "la velocidad critica de la poza queda sobre la "
+                    "admisible y la proteccion sigue por el canal (paso "
+                    "6.6r)" if Vc > V_admisible + TOL_UMBRAL_NORMATIVO else
                     "la velocidad critica de la poza ya no superaba la "
                     "admisible")
     return paso(
@@ -1957,11 +2194,64 @@ def _paso_poza_tw_alto(*, V: Magnitud, Q_celda: float, TW: float,
         nota_del_proyecto=(
             "La Figura 10.3 esta leida por imagen (tolerancia 0.015 en "
             "VL/Vo). El ejemplo de la fuente dimensiona la poza con el TW "
-            "mas bajo del rango que se le da (pag. impresa 10-6); el "
-            "programa tiene un solo TW, el de diseño. La cola mas alla de la "
+            "mas bajo del rango que se le da (pag. impresa 10-6); "
+            + ("aqui la poza va con el minimo declarado y esta longitud con "
+               "el de diseño. " if con_tw_min else
+               "el punto declara un solo TW, el de diseño. ")
+            + NOTA_RAMAS_DE_N + " La cola mas alla de la "
             "poza se reviste con la piedra de la poza, como el mismo ejemplo "
             "admite (nota de la cita HEC14.10.1#HASTA_VALLOW), y esa piedra "
             "no baja de la de la Ec. (10.6) (paso 6.6c)."))
+
+
+def _paso_cola_por_el_canal(*, Q_celda: float, Vc: float, V_admisible: float,
+                            De: float, L_cola: float, LB: float, D50: float,
+                            tope: float) -> PasoDeMemoria:
+    """
+    --- aud3 M-3 (2026-12-09) --- Paso 6.6r: la poza se ajusta al canal de
+    salida y su velocidad critica queda sobre la admisible, de modo que la
+    proteccion sigue por el canal. HEC-14 Sec. 10.3 (pags. impresas 10-19 y
+    10-20) da la piedra aguas abajo de un disipador, Ec. (10.6), y deja la
+    longitud a juicio («The length of protection can be judged based on the
+    magnitude of the exit velocity compared with the natural channel
+    velocity»): el proyecto la mide con la misma Figura 10.3, desde la
+    salida de la poza, hasta que la velocidad baja a la admisible.
+    """
+    return paso(
+        "F6.POZA_SALIDA",
+        codigo="6.6r",
+        que="Proteccion por el canal de salida pasada la poza de enrocado",
+        formula="De = (4 Ac / pi)^0.5;  L cola = De * (L/De)[VL/Vc = "
+                "Vallow/Vc];  D50 = 0.692 / (S - 1) * Vc^2 / (2 g)",
+        formula_cita_id="HEC14.10.1.3#FIGURA_10_3",
+        citas_textuales=("HEC14.10.1.5#PASO_3", "HEC14.10.1.3#FIGURA_10_3",
+                         "HEC14.10.3#EC_10_6"),
+        sustitucion=(
+            Magnitud("WB", tope, "m", "ancho de la salida de la poza, el del "
+                     "canal de salida", cifras=CIFRAS_MAGNITUD),
+            Magnitud("Vc", Vc, "m/s", "velocidad en la salida de la poza, "
+                     "paso 6.6p", cifras=CIFRAS_MAGNITUD),
+            Magnitud("Ac", Q_celda / Vc, "m2", "area critica en la salida de "
+                     "la poza, paso 6.6p", cifras=CIFRAS_FINA),
+            Magnitud("De", De, "m", "diametro equivalente de Ac",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("Vallow", V_admisible, "m/s", "admisible del terreno, "
+                     "Tabla Nº 11 del Manual", cifras=CIFRAS_FACTOR),
+            Magnitud("LB", LB, "m", "longitud de la poza, paso 6.6p",
+                     cifras=CIFRAS_MAGNITUD)),
+        resultado=Magnitud("L cola", L_cola, "m",
+                           f"pasada la poza; la proteccion llega a "
+                           f"{LB + L_cola:.2f} m de la boca, con piedra de al "
+                           f"menos {D50:.3f} m", cifras=CIFRAS_MAGNITUD),
+        veredicto=Veredicto(
+            tipo=TipoDeVeredicto.SIN_VEREDICTO,
+            explicacion="dimensionamiento [C]: la proteccion sigue hasta "
+                        "donde la velocidad baja a la admisible"),
+        nota_del_proyecto=(
+            "LECTURA DEL PROYECTO: la Sec. 10.3 de HEC-14 no da la longitud "
+            "y la deja a juicio; se mide con la atenuacion de la Figura "
+            "10.3 desde la salida de la poza. El canal de salida se verifica "
+            "aparte contra su propia velocidad admisible (CS1)."))
 
 
 # ---------------------------------------------------------------------------
@@ -3007,7 +3297,8 @@ def _regla_con_la_poza(*, regla: str, d50_laushey: float, mult_espesor: float,
                             Ec. 10.6 en la salida de la poza si la
                             proteccion la pasa)
         espesor   max(k·d50, 2·D50 de la poza)
-        longitud  max(longitud adoptada, LB de la poza, L de la Figura 10.3)
+        longitud  max(longitud adoptada, LB de la poza, L de la Figura 10.3
+                      con el receptor alto, o la de la cola por el canal)
     La poza se reviste con la piedra de Laushey salvo que quede bajo el
     limite de los ensayos (0.1·ye), y entonces con ese limite. --- enrocado-
     hec14 (2026-12-08) --- Con el receptor alto la longitud de la Figura
@@ -3044,8 +3335,9 @@ def _regla_con_la_poza(*, regla: str, d50_laushey: float, mult_espesor: float,
                      cifras=CIFRAS_MAGNITUD),
             Magnitud("D50 cola", "no aplica" if d50_cola is None else
                      d50_cola, "m" if d50_cola is not None else "-",
-                     "Ec. (10.6) a la salida de la poza, paso 6.6q (solo si "
-                     "la proteccion pasa la poza)", cifras=CIFRAS_MAGNITUD),
+                     "Ec. (10.6) a la salida de la poza, paso 6.6q o 6.6r "
+                     "(solo si la proteccion pasa la poza)",
+                     cifras=CIFRAS_MAGNITUD),
             Magnitud("k * d50", e_multiplo, "m",
                      f"espesor por el criterio '{CRITERIO_ESPESOR}' [A] "
                      f"(k = {mult_espesor:g}) sobre la piedra que rige",
@@ -3061,10 +3353,11 @@ def _regla_con_la_poza(*, regla: str, d50_laushey: float, mult_espesor: float,
                      cifras=CIFRAS_MAGNITUD),
             Magnitud("L Figura 10.3", "no aplica" if hasta is None else
                      hasta, "m" if hasta is not None else "-",
-                     "paso 6.6q: hasta donde la velocidad del eje baja a la "
-                     "admisible con el receptor alto (TW/yo > "
-                     f"{HEC14_POZA_TW_SOBRE_YO_SIN_PROTECCION_ADICIONAL:g})",
-                     cifras=CIFRAS_MAGNITUD)),
+                     "hasta donde la velocidad baja a la admisible: con el "
+                     "receptor alto (TW/yo > "
+                     f"{HEC14_POZA_TW_SOBRE_YO_SIN_PROTECCION_ADICIONAL:g}), "
+                     "paso 6.6q; por el canal de salida pasada la poza, paso "
+                     "6.6r", cifras=CIFRAS_MAGNITUD)),
         resultado=Magnitud("e", espesor, "m",
                            f"espesor que rige; piedra d50 = {d50:.3f} m; "
                            f"longitud L = {longitud:.2f} m",
@@ -3165,7 +3458,8 @@ def _regla_de_la_proteccion(*, regla: str, d50_laushey: float,
             (f"Proteccion de salida: la regla '{CRITERIO_REGLA}' pide la "
              "envolvente con HEC-14 y HEC-14 no es evaluable en este punto: "
              "rige el d50 de Laushey con el espesor y la longitud "
-             "adoptados",), False)
+             "adoptados, salvo que la velocidad pida mas longitud (paso "
+             "6.6v)",), False)
     rige_hec14 = apron.D50_requerido > d50_laushey + TOL_UMBRAL_NORMATIVO
     d50 = apron.D50_requerido if rige_hec14 else d50_laushey
     origen = ("HEC-14 Ec. (10.4), paso 6.5" if rige_hec14
@@ -3249,6 +3543,119 @@ def _regla_de_la_proteccion(*, regla: str, d50_laushey: float,
              f"{longitud_adoptada:.2f} -> {longitud:.2f} m ({de_la_tabla})")
     return _LoQueRige(d50, espesor, longitud, clase, paso_regla,
                       (aviso,) + fuera, True)
+
+
+def _extension_de_la_fase(*, V: Magnitud, resultado: ResultadoHidraulico,
+                          admisible: Optional[VelocidadAdmisible],
+                          avisos: List[str]
+                          ) -> Tuple[Optional[ExtensionTWAlto], Optional[str]]:
+    """
+    --- aud3 M-1 --- La longitud por la Figura 10.3 de una salida sin poza:
+    solo si la velocidad supera la admisible del terreno y el receptor es
+    alto (TW/yo > 0.75), o no se sabe si lo es. Devuelve la extension y, si
+    la figura no llega a la velocidad admisible, el motivo: la Fase 6 se
+    detiene con el (aud3 m-1).
+    """
+    if admisible is None or not admisible.supera or resultado.TW_m is None:
+        return None, None
+    yo = resultado.y_salida_m
+    umbral = HEC14_POZA_TW_SOBRE_YO_SIN_PROTECCION_ADICIONAL
+    if yo is not None and not (resultado.TW_m / yo
+                               > umbral + TOL_UMBRAL_NORMATIVO):
+        return None, None
+    try:
+        return extension_tw_alto_hec14(
+            V=V, Q_celda=resultado.Q_celda_m3s, TW=resultado.TW_m,
+            y_salida=yo, V_admisible=admisible.V_admisible), None
+    except MetodoNoEvaluableError as error:
+        avisos.append(
+            "Proteccion de salida: con el receptor alto la longitud la da la "
+            f"Figura 10.3 de HEC-14 y NO es evaluable -- {error.motivo}")
+        return None, error.motivo
+
+
+def _con_la_extension(rige: _LoQueRige, ext: ExtensionTWAlto, *, regla: str,
+                      mult_espesor: float) -> _LoQueRige:
+    """
+    --- aud3 M-1 --- Lo que rige con la longitud por la velocidad (paso
+    6.6v): L = max(la de la regla, la de la Figura 10.3), y la piedra no
+    menor que la de la Ec. (10.6). Con la regla «manual» rige lo adoptado y
+    solo se avisa si queda corto.
+    """
+    corta = rige.longitud < ext.longitud - TOL_UMBRAL_NORMATIVO
+    if regla == REGLA_MANUAL:
+        return rige if not corta else rige._replace(avisos=rige.avisos + (
+            f"Proteccion de salida: con la regla '{CRITERIO_REGLA}' en "
+            f"«{REGLA_MANUAL}» la longitud adoptada ({rige.longitud:.2f} m) "
+            f"queda corta: con el receptor alto la velocidad baja a la "
+            f"admisible a {ext.longitud:.2f} m (paso 6.6v)",))
+    d50 = max(rige.d50, ext.D50)
+    espesor = max(rige.espesor, mult_espesor * d50)
+    if not corta:
+        return rige._replace(d50=d50, espesor=espesor)
+    receptor = ("sin el tirante de borde, del lado seguro"
+                if ext.TW_sobre_yo is None else
+                f"con el receptor alto (TW/yo = {ext.TW_sobre_yo:.2f})")
+    aviso = (f"Proteccion de salida: {receptor} la velocidad baja a la "
+             f"admisible "
+             f"({ext.V_admisible:.2f} m/s) a {ext.longitud:.2f} m de la boca "
+             f"(HEC-14 Figura 10.3, paso 6.6v): la longitud sube de "
+             f"{rige.longitud:.2f} a {ext.longitud:.2f} m, que es hasta "
+             "donde el Manual pide llevar el revestimiento (num. "
+             "4.1.1.3.7 c))")
+    return rige._replace(d50=d50, espesor=espesor, longitud=ext.longitud,
+                         avisos=rige.avisos + (aviso,))
+
+
+def proteccion_hasta_la_hoya(proteccion: ProteccionSalida,
+                             socavacion: Optional[SocavacionSalida]
+                             ) -> ProteccionSalida:
+    """
+    --- aud3 M-1 --- La proteccion de salida no mas corta que la hoya
+    estimada, donde la hoya es la UNICA medida de hasta donde llega la
+    socavacion local: la velocidad supera la admisible y ninguna pieza de
+    HEC-14 --apron, poza, Figura 10.3-- dio una longitud (receptor bajo con
+    varios barriles o con la poza fuera de sus ensayos;
+    `ProteccionSalida.sin_pieza_de_hec14`). El Manual pide que el
+    revestimiento llegue «hasta zonas donde la socavacion local no tenga
+    incidencia» (num. 4.1.1.3.7 c).
+
+    En los demas casos la hoya no entra: es la maxima de los ensayos sin
+    proteccion, y la Tabla 1.1 de HEC-14 la da como alternativa al enrocado,
+    no como su longitud (`extension_tw_alto_hec14`).
+    """
+    hoya = None if socavacion is None else socavacion.estimada
+    if not proteccion.sin_pieza_de_hec14 or hoya is None \
+            or not hoya.longitud > proteccion.longitud + TOL_UMBRAL_NORMATIVO:
+        return proteccion
+    paso_l = paso(
+        "F6.GEOMETRIA_ADOPTADA",
+        codigo="6.6h",
+        que="Longitud de la proteccion de salida no menor que la hoya "
+            "estimada",
+        formula="L = max(L de la regla, Ls hoya)",
+        citas_textuales=("MC_HHD.4.1.1.3.7c",),
+        sustitucion=(
+            Magnitud("L regla", proteccion.longitud, "m",
+                     "la que deja la regla declarada",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("Ls hoya", hoya.longitud, "m", "longitud de la hoya "
+                     "estimada, HEC-14 Cap. 5", cifras=CIFRAS_MAGNITUD)),
+        resultado=Magnitud("L", hoya.longitud, "m", "longitud que rige",
+                           cifras=CIFRAS_MAGNITUD),
+        veredicto=Veredicto(
+            tipo=TipoDeVeredicto.SIN_VEREDICTO,
+            explicacion="la velocidad supera la admisible y ninguna pieza de "
+                        "HEC-14 da la longitud en este punto: la hoya es la "
+                        "medida de hasta donde llega la socavacion local"))
+    return dataclasses.replace(
+        proteccion, longitud=hoya.longitud,
+        pasos=proteccion.pasos + (paso_l,),
+        avisos=proteccion.avisos + (
+            f"Proteccion de salida: ninguna pieza de HEC-14 da la longitud "
+            f"en este punto y la velocidad supera la admisible: la longitud "
+            f"sube de {proteccion.longitud:.2f} a {hoya.longitud:.2f} m, la "
+            "de la hoya estimada (Manual num. 4.1.1.3.7 c))",))
 
 
 def _d50_de_la_clase_minima() -> Tuple[int, float]:
@@ -3376,7 +3783,8 @@ def _tw_alto_de_la_fase(*, V: Magnitud, resultado: ResultadoHidraulico,
     --- VE-5 (lote m6) --- El TW sobre 1.0·D de un tubo de hasta 60 in, un
     barril: la Figura 10.3 y la Ec. (10.6), como la Sec. 10.2 manda. Lo que
     no se pueda evaluar (sin admisible, o mas alla de la figura) es AVISO, y
-    rige Laushey con lo adoptado.
+    rige Laushey con lo adoptado. --- aud3 m-1 --- Mas alla de la figura la
+    fase ademas se detiene (`_extension_de_la_fase`, que la evalua igual).
     """
     try:
         return proteccion_tw_alto_hec14(
@@ -3397,22 +3805,31 @@ def _poza_de_la_fase(*, V: Magnitud, resultado: ResultadoHidraulico,
                      seccion: Seccion, d50_laushey: float,
                      V_admisible: Optional[float],
                      avisos: List[str],
-                     ancho_canal_salida: Optional[float] = None
+                     ancho_canal_salida: Optional[float] = None,
+                     TW_min: Optional[float] = None
                      ) -> Optional[PozaDeEnrocado]:
     """
     --- VE-4g --- La poza de la Fase 6, revestida con la piedra de Laushey
     (la que el Manual pone). Dentro de la Fase 6 un `MetodoNoEvaluableError`
     NO viaja como `Bloqueo`: se convierte en aviso y rige Laushey con lo
     adoptado (CLAUDE.md, «Excepciones»). `ancho_canal_salida` es la solera
-    del canal de salida declarado, si lo hay (enrocado-hec14).
+    del canal de salida declarado, si lo hay (enrocado-hec14). `TW_min` es
+    el tirante minimo del receptor, si el punto lo declara (aud3 M-9).
     """
+    if TW_min is not None \
+            and resultado.control_gobernante is ControlGobernante.SALIDA:
+        avisos.append(
+            f"Proteccion de salida: la poza se dimensiona con el tirante "
+            f"minimo del receptor ({TW_min:.3f} m) y con la velocidad de "
+            f"salida del TW de diseño ({resultado.TW_m:.3f} m): con control "
+            "de salida la del minimo seria mayor")
     try:
         return poza_de_enrocado_hec14(
             V=V, Q_celda=resultado.Q_celda_m3s, seccion=seccion,
             TW=resultado.TW_m, y_salida=resultado.y_salida_m,
             d50_piedra=d50_laushey, origen_piedra="Laushey, paso 6.1",
             V_admisible=V_admisible, numero_celdas=resultado.numero_celdas,
-            ancho_canal_salida=ancho_canal_salida)
+            ancho_canal_salida=ancho_canal_salida, TW_min=TW_min)
     except MetodoNoEvaluableError as error:
         avisos.append(
             f"Proteccion de salida: la poza de enrocado de HEC-14 (Sec. "
@@ -3506,7 +3923,8 @@ def proteccion_salida(*, V: Magnitud,
                       tipo_lecho: Optional[str] = None,
                       D85_lecho: Optional[float] = None,
                       D15_lecho: Optional[float] = None,
-                      ancho_canal_salida: Optional[float] = None
+                      ancho_canal_salida: Optional[float] = None,
+                      TW_min: Optional[float] = None
                       ) -> ProteccionSalida:
     """
     La proteccion de SALIDA entera: d50 de Laushey, apron de HEC-14, lo que
@@ -3555,7 +3973,15 @@ def proteccion_salida(*, V: Magnitud,
         granular de HEC-11 Sec. 4.4.1 contra la piedra que RIGE (pasos 6.7f
         y 6.7g). Sin ellos, la alternativa granular se declara sin numeros.
       * --- enrocado-hec14 --- `ancho_canal_salida` (la solera del canal de
-        salida declarado) -> la poza no se abre mas que el al alargarse.
+        salida declarado) -> la poza no se abre mas que el (aud3 M-3: con el
+        receptor alto o bajo).
+      * --- aud3 M-9 --- `TW_min` (el tirante minimo del receptor que puede
+        coincidir con el caudal de diseño) -> la poza se dimensiona con el.
+
+    LA LONGITUD CON EL RECEPTOR ALTO (aud3 M-1). Si la velocidad supera la
+    admisible y TW/yo > 0.75, la proteccion llega hasta donde la Figura 10.3
+    de HEC-14 baja la velocidad del eje a la admisible, haya poza (6.6q) o no
+    (6.6v). Si la figura no llega, `extension_no_evaluable`.
 
     Devuelve siempre TRES advertencias: las dos de siempre y la del alcance,
     que dice cual de las dos reglas rigio. --- enrocado-hec14 --- Y una
@@ -3647,7 +4073,16 @@ def proteccion_salida(*, V: Magnitud,
                         V_admisible=(None if admisible is None
                                      else admisible.V_admisible),
                         avisos=avisos,
-                        ancho_canal_salida=ancho_canal_salida)
+                        ancho_canal_salida=ancho_canal_salida,
+                        TW_min=TW_min)
+    # --- aud3 M-1 --- sin poza ni receptor sobre la clave, la longitud por
+    # la velocidad con el receptor alto.
+    extension, no_evaluable = None, None
+    if poza is not None:
+        no_evaluable = poza.extension_no_evaluable
+    elif tw_alto is None and resultado is not None and seccion is not None:
+        extension, no_evaluable = _extension_de_la_fase(
+            V=V, resultado=resultado, admisible=admisible, avisos=avisos)
     if apron is not None and not apron.regimen_determinado:
         avisos.append(
             "Proteccion de salida: regimen no determinado para el apron de "
@@ -3659,6 +4094,10 @@ def proteccion_salida(*, V: Magnitud,
         regla=regla, d50_laushey=d50_laushey, mult_espesor=mult_espesor,
         longitud_adoptada=longitud_adoptada, apron=apron, poza=poza,
         tw_alto=tw_alto)
+    longitud_regla = rige.longitud
+    if extension is not None:
+        rige = _con_la_extension(rige, extension, regla=regla,
+                                 mult_espesor=mult_espesor)
     if apron is not None:
         pasos.extend(apron.pasos)
     if tw_alto is not None:
@@ -3671,6 +4110,8 @@ def proteccion_salida(*, V: Magnitud,
         pasos.append(rige.clase.paso)
     if rige.paso is not None:
         pasos.append(rige.paso)
+    if extension is not None:
+        pasos.extend(extension.pasos)
     avisos.extend(rige.avisos)
     # LOS AVISOS DEL CONTRASTE SALEN BAJO LAS DOS REGLAS (H1): hablan de lo
     # que RIGE contra lo que HEC-14 daria. Con la envolvente lo que rige no
@@ -3717,6 +4158,7 @@ def proteccion_salida(*, V: Magnitud,
         criterio_longitud=CRITERIO_LONGITUD,
         advertencias=(ADVERTENCIAS_PROTECCION_SALIDA_POZA
                       + _alcance_fuera_de_ensayos(poza)
+                      + _alcance_un_solo_tw(poza)
                       if rige.rige_la_envolvente and poza is not None
                       else ADVERTENCIAS_PROTECCION_SALIDA_ENVOLVENTE
                       if rige.rige_la_envolvente
@@ -3727,7 +4169,9 @@ def proteccion_salida(*, V: Magnitud,
         clase_de_la_piedra=rige.clase, regla_espesor_longitud=regla,
         espesor_adoptado=espesor_adoptado, longitud_adoptada=longitud_adoptada,
         d50_laushey=d50_laushey, rige_la_envolvente=rige.rige_la_envolvente,
-        poza=poza, tw_alto=tw_alto, rige_el_piso=rige.piso,
+        poza=poza, tw_alto=tw_alto, extension=extension,
+        longitud_sin_extension=longitud_regla,
+        extension_no_evaluable=no_evaluable, rige_el_piso=rige.piso,
         faltan_para_el_contraste=_faltan_para_el_contraste(
             DONDE_SALIDA, tipo_terreno, regimen_flujo),
     )
@@ -3755,6 +4199,18 @@ def exigir_proteccion_dentro_de_la_tabla(proteccion: ProteccionSalida,
     cotas inferiores son la evidencia del motivo); quien la consume en la
     corrida (`servicio._fase_6`) pasa por aqui.
     """
+    if proteccion.extension_no_evaluable is not None:
+        # --- aud3 m-1 --- con el receptor alto la longitud de la proteccion
+        # la da la Figura 10.3; si la figura no llega a la velocidad
+        # admisible no hay longitud, y la adoptada no la reemplaza.
+        raise MetodoNoEvaluableError(
+            "longitud de la proteccion de salida (HEC-14 Figura 10.3)",
+            procedimiento=("un disipador de energia diseñado por HEC-14, "
+                           "bajar la velocidad de salida (cota de entrada o "
+                           "pendiente del conducto) o revestir el cauce "
+                           "hasta un tramo que resista esa velocidad"),
+            motivo=proteccion.extension_no_evaluable, id_punto=id_punto,
+            rotulo=MOTIVO_METODO_NO_EVALUABLE_HEC14)
     if not proteccion.fuera_de_la_tabla_10_1:
         return proteccion
     mayor = HEC14_TABLA_10_1[-1]
@@ -4680,8 +5136,11 @@ def socavacion_salida(*, resultado: ResultadoHidraulico, seccion: Seccion,
     como aviso, con el motivo de la fuente.
 
     `longitud_proteccion_m`, si se pasa, se contrasta con la longitud de la
-    hoya: el Manual pide extender el revestimiento hasta donde la socavacion
-    local no incida.
+    hoya y se avisa si es menor. No es un defecto (aud3 M-1): el Manual pide
+    extender el revestimiento hasta donde la socavacion local no incida, y
+    con el revestimiento puesto eso es donde la velocidad baja a la admisible;
+    la hoya es la del cauce sin proteger. Donde ninguna pieza de HEC-14 dio
+    una longitud, la hoya SI la fija (`proteccion_hasta_la_hoya`).
 
     `proteccion_requerida` es `ProteccionSalida.requerida`. Cuando es False
     --segun la Tabla Nº 11 el terreno resistiria la velocidad de salida-- y
@@ -4822,11 +5281,17 @@ def socavacion_salida(*, resultado: ResultadoHidraulico, seccion: Seccion,
         if longitud_proteccion_m is not None and \
                 longitud_proteccion_m < estimada.longitud - TOL_UMBRAL_NORMATIVO:
             avisos.append(
-                f"Socavacion a la salida: la hoya estimada mide "
-                f"{estimada.longitud:.2f} m de largo y la proteccion adoptada "
-                f"{longitud_proteccion_m:.2f} m; el Manual pide extender el "
-                "revestimiento hasta donde la socavacion local no incida "
-                "(num. 4.1.1.3.7 c))")
+                f"Socavacion a la salida: la hoya estimada por HEC-14 Cap. 5 "
+                f"mide {estimada.longitud:.2f} m de largo y la proteccion "
+                f"{longitud_proteccion_m:.2f} m. No se contradicen: la hoya "
+                "es la maxima de los ensayos, sin proteccion y con el "
+                "receptor bajo, y la Tabla 1.1 de HEC-14 la da como "
+                "alternativa al enrocado; la longitud de la proteccion llega "
+                "hasta donde la velocidad baja a la admisible del cauce "
+                "(Manual num. 4.1.1.3.7 c); HEC-14 num. 10.1.3)"
+                + ("" if proteccion_requerida else
+                   "; aqui la de salida ya no la supera o no se pudo "
+                   "comparar"))
     referencia = cota_ref = cota_hoya = None
     if profundidad is not None:
         referencia = ca.valor(CRITERIO_REFERENCIA)

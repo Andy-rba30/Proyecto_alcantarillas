@@ -21291,6 +21291,26 @@ EG2013_208_09 = _cita(
           "largo del perfil declarado (sin esponjamiento)."),
 )
 
+# --- aud3 M-2 --- la partida de los bordos del canal.
+EG2013_205_14 = _cita(
+    id="EG2013.205.14",
+    fuente_id="EG2013",
+    numeral="205.14",
+    titulo_numeral="Pago",
+    pagina_impresa="195",
+    pagina_pdf=203,
+    texto_literal=Verbatim(
+        texto=("La obtención de los materiales para construcción de "
+               "terraplenes provenientes de préstamos laterales o de cantera "
+               "se pagarán en esta partida"),
+        pagina_pdf=203),
+    caracter=Caracter.EXIGENCIA,
+    sesion=CANALES,
+    nota=("La partida es 205.A «Terraplenes», en m3. Con ella se miden los "
+          "bordos del canal excavado, que 208.05 permite hacer con lo excavado "
+          "conforme a la Seccion 205."),
+)
+
 EG2013_209_04 = _cita(
     id="EG2013.209.04",
     fuente_id="EG2013",

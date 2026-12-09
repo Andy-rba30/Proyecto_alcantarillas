@@ -173,12 +173,90 @@ def test_borde_libre_cumple_con_el_terreno_que_contiene_yn_mas_bl():
 
 
 def test_borde_libre_que_no_alcanza_en_la_boca_avisa_y_no_detiene():
-    bajo = _canal(perfil_terreno=[[0.0, 15.30], [40.0, 15.40]])
+    """El agua cabe en la boca (y_n) y falta parte del borde libre."""
+    justo = 15.00 + Y_FIJADO + 0.05
+    bajo = _canal(perfil_terreno=[[0.0, 15.30], [40.0, justo]])
     r = MC.disenar_canal(canal=bajo, Q=_q_caso(), id_punto="T",
                          cota_obra_msnm=15.00)
     v = _verif(r, "CE2")
     assert v.cumple
     assert v.paso.veredicto.tipo is TipoDeVeredicto.INDICADOR
+
+
+# --- aud3 M-2 (2026-12-09) --- que el agua no quepa no es un borde libre
+# corto: NO CUMPLE.
+
+def test_el_canal_que_no_contiene_el_tirante_normal_no_cumple():
+    """En la boca hay 0.05 m menos que y_n: hasta el 09/12 era un aviso."""
+    corto = 15.00 + Y_FIJADO - 0.05
+    r = MC.disenar_canal(
+        canal=_canal(perfil_terreno=[[0.0, 15.30], [40.0, corto]]),
+        Q=_q_caso(), id_punto="T", cota_obra_msnm=15.00)
+    v = _verif(r, "CE2")
+    assert not v.cumple
+    assert v.paso.veredicto.tipo is TipoDeVeredicto.NO_CUMPLE
+    assert "el agua sale al terreno desde la obra" in \
+        v.paso.veredicto.explicacion
+
+
+def _cs2(canal, tw=None):
+    r = MC.disenar_canal(canal=canal, Q=_q_caso(), id_punto="T",
+                         cota_obra_msnm=14.00,
+                         tw_obra_msnm=14.00 + Y_FIJADO if tw is None else tw)
+    return _verif(r, "CS2")
+
+
+def test_el_canal_de_salida_contiene_el_agua_hasta_su_fin():
+    """
+    El de salida lleva el agua hasta donde entrega: no basta que quepa en la
+    boca. Con el terreno a 0.10 m sobre el fondo en el fin, NO CUMPLE; con
+    bordos de y_n + 0.20 m, cumple en todo el canal.
+    """
+    perfil = [[0.0, 15.0], [20.0, 14.6], [40.0, 13.90]]
+    sin = _cs2(_salida(perfil_terreno=perfil))
+    assert not sin.cumple
+    assert sin.paso.veredicto.tipo is TipoDeVeredicto.NO_CUMPLE
+    bordos = dict(altura_sobre_fondo_m=Y_FIJADO + 0.20, ancho_corona_m=0.60,
+                  talud_exterior_HV=2.0)
+    con = _cs2(_salida(perfil_terreno=perfil, bordos=bordos))
+    assert con.cumple and con.paso.veredicto.tipo is TipoDeVeredicto.CUMPLE
+    # Con la corona justo sobre el agua cabe y falta el borde libre: aviso.
+    raso = _cs2(_salida(perfil_terreno=perfil,
+                        bordos={**bordos, "altura_sobre_fondo_m":
+                                Y_FIJADO + 0.05}))
+    assert raso.cumple
+    assert raso.paso.veredicto.tipo is TipoDeVeredicto.INDICADOR
+
+
+ZONA = dict(tipo="embalse_de_obra", documento="informe de la obra X",
+            fecha="2026-12-09", metodo="cota de entrada + HW de diseño")
+
+
+def test_la_zona_inundada_declarada_solo_excusa_lo_que_ya_esta_bajo_el_agua():
+    """
+    Fondo de 14.00 a 13.80, y_n = Y_FIJADO, terreno a 0.10 m sobre el fondo:
+    con el agua de la zona sobre todo el canal (14.00 + y_n + 0.01) es aviso;
+    si solo alcanza la mitad de abajo, la boca sigue sin contener el agua: NO
+    CUMPLE. Y CS5 no deja que el TW de la obra quede bajo esa agua.
+    """
+    perfil = [[0.0, 14.10], [40.0, 13.90]]
+    ahogado = 14.00 + Y_FIJADO + 0.01
+    v = _cs2(_salida(perfil_terreno=perfil,
+                     zona_inundada={**ZONA, "cota_agua_msnm": ahogado}),
+             tw=ahogado)
+    assert v.cumple and v.paso.veredicto.tipo is TipoDeVeredicto.INDICADOR
+    assert "informe de la obra X" in v.paso.veredicto.explicacion
+    a_medias = 13.90 + Y_FIJADO
+    canal = _salida(perfil_terreno=perfil,
+                    zona_inundada={**ZONA, "cota_agua_msnm": a_medias})
+    assert not _cs2(canal).cumple
+    # El TW de la obra bajo el agua de la zona: CS5 no cumple.
+    tol = ca.valor("desajuste_empalme_canal_m")
+    alto = _salida(zona_inundada={**ZONA, "cota_agua_msnm": 14.80})
+    bajo_el_agua = MC.disenar_canal(
+        canal=alto, Q=_q_caso(), id_punto="T", cota_obra_msnm=14.00,
+        tw_obra_msnm=14.80 - 2 * tol)
+    assert not _verif(bajo_el_agua, "CS5").cumple
 
 
 def test_talud_mas_empinado_que_la_tabla_304_10_no_cumple():
@@ -260,6 +338,45 @@ def test_el_volumen_del_corte_es_la_integral_a_mano():
     assert por_partida["208.A"].cantidad == pytest.approx(V, rel=TOL_REL)
     assert por_partida["209.A"].cantidad == pytest.approx(V, rel=TOL_REL)
     assert por_partida["208.A"].unidad == "m3"
+
+
+def test_los_bordos_se_miden_y_se_hacen_con_el_corte():
+    """
+    Canal de salida de 40 m, d = 0.20 m constante (terreno a 0.20 m sobre el
+    fondo), bordos de H = 0.50 m, c = 0.60 m y talud exterior 2: h = 0.30 m,
+    V_bordos = 40·2·(0.60·0.30 + (Z + 2)/2·0.30²); el corte, 40·(B·0.20 +
+    Z·0.20²), va entero a ellos: no queda excedente.
+    """
+    canal = _salida(perfil_terreno=[[0.0, 14.20], [40.0, 14.00]],
+                    bordos=dict(altura_sobre_fondo_m=0.50, ancho_corona_m=0.60,
+                                talud_exterior_HV=2.0))
+    r = MC.disenar_canal(canal=canal, Q=_q_caso(), id_punto="T",
+                         cota_obra_msnm=14.00, tw_obra_msnm=14.00 + Y_FIJADO)
+    V = 40 * 2 * (0.60 * 0.30 + (Z + 2.0) / 2 * 0.30 ** 2)
+    corte = 40 * (B * 0.20 + Z * 0.20 ** 2)
+    assert corte < V
+    por_partida = {x.partida: x for x in M12.renglones_canal(r)}
+    assert por_partida["205.A"].cantidad == pytest.approx(V, rel=TOL_REL)
+    assert por_partida["208.A"].cantidad == pytest.approx(corte, rel=TOL_REL)
+    assert por_partida["209.A"].cantidad == pytest.approx(0.0, abs=TOL_REL)
+    assert dict(por_partida["205.A"].desglose)["de prestamo lateral (m3)"] \
+        == pytest.approx(V - corte, rel=TOL_REL)
+
+
+def test_el_lecho_sobre_el_terreno_se_rellena_dentro_de_los_bordos():
+    """
+    El fondo a 0.10 m SOBRE el terreno: entre los dos bordos (h = 0.60 m)
+    queda el lecho, B·0.10 - Z·0.10² por metro.
+    """
+    canal = _salida(perfil_terreno=[[0.0, 13.90], [40.0, 13.70]],
+                    bordos=dict(altura_sobre_fondo_m=0.50, ancho_corona_m=0.60,
+                                talud_exterior_HV=2.0))
+    r = MC.disenar_canal(canal=canal, Q=_q_caso(), id_punto="T",
+                         cota_obra_msnm=14.00, tw_obra_msnm=14.00 + Y_FIJADO)
+    V = 40 * (2 * (0.60 * 0.60 + (Z + 2.0) / 2 * 0.60 ** 2)
+              + B * 0.10 - Z * 0.10 ** 2)
+    renglon = next(x for x in M12.renglones_canal(r) if x.partida == "205.A")
+    assert renglon.cantidad == pytest.approx(V, rel=TOL_REL)
 
 
 def test_la_integral_por_tramos_parte_en_los_cortes_y_es_exacta():
@@ -344,6 +461,24 @@ def test_cada_paso_lleva_su_fundamento():
 def test_la_puerta_rechaza_el_canal_mal_declarado(cambio):
     with pytest.raises(DatoInvalidoError):
         MC.validar_canal(_bruto(**cambio), extremo="entrada", clave="k")
+
+
+@pytest.mark.parametrize("extremo, cambio", [
+    ("salida", {"bordos": {"altura_sobre_fondo_m": 0.5}}),
+    ("salida", {"bordos": {"altura_sobre_fondo_m": 0.5, "ancho_corona_m": 0,
+                           "talud_exterior_HV": 2}}),
+    ("salida", {"bordos": 0.5}),
+    ("salida", {"zona_inundada": {**ZONA, "cota_agua_msnm": 10.0}}),
+    ("salida", {"zona_inundada": {**ZONA, "cota_agua_msnm": 16.0,
+                                  "documento": " "}}),
+    ("salida", {"zona_inundada": {**ZONA, "cota_agua_msnm": 16.0,
+                                  "tipo": "laguna"}}),
+    ("entrada", {"zona_inundada": {**ZONA, "cota_agua_msnm": 16.0}}),
+])
+def test_la_puerta_rechaza_los_bordos_y_la_zona_mal_declarados(extremo,
+                                                              cambio):
+    with pytest.raises(DatoInvalidoError):
+        MC.validar_canal(_bruto(**cambio), extremo=extremo, clave="k")
 
 
 def test_la_puerta_rechaza_el_canal_incompleto():
