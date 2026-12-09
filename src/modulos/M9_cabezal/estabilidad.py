@@ -180,6 +180,8 @@ from src.modulos.M9_cabezal.newmark import (
     CAMPO_K_MAX,
     CAMPO_K_Y,
     CAMPO_LICUACION_ACEPTADA,
+    LICUACION_ACEPTADA,
+    LICUACION_SIN_FIRMA,
     CAMPO_PGV,
     CAMPO_POST_LICUACION,
     CAMPO_SUSTENTO,
@@ -1951,8 +1953,9 @@ def _fila_de_newmark(*, entorno: EntornoDelCabezal, codigo: str, par: dict,
 
       * mayor que el admisible: NO CUMPLE, tambien si el FS alcanza 1/phi;
       * dentro del admisible y FS >= 1/phi: cumple;
-      * dentro del admisible y FS < 1/phi: RIESGO ACEPTADO (INDICADOR) si lo
-        acepta el asesor o la entidad; sin esa aceptacion, NO CUMPLE.
+      * dentro del admisible y FS < 1/phi: diseño por desplazamiento
+        (INDICADOR). Con la firma del asesor o de la entidad es un RIESGO
+        ACEPTADO; sin ella, una CONDICION DEL CIERRE.
     """
     fs, k_y = par[CondicionAnalisis.SISMICO.value], par[CAMPO_K_Y]
     ext = entorno.extremo
@@ -1979,9 +1982,9 @@ def _fila_de_newmark(*, entorno: EntornoDelCabezal, codigo: str, par: dict,
             "RIESGO ACEPTADO por desempeño, no un cumplimiento: el FS no "
             f"alcanza 1/phi y el muro se mueve dentro de lo admitido; {firma}")
     else:
-        tipo, texto = TipoDeVeredicto.NO_CUMPLE, (
-            "el desplazamiento cabe en el admisible, pero el FS no alcanza "
-            f"1/phi y el movimiento esta {firma}")
+        tipo, texto = TipoDeVeredicto.INDICADOR, (
+            "CONDICION DEL CIERRE, no un cumplimiento: el FS no alcanza 1/phi "
+            f"y el muro se mueve dentro del admisible, {firma}")
     cita = "AASHTO_LRFD_9.11.6.5.2.2#ADMISIBLE"
     p = paso(
         "F9.NEWMARK", codigo=f"{CODIGO_NEWMARK[codigo]}-{MARCO_LRFD}.{sufijo}",
@@ -2027,13 +2030,15 @@ def _fila_de_newmark(*, entorno: EntornoDelCabezal, codigo: str, par: dict,
 
 
 def _fila_licuada(*, entorno: EntornoDelCabezal, codigo: str, fs: float,
-                  traza: str, aceptada: bool, sufijo: str) -> Verificacion:
+                  traza: str, aceptada: str, sufijo: str) -> Verificacion:
     """
     --- E4/E5 por desempeño --- E4L o E5L: el FS declarado con el suelo
     licuado (la segunda configuracion de AASHTO 10.5.4.2), contra 1/phi de
-    11.5.8. Por debajo es NO CUMPLE, salvo que la licuacion del punto sea un
-    riesgo aceptado por desempeño (0B.1): entonces, INDICADOR. Con FS < 1 el
-    terreno fluye: el bloque de Newmark no acota ese movimiento.
+    11.5.8. Por debajo es NO CUMPLE, salvo que la licuacion del punto se
+    trate por desempeño (0B.1): entonces, INDICADOR, y lo que se cuenta es el
+    riesgo aceptado de esa licuacion o, sin su firma, la condicion del cierre
+    que ya la cuenta. Con FS < 1 el terreno fluye: el bloque de Newmark no
+    acota ese movimiento.
     """
     phi = PHI_EVENTO_EXTREMO_11_5_8["estabilidad_global"]
     ext, nombre = entorno.extremo, NOMBRE_DE_LA_GLOBAL[codigo]
@@ -2041,10 +2046,13 @@ def _fila_licuada(*, entorno: EntornoDelCabezal, codigo: str, fs: float,
     cita = "AASHTO_LRFD_9.11.5.8#GLOBAL"
     if fs >= admisible - TOL_UMBRAL_NORMATIVO:
         tipo, texto = TipoDeVeredicto.CUMPLE, "cumple"
-    elif aceptada:
+    elif aceptada in (LICUACION_ACEPTADA, LICUACION_SIN_FIRMA):
         tipo, texto = TipoDeVeredicto.INDICADOR, (
-            "RIESGO ACEPTADO por desempeño con la licuacion del punto "
-            "(0B.1), no un cumplimiento"
+            ("RIESGO ACEPTADO por desempeño con la licuacion del punto "
+             "(0B.1), no un cumplimiento"
+             if aceptada == LICUACION_ACEPTADA else
+             "lo cubre la licuacion del punto por desempeño (0B.1), que es "
+             "CONDICION DEL CIERRE hasta que se acepte; no un cumplimiento")
             + (": con FS < 1 el terreno fluye y el extremo se reconstruye"
                if fs < 1 else ""))
     else:
@@ -2139,15 +2147,19 @@ def _filas_por_desempeno(entorno: EntornoDelCabezal, declarada: dict,
             traza=traza, k_h=k_h, sufijo=sufijo)
         filas.append(fila)
         if fila.estado is EstadoDeVerificacion.INDICADOR:
-            acogida = (f"Riesgo aceptado por desempeño (fila {fila.codigo}: "
-                       f"d = {fila.valor_obtenido:.3f} m, dentro del "
-                       f"admisible de {fila.valor_admisible:.3f} m); no es un "
+            acogida = (("Riesgo aceptado por desempeño"
+                        if aceptado(desempeno) else
+                        "Diseño por desplazamiento, condicion del cierre "
+                        "hasta que se acepte")
+                       + f" (fila {fila.codigo}: d = "
+                       f"{fila.valor_obtenido:.3f} m, dentro del admisible de "
+                       f"{fila.valor_admisible:.3f} m); no es un "
                        "cumplimiento")
     if CAMPO_POST_LICUACION in par:
         filas.append(_fila_licuada(
             entorno=entorno, codigo=codigo, fs=par[CAMPO_POST_LICUACION],
             traza=traza,
-            aceptada=bool(declarada.get(CAMPO_LICUACION_ACEPTADA)),
+            aceptada=declarada.get(CAMPO_LICUACION_ACEPTADA) or "",
             sufijo=sufijo))
     return tuple(filas), acogida
 

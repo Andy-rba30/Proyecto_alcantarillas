@@ -274,11 +274,15 @@ from src.modulos.M9_cabezal import (CAMPO_CU_ESTRATO,
                                     CAMPO_ESTRATO_INFERIOR,
                                     falta_el_estrato_inferior)
 # --- E4/E5 por desempeño ---
+from src.modelos.aceptacion import CAMPO_ACEPTADO_POR
 from src.modulos.M9_cabezal import (CAMPO_DESEMPENO_SISMICO,
                                     CAMPO_LICUACION_ACEPTADA,
                                     CAMPO_POST_LICUACION,
                                     CODIGOS_GLOBALES,
+                                    LICUACION_ACEPTADA,
+                                    LICUACION_SIN_FIRMA,
                                     texto_de_la_aceptacion)
+from src.modulos.M9_cabezal import aceptado as _desplazamiento_aceptado
 # --- VE-7 (ficha VE7-01) --- los aleros como muros en voladizo.
 from src.modulos.M9_cabezal import (CAMPO_ANCHO_ZAPATA_ALEROS,
                                     CAMPO_ESPESOR_ZAPATA_ALEROS,
@@ -2667,6 +2671,9 @@ CONDICION_VELOCIDAD_ENTRADA = "velocidad_entrada"
 # --- desempeño de la licuacion --- el diseño por desempeño declarado SIN la
 # aceptacion del riesgo residual: lo que falta es quien lo acepta.
 CONDICION_LICUEFACCION_SIN_ACEPTACION = "licuefaccion_sin_aceptacion"
+# --- E4/E5 por desempeño (2026-12-09) --- y el diseño por desplazamiento de
+# la estabilidad global sismica sin la firma: tambien UNA para el proyecto.
+CONDICION_DESPLAZAMIENTO_SIN_ACEPTACION = "desplazamiento_sin_aceptacion"
 # --- auditoria Fable del 09/12/2026 --- lo que la corrida no evalua por un
 # dato que falta y el titular callaba:
 #   * m-5: V7-L que cumple gracias a un ru adoptado sin ensayo;
@@ -2697,6 +2704,8 @@ ROTULOS_DE_CONDICION: Dict[str, str] = {
     CONDICION_LICUEFACCION: "licuefaccion con mitigacion no verificada",
     CONDICION_LICUEFACCION_SIN_ACEPTACION: "licuefaccion por desempeño sin "
                                            "el riesgo residual aceptado",
+    CONDICION_DESPLAZAMIENTO_SIN_ACEPTACION: "estabilidad global sismica "
+                                             "por desplazamiento sin aceptar",
     CONDICION_TABLERO: "fila de criticidad maxima abierta en los tableros "
                        "de la hoja de ruta",
     CONDICION_SOCAVACION: "socavacion a la salida sin estimar",
@@ -2732,6 +2741,20 @@ class CondicionDelCierre:
     def como_texto(self) -> str:
         donde = self.punto if self.punto is not None else "proyecto"
         return f"[{donde}] {self.que} (falta {self.dato})"
+
+
+def _desplazamiento_sismico_sin_aceptar(informe: "InformePunto") -> bool:
+    """
+    --- E4/E5 por desempeño (2026-12-09) --- True si alguna fila E4N o E5N
+    del punto esta en INDICADOR sin la firma de alguien distinto del autor.
+    """
+    return informe.cabezal is not None and any(
+        v.estado is EstadoDeVerificacion.INDICADOR
+        and v.codigo.startswith(tuple(f"{c}N-" for c in CODIGOS_GLOBALES))
+        for e in informe.cabezal.estabilidad
+        if not _desplazamiento_aceptado((e.global_declarada or {}).get(
+            CAMPO_DESEMPENO_SISMICO))
+        for v in e.globales)
 
 
 def _portico_sin_ascenso_estacional(informe: "InformePunto") -> bool:
@@ -3503,9 +3526,10 @@ class InformePunto:
     def riesgos_de_la_global(self) -> Tuple[RiesgoAceptado, ...]:
         """
         --- E4/E5 por desempeño (2026-12-09) --- Uno por cabezal y por clase:
-        las filas E4N/E5N y E4L/E5L que salieron como riesgo aceptado (en
-        INDICADOR). El de la configuracion licuada lo acepta quien acepta la
-        licuacion del punto.
+        las filas E4N/E5N y E4L/E5L en INDICADOR cuyo riesgo esta aceptado.
+        El de la configuracion licuada lo acepta quien acepta la licuacion
+        del punto. Sin la firma no hay riesgo aceptado: es una condicion del
+        cierre del proyecto (`Informe._condiciones_del_proyecto`).
         """
         if self.cabezal is None:
             return ()
@@ -3518,7 +3542,11 @@ class InformePunto:
                          if v.codigo.startswith(tuple(
                              f"{c}{letra}-" for c in CODIGOS_GLOBALES))
                          and v.estado is EstadoDeVerificacion.INDICADOR]
-                if not filas:
+                firmado = (_desplazamiento_aceptado(declarada.get(CAMPO_DESEMPENO_SISMICO))
+                           if clase == RIESGO_GLOBAL_SISMICO else
+                           declarada.get(CAMPO_LICUACION_ACEPTADA)
+                           == LICUACION_ACEPTADA)
+                if not filas or not firmado:
                     continue
                 cifras = "; ".join(
                     f"{v.codigo.split('-')[0]} {v.valor_obtenido:.3f} contra "
@@ -3716,6 +3744,17 @@ class Informe:
                 "E1 a E3 de los muros valen para la configuracion no "
                 f"licuada ({alcance([i.punto.id for i in sin_aceptar])})",
                 ML.dato_de_la_condicion(declarada)))
+        ids = obras(_desplazamiento_sismico_sin_aceptar)
+        if ids:
+            condiciones.append(CondicionDelCierre(
+                CONDICION_DESPLAZAMIENTO_SIN_ACEPTACION, None,
+                "estabilidad global sismica diseñada por desplazamiento "
+                "(AASHTO LRFD 11.6.5.2.2): el FS no alcanza 1/phi, el "
+                "desplazamiento de Newmark cabe en el admisible y nadie "
+                f"distinto del autor lo acepta ({alcance(ids)})",
+                f"'{CLAVE_ESTABILIDAD_GLOBAL_DECLARADA}..."
+                f"{CAMPO_DESEMPENO_SISMICO}.{CAMPO_ACEPTADO_POR}' del asesor "
+                "o de la entidad"))
         ids = obras(lambda i: i.durabilidad is not None
                     and not i.durabilidad.aplicada)
         if ids:
@@ -5671,10 +5710,16 @@ def _fase_9_cabezales(informe: InformePunto,
     global_declarada = (None if externos is None else externos.valor(
         informe.punto.id, CLAVE_ESTABILIDAD_GLOBAL_DECLARADA))
     # --- E4/E5 por desempeño (2026-12-09) --- y si la licuacion del punto
-    # es un riesgo aceptado: lo leen las filas E4L y E5L.
+    # se trata por desempeño, con o sin su firma: lo leen E4L y E5L.
     if global_declarada is not None:
-        aceptada = ML.riesgo_aceptado_de_licuefaccion(
-            informe.licuefaccion, informe.licuefaccion_declarada) is not None
+        aceptada = (
+            LICUACION_ACEPTADA if ML.riesgo_aceptado_de_licuefaccion(
+                informe.licuefaccion, informe.licuefaccion_declarada)
+            else LICUACION_SIN_FIRMA if (
+                ML.es_desempeno(informe.licuefaccion_declarada)
+                and ML.condicion_de_licuefaccion(
+                    informe.licuefaccion, informe.licuefaccion_declarada))
+            else None)
         global_declarada = {
             extremo: (dict(d, **{CAMPO_LICUACION_ACEPTADA: aceptada})
                       if d else d)

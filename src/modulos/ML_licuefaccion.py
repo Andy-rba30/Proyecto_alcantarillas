@@ -85,7 +85,6 @@ from __future__ import annotations
 import math
 import numbers
 from dataclasses import replace
-from datetime import date
 from typing import Any, Optional, Tuple
 
 from src import criterios_adoptados as ca
@@ -103,6 +102,10 @@ from src.modelos import (CIFRAS_FACTOR, CIFRAS_MAGNITUD, DatoFaltanteError,
                          MetodoNoEvaluableError,
                          ReferenciaNormativa, TipoDeVeredicto, Umbral,
                          Verificacion, Veredicto, paso)
+from src.modelos.aceptacion import (CAMPO_ACEPTADO_POR, hay_aceptacion,
+                                    ROLES_QUE_ACEPTAN,
+                                    texto_de_aceptaciones,
+                                    validar_aceptaciones)
 from src.modulos import M9_cabezal as M9
 from src.modulos.M2_material import espesor_pared
 from src.modulos.M5_verificaciones import (altura_relleno_sobre_clave,
@@ -147,15 +150,7 @@ ENFOQUES = (ENFOQUE_MITIGACION, ENFOQUE_DESEMPENO)
 CAMPO_NIVEL_DESEMPENO = "nivel_desempeno"
 CAMPO_ESTUDIO_DESEMPENO = "estudio_desempeno"
 CAMPO_RIESGO_RESIDUAL = "riesgo_residual"
-CAMPO_ACEPTADO_POR = "aceptado_por"
-CAMPO_ROL = "rol"
-CAMPOS_ACEPTACION = ("quien", CAMPO_ROL, "documento", "fecha")
-ROL_AUTOR = "autor"
-ROL_ASESOR = "asesor"
-ROL_ENTIDAD = "entidad"
-ROLES_DE_ACEPTACION = (ROL_AUTOR, ROL_ASESOR, ROL_ENTIDAD)
-# Las que levantan la condicion: cualquiera menos la del propio autor.
-ROLES_QUE_ACEPTAN = (ROL_ASESOR, ROL_ENTIDAD)
+# Los campos y los roles de la aceptacion, en `modelos.aceptacion`.
 CAMPOS_DE_DESEMPENO = (CAMPO_NIVEL_DESEMPENO, CAMPO_ESTUDIO_DESEMPENO,
                        CAMPO_RIESGO_RESIDUAL, CAMPO_ACEPTADO_POR)
 CAMPOS = (("resultado", CAMPO_MW, CAMPO_TR, CAMPO_MITIGACION, CAMPO_ENFOQUE)
@@ -298,39 +293,10 @@ def _enfoque_declarado(bruto: dict, resultado: str) -> dict:
 def _aceptaciones(bruto: Any) -> Tuple[dict, ...]:
     """
     --- auditoria Fable 09/12 (B-1) --- La lista `aceptado_por`: cada
-    aceptacion con quien, su rol, el documento donde consta y la fecha ISO.
+    aceptacion con quien, su rol, el documento donde consta y la fecha ISO
+    (`modelos.aceptacion`, la misma del desplazamiento sismico).
     """
-    donde = f"{CLAVE_LICUEFACCION_EMS}.{CAMPO_ACEPTADO_POR}"
-    if not isinstance(bruto, (list, tuple)) or not bruto:
-        raise DatoInvalidoError(
-            donde, valor=bruto,
-            motivo="es una lista con una aceptacion por firmante, cada una "
-                   "con " + ", ".join(CAMPOS_ACEPTACION)
-                   + " (sin ninguna, el campo no se declara)")
-    normales = []
-    for k, a in enumerate(bruto):
-        if not isinstance(a, dict) or set(a) != set(CAMPOS_ACEPTACION):
-            raise DatoInvalidoError(
-                f"{donde}[{k}]", valor=a,
-                motivo="es un objeto con " + ", ".join(CAMPOS_ACEPTACION)
-                       + ": quien acepta el riesgo residual, en que calidad, "
-                         "en que documento consta y cuando")
-        normal = {c: _texto(f"{CAMPO_ACEPTADO_POR}[{k}].{c}", a[c])
-                  for c in CAMPOS_ACEPTACION}
-        if normal[CAMPO_ROL] not in ROLES_DE_ACEPTACION:
-            raise DatoInvalidoError(
-                f"{donde}[{k}].{CAMPO_ROL}", valor=a[CAMPO_ROL],
-                motivo="es " + ", ".join(ROLES_DE_ACEPTACION[:-1])
-                       + f" o {ROLES_DE_ACEPTACION[-1]}")
-        try:
-            date.fromisoformat(normal["fecha"])
-        except ValueError:
-            raise DatoInvalidoError(
-                f"{donde}[{k}].fecha", valor=a["fecha"],
-                motivo="es una fecha ISO (AAAA-MM-DD) del documento en que "
-                       "consta la aceptacion") from None
-        normales.append(normal)
-    return tuple(normales)
+    return validar_aceptaciones(bruto, campo=CLAVE_LICUEFACCION_EMS)
 
 
 def es_desempeno(declarada: Optional[dict]) -> bool:
@@ -350,16 +316,13 @@ def desempeno_aceptado(declarada: Optional[dict]) -> bool:
     documento en que consta. La del autor sola es su propuesta, no una
     aceptacion: queda como condicion del cierre.
     """
-    return es_desempeno(declarada) and any(
-        a[CAMPO_ROL] in ROLES_QUE_ACEPTAN
-        for a in declarada.get(CAMPO_ACEPTADO_POR) or ())
+    return es_desempeno(declarada) and hay_aceptacion(
+        declarada.get(CAMPO_ACEPTADO_POR))
 
 
 def texto_de_las_aceptaciones(declarada: dict) -> str:
     """Quien acepta el riesgo, con su rol, su documento y su fecha."""
-    return "; ".join(
-        f"{a['quien']} ({a[CAMPO_ROL]}; {a['documento']}, {a['fecha']})"
-        for a in declarada.get(CAMPO_ACEPTADO_POR) or ())
+    return texto_de_aceptaciones(declarada.get(CAMPO_ACEPTADO_POR))
 
 
 def _estado_de_la_aceptacion(declarada: dict) -> str:

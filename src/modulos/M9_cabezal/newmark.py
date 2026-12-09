@@ -18,11 +18,13 @@ LAS REGLAS, iguales para cualquier proyecto:
     del analisis: una fecha posterior a la del analisis no entra;
   * por encima de 2 in (el alcance del 0.5·k_h0 de 11.6.5.2.2) hace falta
     ademas la revision de las consecuencias del movimiento;
-  * lo acepta alguien distinto del autor (el asesor o la entidad); sin esa
-    aceptacion, un FS menor que 1/phi sigue en NO CUMPLE;
-  * con la aceptacion, un FS menor que 1/phi y un desplazamiento dentro del
-    admisible es un RIESGO ACEPTADO, nunca un cumplimiento; un desplazamiento
-    mayor que el admisible es NO CUMPLE, tambien si el FS alcanza 1/phi.
+  * un desplazamiento mayor que el admisible es NO CUMPLE, tambien si el FS
+    alcanza 1/phi;
+  * con un FS menor que 1/phi y el desplazamiento dentro del admisible, el
+    diseño es POR DESPLAZAMIENTO y lo tiene que aceptar alguien distinto del
+    autor (el asesor o la entidad): sin esa firma es una CONDICION DEL CIERRE,
+    una para todo el proyecto (2026-12-09, misma regla que la licuacion por
+    desempeño); con ella, un RIESGO ACEPTADO. Nunca un cumplimiento.
 """
 
 from __future__ import annotations
@@ -38,6 +40,12 @@ from src.constantes_normativas import (
 )
 from src.dominios import MILIMETROS_POR_METRO
 from src.modelos import DatoInvalidoError
+from src.modelos.aceptacion import (
+    CAMPO_ACEPTADO_POR,
+    hay_aceptacion,
+    texto_de_aceptaciones,
+    validar_aceptaciones,
+)
 from src.tolerancias import TOL_FS_DECLARADO
 
 CAMPO_DESEMPENO_SISMICO = "desempeno_sismico"
@@ -51,17 +59,12 @@ CAMPO_SUSTENTO = "sustento"
 CAMPO_K_MAX = "k_max"
 CAMPO_PGV = "PGV_m_s"
 CAMPO_CONSECUENCIAS = "revision_consecuencias"
-CAMPO_ACEPTACION = "aceptado_por"
+CAMPO_ACEPTACION = CAMPO_ACEPTADO_POR    # la lista de `modelos.aceptacion`
 CAMPOS_NUMERICOS = (CAMPO_D_ADM, CAMPO_K_MAX, CAMPO_PGV)
 CAMPOS_OBLIGATORIOS = (CAMPO_D_ADM, CAMPO_FECHA_ADM, CAMPO_SUSTENTO,
                        CAMPO_K_MAX, CAMPO_PGV)
 CAMPOS_DE_DESEMPENO = CAMPOS_OBLIGATORIOS + (CAMPO_CONSECUENCIAS,
                                              CAMPO_ACEPTACION)
-# Quien acepta, con la misma regla que la licuacion por desempeño: la
-# firma del propio autor se imprime y no basta.
-CAMPOS_DE_ACEPTACION = ("quien", "rol", "documento", "fecha")
-ROLES = ("autor", "asesor", "entidad")
-ROLES_QUE_ACEPTAN = ("asesor", "entidad")
 
 # 2 in: hasta ahi llega el «1.0 to 2.0 in.» con que 11.6.5.2.2 da
 # k_h = 0.5·k_h0 sin mas analisis.
@@ -71,9 +74,12 @@ CODIGO_NEWMARK = {"E4": "E4N", "E5": "E5N"}
 CODIGO_LICUADA = {"E4": "E4L", "E5": "E5L"}
 
 # Lo que el servicio añade al dato de cada cabezal (no es una clave que el
-# proyecto declare): si la licuacion del punto es un riesgo aceptado por
-# desempeño (`ML.riesgo_aceptado_de_licuefaccion`).
+# proyecto declare): si la licuacion del punto se trata por desempeño, y si
+# ese riesgo esta aceptado (`ML.riesgo_aceptado_de_licuefaccion`) o es todavia
+# la condicion del cierre de la licuacion.
 CAMPO_LICUACION_ACEPTADA = "licuacion_aceptada"
+LICUACION_ACEPTADA = "aceptada"
+LICUACION_SIN_FIRMA = "sin_firma"
 
 
 def _fecha(campo: str, valor: Any, id_punto: Optional[str]) -> date:
@@ -136,38 +142,11 @@ def validar_desempeno_sismico(valor: Any, *, campo: str,
             motivo=f"con un admisible de {limpio[CAMPO_D_ADM]:g} m (mas de 2 "
                    "in) falta la revision de las consecuencias del movimiento "
                    "sobre lo que el cabezal sostiene (AASHTO 11.6.5.2.2)")
-    limpio[CAMPO_ACEPTACION] = _aceptaciones(valor.get(CAMPO_ACEPTACION),
-                                             campo, id_punto)
+    firmas = valor.get(CAMPO_ACEPTACION)
+    limpio[CAMPO_ACEPTACION] = (
+        () if firmas is None else
+        validar_aceptaciones(firmas, campo=campo, id_punto=id_punto))
     return limpio
-
-
-def _aceptaciones(bruto: Any, campo: str,
-                  id_punto: Optional[str]) -> Tuple[dict, ...]:
-    """La lista `aceptado_por`, validada; vacia si no viene."""
-    donde = f"{campo}.{CAMPO_ACEPTACION}"
-    if bruto is None:
-        return ()
-    if not isinstance(bruto, (list, tuple)) or not bruto:
-        raise DatoInvalidoError(
-            donde, valor=bruto, id_punto=id_punto,
-            motivo="es una lista con una aceptacion por firmante, cada una "
-                   "con " + ", ".join(CAMPOS_DE_ACEPTACION))
-    salida = []
-    for a in bruto:
-        if not isinstance(a, dict) or set(a) != set(CAMPOS_DE_ACEPTACION):
-            raise DatoInvalidoError(
-                donde, valor=a, id_punto=id_punto,
-                motivo="cada aceptacion lleva "
-                       + ", ".join(CAMPOS_DE_ACEPTACION))
-        limpia = {c: _texto(f"{donde}.{c}", a[c], id_punto)
-                  for c in CAMPOS_DE_ACEPTACION}
-        _fecha(f"{donde}.fecha", limpia["fecha"], id_punto)
-        if limpia["rol"] not in ROLES:
-            raise DatoInvalidoError(f"{donde}.rol", valor=a["rol"],
-                                    id_punto=id_punto,
-                                    motivo="es uno de " + ", ".join(ROLES))
-        salida.append(limpia)
-    return tuple(salida)
 
 
 def exigir_admisible_previo(desempeno: dict, fecha_del_analisis: str, *,
@@ -188,15 +167,12 @@ def exigir_admisible_previo(desempeno: dict, fecha_del_analisis: str, *,
 
 def aceptado(desempeno: Optional[dict]) -> bool:
     """True si lo acepta alguien distinto del autor (asesor o entidad)."""
-    return any(a["rol"] in ROLES_QUE_ACEPTAN
-               for a in (desempeno or {}).get(CAMPO_ACEPTACION, ()))
+    return hay_aceptacion((desempeno or {}).get(CAMPO_ACEPTACION))
 
 
 def texto_de_la_aceptacion(desempeno: dict) -> str:
     """Quien acepta el admisible, o que nadie lo acepta todavia."""
-    firmas = "; ".join(f"{a['quien']} ({a['rol']}; {a['documento']}, "
-                       f"{a['fecha']})"
-                       for a in desempeno[CAMPO_ACEPTACION])
+    firmas = texto_de_aceptaciones(desempeno[CAMPO_ACEPTACION])
     if aceptado(desempeno):
         return "aceptado por " + firmas
     if firmas:

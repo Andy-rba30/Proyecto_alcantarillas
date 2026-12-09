@@ -10,10 +10,12 @@ Lo que estas pruebas fijan:
     revision de consecuencias si pasa de 2 in, y con la firma de alguien
     distinto del autor;
   * el estatico NUNCA se acoge;
-  * un FS sismico menor que 1/phi: riesgo aceptado solo con el admisible
-    aceptado y el desplazamiento dentro; si no, NO CUMPLE; y un
-    desplazamiento mayor que el admisible es NO CUMPLE aunque el FS alcance;
-  * el suelo licuado: NO CUMPLE salvo que la licuacion este aceptada;
+  * un FS sismico menor que 1/phi con el desplazamiento dentro del admisible:
+    riesgo aceptado con la firma, y sin ella UNA condicion del cierre para
+    todo el proyecto; un desplazamiento mayor es NO CUMPLE aunque el FS
+    alcance;
+  * el suelo licuado: NO CUMPLE salvo que la licuacion se trate por
+    desempeño;
   * el titular cuenta los riesgos aceptados, nunca como cumplimiento.
 """
 
@@ -174,7 +176,7 @@ def entorno():
 
 
 def _filas(entorno, condicion=CondicionAnalisis.SISMICO, k_h=0.25,
-           aceptada=False, par=None, **desempeno):
+           aceptada=None, par=None, **desempeno):
     declarada = M9.validar_estabilidad_global_declarada(_declarada(
         desempeno_sismico=dict(DESEMPENO, **desempeno),
         entrada={"E4": dict(PAR, **(par or {}))}))["entrada"]
@@ -206,10 +208,14 @@ def test_dentro_del_admisible_y_aceptado_es_riesgo_y_no_cumplimiento(entorno):
 
 @pytest.mark.parametrize("cambio", [
     dict(aceptado_por=None), dict(aceptado_por=[dict(FIRMA, rol="autor")])])
-def test_sin_la_firma_de_otro_sigue_en_no_cumple(entorno, cambio):
+def test_sin_la_firma_de_otro_es_condicion_y_no_riesgo(entorno, cambio):
     f = _filas(entorno, **cambio)
-    assert f["E4N-LRFD.sis.e"].estado is NO_CUMPLE
-    assert f["E4-LRFD.sis.e"].estado is NO_CUMPLE
+    for codigo in ("E4N-LRFD.sis.e", "E4-LRFD.sis.e"):
+        assert f[codigo].estado is INDICADOR
+        texto = f[codigo].paso.veredicto.explicacion
+        assert "condicion del cierre" in texto.lower()
+        assert "riesgo aceptado" not in texto.lower()
+        assert "no un cumplimiento" in texto or "no es un cumpl" in texto
 
 
 def test_fuera_del_admisible_no_cumple_ni_con_el_fs(entorno):
@@ -234,9 +240,12 @@ def test_el_estatico_nunca_se_acoge(entorno):
 def test_el_suelo_licuado(entorno):
     f = _filas(entorno, par=dict(post_licuacion=0.3))
     assert f["E4L-LRFD.sis.e"].estado is NO_CUMPLE
-    f = _filas(entorno, aceptada=True, par=dict(post_licuacion=0.3))
-    assert f["E4L-LRFD.sis.e"].estado is INDICADOR
-    assert "fluye" in f["E4L-LRFD.sis.e"].paso.veredicto.explicacion
+    for aceptada, dice in ((M9.LICUACION_ACEPTADA, "RIESGO ACEPTADO"),
+                           (M9.LICUACION_SIN_FIRMA, "CONDICION DEL CIERRE")):
+        f = _filas(entorno, aceptada=aceptada, par=dict(post_licuacion=0.3))
+        assert f["E4L-LRFD.sis.e"].estado is INDICADOR
+        texto = f["E4L-LRFD.sis.e"].paso.veredicto.explicacion
+        assert "fluye" in texto and dice in texto
     f = _filas(entorno, par=dict(post_licuacion=1.2))
     assert f["E4L-LRFD.sis.e"].estado is CUMPLE
 
@@ -256,3 +265,23 @@ def test_el_titular_los_cuenta_como_riesgos(informe):
     cond = [c for c in p.condiciones_del_cierre()
             if c.clase == servicio.CONDICION_GLOBAL_LICUADA]
     assert len(cond) == 1 and "salida" in cond[0].que
+
+
+@pytest.mark.parametrize("firmas", [(), (dict(FIRMA, rol="autor"),)])
+def test_sin_firma_el_titular_lo_cuenta_una_vez_como_condicion(
+        informe, monkeypatch, firmas):
+    """Una condicion para todo el proyecto, y ningun riesgo aceptado."""
+    clase = servicio.CONDICION_DESPLAZAMIENTO_SIN_ACEPTACION
+    assert clase not in [c.clase for c in informe.condiciones_del_cierre()]
+    for p in informe.puntos:
+        for e in p.cabezal.estabilidad if p.cabezal else ():
+            d = (e.global_declarada or {}).get("desempeno_sismico")
+            if d is not None:
+                monkeypatch.setitem(d, "aceptado_por", firmas)
+    cond = [c for c in informe.condiciones_del_cierre() if c.clase == clase]
+    assert len(cond) == 1 and cond[0].punto is None
+    assert "1 obra: A-14" in cond[0].que and "aceptado_por" in cond[0].dato
+    assert "sin aceptar" in servicio.ROTULOS_DE_CONDICION[clase]
+    p = next(q for q in informe.puntos if q.punto.id == "A-14")
+    assert [r.clase for r in p.riesgos_de_la_global()] == [
+        servicio.RIESGO_GLOBAL_LICUADA]
