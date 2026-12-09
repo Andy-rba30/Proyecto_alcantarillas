@@ -9029,28 +9029,16 @@ la línea base se regeneró y su diff es la frase de la remisión en la resumida
   como aviso (la poza lo dice con «barriles»). (2) **Froude ≥ 3**: la Tabla 1.1 limita la
   poza a Fr < 3; por encima, los disipadores de los Caps. 7 a 9, fuera de alcance (D). (3)
   La hoya que no llega a 2·D50 ni con la piedra de 0.1·ye no se extrapola. (4) Vallow es la
-  de la Tabla N° 11 (criterio de estabilidad); la fuente admite la normal del cauce si es
-  mayor, que el programa no tiene: lado conservador, declarado en el umbral del paso 6.6p.
+  de la Tabla N° 11, no la mayor de ella y de la normal del cauce: lado seguro (umbral 6.6p).
   (5) **IP fuera de 5–16** en la hoya cohesiva (Ec. 5.2 y 5.3): la fuente limita sus
   ecuaciones y no da otra; sigue como aviso.
 - **Qué haría falta:** para (1), una fuente que dé la protección de varios barriles (o un
   modelo físico); para (2), los disipadores de los Caps. 7–9, que el dueño dejó fuera.
-- **Enmendado (enrocado-hec14, 2026-12-08):** «el apron se alarga hasta Vc = Vallow» **valía
-  también con el receptor alto, y eso queda fuera del dominio de la fuente**. El ejemplo del
-  marco SI alarga la poza solo con TW/yo = 0.70 (cita `HEC14.10.1#EXTENDER`); con TW = 1.28 m
-  (TW/yo = 1.05) no la alarga y lleva la protección a 41.0 m por la Figura 10.3 (cita
-  `HEC14.10.1#MAS_ALLA_DE_LA_POZA`), porque el núcleo rápido atraviesa la poza (cita
-  `HEC14.10.1.1#TW_ALTO`) y su salida no va en el crítico que el paso 4 supone. Desde aquí:
-  el alargamiento es solo con TW/yo ≤ 0.75; con el receptor alto la longitud la da la Figura
-  10.3 (paso 6.6q) y la regla toma L = máx(L adoptada, LB, L de la Figura 10.3); con el canal
-  de salida declarado la poza no se abre más que su solera (cita `HEC14.10.1.5#PASO_3`) y,
-  si así no baja, se avisa (revestir el tramo o un disipador). En E-10 la poza alargada a
-  73.3 m vuelve a 22.0 m con protección hasta 24.0 m. El punto (4) queda **justificado**, no
-  abierto: el mayor es el techo del permiso y la de estabilidad nunca lo pasa; coinciden
-  siempre que el cauce sea de tierra y estable (`M6.LECTURA_VALLOW_POZA`). Nuevo abierto
-  (6): un marco fuera de la relación ancho/alto de los ensayos (2 a 4, núm. 10.1.1) se
-  declara en el alcance y no se bloquea; el propio ejemplo SI (2440 × 1830 mm, 1.33) está
-  fuera de ese rango.
+- **Enmendado (enrocado-hec14, 2026-12-08):** el alargamiento hasta Vc = Vallow es solo con
+  TW/yo ≤ 0.75 (citas `HEC14.10.1#EXTENDER` y `HEC14.10.1.1#TW_ALTO`); con el receptor alto
+  la longitud la da la Figura 10.3 (paso 6.6q), y con canal de salida la poza no pasa su
+  solera. (4) queda justificado (`M6.LECTURA_VALLOW_POZA`). Nuevo (6): marco fuera de B/H 2–4
+  de los ensayos, en el alcance.
 - **Dónde vive:** `src/modulos/M6_proteccion.py::poza_de_enrocado_hec14`
 
 ## VE5-M6-02 · La Figura 10.3 de HEC-14 está digitalizada: el TW sobre 1.0·D y el paso 5 de la poza (VE-5, lote m6)
