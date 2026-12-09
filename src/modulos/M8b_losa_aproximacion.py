@@ -1009,7 +1009,9 @@ def _cortante_de_la_losa(armado, lectura: str,
         que=("Losa de aproximacion: cortante de la losa calculada por "
              "momento con las franjas de 4.6.2.3"),
         formula=("5.12.2.1: losa calculada por momento con 4.6.2.3 => "
-                 "satisfactoria a cortante; A2 (5.7): V_u <= phi V_n"),
+                 "satisfactoria a cortante" if permiso else
+                 "sin el permiso de 5.12.2.1: V_u <= phi V_n (5.7) en la "
+                 "franja interior y en cada viga de borde"),
         formula_cita_id="AASHTO_LRFD_9.5.12.2.1#CORTANTE",
         citas_textuales=("AASHTO_LRFD_9.5.12.2.1#VIGAS_DE_BORDE",
                          "AASHTO_LRFD_9.5.7.3.2#CARA"),
