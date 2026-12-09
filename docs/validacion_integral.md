@@ -141,9 +141,9 @@ Cada fila es una corrida: la base sin esa entrada. **DETIENE** = aparece un bloq
 | Q_evento_extremo_m3s (C-01) | --datos-externos | DETIENE | C-01: entrada del proyecto que falta — Q_evento_extremo_m3s · no dimensiona C-01 |
 | Q_m3s (C-01) | --datos-externos | DETIENE | C-01: entrada del proyecto que falta — Q_m3s · no dimensiona C-01 |
 | S_cauce (C-01) | --datos-externos | DETIENE | C-01: entrada del proyecto que falta — S_cauce · no dimensiona C-01 |
-| S_conducto (C-01) | --datos-externos | CAMBIA VEREDICTOS | 1 veredictos · 17 avisos nuevos |
+| S_conducto (C-01) | --datos-externos | CAMBIA VEREDICTOS | 1 veredictos · 18 avisos nuevos |
 | TW_evento_extremo_m (C-01) | --datos-externos | DETIENE | C-01: entrada del proyecto que falta — TW_evento_extremo_m · no dimensiona C-01 |
-| TW_m (C-01) | --datos-externos | SOLO AVISA | 5 avisos nuevos |
+| TW_m (C-01) | --datos-externos | SOLO AVISA | 6 avisos nuevos |
 | desnivel_perfil_canal_m (C-01) | --datos-externos | DETIENE | C-01: entrada del proyecto que falta — desnivel_perfil_canal_m · no dimensiona C-01 |
 | profundidad_socavacion_estimada_m (C-01) | --datos-externos | CAMBIA VEREDICTOS | 4 veredictos · 16 avisos nuevos |
 | seccion_receptor_medida (C-01) | --datos-externos | SOLO AVISA | 1 avisos nuevos |

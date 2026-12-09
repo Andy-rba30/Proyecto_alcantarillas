@@ -173,6 +173,13 @@ DES = (FECHA_DES, POR_DES)
 FECHA_E4E5 = "2026-12-09"
 POR_E4E5 = "e4e5-desempeno · lectura directa de la pagina por la sesion"
 E4E5 = (FECHA_E4E5, POR_E4E5)
+# --- auditoria Fable del 09/12/2026 --- Mismo regimen que DES: la propia
+# sesion abrio cada pagina por su capa de texto (E.050, pags. 13 y 53; AASHTO
+# LRFD 9a ed., pags. PDF 65 y 1481) y el literal se comprueba con
+# `extraccion.pdf.aparece_en_pagina`.
+FECHA_AUD3 = "2026-12-09"
+POR_AUD3 = "auditoria-fable-3 · lectura directa de la pagina por la sesion"
+AUD3 = (FECHA_AUD3, POR_AUD3)
 
 _TODAS = []
 
@@ -3527,6 +3534,33 @@ AASHTO_C3_4_1 = _cita(
           "issue is not resolved». Quien lo determina es el PROYECTO "
           "(«project-specific basis», Art. 3.4.1, pag. impresa 3-19), no «el "
           "propietario»."),
+)
+
+AASHTO_C3_4_1_EVENTOS_SEPARADOS = _cita(
+    id="AASHTO_LRFD_9.C3.4.1#EVENTOS_SEPARADOS",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C3.4.1",
+    titulo_numeral="3.4.1-Load Factors and Load Combinations",
+    pagina_impresa="3-11",
+    pagina_pdf=65,
+    pagina_pdf_titulo=63,
+    texto_literal=Verbatim(
+        texto=("The joint probability of these events is extremely low, "
+               "and, therefore, the events are specified to be applied "
+               "separately."),
+        pagina_pdf=65),
+    caracter=Caracter.RECOMENDACION,
+    sesion=AUD3,
+    nota=("Comentario de los dos estados de Evento Extremo (abre en la pag. "
+          "impresa 3-10: «The following applies to both Extreme Event I and "
+          "II»). El I es el sismo; el II incluye la crecida de verificacion "
+          "(«check flood»). Es lo que sostiene que V7-L, que es del sismo, "
+          "no se combine con el nivel de la crecida de V7. MATIZ: la carga "
+          "de agua (WA) SI entra en el Evento Extremo I con factor 1.0, y "
+          "V7-L la lleva (la subpresion bajo el freatico medido); lo que no "
+          "se suma es una SEGUNDA accion extrema. La crecida de diseño de la "
+          "alcantarilla no es literalmente la «check flood» de la fuente: la "
+          "lectura es por analogia."),
 )
 
 
@@ -7283,6 +7317,56 @@ E050_ART_38_1 = _cita(
           "Idriss. ESTE PROGRAMA NO EVALUA LA LICUACION: la cita existe para "
           "que la linea «no esta entre los grupos declarados deficientes» "
           "de un suelo SM, SP o ML no se lea como «apto» (H9)."),
+)
+
+# --- auditoria Fable del 09/12/2026 (M-6) --- Lo que la E.050 dice del suelo
+# que licua y de los muros, y que la memoria callaba. Las dos se imprimen en
+# la fila 0B.1 con la lectura que el proyecto les da (`ML.NOTA_E050`).
+E050_38_6_1 = _cita(
+    id="E050.38.6.1",
+    fuente_id="E050",
+    numeral="Art. 38, 38.6.1",
+    titulo_numeral="Cimentaciones en áreas de suelos licuables.",
+    pagina_impresa="53",
+    pagina_pdf=53,
+    texto_literal=Verbatim(
+        texto=("no está permitido cimentar directamente sobre suelos "
+               "licuables."),
+        pagina_pdf=53),
+    caracter=Caracter.EXIGENCIA,
+    sesion=AUD3,
+    nota=("El numeral abre: las cimentaciones construidas sobre suelos que "
+          "se licuan (PL>10%) «están sometidas a grandes asentamientos, "
+          "desplazamiento lateral y falla de la cimentación y de la "
+          "estructura. Por lo tanto,» y sigue el literal. El 38.6.2 manda "
+          "apoyar sobre suelo no licuable o de potencial bajo, y el 38.6.4 "
+          "deja al PR proponer la cimentacion o la mejora del terreno. El "
+          "programa NO comprueba este numeral: lo imprime en la fila 0B.1 "
+          "con la lectura declarada del proyecto (E.050 Art. 1: cimentacion "
+          "de edificaciones «y otras obras indicadas en esta Norma»)."),
+)
+
+E050_6_2_1_G = _cita(
+    id="E050.6.2.1g",
+    fuente_id="E050",
+    numeral="Art. 6, 6.2.1 g)",
+    titulo_numeral="Casos donde existe obligatoriedad de un EMS",
+    pagina_impresa="13",
+    pagina_pdf=13,
+    pagina_pdf_titulo=12,
+    texto_literal=Verbatim(
+        texto=("Muros de contención con alturas mayores a 2.00 m y cercos "
+               "perimétricos ubicados en terrenos que no tengan EMS."),
+        pagina_pdf=13),
+    caracter=Caracter.EXIGENCIA,
+    sesion=AUD3,
+    nota=("La lista de casos con EMS obligatorio abre en la pag. 12 "
+          "(«6.2.1 Los casos donde existe obligatoriedad de un EMS son los "
+          "siguientes»). Es una de las «otras obras indicadas en esta "
+          "Norma» del Art. 1, y por eso la lectura de que la E.050 solo "
+          "alcanza a las edificaciones no es entera: un cabezal de mas de "
+          "2.00 m es un muro de contencion. Lo que la fila 0B.1 dice de "
+          "esto es lo que el proyecto declara, no un cumplimiento."),
 )
 
 EG2013_508_02_A = _cita(
@@ -14009,6 +14093,30 @@ AASHTO_C11_5_6_SOBRECARGA = _cita(
           "factor de WA «is always 1.0»."),
 )
 
+AASHTO_C11_5_6_FREATICO = _cita(
+    id="AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C11.5.6",
+    titulo_numeral="Load Combinations and Load Factors",
+    pagina_impresa="11-12",
+    pagina_pdf=1481,
+    pagina_pdf_titulo=1480,
+    texto_literal=Verbatim(
+        texto=("Instead, it is more appropriate to use the time-averaged "
+               "mean groundwater elevation or a reasonable engineering "
+               "estimate of this elevation."),
+        pagina_pdf=1481),
+    caracter=Caracter.RECOMENDACION,
+    sesion=AUD3,
+    nota=("El numeral lo dice del empuje sismico de un muro: «the peak "
+          "seismic lateral pressures acting on the wall should not be based "
+          "on the maximum ground water elevation due to the low probability "
+          "that the design peak seismic acceleration would be combined with "
+          "the maximum ground water level». V7-L lo aplica por analogia a la "
+          "flotacion del conducto con el suelo lateral licuado: el freatico "
+          "medido, no el de la crecida."),
+)
+
 AASHTO_C11_5_6_FIGURAS = _cita(
     id="AASHTO_LRFD_9.C11.5.6#FIGURAS",
     fuente_id="AASHTO_LRFD_9",
@@ -18322,6 +18430,27 @@ EG2013_502_10 = _cita(
           "descuenta."),
 )
 
+# --- auditoria Fable 07/12 (NMM-12) ---
+EG2013_502_10_AREAS = _cita(
+    id="EG2013.502.10#AREAS_PROMEDIOS",
+    fuente_id="EG2013",
+    numeral="502.10",
+    titulo_numeral="Medición",
+    pagina_impresa="901",
+    pagina_pdf=909,
+    texto_literal=Verbatim(
+        texto=("Los volúmenes serán determinados por el método de áreas "
+               "promedios de secciones transversales del proyecto "
+               "localizado, en su posición final, verificadas y aprobadas "
+               "por el Supervisor antes y después de ser ejecutados los "
+               "trabajos."),
+        pagina_pdf=909),
+    caracter=Caracter.EXIGENCIA,
+    sesion=AUD3,
+    nota=("Es la regla del trapecio a lo largo del eje del conducto con que "
+          "el paso 11.9 integra las areas de las secciones."),
+)
+
 EG2013_502_10_LINEAS = _cita(
     id="EG2013.502.10#LINEAS",
     fuente_id="EG2013",
@@ -21655,9 +21784,147 @@ AASHTO_5_12_2_1_CORTANTE = _cita(
           "Superstructures), no su comentario. La losa de aproximacion es "
           "una losa maciza "
           "vaciada en sitio, armada en la direccion del trafico y calculada "
-          "por momento con las franjas de 4.6.2.3: el permiso la alcanza. "
-          "Tomarlo es la eleccion 'cortante_losa_aproximacion' [A]; con "
-          "«verificar_5_7» el cortante de 5.7 decide."),
+          "por momento con las franjas de 4.6.2.3, pero no es un puente losa "
+          "(«Slab Superstructures»; Tabla 4.6.2.3-1): el permiso le llega "
+          "por analogia [N->]. Y el mismo articulo lo acompaña de las vigas "
+          "de borde de 9.7.1.4 (cita #VIGAS_DE_BORDE). Tomarlo es la eleccion "
+          "'cortante_losa_aproximacion' [A]; con «verificar_5_7» el cortante "
+          "de 5.7 decide."),
+)
+
+# --- auditoria Fable 09/12 (M-10) --- el cortante de la losa de aproximacion
+# sin el permiso: las vigas de borde y sus estribos.
+AASHTO_5_12_2_1_VIGAS_DE_BORDE = _cita(
+    id="AASHTO_LRFD_9.5.12.2.1#VIGAS_DE_BORDE",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="5.12.2.1",
+    titulo_numeral="5.12.2.1—Cast-in-Place Solid Slab Superstructures",
+    pagina_impresa="5-205",
+    pagina_pdf=564,
+    texto_literal=Verbatim(
+        texto=("Edge beams shall be provided as specified in Article "
+               "9.7.1.4."),
+        pagina_pdf=564),
+    caracter=Caracter.EXIGENCIA,
+    sesion=AUD3,
+    nota=("La frase que sigue al permiso del cortante, en el mismo parrafo: "
+          "quien toma el permiso tiene que dar las vigas de borde."),
+)
+
+AASHTO_9_7_1_4_BORDE = _cita(
+    id="AASHTO_LRFD_9.9.7.1.4#BORDE",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="9.7.1.4",
+    titulo_numeral="9.7.1.4—Edge Support",
+    pagina_impresa="9-8",
+    pagina_pdf=1247,
+    texto_literal=Verbatim(
+        texto=("Unless otherwise specified, at lines of discontinuity, the "
+               "edge of the deck shall either be strengthened or be "
+               "supported by a beam or other line component."),
+        pagina_pdf=1247),
+    caracter=Caracter.EXIGENCIA,
+    sesion=AUD3,
+    nota=("El articulo exime el borde cuando la direccion principal es la "
+          "transversal o hay una barrera continua compuesta con la losa; la "
+          "losa de aproximacion se arma en la direccion del trafico y no "
+          "lleva barrera: sus dos bordes se refuerzan."),
+)
+
+AASHTO_9_7_1_4_ANCHO = _cita(
+    id="AASHTO_LRFD_9.9.7.1.4#ANCHO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="9.7.1.4",
+    titulo_numeral="9.7.1.4—Edge Support",
+    pagina_impresa="9-8",
+    pagina_pdf=1247,
+    texto_literal=Verbatim(
+        texto=("The edge beams may be designed as beams whose width may be "
+               "taken as the effective width of the deck specified in "
+               "Article 4.6.2.1.4."),
+        pagina_pdf=1247),
+    caracter=Caracter.PERMISO,
+    sesion=AUD3,
+    nota=("Al diseñarla como viga rige la regla de las vigas de 5.7.2.3 "
+          "(estribos con V_u > 0.5·φ·V_c), de la que las losas estan "
+          "exceptuadas."),
+)
+
+AASHTO_5_7_2_5_MINIMO = _cita(
+    id="AASHTO_LRFD_9.5.7.2.5#MINIMO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="5.7.2.5",
+    titulo_numeral="5.7.2.5—Minimum Transverse Reinforcement",
+    pagina_impresa="5-62",
+    pagina_pdf=421,
+    texto_literal=Verbatim(
+        texto=("Where transverse reinforcement is required as specified in "
+               "either Article 5.7.2.3 or Article 5.12.5.3.8c, and "
+               "nonprestressed reinforcement is used to satisfy that "
+               "requirement, the area of steel shall satisfy:"),
+        pagina_pdf=421),
+    caracter=Caracter.EXIGENCIA,
+    metodo=AMBOS,
+    sesion=AUD3,
+    nota=("Ec. 5.7.2.5-1, leida por imagen: A_v >= 0.0316·λ·√f'c·b_v·s / f_y "
+          "(in2, ksi, in); en SI, A_v/(b_v·s) >= 0.0830·√f'c/f_y con f'c y "
+          "f_y en MPa."),
+)
+
+AASHTO_5_7_2_6_ESPACIAMIENTO = _cita(
+    id="AASHTO_LRFD_9.5.7.2.6#ESPACIAMIENTO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="5.7.2.6",
+    titulo_numeral="5.7.2.6—Maximum Spacing of Transverse Reinforcement",
+    pagina_impresa="5-63",
+    pagina_pdf=422,
+    texto_literal=Verbatim(
+        texto=("The spacing of the transverse reinforcement shall not exceed "
+               "the maximum permitted spacing, smax, determined as:"),
+        pagina_pdf=422),
+    caracter=Caracter.EXIGENCIA,
+    metodo=AMBOS,
+    sesion=AUD3,
+    nota=("Ecs. 5.7.2.6-1 y -2, leidas por imagen: s_max = 0.8·d_v <= 24.0 in "
+          "si v_u < 0.125·f'c; s_max = 0.4·d_v <= 12.0 in si no."),
+)
+
+AASHTO_C5_7_3_3_VS = _cita(
+    id="AASHTO_LRFD_9.C5.7.3.3#VS",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C5.7.3.3",
+    titulo_numeral="5.7.3.3—Nominal Shear Resistance",
+    pagina_impresa="5-67",
+    pagina_pdf=426,
+    texto_literal=Verbatim(
+        texto="Where α = 90 degrees, Eq. 5.7.3.3-4 reduces to:",
+        pagina_pdf=426),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=AUD3,
+    nota=("Ec. C5.7.3.3-1, leida por imagen: V_s = A_v·f_y·d_v·cot θ·λ_duct / "
+          "s. Sin ductos λ_duct = 1; con el simplificado de 5.7.3.4.1, θ = 45 "
+          "grados."),
+)
+
+AASHTO_5_7_3_2_CARA = _cita(
+    id="AASHTO_LRFD_9.5.7.3.2#CARA",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="5.7.3.2",
+    titulo_numeral="5.7.3.2—Sections near Supports",
+    pagina_impresa="5-66 a 5-67",
+    pagina_pdf=426,
+    pagina_pdf_titulo=425,
+    texto_literal=Verbatim(
+        texto=("face of a support, the shear load and shear resistance "
+               "shall be calculated at the face of the support."),
+        pagina_pdf=426),
+    caracter=Caracter.EXIGENCIA,
+    sesion=AUD3,
+    nota=("La frase abre en la pag. 5-66: «In those cases where the "
+          "sectional design model is used and a concentrated load exists "
+          "within dv from the». La rueda puede estar junto al apoyo, de "
+          "modo que el cortante se toma en la cara y no a d_v de ella."),
 )
 
 AASHTO_5_12_7_3_SOMERO = _cita(

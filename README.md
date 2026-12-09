@@ -302,6 +302,8 @@ la imprimen la memoria, la CLI y el JSON, `modelos.ALCANCE_DECLARADO`):
   declarada, la fila 0B.1 sale como riesgo aceptado por desempeño, ni cumplimiento ni
   condición del cierre; el programa solo verifica la flotación del conducto con la
   sobrepresión de poros del suelo lateral (fila V7-L) (ficha LIC-01).
+- El armado del cabezal no cubre el vano del conducto, la losa de entrega ni su
+  dentellón (ficha AUD3-01).
 
 Además: **no produce planos** (la memoria no remite a láminas); **la hidrología es la del
 método racional** del Manual de Hidrología del MTC (cuencas de menos de 10 km²; fuera de su

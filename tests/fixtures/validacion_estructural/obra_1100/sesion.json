@@ -29,7 +29,7 @@
    "phi_relleno_trasdos": 34.0,
    "peso_especifico_saturado_relleno_kn_m3": 22.0,
    "fc_cabezal_mpa": 35.0,
-   "clase_concreto_losa_entrega": "C",
+   "clase_concreto_losa_entrega": 35.0,
    "espesor_pared_cajon": 0.3,
    "incremento_acero_por_despiece": 0.1,
    "factor_muro_eleccion": "reduccion_por_desplazamiento",

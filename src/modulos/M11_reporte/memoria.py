@@ -18,6 +18,7 @@ from typing import (
 from src.constantes_normativas import HOMONIMIAS
 from src.modelos import (
     ALCANCE_DECLARADO,
+    LIMITES_DECLARADOS,
     ContextoCorrida,
 )
 
@@ -147,7 +148,7 @@ def bloque_alcance(informe: Any) -> str:
                         f"</code> de <code>docs/decisiones_diferidas.md</code>;"
                         f" <code>{_esc(a.simbolo)}</code>).</li>"
                         for a in ALCANCE_DECLARADO)
-              + "</ul></div>")
+              + "</ul></div>" + bloque_limites())
 
     if not diferidos:
         # --- aud2 B-01 --- «sin reservas de alcance» solo con CERO
@@ -182,6 +183,24 @@ def bloque_alcance(informe: Any) -> str:
 
     return (tabla + '<table class="ancha">' + "".join(filas) + "</table>"
             + bloque_riesgos_aceptados(informe))
+
+
+def bloque_limites() -> str:
+    """
+    --- auditoria Fable 09/12 (m-14) --- Los limites declarados del calculo
+    (`modelos.LIMITES_DECLARADOS`): las simplificaciones de lo que SI se
+    calcula. Aparte del alcance (lo que no se hace) y de las condiciones del
+    cierre (lo que falta por un dato).
+    """
+    return (
+        "<h3>Límites declarados</h3>"
+        "<p>Lo que sigue SÍ se calcula, con una simplificación o una lectura "
+        "que conviene tener presente al leer el resultado. No cambia el "
+        "estado del expediente: no falta ningún dato ni queda nada sin "
+        "evaluar (ficha <code>AUD3-02</code> de "
+        "<code>docs/decisiones_diferidas.md</code>).</p><ul>"
+        + "".join(f"<li>{_esc(a.texto)} (<code>{_esc(a.simbolo)}</code>).</li>"
+                  for a in LIMITES_DECLARADOS) + "</ul>")
 
 
 def bloque_riesgos_aceptados(informe: Any) -> str:

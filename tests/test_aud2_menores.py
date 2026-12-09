@@ -100,6 +100,56 @@ def test_m04_ce2_mide_el_borde_libre_sobre_el_nivel_embalsado():
         v_sin.valor_admisible, rel=REL_TRANSPORTE)
 
 
+# --- auditoria Fable 09/12 (m-9) --- el CABLEADO de m-03 y m-04 por el
+# servicio: los dos arreglos se probaban llamando al modulo, y quitar el
+# argumento en `servicio` los dejaba en verde.
+
+def test_m9_el_servicio_lleva_la_cota_del_tw_sec13_al_expediente():
+    """`_datos_de_expediente` es quien arma lo que VC3 recibe: la cota del
+    agua es la de Sec. 1.3 en un cruce de canal, y None en lo demas."""
+    from types import SimpleNamespace as N
+    from src import servicio
+    from src.modelos import Familia
+    nivel = FONDO_ABAJO + 0.50
+    for familia, esperado in ((Familia.C, nivel), (Familia.A, None)):
+        punto = replace(_punto(), familia=familia)
+        ip = servicio.InformePunto(punto=punto)
+        ip.longitud = N(valor=10.0)
+        ip.tw_sec13 = N(cota_TW_msnm=nivel)
+        externos = servicio.DatosExternos({}, {})
+        exp = servicio._datos_de_expediente(ip, externos, 0.01)
+        assert exp.cota_TW_msnm == esperado, familia
+
+
+def test_m9_el_servicio_lleva_el_nivel_embalsado_al_canal_de_entrada(
+        monkeypatch):
+    """`_fase_7_canales` pasa a `disenar_canal` la cota de entrada + HW en el
+    canal de entrada y nada en el de salida."""
+    from types import SimpleNamespace as N
+    from src import servicio
+    recibido = {}
+    monkeypatch.setattr(servicio.MC, "disenar_canal",
+                        lambda **kw: recibido.setdefault(
+                            kw["canal"].extremo, kw) and None)
+    from src.modelos import Familia
+    ip = servicio.InformePunto(punto=replace(_punto(), familia=Familia.A))
+    ip.geometria = N(cota_entrada=N(valor=15.00, rotulo="DECLARADA"),
+                     cota_salida=14.80)
+    ip.resultado = N(resultado_hidraulico=N(HW=1.25))
+    ip.caudal = N(Q_m3s=Q)
+    externos = servicio.DatosExternos(globales={
+        clave: servicio.DatoDeclarado(nombre=clave,
+            valor=_canal(extremo=extremo), origen="test")
+        for clave, extremo in servicio.EXTREMO_DE_LA_CLAVE_CANAL.items()},
+        por_punto={})
+    servicio._fase_7_canales(ip, externos)
+    assert set(recibido) == {"entrada", "salida"}, ip.bloqueos
+    assert recibido["entrada"]["hw_obra_msnm"] == pytest.approx(
+        16.25, rel=REL_TRANSPORTE)
+    assert "HW 1.250" in recibido["entrada"]["origen_hw"]
+    assert recibido["salida"]["hw_obra_msnm"] is None
+
+
 # --- m-05 -----------------------------------------------------------------
 
 def test_m05_el_paso_4_2_imprime_las_constantes_y_la_pendiente(informe):

@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **434** fichas del documento (`93` cerradas, `160` abiertas/parciales, `181` diferidas/declaradas).
+> Tabla derivada automáticamente de las **436** fichas del documento (`93` cerradas, `160` abiertas/parciales, `183` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -498,6 +498,8 @@ registro.
 | AUD2-01 | Asentamientos y portante bajo el conducto: dato del EMS, no se evalúan | diferida / declarada |
 | LIC-01 | La configuración licuada se evalúa fuera de la app: riesgo aceptado por desempeño y V7-L | abierta / parcial |
 | E4E5-01 | Cabezales sobre dos estratos y E4/E5 sísmico por desplazamiento: qué verifica el programa y qué no | abierta / parcial |
+| AUD3-01 | El armado del cabezal no cubre el vano, la losa de entrega ni su dentellón | diferida / declarada |
+| AUD3-02 | Los límites declarados del cálculo, en la memoria | diferida / declarada |
 
 ---
 
@@ -11216,29 +11218,25 @@ sigue diferida.
 
 ## LIC-01 · La configuración licuada se evalúa fuera de la app: riesgo aceptado por desempeño y V7-L
 
-- **Qué se difirió:** la configuración LICUADA que AASHTO LRFD 9a ed., 10.5.4.2 (pág.
-  impresa 10-34, PDF 1323, leída) pide analizar junto a la no licuada: «For sites where
-  liquefaction occurs around bridge foundations, bridges should be analyzed and designed in
-  two configurations as follows:» (cita `AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES`). El
+- **Qué se difirió:** la configuración LICUADA que AASHTO LRFD 9a ed., 10.5.4.2 pide
+  analizar junto a la no licuada (cita `AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES`). El
   programa no calcula el flujo, el corrimiento lateral ni el asentamiento de los extremos
-  con el suelo licuado; las filas sísmicas E1 a E3 de los cabezales usan el suelo sin
-  degradar, que es la configuración no licuada.
-- **Por qué:** la decisión del autor del 08/12/2026 trata la licuación POR DESEMPEÑO
-  (nivel 3, sin colapso; `ESTUDIOS BASE/ESTUDIO DE SUELOS/LICUACION_ALTERNATIVAS/LEEME.md`
-  del proyecto): la configuración licuada la evalúa ese estudio, con métodos (resistencia
-  residual, Newmark, Ishihara y Yoshimine) que el programa no tiene. El dato
-  `licuefaccion_ems` declara el enfoque, el estudio, el riesgo residual y quién lo acepta;
-  con la aceptación la fila 0B.1 sale como **riesgo aceptado por desempeño, evaluado fuera
-  de la app**, ni cumplimiento ni condición del cierre, y el titular lo cuenta aparte. Lo
-  único de esa configuración que el programa sí verifica es la flotación del conducto con
-  la sobrepresión de poros del suelo lateral, Ud = ru·σ'v0·Bc (fila V7-L, fundamento
-  `F0.FLOTACION_LICUADA`), donde la base exterior queda bajo el freático medido; ru es el
-  del suelo lateral declarado (`suelo_lateral_bajo_nf`) o el del natural licuado
-  (`ru_suelo_lateral_licuado` [C] = 1, la lectura del proyecto sobre E.050 38.1 y AASHTO
-  C10.5.4.2).
-- **Abierto:** sin la aceptación declarada la fila 0B.1 es condición del cierre
-  (`licuefaccion_ems.aceptado_por`). La lectura de E.050 38.6 y 6.2.1 g) para los
-  cabezales de más de 2,00 m la decide el asesor del proyecto, no el programa.
+  con el suelo licuado; las filas sísmicas E1 a E3 usan el suelo sin degradar.
+- **Por qué:** el autor la trata POR DESEMPEÑO (08/12/2026; nivel 3, sin colapso) y la
+  evalúa un estudio (`LICUACION_ALTERNATIVAS/LEEME.md`) con métodos que el programa no
+  tiene. `licuefaccion_ems` declara el enfoque, el estudio, el riesgo residual y quién lo
+  acepta; con la aceptación la fila 0B.1 sale como **riesgo aceptado por desempeño,
+  evaluado fuera de la app**, y el titular lo cuenta aparte. El programa sí verifica la
+  flotación del conducto con la sobrepresión de poros (fila V7-L, `F0.FLOTACION_LICUADA`).
+- **Abierto:** sin la aceptación del **asesor** o de la **entidad**
+  (`licuefaccion_ems.aceptado_por`) la fila 0B.1 es condición del cierre, UNA del proyecto
+  si el dato es de `globales`; la del autor sola no la levanta (auditoría Fable del
+  09/12/2026, B-1). La lectura de E.050 38.6.1 y 6.2.1 g) la decide quien acepta el
+  riesgo: la fila 0B.1 imprime las dos citas con la que el proyecto declara (M-6).
+- **V7-L y la crecida:** no se combinan (`AASHTO_LRFD_9.C3.4.1#EVENTOS_SEPARADOS`,
+  `AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO` por analogía). Con la base sobre el freático
+  medido la fila sale «no aplica» (m-6); con un `ru` adoptado sin ensayo, imprime el `ru`
+  con que dejaría de cumplir y es condición del cierre (m-5).
 - **Qué haría falta:** para calcular la configuración licuada en el programa, la
   resistencia residual del suelo por obra (SPT o CPT), el análisis de flujo y de
   desplazamiento de los extremos y un criterio [A] del desplazamiento tolerable.
@@ -11275,3 +11273,33 @@ sigue diferida.
   `src/modulos/M9_cabezal/newmark.py` y `src/servicio.py::RiesgoAceptado`; lo miden
   `tests/test_aud3_b2_dos_estratos.py` y `tests/test_e4e5_desempeno.py`, y lo ejercita la
   octava corrida de referencia.
+## AUD3-01 · El armado del cabezal no cubre el vano, la losa de entrega ni su dentellón
+
+- **Qué se difirió:** el refuerzo de borde alrededor de la abertura del conducto en la
+  pantalla (E.060 22.6.6.5 pide dos barras de 5/8" en las aberturas de los muros de
+  concreto simple; para el armado, por analogía), el acero de la losa de entrega y del
+  dentellón, y el desarrollo y los empalmes de las barras.
+- **Por qué:** la pantalla se arma como voladizo en la sección llena de los machones; la
+  losa de entrega es un zampeado apoyado en el suelo, sin carga de diseño que la norma fije.
+  El aviso salía en cada cabezal (58 veces en una corrida de 29 obras) y el alcance
+  declarado lo callaba (auditoría Fable del 09/12/2026, M-8). Su concreto sí se contrasta
+  con la exposición a sulfatos (E.060 Tabla 4.4; M-4).
+- **Qué haría falta:** el detalle del vano y de la losa de entrega en los planos, o una regla
+  [A] del proyecto que los dimensione.
+- **Dónde vive:** `src/modelos/hidraulica.py::ALCANCE_DECLARADO` y el aviso de
+  `src/modulos/M9_cabezal/armado.py`.
+
+## AUD3-02 · Los límites declarados del cálculo, en la memoria
+
+- **Qué se difirió:** los menores que la auditoría del 07/12/2026 dejó para después de la
+  corrida definitiva (m-01, m-02, m-07, m-08, m-10, m-12, m-13, H-09, H-10, H-11, EG-09,
+  EG-10 y EG-11), más el apoyo de la losa de aproximación. Ninguno deja una verificación sin
+  hacer: son simplificaciones o lecturas de lo que sí se calcula.
+- **Por qué:** estaban escritos solo en una nota del proyecto; quien lee la memoria no los
+  veía (auditoría del 09/12/2026, m-14). Desde entonces la memoria los imprime en «Límites
+  declarados», aparte del alcance (lo que no se hace) y de las condiciones del cierre (lo que
+  falta por un dato). NMM-12 no está en la lista porque se resolvió: el paso 11.9 cita el
+  método de áreas promedios de EG-2013 502.10.
+- **Qué haría falta:** cada texto dice la salida que tiene, si la tiene.
+- **Dónde vive:** `src/modelos/hidraulica.py::LIMITES_DECLARADOS` y
+  `src/modulos/M11_reporte/memoria.py::bloque_limites`; lo mide `tests/test_t10_memoria.py`.

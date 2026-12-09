@@ -99,6 +99,7 @@ from src.modelos.hidraulica import (
     SeccionReceptor, SECCION_RECEPTOR_MEDIDA,
     SECCION_RECEPTOR_ADOPTADA, ORIGENES_SECCION_RECEPTOR,
     AVISO_SIN_ACCESO_DE_MANTENIMIENTO, AlcanceDeclarado, ALCANCE_DECLARADO,
+    LIMITES_DECLARADOS,
     ViaDelTW, TWDeterminado, TiranteDeBorde, ResultadoHidraulico,
     ProteccionSalida, FroudeSalida, VelocidadAdmisible, ApronHEC14,
     ClaseHEC14, PozaDeEnrocado, ProteccionTWAlto, EstructuraDeCaida,
@@ -174,7 +175,8 @@ from src.modelos.hidrologia import (
 from src.modelos.estructural import (
     CargaVivaEnterrada, DemandaMarco, GeometriaPortico, EsfuerzoDeSeccion,
     DisenoPortico, ResultadoEstructural,
-    DisenoLosaAproximacion, DisenoVigaBorde, DisenoLosaPortante,
+    DisenoBordeDeLosa, DisenoLosaAproximacion, DisenoVigaBorde,
+    DisenoLosaPortante,
     MOTIVO_METODO_NO_EVALUABLE_ESTRUCTURAL,
 )
 from src.modelos.remanso import (

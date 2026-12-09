@@ -289,6 +289,55 @@ class DisenoLosaAproximacion:
     temperatura: Any
     espesores_probados: Tuple[float, ...] = ()
     cumple_armado: bool = True
+    # --- auditoria Fable 09/12 (M-10) --- la viga de los dos bordes libres
+    # (None con el permiso de 5.12.2.1, que no la diseña).
+    borde: Optional["DisenoBordeDeLosa"] = None
+
+
+@dataclass(frozen=True)
+class DisenoBordeDeLosa:
+    """
+    --- auditoria Fable 09/12 (M-10) --- La viga de borde de la losa de
+    aproximacion (9.7.1.4): la franja de 4.6.2.1.4b (`ancho_m`) con el canto
+    de la losa, sus estribos cerrados de `ramas` ramas de `barra` cada
+    `espaciamiento_m` (None sin estribos: V_u no pasa de 0.5·φ·V_c) y sus
+    resistencias con el peralte que deja el estribo. Por metro de ancho: kN/m
+    y kN·m/m; `Av_s` en mm2 de rama por metro de viga y por metro de ancho.
+    """
+    ancho_m: float
+    canto_m: float
+    d_m: float
+    d_v_m: float
+    M_u: float
+    V_u: float
+    V_c: float
+    V_s: float
+    V_r: float
+    M_r: float
+    Av_s_requerido: float
+    Av_s_minimo: float
+    Av_s: float
+    s_max_m: Optional[float]
+    barra: str = ""
+    ramas: int = 0
+    separacion_ramas_m: Optional[float] = None
+    espaciamiento_m: Optional[float] = None
+    # La barra principal del borde: la de la losa o, si con el estribo por
+    # fuera no cumple, la siguiente del catalogo (`BarraPropuesta`).
+    barra_principal: Any = None
+    verificaciones: Tuple["Verificacion", ...] = ()
+
+    @property
+    def cumple(self) -> bool:
+        return all(v.cumple for v in self.verificaciones)
+
+    @property
+    def estribos(self) -> str:
+        """«estribos Ø 3/8" de 5 ramas @ 0.175 m», o "" sin estribos."""
+        if self.espaciamiento_m is None:
+            return ""
+        return (f"estribos Ø {self.barra}\" de {self.ramas} ramas @ "
+                f"{self.espaciamiento_m:.3f} m")
 
 
 @dataclass(frozen=True)
