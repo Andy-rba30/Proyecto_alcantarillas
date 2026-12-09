@@ -11261,14 +11261,16 @@ sigue diferida.
 
 - **Cerrado:** (a) con TW/yo > 0.75 y la velocidad de salida sobre la admisible, el apron de
   un tubo o la regla del Manual en un marco no quedan más cortos que la Figura 10.3 (paso
-  6.6v): el núm. 4.1.1.3.7 c) pide llegar «hasta zonas donde la socavación local no tenga
-  incidencia». (b) La hoya del Cap. 5 no es esa longitud: HEC-14 la da (Tabla 1.1) como
-  alternativa de disipador, sin enrocado y con TW bajo; solo rige donde ninguna pieza de la
-  fuente da una (paso 6.6h). (c) Con canal de salida la poza toma WB = el menor del abocinado
-  y de la solera del canal, con el receptor alto y con el bajo; si la velocidad sigue sobre la
-  admisible la protección continúa por el canal (paso 6.6r). (d) Figura 10.3 no evaluable:
-  bloqueo, no aviso. (e) El ancho: el enrocado no se abre más que el canal (Sec. 10.2,
-  `HEC14.10.2#ANCHO`) y su cola sigue recta. (f) `TW_minimo_m` dimensiona la poza con el TW
-  más bajo del rango (ejemplo del núm. 10.1): da el Co menor y la poza más honda. En los
-  tubos, (a) es lectura del Manual: la longitud de la Tabla 10.1 de HEC-14 sola no la pide.
+  6.6v). (b) La hoya del Cap. 5 solo fija la longitud donde ninguna pieza de HEC-14 da una
+  (paso 6.6h). (c) Con canal de salida la poza toma WB = el menor del abocinado y de la
+  solera del canal, con el receptor alto y con el bajo; si la velocidad sigue sobre la
+  admisible, la protección continúa por el canal (paso 6.6r). (d) Figura 10.3 no evaluable:
+  bloqueo, no aviso. (e) El enrocado no se abre más que el canal (Sec. 10.2,
+  `HEC14.10.2#ANCHO`) y su cola sigue recta. (f) `TW_minimo_m` dimensiona la poza.
+- **Por qué:** el núm. 4.1.1.3.7 c) pide llegar «hasta zonas donde la socavación local no
+  tenga incidencia», que es donde la velocidad baja a la admisible: en los tubos es lectura
+  del Manual, porque la longitud de la Tabla 10.1 de HEC-14 sola no lo pide. La hoya es en
+  la Tabla 1.1 de HEC-14 una alternativa de disipador, sin enrocado y con TW bajo. Con
+  varios TW el ejemplo del núm. 10.1 usa el más bajo: da el Co menor y la poza más honda.
+- **Qué haría falta:** nada; para acortar los tubos, otra lectura del núm. 4.1.1.3.7 c).
 - **Dónde vive:** `src/modulos/M6_proteccion.py::extension_tw_alto_hec14`
