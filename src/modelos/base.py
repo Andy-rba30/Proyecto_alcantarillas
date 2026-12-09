@@ -486,6 +486,8 @@ class LosaArriostrante:
       que va en el sentido del eje quedan en la base.
     - `documento`, `fecha`, `metodo`: donde se verifica lo que el programa no
       calcula de esa losa (flexion, flotacion y uniones).
+    - `acero_transversal_mm2_m`: el acero de alero a alero, en cada cara,
+      que pide ese documento; sin el, el minimo. Solo lo lee el metrado.
     - `extremos`: en que boca esta (por defecto, en las dos).
     """
 
@@ -494,6 +496,7 @@ class LosaArriostrante:
     fecha: str
     metodo: str
     extremos: Tuple[str, ...] = ("entrada", "salida")
+    acero_transversal_mm2_m: Optional[float] = None
 
 
 @dataclass(frozen=True)

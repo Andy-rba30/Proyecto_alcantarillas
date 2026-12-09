@@ -2840,7 +2840,8 @@ def renglones_acero_losa_arriostrante(*, cabezal, losa
     --- cierre de E4/E5 (D1) --- El acero de la losa de entrega de los
     cabezales cuya losa arriostra los aleros (`modelos.LosaArriostrante`):
     el minimo de 5.10.6 en las dos direcciones y las dos caras, sobre el area
-    de la losa (504.A). La losa de entrega que no arriostra no lleva acero.
+    de la losa (504.A); de alero a alero, el que el dato declare si es mayor.
+    La losa de entrega que no arriostra no lleva acero.
     """
     from src.modulos import M9_cabezal as M9
     if losa is None:
@@ -2866,28 +2867,33 @@ def renglones_acero_losa_arriostrante(*, cabezal, losa
                         "losa arriostrante (504.10)")
         w = PESO_BARRA_KG_M_EG2013[b.designacion]
         A = area_losa(g)
-        n = len(("superior", "inferior")) * len(("a lo largo", "de traves"))
-        neto = n * A / b.espaciamiento * w
+        kg_por_mm2 = w / b.espaciamiento / b.As_provisto
+        As_t = max(b.As_provisto, losa.acero_transversal_mm2_m or 0.0)
+        neto = len(("superior", "inferior")) * A * kg_por_mm2             * (b.As_provisto + As_t)
         P = (1 + i) * neto
         p = paso(
             "F11.ACERO", codigo=f"{CODIGO_ACERO}.losa.{extremo[0]}",
             que=f"Metrado del acero de la losa arriostrante del cabezal de "
                 f"{extremo}",
-            formula="P = (1 + i)·n·(A_losa/s)·w",
+            formula="P = (1 + i)·2·A_losa·(As_l + As_t)·w_s",
             formula_cita_id="EG2013.504.10",
             sustitucion=(
                 _m("A_losa", A, "m2", "entre los aleros"),
-                _m("n", n, "", "dos caras por dos direcciones"),
-                _m("s / w", f"{b.espaciamiento:.3f} / {w:.2f}", "m, kg/m",
-                   f"{b.texto}: {fila.origen_minimo}"),
+                _m("As_l", b.As_provisto, "mm2/m", "a lo largo, cada cara: "
+                   f"{b.texto}, {fila.origen_minimo}"),
+                _m("As_t", As_t, "mm2/m", "de alero a alero, cada cara: "
+                   + ("declarado en `losa_arriostrante_del_punto`"
+                      if As_t > b.As_provisto else "el minimo")),
+                _m("w_s", kg_por_mm2, "kg/m2 por mm2/m", f"{w:.2f} kg/m de "
+                   f"Ø {b.designacion}\" (Tabla 504-01)"),
                 _m("i", i, "", f"'{CRITERIO_INCREMENTO_ACERO}' [A]")),
             resultado=_m("P", P, "kg", f"partida {codigo}"),
             veredicto=_sin_veredicto("metrado: no se contrasta"),
             citas_textuales=("EG2013.504.10", CITA_PESO_BARRA_EG2013,
                              "AASHTO_LRFD_9.5.10.6#TEMPERATURA"),
             nota_del_proyecto=(
-                "Es el acero minimo de la losa; el documento que el dato "
-                "declara verifica que alcanza a su flexion. "
+                "El acero de alero a alero es el del documento que el dato "
+                "declara, que verifica la flexion de la losa. "
                 + NOTA_SIN_DESPERDICIO))
         renglones.append(RenglonDeMetrado(
             rubro=RUBRO_ACERO,

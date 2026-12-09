@@ -70,7 +70,8 @@ def test_el_dato_entra_completo():
 @pytest.mark.parametrize("cambio", [
     {"unida_al_marco": "si"}, {"documento": " "}, {"fecha": "9/12/2026"},
     {"metodo": None}, {"extremos": []}, {"extremos": ["aguas abajo"]},
-    {"extremos": ["salida", "salida"]}, {"espesor_m": 0.4}])
+    {"extremos": ["salida", "salida"]}, {"espesor_m": 0.4},
+    {"acero_transversal_mm2_m": 0}, {"acero_transversal_mm2_m": "5/8"}])
 def test_el_dato_mal_declarado_no_entra(cambio):
     with pytest.raises(DatoInvalidoError):
         _declarada(**cambio)
@@ -362,6 +363,11 @@ def test_el_acero_de_la_losa_es_el_minimo_en_dos_caras_y_dos_direcciones():
             cabezal=cab, losa=_declarada(extremos=["salida"]))
     assert "salida" in r.elemento and r.unidad == "kg"
     kg_m2 = r.cantidad / M12.area_losa(cab.salida)
+    with declarados({"incremento_acero_por_despiece": 0.0}):
+        (mas,) = M12.renglones_acero_losa_arriostrante(
+            cabezal=cab, losa=_declarada(extremos=["salida"],
+                                         acero_transversal_mm2_m=2000))
+    assert mas.cantidad > r.cantidad
     # 4 capas de al menos 0.11 in2/ft (233 mm2/m) de acero de 7850 kg/m3
     assert kg_m2 >= 4 * 233e-6 * 7850
 

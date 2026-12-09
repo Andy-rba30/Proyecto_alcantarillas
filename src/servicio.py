@@ -1164,6 +1164,8 @@ EXTERNOS_CON_VIA_ALTERNA += (CLAVE_LOSA_ARRIOSTRANTE,)
 CLAVES_OBJETO += (CLAVE_LOSA_ARRIOSTRANTE,)
 CAMPOS_LOSA_ARRIOSTRANTE: Tuple[str, ...] = ("unida_al_marco", "documento",
                                              "fecha", "metodo")
+CAMPOS_LOSA_ARRIOSTRANTE_OPCIONALES: Tuple[str, ...] = (
+    "extremos", "acero_transversal_mm2_m")
 CAMPOS_ORIGEN_COTA_ENTRADA: Tuple[str, ...] = ("tipo", "fuente")
 # --- canales excavados --- El canal excavado de entrada y el de salida de la
 # obra: un objeto con su longitud, su seccion trapecial (solera y talud), las
@@ -2040,8 +2042,9 @@ def validar_losa_arriostrante(bruto: Any,
       solo une los dos aleros;
     - `documento`, `fecha` (AAAA-MM-DD) y `metodo`: donde se verifica lo que
       el programa no calcula de ella (flexion, flotacion, uniones);
-    - opcional `extremos`: lista con «entrada», «salida» o las dos (sin ella,
-      las dos).
+    - opcionales `extremos`: lista con «entrada», «salida» o las dos (sin
+      ella, las dos); y `acero_transversal_mm2_m`, positivo: el acero de
+      alero a alero en cada cara que pide el documento (sin el, el minimo).
 
     Entra completo o no entra (`DatoInvalidoError`).
     """
@@ -2056,7 +2059,8 @@ def validar_losa_arriostrante(bruto: Any,
     if faltan:
         raise invalido(f"faltan los campos {faltan}")
     sobran = [c for c in bruto
-              if c not in CAMPOS_LOSA_ARRIOSTRANTE + ("extremos",)]
+              if c not in CAMPOS_LOSA_ARRIOSTRANTE
+              + CAMPOS_LOSA_ARRIOSTRANTE_OPCIONALES]
     if sobran:
         raise invalido(f"campos desconocidos {sobran}")
     if not isinstance(bruto["unida_al_marco"], bool):
@@ -2074,7 +2078,14 @@ def validar_losa_arriostrante(bruto: Any,
             or len(set(extremos)) != len(extremos)):
         raise invalido("'extremos' tiene que ser una lista sin repetir con "
                        + " o ".join(f"«{e}»" for e in CAMPOS_EXTREMOS))
+    acero = bruto.get("acero_transversal_mm2_m")
+    if acero is not None and (
+            isinstance(acero, bool) or not isinstance(acero, (int, float))
+            or not math.isfinite(acero) or acero <= 0):
+        raise invalido("'acero_transversal_mm2_m' tiene que ser un numero "
+                       "positivo")
     return LosaArriostrante(
+        acero_transversal_mm2_m=None if acero is None else float(acero),
         unida_al_marco=bruto["unida_al_marco"],
         documento=bruto["documento"].strip(), fecha=bruto["fecha"].strip(),
         metodo=bruto["metodo"].strip(), extremos=tuple(extremos))

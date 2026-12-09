@@ -1391,8 +1391,9 @@ _EXTERNOS: Dict[str, _Externo] = {
                         "su flotacion y sus uniones",
             dominio="unida_al_marco true o false (true solo en un marco de "
                     "concreto); documento, fecha (AAAA-MM-DD) y metodo de "
-                    "texto no vacio; extremos, opcional: lista con "
-                    "«entrada» o «salida»",
+                    "texto no vacio; opcionales, extremos (lista con "
+                    "«entrada» o «salida») y acero_transversal_mm2_m (> 0, "
+                    "el de alero a alero en cada cara; lo lee el metrado)",
         ),
         fase_declarada=_FASE_DE_MODULO["M9_cabezal"],
         nota="Campo `OpcionesDeObra.losa_arriostrante` del punto "
