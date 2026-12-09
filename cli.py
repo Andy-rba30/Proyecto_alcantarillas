@@ -479,13 +479,13 @@ def _marca_de_licuefaccion(v: Verificacion) -> Optional[str]:
     return None
 
 
-def _suelo_de_fundacion_de(v: Verificacion) -> Optional[str]:
+def _suelo_de_fundacion_de(v: Verificacion) -> Optional[Dict[str, str]]:
     """Los parametros del suelo con que se calculo la fila, y su origen."""
     if v.paso is None:
         return None
     for m in v.paso.sustitucion:
         if m.simbolo == _MAGNITUD_SUELO_DE_FUNDACION:
-            return f"{m.valor} -- {m.procedencia}"
+            return {"parametros": str(m.valor), "origen": m.procedencia}
     return None
 
 
@@ -2030,7 +2030,8 @@ def _lineas_verificaciones(informe: InformePunto) -> List[str]:
     for _fase, v in filas:
         suelo = _suelo_de_fundacion_de(v)
         if suelo is not None:
-            suelos.setdefault(suelo, []).append((v.codigo or "").split("-")[0])
+            suelos.setdefault(" -- ".join(suelo.values()), []).append(
+                (v.codigo or "").split("-")[0])
     for suelo, codigos in suelos.items():
         out.append(f"{SANGRIA}Suelo de fundacion de "
                    f"{', '.join(dict.fromkeys(codigos))}: {suelo}")

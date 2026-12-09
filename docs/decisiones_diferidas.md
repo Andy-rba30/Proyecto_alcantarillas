@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **433** fichas del documento (`93` cerradas, `159` abiertas/parciales, `181` diferidas/declaradas).
+> Tabla derivada automáticamente de las **435** fichas del documento (`93` cerradas, `159` abiertas/parciales, `183` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -11217,39 +11217,25 @@ sigue diferida.
 
 ## LIC-01 · La configuración licuada se evalúa fuera de la app: riesgo aceptado por desempeño y V7-L
 
-- **Qué se difirió:** la configuración LICUADA que AASHTO LRFD 9a ed., 10.5.4.2 (pág.
-  impresa 10-34, PDF 1323, leída) pide analizar junto a la no licuada: «For sites where
-  liquefaction occurs around bridge foundations, bridges should be analyzed and designed in
-  two configurations as follows:» (cita `AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES`). El
+- **Qué se difirió:** la configuración LICUADA que AASHTO LRFD 9a ed., 10.5.4.2 pide
+  analizar junto a la no licuada (cita `AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES`). El
   programa no calcula el flujo, el corrimiento lateral ni el asentamiento de los extremos
-  con el suelo licuado; las filas sísmicas E1 a E3 de los cabezales usan el suelo sin
-  degradar, que es la configuración no licuada.
-- **Por qué:** la decisión del autor del 08/12/2026 trata la licuación POR DESEMPEÑO
-  (nivel 3, sin colapso; `ESTUDIOS BASE/ESTUDIO DE SUELOS/LICUACION_ALTERNATIVAS/LEEME.md`
-  del proyecto): la configuración licuada la evalúa ese estudio, con métodos (resistencia
-  residual, Newmark, Ishihara y Yoshimine) que el programa no tiene. El dato
-  `licuefaccion_ems` declara el enfoque, el estudio, el riesgo residual y quién lo acepta;
-  con la aceptación la fila 0B.1 sale como **riesgo aceptado por desempeño, evaluado fuera
-  de la app**, ni cumplimiento ni condición del cierre, y el titular lo cuenta aparte. Lo
-  único de esa configuración que el programa sí verifica es la flotación del conducto con
-  la sobrepresión de poros del suelo lateral, Ud = ru·σ'v0·Bc (fila V7-L, fundamento
-  `F0.FLOTACION_LICUADA`), donde la base exterior queda bajo el freático medido; ru es el
-  del suelo lateral declarado (`suelo_lateral_bajo_nf`) o el del natural licuado
-  (`ru_suelo_lateral_licuado` [C] = 1, la lectura del proyecto sobre E.050 38.1 y AASHTO
-  C10.5.4.2).
-- **Abierto:** sin la aceptación del **asesor** o de la **entidad** la fila 0B.1 es
-  condición del cierre (`licuefaccion_ems.aceptado_por`, una lista de aceptaciones con
-  quién, rol, documento y fecha). La del autor del diseño sola no la levanta (auditoría
-  Fable del 09/12/2026, B-1), y si el dato es de `globales` la condición es UNA del
-  proyecto. La lectura de E.050 38.6.1 y 6.2.1 g) para los cabezales de más de 2,00 m la
-  decide quien acepta el riesgo, no el programa: la fila 0B.1 imprime las dos citas
-  (`E050.38.6.1`, `E050.6.2.1g`) con la lectura que el proyecto declara (M-6).
-- **V7-L y la crecida:** no se combinan; el sismo y la crecida son dos acciones extremas
-  que AASHTO manda aplicar por separado (`AASHTO_LRFD_9.C3.4.1#EVENTOS_SEPARADOS`) y el
-  freático que acompaña al sismo es el medio (`AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO`,
-  por analogía). Con la base sobre el freático medido la fila sale «no aplica», con los
-  metros que la separan (m-6); con un `ru` adoptado sin ensayo, imprime la sensibilidad y
-  el `ru` con que dejaría de cumplir, y eso es una condición del cierre (m-5).
+  con el suelo licuado; las filas sísmicas E1 a E3 usan el suelo sin degradar.
+- **Por qué:** el autor la trata POR DESEMPEÑO (08/12/2026; nivel 3, sin colapso) y la
+  evalúa un estudio (`LICUACION_ALTERNATIVAS/LEEME.md`) con métodos que el programa no
+  tiene. `licuefaccion_ems` declara el enfoque, el estudio, el riesgo residual y quién lo
+  acepta; con la aceptación la fila 0B.1 sale como **riesgo aceptado por desempeño,
+  evaluado fuera de la app**, y el titular lo cuenta aparte. El programa sí verifica la
+  flotación del conducto con la sobrepresión de poros (fila V7-L, `F0.FLOTACION_LICUADA`).
+- **Abierto:** sin la aceptación del **asesor** o de la **entidad**
+  (`licuefaccion_ems.aceptado_por`) la fila 0B.1 es condición del cierre, UNA del proyecto
+  si el dato es de `globales`; la del autor sola no la levanta (auditoría Fable del
+  09/12/2026, B-1). La lectura de E.050 38.6.1 y 6.2.1 g) la decide quien acepta el
+  riesgo: la fila 0B.1 imprime las dos citas con la que el proyecto declara (M-6).
+- **V7-L y la crecida:** no se combinan (`AASHTO_LRFD_9.C3.4.1#EVENTOS_SEPARADOS`,
+  `AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO` por analogía). Con la base sobre el freático
+  medido la fila sale «no aplica» (m-6); con un `ru` adoptado sin ensayo, imprime el `ru`
+  con que dejaría de cumplir y es condición del cierre (m-5).
 - **Qué haría falta:** para calcular la configuración licuada en el programa, la
   resistencia residual del suelo por obra (SPT o CPT), el análisis de flujo y de
   desplazamiento de los extremos y un criterio [A] del desplazamiento tolerable.
