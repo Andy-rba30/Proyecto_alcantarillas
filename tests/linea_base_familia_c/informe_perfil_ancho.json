@@ -476,6 +476,7 @@
         },
         "poza_hec14": null,
         "tw_alto_hec14": null,
+        "extension_tw_alto": null,
         "clase_hec14_de_la_piedra": {
           "d50_m": 0.3042217415963143,
           "clase": 4,
@@ -1154,6 +1155,7 @@
         },
         "poza_hec14": null,
         "tw_alto_hec14": null,
+        "extension_tw_alto": null,
         "clase_hec14_de_la_piedra": {
           "d50_m": 0.23653400366864571,
           "clase": 3,

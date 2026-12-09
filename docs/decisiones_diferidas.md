@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **433** fichas del documento (`93` cerradas, `159` abiertas/parciales, `181` diferidas/declaradas).
+> Tabla derivada automáticamente de las **434** fichas del documento (`94` cerradas, `159` abiertas/parciales, `181` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -497,6 +497,7 @@ registro.
 | C6-01 | Cartelas del pórtico: solo cuando falla el cortante de los bordes, y la hidráulica se repite una vez con la sección que se construye | diferida / declarada |
 | AUD2-01 | Asentamientos y portante bajo el conducto: dato del EMS, no se evalúan | diferida / declarada |
 | LIC-01 | La configuración licuada se evalúa fuera de la app: riesgo aceptado por desempeño y V7-L | abierta / parcial |
+| AUD3-01 | Hasta dónde llega el enrocado de salida: la Figura 10.3 también sin poza, la poza ajustada al canal y el TW mínimo | cerrada |
 
 ---
 
@@ -9040,12 +9041,7 @@ la línea base se regeneró y su diff es la frase de la remisión en la resumida
   la longitud la da la Figura 10.3 (paso 6.6q), y con canal de salida la poza no pasa su
   solera. (4) queda justificado (`M6.LECTURA_VALLOW_POZA`). Nuevo (6): marco fuera de B/H 2–4
   de los ensayos, en el alcance.
-- **Enmendado (auditoría 3, M-3 y M-9, 2026-12-09):** con canal de salida declarado WB es el
-  menor del abocinado 3:1 y de la solera del canal (sin bajar de Wo), con el receptor alto y
-  con el bajo (núm. 10.1.2); si la velocidad de salida sigue sobre la admisible, la
-  protección continúa por el canal con la Figura 10.3 (paso 6.6r) y, si la figura no es
-  evaluable, es bloqueo y no aviso. `TW_minimo_m` [dato] dimensiona la poza con el TW más
-  bajo del rango (ejemplo del núm. 10.1): el más bajo da el Co **menor** y la poza más honda.
+- **Enmendado (auditoría 3, 2026-12-09):** ver AUD3-01.
 - **Dónde vive:** `src/modulos/M6_proteccion.py::poza_de_enrocado_hec14`
 
 ## VE5-M6-02 · La Figura 10.3 de HEC-14 está digitalizada: el TW sobre 1.0·D y el paso 5 de la poza (VE-5, lote m6)
@@ -9078,15 +9074,7 @@ la línea base se regeneró y su diff es la frase de la remisión en la resumida
   HEC-11 trata revestimientos de talud y de cauce y no da el ancho de la protección a la
   salida de una alcantarilla; su detalle de bordes (Sec. 4.6, Figuras 20 y 21) es de talud.
   (2) y (3) no dependen de HEC-11 y siguen como estaban.
-- **Enmendado (auditoría 3, M-1, 2026-12-09):** la longitud por la Figura 10.3 vale también
-  sin poza: con TW/yo > 0.75 y la velocidad de salida sobre la admisible, el apron de un
-  tubo o la regla del Manual en un marco no quedan más cortos que ella (paso 6.6v). La hoya
-  del Cap. 5 **no** es esa longitud: HEC-14 la da (Tabla 1.1) como alternativa de disipador,
-  sin enrocado y con TW bajo; solo rige donde ninguna pieza de la fuente da una (paso 6.6h).
-  El núm. 4.1.1.3.7 c) pide llegar «hasta zonas donde la socavación local no tenga
-  incidencia», que es donde la velocidad baja a la admisible. **(4) se cierra:** el
-  enrocado no se abre más que el canal de salida (Sec. 10.2, citas `HEC14.10.2#ANCHO`) y la
-  cola de la Figura 10.3 sigue recta.
+- **Enmendado (auditoría 3, 2026-12-09):** ver AUD3-01; cierra (4).
 - **Dónde vive:** `src/modulos/M6_proteccion.py::proteccion_tw_alto_hec14`
 
 ## VE5-M6-03 · La salida colgada se cierra con la caída recta de HEC-14 Cap. 11 (decisión del dueño: dentro del alcance)
@@ -11266,3 +11254,21 @@ sigue diferida.
   `src/modulos/ML_licuefaccion.py` y `src/servicio.py::RiesgoAceptado`; la corrida de
   referencia que lo ejercita es la octava, `licuacion_desempeno` (datos de PRUEBA), y lo
   miden `tests/test_desempeno_licuacion.py` y `tests/test_ve7_lote_c_cuarta_corrida.py`.
+
+# Parte LXIX — Lo que la auditoría 3 (09/12) dejó escrito
+
+## AUD3-01 · Hasta dónde llega el enrocado de salida: la Figura 10.3 también sin poza, la poza ajustada al canal y el TW mínimo
+
+- **Cerrado:** (a) con TW/yo > 0.75 y la velocidad de salida sobre la admisible, el apron de
+  un tubo o la regla del Manual en un marco no quedan más cortos que la Figura 10.3 (paso
+  6.6v): el núm. 4.1.1.3.7 c) pide llegar «hasta zonas donde la socavación local no tenga
+  incidencia». (b) La hoya del Cap. 5 no es esa longitud: HEC-14 la da (Tabla 1.1) como
+  alternativa de disipador, sin enrocado y con TW bajo; solo rige donde ninguna pieza de la
+  fuente da una (paso 6.6h). (c) Con canal de salida la poza toma WB = el menor del abocinado
+  y de la solera del canal, con el receptor alto y con el bajo; si la velocidad sigue sobre la
+  admisible la protección continúa por el canal (paso 6.6r). (d) Figura 10.3 no evaluable:
+  bloqueo, no aviso. (e) El ancho: el enrocado no se abre más que el canal (Sec. 10.2,
+  `HEC14.10.2#ANCHO`) y su cola sigue recta. (f) `TW_minimo_m` dimensiona la poza con el TW
+  más bajo del rango (ejemplo del núm. 10.1): da el Co menor y la poza más honda. En los
+  tubos, (a) es lectura del Manual: la longitud de la Tabla 10.1 de HEC-14 sola no la pide.
+- **Dónde vive:** `src/modulos/M6_proteccion.py::extension_tw_alto_hec14`

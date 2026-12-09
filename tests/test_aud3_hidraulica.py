@@ -72,6 +72,25 @@ def test_el_marco_sin_poza_y_receptor_alto_llega_hasta_la_figura_10_3(
     assert p.extension.D50 < p.d50_laushey
 
 
+def test_la_longitud_por_la_figura_es_la_del_diametro_equivalente():
+    """De = (4·A/pi)^0.5 con A = Q/V, y L = 10·De donde la figura da VL/Vo =
+    0.59; con la velocidad ya bajo la admisible, 0. La piedra, la de la Ec.
+    (10.6): 0.692/1.65·V²/(2g)."""
+    De, L = M6.longitud_por_figura_10_3(Q_celda=1.6, V=V_A_10_DE,
+                                        V_admisible=V_ARENA)
+    assert L == pytest.approx(_a_10_diametros(1.6), rel=REL_ARITMETICA)
+    assert L == pytest.approx(10 * De, rel=REL_ARITMETICA)
+    _, cero = M6.longitud_por_figura_10_3(Q_celda=1.6, V=0.70,
+                                          V_admisible=V_ARENA)
+    assert not cero > 0
+    e = M6.extension_tw_alto_hec14(V=_V(V_A_10_DE), Q_celda=1.6, TW=0.75,
+                                   y_salida=None, V_admisible=V_ARENA)
+    assert e.longitud == pytest.approx(L, rel=REL_ARITMETICA)
+    assert e.TW_sobre_yo is None
+    assert e.D50 == pytest.approx(0.692 / 1.65 * V_A_10_DE ** 2 / (2 * 9.81),
+                                  rel=REL_ARITMETICA)
+
+
 def test_el_tubo_con_apron_y_receptor_alto_tambien(corrida_base):
     """
     Un tubo de 0.90 m con el TW bajo la clave lleva apron (Tabla 10.1, 4·D =

@@ -522,6 +522,7 @@
         },
         "poza_hec14": null,
         "tw_alto_hec14": null,
+        "extension_tw_alto": null,
         "clase_hec14_de_la_piedra": {
           "d50_m": 0.3042217415963143,
           "clase": 4,
@@ -1200,6 +1201,7 @@
         },
         "poza_hec14": null,
         "tw_alto_hec14": null,
+        "extension_tw_alto": null,
         "clase_hec14_de_la_piedra": {
           "d50_m": 0.23653400366864571,
           "clase": 3,
@@ -2284,7 +2286,8 @@
           "d50 no es un diseño de enrocado: falta la granulometria completa (Sec. 6 de la hoja de ruta, 4.1.1.3.7 c))",
           "El filtro no se dimensiona: se declara como requisito. Sin filtro el enrocado se socava por debajo y falla (Sec. 6 de la hoja de ruta; Lámina Nº 05 del Manual; HEC-14 Sec. 10.2; EG-2013 num. 511.08)",
           "Alcance: rige la ENVOLVENTE del Manual MTC (num. 4.1.1.3.7 c), d50 de Laushey) y de la POZA DE ENROCADO de HEC-14 Sec. 10.1, que la Tabla 1.1 de esa fuente da donde el apron de la Sec. 10.2 no llega (marco o conducto de mas de 60 in). La piedra es la mayor de las dos, y el espesor y la longitud los mayores de lo adoptado y de la poza; la profundidad, el ancho y la velocidad a su salida estan en los pasos 6.5p y 6.6p. La geometria de la proteccion se cierra en el expediente tecnico",
-          "Alcance: la poza de enrocado se aplica a un marco de B/H = 1.33, fuera de los marcos con que HEC-14 la ensayo (B/H de 2 a 4, num. 10.1.1). La profundidad, las longitudes y el abocinado de la poza son una extrapolacion de la Ec. (10.1) y del num. 10.1 a esa forma, no un resultado cubierto por los ensayos: se revisan en el expediente tecnico"
+          "Alcance: la poza de enrocado se aplica a un marco de B/H = 1.33, fuera de los marcos con que HEC-14 la ensayo (B/H de 2 a 4, num. 10.1.1). La profundidad, las longitudes y el abocinado de la poza son una extrapolacion de la Ec. (10.1) y del num. 10.1 a esa forma, no un resultado cubierto por los ensayos: se revisan en el expediente tecnico",
+          "Alcance: la poza de enrocado se dimensiona con un solo tirante del receptor, el de diseño, que es alto. HEC-14 la dimensiona con el mas bajo del rango (num. 10.1.5, ejemplo resuelto): si el receptor puede estar mas bajo mientras la obra descarga su caudal --un bajo o un embalse que se llena despues-- hay que declarar ese tirante (`TW_minimo_m`); si el tirante es el del propio canal de salida con el mismo caudal, los dos van juntos y no hay otro"
         ],
         "d50_laushey_m": 0.15770496298265965,
         "rige_la_envolvente": true,
@@ -2326,10 +2329,14 @@
           "no_se_alarga_por_tw_alto": false,
           "ancho_canal_salida_m": null,
           "limitada_por_el_canal": false,
+          "ajustada_al_canal": false,
+          "TW_min_m": null,
+          "extension_no_evaluable": null,
           "relacion_ancho_alto": 1.3333333333333333,
           "fuera_del_rango_ensayado": true
         },
         "tw_alto_hec14": null,
+        "extension_tw_alto": null,
         "clase_hec14_de_la_piedra": null,
         "regla_espesor_longitud": "envolvente_hec14",
         "espesor_adoptado_m": 0.2759836852196544,
