@@ -1383,7 +1383,8 @@ _EXTERNOS: Dict[str, _Externo] = {
                  "inicio y al fin en el sentido del agua (el fin es la boca), "
                  "perfil del terreno a lo largo de la traza, terreno y "
                  "regimen de la Tabla Nº 11, material de corte de la Tabla "
-                 "304.10 del DG-2018 y, opcionales, revestimiento y fuente. "
+                 "304.10 del DG-2018 y, opcionales, revestimiento, bordos "
+                 "y fuente. "
                  "Se calcula con el caudal de diseño y se comprueba contra "
                  "la cota de entrada de 7.B (CE1 a CE5). Objeto, opcional",
         unidad="objeto (m, msnm, texto)",
@@ -1397,18 +1398,21 @@ _EXTERNOS: Dict[str, _Externo] = {
                     "longitud_m; tipo_terreno y regimen_flujo de la Tabla Nº "
                     "11; material_corte de la Tabla 304.10; revestimiento "
                     "«ninguno» o «concreto» (sin el, lo decide el calculo); "
-                    "Familias A y B",
+                    "bordos {altura_sobre_fondo_m, ancho_corona_m, "
+                    "talud_exterior_HV}, los tres > 0; Familias A y B",
         ),
         fase_declarada=_FASE_DE_MODULO["MC_canales"],
         nota="Lo valida `MC.validar_canal` en la puerta y lo calculan "
              "`MC.disenar_canal` (`InformePunto.canales`) y, a expediente, "
-             "`M12.renglones_canal` (208.A, 209.A y 510.A)",
+             "`M12.renglones_canal` (208.A, 205.A, 209.A y 510.A)",
     ),
     "canal_salida_del_punto": _Externo(
         concepto="El canal excavado que lleva el agua de la boca de salida "
                  "al receptor: los mismos campos que el de entrada, con el "
-                 "inicio en la boca, y opcional el nivel del receptor donde "
-                 "entrega (cota_agua_fin_msnm). Se comprueba contra la cota "
+                 "inicio en la boca, y opcionales el nivel del receptor "
+                 "donde entrega (cota_agua_fin_msnm) y la zona inundada en "
+                 "que desemboca, con su documento. Tiene que contener el "
+                 "agua hasta su fin, y se comprueba contra la cota "
                  "de salida de 7.B y contra el TW con que se diseño la obra "
                  "(CS1 a CS5). Objeto, opcional",
         unidad="objeto (m, msnm, texto)",
@@ -1417,12 +1421,14 @@ _EXTERNOS: Dict[str, _Externo] = {
                         "perfil del canal hasta el receptor; sin el, la obra "
                         "no tiene canal de salida",
             dominio="los del canal de entrada, mas cota_agua_fin_msnm no "
-                    "menor que el fondo del fin; Familias A y B",
+                    "menor que el fondo del fin y zona_inundada {tipo: "
+                    "«embalse_de_obra» o «bajo_inundable», cota_agua_msnm, "
+                    "documento, fecha, metodo}; Familias A y B",
         ),
         fase_declarada=_FASE_DE_MODULO["MC_canales"],
         nota="Lo valida `MC.validar_canal` en la puerta y lo calculan "
              "`MC.disenar_canal` (`InformePunto.canales`) y, a expediente, "
-             "`M12.renglones_canal` (208.A, 209.A y 510.A)",
+             "`M12.renglones_canal` (208.A, 205.A, 209.A y 510.A)",
     ),
     "n_barriles_del_punto": _Externo(
         concepto="Barriles de la obra: tubos en paralelo (Familias A y B) o "

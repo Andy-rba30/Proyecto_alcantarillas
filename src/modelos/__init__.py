@@ -206,7 +206,9 @@ from src.modelos.metrados import (
 from src.modelos.canal import (
     EXTREMO_CANAL_ENTRADA, EXTREMO_CANAL_SALIDA, EXTREMOS_CANAL,
     REVESTIMIENTO_CANAL_NINGUNO, REVESTIMIENTO_CANAL_CONCRETO,
-    REVESTIMIENTOS_CANAL, CanalExcavado, ResultadoCanal,
+    REVESTIMIENTOS_CANAL, ZONA_EMBALSE_DE_OBRA, ZONA_BAJO_INUNDABLE,
+    TIPOS_ZONA_INUNDADA, BordosCanal, ZonaInundada, CanalExcavado,
+    ResultadoCanal,
 )
 
 

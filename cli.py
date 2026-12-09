@@ -135,7 +135,9 @@ diferencia importa porque se corrigen en sitios distintos:
       Y `canal_entrada_del_punto` y `canal_salida_del_punto` (objeto: el
       canal excavado que lleva el agua a la boca de entrada o la saca de la
       de salida, con su seccion trapecial, la pendiente, el n del terreno y
-      el perfil del terreno a lo largo del eje; Fase 7, complemento, MC).
+      el perfil del terreno a lo largo del eje; Fase 7, complemento, MC; con
+      `bordos` si los lleva y, en el de salida, la `zona_inundada` en que
+      desemboca).
       Y `origen_cota_fondo_entrada_del_punto` (objeto {tipo, fuente}: si la
       `cota_fondo_entrada` de la fila es una nivelacion o la cota de
       PROYECTO del fondo de la obra, con su documento; la Fase 7 la rotula
@@ -1744,6 +1746,17 @@ def _canal_json(r: Any) -> Dict[str, Any]:
             "V_admisible_m_s": _num(r.V_admisible),
             "altura_corte_max_m": _num(r.altura_corte_max_m),
             "longitud_encajonada_m": _num(r.longitud_encajonada_m),
+            # --- aud3 M-2 --- lo que contiene el agua, declarado.
+            "bordos": None if c.bordos is None else {
+                "altura_sobre_fondo_m": _num(c.bordos.altura_sobre_fondo_m),
+                "ancho_corona_m": _num(c.bordos.ancho_corona_m),
+                "talud_exterior_HV": _num(c.bordos.talud_exterior_HV)},
+            "zona_inundada": None if c.zona_inundada is None else {
+                "tipo": c.zona_inundada.tipo,
+                "cota_agua_msnm": _num(c.zona_inundada.cota_agua_msnm),
+                "documento": c.zona_inundada.documento,
+                "fecha": c.zona_inundada.fecha,
+                "metodo": c.zona_inundada.metodo},
             "fuente": c.fuente, "avisos": list(r.avisos)}
 
 
