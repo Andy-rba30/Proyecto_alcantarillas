@@ -7,7 +7,7 @@
 > Si difieren, lo que hay que corregir es el cálculo o el registro, no
 > este archivo.
 >
-> **Sello.** Fecha de generación: 2026-12-09 · Commit del árbol de origen: `118c98df` · Suite: 10259 passed, 39 skipped (PROVISIONAL: par del sello de 5a79117; la suite completa no se ha medido tras la auditoria 3, hidraulica; Windows, Python 3.13, NORMAS_DIR si)
+> **Sello.** Fecha de generación: 2026-12-09 · Commit del árbol de origen: `ea9417b5` · Suite: 10259 passed, 39 skipped (PROVISIONAL: par del sello de 5a79117; la suite completa no se ha medido tras la auditoria 3, hidraulica; Windows, Python 3.13, NORMAS_DIR si)
 >
 > **Qué es una fila.** Una fórmula distinta que la corrida evaluó:
 > fase, módulo emisor (derivado del AST de `src/modulos/`, no de una
@@ -187,7 +187,7 @@ las cuatro últimas no son un diseño válido.
 - Etapas que la corrida no completó (la razón está en el informe; aquí sólo se nombra la etapa):
   - *(ninguna)*
 
-Pasos emitidos: **11206** · fórmulas distintas: **2810** · de 187 fundamentos: con paso **178**, por elección **6**, por el bloque fijo de umbrales **1**, sin ninguna puerta **2**.
+Pasos emitidos: **11206** · fórmulas distintas: **2810** · de 188 fundamentos: con paso **178**, por elección **6**, por el bloque fijo de umbrales **1**, sin ninguna puerta **3**.
 
 ## 2. Índice
 
@@ -3050,5 +3050,6 @@ es lo que impide leer el índice como cobertura.
 | Fundamento | Fase | Paso | Módulo emisor |
 |---|---|---|---|
 | `F6.TW_ALTO` | Fase 6 - Proteccion de entrada y salida | Proteccion aguas abajo con el tirante del receptor alto: atenuacion de la velocidad por la Figura 10.3 de HEC-14 y piedra por la Ec. (10.6) | `M6_proteccion` |
+| `F7K.RAPIDA` | Fase 7 - Compatibilidad geometrica | Canal de salida que entrega a un receptor mas bajo: la rapida con bloques (USBR Tipo IX) que baja el agua sin acelerarla | `MC_canales` |
 | `FH.C_SUBAREAS` | Fase 1-bis - Hidrologia: caudal de diseño | Coeficiente de escorrentia de una cuenca con subareas de distinto coeficiente, ponderado por area | `MH_hidrologia` |
 
