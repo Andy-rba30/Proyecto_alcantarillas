@@ -19,6 +19,7 @@ from src.tolerancias import TOL_UMBRAL_NORMATIVO
 
 if TYPE_CHECKING:  # solo anotaciones (cadenas con `from __future__`)
     from src.modelos.base import RegimenEntrada, TipoDePerfil
+    from src.modelos.canal import EnraseDelEnrocado
     from src.modelos.conducto import ConstantesHDS5, Geometria
     from src.modelos.memoria import Magnitud, PasoDeMemoria
 
@@ -1722,6 +1723,9 @@ class ProteccionSalida:
     # La longitud que daba la regla, antes de la extension: hasta ella se
     # abre el apron (abocinado 1:3) en el metrado; la cola sigue recta.
     longitud_sin_extension: Optional[float] = None
+    # --- aud3 (cierre) --- el enrase del final del enrocado con el terreno,
+    # si la obra lo declara (`EnraseDelEnrocado`).
+    enrase: Optional["EnraseDelEnrocado"] = None
     # --- aud3 m-1 --- El motivo por el que la Figura 10.3 no da la longitud
     # que el receptor alto pide: no es un aviso, detiene la etapa
     # (`M6.exigir_proteccion_dentro_de_la_tabla`).

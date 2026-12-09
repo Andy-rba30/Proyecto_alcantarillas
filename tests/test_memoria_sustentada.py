@@ -809,7 +809,8 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # `tests/test_MC_canales.py`, que lee el fundamento de cada
         # paso.
         "F7K.TIRANTES", "F7K.VELOCIDAD", "F7K.BORDE_LIBRE", "F7K.TALUD",
-        "F7K.EMPALME", "F7K.NIVEL_SALIDA", "F7K.LLEGADA", "F11.CANAL",
+        "F7K.EMPALME", "F7K.NIVEL_SALIDA", "F7K.LLEGADA", "F7K.RAPIDA",
+        "F11.CANAL",
         # --- losas de aproximacion (M8b) --- la losa de aproximacion, su
         # cortante, el quiebre angular y la viga de borde solo salen con una
         # obra que declare `losa_portante_del_punto` sobre un marco somero, y

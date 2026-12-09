@@ -41,7 +41,12 @@ LO QUE HACE, por canal declarado (`validar_canal` en la puerta,
                   de la obra no quede bajo el nivel del canal; en la entrada,
                   el regimen con que el agua llega a la boca (aviso)
 
-Los codigos son CE1..CE5 en el canal de entrada y CS1..CS5 en el de salida.
+    *6, *7 rapida  solo en la salida y si se declara: la rapida con bloques
+                  (USBR Tipo IX, HEC-14 7.3) con que el canal baja a un
+                  receptor mas hondo: sus limites (CS6) y la velocidad con que
+                  llega al receptor (CS7)
+
+Los codigos son CE1..CE5 en el canal de entrada y CS1..CS7 en el de salida.
 
 LO QUE NO HACE. No traza el canal ni lee el MDT: la traza, el perfil del
 terreno y las cotas son datos de la obra, con su fuente. No cambia la
@@ -62,8 +67,18 @@ from src.constantes_fisicas import G
 from src.constantes_normativas import (
     CUNETA_STRICKLER_T32, CUNETA_T33_ROTULO, CUNETA_VELOCIDAD_LIMITE_T33,
     DEPRESION_ENTRADA_USUAL_HEC14_M, ESPESOR_REVESTIMIENTO_CUNETA_M,
+    HEC11_ENROCADO_ESPESOR_MIN_M, HEC11_ENROCADO_FACTOR_BAJO_AGUA,
+    HEC14_RAPIDA_BLOQUE_ANCHO_MAX_EN_H, HEC14_RAPIDA_BLOQUE_EN_YC,
+    HEC14_RAPIDA_BLOQUE_PARCIAL_MIN_EN_H,
+    HEC14_RAPIDA_BLOQUE_TOPE_EN_H, HEC14_RAPIDA_BLOQUE_TOPE_MIN_M,
+    HEC14_RAPIDA_DESNIVEL_ENTRE_FILAS_EN_H, HEC14_RAPIDA_FILAS_MIN,
+    HEC14_RAPIDA_MURO_EN_H, HEC14_RAPIDA_PENDIENTE_MAX,
+    HEC14_RAPIDA_PENDIENTE_MIN, HEC14_RAPIDA_PIEDRA_M,
+    HEC14_RAPIDA_Q_UNITARIO_MAX, HEC14_RAPIDA_V_PIE_EN_VC,
     PENDIENTE_MAX_ZANJA_SIN_RECUBRIMIENTO, REGIMENES_DE_FLUJO_T11,
-    TALUD_CORTE_REFERENCIAL_DG2018, TERRENO_T11_ROTULO, V_MAX_NO_REVESTIDOS)
+    TALUD_CORTE_REFERENCIAL_DG2018, TERRENO_T11_ROTULO,
+    USBR_RAPIDA_EMBOCADURA_EN_D1, USBR_RAPIDA_PERDIDA_ENTRADA,
+    USBR_RAPIDA_PRIMERA_FILA_MAX_M, V_MAX_NO_REVESTIDOS)
 from src.modelos import (
     CIFRAS_FINA, CIFRAS_MAGNITUD, DatoInvalidoError, LimiteNumericoError,
     Magnitud, MetodoNoEvaluableError, SeccionReceptor, TipoDeVeredicto,
@@ -72,7 +87,7 @@ from src.modelos.canal import (
     EXTREMO_CANAL_ENTRADA, EXTREMO_CANAL_SALIDA, EXTREMOS_CANAL,
     REVESTIMIENTO_CANAL_CONCRETO, REVESTIMIENTO_CANAL_NINGUNO,
     REVESTIMIENTOS_CANAL, TIPOS_ZONA_INUNDADA, BordosCanal, CanalExcavado,
-    ResultadoCanal, ZonaInundada)
+    EnraseDelEnrocado, RapidaConBloques, ResultadoCanal, ResultadoRapida, ZonaInundada)
 from src.modulos.M3_hidraulica import (area_trapecial,
                                        tirante_critico_trapecial,
                                        tirante_normal_trapecial)
@@ -106,12 +121,19 @@ CAMPOS_CANAL_OBLIGATORIOS: Tuple[str, ...] = (
     "regimen_flujo", "material_corte")
 CAMPOS_CANAL_OPCIONALES: Tuple[str, ...] = (
     "revestimiento", "cota_agua_fin_msnm", "fuente", "bordos",
-    "zona_inundada")
+    "zona_inundada", "rapida")
 # --- aud3 M-2 --- los dos objetos opcionales: entran completos o no entran.
 CAMPOS_BORDOS: Tuple[str, ...] = (
     "altura_sobre_fondo_m", "ancho_corona_m", "talud_exterior_HV")
 CAMPOS_ZONA_INUNDADA: Tuple[str, ...] = (
     "tipo", "cota_agua_msnm", "documento", "fecha", "metodo")
+# --- aud3 (cierre) --- la rapida con bloques del fin del canal de salida.
+CAMPOS_RAPIDA: Tuple[str, ...] = (
+    "ancho_m", "talud_HV", "cota_entrega_msnm", "perfil_terreno",
+    "espesor_concreto_m", "profundidad_dentellon_m", "receptor")
+
+# --- aud3 (cierre) --- el enrase del enrocado de salida con el terreno.
+CAMPOS_ENRASE: Tuple[str, ...] = ("cota_fin_msnm", "perfil_terreno", "fuente")
 
 # Los textos de numeral de cada verificacion (presentacion).
 NUMERAL_VELOCIDAD = "MC-HHD Tablas Nº 11 y Nº 33; num. 4.1.2.1 e) y 4.1.2.2"
@@ -121,6 +143,10 @@ NUMERAL_TALUD = "DG-2018 304.10, Tabla 304.10 (talud de corte)"
 NUMERAL_EMPALME = "MC-HHD 4.1.1.3.2; empalme del canal con la obra"
 NUMERAL_TW_CANAL = "Nivel aguas abajo que impone el canal de salida"
 NUMERAL_LLEGADA = "HEC-14 2.1.1 (velocidad de aproximacion)"
+NUMERAL_RAPIDA = "HEC-14 7.3 (rapida con bloques, USBR Tipo IX)"
+NUMERAL_RAPIDA_V = "MC-HHD Tabla Nº 11; HEC-14 7.3 (velocidad al pie)"
+# El centimetro a que se redondea, hacia arriba, el alto del bloque.
+REDONDEO_BLOQUE_M = 0.01   # literal-ok: redondeo constructivo, no una cifra de la fuente
 
 # El regimen critico: Fr = 1 por definicion (Q^2 T = g A^3).
 FROUDE_CRITICO = 1.0   # literal-ok: definicion del regimen critico, no un valor de proyecto
@@ -128,6 +154,59 @@ FROUDE_CRITICO = 1.0   # literal-ok: definicion del regimen critico, no un valor
 ETAPA_CANAL = {EXTREMO_CANAL_ENTRADA: "canal de entrada excavado (MC)",
                EXTREMO_CANAL_SALIDA: "canal de salida excavado (MC)"}
 PREFIJO_CODIGO = {EXTREMO_CANAL_ENTRADA: "CE", EXTREMO_CANAL_SALIDA: "CS"}
+
+
+def _es_numero(v: Any) -> bool:
+    return (not isinstance(v, bool) and isinstance(v, (int, float))
+            and math.isfinite(v))
+
+
+def _perfil(perfil: Any, campo: str, invalido) -> List[Tuple[float, float]]:
+    """Un perfil [[s, cota], ...] con s creciente; `invalido(motivo)` da la
+    excepcion de la puerta que lo lee."""
+    if not isinstance(perfil, list) or len(perfil) < 2:
+        raise invalido(f"'{campo}' tiene que ser una lista de al menos "
+                       "dos pares [s, cota]")
+    salida: List[Tuple[float, float]] = []
+    for k, par in enumerate(perfil):
+        if not (isinstance(par, (list, tuple)) and len(par) == 2
+                and _es_numero(par[0]) and _es_numero(par[1])):
+            raise invalido(f"el elemento {k} de '{campo}' no es un par "
+                           "[s, cota] de numeros finitos")
+        s, cota = float(par[0]), float(par[1])
+        if salida and not s > salida[-1][0]:
+            raise invalido(f"las distancias del perfil tienen que crecer: el "
+                           f"elemento {k} ({s:g}) no supera al anterior")
+        salida.append((s, cota))
+    return salida
+
+
+def validar_enrase(bruto: Any, *, clave: str, origen: str = ""
+                   ) -> EnraseDelEnrocado:
+    """
+    --- aud3 (cierre) --- La puerta del enrase del enrocado de salida: un
+    objeto con `cota_fin_msnm` (la cara superior del enrocado en su final),
+    `perfil_terreno` ([[s, cota], ...] desde la boca, s = 0) y `fuente`
+    (texto no vacio). Entra completo o no entra.
+    """
+    def invalido(motivo: str) -> DatoInvalidoError:
+        return DatoInvalidoError(clave, valor=bruto,
+                                 motivo=f"{motivo}; origen: {origen}")
+
+    if not isinstance(bruto, dict) or set(bruto) != set(CAMPOS_ENRASE):
+        raise invalido("tiene que ser un objeto con "
+                       + ", ".join(CAMPOS_ENRASE) + " y nada mas")
+    if not _es_numero(bruto["cota_fin_msnm"]):
+        raise invalido("'cota_fin_msnm' no es un numero finito")
+    puntos = _perfil(bruto["perfil_terreno"], "perfil_terreno", invalido)
+    if abs(puntos[0][0]) > TOL_UMBRAL_NORMATIVO:
+        raise invalido("'perfil_terreno' empieza en s = 0, la boca de salida")
+    fuente = bruto["fuente"]
+    if not isinstance(fuente, str) or not fuente.strip():
+        raise invalido("'fuente' tiene que ser texto y no puede ir vacia")
+    return EnraseDelEnrocado(cota_fin_msnm=float(bruto["cota_fin_msnm"]),
+                             perfil_terreno=tuple(puntos),
+                             fuente=fuente.strip())
 
 
 def validar_canal(bruto: Any, *, extremo: str, clave: str,
@@ -151,7 +230,11 @@ def validar_canal(bruto: Any, *, extremo: str, clave: str,
       de tierra: {altura_sobre_fondo_m, ancho_corona_m, talud_exterior_HV},
       positivos) y `zona_inundada` (solo el canal de salida: el agua en que
       desemboca, {tipo, cota_agua_msnm, documento, fecha, metodo}, con `tipo`
-      «embalse_de_obra» o «bajo_inundable»).
+      «embalse_de_obra» o «bajo_inundable») y `rapida` (solo el canal de
+      salida: la rapida con bloques con que baja a un receptor mas hondo,
+      {ancho_m, talud_HV, cota_entrega_msnm, perfil_terreno,
+      espesor_concreto_m, profundidad_dentellon_m, receptor}; su perfil
+      arranca, s = 0, en el fin del canal).
 
     Entra completo o no entra: un campo que falta, uno que sobra o un valor
     fuera de su dominio es `DatoInvalidoError`.
@@ -173,9 +256,7 @@ def validar_canal(bruto: Any, *, extremo: str, clave: str,
     if sobran:
         raise invalido(f"campos desconocidos {sobran}")
 
-    def es_numero(v: Any) -> bool:
-        return (not isinstance(v, bool) and isinstance(v, (int, float))
-                and math.isfinite(v))
+    es_numero = _es_numero
 
     def numero(campo: str) -> float:
         v = bruto[campo]
@@ -200,21 +281,11 @@ def validar_canal(bruto: Any, *, extremo: str, clave: str,
                        f"inicio {z_ini:g} y fin {z_fin:g} msnm (un canal "
                        "horizontal o en contrapendiente no tiene tirante "
                        "normal)")
-    perfil = bruto["perfil_terreno"]
-    if not isinstance(perfil, list) or len(perfil) < 2:
-        raise invalido("'perfil_terreno' tiene que ser una lista de al menos "
-                       "dos pares [s, cota]")
-    puntos: List[Tuple[float, float]] = []
-    for k, par in enumerate(perfil):
-        if not (isinstance(par, (list, tuple)) and len(par) == 2
-                and es_numero(par[0]) and es_numero(par[1])):
-            raise invalido(f"el elemento {k} de 'perfil_terreno' no es un par "
-                           "[s, cota] de numeros finitos")
-        s, cota = float(par[0]), float(par[1])
-        if puntos and not s > puntos[-1][0]:
-            raise invalido(f"las distancias del perfil tienen que crecer: el "
-                           f"elemento {k} ({s:g}) no supera al anterior")
-        puntos.append((s, cota))
+
+    def pares(perfil: Any, campo: str) -> List[Tuple[float, float]]:
+        return _perfil(perfil, campo, invalido)
+
+    puntos = pares(bruto["perfil_terreno"], "perfil_terreno")
     if abs(puntos[0][0]) > TOL_UMBRAL_NORMATIVO or \
             abs(puntos[-1][0] - L) > TOL_UMBRAL_NORMATIVO:
         raise invalido(f"el perfil tiene que ir de s = 0 a s = longitud_m = "
@@ -294,13 +365,44 @@ def validar_canal(bruto: Any, *, extremo: str, clave: str,
             documento=declarada["documento"].strip(),
             fecha=declarada["fecha"].strip(),
             metodo=declarada["metodo"].strip())
+    rapida = None
+    declarada = objeto("rapida", CAMPOS_RAPIDA)
+    if declarada is not None:
+        if extremo != EXTREMO_CANAL_SALIDA:
+            raise invalido("'rapida' solo va en el canal de salida: es como "
+                           "entrega a su receptor")
+        positivos = ("ancho_m", "talud_HV", "espesor_concreto_m",
+                     "profundidad_dentellon_m")
+        for campo in positivos:
+            if not es_numero(declarada[campo]) or not declarada[campo] > 0:
+                raise invalido(f"'rapida.{campo}' tiene que ser un numero "
+                               "positivo")
+        if not es_numero(declarada["cota_entrega_msnm"]) \
+                or not declarada["cota_entrega_msnm"] < z_fin:
+            raise invalido("'rapida.cota_entrega_msnm' tiene que ser un "
+                           f"numero menor que el fondo del fin del canal "
+                           f"({z_fin:g})")
+        tramo = pares(declarada["perfil_terreno"], "rapida.perfil_terreno")
+        if abs(tramo[0][0]) > TOL_UMBRAL_NORMATIVO:
+            raise invalido("'rapida.perfil_terreno' empieza en s = 0, el fin "
+                           "del canal")
+        receptor = declarada["receptor"]
+        if not isinstance(receptor, str) or not receptor.strip():
+            raise invalido("'rapida.receptor' tiene que ser texto y no puede "
+                           "ir vacio: que cauce recibe el agua y quien lo "
+                           "opera")
+        rapida = RapidaConBloques(
+            cota_entrega_msnm=float(declarada["cota_entrega_msnm"]),
+            perfil_terreno=tuple(tramo), receptor=receptor.strip(),
+            **{c: float(declarada[c]) for c in positivos})
     return CanalExcavado(
         extremo=extremo, longitud_m=L, ancho_fondo_m=b, talud_HV=z,
         cota_fondo_inicio_msnm=z_ini, cota_fondo_fin_msnm=z_fin,
         perfil_terreno=tuple(puntos), tipo_terreno=tipo,
         regimen_flujo=regimen, material_corte=material,
         revestimiento=revestimiento, cota_agua_fin_msnm=agua,
-        fuente=fuente.strip(), bordos=bordos, zona_inundada=zona)
+        fuente=fuente.strip(), bordos=bordos, zona_inundada=zona,
+        rapida=rapida)
 
 
 # ===========================================================================
@@ -446,6 +548,17 @@ def disenar_canal(*, canal: CanalExcavado, Q: float, id_punto: str,
                 "2.1.2) tiene por usuales en una entrada deprimida: el canal "
                 "de entrada puede degradarse aguas arriba si no es de "
                 "material resistente o no se protege")
+    # --- aud3 (cierre) --- la rapida con bloques del fin del canal.
+    rapida = None
+    if canal.rapida is not None:
+        rapida = disenar_rapida(canal=canal, Q=Q, y_n=y_n, V=V,
+                                id_punto=id_punto)
+        pasos += (_paso_rapida(canal, rapida, Q=Q, y_n=y_n, V=V),)
+        verificaciones += _verificar_rapida(canal, rapida, pre=pre, Fr=Fr)
+        avisos.append(
+            f"{id_punto}: el canal entrega con una rapida a "
+            f"{rapida.rapida.receptor}: la obra en el cauce la aprueba la "
+            "autoridad del agua (Ley 29338, art. 104) antes de construirla")
     # Los avisos de las verificaciones (borde libre, nivel, llegada) los
     # imprime el informe como indicadores (`InformePunto.con_aviso`); aqui
     # solo va lo que no es una verificacion.
@@ -454,7 +567,7 @@ def disenar_canal(*, canal: CanalExcavado, Q: float, id_punto: str,
         revestimiento_decidido=decidido, n=n, y_n=y_n, y_c=y_c, V=V, Fr=Fr,
         V_admisible=V_adm, espesor_revestimiento_m=e,
         altura_corte_max_m=h_corte, longitud_encajonada_m=encajonada,
-        altura_revestimiento_m=h_rev,
+        altura_revestimiento_m=h_rev, rapida=rapida,
         pasos=pasos, verificaciones=tuple(verificaciones),
         avisos=tuple(avisos))
 
@@ -1054,3 +1167,231 @@ def _verificar_llegada(canal: CanalExcavado, *, pre: str, V: float,
                       else TipoDeVeredicto.CUMPLE),
                 margen=FROUDE_CRITICO - Fr, unidad="-",
                 explicacion=texto)))
+
+
+# ===========================================================================
+# --- aud3 (cierre, 2026-12-09) --- La rapida con bloques del fin del canal
+# ===========================================================================
+
+def disenar_rapida(*, canal: CanalExcavado, Q: float, y_n: float, V: float,
+                   id_punto: str) -> ResultadoRapida:
+    """
+    La rapida con bloques (USBR Tipo IX, HEC-14 num. 7.3) con que el canal de
+    salida baja a su receptor. `y_n` y `V` son los del flujo uniforme del
+    canal.
+
+        q  = Q/B;   y_c = (q²/g)^(1/3);   V_c = (q·g)^(1/3)
+        cresta = fondo + E_canal - 1.5·y_c - 0.5·(V_c² - V²)/2g
+        H  = 0.8·y_c al centimetro superior, sin pasar de 0.9·y_c
+        w  = B/n con el menor n que deja w <= 1.5·H, sin bajar de H
+        filas cada 0.89·H de desnivel, hasta que la ultima quede bajo la
+        entrega y no menos de cuatro; la losa sigue un espaciamiento mas
+        V al pie = V_c/3
+
+    La cresta sale del balance de energia con el flujo critico sobre ella
+    (USBR 6-3 (c)(1)): es la que conserva el tirante normal en el canal. Si
+    queda sobre el fondo es un umbral; si queda debajo, la embocadura va
+    rehundida. Los limites de HEC-14 los juzga `_verificar_rapida`.
+    """
+    r = canal.rapida
+    if r is None:
+        raise DatoInvalidoError(
+            "rapida", valor=None, id_punto=id_punto,
+            motivo="el canal no declara la rapida con bloques")
+    B, z = r.ancho_m, r.talud_HV
+    q = Q / B
+    y_c = math.cbrt(q * q / G)
+    V_c = math.cbrt(q * G)
+    hv, hv_c = V ** 2 / (2 * G), V_c ** 2 / (2 * G)
+    perdida = USBR_RAPIDA_PERDIDA_ENTRADA * max(hv_c - hv, 0.0)
+    cresta = canal.cota_fondo_fin_msnm + (y_n + hv) - (y_c + hv_c) - perdida
+    if not cresta > r.cota_entrega_msnm:
+        raise DatoInvalidoError(
+            "rapida.ancho_m", valor=B, id_punto=id_punto,
+            motivo=f"con ese ancho la cresta ({cresta:.3f}) queda bajo la "
+                   f"entrega ({r.cota_entrega_msnm:.3f}): no hay desnivel "
+                   "que bajar")
+    minimo, maximo = HEC14_RAPIDA_BLOQUE_EN_YC
+    H = min(math.ceil(minimo * y_c / REDONDEO_BLOQUE_M - TOL_UMBRAL_NORMATIVO)
+            * REDONDEO_BLOQUE_M, maximo * y_c)
+    w = max(H, B / math.ceil(B / (HEC14_RAPIDA_BLOQUE_ANCHO_MAX_EN_H * H)
+                             - TOL_UMBRAL_NORMATIVO))
+    sobre_la_losa = math.sqrt(1 + z ** 2)     # m de losa por m de desnivel
+    h_fila = HEC14_RAPIDA_DESNIVEL_ENTRE_FILAS_EN_H * H
+    primera = min(h_fila, USBR_RAPIDA_PRIMERA_FILA_MAX_M)
+    desnivel = cresta - r.cota_entrega_msnm
+    # El tope del bloque, normal a la losa, sube H·cos(θ) = H·z/√(1+z²).
+    n_filas = max(HEC14_RAPIDA_FILAS_MIN, 1 + math.ceil(
+        (desnivel + H * z / sobre_la_losa - primera) / h_fila
+        - TOL_UMBRAL_NORMATIVO))
+    caida = primera + n_filas * h_fila
+    planta = caida * z
+    s_fin = r.perfil_terreno[-1][0]
+    if planta > s_fin + TOL_UMBRAL_NORMATIVO:
+        raise DatoInvalidoError(
+            "rapida.perfil_terreno", valor=s_fin, id_punto=id_punto,
+            motivo=f"la rapida mide {planta:.2f} m en planta y el perfil "
+                   f"del terreno llega a {s_fin:.2f} m: hace falta hasta el "
+                   "pie")
+    muro = HEC14_RAPIDA_MURO_EN_H * H
+    d_min, d_max = HEC14_RAPIDA_PIEDRA_M
+    return ResultadoRapida(
+        rapida=r, q=q, y_c=y_c, V_c=V_c,
+        V_pie=HEC14_RAPIDA_V_PIE_EN_VC * V_c,
+        cota_cresta_msnm=cresta, altura_bloque_m=H, ancho_bloque_m=w,
+        tope_bloque_m=max(HEC14_RAPIDA_BLOQUE_TOPE_EN_H * H,
+                          HEC14_RAPIDA_BLOQUE_TOPE_MIN_M),
+        n_filas=n_filas, separacion_filas_m=h_fila * sobre_la_losa,
+        cota_pie_msnm=cresta - caida,
+        longitud_embocadura_m=USBR_RAPIDA_EMBOCADURA_EN_D1 * y_n,
+        longitud_losa_m=caida * sobre_la_losa, longitud_planta_m=planta,
+        altura_muro_m=muro,
+        altura_muro_embocadura_m=(y_n + max(
+            0.0, canal.cota_fondo_fin_msnm - cresta)
+            + ca.valor(CRITERIO_BORDE_LIBRE_CANAL)),
+        espesor_enrocado_m=(max(d_max, HEC11_ENROCADO_ESPESOR_MIN_M)
+                            * HEC11_ENROCADO_FACTOR_BAJO_AGUA),
+        area_enrocado_m2=2 * muro * (caida * sobre_la_losa + muro))
+
+
+def _paso_rapida(canal: CanalExcavado, rr: ResultadoRapida, *, Q: float,
+                 y_n: float, V: float):
+    """Paso 7K.2: la rapida con bloques, dimensionada."""
+    r = rr.rapida
+    umbral = rr.cota_cresta_msnm - canal.cota_fondo_fin_msnm
+    return paso(
+        "F7K.RAPIDA",
+        codigo="7K.2",
+        que="Canal de salida: la rapida con bloques con que entrega a "
+            + r.receptor,
+        formula="q = Q/B;  y_c = (q²/g)^(1/3);  cresta = fondo + (y_n + "
+                "V²/2g) - 1.5·y_c - 0.5·Δhv;  H = 0.8·y_c;  filas cada "
+                "0.89·H hasta bajo la entrega",
+        formula_cita_id="HEC14.7.3#BLOQUES",
+        citas_textuales=("HEC14.7.3#BLOQUES", "HEC14.7.3#FILAS",
+                         "USBR_DSCS.6-3c#UMBRAL", "LEY_29338.104"),
+        sustitucion=(
+            _m("Q", Q, "m3/s", "caudal de diseño de la obra"),
+            _m("B", r.ancho_m, "m", "ancho declarado"),
+            _m("q", rr.q, "m2/s", "Q / B"),
+            _m("y_c", rr.y_c, "m", "tirante critico en la cresta"),
+            _m("y_n", y_n, "m", "tirante normal del canal, paso 7K.1"),
+            _m("V", V, "m/s", "velocidad en el canal, paso 7K.1"),
+            _m("cresta", rr.cota_cresta_msnm, "msnm",
+               f"{abs(umbral):.3f} m "
+               + ("sobre el fondo del canal: umbral" if umbral > 0 else
+                  "bajo el fondo del canal: embocadura rehundida")
+               + "; conserva el tirante normal aguas arriba"),
+            _m("entrega", r.cota_entrega_msnm, "msnm", "declarada"),
+            _m("H", rr.altura_bloque_m, "m", "alto del bloque"),
+            _m("w", rr.ancho_bloque_m, "m", "ancho del bloque y del hueco, "
+               "alternados entre filas"),
+            _m("filas", rr.n_filas, "", f"cada {rr.separacion_filas_m:.3f} m "
+               "sobre la losa; la ultima, bajo la entrega")),
+        resultado=_m(
+            "L_losa", rr.longitud_losa_m, "m",
+            f"losa a {r.talud_HV:g}H:1V ({rr.longitud_planta_m:.2f} m en "
+            f"planta), pie en {rr.cota_pie_msnm:.3f} msnm; muros de "
+            f"{rr.altura_muro_m:.2f} m normales a la losa; embocadura de "
+            f"{rr.longitud_embocadura_m:.2f} m con muros de "
+            f"{rr.altura_muro_embocadura_m:.2f} m"),
+        veredicto=Veredicto(
+            tipo=TipoDeVeredicto.SIN_VEREDICTO,
+            explicacion="dimensionamiento; lo juzgan CS6 y CS7"),
+        nota_del_proyecto=(
+            "La rapida es de HEC-14 y del USBR; el espesor del concreto y los "
+            "dentellones los declara el proyecto. El pie se ajusta en el "
+            "replanteo al lecho que se mida: la longitud crece con el "
+            "desnivel y la velocidad de salida no cambia."))
+
+
+def _verificar_rapida(canal: CanalExcavado, rr: ResultadoRapida, *, pre: str,
+                      Fr: float) -> List[Verificacion]:
+    """CS6, los limites de HEC-14 num. 7.3, y CS7, la velocidad al pie frente
+    a la admisible del terreno del receptor (Tabla Nº 11)."""
+    r = rr.rapida
+    S = 1 / r.talud_HV
+    motivos = []
+    if not (HEC14_RAPIDA_PENDIENTE_MIN - TOL_UMBRAL_NORMATIVO <= S
+            <= HEC14_RAPIDA_PENDIENTE_MAX + TOL_UMBRAL_NORMATIVO):
+        motivos.append(
+            f"pendiente de {S:.0%}, fuera de {HEC14_RAPIDA_PENDIENTE_MIN:.0%} "
+            f"a {HEC14_RAPIDA_PENDIENTE_MAX:.0%}")
+    if rr.q > HEC14_RAPIDA_Q_UNITARIO_MAX + TOL_UMBRAL_NORMATIVO:
+        motivos.append(f"q = {rr.q:.2f} m2/s, mas de "
+                       f"{HEC14_RAPIDA_Q_UNITARIO_MAX:g}")
+    if not Fr < FROUDE_CRITICO - TOL_UMBRAL_NORMATIVO:
+        motivos.append(f"el canal llega con Fr = {Fr:.2f}, no menor que 1")
+    B_min = (1 + 2 * HEC14_RAPIDA_BLOQUE_PARCIAL_MIN_EN_H) * rr.altura_bloque_m
+    if r.ancho_m < B_min - TOL_UMBRAL_NORMATIVO:
+        motivos.append(
+            f"en {r.ancho_m:.2f} m no cabe un bloque con sus dos huecos "
+            f"({B_min:.2f} m): ensanchar la rapida")
+    limites = Verificacion(
+        cumple=not motivos, numeral=NUMERAL_RAPIDA, valor_obtenido=S,
+        valor_admisible=HEC14_RAPIDA_PENDIENTE_MAX, criterio_aplicado=None,
+        codigo=f"{pre}6",
+        paso=paso(
+            "F7K.RAPIDA",
+            codigo=f"{pre}6",
+            que="Rapida con bloques: los limites de HEC-14",
+            formula="0.25 <= S <= 0.50;  q <= 5.6 m2/s;  Fr < 1 en el canal;"
+                    "  B >= 5/3·H",
+            citas_textuales=("HEC14.7.3#LIMITES", "HEC14.7.3#BLOQUES"),
+            sustitucion=(
+                _m("q", rr.q, "m2/s", "paso 7K.2"),
+                _m("Fr", Fr, "-", "canal de llegada, paso 7K.1"),
+                _m("B", r.ancho_m, "m", "declarado"),
+                _m("H", rr.altura_bloque_m, "m", "paso 7K.2")),
+            resultado=_m("S", S, "m/m", "pendiente de la losa"),
+            umbral=Umbral(
+                descripcion="pendiente maxima de la rapida (la minima, 0.25)",
+                valor=HEC14_RAPIDA_PENDIENTE_MAX, unidad="m/m",
+                cita_id="HEC14.7.3#LIMITES", caracter="APROXIMACION",
+                aplicacion="el ambito en que se ensayo la pieza"),
+            veredicto=Veredicto(
+                tipo=(TipoDeVeredicto.NO_CUMPLE if motivos
+                      else TipoDeVeredicto.CUMPLE),
+                margen=min(HEC14_RAPIDA_PENDIENTE_MAX - S,
+                           S - HEC14_RAPIDA_PENDIENTE_MIN),
+                unidad="m/m",
+                explicacion="; ".join(motivos) or (
+                    f"pendiente de {S:.0%}, q = {rr.q:.2f} m2/s y canal "
+                    f"subcritico (Fr = {Fr:.2f})"))))
+    V_adm = V_MAX_NO_REVESTIDOS[canal.tipo_terreno][canal.regimen_flujo]
+    cumple = rr.V_pie <= V_adm + TOL_UMBRAL_NORMATIVO
+    velocidad = Verificacion(
+        cumple=cumple, numeral=NUMERAL_RAPIDA_V, valor_obtenido=rr.V_pie,
+        valor_admisible=V_adm, criterio_aplicado=None, codigo=f"{pre}7",
+        paso=paso(
+            "F7K.RAPIDA",
+            codigo=f"{pre}7",
+            que="Rapida con bloques: velocidad con que entrega al receptor",
+            formula="V_pie = V_c/3 <= V_adm;  V_c = (q·g)^(1/3)",
+            formula_cita_id="HEC14.7.3#VELOCIDAD",
+            citas_textuales=("HEC14.7.3#VELOCIDAD",
+                             "MC_HHD.4.1.1.3.6#T11"),
+            sustitucion=(_m("q", rr.q, "m2/s", "paso 7K.2"),
+                         _m("V_c", rr.V_c, "m/s", "velocidad critica")),
+            resultado=_m("V_pie", rr.V_pie, "m/s", "al pie de la rapida, la "
+                         "mayor que HEC-14 espera"),
+            umbral=Umbral(
+                descripcion="velocidad maxima admisible: Tabla Nº 11, "
+                            f"terreno «"
+                            f"{TERRENO_T11_ROTULO[canal.tipo_terreno]}», "
+                            f"flujo {canal.regimen_flujo}",
+                valor=V_adm, unidad="m/s", cita_id="MC_HHD.4.1.1.3.6#T11",
+                caracter="EXIGENCIA",
+                aplicacion=("el receptor se excava en el mismo terreno que "
+                            "el canal (su calicata); con agua en el receptor "
+                            "la velocidad baja")),
+            veredicto=Veredicto(
+                tipo=(TipoDeVeredicto.CUMPLE if cumple
+                      else TipoDeVeredicto.NO_CUMPLE),
+                margen=V_adm - rr.V_pie, unidad="m/s",
+                explicacion=(
+                    f"V = {rr.V_pie:.2f} m/s "
+                    + ("no supera" if cumple else "supera")
+                    + f" la admisible ({V_adm:.2f} m/s)"
+                    + ("" if cumple else ": ensanchar la rapida")))))
+    return [limites, velocidad]

@@ -665,6 +665,38 @@ def test_la_excavacion_del_enrocado_y_del_pozo_de_la_poza():
     assert sin_poza.cantidad == pytest.approx(CP["enrocado_m3"], abs=TOL_CP)
 
 
+def test_el_enrase_del_enrocado_corta_hasta_el_terreno():
+    """
+    La poza de L = 22.0 m y A = 126.5 m2 sube de la solera, 10.00, a 10.22 en
+    su final. El terreno va de 11.00 en la boca a 10.22 en s = 11 y sigue
+    llano: sobre la cara hay 1.00 m en s = 0, 0.11 en s = 11 y 0 en s = 22:
+    V = (126.5/22)·(11·(1.00 + 0.11)/2 + 11·0.11/2) = 38.58 m3. Con Q = 1.15
+    y 5.75 m de ancho medio, q = 0.20: el borde 0.22 + (0.04/g)^(1/3) =
+    0.38 m. Un terreno que no llega al final del enrocado no se extrapola.
+    """
+    from src.modelos import SeccionRectangular
+    prot = _poza_ajustada(22.0)
+    kw = dict(punto=_punto(NF_profundidad_m=5.0), proteccion=prot,
+              seccion=SeccionRectangular(B=5.5, H=0.8), celdas=1,
+              cota_solera=10.00, Q=1.15)
+    prot.enrase = None
+    assert M12.renglones_enrase_enrocado(**kw) == ()
+    prot.enrase = SimpleNamespace(
+        cota_fin_msnm=10.22, fuente="prueba",
+        perfil_terreno=((0.0, 11.00), (11.0, 10.22), (30.0, 10.22)))
+    (r,) = M12.renglones_enrase_enrocado(**kw)
+    assert r.partida == "501.C"
+    assert r.cantidad == pytest.approx(
+        126.5 / 22 * (11 * (1.00 + 0.11) / 2 + 11 * 0.11 / 2), abs=TOL)
+    borde = {m.simbolo: m.valor for m in r.paso.sustitucion}["y_borde"]
+    assert borde == pytest.approx(
+        0.22 + (0.20 ** 2 / 9.81) ** (1 / 3), abs=1e-3)
+    prot.enrase.perfil_terreno = ((0.0, 11.00), (11.0, 10.22))
+    from src.modelos import DatoInvalidoError
+    with pytest.raises(DatoInvalidoError, match="enrocado mide"):
+        M12.renglones_enrase_enrocado(**kw)
+
+
 def test_el_cajeo_de_la_losa_no_repite_la_excavacion_de_la_zapata():
     """
     m-4. El cabezal de entrada (recto, L_c = 1.8 m, losa de 1.5 m, cajeo de

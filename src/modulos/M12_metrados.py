@@ -78,6 +78,7 @@ from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from src import criterios_adoptados as ca
 from src import datos_sitio as ds
+from src.constantes_fisicas import G
 from src.modulos.M2_material import separacion_entre_tubos
 from src.constantes_normativas import (
     ANCHO_ZANJA_EG2013, CITA_LONGITUD_TUBERIA_EG2013, CITA_PESO_BARRA_EG2013,
@@ -87,6 +88,8 @@ from src.constantes_normativas import (
     CLASES_CONCRETO_REFORZADO_EG2013, ESPESOR_MIN_CAMA_EG2013_M,
     PARTIDA_CONCRETO_ESPECIAL_FC,
     HEC14_APRON_ABOCINADO_POR_LONGITUD, HEC14_APRON_ANCHO_EN_LA_BOCA_EN_D,
+    HEC14_RAPIDA_BLOQUE_TALUD_EN_H, HEC14_RAPIDA_PIEDRA_M,
+    GEOTEXTIL_EROSION_CLASE,
     PARTIDA_ACERO_EG2013, PARTIDA_CONCRETO_EG2013, PARTIDA_EXCAVACION_EG2013,
     PARTIDA_CUNETA_REVESTIDA_EG2013, PARTIDA_DME_EG2013,
     PARTIDA_ENCAUZAMIENTO_EG2013, PARTIDA_TERRAPLEN_EG2013,
@@ -103,6 +106,7 @@ from src.modulos.M9_cabezal import (CAMPO_ESPESOR_CAPA,
                                     CAMPO_SOBREANCHO_CAPA,
                                     TIPO_GRAVEDAD,
                                     requisitos_durabilidad_concreto)
+from src.modulos.MC_canales import MATERIALES_EN_ROCA
 from src.modelos import SECCION_ALERO, SECCION_ALERO_MITAD  # --- VE-6 ---
 from src.modelos import ELEMENTO_ZAPATA_ALEROS  # --- VE-7 ---
 from src.modelos import (
@@ -144,6 +148,7 @@ CODIGO_LOSA = "11.6"
 CODIGO_ENROCADO = "11.7"
 CODIGO_GEOTEXTIL = "11.8"
 CODIGO_EXCAVACION_ENROCADO = "11.7.e"      # --- aud3 m-2 ---
+CODIGO_ENRASE_ENROCADO = "11.7.r"          # --- aud3 (cierre) ---
 
 # Lo que dice cada renglon de excavacion segun la clase (501.01).
 _EN_SECO = "en seco"
@@ -1762,6 +1767,81 @@ def renglones_excavacion_enrocado(*, punto, proteccion, seccion, celdas: int,
         elemento="enrocado de salida", V=V, V_agua=V_agua, paso_=p)
 
 
+def renglones_enrase_enrocado(*, punto, proteccion, seccion, celdas: int,
+                              cota_solera: float, Q: float, canal=None
+                              ) -> Tuple[RenglonDeMetrado, ...]:
+    """
+    --- aud3 (cierre) --- El corte (501) que deja el final del enrocado de
+    salida al ras del terreno (`ProteccionSalida.enrase`): su cara superior
+    sube de la solera a la cota declarada y se corta lo que el terreno tenga
+    encima, en el ancho medio de su planta,
+
+        cara(s) = solera + (cota_fin - solera)·s/L
+        V = (A/L)·∫ max(terreno - cara, 0) ds
+
+    La caja de la piedra la mide `renglones_excavacion_enrocado`. El paso
+    dice ademas el menor tirante que ese borde deja en la boca: el agua sale
+    por el con su tirante critico.
+    """
+    enrase = proteccion.enrase
+    if enrase is None:
+        return ()
+    A, sust, formula_area, _citas, _poza = _planta_del_enrocado(
+        proteccion=proteccion, seccion=seccion, celdas=celdas, canal=canal)
+    L = proteccion.longitud
+    perfil = enrase.perfil_terreno
+    s_fin = perfil[-1][0]
+    if s_fin < L - TOL_UMBRAL_NORMATIVO:
+        raise DatoInvalidoError(
+            "perfil del enrase del enrocado", valor=s_fin,
+            id_punto=punto.id,
+            motivo=f"llega a {s_fin:.2f} m y el enrocado mide {L:.2f} m")
+    z_fin = enrase.cota_fin_msnm
+
+    def terreno(s: float) -> float:
+        for (s0, t0), (s1, t1) in zip(perfil, perfil[1:]):
+            if s <= s1:
+                return t0 + (t1 - t0) * (s - s0) / (s1 - s0)
+        return perfil[-1][1]
+
+    estaciones = [s for s, _t in perfil if s < L - TOL_UMBRAL_NORMATIVO] + [L]
+    sobre = [(s, terreno(s) - (cota_solera + (z_fin - cota_solera) * s / L))
+             for s in estaciones]
+    V = A / L * integral_por_tramos(sobre, lambda d: max(d, 0.0),
+                                    cortes=(0.0,))
+    ancho = A / L
+    y_borde = z_fin - cota_solera + math.cbrt((Q / ancho) ** 2 / G)
+    codigo, texto = PARTIDA_EXCAVACION_EG2013[
+        (_clasificacion_del_material(punto), False)]
+    p = paso(
+        "F11.EXCAVACION", codigo=CODIGO_ENRASE_ENROCADO,
+        que="Metrado del corte que enrasa el final del enrocado con el "
+            "terreno",
+        formula="V = (A/L)·∫ max(terreno - cara, 0) ds;  cara = solera + "
+                "(cota_fin - solera)·s/L;  " + formula_area,
+        formula_cita_id="EG2013.501.09",
+        sustitucion=sust + (
+            _m("A", A, "m2", "planta del enrocado"),
+            _m("L", L, "m", "longitud del enrocado (Fase 6)"),
+            _m("solera", cota_solera, "msnm", "salida de la obra (7.B)"),
+            _m("cota_fin", z_fin, "msnm", "cara superior del enrocado en su "
+               f"final, declarada ({enrase.fuente})"),
+            _m("y_borde", y_borde, "m", "tirante en la boca con el receptor "
+               "bajo: (cota_fin - solera) + (q²/g)^(1/3), con q = Q·L/A")),
+        resultado=_m("V", V, "m3", f"partida {codigo}"),
+        veredicto=_sin_veredicto("metrado: no se contrasta"),
+        citas_textuales=("EG2013.501.09", "EG2013.501.01#CLASES"),
+        nota_del_proyecto=(
+            "El enrocado no termina en un hoyo: su cara sube hasta el "
+            "terreno y el agua sale sobre el en lamina. En su posicion "
+            "original: sin esponjamiento."))
+    return (RenglonDeMetrado(
+        rubro=RUBRO_EXCAVACION,
+        elemento="enrase del enrocado de salida con el terreno",
+        partida=codigo, descripcion=texto, unidad=UNIDAD_M3, cantidad=V,
+        paso=p, desglose=(("cota de enrase (msnm)", z_fin),)),)
+
+
 # --- enrocado-hec14 (2026-12-08) --- Lo que la planta de la poza NO mide.
 NOTA_PLANTA_DE_LA_POZA = (
     " La planta es la del PISO de la poza de enrocado de HEC-14 (de Wo a WB "
@@ -3057,6 +3137,12 @@ CODIGO_CANAL_CORTE = {"entrada": "11.KE1", "salida": "11.KS1"}
 CODIGO_CANAL_DME = {"entrada": "11.KE2", "salida": "11.KS2"}
 CODIGO_CANAL_REVESTIMIENTO = {"entrada": "11.KE3", "salida": "11.KS3"}
 CODIGO_CANAL_BORDOS = {"entrada": "11.KE4", "salida": "11.KS4"}
+# --- aud3 (cierre) --- la rapida con bloques del canal de salida: concreto,
+# acero, excavacion y enrocado de sus muros.
+CODIGO_RAPIDA_CONCRETO = "11.KS5"
+CODIGO_RAPIDA_ACERO = "11.KS6"
+CODIGO_RAPIDA_EXCAVACION = "11.KS7"
+CODIGO_RAPIDA_ENROCADO = "11.KS8"
 
 
 def _simpson(f, a: float, b: float) -> float:
@@ -3278,6 +3364,207 @@ def renglones_canal(resultado) -> Tuple[RenglonDeMetrado, ...]:
             paso=p_rev,
             desglose=(("area revestida (m2)", A_rev),
                       ("concreto del revestimiento (m3)", V_rev))))
+    if resultado.rapida is not None:
+        renglones.extend(renglones_rapida(resultado))
+    return tuple(renglones)
+
+
+def renglones_rapida(resultado) -> Tuple[RenglonDeMetrado, ...]:
+    """
+    --- aud3 (cierre) --- El metrado de la rapida con bloques en que termina
+    el canal de salida (`ResultadoCanal.rapida`), con W = B + 2·e:
+
+        losa       e·W·(L_emb + L_losa)
+        muros      2·e·(h_emb·L_emb + h_m·L_losa)
+        pantalla   e·(A_canal(h_emb) - W·h_emb) + e·c·(b + 2·z·h_emb)
+        pie        e·c·(W + 2·h_m)
+        bloques    filas·(B/2)·H·(tope + H/4)
+
+    La pantalla cierra el canal trapecial a los dos lados de la embocadura,
+    con su dentellon; el dentellon del pie sigue bajo las dos franjas de
+    enrocado. El acero es el minimo de retraccion y temperatura (5.10.6) en
+    las dos caras y las dos direcciones. La excavacion va de la cara inferior
+    de la losa al terreno declarado, con caras verticales (501.04), mas los
+    dentellones, la losa de la embocadura y la caja del enrocado.
+    """
+    rr, canal = resultado.rapida, resultado.canal
+    r = rr.rapida
+    e, B, c = r.espesor_concreto_m, r.ancho_m, r.profundidad_dentellon_m
+    b, z = canal.ancho_fondo_m, canal.talud_HV
+    W = B + 2 * e
+    h_emb, h_m = rr.altura_muro_embocadura_m, rr.altura_muro_m
+    L_emb, L_losa = rr.longitud_embocadura_m, rr.longitud_losa_m
+    ancho_pantalla = max(b + 2 * z * h_emb, W)
+    ancho_pie = W + 2 * h_m
+    V_losa = e * W * (L_emb + L_losa)
+    V_muros = 2 * e * (h_emb * L_emb + h_m * L_losa)
+    V_pantalla = (e * max(0.0, b * h_emb + z * h_emb ** 2 - W * h_emb)
+                  + e * c * ancho_pantalla)
+    V_pie = e * c * ancho_pie
+    H = rr.altura_bloque_m
+    V_bloques = (rr.n_filas * B / 2 * H
+                 * (rr.tope_bloque_m + HEC14_RAPIDA_BLOQUE_TALUD_EN_H * H / 2))
+    V_c = V_losa + V_muros + V_pantalla + V_pie + V_bloques
+    clase = ca.valor(CRITERIO_CLASE_LOSA)
+    codigo, plantilla = PARTIDA_CONCRETO_EG2013
+    sust = (
+        _m("B / W", f"{B:.3f} / {W:.3f}", "m", "ancho libre y con los muros"),
+        _m("e / c", f"{e:.3f} / {c:.3f}", "m", "espesor y dentellones, "
+           "declarados"),
+        _m("L_emb / h_emb", f"{L_emb:.3f} / {h_emb:.3f}", "m", "embocadura, "
+           "paso 7K.2"),
+        _m("L_losa / h_m", f"{L_losa:.3f} / {h_m:.3f}", "m", "losa sobre el "
+           "talud y sus muros, paso 7K.2"))
+    p_c = paso(
+        "F11.CONCRETO", codigo=CODIGO_RAPIDA_CONCRETO,
+        que="Metrado del concreto de la rapida con bloques",
+        formula="V = e·W·(L_emb + L_losa) + 2·e·(h_emb·L_emb + h_m·L_losa) + "
+                "pantalla + pie + filas·(B/2)·H·(tope + H/4)",
+        formula_cita_id="EG2013.503.12",
+        sustitucion=sust + (
+            _m("filas", rr.n_filas, "", f"de bloques de {H:.2f} m de alto y "
+               f"{rr.tope_bloque_m:.3f} m de tope (Figura 7.9 de HEC-14): la "
+               "mitad del ancho de cada fila"),
+            _m("clase", clase, "", f"'{CRITERIO_CLASE_LOSA}' [A]")),
+        resultado=_m("V", V_c, "m3", f"Clase {clase}"),
+        veredicto=_sin_veredicto("metrado: no se contrasta"),
+        citas_textuales=("EG2013.503.12", "EG2013.503.04#T503_07"),
+        nota_del_proyecto=NOTA_SIN_DESPERDICIO)
+    renglones = [RenglonDeMetrado(
+        rubro=RUBRO_CANAL, elemento="rapida con bloques del canal de salida",
+        partida=codigo, descripcion=plantilla.format(clase=clase),
+        unidad=UNIDAD_M3, cantidad=V_c, paso=p_c,
+        desglose=(("losa", V_losa), ("muros", V_muros),
+                  ("pantalla y dentellon de la embocadura", V_pantalla),
+                  ("dentellon del pie", V_pie), ("bloques", V_bloques)))]
+
+    # El acero: el minimo de 5.10.6, la misma fila de reparto del cabezal.
+    from src.modulos import M9_cabezal as M9
+    fila = M9._fila_de_reparto(
+        elemento="rapida con bloques",
+        posicion="rapida: losa y muros (5.10.6)",
+        es_zapata=True, direccion="reparto", espesor=e, ancho=W,
+        fy=M9.materiales_del_armado()["fy"], regla=M9._regla_de_minimos(),
+        catalogo=M9.catalogo_de_barras(), hm=None, lm=None)
+    w = _exigir_barra(fila.barra, "rapida con bloques", "")
+    A_caras = 2 * (V_c - V_bloques) / e
+    i = ca.valor(CRITERIO_INCREMENTO_ACERO)
+    P = (1 + i) * A_caras * 2 / fila.barra.espaciamiento * w
+    codigo, texto = PARTIDA_ACERO_EG2013
+    p_a = paso(
+        "F11.ACERO", codigo=CODIGO_RAPIDA_ACERO,
+        que="Metrado del acero de la rapida con bloques",
+        formula="P = (1 + i)·A_caras·2·w/s",
+        formula_cita_id="EG2013.504.10",
+        sustitucion=(
+            _m("A_caras", A_caras, "m2", "las dos caras de losa, muros, "
+               "pantalla y dentellones: 2·V/e"),
+            _m("barra", fila.barra.texto, "", f"{fila.gobierna}; dos "
+               "direcciones"),
+            _m("w", w, "kg/m", "peso de la barra"),
+            _m("i", i, "", f"'{CRITERIO_INCREMENTO_ACERO}' [A]: anclajes, "
+               "ganchos y empalmes, y el anclaje de los bloques")),
+        resultado=_m("P", P, "kg", f"partida {codigo}"),
+        veredicto=_sin_veredicto("metrado: no se contrasta"),
+        citas_textuales=("EG2013.504.10", CITA_PESO_BARRA_EG2013,
+                         "AASHTO_LRFD_9.5.10.6#TEMPERATURA"),
+        nota_del_proyecto=(
+            f"Los muros retienen {h_m:.2f} m de tierra: los gobierna el "
+            "minimo de retraccion y temperatura. " + NOTA_SIN_DESPERDICIO))
+    renglones.append(RenglonDeMetrado(
+        rubro=RUBRO_CANAL, elemento="acero de la rapida con bloques",
+        partida=codigo, descripcion=texto, unidad=UNIDAD_KG, cantidad=P,
+        paso=p_a))
+
+    # La excavacion y la piedra junto a los muros.
+    z_r = r.talud_HV
+    bajo_la_losa = e * math.sqrt(1 + z_r ** 2) / z_r   # vertical
+
+    def terreno(s: float) -> float:
+        for (s0, t0), (s1, t1) in zip(r.perfil_terreno, r.perfil_terreno[1:]):
+            if s <= s1:
+                return t0 + (t1 - t0) * (s - s0) / (s1 - s0)
+        return r.perfil_terreno[-1][1]
+
+    L = rr.longitud_planta_m
+    estaciones = [s for s, _t in r.perfil_terreno
+                  if s < L - TOL_UMBRAL_NORMATIVO] + [L]
+    fondo = [(s, rr.cota_cresta_msnm - s / z_r - bajo_la_losa)
+             for s in estaciones]
+    V_corte = integral_por_tramos(
+        [(s, terreno(s) - f) for s, f in fondo], lambda d: W * max(d, 0.0),
+        cortes=(0.0,))
+    V_corte_agua = integral_por_tramos(
+        [(s, min(terreno(s), r.cota_entrega_msnm) - f) for s, f in fondo],
+        lambda d: W * max(d, 0.0), cortes=(0.0,))
+    A_enr, e_enr = rr.area_enrocado_m2, rr.espesor_enrocado_m
+    V_enr = A_enr * e_enr
+    caida = rr.cota_cresta_msnm - rr.cota_pie_msnm
+    f_agua = (r.cota_entrega_msnm - rr.cota_pie_msnm) / caida
+    V_resto = e * c * ancho_pantalla + e * W * L_emb
+    V = V_corte + V_resto + V_pie + V_enr
+    V_agua = V_corte_agua + V_pie + f_agua * V_enr
+    p_e = paso(
+        "F11.EXCAVACION", codigo=CODIGO_RAPIDA_EXCAVACION,
+        que="Metrado de la excavacion de la rapida con bloques",
+        formula="V = ∫ W·max(terreno - cara inferior de la losa, 0) ds + "
+                "dentellones + e·W·L_emb + A_enr·e_enr",
+        formula_cita_id="EG2013.501.09",
+        sustitucion=sust + (
+            _m("corte", V_corte, "m3", f"en los {L:.2f} m de planta, contra "
+               "el perfil declarado"),
+            _m("dentellones", V_resto + V_pie, "m3", "los dos dentellones y "
+               "la losa de la embocadura"),
+            _m("caja", V_enr, "m3", "la del enrocado: A_enr·e_enr")),
+        resultado=_m("V", V, "m3", f"de ellos {V_agua:.3f} m3 bajo la cota "
+                     f"de entrega ({r.cota_entrega_msnm:.2f} msnm)"),
+        veredicto=_sin_veredicto("metrado: no se contrasta"),
+        citas_textuales=("EG2013.501.09", "EG2013.501.01#CLASES",
+                         "EG2013.501.04#CARAS"),
+        nota_del_proyecto=(
+            "Bajo agua es lo que queda bajo el nivel del receptor; la "
+            "ataguia y el bombeo van en el precio de la partida. En su "
+            "posicion original: sin esponjamiento."))
+    renglones.extend(_renglones_por_agua(
+        punto=None, en_roca=canal.material_corte in MATERIALES_EN_ROCA,
+        elemento="rapida con bloques", V=V, V_agua=V_agua, paso_=p_e))
+    d_min, d_max = HEC14_RAPIDA_PIEDRA_M
+    p_r = paso(
+        "F11.ENROCADO", codigo=CODIGO_RAPIDA_ENROCADO,
+        que="Metrado del enrocado junto a los muros de la rapida",
+        formula="V = 2·h_m·(L_losa + h_m)·e_enr",
+        formula_cita_id="HEC14.7.3#FILAS",
+        sustitucion=sust + (
+            _m("e_enr", e_enr, "m", "D100 de 12 in, mas 50 % por colocarse "
+               "bajo agua (HEC-11 4.3)"),
+            _m("A_enr", A_enr, "m2", "dos franjas del ancho del muro, de la "
+               "cresta al pie, y su remate")),
+        resultado=_m("V", V_enr, "m3", "partida especial del proyecto"),
+        veredicto=_sin_veredicto("metrado: no se contrasta"),
+        citas_textuales=("HEC14.7.3#FILAS", "HEC11.4.3#D100",
+                         "HEC11.4.3#BAJO_AGUA", "EG2013.603.10"),
+        nota_del_proyecto=SIN_PARTIDA_ENROCADO_SALIDA_EG2013)
+    renglones.append(RenglonDeMetrado(
+        rubro=RUBRO_CANAL, elemento="enrocado de los muros de la rapida",
+        partida="", descripcion=(
+            f"Enrocado de {d_min:.2f} a {d_max:.2f} m junto a la rapida "
+            "(partida especial)"),
+        unidad=UNIDAD_M3, cantidad=V_enr, paso=p_r,
+        etiqueta_partida=PARTIDA_ESPECIAL,
+        desglose=(("area (m2)", A_enr), ("espesor (m)", e_enr))))
+    codigo, texto = PARTIDA_GEOTEXTIL_EG2013
+    renglones.append(RenglonDeMetrado(
+        rubro=RUBRO_CANAL, elemento="geotextil bajo el enrocado de la rapida",
+        partida=codigo, descripcion=f"{texto} ({GEOTEXTIL_EROSION_CLASE})",
+        unidad=UNIDAD_M2, cantidad=A_enr, paso=paso(
+            "F11.ENROCADO", codigo=CODIGO_RAPIDA_ENROCADO,
+            que="Metrado del geotextil bajo el enrocado de la rapida",
+            formula="A = A_enr", formula_cita_id="EG2013.511.13",
+            sustitucion=sust,
+            resultado=_m("A", A_enr, "m2", f"partida {codigo}, traslapes "
+                         "incluidos en la medida"),
+            veredicto=_sin_veredicto("metrado: no se contrasta"),
+            citas_textuales=("EG2013.511.13",))))
     return tuple(renglones)
 
 
