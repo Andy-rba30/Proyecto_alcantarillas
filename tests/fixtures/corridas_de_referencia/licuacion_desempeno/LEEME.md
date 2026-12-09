@@ -18,6 +18,8 @@ archivos.
 | A-14 con `suelo_lateral_bajo_nf` (relleno granular de PRUEBA, r<sub>u</sub> = 0) | el r<sub>u</sub> declarado por punto: V7-L cumple |
 | A-14 con `suelo_fundacion` en dos estratos de PRUEBA (capa de 0.60 m, φ 32°, sobre φ 28°) | las filas E1b y E3b de los cabezales: la capacidad portante en dos estratos (`F9.E1_DOS_ESTRATOS`) y el deslizamiento en el contacto (`F9.E3_CONTACTO`) |
 | A-14 con `estabilidad_global_declarada` de PRUEBA y su `desempeno_sismico` | las filas E4N y E4L de los cabezales (`F9.NEWMARK`, `F9.GLOBAL_LICUADA`) y sus riesgos aceptados; la salida, sin `post_licuacion`, deja la condición «E4/E5 sin el FS de la configuración licuada» |
+| A-14 con `losa_arriostrante_del_punto` en la salida, sin marco | la losa que arriostra un alero contra el otro (`F9.LOSA_ARRIOSTRANTE`): el empuje que se queda en la base (LA0) y el equilibrio del conjunto (LA1); el tirante (LA2) pide un marco y no sale aquí |
+| A-14 con `sobreancho_capa_m` y `geomallas_capa` | el metrado del reemplazo bajo los cabezales, su excavación y la geomalla |
 | A-13 con la capa y sin `estrato_inferior` | la condición del cierre «terreno natural bajo la capa de reemplazo sin verificar», una por cabezal |
 
 Con estos datos las dos obras dimensionan. No cumplen (medido): V7-L en A-13,

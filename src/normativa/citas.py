@@ -14269,6 +14269,64 @@ AASHTO_A11_5_2_MEDIA = _cita(
           "(misma pagina)."),
 )
 
+# --- cierre de E4/E5 (D1) --- la boca en U: la losa que arriostra los aleros.
+USACE_EM_1110_2_2902_3_5_F_U = _cita(
+    id="USACE_EM_1110_2_2902.3-5.f#U",
+    fuente_id="USACE_EM_1110_2_2902",
+    numeral="3-5.f",
+    titulo_numeral="Installation: Levees",
+    pagina_impresa="3-6",
+    pagina_pdf=25,
+    pagina_pdf_titulo=24,
+    texto_literal=Verbatim(
+        texto=("Outlet structures are normally cast-in-place concrete, "
+               "U-wall-type structures."),
+        pagina_pdf=25),
+    caracter=Caracter.RECOMENDACION,
+    sesion=E4E5,
+    nota=("La boca usual de un conducto: muros y losa de piso monoliticos, en "
+          "U. El parrafo 4-3 c lo repite para el metalico. La fuente no dice "
+          "como se reparte el empuje: eso es equilibrio."),
+)
+
+AASHTO_11_6_1_4_MONOLITICO = _cita(
+    id="AASHTO_LRFD_9.11.6.1.4#MONOLITICO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="11.6.1.4",
+    titulo_numeral="Wingwalls",
+    pagina_impresa="11-20",
+    pagina_pdf=1489,
+    texto_literal=Verbatim(
+        texto=("Wingwalls may either be designed as monolithic with the "
+               "abutments, or be separated from the abutment wall with an "
+               "expansion joint and designed to be free standing."),
+        pagina_pdf=1489),
+    caracter=Caracter.PERMISO,
+    sesion=E4E5,
+    nota=("La oracion siguiente fija la longitud del alero con el talud de la "
+          "via: «The wingwall lengths shall be computed using the required "
+          "roadway slopes»."),
+)
+
+AASHTO_5_6_6_1_TRACCION = _cita(
+    id="AASHTO_LRFD_9.5.6.6.1#TRACCION",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="5.6.6.1",
+    titulo_numeral="Resistance to Tension",
+    pagina_impresa="5-55",
+    pagina_pdf=414,
+    texto_literal=Verbatim(
+        texto=("Members in which the factored loads induce tensile stresses "
+               "throughout the cross section shall be regarded as tension "
+               "members, and the axial force shall be assumed to be resisted "
+               "only by the steel elements."),
+        pagina_pdf=414),
+    caracter=Caracter.EXIGENCIA,
+    sesion=E4E5,
+    nota=("P_r = phi·P_n (ec. 5.6.6.1-1), con la P_n del tirante de 5.8.2.4.1, "
+          "que sin pretensado es A_st·f_y, y la phi de 5.5.4.2, 0.90."),
+)
+
 AASHTO_11_6_5_2_2_ALTURA = _cita(
     id="AASHTO_LRFD_9.11.6.5.2.2#ALTURA",
     fuente_id="AASHTO_LRFD_9",

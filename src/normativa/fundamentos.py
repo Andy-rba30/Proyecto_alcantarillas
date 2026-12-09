@@ -4839,6 +4839,29 @@ E3_CONTACTO_CABEZAL = _fundamento(
         "un plano que no es el mas debil."),
 )
 
+LOSA_ARRIOSTRANTE_CABEZAL = _fundamento(
+    id="F9.LOSA_ARRIOSTRANTE",
+    fase=F9,
+    que_paso=("Losa que arriostra los aleros: lo que toma del empuje, el "
+              "equilibrio del conjunto y el tirante del marco"),
+    por_que=(
+        "Con la losa de entrega monolitica con las zapatas, la boca trabaja "
+        "en U: cada alero empuja contra el otro a traves de la losa y su "
+        "base queda descargada de esa parte del empuje. Lo que los dos no "
+        "se compensan va a la friccion, y lo que cada extremo empuja hacia "
+        "afuera lo sujeta el otro por el acero longitudinal del marco, si "
+        "van unidos. Lo que la losa quita de una base hay que verificarlo "
+        "donde llega."),
+    verbo=Verbo.OBLIGA,
+    citas=("AASHTO_LRFD_9.10.6.3.4#RESISTENCIA",
+           "AASHTO_LRFD_9.5.6.6.1#TRACCION",
+           "AASHTO_LRFD_9.11.6.1.4#MONOLITICO",
+           "USACE_EM_1110_2_2902.3-5.f#U"),
+    que_pasa_si_no_se_hace=(
+        "Cada zapata se dimensionaria como si su muro estuviera solo, o se "
+        "le quitaria empuje sin verificar quien lo recibe."),
+)
+
 E_ASD_CABEZAL = _fundamento(
     id="F9.E_ASD",
     fase=F9,

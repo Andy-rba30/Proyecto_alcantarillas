@@ -472,6 +472,31 @@ class OrigenDeCotaDeEntrada:
 
 
 @dataclass(frozen=True)
+class LosaArriostrante:
+    """
+    --- cierre de E4/E5 (D1) --- La losa de entrega de la obra, MONOLITICA
+    con las zapatas de sus aleros: la boca trabaja en U y la losa, entre los
+    dos, toma a compresion los empujes que se le oponen. La declara el
+    proyectista en --datos-externos (`losa_arriostrante_del_punto`).
+
+    - `unida_al_marco`: la losa y el cabezal van unidos tambien a un marco de
+      concreto vaciado en sitio, con su acero longitudinal continuo de boca a
+      boca: los dos extremos, que empujan en sentidos opuestos, se sujetan
+      por el. Sin ella, el empuje del cabezal y la parte del de los aleros
+      que va en el sentido del eje quedan en la base.
+    - `documento`, `fecha`, `metodo`: donde se verifica lo que el programa no
+      calcula de esa losa (flexion, flotacion y uniones).
+    - `extremos`: en que boca esta (por defecto, en las dos).
+    """
+
+    unida_al_marco: bool
+    documento: str
+    fecha: str
+    metodo: str
+    extremos: Tuple[str, ...] = ("entrada", "salida")
+
+
+@dataclass(frozen=True)
 class OpcionesDeObra:
     """
     Lo que el proyectista declara de UNA obra en --datos-externos
@@ -548,6 +573,8 @@ class OpcionesDeObra:
     motivo_secciones_cajon: Optional[str] = None
     # --- aud2 (pre-vuelo de iter17) --- el origen de la cota del CSV.
     origen_cota_fondo_entrada: Optional[OrigenDeCotaDeEntrada] = None
+    # --- cierre de E4/E5 (D1) --- la losa que arriostra los aleros.
+    losa_arriostrante: Optional[LosaArriostrante] = None
 
     @property
     def declaradas(self) -> Tuple[str, ...]:

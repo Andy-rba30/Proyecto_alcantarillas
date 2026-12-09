@@ -4349,6 +4349,21 @@ def espesores_de_los_miembros(g: GeometriaPortico) -> dict:
     return {m.nombre: m.espesor for m in _miembros_del_portico(g)}
 
 
+def acero_longitudinal_del_marco(portico) -> Optional[float]:
+    """
+    --- cierre de E4/E5 (D1) --- El acero longitudinal del marco en TODA su
+    seccion, mm2: el adoptado en cada miembro y cara (5.10.6 o 9.7.3.2) por el
+    largo del miembro. Es el que trabaja si el marco sujeta a sus dos extremos
+    (`M9.filas_de_la_losa_arriostrante`). None sin portico o sin esas filas.
+    """
+    if portico is None or not portico.longitudinales:
+        return None
+    largos = largos_de_los_miembros(portico.geometria)
+    return sum(f.As_adoptado * largos[f.posicion.split(":", 1)[0]
+                                      .rsplit(".", 1)[0]]
+               for f in portico.longitudinales)
+
+
 def miembros_de_las_secciones(g: GeometriaPortico) -> dict:
     """--- VE-7 lote B, B6 --- {seccion de diseño: miembro al que pertenece}."""
     return {nombre: miembro

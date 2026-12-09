@@ -831,6 +831,7 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # corrida de referencia y las mide
         # `tests/test_aud3_b2_dos_estratos.py`.
         "F9.E1_DOS_ESTRATOS", "F9.E3_CONTACTO",
+        "F9.LOSA_ARRIOSTRANTE",
         # --- E4/E5 por desempeño (ficha E4E5-01) --- y las de E4/E5 por
         # desplazamiento y con el suelo licuado, que piden el dato declarado:
         # la octava corrida y `tests/test_e4e5_desempeno.py`.

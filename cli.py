@@ -125,6 +125,9 @@ diferencia importa porque se corrigen en sitios distintos:
       Y, desde el paso 4, `caja_entrada_del_punto` (objeto: la caja de
       entrada en lugar del cabezal de la boca de entrada, con cota del borde,
       ancho, largo, espesor y alimentacion «terreno» o «canal_revestido»).
+      Y `losa_arriostrante_del_punto` (objeto {unida_al_marco, documento,
+      fecha, metodo, extremos?}: la losa de entrega monolitica que arriostra
+      un alero contra el otro; filas LA1 y LA2).
       Y `via_de_entrada_confina_embalse_del_punto` (booleano, con el perfil:
       la calzada del extremo de entrada es otra via que confina el embalse;
       V4 se mide contra su subrasante, con tope en la del cruce).

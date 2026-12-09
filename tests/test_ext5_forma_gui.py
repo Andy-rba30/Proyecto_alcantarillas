@@ -130,6 +130,8 @@ SEIS_EXTERNAS = ("luz_m", "TW_m", "longitud_m", "S_conducto",
                  "perfil_via_sobre_conducto", "losa_portante_del_punto",
                  # --- paso 4 --- la caja de entrada.
                  "caja_entrada_del_punto",
+                 # --- cierre de E4/E5 --- la losa que arriostra los aleros.
+                 "losa_arriostrante_del_punto",
                  # --- arreglos de fallas, punto 1 --- la calzada que confina
                  # el embalse.
                  "via_de_entrada_confina_embalse_del_punto",

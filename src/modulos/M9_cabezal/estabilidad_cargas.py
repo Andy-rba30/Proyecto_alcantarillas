@@ -409,7 +409,17 @@ CAMPO_ESPESOR_CAPA = "espesor_capa_m"
 CAMPO_ESTRATO_INFERIOR = "estrato_inferior"
 
 
-CAMPOS_DE_LA_CAPA = (CAMPO_ESPESOR_CAPA, CAMPO_ESTRATO_INFERIOR)
+# --- cierre de E4/E5 --- Lo que la capa necesita para METRARSE, y que la
+# estabilidad no lee: lo que sobresale de la zapata a cada lado y las capas de
+# geomalla que lleva dentro.
+CAMPO_SOBREANCHO_CAPA = "sobreancho_capa_m"
+
+
+CAMPO_GEOMALLAS_CAPA = "geomallas_capa"
+
+
+CAMPOS_DE_LA_CAPA = (CAMPO_ESPESOR_CAPA, CAMPO_ESTRATO_INFERIOR,
+                     CAMPO_SOBREANCHO_CAPA, CAMPO_GEOMALLAS_CAPA)
 
 
 CAMPO_CU_ESTRATO = "c_u_kpa"
@@ -614,6 +624,7 @@ def _capa_y_estrato(valor: dict, *, campo: str,
                 motivo="el espesor de la capa bajo el desplante es un real "
                        "positivo, en m")
         salida[CAMPO_ESPESOR_CAPA] = float(t)
+    salida.update(_medidas_de_la_capa(valor, campo=campo, id_punto=id_punto))
     if CAMPO_ESTRATO_INFERIOR not in valor:
         return salida
     if CAMPO_ESPESOR_CAPA not in valor:
@@ -643,6 +654,43 @@ def _capa_y_estrato(valor: dict, *, campo: str,
                        "kPa")
         estrato[CAMPO_CU_ESTRATO] = float(c_u)
     salida[CAMPO_ESTRATO_INFERIOR] = estrato
+    return salida
+
+
+def _medidas_de_la_capa(valor: dict, *, campo: str,
+                        id_punto: Optional[str]) -> dict:
+    """
+    --- cierre de E4/E5 --- `sobreancho_capa_m` (real no negativo) y
+    `geomallas_capa` (entero no negativo) de la capa bajo la zapata: solo los
+    lee el metrado (`M12.renglones_reemplazo_cabezales`). Sin la capa no
+    dicen nada.
+    """
+    presentes = [k for k in (CAMPO_SOBREANCHO_CAPA, CAMPO_GEOMALLAS_CAPA)
+                 if k in valor]
+    if presentes and CAMPO_ESPESOR_CAPA not in valor:
+        raise DatoInvalidoError(
+            f"{campo}.{presentes[0]}", valor=valor[presentes[0]],
+            id_punto=id_punto,
+            motivo=f"falta '{CAMPO_ESPESOR_CAPA}': no hay capa que medir")
+    salida = {}
+    if CAMPO_SOBREANCHO_CAPA in valor:
+        s = valor[CAMPO_SOBREANCHO_CAPA]
+        if not (_finito(s) and s >= 0):
+            raise DatoInvalidoError(
+                f"{campo}.{CAMPO_SOBREANCHO_CAPA}", valor=s,
+                id_punto=id_punto,
+                motivo="lo que la capa sobresale de la zapata a cada lado, "
+                       "en m: un real no negativo")
+        salida[CAMPO_SOBREANCHO_CAPA] = float(s)
+    if CAMPO_GEOMALLAS_CAPA in valor:
+        n = valor[CAMPO_GEOMALLAS_CAPA]
+        if isinstance(n, bool) or not isinstance(n, int) or n < 0:
+            raise DatoInvalidoError(
+                f"{campo}.{CAMPO_GEOMALLAS_CAPA}", valor=n,
+                id_punto=id_punto,
+                motivo="el numero de capas de geomalla: un entero no "
+                       "negativo")
+        salida[CAMPO_GEOMALLAS_CAPA] = n
     return salida
 
 

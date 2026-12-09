@@ -68,7 +68,7 @@ import copy
 import json
 import math
 from dataclasses import dataclass, field, replace
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
@@ -100,6 +100,7 @@ from src.modelos import (Bloqueo, CaudalDeDiseno, Clasificacion,
                          Familia, MetodoNoEvaluableError, OpcionesDeObra, PerfilVia,
                          CajaEntrada, ALIMENTACIONES_CAJA,
                          OrigenDeCotaDeEntrada, ORIGENES_COTA_DEL_CSV,
+                         LosaArriostrante,
                          PasoDiseno,
                          ProteccionSalida, PuntoCritico, ResultadoPunto,
                          MaterialLecho, ProteccionEntrada, SocavacionSalida,
@@ -212,6 +213,7 @@ from src.modulos.M5_verificaciones import alturas_relleno_del_perfil
 from src.modulos.M5_verificaciones import cota_de_entrada   # --- T-6 ---
 from src.modulos.M5_verificaciones import CRITERIO_BORDE_LIBRE_CANAL
 from src.modulos.M8_estructural import (CODIGOS_FASE_8,
+                                        acero_longitudinal_del_marco,
                                         DIFERIDOS_QUE_EL_PORTICO_CIERRA,
                                         cama_apoyo_relleno_lateral,
                                         disenar_portico,
@@ -293,6 +295,8 @@ from src.modulos.M9_cabezal import (CAMPO_ANCHO_ZAPATA_ALEROS,
                                     estabilidad_del_alero,
                                     fracciones_del_alero,
                                     integrar_estabilidad_de_aleros,
+                                    DATO_LOSA_ARRIOSTRANTE,
+                                    filas_de_la_losa_arriostrante,
                                     paso_de_las_franjas_del_alero,
                                     verificacion_ciclopea_del_alero)
 from src.modelos import (DatosDeExpediente, DerechoDeViaDelPunto,
@@ -733,6 +737,9 @@ ETAPA_METRADO_PROTECCION = ("metrado del enrocado de salida y el geotextil "
                             "(EG-2013 511)")
 # --- cierre C2 ---
 ETAPA_METRADO_RELLENO = "metrado del relleno para estructuras (EG-2013 502)"
+ETAPA_METRADO_REEMPLAZO_CABEZALES = (
+    "metrado del reemplazo bajo los cabezales y su geomalla")
+ETAPA_METRADO_LOSA_ARRIOSTRANTE = "metrado del acero de la losa arriostrante"
 ETAPA_METRADO_CAMA = ("metrado de la cama del marco y del reemplazo bajo el "
                       "conducto")
 ETAPA_METRADO_REVESTIMIENTO = "metrado del revestimiento de la entrada"
@@ -1147,6 +1154,16 @@ CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO = "origen_cota_fondo_entrada_del_punto"
 CLAVES_EXTERNAS += (CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO,)
 EXTERNOS_CON_VIA_ALTERNA += (CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO,)
 CLAVES_OBJETO += (CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO,)
+# --- cierre de E4/E5 (D1) --- La losa de entrega de la obra, monolitica con
+# las zapatas de los aleros y, si la obra es un marco, con el: arriostra un
+# alero contra el otro (`M9_cabezal.arriostre`). Sin ella, cada muro resiste
+# solo su empuje, como siempre.
+CLAVE_LOSA_ARRIOSTRANTE = DATO_LOSA_ARRIOSTRANTE
+CLAVES_EXTERNAS += (CLAVE_LOSA_ARRIOSTRANTE,)
+EXTERNOS_CON_VIA_ALTERNA += (CLAVE_LOSA_ARRIOSTRANTE,)
+CLAVES_OBJETO += (CLAVE_LOSA_ARRIOSTRANTE,)
+CAMPOS_LOSA_ARRIOSTRANTE: Tuple[str, ...] = ("unida_al_marco", "documento",
+                                             "fecha", "metodo")
 CAMPOS_ORIGEN_COTA_ENTRADA: Tuple[str, ...] = ("tipo", "fuente")
 # --- canales excavados --- El canal excavado de entrada y el de salida de la
 # obra: un objeto con su longitud, su seccion trapecial (solera y talud), las
@@ -1617,6 +1634,10 @@ def _dato_externo(clave: str, bruto: Any, origen: str) -> DatoDeclarado:
             nombre=clave,
             valor=validar_origen_cota_fondo_entrada(bruto, origen),
             origen=origen)
+    if clave == CLAVE_LOSA_ARRIOSTRANTE:
+        return DatoDeclarado(nombre=clave,
+                             valor=validar_losa_arriostrante(bruto, origen),
+                             origen=origen)
     if clave in EXTREMO_DE_LA_CLAVE_CANAL:
         # --- canales excavados --- el canal entra completo o no entra.
         return DatoDeclarado(
@@ -2006,6 +2027,57 @@ def validar_origen_cota_fondo_entrada(bruto: Any,
                        "de donde sale la cota")
     return OrigenDeCotaDeEntrada(tipo=bruto["tipo"],
                                  fuente=bruto["fuente"].strip())
+
+
+def validar_losa_arriostrante(bruto: Any,
+                              origen: str = "") -> LosaArriostrante:
+    """
+    --- cierre de E4/E5 (D1) --- La losa que arriostra los aleros de la obra,
+    validada en la puerta: un objeto con
+
+    - `unida_al_marco`: true si la losa y el cabezal van monoliticos con un
+      marco vaciado en sitio de acero longitudinal continuo; false si la losa
+      solo une los dos aleros;
+    - `documento`, `fecha` (AAAA-MM-DD) y `metodo`: donde se verifica lo que
+      el programa no calcula de ella (flexion, flotacion, uniones);
+    - opcional `extremos`: lista con «entrada», «salida» o las dos (sin ella,
+      las dos).
+
+    Entra completo o no entra (`DatoInvalidoError`).
+    """
+    def invalido(motivo: str) -> DatoInvalidoError:
+        return DatoInvalidoError(CLAVE_LOSA_ARRIOSTRANTE, valor=bruto,
+                                 motivo=f"{motivo}; origen: {origen}")
+
+    if not isinstance(bruto, dict):
+        raise invalido("tiene que ser un objeto con "
+                       + ", ".join(CAMPOS_LOSA_ARRIOSTRANTE))
+    faltan = [c for c in CAMPOS_LOSA_ARRIOSTRANTE if c not in bruto]
+    if faltan:
+        raise invalido(f"faltan los campos {faltan}")
+    sobran = [c for c in bruto
+              if c not in CAMPOS_LOSA_ARRIOSTRANTE + ("extremos",)]
+    if sobran:
+        raise invalido(f"campos desconocidos {sobran}")
+    if not isinstance(bruto["unida_al_marco"], bool):
+        raise invalido("'unida_al_marco' tiene que ser true o false")
+    for campo in ("documento", "fecha", "metodo"):
+        if not isinstance(bruto[campo], str) or not bruto[campo].strip():
+            raise invalido(f"'{campo}' tiene que ser texto no vacio")
+    try:
+        date.fromisoformat(bruto["fecha"].strip())
+    except ValueError:
+        raise invalido("'fecha' tiene que ser AAAA-MM-DD") from None
+    extremos = bruto.get("extremos", list(CAMPOS_EXTREMOS))
+    if (not isinstance(extremos, list) or not extremos
+            or any(e not in CAMPOS_EXTREMOS for e in extremos)
+            or len(set(extremos)) != len(extremos)):
+        raise invalido("'extremos' tiene que ser una lista sin repetir con "
+                       + " o ".join(f"«{e}»" for e in CAMPOS_EXTREMOS))
+    return LosaArriostrante(
+        unida_al_marco=bruto["unida_al_marco"],
+        documento=bruto["documento"].strip(), fecha=bruto["fecha"].strip(),
+        metodo=bruto["metodo"].strip(), extremos=tuple(extremos))
 
 
 def validar_caja_entrada(bruto: Any, origen: str = "") -> CajaEntrada:
@@ -5882,7 +5954,39 @@ def _fase_9_cabezales(informe: InformePunto,
     informe.cabezal = integrar_estabilidad(informe.cabezal, estabilidades)
     entornos, verificados = _fase_9_aleros(informe, entornos, declarados,
                                            vacio)
+    _fase_9_losa_arriostrante(informe, entornos)
     _fase_9_armado(informe, entornos, verificados)
+
+
+def _fase_9_losa_arriostrante(informe: InformePunto, entornos) -> None:
+    """
+    --- cierre de E4/E5 (D1) --- Las filas LA1 y LA2 de los cabezales cuya
+    losa arriostra los aleros (`M9.filas_de_la_losa_arriostrante`), con las
+    franjas de los aleros ya evaluadas. Se suman al cabezal, que es por donde
+    la memoria, el JSON y los conteos las leen. Lo que no se pueda evaluar
+    queda como `Bloqueo` del punto.
+    """
+    if not any(e.arriostre is not None for e in entornos):
+        return
+    portico = getattr(informe.estructural, "portico", None)
+    A_s = acero_longitudinal_del_marco(portico)
+    for entorno in entornos:
+        if entorno.arriostre is None:
+            continue
+        filas = _etapa(
+            informe.bloqueos, FASE_CABEZAL,
+            f"losa arriostrante del cabezal de {entorno.extremo}",
+            lambda e=entorno: filas_de_la_losa_arriostrante(
+                e, informe.cabezal, A_s_longitudinal_mm2=A_s,
+                fy_mpa=None if portico is None else portico.fy_mpa))
+        if filas is None:
+            continue
+        c = informe.cabezal
+        informe.cabezal = replace(
+            c, verificaciones=c.verificaciones + filas.verificaciones,
+            pasos=c.pasos + filas.pasos,
+            avisos=c.avisos + tuple(a for a in filas.avisos
+                                    if a not in c.avisos))
 
 
 def _marcar_por_licuefaccion(informe: InformePunto, estabilidad):
@@ -7292,6 +7396,9 @@ def opciones_de_la_obra(punto: PuntoCritico,
         origen_cota_fondo_entrada=_origen_de_la_cota_de_entrada(
             punto, externos.valor(punto.id,
                                   CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO)),
+        losa_arriostrante=_losa_de_la_obra(
+            punto, externos.valor(punto.id, CLAVE_LOSA_ARRIOSTRANTE),
+            de_la_familia(CLAVE_CAJA_ENTRADA)),
         **_serie_de_la_obra(punto, de_la_familia(CLAVE_SECCIONES_DEL_PUNTO),
                             marco),
     )
@@ -7358,6 +7465,22 @@ def _caja_de_la_obra(punto: PuntoCritico, de_la_familia,
                    " el conducto entra por la pared de la caja, que hace de "
                    "cabezal, y no puede ir cortado al talud")
     return caja
+
+
+def _losa_de_la_obra(punto: PuntoCritico, losa: Optional[LosaArriostrante],
+                     caja: Optional[CajaEntrada]
+                     ) -> Optional[LosaArriostrante]:
+    """
+    --- cierre de E4/E5 (D1) --- La losa que arriostra los aleros. La boca de
+    entrada con caja no tiene aleros: declararla ahi es `DatoInvalidoError`.
+    """
+    if (losa is not None and caja is not None
+            and "entrada" in losa.extremos):
+        raise DatoInvalidoError(
+            CLAVE_LOSA_ARRIOSTRANTE, valor=losa.extremos, id_punto=punto.id,
+            motivo="la entrada es una caja: no hay aleros que arriostrar; "
+                   "declarar 'extremos': [\"salida\"]")
+    return losa
 
 
 def _avisar_opciones_de_la_obra(informe: InformePunto,
@@ -7757,6 +7880,16 @@ def _fase_11_metrados(informe: InformePunto) -> None:
         punto=informe.punto_de_calculo, **cotas))
     _rubro(ETAPA_METRADO_CAMA, lambda: M12.renglones_cama_y_reemplazo(
         **cotas))
+    # --- cierre de E4/E5 --- el afirmado bajo los cabezales, la geomalla de
+    # la capa y el acero de la losa que arriostra los aleros.
+    _rubro(ETAPA_METRADO_REEMPLAZO_CABEZALES,
+           lambda: M12.renglones_reemplazo_cabezales(
+               punto=informe.punto_de_calculo, cabezal=c)
+           + M12.renglones_geomalla(**cotas))
+    _rubro(ETAPA_METRADO_LOSA_ARRIOSTRANTE,
+           lambda: M12.renglones_acero_losa_arriostrante(
+               cabezal=c,
+               losa=informe.punto_de_calculo.opciones.losa_arriostrante))
     if informe.proteccion_entrada is not None:
         _rubro(ETAPA_METRADO_REVESTIMIENTO,
                lambda: M12.renglones_revestimiento_entrada(

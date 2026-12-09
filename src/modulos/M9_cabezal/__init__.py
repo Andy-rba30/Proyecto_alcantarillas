@@ -845,6 +845,9 @@ from src.modulos.M9_cabezal.estabilidad_cargas import (
     suelo_de_fundacion,
     CAMPOS_TRAZA_SUELO,               # --- aud2 M-05 ---
     CAMPO_ESPESOR_CAPA,               # --- aud3 B-2 ---
+    CAMPO_SOBREANCHO_CAPA,
+    CAMPO_GEOMALLAS_CAPA,
+    _medidas_de_la_capa,
     CAMPO_ESTRATO_INFERIOR,
     CAMPO_CU_ESTRATO,
     CAMPOS_DE_LA_CAPA,
@@ -1024,6 +1027,31 @@ from src.modulos.M9_cabezal.estratos import (
     cargas_en_el_contacto,
     resistencia_en_el_contacto,
     filas_del_estrato_inferior,
+)
+from src.modulos.M9_cabezal import arriostre as _mod_arriostre
+from src.modulos.M9_cabezal.arriostre import (
+    DATO_LOSA_ARRIOSTRANTE,
+    CODIGO_LOSA,
+    CODIGO_EQUILIBRIO,
+    CODIGO_TIRANTE,
+    NUMERAL_LOSA,
+    PARA_DESLIZAMIENTO,
+    TODA_EN_LA_BASE,
+    NADA_EN_LA_BASE,
+    arriostre_del_cabezal,
+    fraccion_en_la_base,
+    combinaciones_con_la_losa,
+    paso_de_la_losa,
+    FilasDeLaLosa,
+    filas_de_la_losa_arriostrante,
+    _Conjunto,
+    _PorMetro,
+    _conjunto,
+    _exigir_las_franjas,
+    _friccion_factorada,
+    _media_en_el_alero,
+    _por_metro,
+    _verificacion,
 )
 from src.modulos.M9_cabezal import estabilidad as _mod_estabilidad
 from src.modulos.M9_cabezal.estabilidad import (
@@ -1237,6 +1265,7 @@ _SUBMODULOS_M9 = (
     _mod_geometria,
     _mod_newmark,
     _mod_estratos,
+    _mod_arriostre,
     _mod_estabilidad,
     _mod_armado_secciones,
     _mod_armado,
@@ -1244,7 +1273,7 @@ _SUBMODULOS_M9 = (
     _mod_dimensionamiento,
     _mod_alero,
 )
-_NOMBRES_SUBMODULOS = frozenset(('_criterios', 'durabilidad', 'empujes', 'estabilidad_base', 'estabilidad_cargas', 'geometria', 'newmark', 'estratos', 'estabilidad', 'armado_secciones', 'armado', 'ciclopeo', 'dimensionamiento', 'alero'))
+_NOMBRES_SUBMODULOS = frozenset(('_criterios', 'durabilidad', 'empujes', 'estabilidad_base', 'estabilidad_cargas', 'geometria', 'newmark', 'estratos', 'arriostre', 'estabilidad', 'armado_secciones', 'armado', 'ciclopeo', 'dimensionamiento', 'alero'))
 
 
 # De que submodulos borro `__delattr__` cada nombre, para devolverselo.

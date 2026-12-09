@@ -289,6 +289,7 @@ OCTAVA = "licuacion_desempeno"
 # --- aud3 B-2 --- y, en A-14, el suelo de fundacion en dos estratos.
 EJERCITA_LA_OCTAVA = frozenset({"F0.FLOTACION_LICUADA",
                                 "F9.E1_DOS_ESTRATOS", "F9.E3_CONTACTO",
+                                "F9.LOSA_ARRIOSTRANTE",
                                 "F9.NEWMARK", "F9.GLOBAL_LICUADA"})
 # Medido: las dos obras dimensionan; A-13 (el ru del criterio, = 1) flota en
 # V7-L, y en las dos los cabezales no cumplen la estabilidad con el agua a

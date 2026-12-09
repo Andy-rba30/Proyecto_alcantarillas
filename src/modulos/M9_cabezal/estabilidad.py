@@ -192,6 +192,12 @@ from src.modulos.M9_cabezal.newmark import (
     exigir_coherencia,
     texto_de_la_aceptacion,
 )
+from src.modulos.M9_cabezal.arriostre import (
+    arriostre_del_cabezal,
+    combinaciones_con_la_losa,
+    fraccion_en_la_base,
+    paso_de_la_losa,
+)
 from src.modulos.M9_cabezal.estratos import (
     filas_del_estrato_inferior,
     tiene_dos_estratos,
@@ -2271,9 +2277,13 @@ def ensamble_estabilidad(entorno: EntornoDelCabezal,
     suelo, origen_suelo = suelo_de_fundacion(entorno.suelo,
                                              id_punto=entorno.id_punto)
     cargas, datos = cargas_del_cabezal(entorno, condicion)
-    combos = combinaciones_de_estabilidad(cargas, datos, condicion, g.B)
     sufijo = (f"{ABREVIATURA_DE_CONDICION[condicion]}.{entorno.extremo[0]}"
               + (sufijo_de_la_franja(fraccion_alero) if es_alero else ""))
+    enteras = combinaciones_de_estabilidad(cargas, datos, condicion, g.B)
+    # --- cierre de E4/E5 (D1) --- la losa que arriostra los aleros toma parte
+    # del empuje: de aqui en adelante H es la que se queda en la base.
+    en_la_base = fraccion_en_la_base(entorno.arriostre, muro, fraccion_alero)
+    combos = combinaciones_con_la_losa(enteras, en_la_base)
     verificaciones = (
         _verificaciones_lrfd(entorno, datos, suelo, combos, condicion,
                              _decide(MARCO_LRFD, regla), sufijo,
@@ -2286,6 +2296,8 @@ def ensamble_estabilidad(entorno: EntornoDelCabezal,
     verificaciones.sort(key=lambda v: v.codigo)
     pasos = _pasos_de_cargas(entorno, condicion, cargas, combos, datos,
                              sufijo)
+    if entorno.arriostre is not None:
+        pasos.append(paso_de_la_losa(enteras, en_la_base, sufijo, muro))
     avisos = _avisos_de_sensibilidad(entorno, datos, suelo, combos,
                                      condicion, regla, sufijo,
                                      verificaciones)
@@ -2574,7 +2586,10 @@ def datos_del_cabezal_del_punto(*, punto, cabezal: CabezalDelPunto,
             talud_delante=(talud_delante or {}).get(g.extremo) or None,
             # --- VE-7 (lote A, A7) --- el muro paralelo a la via (Carta 11)
             # es paralelo al trafico: lo lee la sobrecarga viva.
-            paralelo_a_la_via=_embocadura_paralela_del_cabezal(cabezal)))
+            paralelo_a_la_via=_embocadura_paralela_del_cabezal(cabezal),
+            # --- cierre de E4/E5 (D1) --- la losa que arriostra los aleros.
+            arriostre=arriostre_del_cabezal(punto=punto, geometria=g,
+                                            resultado=resultado)))
     return tuple(entornos)
 
 

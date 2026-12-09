@@ -88,6 +88,8 @@
     "fecha": "2026-12-09",
     "metodo": "valores de PRUEBA (ningun ensayo)",
     "espesor_capa_m": 0.6,
+    "sobreancho_capa_m": 0.5,
+    "geomallas_capa": 2,
     "estrato_inferior": {
      "cohesivo": false,
      "c_kpa": 0.0,
@@ -97,6 +99,15 @@
      "fecha": "2026-12-09",
      "metodo": "valores de PRUEBA (ningun ensayo)"
     }
+   },
+   "losa_arriostrante_del_punto": {
+    "unida_al_marco": false,
+    "extremos": [
+     "salida"
+    ],
+    "documento": "memoria de la losa de DATOS DE PRUEBA, NO DEL PROYECTO",
+    "fecha": "2026-12-09",
+    "metodo": "equilibrio de PRUEBA"
    },
    "estabilidad_global_declarada": {
     "documento": "analisis de taludes de DATOS DE PRUEBA, NO DEL PROYECTO",
