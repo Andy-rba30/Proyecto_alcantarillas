@@ -1583,12 +1583,15 @@ línea que se pueda romper.
 | `HEC14.10.1#HASTA_VALLOW` | 10.1.5 (ejemplo resuelto) | «10.1.5 Design Procedure» | pág. impresa **10-8** · PDF 209 | definicion | 2026-11-20 · texto |
 | `HEC14.10.1#HS` | 10.1 | «10.1 RIPRAP BASIN» | pág. impresa **10-1** · PDF 202 | definicion | 2026-11-12 · ambos |
 | `HEC14.10.1#LONGITUDES` | 10.1 | «10.1 RIPRAP BASIN» | pág. impresa **10-1** · PDF 202 | definicion | 2026-11-20 · texto |
+| `HEC14.10.1#MAS_ALLA_DE_LA_POZA` | 10.1.5 (ejemplo resuelto) | «10.1.5 Design Procedure» | pág. impresa **10-8** · PDF 209 | definicion | 2026-12-08 · texto |
 | `HEC14.10.1#MAYOR_REVISTE` | 10.1.5 (ejemplo resuelto) | «10.1.5 Design Procedure» | pág. impresa **10-7** · PDF 208 | permiso | 2026-11-20 · texto |
 | `HEC14.10.1.1#ENSAYOS` | 10.1.1 | «10.1.1 Design Development» | pág. impresa **10-2** · PDF 203 | definicion | 2026-11-20 · texto |
+| `HEC14.10.1.1#TW_ALTO` | 10.1.1 | «10.1.1 Design Development» | pág. impresa **10-2** · PDF 203 | definicion | 2026-12-08 · texto |
 | `HEC14.10.1.1#YE` | 10.1.1 | «10.1.1 Design Development» | pág. impresa **10-2** · PDF 203 | definicion | 2026-11-12 · texto |
 | `HEC14.10.1.2#ABOCINADO` | 10.1.2 | «10.1.2 Basin Length» | pág. impresa **10-4** · PDF 205 | recomendacion | 2026-11-20 · ambos |
 | `HEC14.10.1.3#FIGURA_10_3` | 10.1.3 | «10.1.3 High Tailwater» | pág. impresa **10-4** · PDF 205 | recomendacion | 2026-11-20 · ambos |
 | `HEC14.10.1.4#TALUD` | 10.1.4 | «10.1.4 Riprap Details» | pág. impresa **10-4** · PDF 205 | recomendacion | 2026-11-20 · texto |
+| `HEC14.10.1.5#PASO_3` | 10.1.5 | «10.1.5 Design Procedure» | pág. impresa **10-5** · PDF 206 | recomendacion | 2026-12-08 · texto |
 | `HEC14.10.1.5#PASO_5` | 10.1.5 | «10.1.5 Design Procedure» | pág. impresa **10-5** · PDF 206 | definicion | 2026-11-20 · texto |
 | `HEC14.10.1.5#RANGO` | 10.1.5 | «10.1.5 Design Procedure» | pág. impresa **10-5** · PDF 206 | aproximacion | 2026-11-20 · texto |
 | `HEC14.10.1.5#SALIDA` | 10.1.5 | «10.1.5 Design Procedure» | pág. impresa **10-5** · PDF 206 | permiso | 2026-11-20 · texto |
@@ -1648,7 +1651,7 @@ línea que se pueda romper.
 
 > **`HEC14.10.1#EC_10_1`** — La ecuacion, leida por imagen en la misma pagina: «hs/ye = 0.86·(D50/ye)^-0.55·(Vo/(g·ye)^0.5) - Co (10.1)», con hs la profundidad de la poza, ye el tirante equivalente de borde (cita HEC14.10.1.1#YE), D50 la piedra y Co el parametro del tirante del receptor: Ec. (10.2), envolvente, 1.4 / 4.0(TW/ye) - 1.6 / 2.4 con los bordes en TW/ye = 0.75 y 1.0; Ec. (10.3), mejor ajuste, 2.0 / 4.0(TW/ye) - 1.0 / 3.0. La fuente escribe los dos bordes con «<» a ambos lados; las dos relaciones son continuas en ellos y el borde no cambia el numero.
 
-> **`HEC14.10.1#EXTENDER`** — Es la salida que el ejemplo da cuando la velocidad en la salida de la poza supera la admisible (2.3 contra 2.1 m/s). El ejemplo CU repite la frase con 90 ft. El programa la aplica: alarga el apron con el mismo abocinado hasta que Vc = Vallow.
+> **`HEC14.10.1#EXTENDER`** — Es la salida que el ejemplo da cuando la velocidad en la salida de la poza supera la admisible (2.3 contra 2.1 m/s). El ejemplo CU repite la frase con 90 ft. Los dos lo hacen con el TW mas bajo, TW/yo = 0.70 («use the lowest to determine the basin size»); con el TW alto (1.28 m, TW/yo = 1.05) el mismo ejemplo no alarga la poza y lleva la proteccion a 41.0 m por la Figura 10.3. El programa la aplica igual (enrocado-hec14, 2026-12-08): alarga el apron con el mismo abocinado hasta que Vc = Vallow solo con TW/yo <= 0.75, y nunca mas ancho que la solera del canal de salida declarado.
 
 > **`HEC14.10.1#HASTA_VALLOW`** — Sigue: «Riprap should be at least the size shown. As a practical consideration, the channel can be lined with the same size rock used for the basin. Protection must extend at least 41.0 m downstream from the culvert brink, which is 12.6 m beyond the basin exit.» El programa resuelve el L/De en que VL = Vallow sobre la curva y no se queda en la seccion tabulada.
 
@@ -1656,9 +1659,13 @@ línea que se pueda romper.
 
 > **`HEC14.10.1#LONGITUDES`** — La frase anterior: «The length of the energy dissipating pool, Ls, is 10hs, but no less than 3Wo; the length of the apron, LA, is 5hs, but no less than Wo.» Los ejemplos resueltos toman LA = LB - Ls (pag. 10-13: 7.3 - 5.5 = 1.8 m, menor que 5hs = 2.05 m): el programa hace lo mismo. Wo es el ancho del conducto en la boca (Figura 10.2: el marco de 2.44 m o el tubo de 1.83 m de los ejemplos).
 
+> **`HEC14.10.1#MAS_ALLA_DE_LA_POZA`** — Es la segunda condicion del ejemplo del marco SI, TW = 1.28 m (TW/yo = 1.05): la poza de 28.4 m no se alarga y la proteccion sigue 12.6 m mas alla de su salida, hasta donde la Figura 10.3 baja la velocidad del eje a la admisible (L/De = 21). La frase anterior: «As a practical consideration, the channel can be lined with the same size rock used for the basin». El programa mide la proteccion asi: la planta de la poza (de Wo a WB a lo largo de LB) y la cola, de ancho WB, hasta esa distancia.
+
 > **`HEC14.10.1#MAYOR_REVISTE`** — Lo dice el ejemplo del marco SI cuando la piedra disponible da hs/D50 < 2: «try a riprap size that will yield hS/D50 close to, but greater than, 2», y la poza se reviste con la piedra mayor («the next larger riprap size (D50 = 0.75 m) would be used to line a basin with the given dimensions»). El programa resuelve la piedra de hs/D50 = 2 exacto y reviste con la que el proyecto pone. Los cuatro ejemplos repiten la frase.
 
 > **`HEC14.10.1.1#ENSAYOS`** — Los ensayos son de UN conducto que descarga a la poza, tubo o marco; la fuente no da el ancho Wo ni la hoya de varios barriles descargando juntos. Es la razon por la que la poza de varios barriles sale como metodo no evaluable. Los ensayos incluyen MARCOS: la poza vale para la seccion rectangular, que el apron de la Ec. (10.4) no cubre.
+
+> **`HEC14.10.1.1#TW_ALTO`** — Sigue: «As a result, the scour hole is shallower and longer.» Y la anterior, con el receptor bajo: «the scour hole functions well as an energy dissipator if hs/D50 > 2. The flow at the culvert brink plunges into the hole, a jump forms and flow is generally well dispersed». Con el receptor alto la salida de la poza no va en el critico que el paso 4 supone (yB = yc): por eso el programa no alarga la poza por velocidad y deja la longitud a la Figura 10.3, que es lo que el paso 5 pide.
 
 > **`HEC14.10.1.1#YE`** — Sigue: «For rectangular culverts, ye = yo (culvert brink depth). For circular culverts, ye = (A/2)^1/2, where A is the brink area». El paso 1 del procedimiento (num. 10.1.5, pag. impresa 10-5) forma con el el numero de Froude de la salida, Fr = Vo / (g·ye)^1/2. Es el Froude que HEC-14 usa para sus disipadores; el apron de la Ec. (10.4) no lo lleva.
 
@@ -1668,11 +1675,13 @@ línea que se pueda romper.
 
 > **`HEC14.10.1.4#TALUD`** — La frase anterior: «the recommended thickness of riprap for the floor and sides of the basin is 2D50 or 1.50Dmax». La Figura 10.1 (por imagen) rotula los dos: «3 d50 or 2 dmax» en el talud y «2d50 or 1.5dmax» en el piso.
 
+> **`HEC14.10.1.5#PASO_3`** — Del paso 3. El paso 4 lo repite en la otra direccion: «It may also be possible to maintain the dissipator pool, but reduce the flare on the apron to reduce the exit width to better fit the downstream channel». El programa, con el canal de salida declarado, no abre la poza al alargarla mas que la solera del canal; si asi la velocidad no baja a la admisible, lo avisa (revestir el tramo o poner un disipador).
+
 > **`HEC14.10.1.5#PASO_5`** — Sigue: «With high tailwater (TW/yo ≥ 0.75), estimate centerline velocity at a series of downstream cross sections using Figure 10.3 to determine the size and extent of additional protection.»
 
 > **`HEC14.10.1.5#RANGO`** — Son los limites de los ensayos con que se ajusto la ecuacion (num. 10.1.1): se descartaron las corridas con D50/ye < 0.1 («did not exhibit relationships that appeared useful for design») y las de hs/D50 < 2 («not considered reliable for design»). Fuera de ellos la Ec. (10.1) no se extrapola.
 
-> **`HEC14.10.1.5#SALIDA`** — Del paso 4: «Determine the basin exit depth, yB = yc, and exit velocity, VB = Vc and compare with the allowable exit velocity, Vallow». yc por la Ec. (7.14), Q²/g = [yc(WB + z·yc)]³/(WB + 2z·yc). El programa toma como Vallow la de la Tabla Nº 11 del Manual para el terreno declarado del receptor, que es un criterio de estabilidad; no tiene la velocidad normal del cauce receptor y no toma el mayor de las dos: lado conservador.
+> **`HEC14.10.1.5#SALIDA`** — Del paso 4: «Determine the basin exit depth, yB = yc, and exit velocity, VB = Vc and compare with the allowable exit velocity, Vallow». yc por la Ec. (7.14), Q²/g = [yc(WB + z·yc)]³/(WB + 2z·yc). El programa toma como Vallow la de la Tabla Nº 11 del Manual para el terreno declarado del receptor, que es un criterio de estabilidad, y no el mayor de las dos (enrocado-hec14, 2026-12-08). Por que basta: es un PERMISO («may be taken») cuyo techo es el mayor, y la de estabilidad nunca lo pasa, de modo que la poza y la proteccion aguas abajo nunca salen mas cortas que con la regla de la fuente. Y coinciden siempre que el cauce receptor sea de tierra y estable: si su velocidad normal pasara la de la Tabla Nº 11, el cauce mismo se erosionaria (el canal de salida declarado se verifica contra esa misma tabla, CS1). La velocidad normal del cauce no es un dato del programa: el TW de la Familia A llega como cota, sin la seccion del cauce.
 
 > **`HEC14.10.2#ANCHO`** — El ejemplo resuelto de la pag. impresa 10-19 (PDF 220) lo escribe: «Width (at apron end) = 3D + (2/3)L». El 3D es el ancho del apron en la boca de la Figura 10.4 y el (2/3)L el abocinado de 1:3 por cada lado.
 
@@ -3909,7 +3918,7 @@ recomienda.
 | `F11.CANAL` | Fase 11 - Entregables | Metrado del canal excavado de entrada o de salida: volumen de corte, su disposicion en el DME y, si va revestido, la longitud de canal revestido | **obliga** | `EG2013.208.01`, `EG2013.208.09`, `EG2013.208.05`, `EG2013.209.04`, `EG2013.510.09`, `MC_HHD.4.1.2.1e` |
 | `F11.CONCRETO` | Fase 11 - Entregables | Metrado del concreto estructural de los cabezales: muro, zapata y aleros, con el vano del conducto descontado | **obliga** | `EG2013.503.12`, `EG2013.503.13#DESPERDICIOS`, `EG2013.503.04#T503_07` |
 | `F11.CONDUCTO` | Fase 11 - Entregables | Metrado del conducto: longitud entre las caras exteriores de los cabezales, a lo largo del eje y siguiendo la pendiente | **obliga** | `EG2013.506.14#LONGITUD`, `EG2013.507.12#LONGITUD`, `EG2013.508.11#LONGITUD`, `EG2013.503.12` |
-| `F11.ENROCADO` | Fase 11 - Entregables | Metrado del enrocado de salida y del geotextil bajo el: area en planta del apron con su abocinado y volumen con el espesor que rige | **permite** | `HEC14.10.2#ANCHO`, `EG2013.603.10`, `EG2013.511.13` |
+| `F11.ENROCADO` | Fase 11 - Entregables | Metrado del enrocado de salida y del geotextil bajo el: area en planta del apron o de la poza con su abocinado y volumen con el espesor que rige | **permite** | `HEC14.10.2#ANCHO`, `HEC14.10.1#LONGITUDES`, `HEC14.10.1.2#ABOCINADO`, `HEC14.10.1#MAS_ALLA_DE_LA_POZA`, `EG2013.603.10`, `EG2013.511.13` |
 | `F11.EXCAVACION` | Fase 11 - Entregables | Metrado de la excavacion para estructuras: la zanja del conducto y la de los cimientos de los cabezales, en volumen en su posicion original | **obliga** | `EG2013.501.09`, `EG2013.501.01#CLASES`, `EG2013.501.04#CARAS`, `EG2013.501.04#ENCOFRADO`, `EG2013.506.06#ZANJA`, `EG2013.507.05#ZANJA`, `EG2013.508.04#ZANJA`, `EG2013.506.07#ESPESOR`, `EG2013.508.05#CAMA` |
 | `F11.REEMPLAZO` | Fase 11 - Entregables | Metrado del material de reemplazo bajo el conducto que manda el estudio de suelos | **obliga** | `EG2013.502.10`, `E050.38.3` |
 | `F11.RELLENO` | Fase 11 - Entregables | Metrado del relleno para estructuras: la zanja y el relleno del conducto por secciones, los cimientos y el trasdos de los cabezales, compactado y en su posicion final | **obliga** | `EG2013.502.10`, `EG2013.502.10#LINEAS`, `EG2013.502.01`, `EG2013.102.03d#SECCIONES` |
@@ -3980,7 +3989,8 @@ recomienda.
 | `F6.LAUSHEY` | Fase 6 - Proteccion de entrada y salida | Diametro medio del enrocado de proteccion a la salida, d50 = V^2 / (3.1 g) | **define** | `MC_HHD.4.1.1.3.7c` |
 | `F6.PISO_ENROCADO` | Fase 6 - Proteccion de entrada y salida | Piso constructivo de la proteccion de salida: espesor minimo de la capa y piedra minima | **recomienda** | `HEC11.4.3#300_MM`, `HEC14.10.2#T10_1` |
 | `F6.POZA` | Fase 6 - Proteccion de entrada y salida | Profundidad de la poza de enrocado de HEC-14 y piedra con que se dimensiona, por la Ec. (10.1) | **recomienda** | `HEC14.1#T1_1_POZA`, `HEC14.10.1#EC_10_1`, `HEC14.10.1#CO_ENVOLVENTE`, `HEC14.10.1.5#RANGO`, `HEC14.10.1#MAYOR_REVISTE`, `HEC14.10.1.1#ENSAYOS`, `HEC14.10.1.1#YE`, `HEC14.10.1#DOS_D50`, `HEC14.10.1.4#TALUD` |
-| `F6.POZA_SALIDA` | Fase 6 - Proteccion de entrada y salida | Longitud y ancho de la poza de enrocado y velocidad a su salida contra la admisible | **recomienda** | `HEC14.10.1#LONGITUDES`, `HEC14.10.1.2#ABOCINADO`, `HEC14.10.1.5#SALIDA`, `HEC14.10.1#EXTENDER`, `HEC14.10.1.5#PASO_5`, `MC_HHD.4.1.1.3.6#T11` |
+| `F6.POZA_SALIDA` | Fase 6 - Proteccion de entrada y salida | Longitud y ancho de la poza de enrocado y velocidad a su salida contra la admisible | **recomienda** | `HEC14.10.1#LONGITUDES`, `HEC14.10.1.2#ABOCINADO`, `HEC14.10.1.5#SALIDA`, `HEC14.10.1#EXTENDER`, `HEC14.10.1.5#PASO_3`, `HEC14.10.1.1#TW_ALTO`, `HEC14.10.1.5#PASO_5`, `MC_HHD.4.1.1.3.6#T11` |
+| `F6.POZA_TW_ALTO` | Fase 6 - Proteccion de entrada y salida | Longitud de la proteccion de salida de la poza de enrocado con el tirante del receptor alto, por la Figura 10.3 de HEC-14 | **recomienda** | `HEC14.10.1.5#PASO_5`, `HEC14.10.1.1#TW_ALTO`, `HEC14.10.1.3#FIGURA_10_3`, `HEC14.10.1#HASTA_VALLOW`, `HEC14.10.1#MAS_ALLA_DE_LA_POZA`, `HEC14.10.3#EC_10_6` |
 | `F6.SOCAVACION` | Fase 6 - Proteccion de entrada y salida | Hoya de socavacion local a la salida por HEC-14, Cap. 5: profundidad, ancho y longitud | **recomienda** | `HEC14.5.1#EC_5_1`, `HEC14.5#PEOR_CASO`, `HEC14.5.1.1#T5_1`, `HEC14.5.1.4#T5_2`, `HEC14.5.1.5#T5_3`, `HEC14.5.1.2#T30`, `HEC14.5.1.2#NO_BAJO_30`, `HEC14.5.1.2#DOS_TERCIOS`, `HEC14.5.2#EC_5_2`, `HEC14.5.2#RANGO_IP`, `HEC14.5.2#EC_5_4` |
 | `F6.SOCAVACION_DESPLANTE` | Fase 6 - Proteccion de entrada y salida | Profundidad de socavacion que se entrega al desplante del cabezal de salida | **recomienda** | `HEC14.5.1.3#CABEZAL`, `HDS5_3ED.5.3.2#APRON`, `HEC14.10.1#HS` |
 | `F6.TW_ALTO` | Fase 6 - Proteccion de entrada y salida | Proteccion aguas abajo con el tirante del receptor alto: atenuacion de la velocidad por la Figura 10.3 de HEC-14 y piedra por la Ec. (10.6) | **recomienda** | `HEC14.10.2#TW_ALTO`, `HEC14.10.1.3#FIGURA_10_3`, `HEC14.10.3#EC_10_6`, `HEC14.10.1#HASTA_VALLOW`, `HEC14.10.1.5#PASO_5` |
@@ -4244,7 +4254,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 774.
+Citas sin firma de verificación: **26** de 777.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`
