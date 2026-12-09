@@ -621,6 +621,11 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # corrida no tiene ningun punto asi. Que los dos pasos se emiten lo
         # mide tests/test_ve4g_hec14_limites.py, pieza a pieza y por la Fase 6.
         "F6.POZA", "F6.POZA_SALIDA",
+        # --- enrocado-hec14 --- Y su tercer paso, 6.6q (la proteccion hasta
+        # la Figura 10.3 con el receptor alto, sin alargar la poza): cuelga de
+        # la poza, que esta corrida no evalua. Que se emite lo mide
+        # tests/test_ve4g_hec14_limites.py (E-10 y el ejemplo SI con TW alto).
+        "F6.POZA_TW_ALTO",
         # --- VE-5 (lote m6) --- LA CAIDA RECTA de HEC-14 Cap. 11: solo con
         # la salida colgada (pendiente maxima o mas alla de la Tabla 5.2), y
         # esta corrida no tiene ningun punto asi. Que se emiten lo mide

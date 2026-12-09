@@ -40,6 +40,7 @@ from tests.fixtures.casos_patron import CP_M12_METRADOS as CP
 
 TOL = 1e-6
 TOL_CP = 1e-5          # las cifras del caso patron van a seis decimales
+TOL_DOCSTRING = 1e-3   # las areas que la docstring escribe a cuatro decimales
 
 
 # ===========================================================================
@@ -459,7 +460,7 @@ def test_con_la_poza_la_planta_es_la_suya_mas_la_cola():
         proteccion=prot, seccion=SeccionRectangular(B=5.5, H=0.8), celdas=1)
     WB = 5.5 + 2 / 3 * 22.0
     A = (5.5 + WB) / 2 * 22.0 + WB * (L - 22.0)
-    assert A == pytest.approx(322.9631, abs=1e-3)
+    assert A == pytest.approx(322.9631, abs=TOL_DOCSTRING)
     assert enr.cantidad == pytest.approx(A * e, abs=TOL)
     assert dict(enr.desglose)["area en planta (m2)"] == pytest.approx(A,
                                                                       abs=TOL)
@@ -489,7 +490,7 @@ def test_el_apron_de_un_marco_no_es_mas_angosto_que_su_boca():
     (enr,) = M12.renglones_proteccion_salida(
         proteccion=prot, seccion=SeccionRectangular(B=5.5, H=0.8), celdas=1)
     A = (5.5 + 5.5 + 2 / 3 * 5.0) / 2 * 5.0
-    assert A == pytest.approx(35.8333, abs=1e-3)
+    assert A == pytest.approx(35.8333, abs=TOL_DOCSTRING)
     assert enr.cantidad == pytest.approx(A * 0.6, abs=TOL)
     assert "max(3D, B)" in enr.paso.formula
     # En un marco angosto (B < 3D) sigue rigiendo 3D: 1.20 x 0.90 -> 2.70.

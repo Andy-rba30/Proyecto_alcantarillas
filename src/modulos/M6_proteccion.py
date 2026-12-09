@@ -344,7 +344,7 @@ def _alcance_fuera_de_ensayos(poza: Optional[PozaDeEnrocado]
     if poza is None or not poza.fuera_del_rango_ensayado:
         return ()
     return (ADVERTENCIA_ALCANCE_POZA_FUERA_DE_ENSAYOS.format(
-        relacion=f"{poza.relacion_ancho_alto:.1f}",
+        relacion=f"{poza.relacion_ancho_alto:.2f}",
         minimo=f"{HEC14_POZA_ENSAYO_MARCO_B_SOBRE_H_MIN:g}",
         maximo=f"{HEC14_POZA_ENSAYO_MARCO_B_SOBRE_H_MAX:g}"),)
 
@@ -1552,7 +1552,7 @@ def poza_de_enrocado_hec14(*, V: Magnitud, Q_celda: float, seccion: Seccion,
         + TOL_UMBRAL_NORMATIVO)
     if fuera_de_ensayos:
         avisos.append(
-            f"Poza de enrocado: el marco tiene B/H = {relacion_BH:.1f}, fuera "
+            f"Poza de enrocado: el marco tiene B/H = {relacion_BH:.2f}, fuera "
             f"de los marcos ensayados (B/H de "
             f"{HEC14_POZA_ENSAYO_MARCO_B_SOBRE_H_MIN:g} a "
             f"{HEC14_POZA_ENSAYO_MARCO_B_SOBRE_H_MAX:g}: «"

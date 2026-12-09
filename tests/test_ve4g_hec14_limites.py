@@ -543,6 +543,12 @@ def test_la_admisible_del_terreno_entra_al_paso_4(corrida_base):
 # cociente es 2.12; con Vc = 2.10 exacto hacen falta ~4 % mas de longitud.
 REL_VC_REDONDEADA = 5e-2
 
+# Las cifras del diagnostico de E-10, escritas a dos decimales (hasta =
+# 24.02 m) y a uno (longitud = 24.0 m): media unidad de la ultima cifra, con
+# holgura para la lectura de la Figura 10.3 entre sus nodos.
+ABS_DOS_DECIMALES = 1e-2
+ABS_UN_DECIMAL = 5e-2
+
 
 # E-10 del banco de iter17 con la app dc6af03 (el diagnostico del 08/12):
 # marco 5.50 x 0.80, un barril, Q = 2.3485 m3/s, V = 3.085 m/s, yo = 0.163 m,
@@ -593,7 +599,8 @@ def test_e10_con_el_receptor_alto_la_poza_no_se_alarga():
     _, hasta = _hasta_figura_10_3_a_mano(2.3485, 3.085, 0.75)
     assert p.proteccion_adicional_hasta == pytest.approx(hasta,
                                                          rel=REL_ARITMETICA)
-    assert p.proteccion_adicional_hasta == pytest.approx(24.02, abs=0.01)
+    assert p.proteccion_adicional_hasta == pytest.approx(
+        24.02, abs=ABS_DOS_DECIMALES)
     # El paso que lo explica, y el 6.6p que ya no da «cumple» con Vc > Vallow.
     codigos = [x.codigo for x in p.pasos]
     assert codigos == ["6.5p", "6.6p", "6.6q"]
@@ -615,7 +622,7 @@ def test_e10_marco_fuera_de_la_relacion_ancho_alto_de_los_ensayos():
     p = _e10(V_admisible=0.75)
     assert p.relacion_ancho_alto == pytest.approx(5.5 / 0.8, rel=REL_FORMULA)
     assert p.fuera_del_rango_ensayado
-    assert any("B/H = 6.9" in a for a in p.avisos)
+    assert any("B/H = 6.88" in a for a in p.avisos)
     # Un marco dentro del rango (1.20 x 0.60, B/H = 2) no se marca.
     dentro = M6.poza_de_enrocado_hec14(
         V=_V(2.4), Q_celda=1.0, seccion=SeccionRectangular(B=1.2, H=0.6),
@@ -677,7 +684,8 @@ def test_ejemplo_si_con_tw_bajo_sigue_alargando_hasta_28_4_m():
     assert p.extendida and not p.no_se_alarga_por_tw_alto
     assert p.longitud_sin_extender == pytest.approx(21.3, rel=REL_EJEMPLO_POZA)
     assert p.V_salida_poza == pytest.approx(2.1, rel=REL_ARITMETICA)
-    assert round(22.7 / 10.7, 1) == pytest.approx(2.1, rel=REL_FORMULA)
+    vc_impresa = 22.7 / 10.7     # la fuente la imprime redondeada a 2.1
+    assert round(vc_impresa, 1) == pytest.approx(2.1, rel=REL_FORMULA)
     assert p.longitud_total >= 28.4
     assert p.longitud_total == pytest.approx(28.4, rel=REL_VC_REDONDEADA)
     assert p.proteccion_adicional_hasta is None
@@ -757,7 +765,7 @@ def test_e10_en_la_fase_6_la_longitud_es_la_de_la_figura_10_3(corrida_base):
     assert not p.poza.extendida
     _, hasta = _hasta_figura_10_3_a_mano(2.3485, 3.085, 0.75)
     assert p.longitud == pytest.approx(max(5.0, 22.0, hasta), rel=REL_ARITMETICA)
-    assert p.longitud == pytest.approx(24.0, abs=0.05)
+    assert p.longitud == pytest.approx(24.0, abs=ABS_UN_DECIMAL)
     d50 = 3.085 ** 2 / (3.1 * 9.8)
     assert p.d50 == pytest.approx(d50, rel=REL_ARITMETICA)
     assert p.espesor == pytest.approx(2 * d50, rel=REL_ARITMETICA)
@@ -765,4 +773,4 @@ def test_e10_en_la_fase_6_la_longitud_es_la_de_la_figura_10_3(corrida_base):
     assert "L Figura 10.3" in regla.formula
     assert "6.6q" in [x.codigo for x in p.pasos]
     assert len(p.advertencias) == 4
-    assert "B/H = 6.9" in p.advertencias[3]
+    assert "B/H = 6.88" in p.advertencias[3]
