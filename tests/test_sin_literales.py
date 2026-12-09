@@ -1154,6 +1154,8 @@ CENSO_DE_MARCAS = {
     # del cuerpo se fueron con el diagrama a `diagrama_del_suelo_sobre`,
     # que lo nombra con `LADOS_DEL_TRIANGULO`, como lo nuevo de H1 y H3.
     "src/modulos/M9_cabezal/_criterios.py": 1,
+    # --- cierre de E4/E5 --- la fuerza del tirante, de N a kN.
+    "src/modulos/M9_cabezal/arriostre.py": 1,
     # --- paso 4 --- la caja de entrada: el angulo entre 0 y 90 grados, los
     # tercios y la mitad de los diagramas triangular y rectangular del
     # voladizo, la media losa hasta su eje y el qL^2/8 de la losa de fondo.

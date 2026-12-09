@@ -162,7 +162,7 @@ def combinaciones_con_la_losa(combos: Tuple[CombinacionDeEstabilidad, ...],
     return tuple(replace(c, H=parte * c.H) for c in combos)
 
 
-def _m(simbolo: str, valor, unidad: str, procedencia: str) -> Magnitud:
+def _mg(simbolo: str, valor, unidad: str, procedencia: str) -> Magnitud:
     return Magnitud(simbolo, valor, unidad, procedencia,
                     cifras=CIFRAS_MAGNITUD)
 
@@ -177,9 +177,9 @@ def paso_de_la_losa(combos: Tuple[CombinacionDeEstabilidad, ...],
         formula=("H_base = k·H;  k = 0 unida al marco; sin marco, 1 en el "
                  "cabezal y sen(alfa) en el alero"),
         sustitucion=tuple(
-            _m(f"H «{c.nombre}»", c.H, "kN/m", "suma horizontal de la "
+            _mg(f"H «{c.nombre}»", c.H, "kN/m", "suma horizontal de la "
                "combinacion") for c in combos if c.marco == MARCO_LRFD),
-        resultado=_m("k", parte, "-", "parte del empuje en la base"),
+        resultado=_mg("k", parte, "-", "parte del empuje en la base"),
         veredicto=Veredicto(
             tipo=TipoDeVeredicto.SIN_VEREDICTO,
             explicacion="reparto del empuje: no se contrasta"),
@@ -370,13 +370,13 @@ def filas_de_la_losa_arriostrante(
                                       else math.inf))
         corto, largo = a.aleros.longitudes
         geometria = (
-            _m("H_alero", c.alero.H, "kN/m", f"empuje medio de un alero, "
+            _mg("H_alero", c.alero.H, "kN/m", f"empuje medio de un alero, "
                f"«{c.nombre}»"),
-            _m("H_opuesto", c.alero.H_opuesto, "kN/m", "el del otro alero, "
+            _mg("H_opuesto", c.alero.H_opuesto, "kN/m", "el del otro alero, "
                "solo empuje de tierra con su factor minimo"),
-            _m("L_corto / L_largo", f"{corto:.3f} / {largo:.3f}", "m",
+            _mg("L_corto / L_largo", f"{corto:.3f} / {largo:.3f}", "m",
                "aleros"),
-            _m("alfa_corto / alfa_largo", "{:g} / {:g}".format(*a.angulos),
+            _mg("alfa_corto / alfa_largo", "{:g} / {:g}".format(*a.angulos),
                "grados", "con el barril"))
         filas.append(_verificacion(
             codigo=f"{CODIGO_EQUILIBRIO}-{MARCO_LRFD}.{sufijo}",
@@ -387,12 +387,12 @@ def filas_de_la_losa_arriostrante(
                      + ("  <=  phi·R" if unida else
                         ";  raiz(T² + A²)  <=  phi·R")),
             sustitucion=geometria + (
-                _m("A", c.A, "kN", "empuje del extremo en el sentido del eje"
+                _mg("A", c.A, "kN", "empuje del extremo en el sentido del eje"
                    + (": lo toma el marco (LA2)" if unida else "")),
-                _m("losa", f"{c.alero.H:.0f} kN/m sobre "
+                _mg("losa", f"{c.alero.H:.0f} kN/m sobre "
                    f"{a.losa.espesor:.2f} m", "",
                    "compresion de la losa por metro de alero")),
-            resultado=_m("demanda", demanda(c), "kN", f"«{c.nombre}»"),
+            resultado=_mg("demanda", demanda(c), "kN", f"«{c.nombre}»"),
             umbral="friccion factorada bajo las zapatas"
                    + ("" if unida else " de los aleros y del cabezal"),
             admisible=c.R, obtenido=demanda(c),
@@ -416,12 +416,12 @@ def filas_de_la_losa_arriostrante(
                  f"cabezal de {ext}, condicion {condicion.value}"),
             formula="A = Σ H·L·sen(alfa) + H_cabezal·L_c  <=  phi·A_s·f_y",
             sustitucion=geometria + (
-                _m("L_c", a.longitud_cabezal, "m", "cabezal"),
-                _m("A_s", A_s_longitudinal_mm2, "mm2", "acero longitudinal "
+                _mg("L_c", a.longitud_cabezal, "m", "cabezal"),
+                _mg("A_s", A_s_longitudinal_mm2, "mm2", "acero longitudinal "
                    "del marco en toda su seccion (Fase 8)"),
-                _m("f_y", fy_mpa, "MPa", "acero"),
-                _m("phi", PHI_FLEXION_AASHTO, "-", "AASHTO LRFD 5.5.4.2")),
-            resultado=_m("A", c.A, "kN", f"«{c.nombre}»"),
+                _mg("f_y", fy_mpa, "MPa", "acero"),
+                _mg("phi", PHI_FLEXION_AASHTO, "-", "AASHTO LRFD 5.5.4.2")),
+            resultado=_mg("A", c.A, "kN", f"«{c.nombre}»"),
             umbral="resistencia del acero longitudinal del marco",
             admisible=R, obtenido=c.A,
             cita="AASHTO_LRFD_9.5.6.6.1#TRACCION",

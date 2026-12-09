@@ -27,7 +27,7 @@ from src.modelos import (CARGA_EH, CombinacionDeEstabilidad,
 from src.modulos import M12_metrados as M12
 from src.modulos import M9_cabezal as M9
 from src.tolerancias import FRACCIONES_DE_ESTABILIDAD_DEL_ALERO as FRANJAS
-from tests.apoyo.aproximacion import REL_TRANSPORTE
+from tests.apoyo.aproximacion import ABS_CERO, REL_TRANSPORTE
 from tests.apoyo.criterios import declarados
 from tests.test_M12_metrados import _cabezal, _punto as _punto_m12
 from tests.test_cierre_c2_metrados import _cotas
@@ -112,7 +112,8 @@ def test_solo_el_extremo_declarado_y_con_lo_que_se_une():
                                         geometria=_geometria(**cambios))
     assert arriostre(None) is None
     assert arriostre(_declarada(extremos=["entrada"])) is None
-    assert arriostre(_declarada()).longitud_cabezal == 5.0
+    assert arriostre(_declarada()).longitud_cabezal == pytest.approx(
+        5.0, rel=REL_TRANSPORTE)
     for falta in ({"aleros": None}, {"losa": None}):
         with pytest.raises(DatoInvalidoError):
             arriostre(_declarada(), **falta)
@@ -134,10 +135,11 @@ def test_un_tubo_no_sujeta_los_extremos():
 
 def test_la_parte_del_empuje_en_la_base():
     f = M9.fraccion_en_la_base
-    assert f(None, MURO_ALERO, 0.0) == 1.0
+    assert f(None, MURO_ALERO, 0.0) is M9.TODA_EN_LA_BASE
     unida, suelta = _arriostre(), _arriostre(unida_al_marco=False)
-    assert f(unida, MURO_CABEZAL, 0) == f(unida, MURO_ALERO, 1) == 0.0
-    assert f(suelta, MURO_CABEZAL, 0) == 1.0
+    assert f(unida, MURO_CABEZAL, 0) is M9.NADA_EN_LA_BASE
+    assert f(unida, MURO_ALERO, 1) is M9.NADA_EN_LA_BASE
+    assert f(suelta, MURO_CABEZAL, 0) is M9.TODA_EN_LA_BASE
     assert f(suelta, MURO_ALERO, 1) == pytest.approx(
         math.sin(math.radians(45.0)), rel=REL_TRANSPORTE)
 
@@ -146,8 +148,8 @@ def test_la_franja_a_la_que_la_losa_no_llega_se_queda_con_su_empuje():
     # alero largo: 3.0·cos 30 = 2.598 m; corto: 2.0·cos 45 = 1.414 m
     corta = _arriostre(longitud_losa=1.5)
     assert corta.alcanza(0.5) and not corta.alcanza(0.75)
-    assert M9.fraccion_en_la_base(corta, MURO_ALERO, 0.5) == 0.0
-    assert M9.fraccion_en_la_base(corta, MURO_ALERO, 0.75) == 1.0
+    assert M9.fraccion_en_la_base(corta, MURO_ALERO, 0.5) is M9.NADA_EN_LA_BASE
+    assert M9.fraccion_en_la_base(corta, MURO_ALERO, 0.75) is M9.TODA_EN_LA_BASE
 
 
 def _combo(nombre="C", marco=MARCO_LRFD, para=M9.PARA_DESLIZAMIENTO,
@@ -160,8 +162,8 @@ def _combo(nombre="C", marco=MARCO_LRFD, para=M9.PARA_DESLIZAMIENTO,
 
 def test_la_losa_solo_quita_horizontal():
     (c,) = M9.combinaciones_con_la_losa((_combo(),), 0.0)
-    assert (c.H, c.N, c.excentricidad) == (0.0, 200.0,
-                                           _combo().excentricidad)
+    assert c.H == pytest.approx(0.0, abs=ABS_CERO)
+    assert (c.N, c.excentricidad) == (_combo().N, _combo().excentricidad)
     assert M9.combinaciones_con_la_losa((_combo(),), 1.0) == (_combo(),)
 
 
@@ -277,6 +279,27 @@ def test_la_losa_corta_se_avisa(filas):
     assert any("no llega a los aleros desde el 75%" in a for a in avisos)
 
 
+def test_el_acero_del_marco_es_el_de_todos_sus_miembros():
+    from src.modulos import M8_estructural as M8
+    informe = ind.correr_referencia(ind.CORRIDAS_DE_REFERENCIA[6])
+    portico = next(p.estructural.portico for p in informe.puntos
+                   if p.estructural is not None
+                   and p.estructural.portico is not None)
+    A_s = M8.acero_longitudinal_del_marco(portico)
+    largos = M8.largos_de_los_miembros(portico.geometria)
+    menor = min(f.As_adoptado for f in portico.longitudinales)
+    # cada miembro lleva dos caras: no menos que el menor acero por ese largo
+    assert A_s >= 2 * menor * sum(largos.values()) * 0.99
+    assert M8.acero_longitudinal_del_marco(None) is None
+
+
+def test_el_paso_de_la_losa_da_la_parte_de_la_base():
+    p = M9.paso_de_la_losa((_combo(),), M9.NADA_EN_LA_BASE, "LRFD.est.s",
+                           "cabezal")
+    assert p.codigo == "LA0.LRFD.est.s"
+    assert p.fundamento_id == "F9.LOSA_ARRIOSTRANTE"
+
+
 # --- de punta a punta -------------------------------------------------------
 
 def test_en_la_corrida_de_referencia():
@@ -389,4 +412,5 @@ def test_las_medidas_de_la_capa_se_validan(cambio):
     bien = M9.validar_suelo_fundacion_del_punto(
         dict(suelo, espesor_capa_m=0.6, sobreancho_capa_m=0.5,
              geomallas_capa=2))
-    assert (bien["sobreancho_capa_m"], bien["geomallas_capa"]) == (0.5, 2)
+    assert bien["sobreancho_capa_m"] == pytest.approx(0.5, rel=REL_TRANSPORTE)
+    assert bien["geomallas_capa"] == 2

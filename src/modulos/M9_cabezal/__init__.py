@@ -328,6 +328,7 @@ from src.constantes_normativas import RCBC_BETAS_GRADOS
 from src.constantes_normativas import RCBC_COLUMNAS_NS
 from src.constantes_normativas import RCBC_EN_TALUD_T10_6_3_1_2C_1
 from src.constantes_normativas import RCBC_JUNTO_AL_TALUD_T10_6_3_1_2C_2
+from src.modelos import ArriostreDelCabezal
 from src.modelos import CIFRAS_FACTOR
 from src.modelos import CadenaSismica
 from src.modelos import CasoDemandaSismica
@@ -490,6 +491,7 @@ from src.constantes_normativas import NUCLEO_CENTRAL_DIVISOR
 from src.constantes_normativas import PERALTE_MAX_SIMPLIFICADO_AASHTO_SI
 from src.constantes_normativas import PHI_CICLOPEO_E060
 from src.constantes_normativas import PHI_CORTE_E060
+from src.constantes_normativas import PHI_FLEXION_AASHTO
 from src.constantes_normativas import PHI_FLEXION_E060
 from src.constantes_normativas import RECUBRIMIENTO_BARRA_GRUESA_DESDE
 from src.constantes_normativas import REDUCCION_PERALTE_CONTRA_SUELO_M
@@ -1050,6 +1052,7 @@ from src.modulos.M9_cabezal.arriostre import (
     _exigir_las_franjas,
     _friccion_factorada,
     _media_en_el_alero,
+    _mg,
     _por_metro,
     _verificacion,
 )
