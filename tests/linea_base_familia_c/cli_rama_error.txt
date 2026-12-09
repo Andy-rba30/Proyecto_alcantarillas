@@ -122,7 +122,8 @@ Fuera del alcance del expediente, por decision declarada:
   - Los aleros se verifican como muro (E1 a E3, y el cuerpo ciclopeo en el de gravedad) en cinco franjas de su longitud (0, L/4, L/2, 3L/4 y L), no entre ellas; su zapata es una zapata CORRIDA de un solo ancho y un solo peralte por cabezal, y el cuerpo del alero de gravedad se verifica con las dimensiones de la regla o las declaradas, sin agrandarlo: si no cumple, la fila sale NO CUMPLE (ficha VE7-01; M9_cabezal.estabilidad_del_alero)
   - Donde las Figuras 3.3 y 3.4 de HEC-14 no dan el tirante de borde a la salida (una forma que no es circular ni rectangular, un caudal o un TW fuera de su familia de curvas, o una lectura que no queda bajo el tirante critico), la velocidad de salida bajo control de salida con el TW bajo el critico se toma al tirante critico: es una cota inferior y el contraste con la Tabla N 11 es un INDICADOR que no concluye (ficha T8-08; M4_control.tirante_de_borde)
   - Los asentamientos del conducto (AASHTO LRFD 12.6.2.2: el diferencial a lo largo del conducto, el del conducto frente al relleno y el de las zapatas) y la capacidad portante del suelo bajo el conducto (12.6.3.1) NO SE EVALUAN: son dato del estudio de mecanica de suelos (EMS), fuera del alcance del programa. La capacidad portante se verifica solo bajo la zapata de los cabezales (fila E1, con 'suelo_fundacion'); bajo la losa inferior del marco el suelo entra solo como la reaccion con que se analiza el portico (ficha AUD2-01; M9_cabezal.ensamble_estabilidad)
-  - La configuracion LICUADA de AASHTO LRFD 10.5.4.2 (el flujo, el corrimiento lateral y el asentamiento de los extremos con el suelo licuado) NO SE CALCULA: las filas sismicas E1 a E3 de los cabezales son la configuracion no licuada. Con el enfoque por desempeño de 'licuefaccion_ems' la evalua el estudio declarado, y con su aceptacion la fila 0B.1 es un riesgo aceptado, no un cumplimiento; de esa configuracion el programa verifica solo la flotacion del conducto con la sobrepresion de poros del suelo lateral (V7-L), donde la base queda bajo el freatico medido (ficha LIC-01; ML_licuefaccion.flotacion_con_suelo_lateral_licuado)
+  - La configuracion LICUADA de AASHTO LRFD 10.5.4.2 (el flujo, el corrimiento lateral y el asentamiento de los extremos con el suelo licuado) NO SE CALCULA: las filas sismicas E1 a E3 de los cabezales son la configuracion no licuada. Con el enfoque por desempeño de 'licuefaccion_ems' la evalua el estudio declarado, y con la aceptacion del asesor o de la entidad la fila 0B.1 es un riesgo aceptado, no un cumplimiento (con la del autor sola, una condicion del cierre); de esa configuracion el programa verifica solo la flotacion del conducto con la sobrepresion de poros del suelo lateral (V7-L), donde la base queda bajo el freatico medido (ficha LIC-01; ML_licuefaccion.flotacion_con_suelo_lateral_licuado)
+  - El armado del cabezal (Fase 9) no cubre el VANO del conducto en la pantalla (el refuerzo de borde de la abertura, E.060 22.6.6.5 por analogia), ni la losa de entrega y su dentellon (se miden con el concreto que el proyecto declara, sin acero), ni el desarrollo y los empalmes de las barras: los dan los planos (ficha AUD3-01; M9_cabezal.ensamblar_armado)
   - La regla de la carga de control de salida del HDS-5 num. 3.3.3 (entre 0.75 D y 1.2 D compiten la aproximacion y el remanso; sobre 1.2 D rige la aproximacion) tiene un escalon donde la aproximacion cruza HW/D = 1.2: un caudal mayor puede dar unos milimetros menos de carga (11 mm medidos con el tubo de A-01 entre 1.276 y 1.290 m3/s). Es el umbral que la fuente escribe y no se suaviza; en V8 lo cubre la guardia de la carga del evento extremo (ficha T7V-01; M4_control.resolver_control)
 Diferido al expediente por alcance (registrado con su fundamento; NO cuenta como bloqueo para el cierre):
   [A-01] Fase 0-bis - Licuefaccion (ML)
@@ -148,7 +149,8 @@ Ninguno: ningun criterio sin valor se invoco en esta corrida.
 ==============================================================================
 CONDICIONES DEL CIERRE
 ==============================================================================
-Ninguna: esta corrida evaluo todas las verificaciones que el programa implementa.
+1 verificacion(es) que esta corrida NO evaluo por falta de un dato. No son bloqueos ni incumplimientos y no cambian el cierre; cada una nombra el dato que la levanta:
+  [proyecto] durabilidad de los materiales (Sec. 3.3) sin ningun ensayo declarado: la matriz no filtro los materiales ni la mezcla (4 obras: A-01, A-02, B-01, C-01) (falta 'sulfatos_suelo_ppm' y los demas ensayos de durabilidad del EMS)
 ==============================================================================
 RESUMEN
 ==============================================================================
@@ -161,6 +163,7 @@ Verificaciones con aviso: 0
 Etapas bloqueadas       : 5
 Diferidas por alcance   : 5 (ver ALCANCE DE LA CORRIDA; no cuentan para el cierre)
 Expediente cerrado      : no
+Condiciones del cierre  : 1 (ver CONDICIONES DEL CIERRE)
 
 El expediente NO cierra: falta o no vale un dato de entrada (el bloqueo de cada punto nombra el campo).
 
