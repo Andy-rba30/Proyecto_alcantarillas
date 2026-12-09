@@ -5628,6 +5628,10 @@ def _fase_6(informe: InformePunto,
     lecho = dato(CLAVE_MATERIAL_LECHO)
     regimen = dato(CLAVE_REGIMEN_FLUJO)
     seccion = informe.resultado.seccion
+    # --- enrocado-hec14 (2026-12-08) --- la solera del canal de salida
+    # declarado: la poza de enrocado no se abre mas que ella (HEC-14 num.
+    # 10.1.5, paso 3).
+    canal_salida = dato(CLAVE_CANAL_SALIDA)
     # --- aud2 B-01 --- una piedra fuera de la Tabla 10.1 de HEC-14 ya no
     # es un aviso («la salida pide un disipador»): detiene la etapa como
     # metodo no evaluable, que cuenta para el cierre.
@@ -5645,7 +5649,9 @@ def _fase_6(informe: InformePunto,
             tipo_lecho=None if lecho is None else lecho.tipo,
             # --- N3 --- la granulometria del lecho para el filtro granular.
             D85_lecho=None if lecho is None else lecho.D85_m,
-            D15_lecho=None if lecho is None else lecho.D15_m), id_punto))
+            D15_lecho=None if lecho is None else lecho.D15_m,
+            ancho_canal_salida=(None if canal_salida is None
+                                else canal_salida.ancho_fondo_m)), id_punto))
     # --- T-7a --- LA EMBOCADURA DEL PUNTO, ya no la adoptada para todo el
     # proyecto (ficha T8-03): la resolvio `_fase_embocadura` antes del bucle
     # de MD, y un punto dimensionado la tiene siempre.

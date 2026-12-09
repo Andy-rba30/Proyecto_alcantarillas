@@ -17355,8 +17355,16 @@ HEC14_10_1_5_SALIDA = _cita(
           "Vallow». yc por la Ec. (7.14), Q²/g = [yc(WB + z·yc)]³/(WB + "
           "2z·yc). El programa toma como Vallow la de la Tabla Nº 11 del "
           "Manual para el terreno declarado del receptor, que es un criterio "
-          "de estabilidad; no tiene la velocidad normal del cauce receptor y "
-          "no toma el mayor de las dos: lado conservador."),
+          "de estabilidad, y no el mayor de las dos (enrocado-hec14, "
+          "2026-12-08). Por que basta: es un PERMISO («may be taken») cuyo "
+          "techo es el mayor, y la de estabilidad nunca lo pasa, de modo que "
+          "la poza y la proteccion aguas abajo nunca salen mas cortas que "
+          "con la regla de la fuente. Y coinciden siempre que el cauce "
+          "receptor sea de tierra y estable: si su velocidad normal pasara "
+          "la de la Tabla Nº 11, el cauce mismo se erosionaria (el canal de "
+          "salida declarado se verifica contra esa misma tabla, CS1). La "
+          "velocidad normal del cauce no es un dato del programa: el TW de "
+          "la Familia A llega como cota, sin la seccion del cauce."),
 )
 
 HEC14_10_1_EXTENDER = _cita(
@@ -17376,8 +17384,92 @@ HEC14_10_1_EXTENDER = _cita(
     sesion=VE4G,
     nota=("Es la salida que el ejemplo da cuando la velocidad en la salida de "
           "la poza supera la admisible (2.3 contra 2.1 m/s). El ejemplo CU "
-          "repite la frase con 90 ft. El programa la aplica: alarga el apron "
-          "con el mismo abocinado hasta que Vc = Vallow."),
+          "repite la frase con 90 ft. Los dos lo hacen con el TW mas bajo, "
+          "TW/yo = 0.70 («use the lowest to determine the basin size»); con "
+          "el TW alto (1.28 m, TW/yo = 1.05) el mismo ejemplo no alarga la "
+          "poza y lleva la proteccion a 41.0 m por la Figura 10.3. El "
+          "programa la aplica igual (enrocado-hec14, 2026-12-08): alarga el "
+          "apron con el mismo abocinado hasta que Vc = Vallow solo con TW/yo "
+          "<= 0.75, y nunca mas ancho que la solera del canal de salida "
+          "declarado."),
+)
+
+# --- enrocado-hec14 (2026-12-08) --- La poza con el receptor alto, la
+# salida que se ajusta al cauce y la proteccion que pasa la poza. Paginas
+# leidas en la capa de texto por la sesion (PDF 203, 206 y 209 de hec14.pdf).
+FECHA_ENROCADO_HEC14 = "2026-12-08"
+POR_ENROCADO_HEC14 = ("enrocado-hec14 · lectura directa de la pagina por la "
+                      "sesion")
+ENROCADO_HEC14 = (FECHA_ENROCADO_HEC14, POR_ENROCADO_HEC14)
+
+HEC14_10_1_1_TW_ALTO = _cita(
+    id="HEC14.10.1.1#TW_ALTO",
+    fuente_id="HEC14",
+    numeral="10.1.1",
+    titulo_numeral="10.1.1 Design Development",
+    pagina_impresa="10-2",
+    pagina_pdf=203,
+    texto_literal=Verbatim(
+        texto=("For high tailwater (TW/yo > 0.75), the high velocity core of "
+               "water passes through the basin and diffuses downstream."),
+        pagina_pdf=203),
+    caracter=Caracter.DEFINICION,
+    sesion=ENROCADO_HEC14,
+    nota=("Sigue: «As a result, the scour hole is shallower and longer.» Y "
+          "la anterior, con el receptor bajo: «the scour hole functions well "
+          "as an energy dissipator if hs/D50 > 2. The flow at the culvert "
+          "brink plunges into the hole, a jump forms and flow is generally "
+          "well dispersed». Con el receptor alto la salida de la poza no va "
+          "en el critico que el paso 4 supone (yB = yc): por eso el programa "
+          "no alarga la poza por velocidad y deja la longitud a la Figura "
+          "10.3, que es lo que el paso 5 pide."),
+)
+
+HEC14_10_1_5_PASO_3 = _cita(
+    id="HEC14.10.1.5#PASO_3",
+    fuente_id="HEC14",
+    numeral="10.1.5",
+    titulo_numeral="10.1.5 Design Procedure",
+    pagina_impresa="10-5",
+    pagina_pdf=206,
+    texto_literal=Verbatim(
+        texto=("The walls and apron of the basin should be warped (or "
+               "transitioned) so that the cross section of the basin at the "
+               "exit conforms to the cross section of the natural channel."),
+        pagina_pdf=206),
+    caracter=Caracter.RECOMENDACION,
+    sesion=ENROCADO_HEC14,
+    nota=("Del paso 3. El paso 4 lo repite en la otra direccion: «It may "
+          "also be possible to maintain the dissipator pool, but reduce the "
+          "flare on the apron to reduce the exit width to better fit the "
+          "downstream channel». El programa, con el canal de salida "
+          "declarado, no abre la poza al alargarla mas que la solera del "
+          "canal; si asi la velocidad no baja a la admisible, lo avisa "
+          "(revestir el tramo o poner un disipador)."),
+)
+
+HEC14_10_1_MAS_ALLA_DE_LA_POZA = _cita(
+    id="HEC14.10.1#MAS_ALLA_DE_LA_POZA",
+    fuente_id="HEC14",
+    numeral="10.1.5 (ejemplo resuelto)",
+    titulo_numeral="10.1.5 Design Procedure",
+    pagina_impresa="10-8",
+    pagina_pdf=209,
+    pagina_pdf_titulo=206,
+    texto_literal=Verbatim(
+        texto=("Protection must extend at least 41.0 m downstream from the "
+               "culvert brink, which is 12.6 m beyond the basin exit."),
+        pagina_pdf=209),
+    caracter=Caracter.DEFINICION,
+    sesion=ENROCADO_HEC14,
+    nota=("Es la segunda condicion del ejemplo del marco SI, TW = 1.28 m "
+          "(TW/yo = 1.05): la poza de 28.4 m no se alarga y la proteccion "
+          "sigue 12.6 m mas alla de su salida, hasta donde la Figura 10.3 "
+          "baja la velocidad del eje a la admisible (L/De = 21). La frase "
+          "anterior: «As a practical consideration, the channel can be "
+          "lined with the same size rock used for the basin». El programa "
+          "mide la proteccion asi: la planta de la poza (de Wo a WB a lo "
+          "largo de LB) y la cola, de ancho WB, hasta esa distancia."),
 )
 
 HEC14_10_1_5_PASO_5 = _cita(

@@ -520,3 +520,249 @@ def test_la_admisible_del_terreno_entra_al_paso_4(corrida_base):
     assert p.poza.V_admisible == pytest.approx(
         terrenos[clave]["permanente"], rel=REL_FORMULA)
     assert not p.poza.V_salida_poza > p.poza.V_admisible + 1e-9
+
+
+# ===========================================================================
+# 6 · enrocado-hec14 (2026-12-08): la poza se alarga por velocidad SOLO con el
+#     receptor bajo; con el receptor alto la longitud la da la Figura 10.3
+# ===========================================================================
+#
+# QUE DICE LA FUENTE (HEC-14, pags. impresas 10-2 a 10-8):
+#   * num. 10.1.1: «For high tailwater (TW/yo > 0.75), the high velocity core
+#     of water passes through the basin and diffuses downstream.»
+#   * paso 5: «With high tailwater (TW/yo ≥ 0.75), estimate centerline
+#     velocity at a series of downstream cross sections using Figure 10.3».
+#   * el ejemplo del marco SI alarga la poza («If the apron were extended
+#     ... 28.4 m») con TW = 0.85 m, TW/yo = 0.70; con TW = 1.28 m (TW/yo =
+#     1.05) NO la alarga: «Protection must extend at least 41.0 m downstream
+#     from the culvert brink» por la Figura 10.3. El CU hace lo mismo (90 ft
+#     con TW/yo = 0.70).
+
+# Lo que el redondeo de Vc a dos cifras mueve la longitud alargada: el
+# ejemplo SI imprime «VB = Vc = 22.7/10.7 = 2.1 m/s» con WB = 21.4 m, y ese
+# cociente es 2.12; con Vc = 2.10 exacto hacen falta ~4 % mas de longitud.
+REL_VC_REDONDEADA = 5e-2
+
+
+# E-10 del banco de iter17 con la app dc6af03 (el diagnostico del 08/12):
+# marco 5.50 x 0.80, un barril, Q = 2.3485 m3/s, V = 3.085 m/s, yo = 0.163 m,
+# TW = 0.546 m, d50 de Laushey 0.313 m, Vallow = 0.75 m/s (arena fina no
+# coloidal, Tabla Nº 11). Antes: poza alargada a LB = 73.3 m.
+def _e10(**kw):
+    datos = dict(V=_V(3.085), Q_celda=2.3485,
+                 seccion=SeccionRectangular(B=5.5, H=0.8), TW=0.546,
+                 y_salida=0.163, d50_piedra=0.313, origen_piedra="Laushey")
+    datos.update(kw)
+    return M6.poza_de_enrocado_hec14(**datos)
+
+
+def _hasta_figura_10_3_a_mano(Q, V, V_adm):
+    """
+    La Figura 10.3 a mano, sin las funciones del modulo: De = (4·A/pi)^0.5
+    con A = Q/V, y el L/De en que VL/Vo = Vallow/Vo, interpolado en log-log
+    entre los dos puntos de la curva que lo encierran (21 -> 0.28, impreso
+    en el ejemplo, y 30 -> 0.20, de la recta 6/(L/De)).
+    """
+    import math
+    De = (4 * (Q / V) / math.pi) ** 0.5
+    x0, f0, x1, f1 = 21.0, 0.28, 30.0, 0.20
+    r = V_adm / V
+    assert f1 < r < f0, "el caso tiene que caer entre esos dos puntos"
+    t = math.log(r / f0) / math.log(f1 / f0)
+    return De, De * x0 * (x1 / x0) ** t
+
+
+def test_e10_con_el_receptor_alto_la_poza_no_se_alarga():
+    """
+    TW/yo = 0.546/0.163 = 3.35 > 0.75: receptor alto. La poza del paso 3:
+    hs = 0.135 m, LB = max(15·hs, 4·Wo) = 4·5.50 = 22.0 m, WB = 5.50 + (2/3)
+    ·22.0 = 20.17 m; la velocidad critica en su salida (1.04 m/s) supera la
+    admisible (0.75), y aun asi NO se alarga (antes: 73.3 m). La proteccion
+    llega hasta donde la Figura 10.3 baja la velocidad del eje a 0.75 m/s:
+    A = 2.3485/3.085 = 0.7613 m2, De = 0.9845 m, Vallow/Vo = 0.2431, L/De =
+    21·(30/21)^0.4199 = 24.39, L = 24.01 m (24.02 en el diagnostico, con la
+    V del informe sin redondear).
+    """
+    p = _e10(V_admisible=0.75)
+    assert p.proteccion_adicional is True
+    assert not p.extendida and p.no_se_alarga_por_tw_alto
+    assert p.longitud_sin_extender == pytest.approx(4 * 5.5, rel=REL_FORMULA)
+    assert p.longitud_total == pytest.approx(22.0, rel=REL_FORMULA)
+    assert p.ancho_final == pytest.approx(5.5 + 2 / 3 * 22.0, rel=REL_FORMULA)
+    assert p.V_salida_poza > 0.75
+    _, hasta = _hasta_figura_10_3_a_mano(2.3485, 3.085, 0.75)
+    assert p.proteccion_adicional_hasta == pytest.approx(hasta,
+                                                         rel=REL_ARITMETICA)
+    assert p.proteccion_adicional_hasta == pytest.approx(24.02, abs=0.01)
+    # El paso que lo explica, y el 6.6p que ya no da «cumple» con Vc > Vallow.
+    codigos = [x.codigo for x in p.pasos]
+    assert codigos == ["6.5p", "6.6p", "6.6q"]
+    paso_q = p.pasos[2]
+    assert paso_q.fundamento_id == "F6.POZA_TW_ALTO"
+    assert paso_q.resultado.valor == pytest.approx(p.proteccion_adicional_hasta,
+                                                   rel=REL_FORMULA)
+    assert "HEC14.10.1.1#TW_ALTO" in paso_q.citas_textuales
+    assert p.pasos[1].veredicto.tipo is TipoDeVeredicto.INDICADOR
+    assert "HEC14.10.1#EXTENDER" not in p.pasos[1].citas_textuales
+    assert any("NO se alarga" in a for a in p.avisos)
+
+
+def test_e10_marco_fuera_de_la_relacion_ancho_alto_de_los_ensayos():
+    """
+    num. 10.1.1: marcos de 6 in de alto y de 12 a 24 in de ancho, B/H de 2 a
+    4. E-10: 5.50/0.80 = 6.875. Se marca y se avisa; no se bloquea.
+    """
+    p = _e10(V_admisible=0.75)
+    assert p.relacion_ancho_alto == pytest.approx(5.5 / 0.8, rel=REL_FORMULA)
+    assert p.fuera_del_rango_ensayado
+    assert any("B/H = 6.9" in a for a in p.avisos)
+    # Un marco dentro del rango (1.20 x 0.60, B/H = 2) no se marca.
+    dentro = M6.poza_de_enrocado_hec14(
+        V=_V(2.4), Q_celda=1.0, seccion=SeccionRectangular(B=1.2, H=0.6),
+        TW=0.2, y_salida=0.35, d50_piedra=0.2, origen_piedra="t")
+    assert dentro.relacion_ancho_alto == pytest.approx(2.0, rel=REL_FORMULA)
+    assert not dentro.fuera_del_rango_ensayado
+    # Un tubo no tiene relacion ancho/alto.
+    tubo = M6.poza_de_enrocado_hec14(
+        V=_V(3.32), Q_celda=3.82, seccion=SeccionCircular(1.83), TW=0.61,
+        y_salida=0.823, d50_piedra=0.15, origen_piedra="ejemplo")
+    assert tubo.relacion_ancho_alto is None
+    assert not tubo.fuera_del_rango_ensayado
+
+
+def test_ejemplo_si_con_el_tw_alto_no_alarga_y_llega_a_41_m():
+    """
+    Segunda condicion del ejemplo del marco SI (pag. impresa 10-8): TW = 1.28
+    m, TW/yo = 1.28/1.22 = 1.05. «De = [3.00(4)/π]^1/2 = 1.95 m»; la tabla
+    del ejemplo llega a L/De = 21 (L = 41.0 m, VL = 2.13 m/s) y «Protection
+    must extend at least 41.0 m downstream from the culvert brink». La
+    fuente se queda en la seccion tabulada (VL = 2.13 ≈ 2.1); el programa
+    resuelve VL = Vallow sobre la curva, de modo que su L queda entre esa
+    seccion (21·De) y la siguiente entera (22·De). Y la poza NO se alarga
+    aunque su velocidad critica pase la admisible.
+    """
+    p = M6.poza_de_enrocado_hec14(
+        V=_V(7.63), Q_celda=22.7, seccion=SeccionRectangular(B=2.44, H=1.83),
+        TW=1.28, y_salida=1.22, d50_piedra=0.55, origen_piedra="ejemplo",
+        V_admisible=2.1)
+    assert p.proteccion_adicional is True
+    assert p.V_salida_poza > 2.1 and p.no_se_alarga_por_tw_alto
+    assert not p.extendida
+    assert p.longitud_total == pytest.approx(p.longitud_sin_extender,
+                                             rel=REL_FORMULA)
+    De, hasta = _hasta_figura_10_3_a_mano(22.7, 7.63, 2.1)
+    assert De == pytest.approx(1.95, rel=REL_EJEMPLO_POZA)
+    assert p.proteccion_adicional_hasta == pytest.approx(hasta,
+                                                         rel=REL_ARITMETICA)
+    assert 41.0 <= p.proteccion_adicional_hasta <= 22 * De
+    assert p.proteccion_adicional_hasta == pytest.approx(41.0,
+                                                         rel=REL_VC_REDONDEADA)
+
+
+def test_ejemplo_si_con_tw_bajo_sigue_alargando_hasta_28_4_m():
+    """
+    Primera condicion del mismo ejemplo, con la piedra de 0.75 m (pag. 10-7 y
+    10-8): TW/yo = 0.70 <= 0.75, la poza de la 3a iteracion (LB = 21.3 m, WB
+    = 16.6 m) da Vc = 2.3 > 2.1 y «If the apron were extended (with a
+    continued flare) such that the total basin length was 28.4 m, the
+    velocity would be reduced to the allowable level». A 28.4 m (WB = 21.4)
+    la fuente imprime Vc = 2.1, que es 22.7/10.7 = 2.12 redondeado; el
+    programa alarga hasta Vc = 2.10 exacto, un poco mas.
+    """
+    p = M6.poza_de_enrocado_hec14(
+        V=_V(7.63), Q_celda=22.7, seccion=SeccionRectangular(B=2.44, H=1.83),
+        TW=0.85, y_salida=1.22, d50_piedra=0.75, origen_piedra="ejemplo",
+        V_admisible=2.1)
+    assert p.proteccion_adicional is False
+    assert p.extendida and not p.no_se_alarga_por_tw_alto
+    assert p.longitud_sin_extender == pytest.approx(21.3, rel=REL_EJEMPLO_POZA)
+    assert p.V_salida_poza == pytest.approx(2.1, rel=REL_ARITMETICA)
+    assert round(22.7 / 10.7, 1) == pytest.approx(2.1, rel=REL_FORMULA)
+    assert p.longitud_total >= 28.4
+    assert p.longitud_total == pytest.approx(28.4, rel=REL_VC_REDONDEADA)
+    assert p.proteccion_adicional_hasta is None
+    assert "HEC14.10.1#EXTENDER" in p.pasos[1].citas_textuales
+
+
+def test_sin_el_tirante_de_borde_se_alarga_del_lado_seguro():
+    """Sin yo no se sabe si el receptor es bajo: se alarga, y se avisa."""
+    p = M6.poza_de_enrocado_hec14(
+        V=_V(7.63), Q_celda=22.7, seccion=SeccionRectangular(B=2.44, H=1.83),
+        TW=0.85, y_salida=None, d50_piedra=0.75, origen_piedra="ejemplo",
+        V_admisible=2.1)
+    assert p.proteccion_adicional is None
+    assert p.extendida
+    assert any("lado seguro" in a for a in p.avisos)
+
+
+@pytest.mark.parametrize("b_canal, alarga", [(18.0, True), (10.0, False)])
+def test_con_el_canal_de_salida_la_poza_no_se_abre_mas_que_su_solera(
+        b_canal, alarga):
+    """
+    Paso 3: «the cross section of the basin at the exit conforms to the cross
+    section of the natural channel». El ejemplo SI con TW = 0.85 y la piedra
+    de 0.75 m alarga la poza hasta WB ≈ 22 m. Con un canal de 18 m de solera
+    se queda en WB = 18 m (LB = (18 - 2.44)·3/2) y Vc sigue sobre 2.1: aviso
+    de revestir o disipador. Con uno de 10 m, mas angosto que la poza del paso
+    3 (WB = 16.6 m), no se alarga.
+    """
+    p = M6.poza_de_enrocado_hec14(
+        V=_V(7.63), Q_celda=22.7, seccion=SeccionRectangular(B=2.44, H=1.83),
+        TW=0.85, y_salida=1.22, d50_piedra=0.75, origen_piedra="ejemplo",
+        V_admisible=2.1, ancho_canal_salida=b_canal)
+    assert p.limitada_por_el_canal and p.ancho_canal_salida == b_canal
+    assert p.extendida is alarga
+    assert p.V_salida_poza > 2.1
+    assert p.pasos[1].veredicto.tipo is TipoDeVeredicto.INDICADOR
+    assert "HEC14.10.1.5#PASO_3" in p.pasos[1].citas_textuales
+    assert any("disipador" in a for a in p.avisos)
+    if alarga:
+        assert p.ancho_final == pytest.approx(b_canal, rel=REL_FORMULA)
+        assert p.longitud_total == pytest.approx((b_canal - 2.44) * 3 / 2,
+                                                 rel=REL_FORMULA)
+    else:
+        assert p.longitud_total == pytest.approx(p.longitud_sin_extender,
+                                                 rel=REL_FORMULA)
+
+
+def test_un_canal_mas_ancho_que_lo_que_pide_la_velocidad_no_cambia_nada():
+    sin = M6.poza_de_enrocado_hec14(
+        V=_V(7.63), Q_celda=22.7, seccion=SeccionRectangular(B=2.44, H=1.83),
+        TW=0.85, y_salida=1.22, d50_piedra=0.75, origen_piedra="ejemplo",
+        V_admisible=2.1)
+    con = M6.poza_de_enrocado_hec14(
+        V=_V(7.63), Q_celda=22.7, seccion=SeccionRectangular(B=2.44, H=1.83),
+        TW=0.85, y_salida=1.22, d50_piedra=0.75, origen_piedra="ejemplo",
+        V_admisible=2.1, ancho_canal_salida=40.0)
+    assert not con.limitada_por_el_canal
+    assert con.longitud_total == pytest.approx(sin.longitud_total,
+                                               rel=REL_FORMULA)
+
+
+def test_e10_en_la_fase_6_la_longitud_es_la_de_la_figura_10_3(corrida_base):
+    """
+    E-10 por la Fase 6 entera con la regla «envolvente_hec14»: el apron no
+    llega (marco), rige la poza, y la longitud es max(L adoptada 5.0, LB
+    22.0, L de la Figura 10.3 24.01) = 24.01 m (antes 73.3 m). La piedra es
+    la de Laushey (3.085^2/(3.1·9.8) = 0.313 m) y el espesor 2·D50. El
+    alcance dice que el marco esta fuera de los ensayos.
+    """
+    r = _resultado(corrida_base, Q=2.3485, Q_celda_m3s=2.3485, TW_m=0.546,
+                   y_salida_m=0.163, y_critico=0.265, V_salida=_V(3.085))
+    p = _salida(r, SeccionRectangular(B=5.5, H=0.8),
+                tipo_terreno="arena_fina_no_coloidal",
+                regimen_flujo="intermitente")
+    assert p.poza is not None and p.rige_la_envolvente
+    assert p.poza.V_admisible == pytest.approx(0.75, rel=REL_FORMULA)
+    assert not p.poza.extendida
+    _, hasta = _hasta_figura_10_3_a_mano(2.3485, 3.085, 0.75)
+    assert p.longitud == pytest.approx(max(5.0, 22.0, hasta), rel=REL_ARITMETICA)
+    assert p.longitud == pytest.approx(24.0, abs=0.05)
+    d50 = 3.085 ** 2 / (3.1 * 9.8)
+    assert p.d50 == pytest.approx(d50, rel=REL_ARITMETICA)
+    assert p.espesor == pytest.approx(2 * d50, rel=REL_ARITMETICA)
+    regla = next(x for x in p.pasos if x.codigo == "6.6c")
+    assert "L Figura 10.3" in regla.formula
+    assert "6.6q" in [x.codigo for x in p.pasos]
+    assert len(p.advertencias) == 4
+    assert "B/H = 6.9" in p.advertencias[3]

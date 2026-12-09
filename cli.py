@@ -790,10 +790,15 @@ def _lineas_fase_6(informe: InformePunto) -> List[str]:
                    f"{_fmt(a.D50_requerido)} m, {geometria} (Sec. 10.2)")
     z = p.poza
     if z is not None:
+        # --- enrocado-hec14 --- con el receptor alto, hasta donde sigue la
+        # proteccion por la Figura 10.3 (paso 6.6q).
+        cola = ("" if z.proteccion_adicional_hasta is None else
+                f"; proteccion hasta {_fmt(z.proteccion_adicional_hasta)} m "
+                "de la boca (Figura 10.3)")
         out.append(f"{SANGRIA_DETALLE}poza de enrocado de HEC-14: hs = "
                    f"{_fmt(z.hs)} m, LB = {_fmt(z.longitud_total)} m, WB = "
                    f"{_fmt(z.ancho_final)} m, D50 = {_fmt(z.D50_piedra)} m "
-                   f"(Sec. 10.1)")
+                   f"(Sec. 10.1){cola}")
     e = informe.proteccion_entrada
     if e is not None:
         velocidad = ("sin velocidad publicada" if e.V_entrada is None
@@ -877,7 +882,14 @@ def _proteccion_json(p: ProteccionSalida) -> Dict[str, Any]:
         "V_admisible_m_s": _num(z.V_admisible), "extendida": z.extendida,
         "proteccion_adicional": z.proteccion_adicional,
         "proteccion_adicional_hasta_m": _num(z.proteccion_adicional_hasta),
-        "D50_proteccion_adicional_m": _num(z.D50_proteccion_adicional)}
+        "D50_proteccion_adicional_m": _num(z.D50_proteccion_adicional),
+        # --- enrocado-hec14 --- el alargamiento solo con el receptor bajo,
+        # el tope del canal de salida y el rango de los ensayos.
+        "no_se_alarga_por_tw_alto": z.no_se_alarga_por_tw_alto,
+        "ancho_canal_salida_m": _num(z.ancho_canal_salida),
+        "limitada_por_el_canal": z.limitada_por_el_canal,
+        "relacion_ancho_alto": _num(z.relacion_ancho_alto),
+        "fuera_del_rango_ensayado": z.fuera_del_rango_ensayado}
     # --- VE-5 (lote m6) --- el TW sobre 1.0·D: Figura 10.3 y Ec. (10.6).
     t = p.tw_alto
     salida["tw_alto_hec14"] = None if t is None else {
