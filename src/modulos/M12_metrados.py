@@ -2883,7 +2883,7 @@ def renglones_canal(resultado) -> Tuple[RenglonDeMetrado, ...]:
             resultado=_m("V", V_bordos, "m3", f"partida {codigo}, "
                          "compactado en su posicion final"),
             veredicto=_sin_veredicto("metrado: no se contrasta"),
-            citas_textuales=("EG2013.208.05", "EG2013.208.09"),
+            citas_textuales=("EG2013.208.05", "EG2013.205.14"),
             nota_del_proyecto=(
                 "Los dos bordos se conforman con el corte del canal (208.05 "
                 "remite a la Seccion 205); lo que falte viene de prestamo "

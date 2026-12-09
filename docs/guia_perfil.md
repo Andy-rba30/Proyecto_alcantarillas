@@ -159,6 +159,7 @@ si no se declara:
 | `cota_afectacion_aguas_arriba_msnm` | no | número | — | A, B | nada a nivel de perfil; a expediente, con `remanso_derecho_via` declarado, V5 se detiene |
 | `seccion_cauce_aproximacion` | no | objeto | — | A, B | nada a nivel de perfil; a expediente, con `remanso_derecho_via` declarado, V5 se detiene |
 | `longitud_cresta_desborde_m` | no | número | — | las tres | nada a nivel de perfil; a expediente, con `umbral_no_colapso_evento_extremo` declarado, V8 se detiene |
+| `TW_minimo_m` | no | número | — | A, B | el programa la resuelve por otra vía |
 | `desnivel_perfil_canal_m` | no | número | — | C | el pre-vuelo la lista como falta |
 | `borde_libre_canal_del_punto_m` | no | número | — | C | el programa la resuelve por otra vía |
 | `carga_velocidad_canal_m` | no | número | — | C | el programa la resuelve por otra vía |
