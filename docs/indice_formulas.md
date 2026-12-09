@@ -7,7 +7,7 @@
 > Si difieren, lo que hay que corregir es el cálculo o el registro, no
 > este archivo.
 >
-> **Sello.** Fecha de generación: 2026-12-08 · Commit del árbol de origen: `10a6096` · Suite: 10200 passed, 39 skipped (PROVISIONAL: par del sello de 494e955; la suite completa no se ha medido tras la licuacion por desempeño de 10a6096; Windows, Python 3.13, NORMAS_DIR si)
+> **Sello.** Fecha de generación: 2026-12-09 · Commit del árbol de origen: `5a79117` · Suite: 10259 passed, 39 skipped (suite completa medida sobre 5a79117: -n 4 --dist loadfile 10257 passed, 39 skipped, mas -m aislado sin -n 2 passed; Windows, Python 3.13, NORMAS_DIR si)
 >
 > **Qué es una fila.** Una fórmula distinta que la corrida evaluó:
 > fase, módulo emisor (derivado del AST de `src/modulos/`, no de una
