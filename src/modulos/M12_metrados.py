@@ -2339,8 +2339,8 @@ def renglones_relleno_estructuras(*, punto, material, seccion, celdas: int,
         resultado=_m("V", V, "m3", f"partida {codigo}, compactado en su "
                      "posicion final"),
         veredicto=_sin_veredicto("metrado: no se contrasta"),
-        citas_textuales=("EG2013.502.10", "EG2013.502.01",
-                         CITA_SEPARACION_SECCIONES_EG2013),
+        citas_textuales=("EG2013.502.10", "EG2013.502.10#AREAS_PROMEDIOS",
+                         "EG2013.502.01", CITA_SEPARACION_SECCIONES_EG2013),
         nota_del_proyecto=(
             "Las lineas del relleno son las de la excavacion (zanja de su "
             "Seccion, cimientos con su sobreancho) y, sobre el terreno, el "
@@ -2848,7 +2848,8 @@ def renglones_losa_portante(*, losa_portante, portico
     las dos direcciones), el largo de cada barra entre recubrimientos y el
     incremento i de 'incremento_acero_por_despiece' [A]. --- auditoria Fable
     09/12 (M-10) --- Los estribos de las dos vigas de borde de cada losa
-    (`DisenoLosaAproximacion.borde`) suman su peso al acero de la losa:
+    (`DisenoLosaAproximacion.borde`) suman su peso al acero de la losa, y
+    tambien lo que su barra principal, si no es la de la losa, pesa de mas:
 
         P_estribos = (1 + i) · n_losas · 2 · (largo/s + 1) · w
                      · [ramas (t - 2 rec) + 2 (b_e - 2 rec)]
@@ -2907,6 +2908,20 @@ def renglones_losa_portante(*, losa_portante, portico
                        f"{b.texto}: {n}·({ancho:.3f}/{b.espaciamiento:.3f})"
                        f"·{largo:.3f}·{w:.2f} kg/m"))
     borde = lo.borde
+    b_b = None if borde is None else borde.barra_principal
+    if b_b is not None and b_b != lo.armado.barra:
+        w_b = _exigir_barra(b_b, "viga de borde de la losa", id_punto)
+        w_l = _exigir_barra(lo.armado.barra, "losa de aproximacion",
+                            id_punto)
+        peso = n * 2 * borde.ancho_m * L_b * max(
+            0.0, w_b / b_b.espaciamiento
+            - w_l / lo.armado.barra.espaciamiento)
+        clave = f"Ø {b_b.designacion}\""
+        por_barra[clave] = por_barra.get(clave, 0.0) + peso
+        sust.append(_m("acero principal de las vigas de borde de las losas",
+                       peso, "kg", f"{b_b.texto} en lugar de "
+                       f"{lo.armado.barra.texto}: solo lo que pide de mas, "
+                       f"{n} losas·2 bordes·{borde.ancho_m:.3f} m"))
     if borde is not None and borde.espaciamiento_m is not None:
         if borde.barra not in PESO_BARRA_KG_M_EG2013:
             raise DatoInvalidoError(

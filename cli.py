@@ -1601,6 +1601,8 @@ def _losa_portante_json(d: Any) -> Optional[Dict[str, Any]]:
             "viga_de_borde": (None if b is None else {
                 "ancho_m": _num(b.ancho_m), "V_u_kN_m": _num(b.V_u),
                 "V_r_kN_m": _num(b.V_r), "estribos": b.estribos or None,
+                "barra": (None if b.barra_principal is None
+                          else b.barra_principal.texto),
                 "cumple": b.cumple}),
             "distribucion": _fila(lo.distribucion),
             "cara_superior": _fila(lo.temperatura)},

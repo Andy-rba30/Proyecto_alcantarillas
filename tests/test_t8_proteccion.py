@@ -880,6 +880,13 @@ def test_la_traza_de_la_fase_6_la_imprime_la_memoria(corrida_con_datos):
     ({"profundidad_socavacion_estimada_m": -1},
      "profundidad_socavacion_estimada_m", "positivo"),
     ({"duracion_caudal_pico_min": 0}, "duracion_caudal_pico_min", "positivo"),
+    # --- auditoria Fable 09/12 (m-3) --- el 0 apaga la condicion del cierre:
+    # solo con el estudio que lo sostiene, entero.
+    ({"profundidad_socavacion_estimada_m": 0},
+     "profundidad_socavacion_estimada_m", "solo entra con el estudio"),
+    ({"profundidad_socavacion_estimada_m":
+      {"valor": 0, "documento": "Estudio X", "fecha": "2026-05-01"}},
+     "profundidad_socavacion_estimada_m", "metodo"),
 ])
 def test_los_datos_de_T8_se_validan_en_la_carga(tmp_path, bruto, campo, motivo):
     """
@@ -900,7 +907,9 @@ def test_los_datos_de_T8_validos_se_cargan_con_su_tipo(tmp_path):
                  "material_lecho_salida": {"tipo": "cohesivo", "IP": 12,
                                            "Sv_Pa": 23970, "pasa_200_pct": 70}},
         "A-02": {"material_lecho_salida": {"pasa_200_pct": 35},
-                 "profundidad_socavacion_estimada_m": 0}}})
+                 "profundidad_socavacion_estimada_m": {
+                     "valor": 0, "documento": "Estudio de socavacion X",
+                     "fecha": "2026-05-01", "metodo": "Lischtvan-Lebediev"}}}})
     lecho = ext.valor("A-01", "material_lecho_salida")
     assert isinstance(lecho, MaterialLecho)
     assert lecho.tipo == "cohesivo" and lecho.IP == pytest.approx(12.0, rel=REL_TRANSPORTE)

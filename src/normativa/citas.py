@@ -18256,6 +18256,27 @@ EG2013_502_10 = _cita(
           "descuenta."),
 )
 
+# --- auditoria Fable 07/12 (NMM-12) ---
+EG2013_502_10_AREAS = _cita(
+    id="EG2013.502.10#AREAS_PROMEDIOS",
+    fuente_id="EG2013",
+    numeral="502.10",
+    titulo_numeral="Medición",
+    pagina_impresa="901",
+    pagina_pdf=909,
+    texto_literal=Verbatim(
+        texto=("Los volúmenes serán determinados por el método de áreas "
+               "promedios de secciones transversales del proyecto "
+               "localizado, en su posición final, verificadas y aprobadas "
+               "por el Supervisor antes y después de ser ejecutados los "
+               "trabajos."),
+        pagina_pdf=909),
+    caracter=Caracter.EXIGENCIA,
+    sesion=AUD3,
+    nota=("Es la regla del trapecio a lo largo del eje del conducto con que "
+          "el paso 11.9 integra las areas de las secciones."),
+)
+
 EG2013_502_10_LINEAS = _cita(
     id="EG2013.502.10#LINEAS",
     fuente_id="EG2013",

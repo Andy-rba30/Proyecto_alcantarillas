@@ -76,6 +76,7 @@ from src import constantes_normativas as _CN
 from src import criterios_adoptados as ca
 from src.modelos import (
     CIFRAS_MAGNITUD,
+    CLASE_EXPOSICION_1,
     CondicionAnalisis,
     DatoInvalidoError,
     DisenoBordeDeLosa,
@@ -683,10 +684,12 @@ def disenar_borde_de_la_losa(*, armado, M_u: float, M_s: float, V_u: float,
     """
     --- auditoria Fable 09/12 (M-10) --- La viga de borde de la losa de
     aproximacion (9.7.1.4): la franja de 4.6.2.1.4b, de ancho `ancho_m` y el
-    canto de la losa, con el acero principal de `armado` (el mismo de todo el
-    ancho) y estribos cerrados que lo encierran:
+    canto de la losa, con estribos cerrados que encierran el acero principal:
+    el de `armado`, el de todo el ancho, si con el peralte que le queda
+    sigue cumpliendo la flexion y la fisuracion; si no, la siguiente barra
+    del catalogo, solo en la franja del borde.
 
-        d_b = d - φ_estribo                    (el estribo va por fuera)
+        d_b = t - recubrimiento - φ_estribo - φ/2  (el estribo, por fuera)
         V_c = 0.0830·β·√f'c·d_v (β = 2, 5.7.3.4.1), V_s = (A_v/s)·f_y·d_v
         A_v/s >= max[(V_u/φ - V_c)/(f_y·d_v), 0.0830·√f'c/f_y]
         s <= s_max de 5.7.2.6, tambien entre ramas
@@ -705,20 +708,58 @@ def disenar_borde_de_la_losa(*, armado, M_u: float, M_s: float, V_u: float,
     catalogo = M9.catalogo_de_barras()
     t = armado.espesor
     phi_v, phi_m = proc["phi_corte"], proc["phi_flexion"]
-    barra_p = armado.barra
-    As_p = barra_p.As_provisto if barra_p is not None else armado.As_adoptado
+    barra_losa = armado.barra
     rec_m = armado.recubrimiento_mm / MILIMETROS_POR_METRO
+    clase = M9.clase_de_exposicion()
 
-    def seccion(diametro_mm):
-        """(d, resistencia a flexion, cortante del concreto) de la franja
-        con un estribo de ese diametro por fuera del acero principal."""
-        d = armado.d - diametro_mm / MILIMETROS_POR_METRO
-        r = M9.resistencia_a_flexion(As=As_p, d=d, fc=fc, fy=fy)
+    def peralte(diametro_e, diametro):
+        return t - (armado.recubrimiento_mm + diametro_e + diametro / 2
+                    ) / MILIMETROS_POR_METRO
+
+    def controlada(r):
+        eps = r["epsilon_t"]
+        return eps is None or eps >= (_CN.EPSILON_TL_AASHTO
+                                      - TOL_UMBRAL_NORMATIVO)
+
+    def fisuracion(d, As):
+        return M9.fisuracion_aashto(M_s=M_s, As=As, d=d, espesor=t, d_c=t - d,
+                                    fc=fc, fy=fy)
+
+    def admite(diametro_e):
+        """Si una barra principal cumple la flexion y la fisuracion (con la
+        clase declarada o, sin ella, la 1, como en `diseno_flexion_corte`)
+        dentro de un estribo de ese diametro."""
+        def _admite(diametro, s, As):
+            d = peralte(diametro_e, diametro)
+            r = M9.resistencia_a_flexion(As=As, d=d, fc=fc, fy=fy)
+            fis = fisuracion(d, As)
+            return (controlada(r) and phi_m * r["M_n"] >= M_u
+                    - TOL_UMBRAL_NORMATIVO and (not fis["aplica"] or (
+                        fis["f_ss"] <= fis["f_ss_max"] + TOL_UMBRAL_NORMATIVO
+                        and s <= fis["s_max"][clase or CLASE_EXPOSICION_1]
+                        + TOL_UMBRAL_NORMATIVO)))
+        return _admite
+
+    def seccion(diametro_e):
+        """(barra principal, A_s, d, resistencia a flexion, cortante del
+        concreto) de la franja con un estribo de ese diametro."""
+        b = barra_losa
+        if b is None:
+            As, d = armado.As_adoptado, (
+                armado.d - diametro_e / MILIMETROS_POR_METRO)
+        else:
+            ok = admite(diametro_e)
+            if not ok(b.diametro_mm, b.espaciamiento, b.As_provisto):
+                b = M9.proponer_barra(
+                    As=b.As_provisto, s_max=b.espaciamiento,
+                    catalogo=catalogo, desde=b.designacion, admite=ok) or b
+            As, d = b.As_provisto, peralte(diametro_e, b.diametro_mm)
+        r = M9.resistencia_a_flexion(As=As, d=d, fc=fc, fy=fy)
         c = M9.cortante_del_concreto(d=d, a=r["a"], espesor=t, fc=fc,
                                      beta=proc["beta_simplificado"])
-        return d, r, c
+        return b, As, d, r, c
 
-    d, res, cort = seccion(0.0)
+    barra_p, As_p, d, res, cort = seccion(0.0)
     sin_16_in, _por = M9.simplificado_permitido(
         es_zapata=False, espesor=t, vuelo=None, d_v=cort["d_v_letra"])
     lleva = (not sin_16_in or V_u > _CN.FRACCION_VC_QUE_PIDE_ESTRIBOS_AASHTO
@@ -732,7 +773,7 @@ def disenar_borde_de_la_losa(*, armado, M_u: float, M_s: float, V_u: float,
             activo = activo or nombre == catalogo["reparto"]
             if not activo:
                 continue
-            d, res, cort = seccion(diametro)
+            barra_p, As_p, d, res, cort = seccion(diametro)
             d_v = cort["d_v"]
             s_max = _espaciamiento_maximo_de_estribos(V_u / (phi_v * d_v),
                                                       d_v, fc)
@@ -764,22 +805,17 @@ def disenar_borde_de_la_losa(*, armado, M_u: float, M_s: float, V_u: float,
         V_u=V_u, V_c=cort["V_c"], V_s=V_s, V_r=V_r, M_r=M_r,
         Av_s_requerido=Av_req, Av_s_minimo=Av_min if lleva else 0.0,
         Av_s=Av if propuesta is not None else 0.0, s_max_m=s_max,
-        barra=nombre, ramas=ramas, separacion_ramas_m=sep, espaciamiento_m=s)
-    eps = res["epsilon_t"]
-    controlada = (eps is None
-                  or eps >= _CN.EPSILON_TL_AASHTO - TOL_UMBRAL_NORMATIVO)
+        barra=nombre, ramas=ramas, separacion_ramas_m=sep, espaciamiento_m=s,
+        barra_principal=barra_p)
     verificaciones = [
         _flexion_del_borde(borde, As_p=As_p, a=res["a"], phi=phi_m,
-                           diametro_mm=diametro, controlada=controlada,
-                           d_losa=armado.d),
+                           diametro_mm=diametro, controlada=controlada(res),
+                           barra_losa=barra_losa),
         _cortante_del_borde(borde, phi=phi_v, fc=fc, fy=fy, lleva=lleva)]
     if barra_p is not None:
-        fis = M9.fisuracion_aashto(
-            M_s=M_s, As=As_p, d=d, espesor=t,
-            d_c=t - d, fc=fc, fy=fy)
         verificaciones.append(M9._fila_de_fisuracion(
-            fis=fis, s_prop=barra_p.espaciamiento,
-            clase=M9.clase_de_exposicion(),
+            fis=fisuracion(d, As_p), s_prop=barra_p.espaciamiento,
+            clase=clase,
             codigo=f"A6.{SECCION_LOSA_APROXIMACION_BORDE}.{CARA_INFERIOR}",
             donde="borde de la losa de aproximacion, con el estribo por "
                   "fuera" + (f" ({id_punto})" if id_punto else ""),
@@ -790,10 +826,11 @@ def disenar_borde_de_la_losa(*, armado, M_u: float, M_s: float, V_u: float,
 
 def _flexion_del_borde(borde: DisenoBordeDeLosa, *, As_p: float, a: float,
                        phi: float, diametro_mm: float, controlada: bool,
-                       d_losa: float) -> Verificacion:
+                       barra_losa) -> Verificacion:
     """A1 de la viga de borde: el momento de la franja con el peralte que
     deja el estribo."""
     from src.modulos.M9_cabezal._criterios import CRITERIO_FLEXION_CORTE
+    barra_p = borde.barra_principal
     cumple = controlada and borde.M_u <= borde.M_r + TOL_UMBRAL_NORMATIVO
     cita = "AASHTO_LRFD_9.5.6.3.2.1#MR"
     codigo = f"A1.{SECCION_LOSA_APROXIMACION_BORDE}.{CARA_INFERIOR}"
@@ -801,21 +838,25 @@ def _flexion_del_borde(borde: DisenoBordeDeLosa, *, As_p: float, a: float,
         "F8.LOSA_APROX_BORDE", codigo=codigo,
         que=("Losa de aproximacion, viga de borde: flexion con el peralte "
              "que deja el estribo"),
-        formula="M_u <= M_r = phi·A_s·f_y·(d_b - a/2);  d_b = d - Ø estribo",
+        formula=("M_u <= M_r = phi·A_s·f_y·(d_b - a/2);  d_b = t - "
+                 "recubrimiento - Ø estribo - Ø/2"),
         formula_cita_id="AASHTO_LRFD_9.9.7.1.4#ANCHO",
         citas_textuales=(cita,),
         sustitucion=(
             Magnitud("M_u", borde.M_u, "kN·m/m", "el de la franja del borde "
                      "(4.6.2.1.4b) o el de la interior si es mayor: arma "
                      "todo el ancho", cifras=CIFRAS_MAGNITUD),
-            Magnitud("d", d_losa, "m", "peralte del acero principal de la "
-                     "losa", cifras=CIFRAS_MAGNITUD),
             Magnitud("Ø estribo", diametro_mm, "mm", "el estribo va por "
                      "fuera del acero principal"),
             Magnitud("d_b", borde.d_m, "m", "peralte en la viga de borde",
                      cifras=CIFRAS_MAGNITUD),
-            Magnitud("A_s", As_p, "mm2/m", "el acero principal de la losa, "
-                     "el mismo en el borde", cifras=CIFRAS_MAGNITUD),
+            Magnitud("A_s", As_p, "mm2/m",
+                     "sin barra del catalogo" if barra_p is None else
+                     f"{barra_p.texto}: "
+                     + ("el acero principal de la losa"
+                        if barra_p == barra_losa else
+                        f"en la viga de borde, en lugar del {barra_losa.texto}"
+                        " del resto de la losa"), cifras=CIFRAS_MAGNITUD),
             Magnitud("a", a, "m", "bloque de compresiones",
                      cifras=CIFRAS_MAGNITUD),
             Magnitud("phi", phi, "", "AASHTO 5.5.4.2")),
@@ -836,9 +877,10 @@ def _flexion_del_borde(borde: DisenoBordeDeLosa, *, As_p: float, a: float,
                          "alcanza: aumentar el espesor de la losa")),
         nota_del_proyecto=(
             "El acero principal de la losa se arma con el mayor momento de "
-            "las dos franjas y es el mismo en todo el ancho; en la viga de "
-            "borde pierde el diametro del estribo de peralte, y aqui se "
-            "comprueba con el que le queda."))
+            "las dos franjas. En la viga de borde pierde el diametro del "
+            "estribo de peralte: si con el que le queda no cumple la flexion "
+            "o la fisuracion, la viga lleva la siguiente barra del "
+            "catalogo."))
     return Verificacion(cumple=cumple, numeral=NUMERAL_FLEXION_DEL_BORDE,
                         valor_obtenido=borde.M_u, valor_admisible=borde.M_r,
                         criterio_aplicado=CRITERIO_FLEXION_CORTE,

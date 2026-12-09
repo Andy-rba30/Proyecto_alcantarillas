@@ -99,6 +99,7 @@ from src.modelos.hidraulica import (
     SeccionReceptor, SECCION_RECEPTOR_MEDIDA,
     SECCION_RECEPTOR_ADOPTADA, ORIGENES_SECCION_RECEPTOR,
     AVISO_SIN_ACCESO_DE_MANTENIMIENTO, AlcanceDeclarado, ALCANCE_DECLARADO,
+    LIMITES_DECLARADOS,
     ViaDelTW, TWDeterminado, TiranteDeBorde, ResultadoHidraulico,
     ProteccionSalida, FroudeSalida, VelocidadAdmisible, ApronHEC14,
     ClaseHEC14, PozaDeEnrocado, ProteccionTWAlto, EstructuraDeCaida,

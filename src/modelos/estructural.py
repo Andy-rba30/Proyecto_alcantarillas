@@ -322,6 +322,9 @@ class DisenoBordeDeLosa:
     ramas: int = 0
     separacion_ramas_m: Optional[float] = None
     espaciamiento_m: Optional[float] = None
+    # La barra principal del borde: la de la losa o, si con el estribo por
+    # fuera no cumple, la siguiente del catalogo (`BarraPropuesta`).
+    barra_principal: Any = None
     verificaciones: Tuple["Verificacion", ...] = ()
 
     @property

@@ -5623,7 +5623,8 @@ METRADO_RELLENO = _fundamento(
         "especificacion pide a las secciones del terreno y una seccion "
         "adicional en cada quiebre."),
     verbo=Verbo.OBLIGA,
-    citas=("EG2013.502.10", "EG2013.502.10#LINEAS", "EG2013.502.01",
+    citas=("EG2013.502.10", "EG2013.502.10#AREAS_PROMEDIOS",
+           "EG2013.502.10#LINEAS", "EG2013.502.01",
            "EG2013.102.03d#SECCIONES"),
     que_pasa_si_no_se_hace=(
         "El relleno alrededor de la obra quedaria sin cantidad, y el "
@@ -5830,7 +5831,8 @@ LOSA_APROXIMACION_BORDE = _fundamento(
         "cerrados si, sin engrosar el resto de la losa. El estribo va por "
         "fuera del acero principal, que en esa franja pierde el diametro del "
         "estribo de peralte: la flexion y la fisuracion se comprueban con "
-        "el peralte que queda."),
+        "el peralte que queda y, si hace falta, el borde lleva una barra "
+        "mayor."),
     verbo=Verbo.OBLIGA,
     citas=("AASHTO_LRFD_9.9.7.1.4#BORDE",              # EXIGENCIA
            "AASHTO_LRFD_9.5.12.2.1#VIGAS_DE_BORDE",

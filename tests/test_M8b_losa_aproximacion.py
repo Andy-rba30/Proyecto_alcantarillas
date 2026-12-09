@@ -478,6 +478,43 @@ def test_el_borde_sin_demanda_no_lleva_estribos_y_el_exceso_no_cumple(
         assert not a1.cumple
 
 
+def test_si_el_estribo_deja_corta_la_barra_el_borde_lleva_la_siguiente(
+        portante):
+    """El momento que la barra de la losa resiste justo con su peralte no lo
+    resiste con 9.5 mm menos: la viga de borde sube de barra, y M12 mide lo
+    que pesa de mas."""
+    with declarados(DECLARACIONES_CAJON):
+        losa, *_ = M8b.disenar_losa_aproximacion(
+            punto=portante, relleno_m=0.70, t_pared_m=0.20)
+        a = losa.armado
+        borde = M8b.disenar_borde_de_la_losa(
+            armado=a, M_u=a.M_r, M_s=10.0, V_u=300.0, ancho_m=0.90)
+    assert borde.barra_principal.As_provisto > a.barra.As_provisto
+    assert borde.barra_principal.espaciamiento <= a.barra.espaciamiento
+    assert borde.M_u <= borde.M_r and borde.cumple
+    por = _portico(portante)
+    with declarados(DECLARACIONES_CAJON):
+        d = M8b.disenar_losa_portante(punto=portante, portico=por,
+                                      relleno_m=0.70)
+
+        def acero(b):
+            (r,) = [r for r in M12.renglones_losa_portante(
+                losa_portante=replace(d, losa=replace(d.losa, borde=b)),
+                portico=por) if r.rubro == M12.RUBRO_ACERO]
+            return r.cantidad
+        lo = d.losa
+        mas = replace(lo.borde, barra_principal=borde.barra_principal)
+        igual = replace(lo.borde, barra_principal=lo.armado.barra)
+        kg = CN.PESO_BARRA_KG_M_EG2013
+        largo = lo.longitud_m - 2 * lo.armado.recubrimiento_mm / 1000
+        extra = 2 * 2 * lo.borde.ancho_m * largo * (
+            kg[borde.barra_principal.designacion]
+            / borde.barra_principal.espaciamiento
+            - kg[lo.armado.barra.designacion] / lo.armado.barra.espaciamiento)
+        assert acero(mas) - acero(igual) == pytest.approx(
+            extra * 1.10, rel=REL_ARMADO)
+
+
 def test_los_estribos_se_miden(portante):
     """Dos losas, dos bordes por losa; cada juego, sus ramas y los dos
     tramos horizontales."""
@@ -487,8 +524,8 @@ def test_los_estribos_se_miden(portante):
                                       relleno_m=0.70)
         con = M12.renglones_losa_portante(losa_portante=d, portico=por)
         sin = M12.renglones_losa_portante(
-            losa_portante=replace(d, losa=replace(d.losa, borde=None)),
-            portico=por)
+            losa_portante=replace(d, losa=replace(d.losa, borde=replace(
+                d.losa.borde, espaciamiento_m=None))), portico=por)
     lo, b = d.losa, d.losa.borde
     rec = lo.armado.recubrimiento_mm / 1000
     n = math.floor((lo.longitud_m - 2 * rec) / b.espaciamiento_m) + 1
@@ -586,6 +623,11 @@ def test_con_la_losa_portante_se_diseñan_y_el_aviso_desaparece(
     assert FUNDAMENTOS_M8B <= {p.fundamento_id for p in e.pasos}
     assert {v.codigo for _f, v in informe.verificaciones()} >= {
         v.codigo for v in d.verificaciones}
+    # --- auditoria Fable 09/12 (m-9) --- el cableado de aud2 m-09 por el
+    # servicio: el paso del cortante imprime el b_e con que se calculo.
+    (p,) = [p for p in e.pasos
+            if p.codigo == M8b.CODIGO_PASO_LOSA_CORTANTE]
+    assert {m.simbolo: m.valor for m in p.sustitucion}["b_e"] ==         d.losa.franja_borde_m
 
 
 def test_sin_sitio_para_la_losa_se_bloquea_y_el_aviso_sigue(monkeypatch,

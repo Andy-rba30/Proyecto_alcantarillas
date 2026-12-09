@@ -497,6 +497,8 @@ registro.
 | C6-01 | Cartelas del pórtico: solo cuando falla el cortante de los bordes, y la hidráulica se repite una vez con la sección que se construye | diferida / declarada |
 | AUD2-01 | Asentamientos y portante bajo el conducto: dato del EMS, no se evalúan | diferida / declarada |
 | LIC-01 | La configuración licuada se evalúa fuera de la app: riesgo aceptado por desempeño y V7-L | abierta / parcial |
+| AUD3-01 | El armado del cabezal no cubre el vano, la losa de entrega ni su dentellón | diferida / declarada |
+| AUD3-02 | Los límites declarados del cálculo, en la memoria | diferida / declarada |
 
 ---
 
@@ -11255,3 +11257,34 @@ sigue diferida.
   `src/modulos/ML_licuefaccion.py` y `src/servicio.py::RiesgoAceptado`; la corrida de
   referencia que lo ejercita es la octava, `licuacion_desempeno` (datos de PRUEBA), y lo
   miden `tests/test_desempeno_licuacion.py` y `tests/test_ve7_lote_c_cuarta_corrida.py`.
+
+## AUD3-01 · El armado del cabezal no cubre el vano, la losa de entrega ni su dentellón
+
+- **Qué se difirió:** el refuerzo de borde alrededor de la abertura del conducto en la
+  pantalla (E.060 22.6.6.5 pide dos barras de 5/8" en las aberturas de los muros de
+  concreto simple; para el armado, por analogía), el acero de la losa de entrega y del
+  dentellón, y el desarrollo y los empalmes de las barras.
+- **Por qué:** la pantalla se arma como voladizo en la sección llena de los machones; la
+  losa de entrega es un zampeado apoyado en el suelo, sin carga de diseño que la norma fije.
+  El aviso salía en cada cabezal (58 veces en una corrida de 29 obras) y el alcance
+  declarado lo callaba (auditoría Fable del 09/12/2026, M-8). Su concreto sí se contrasta
+  con la exposición a sulfatos (E.060 Tabla 4.4; M-4).
+- **Qué haría falta:** el detalle del vano y de la losa de entrega en los planos, o una regla
+  [A] del proyecto que los dimensione.
+- **Dónde vive:** `src/modelos/hidraulica.py::ALCANCE_DECLARADO` y el aviso de
+  `src/modulos/M9_cabezal/armado.py`.
+
+## AUD3-02 · Los límites declarados del cálculo, en la memoria
+
+- **Qué se difirió:** los menores que la auditoría del 07/12/2026 dejó para después de la
+  corrida definitiva (m-01, m-02, m-07, m-08, m-10, m-12, m-13, H-09, H-10, H-11, EG-09,
+  EG-10 y EG-11), más el apoyo de la losa de aproximación. Ninguno deja una verificación sin
+  hacer: son simplificaciones o lecturas de lo que sí se calcula.
+- **Por qué:** estaban escritos solo en una nota del proyecto; quien lee la memoria no los
+  veía (auditoría del 09/12/2026, m-14). Desde entonces la memoria los imprime en «Límites
+  declarados», aparte del alcance (lo que no se hace) y de las condiciones del cierre (lo que
+  falta por un dato). NMM-12 no está en la lista porque se resolvió: el paso 11.9 cita el
+  método de áreas promedios de EG-2013 502.10.
+- **Qué haría falta:** cada texto dice la salida que tiene, si la tiene.
+- **Dónde vive:** `src/modelos/hidraulica.py::LIMITES_DECLARADOS` y
+  `src/modulos/M11_reporte/memoria.py::bloque_limites`; lo mide `tests/test_t10_memoria.py`.
