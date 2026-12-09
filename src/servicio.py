@@ -3352,6 +3352,14 @@ class InformePunto:
         return tuple(c for c in self.procedencia_caudal["componentes"]
                      if c["depende_de_la_lluvia"])
 
+    def caudal_confirmado_por_el_operador(self) -> bool:
+        """
+        --- auditoria Fable 09/12 (M-5) --- Si la procedencia declarada del
+        caudal trae la confirmacion de quien opera el canal. La lee la fila
+        3.1 del Tablero 3 (`tableros._tw_y_familia_c`).
+        """
+        return MH.confirmada_por_el_operador(self.procedencia_caudal)
+
     def riesgos_aceptados(self) -> Tuple[RiesgoAceptado, ...]:
         """
         --- desempeño de la licuacion --- Los riesgos del punto aceptados

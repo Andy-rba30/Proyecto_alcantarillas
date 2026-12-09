@@ -294,7 +294,6 @@ def _tw_y_familia_c(informe: Any, celdas: Tuple[str, ...]):
     con datos, no la conformidad del operador.
     """
     from src.modelos import Familia, SECCION_RECEPTOR_MEDIDA, ViaDelTW
-    from src.modulos.MH_hidrologia import confirmada_por_el_operador
     puntos = list(informe.puntos)
     if not puntos or not all(p.dimensionado for p in puntos):
         return None
@@ -314,8 +313,8 @@ def _tw_y_familia_c(informe: Any, celdas: Tuple[str, ...]):
     tw_resuelto = (f"el TW de las {len(puntos)} obras sale de datos del "
                    f"proyecto ({vias}), ninguno de escenarios acotados ni "
                    "del criterio 'TW_receptor'")
-    sin_confirmar = [p.punto.id for p in de_c if not
-                     confirmada_por_el_operador(p.procedencia_caudal)]
+    sin_confirmar = [p.punto.id for p in de_c
+                     if not p.caudal_confirmado_por_el_operador()]
     if sin_confirmar:
         sin_procedencia = [p.punto.id for p in de_c
                            if p.procedencia_caudal is None]
