@@ -2615,6 +2615,13 @@ REDUCCION_KH_TEXTO = ("Donde el muro es capaz de desplazamientos de 1.0 a "
 # escrito y si califica segun el Manual (NOR-PUE-07).
 DESPLAZAMIENTO_HABILITA_REDUCCION_M = 0.0254     # 1.0 in exacta
 DESPLAZAMIENTO_REFERENCIA_SUPERIOR_M = 0.0508    # 2.0 in exacta; no es tope
+# --- E4/E5 por desempeño (2026-12-09) --- AASHTO LRFD 9.a ed., ec. A11.5.2-3,
+# pag. impresa 11-157 (PDF 1626): el desplazamiento permanente MEDIO de un
+# bloque deslizante, en pulgadas, para todos los sitios menos la roca del
+# centro y este de EE. UU.: log d = c0 + c1·log(k_y/k_h0) + c2·log(1 -
+# k_y/k_h0) + c3·log(k_h0) + c4·log(PGV), con PGV en pulg/s. En el PDF la
+# fraccion del segundo logaritmo va partida en dos renglones.
+COEFICIENTES_NEWMARK_A11_5_2_3 = (-1.51, -0.74, 3.27, -0.80, 1.59)
 # La reduccion no depende solo de la geometria. AASHTO, del que el numeral es
 # traduccion, acumula TRES condiciones y una de ellas no es tecnica.
 REDUCCION_KH_CONDICIONES = (
@@ -4828,6 +4835,8 @@ NUMERAL_NIVELES_DE_ABRASION = ("WSDOT Hydraulics Manual M 23-03.12 (abril "
 # ensayos lo escriben de las dos formas.
 SIMBOLOS_SUCS = tuple(fila.valores["simbolo"].upper()
                       for fila in _reg.tabla("E050.FIG3").filas)
+# --- aud3 B-2 --- los de suelo fino: limos, arcillas y organicos.
+SIMBOLOS_SUCS_FINOS = tuple(s for s in SIMBOLOS_SUCS if s[0] in "MCO")
 NUMERAL_SIMBOLOS_SUCS = ("NTE E.050, Figura 3 'Simbologia de Suelos "
                          "(Referencial)', pag. impresa 31")
 
@@ -6126,6 +6135,17 @@ PHI_ZAPATAS_T10_5_5_2_2_1 = {
 }
 NUMERAL_PHI_ZAPATAS = ("AASHTO LRFD 9a ed., Tabla 10.5.5.2.2-1, pag. impresa "
                        "10-42 (PDF 1331)")
+
+# --- aud3 B-2 --- 10.6.3.1.2d y 10.6.3.1.2f, suelo de dos estratos, pags.
+# impresas 10-79 y 10-81 (PDF 1368 y 1370). Los dos coeficientes impresos: el
+# 3 de H_crit = 3·B·ln(q1/q2)/{2·(1 + B/L)} (ec. 10.6.3.1.2d-1) y el 2 del
+# exponente de q_n = q_2·exp{2·(1 + B/L)·K·tan(phi_1)·H_s2/B} (ec.
+# 10.6.3.1.2f-1 con c_1 = 0). El comentario C10.6.3.1.2f la escribe con 0.67
+# en lugar de 2·K·tan(phi_1) para phi_1 de 25 a 50 grados.
+DOS_ESTRATOS_HCRIT_COEFICIENTE = 3
+DOS_ESTRATOS_DRENADO_COEFICIENTE = 2
+NUMERAL_DOS_ESTRATOS = ("AASHTO LRFD 9a ed., 10.6.3.1.2d y 10.6.3.1.2f, "
+                        "pags. impresas 10-79 y 10-81")
 
 # Tabla 11.5.7-1 «Strength Limit State Resistance Factors for Permanent
 # Retaining Walls», pag. impresa 11-17 (PDF 1486), bloque «Mechanically

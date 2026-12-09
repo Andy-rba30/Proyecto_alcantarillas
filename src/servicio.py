@@ -265,6 +265,18 @@ from src.modulos.M9_cabezal import (CONDICIONES_DE_ESTABILIDAD,
                                     exigir_clase_de_exposicion,
                                     validar_estabilidad_global_declarada,
                                     validar_suelo_fundacion_del_punto)
+# --- aud3 B-2 --- el suelo de fundacion en dos estratos.
+from src.constantes_normativas import SIMBOLOS_SUCS_FINOS
+from src.modulos.M9_cabezal import (CAMPO_CU_ESTRATO,
+                                    CAMPO_ESPESOR_CAPA,
+                                    CAMPO_ESTRATO_INFERIOR,
+                                    falta_el_estrato_inferior)
+# --- E4/E5 por desempeño ---
+from src.modulos.M9_cabezal import (CAMPO_DESEMPENO_SISMICO,
+                                    CAMPO_LICUACION_ACEPTADA,
+                                    CAMPO_POST_LICUACION,
+                                    CODIGOS_GLOBALES,
+                                    texto_de_la_aceptacion)
 # --- VE-7 (ficha VE7-01) --- los aleros como muros en voladizo.
 from src.modulos.M9_cabezal import (CAMPO_ANCHO_ZAPATA_ALEROS,
                                     CAMPO_ESPESOR_ZAPATA_ALEROS,
@@ -2598,9 +2610,22 @@ CONDICION_VELOCIDAD_ENTRADA = "velocidad_entrada"
 # aceptacion del riesgo residual: lo que falta es quien lo acepta.
 CONDICION_LICUEFACCION_SIN_ACEPTACION = "licuefaccion_sin_aceptacion"
 
+# --- aud3 B-2 --- el suelo de fundacion del cabezal es una capa de reemplazo
+# de espesor declarado y nadie declaro el estrato de debajo; o lo declaro y
+# es de un suelo fino (SUCS del punto) sin su resistencia no drenada.
+CONDICION_ESTRATO_INFERIOR = "estrato_inferior"
+CONDICION_NO_DRENADO = "estrato_no_drenado"
+# --- E4/E5 por desempeño --- el suelo licua y lo declarado de E4/E5 no trae
+# el FS de la configuracion licuada (AASHTO 10.5.4.2 pide las dos).
+CONDICION_GLOBAL_LICUADA = "global_licuada"
+
 # El rotulo de cada clase en la lista agrupada del titular.
 ROTULOS_DE_CONDICION: Dict[str, str] = {
     CONDICION_ESTABILIDAD_GLOBAL: "E4/E5 sin evaluar",
+    CONDICION_ESTRATO_INFERIOR: "terreno natural bajo la capa de reemplazo "
+                                "sin verificar",
+    CONDICION_NO_DRENADO: "terreno fino sin su resistencia no drenada",
+    CONDICION_GLOBAL_LICUADA: "E4/E5 sin el FS de la configuracion licuada",
     CONDICION_LICUEFACCION: "licuefaccion con mitigacion no verificada",
     CONDICION_LICUEFACCION_SIN_ACEPTACION: "licuefaccion por desempeño sin "
                                            "el riesgo residual aceptado",
@@ -2650,8 +2675,16 @@ class CondicionDelCierre:
 # nombra con el estudio que lo evalua y quien lo acepta: un «si» que lo
 # callara diria mas de lo que el expediente sostiene.
 RIESGO_LICUEFACCION_DESEMPENO = "licuefaccion_desempeno"
+# --- E4/E5 por desempeño (2026-12-09) --- la estabilidad global sismica de
+# un cabezal con FS < 1/phi y desplazamiento dentro del admisible (E4N), y la
+# de la configuracion licuada (E4L).
+RIESGO_GLOBAL_SISMICO = "global_sismico"
+RIESGO_GLOBAL_LICUADA = "global_licuada"
 ROTULOS_DE_RIESGO: Dict[str, str] = {
     RIESGO_LICUEFACCION_DESEMPENO: "licuefaccion tratada por desempeño",
+    RIESGO_GLOBAL_SISMICO: "estabilidad global sismica admitida por "
+                           "desplazamiento (Newmark)",
+    RIESGO_GLOBAL_LICUADA: "estabilidad global con el suelo licuado",
 }
 ROTULO_CLASE_RIESGO = ("riesgo aceptado por desempeño, evaluado fuera de la "
                        "app")
@@ -2689,6 +2722,15 @@ def _dato_de_la_socavacion(motivo: str) -> str:
     if CLAVE_MATERIAL_LECHO in motivo:
         return f"'{CLAVE_MATERIAL_LECHO}' o {declarada}"
     return declarada
+
+
+def _sucs_de_suelo_fino(sucs: Any) -> bool:
+    """
+    --- aud3 B-2 --- True si el SUCS del punto trae algun simbolo de suelo
+    fino (E.050, Figura 3), tambien en los dobles («ML-CL»).
+    """
+    return any(s.strip().upper() in SIMBOLOS_SUCS_FINOS
+               for s in str(sucs or "").split("-"))
 
 
 @dataclass
@@ -3202,6 +3244,8 @@ class InformePunto:
                 + "el desplante del cabezal de salida queda sin profundidad "
                 "de socavacion",
                 _dato_de_la_socavacion(motivo)))
+        condiciones.extend(self._condiciones_del_suelo_del_cabezal())
+        condiciones.extend(self._condiciones_de_la_licuada())
         if self.cabezal is not None:
             por_extremo: Dict[str, set] = {}
             for e in self.cabezal.estabilidad:
@@ -3220,6 +3264,81 @@ class InformePunto:
                     "equilibrio limite con el EMS",
                     f"'{CLAVE_ESTABILIDAD_GLOBAL_DECLARADA}'"))
         return tuple(condiciones)
+
+    def _condiciones_del_suelo_del_cabezal(
+            self) -> Tuple[CondicionDelCierre, ...]:
+        """
+        --- aud3 B-2 --- Lo que E1 y E3 de los cabezales dejan sin verificar
+        del suelo de fundacion:
+
+          * una por cabezal, si el suelo declarado es una capa
+            (`espesor_capa_m`) y no se declaro el estrato que tiene debajo:
+            AASHTO LRFD 10.6.3.1.2d manda contarlo;
+          * una por punto, si el estrato inferior se declaro drenado, el SUCS
+            del punto es de un suelo fino (E.050, Figura 3) y no se declaro su
+            resistencia no drenada: AASHTO 10.6.3.1.2a manda evaluar los
+            suelos cohesivos en esfuerzos totales. El programa no deduce el
+            parametro del SUCS: avisa de que falta el analisis.
+        """
+        if self.cabezal is None:
+            return ()
+        condiciones, sin_cu = [], False
+        vistos = set()
+        for e in self.cabezal.estabilidad:
+            suelo = e.suelo_fundacion
+            if suelo is None or e.extremo in vistos:
+                continue
+            vistos.add(e.extremo)
+            if falta_el_estrato_inferior(suelo):
+                condiciones.append(CondicionDelCierre(
+                    CONDICION_ESTRATO_INFERIOR, self.punto.id,
+                    f"E1 y E3 del cabezal de {e.extremo}: el suelo de "
+                    "fundacion declarado es una capa de "
+                    f"{suelo[CAMPO_ESPESOR_CAPA]:g} m y el terreno que queda "
+                    "debajo no se verifica (AASHTO LRFD 10.6.3.1.2d a f)",
+                    f"'{CLAVE_SUELO_FUNDACION}.{CAMPO_ESTRATO_INFERIOR}'"))
+            inferior = suelo.get(CAMPO_ESTRATO_INFERIOR)
+            sin_cu = sin_cu or (
+                inferior is not None and not inferior["cohesivo"]
+                and CAMPO_CU_ESTRATO not in inferior
+                and _sucs_de_suelo_fino(self.punto.sucs_fundacion))
+        if sin_cu:
+            condiciones.append(CondicionDelCierre(
+                CONDICION_NO_DRENADO, self.punto.id,
+                "portante y deslizamiento de los cabezales sobre un suelo "
+                f"fino (SUCS {self.punto.sucs_fundacion}) verificados solo en "
+                "esfuerzos efectivos: falta el analisis en esfuerzos totales "
+                "(AASHTO LRFD 10.6.3.1.2a)",
+                f"'{CLAVE_SUELO_FUNDACION}.{CAMPO_ESTRATO_INFERIOR}."
+                f"{CAMPO_CU_ESTRATO}', de veleta de campo o ensayo UU"))
+        return tuple(condiciones)
+
+    def _condiciones_de_la_licuada(self) -> Tuple[CondicionDelCierre, ...]:
+        """
+        --- E4/E5 por desempeño --- Una por cabezal, si el suelo del punto
+        licua y los codigos declarados de E4/E5 no traen `post_licuacion`.
+        Sin nada declarado, la condicion es la de siempre (E4/E5 sin
+        evaluar).
+        """
+        if self.cabezal is None or not (
+                ML.condicion_de_licuefaccion(
+                    self.licuefaccion, self.licuefaccion_declarada)
+                or ML.riesgo_aceptado_de_licuefaccion(
+                    self.licuefaccion, self.licuefaccion_declarada)):
+            return ()
+        faltan: Dict[str, Tuple[str, ...]] = {}
+        for e in self.cabezal.estabilidad:
+            declarada = e.global_declarada or {}
+            faltan[e.extremo] = tuple(
+                c for c in CODIGOS_GLOBALES if c in declarada
+                and CAMPO_POST_LICUACION not in declarada[c])
+        return tuple(CondicionDelCierre(
+            CONDICION_GLOBAL_LICUADA, self.punto.id,
+            f"{' y '.join(codigos)} del cabezal de {extremo} con el suelo "
+            "licuado sin declarar (AASHTO LRFD 10.5.4.2 pide analizar las "
+            "dos configuraciones)",
+            f"'{CLAVE_ESTABILIDAD_GLOBAL_DECLARADA}...{CAMPO_POST_LICUACION}'")
+            for extremo, codigos in faltan.items() if codigos)
 
     def partes_de_la_lluvia(self) -> Tuple[dict, ...]:
         """
@@ -3250,6 +3369,43 @@ class InformePunto:
             "a E3 de los cabezales valen para la configuracion no licuada",
             declarada[ML.CAMPO_ESTUDIO_DESEMPENO],
             f"{a['quien']} ({a['fecha']})"),)
+
+
+    def riesgos_de_la_global(self) -> Tuple[RiesgoAceptado, ...]:
+        """
+        --- E4/E5 por desempeño (2026-12-09) --- Uno por cabezal y por clase:
+        las filas E4N/E5N y E4L/E5L que salieron como riesgo aceptado (en
+        INDICADOR). El de la configuracion licuada lo acepta quien acepta la
+        licuacion del punto.
+        """
+        if self.cabezal is None:
+            return ()
+        riesgos = []
+        for e in self.cabezal.estabilidad:
+            declarada = e.global_declarada or {}
+            for letra, clase in (("N", RIESGO_GLOBAL_SISMICO),
+                                 ("L", RIESGO_GLOBAL_LICUADA)):
+                filas = [v for v in e.globales
+                         if v.codigo.startswith(tuple(
+                             f"{c}{letra}-" for c in CODIGOS_GLOBALES))
+                         and v.estado is EstadoDeVerificacion.INDICADOR]
+                if not filas:
+                    continue
+                cifras = "; ".join(
+                    f"{v.codigo.split('-')[0]} {v.valor_obtenido:.3f} contra "
+                    f"{v.valor_admisible:.3f}" for v in filas)
+                quien = (texto_de_la_aceptacion(
+                    declarada[CAMPO_DESEMPENO_SISMICO])
+                    if clase == RIESGO_GLOBAL_SISMICO else
+                    next((r.aceptado_por for r in self.riesgos_aceptados()),
+                         "quien acepta la licuacion del punto"))
+                riesgos.append(RiesgoAceptado(
+                    clase, self.punto.id,
+                    f"cabezal de {e.extremo}, {ROTULOS_DE_RIESGO[clase]}: "
+                    f"{cifras}",
+                    f"«{declarada['documento']}» ({declarada['fecha']})",
+                    quien))
+        return tuple(riesgos)
 
 
 @dataclass
@@ -3374,7 +3530,9 @@ class Informe:
         --- desempeño de la licuacion --- Todos los riesgos aceptados por
         desempeño de la corrida, en el orden del CSV.
         """
-        return tuple(r for i in self.puntos for r in i.riesgos_aceptados())
+        return tuple(r for i in self.puntos
+                     for r in i.riesgos_aceptados()
+                     + i.riesgos_de_la_global())
 
     def riesgos_agrupados(self) -> Tuple[Tuple[str, str, str, int], ...]:
         """
@@ -5327,6 +5485,15 @@ def _fase_9_cabezales(informe: InformePunto,
     # --- VE-4a --- el FS declarado de E4 y E5 del punto, si lo hay.
     global_declarada = (None if externos is None else externos.valor(
         informe.punto.id, CLAVE_ESTABILIDAD_GLOBAL_DECLARADA))
+    # --- E4/E5 por desempeño (2026-12-09) --- y si la licuacion del punto
+    # es un riesgo aceptado: lo leen las filas E4L y E5L.
+    if global_declarada is not None:
+        aceptada = ML.riesgo_aceptado_de_licuefaccion(
+            informe.licuefaccion, informe.licuefaccion_declarada) is not None
+        global_declarada = {
+            extremo: (dict(d, **{CAMPO_LICUACION_ACEPTADA: aceptada})
+                      if d else d)
+            for extremo, d in global_declarada.items()}
     # --- VE-7 (lote A, A5) --- el empuje sismico declarado, si lo hay.
     empuje = (None if externos is None else externos.valor(
         informe.punto.id, CLAVE_EMPUJE_SISMICO_DECLARADO))

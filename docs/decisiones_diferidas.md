@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **433** fichas del documento (`93` cerradas, `159` abiertas/parciales, `181` diferidas/declaradas).
+> Tabla derivada automáticamente de las **434** fichas del documento (`93` cerradas, `160` abiertas/parciales, `181` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -497,6 +497,7 @@ registro.
 | C6-01 | Cartelas del pórtico: solo cuando falla el cortante de los bordes, y la hidráulica se repite una vez con la sección que se construye | diferida / declarada |
 | AUD2-01 | Asentamientos y portante bajo el conducto: dato del EMS, no se evalúan | diferida / declarada |
 | LIC-01 | La configuración licuada se evalúa fuera de la app: riesgo aceptado por desempeño y V7-L | abierta / parcial |
+| E4E5-01 | Cabezales sobre dos estratos y E4/E5 sísmico por desplazamiento: qué verifica el programa y qué no | abierta / parcial |
 
 ---
 
@@ -11245,3 +11246,32 @@ sigue diferida.
   `src/modulos/ML_licuefaccion.py` y `src/servicio.py::RiesgoAceptado`; la corrida de
   referencia que lo ejercita es la octava, `licuacion_desempeno` (datos de PRUEBA), y lo
   miden `tests/test_desempeno_licuacion.py` y `tests/test_ve7_lote_c_cuarta_corrida.py`.
+
+## E4E5-01 · Cabezales sobre dos estratos y E4/E5 sísmico por desplazamiento: qué verifica el programa y qué no
+
+- **Qué se difirió:** tres cosas. (a) La capacidad portante de dos estratos **cohesivos** en
+  carga no drenada (AASHTO LRFD 9a ed., 10.6.3.1.2e, pág. impresa 10-79, PDF 1368): una capa
+  de reemplazo cohesiva detiene las filas E1b y E3b. (b) El empuje del terreno de detrás sobre
+  el canto de la capa y el pasivo del de delante, que E3b no cuenta: el bloque que arrastra la
+  cuña de detrás es el de la estabilidad global (E4). (c) El análisis de taludes mismo: E4 y E5
+  entran declarados, y con ellos k_y y el FS de la configuración licuada.
+- **Por qué:** la auditoría del 09/12 (B-2) halló E1 y E3 en «cumple» con el φ de un reemplazo
+  de 0,60 m. Con `espesor_capa_m` y `estrato_inferior` el programa verifica ahora E1b
+  (10.6.3.1.2d y f, págs. 10-79 y 10-81, leídas) y E3b (C10.6.3.4, pág. 10-84, leída: la más
+  crítica entre la resistencia del suelo y la del contacto). Y la regla sísmica: 11.6.5.2.2
+  (pág. 11-28) deja el desplazamiento admisible al propietario y A11.5.2-3 (pág. 11-157) da
+  cómo estimarlo. Un FS sísmico menor que 1/φ puede ser un **riesgo aceptado** (fila E4N o E5N)
+  solo si el admisible tiene sustento, fecha anterior al análisis, la revisión de las
+  consecuencias cuando pasa de 2 in, la firma del asesor o de la entidad, y el desplazamiento
+  cabe en él. Nunca es un cumplimiento, y el estático no se acoge. Un desplazamiento mayor que
+  el admisible es NO CUMPLE aunque el FS alcance 1/φ.
+- **Abierto:** el admisible de este proyecto y su firma; la resistencia no drenada del natural
+  fino (`c_u_kpa`), que con un SUCS fino sale como condición del cierre (10.6.3.1.2a, pág.
+  10-70: los suelos cohesivos se evalúan en esfuerzos totales); y el FS con el suelo licuado
+  (filas E4L y E5L), condición del cierre donde el EMS dice que licúa.
+- **Qué haría falta:** (a) la ecuación 10.6.3.1.2e con su factor de forma; (b) la cuña de
+  tanteo hasta el fondo de la capa, con los dos suelos; (c) un programa de equilibrio límite.
+- **Dónde vive:** `src/modulos/M9_cabezal/estratos.py::filas_del_estrato_inferior`,
+  `src/modulos/M9_cabezal/newmark.py` y `src/servicio.py::RiesgoAceptado`; lo miden
+  `tests/test_aud3_b2_dos_estratos.py` y `tests/test_e4e5_desempeno.py`, y lo ejercita la
+  octava corrida de referencia.

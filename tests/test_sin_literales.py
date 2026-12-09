@@ -1159,6 +1159,8 @@ CENSO_DE_MARCAS = {
     "src/modulos/M9_cabezal/empujes.py": 3,
     "src/modulos/M9_cabezal/estabilidad_base.py": 3,
     "src/modulos/M9_cabezal/estabilidad_cargas.py": 7,
+    # --- E4/E5 por desempeño --- 10**log d, el antilogaritmo de A11.5.2-3.
+    "src/modulos/M9_cabezal/newmark.py": 1,
     # --- T-9 --- los exponentes de Manning (ecuacion (117)) y el 3/2 de las
     # ecuaciones (4.2) y (4.5) del num. 4.1.2.1 a).
     "src/modulos/M10_espaciamiento.py": 2,

@@ -253,6 +253,13 @@ TOL_ABS_COTA_DECLARADA_M = 5e-4
 # dato, no un umbral de proyecto.
 TOL_ABS_CAUDAL_DECLARADO_M3S = 5e-4
 
+# --- E4/E5 por desempeño (2026-12-09) --- LA RESOLUCION DE UN FS DECLARADO.
+# El FS y la aceleracion de fluencia de un analisis externo de taludes llegan
+# del informe con dos decimales: la coherencia entre los dos (FS >= 1 con k_h
+# si y solo si k_y >= k_h, `newmark.exigir_coherencia`) se comprueba con la
+# mitad del ultimo digito. Presentacion de un dato, no un umbral de proyecto.
+TOL_FS_DECLARADO = 5e-3
+
 # ---------------------------------------------------------------------------
 # El comparador de dos `informe_json` (E-B, E14): cuando dos numeros de dos
 # volcados son "el mismo numero"

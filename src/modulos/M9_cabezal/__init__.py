@@ -844,6 +844,10 @@ from src.modulos.M9_cabezal.estabilidad_cargas import (
     validar_suelo_fundacion,
     suelo_de_fundacion,
     CAMPOS_TRAZA_SUELO,               # --- aud2 M-05 ---
+    CAMPO_ESPESOR_CAPA,               # --- aud3 B-2 ---
+    CAMPO_ESTRATO_INFERIOR,
+    CAMPO_CU_ESTRATO,
+    CAMPOS_DE_LA_CAPA,
     validar_suelo_fundacion_del_punto,
     traza_del_suelo,
     DATO_ESTABILIDAD_GLOBAL,
@@ -959,6 +963,32 @@ from src.modulos.M9_cabezal.geometria import (
     avisos_de_la_sobrecarga_del_punto,
     _texto_de_la_sobrecarga,
     validar_cabezal_declarado,
+)
+from src.modulos.M9_cabezal import newmark as _mod_newmark
+from src.modulos.M9_cabezal.newmark import (
+    CAMPO_DESEMPENO_SISMICO,
+    CAMPO_K_Y,
+    CAMPO_LICUACION_ACEPTADA,
+    CAMPO_POST_LICUACION,
+    aceptado,
+    texto_de_la_aceptacion,
+    validar_desempeno_sismico,
+    desplazamiento_newmark,
+)
+from src.modulos.M9_cabezal import estratos as _mod_estratos
+from src.modulos.M9_cabezal.estratos import (
+    CODIGO_PORTANTE_ESTRATOS,
+    CODIGO_DESLIZAMIENTO_CONTACTO,
+    tiene_dos_estratos,
+    falta_el_estrato_inferior,
+    analisis_del_estrato_inferior,
+    PortanteEnDosEstratos,
+    portante_en_dos_estratos,
+    phi_suelo_sobre_suelo,
+    CargasEnElContacto,
+    cargas_en_el_contacto,
+    resistencia_en_el_contacto,
+    filas_del_estrato_inferior,
 )
 from src.modulos.M9_cabezal import estabilidad as _mod_estabilidad
 from src.modulos.M9_cabezal.estabilidad import (
@@ -1163,6 +1193,8 @@ _SUBMODULOS_M9 = (
     _mod_estabilidad_base,
     _mod_estabilidad_cargas,
     _mod_geometria,
+    _mod_newmark,
+    _mod_estratos,
     _mod_estabilidad,
     _mod_armado_secciones,
     _mod_armado,
@@ -1170,7 +1202,7 @@ _SUBMODULOS_M9 = (
     _mod_dimensionamiento,
     _mod_alero,
 )
-_NOMBRES_SUBMODULOS = frozenset(('_criterios', 'durabilidad', 'empujes', 'estabilidad_base', 'estabilidad_cargas', 'geometria', 'estabilidad', 'armado_secciones', 'armado', 'ciclopeo', 'dimensionamiento', 'alero'))
+_NOMBRES_SUBMODULOS = frozenset(('_criterios', 'durabilidad', 'empujes', 'estabilidad_base', 'estabilidad_cargas', 'geometria', 'newmark', 'estratos', 'estabilidad', 'armado_secciones', 'armado', 'ciclopeo', 'dimensionamiento', 'alero'))
 
 
 # De que submodulos borro `__delattr__` cada nombre, para devolverselo.

@@ -166,6 +166,13 @@ N1MP = (FECHA_N1MP, POR_N1MP)
 FECHA_DES = "2026-12-08"
 POR_DES = "desempeno-licuacion · lectura directa de la pagina por la sesion"
 DES = (FECHA_DES, POR_DES)
+# --- E4/E5 por desempeño y suelo de dos estratos (2026-12-09) --- Mismo
+# regimen: la sesion abrio cada pagina de AASHTO LRFD 9a ed. por su capa de
+# texto (PDF 1359, 1368, 1370, 1373, 1497, 1624 y 1626) y comprobo cada
+# literal con `extraccion.pdf.aparece_en_pagina`.
+FECHA_E4E5 = "2026-12-09"
+POR_E4E5 = "e4e5-desempeno · lectura directa de la pagina por la sesion"
+E4E5 = (FECHA_E4E5, POR_E4E5)
 
 _TODAS = []
 
@@ -14083,6 +14090,77 @@ AASHTO_11_6_5_2_2_REDUCCION = _cita(
           "criterio 'factor_muro_eleccion' (de archivo, sin reduccion)."),
 )
 
+# --- E4/E5 por desempeño (2026-12-09) --- El otro camino del mismo numeral:
+# en vez del 0.5·kh0, el desplazamiento admitido y su estimacion por Newmark.
+AASHTO_11_6_5_2_2_ADMISIBLE = _cita(
+    id="AASHTO_LRFD_9.11.6.5.2.2#ADMISIBLE",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="11.6.5.2.2",
+    titulo_numeral="Estimation of Acceleration Acting on Wall Mass",
+    pagina_impresa="11-28",
+    pagina_pdf=1497,
+    texto_literal=Verbatim(
+        texto=("The selection of a maximum acceptable lateral deformation "
+               "should take into consideration the effect that deformation "
+               "will have on the stability of the wall under consideration, "
+               "the desired seismic performance level, and the effect that "
+               "deformation could have on any facilities or structures "
+               "supported by the wall."),
+        pagina_pdf=1497),
+    caracter=Caracter.RECOMENDACION,
+    derivado_de="AASHTO_LRFD_9.11.6.5.2.2#REDUCCION",
+    sesion=E4E5,
+    nota=("La oracion anterior pone la condicion: «if lateral wall movement "
+          "during the design seismic event is acceptable to the Owner, kh0 "
+          "should be reduced to account for the allowed lateral wall "
+          "deformation». La fuente NO fija el admisible: lo elige el "
+          "propietario, y el programa exige su sustento, su fecha y quien lo "
+          "acepta. El «1.0 to 2.0 in. or more» del 0.5·kh0 no es un "
+          "maximo admisible."),
+)
+
+AASHTO_11_6_5_2_2_NEWMARK = _cita(
+    id="AASHTO_LRFD_9.11.6.5.2.2#NEWMARK",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="11.6.5.2.2",
+    titulo_numeral="Estimation of Acceleration Acting on Wall Mass",
+    pagina_impresa="11-28",
+    pagina_pdf=1497,
+    texto_literal=Verbatim(
+        texto=("This reduction in kh shall also be considered applicable to "
+               "the investigation of overall stability of the wall and "
+               "slope."),
+        pagina_pdf=1497),
+    caracter=Caracter.EXIGENCIA,
+    derivado_de="AASHTO_LRFD_9.11.6.5.2.2#REDUCCION",
+    sesion=E4E5,
+    nota=("La reduccion por desplazamiento vale tambien para la estabilidad "
+          "global (E4 y E5). El parrafo siguiente dice con que se estima el "
+          "desplazamiento: un bloque deslizante de Newmark o una forma "
+          "simplificada (A11.5.2)."),
+)
+
+AASHTO_A11_5_2_MEDIA = _cita(
+    id="AASHTO_LRFD_9.A11.5.2#MEDIA",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="A11.5.2",
+    titulo_numeral="NCHRP Report 611—Anderson et al. (2008)",
+    pagina_impresa="11-157",
+    pagina_pdf=1626,
+    pagina_pdf_titulo=1624,
+    texto_literal=Verbatim(
+        texto="Note that the above displacement equations represent mean "
+              "values.",
+        pagina_pdf=1626),
+    caracter=Caracter.DEFINICION,
+    sesion=E4E5,
+    nota=("Las ecuaciones son A11.5.2-3 (todos los sitios menos la roca del "
+          "centro y este de EE. UU.) y A11.5.2-4; el programa usa la -3. Dan "
+          "el desplazamiento MEDIO: la memoria lo dice. PGV = 38·Fv·S1 (ec. "
+          "-5), y k_y es el k_h con que el programa de taludes da FS = 1.0 "
+          "(misma pagina)."),
+)
+
 AASHTO_11_6_5_2_2_ALTURA = _cita(
     id="AASHTO_LRFD_9.11.6.5.2.2#ALTURA",
     fuente_id="AASHTO_LRFD_9",
@@ -14422,6 +14500,102 @@ AASHTO_10_6_3_1_2A_T1 = _cita(
           "width below the footing base, the bearing resistance is "
           "affected». La tabla no dice que hacer entre filas: el ensamble "
           "interpola linealmente y lo declara."),
+)
+
+# --- aud3 B-2 (auditoria Fable del 09/12) --- EL SUELO DE DOS ESTRATOS: la
+# capa de reemplazo bajo la zapata del cabezal y el terreno natural debajo.
+AASHTO_C10_6_3_4_SUELO = _cita(
+    id="AASHTO_LRFD_9.C10.6.3.4#SUELO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C10.6.3.4",
+    titulo_numeral="Failure by Sliding",
+    pagina_impresa="10-84",
+    pagina_pdf=1373,
+    texto_literal=Verbatim(
+        texto=("Sliding failure occurs if the force effects due to the "
+               "horizontal component of loads exceed the more critical of "
+               "either the factored shear resistance of the soils or the "
+               "factored shear resistance at the interface between the soil "
+               "and the foundation."),
+        pagina_pdf=1373),
+    caracter=Caracter.DEFINICION,
+    sesion=E4E5,
+    nota=("Es comentario: define la falla por deslizamiento y nombra las DOS "
+          "resistencias que hay que mirar, la del contacto con la zapata "
+          "(E3) y la del suelo. Con una capa de reemplazo, el suelo menos "
+          "resistente es el natural, en la cara de abajo de la capa: es la "
+          "fila E3b."),
+)
+
+AASHTO_10_6_3_1_2A_COHESIVO = _cita(
+    id="AASHTO_LRFD_9.10.6.3.1.2a#COHESIVO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="10.6.3.1.2a",
+    titulo_numeral="Basic Formulation",
+    pagina_impresa="10-70",
+    pagina_pdf=1359,
+    texto_literal=Verbatim(
+        texto=("The nominal bearing resistance of spread footings on "
+               "cohesive soils shall be evaluated for total stress analyses "
+               "and undrained soil strength parameters."),
+        pagina_pdf=1359),
+    caracter=Caracter.EXIGENCIA,
+    sesion=E4E5,
+    nota=("La frase siguiente añade que, si el suelo cohesivo puede "
+          "ablandarse con el tiempo, «shall also be evaluated for permanent "
+          "loading conditions using effective stress analyses and drained "
+          "soil strength parameters». Por eso el estrato inferior admite los "
+          "dos juegos (`c_u_kpa`) y rige el menor; con un suelo fino y sin "
+          "c_u, el analisis en esfuerzos totales queda sin hacer y el "
+          "titular lo cuenta."),
+)
+
+AASHTO_10_6_3_1_2D_ESTRATOS = _cita(
+    id="AASHTO_LRFD_9.10.6.3.1.2d#ESTRATOS",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="10.6.3.1.2d",
+    titulo_numeral="Considerations for Two-Layer Soil Systems—Critical Depth",
+    pagina_impresa="10-79",
+    pagina_pdf=1368,
+    texto_literal=Verbatim(
+        texto=("Where the soil profile contains a second layer of soil with "
+               "different properties affecting shear strength within a "
+               "distance below the footing less than Hcrit, the bearing "
+               "resistance of the layered soil profile shall be determined "
+               "using the provisions for two-layered soil systems herein."),
+        pagina_pdf=1368),
+    caracter=Caracter.EXIGENCIA,
+    sesion=E4E5,
+    nota=("Ec. 10.6.3.1.2d-1: H_crit = 3·B·ln(q_1/q_2)/{2·(1 + B/L)}, con "
+          "q_1 la resistencia nominal de la zapata en la capa superior "
+          "supuesta indefinida y q_2 la de una zapata ficticia igual apoyada "
+          "en la superficie del estrato inferior. Si el estrato inferior es "
+          "mas resistente, ln(q_1/q_2) es negativo y no rige."),
+)
+
+AASHTO_10_6_3_1_2F_DRENADO = _cita(
+    id="AASHTO_LRFD_9.10.6.3.1.2f#DRENADO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="10.6.3.1.2f",
+    titulo_numeral="Two-Layered Soil System in Drained Loading",
+    pagina_impresa="10-81",
+    pagina_pdf=1370,
+    texto_literal=Verbatim(
+        texto=("Where a footing supported on a two-layered soil system is "
+               "subjected to a drained loading, the nominal bearing "
+               "resistance, in ksf, may be taken as:"),
+        pagina_pdf=1370),
+    caracter=Caracter.PERMISO,
+    derivado_de="AASHTO_LRFD_9.10.6.3.1.2d#ESTRATOS",
+    sesion=E4E5,
+    nota=("Ec. 10.6.3.1.2f-1: q_n = [q_2 + (1/K)·c_1·cot(phi_1)]·exp{2·[1 + "
+          "B/L]·K·tan(phi_1)·H_s2/B} - (1/K)·c_1·cot(phi_1); ec. -2: K = (1 "
+          "- sen²phi_1)/(1 + sen²phi_1). Con la capa friccionante c_1 = 0 y "
+          "queda q_2 por la exponencial (C10.6.3.1.2f-1, que la aproxima con "
+          "0.67·[1 + B/L]·H_s2/B). La ecuacion es independiente de las "
+          "unidades. No se usa 10.6.3.1.2e (no drenada): es de dos capas "
+          "cohesivas, y la capa de reemplazo es granular; el estrato "
+          "inferior no drenado entra en q_2."),
 )
 
 AASHTO_10_6_3_1_2C_TALUD = _cita(

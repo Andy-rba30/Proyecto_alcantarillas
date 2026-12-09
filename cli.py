@@ -2395,6 +2395,11 @@ def _lineas_cabezal_del_punto(informe: InformePunto) -> List[str]:
                 f"{_fmt(combo.N, 2)} kN/m, H = {_fmt(combo.H, 2)} kN/m, "
                 f"M_e = {_fmt(combo.M_estabilizante, 2)} / M_v = "
                 f"{_fmt(combo.M_volcante, 2)} kN.m/m")
+        # --- aud3 B-2 / M-05 --- de donde sale el suelo de E1 y E3 (una
+        # vez por cabezal: la condicion estatica).
+        if e.origen_suelo and e.muro != MURO_ALERO \
+                and e.condicion.value == "estatico":
+            out.extend(_lineas_del_suelo(e))
         for codigo, motivo in e.pendientes:
             if e.condicion.value == "estatico":
                 out.append(f"{SANGRIA_DETALLE}{codigo} sin evaluar: {motivo}")
@@ -2439,6 +2444,43 @@ def _lineas_cabezal_del_punto(informe: InformePunto) -> List[str]:
     return out
 
 
+def _lineas_del_suelo(e) -> List[str]:
+    """
+    --- aud3 B-2 --- El suelo de fundacion con que se evaluaron E1 y E3 del
+    cabezal y de donde sale; y, si es una capa, el estrato que tiene debajo o
+    que no se declaro.
+    """
+    s = e.suelo_fundacion or {}
+    out = [f"{SANGRIA_DETALLE}suelo de E1 y E3: phi = "
+           f"{_fmt(s.get('phi_grados'), 1)} grados, c = "
+           f"{_fmt(s.get('c_kpa'), 1)} kPa; {e.origen_suelo}"]
+    if s.get("espesor_capa_m") is None:
+        return out
+    bajo = s.get("estrato_inferior")
+    if bajo is None:
+        out.append(f"{SANGRIA_DETALLE}es una capa de "
+                   f"{_fmt(s['espesor_capa_m'], 2)} m: el terreno de debajo "
+                   "NO se verifica")
+        return out
+    c_u = bajo.get("c_u_kpa")
+    out.append(
+        f"{SANGRIA_DETALLE}capa de {_fmt(s['espesor_capa_m'], 2)} m sobre: "
+        f"phi = {_fmt(bajo['phi_grados'], 1)} grados, c = "
+        f"{_fmt(bajo['c_kpa'], 1)} kPa"
+        + ("" if c_u is None else f", c_u = {_fmt(c_u, 1)} kPa")
+        + f"; «{bajo['documento']}» ({bajo['fecha']}), {bajo['metodo']}")
+    return out
+
+
+def _suelo_json(e) -> Dict[str, Any]:
+    """--- aud3 B-2 / M-05 --- El suelo de E1 y E3 y su traza, para el JSON."""
+    if e.suelo_fundacion is None:
+        return {}
+    suelo = {k: (v if isinstance(v, (str, bool, dict)) else _num(v))
+             for k, v in e.suelo_fundacion.items()}
+    return {"suelo_fundacion": suelo, "origen_suelo": e.origen_suelo}
+
+
 def _estabilidad_json(e) -> Dict[str, Any]:
     """
     --- T-7b --- El ensamble de estabilidad de UN cabezal (o, desde VE-7,
@@ -2454,6 +2496,7 @@ def _estabilidad_json(e) -> Dict[str, Any]:
            else {"fraccion_alero": _num(e.fraccion_alero)}),
 
         "regla_de_marco": e.regla_de_marco,
+        **_suelo_json(e),
         "K_A": _num(e.K_A), "K_AE": _num(e.K_AE), "k_h": _num(e.k_h),
         "i_grados": _num(e.i_grados), "delta_grados": _num(e.delta_grados),
         "altura_empuje_m": _num(e.altura_empuje), "h_eq_m": _num(e.h_eq),

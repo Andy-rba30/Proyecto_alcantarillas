@@ -1404,6 +1404,16 @@ class EstabilidadDelCabezal:
     # franja del arranque de los aleros verificada como muro en voladizo
     # (`M9.estabilidad_del_alero`): sus codigos llevan el sufijo `.alero`.
     muro: str = MURO_CABEZAL
+    # --- aud3 B-2 / M-05 --- el suelo de fundacion con que se evaluaron E1 y
+    # E3 y de donde sale (la traza): lo publican el JSON y la CLI, y el
+    # servicio lee de el si la capa declarada tiene debajo un estrato sin
+    # verificar. None en lo que no es un ensamble.
+    suelo_fundacion: Optional[dict] = None
+    origen_suelo: str = ""
+    # --- E4/E5 por desempeño (2026-12-09) --- lo declarado de E4 y E5
+    # (`EntornoDelCabezal.estabilidad_global`): de ahi saca el servicio el
+    # estudio y la aceptacion de los riesgos, y lo que falta por declarar.
+    global_declarada: Optional[dict] = None
     # --- VE-7 (dictamen Fable, abierto (a)) --- con `MURO_ALERO`, la
     # fraccion de la longitud del alero de la franja verificada (0 el
     # arranque, 1 la punta); None en el cabezal.

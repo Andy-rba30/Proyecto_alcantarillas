@@ -285,7 +285,10 @@ def test_la_septima_es_de_prueba_y_ejercita_el_canal_la_losa_y_las_cartelas(
 # OCTAVA (`licuacion_desempeno`): la licuacion tratada por desempeño y la fila
 # V7-L, que ninguna de las siete alcanza (todas declaran «no_licua»).
 OCTAVA = "licuacion_desempeno"
-EJERCITA_LA_OCTAVA = frozenset({"F0.FLOTACION_LICUADA"})
+# --- aud3 B-2 --- y, en A-14, el suelo de fundacion en dos estratos.
+EJERCITA_LA_OCTAVA = frozenset({"F0.FLOTACION_LICUADA",
+                                "F9.E1_DOS_ESTRATOS", "F9.E3_CONTACTO",
+                                "F9.NEWMARK", "F9.GLOBAL_LICUADA"})
 # Medido: las dos obras dimensionan; A-13 (el ru del criterio, = 1) flota en
 # V7-L, y en las dos los cabezales no cumplen la estabilidad con el agua a
 # 0.30 m, que no es el objeto de la corrida (su LEEME lo dice).
