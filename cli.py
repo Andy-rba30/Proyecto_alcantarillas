@@ -875,6 +875,7 @@ def _proteccion_json(p: ProteccionSalida) -> Dict[str, Any]:
         "Wo_m": _num(z.Wo), "longitud_poza_m": _num(z.longitud_poza),
         "longitud_apron_m": _num(z.longitud_apron),
         "longitud_total_m": _num(z.longitud_total),
+        "longitud_sin_extender_m": _num(z.longitud_sin_extender),
         "ancho_final_m": _num(z.ancho_final), "espesor_m": _num(z.espesor),
         "espesor_talud_m": _num(z.espesor_talud),
         "yc_salida_m": _num(z.yc_salida),
