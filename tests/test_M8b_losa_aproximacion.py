@@ -469,7 +469,7 @@ def test_el_borde_sin_demanda_no_lleva_estribos_y_el_exceso_no_cumple(
             return M8b.disenar_borde_de_la_losa(
                 armado=losa.armado, M_u=M_u, M_s=5.0, V_u=V_u, ancho_m=0.90)
         sin = borde(0.4 * 0.9 * losa.armado.V_c)
-        assert sin.estribos == "" and sin.cumple and sin.V_s == 0.0
+        assert sin.estribos == "" and sin.cumple and not sin.V_s
         # 0.25 f'c d_v es el techo de V_n: ningun estribo lo pasa.
         mucho = borde(0.3 * 1000.0 * 21.0)
         assert not mucho.cumple

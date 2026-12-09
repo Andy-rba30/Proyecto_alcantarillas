@@ -201,6 +201,7 @@ from src.modulos.M8_estructural import verificacion_diferida_estructural
 from src.modulos import M2_material as _M2
 from src.modelos import (
     ALCANCE_DECLARADO,
+    LIMITES_DECLARADOS,
     ALCANCE_EXPEDIENTE,
     ALCANCE_PERFIL,
     AVISO_SIN_ACCESO_DE_MANTENIMIENTO,
@@ -516,6 +517,7 @@ from src.modulos.M11_reporte import memoria as _mod_memoria
 from src.modulos.M11_reporte.memoria import (
     bloque_homonimias,
     bloque_alcance,
+    bloque_limites,
     cargar_plantilla,
     _exigir_que_la_plantilla_no_pierda_contenido,
     _resumen_expediente,

@@ -443,6 +443,10 @@ def test_la_losa_de_entrega_no_puede_bajar_del_fc_por_sulfatos(concreto):
     (21.0, 0.05, False, "503.A", "Clase D", "")])
 def test_el_concreto_de_la_losa_de_entrega(concreto, so4, cloruros, partida,
                                            texto, aviso):
+    with declarados({"clase_concreto_losa_entrega": concreto,
+                     "exposicion_quimica_ems": _exposicion(so4, cloruros)}):
+        pc, _fc, dicho = M12.concreto_de_la_losa("P-1")
+    assert pc.partida == partida and aviso in dicho
     for r in _losa_con(concreto, _exposicion(so4, cloruros)):
         assert r.partida == partida and texto in r.descripcion
         assert bool(r.avisos) is bool(aviso)

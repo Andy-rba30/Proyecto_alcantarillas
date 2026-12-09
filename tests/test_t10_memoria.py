@@ -441,6 +441,7 @@ def test_la_memoria_imprime_los_limites_declarados(corrida):
     claves = [a.clave for a in LIMITES_DECLARADOS]
     assert len(set(claves)) == len(claves)
     assert not set(claves) & {a.clave for a in ALCANCE_DECLARADO}
+    assert _plano(M11.bloque_limites()) in plano
     for a in LIMITES_DECLARADOS:
         assert _plano(_html.escape(a.texto)) in plano
 

@@ -157,6 +157,8 @@ def test_solo_cuenta_la_aceptacion_de_quien_no_es_el_autor(rol, acepta):
     assert (ML.condicion_de_licuefaccion(v, d) is None) is acepta
     texto, no_licuada = ML.marca_de_las_filas_sismicas(v, d)
     assert no_licuada and texto.startswith(ML.MARCA_CONFIGURACION_NO_LICUADA)
+    assert ML.texto_de_las_aceptaciones(d) == (
+        f"el asesor de PRUEBA ({rol}; carta de PRUEBA, 2026-12-09)")
     if not acepta:
         assert "asesor o entidad" in ML.dato_de_la_condicion(d)
         assert "falta la aceptacion" in ML.condicion_de_licuefaccion(v, d)
@@ -648,8 +650,11 @@ class _Hidrologia:
 
 
 class _Punto:
-    # el metodo real del informe del punto: solo lee `procedencia_caudal`
+    # los metodos reales del informe del punto: solo leen
+    # `procedencia_caudal`
     partes_de_la_lluvia = servicio.InformePunto.partes_de_la_lluvia
+    caudal_confirmado_por_el_operador = (
+        servicio.InformePunto.caudal_confirmado_por_el_operador)
 
     def __init__(self, id_, familia, procedencia=None):
         self.punto = type("P", (), {"id": id_, "familia": familia})()
