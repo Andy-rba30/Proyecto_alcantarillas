@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **439** fichas del documento (`95` cerradas, `160` abiertas/parciales, `184` diferidas/declaradas).
+> Tabla derivada automáticamente de las **440** fichas del documento (`96` cerradas, `160` abiertas/parciales, `184` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -503,6 +503,7 @@ registro.
 | AUD3-02 | Los límites declarados del cálculo, en la memoria | diferida / declarada |
 | AUD3-03 | Hasta dónde llega el enrocado de salida: la Figura 10.3 también sin poza, la poza ajustada al canal y el TW mínimo | cerrada |
 | AUD3-04 | Cómo entrega el canal de salida a un receptor más hondo: la rápida con bloques, y el enrase del enrocado | cerrada |
+| AUD3-05 | La socavación a la salida sin ensayo del lecho: cuándo no se espera, y la hoya contenida por el enrocado | cerrada |
 
 ---
 
@@ -11387,3 +11388,25 @@ sigue diferida.
 - **Dónde vive:** `src/modulos/MC_canales.py::disenar_rapida`,
   `src/modulos/M12_metrados.py::renglones_rapida` y `::renglones_enrase_enrocado`;
   `tests/test_MC_canales.py` (ejemplo SI de HEC-14) y `tests/test_M12_metrados.py`.
+
+## AUD3-05 · La socavación a la salida sin ensayo del lecho: cuándo no se espera, y la hoya contenida por el enrocado
+
+- **Cerrado:** (a) sin `tipo_terreno_…`, la velocidad se compara con la menor admisible de toda
+  la Tabla Nº 11 (0,75 m/s): si no la pasa, no la pasa en ningún terreno. (b) La salida que no
+  supera esa velocidad, o que entrega el agua con el tirante y la velocidad del canal que cruza
+  (menos de un 10 % por encima, HEC-14 núm. 1.1, paso 2), no abre hoya, y el paso 6.14n lo dice.
+  (c) `material_lecho_salida` admite `cota_superior` (el ensayo que falta: lo declarado da la
+  hoya mayor; con él, `Sv_Pa` puede ser 0) y `medida`: con `enrocado`, la protección llega hasta
+  el final de la hoya (6.6h) y el cabezal conserva su desplante mínimo.
+- **Por qué:** 18 obras de la tesis no tienen todo el ensayo del lecho. En las arenas de C-2
+  falta D16 (menos de 0,075 mm, sin hidrómetro): con 0,075 la hoya sale mayor que la real. En
+  los finos de C-3 y C-4 falta la resistencia saturada: la Ec. (5.4) con Sv = 0, el mínimo
+  físico, da la τc menor posible. Esa cota no es un dato, y bajar el cabezal hasta ella lo
+  llevaba a 2–3,6 m, con zapatas de hasta 9,5 m bajo el agua. HDS-5 (núm. 5.8.2) da las dos
+  medidas como alternativas. Donde la hoya sale de un ensayo (C-1 y C-5) sigue la decisión 14:
+  baja el cabezal. En contra, HDS-5 núm. 5.3.2: el apron resiste tormentas menores y para
+  crecidas grandes se diseña con HEC-14; aquí se dimensiona así, con el caudal de diseño.
+- **Qué haría falta:** nada para el cierre. Los ensayos (hidrómetro en C-2; veleta o compresión
+  no confinada de muestra saturada en C-3 y C-4) solo pueden acortar el enrocado.
+- **Dónde vive:** `src/modulos/M6_proteccion.py::socavacion_salida` y
+  `::proteccion_hasta_la_hoya`; `tests/test_aud3_socavacion.py`.

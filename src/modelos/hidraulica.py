@@ -1795,7 +1795,9 @@ class VelocidadAdmisible:
     """
 
     donde: str                            # "salida" o "entrada"
-    tipo_terreno: str                     # clave de fila de la Tabla Nº 11
+    # clave de fila de la Tabla Nº 11; None si el terreno no se declaro y la
+    # velocidad no pasa de la menor admisible de la tabla (aud3)
+    tipo_terreno: Optional[str]
     # "intermitente" o "permanente"; None si no se declaro y la fila del
     # terreno da el mismo valor en las dos columnas (`M6.regimen_indiferente`)
     regimen_flujo: Optional[str]
@@ -2207,6 +2209,13 @@ class MaterialLecho:
         D85_m, D15_m    --- N3 --- granulometria del lecho para el FILTRO
                         GRANULAR (HEC-11 Ec. 14): van juntos, y no son D84 y
                         D16, que son los de la hoya (HEC-14 Ec. 5.1).
+        cota_superior   --- aud3 --- el motivo por el que el suelo se declara
+                        por el lado que da la hoya MAYOR (un ensayo que no se
+                        hizo): la hoya estimada es una cota superior. Vacio
+                        si los valores son del ensayo.
+        medida          --- aud3 --- con que se resuelve la hoya estimada:
+                        MEDIDA_CABEZAL (el cabezal baja hasta su fondo) o
+                        MEDIDA_ENROCADO (el enrocado llega hasta su final).
     """
 
     tipo: Optional[str] = None
@@ -2217,6 +2226,17 @@ class MaterialLecho:
     pasa_200_pct: Optional[float] = None
     D85_m: Optional[float] = None
     D15_m: Optional[float] = None
+    cota_superior: str = ""
+    medida: str = "cabezal"
+
+
+# --- aud3 --- Las dos medidas contra la hoya de la salida, que HDS-5 3a ed.
+# num. 5.8.2 pone como alternativas: la hoya natural con el cabezal bajo su
+# fondo («checked by a cutoff wall»), o el disipador externo --el enrocado--
+# «where estimated outlet scour hole is not acceptable».
+MEDIDA_CABEZAL = "cabezal"
+MEDIDA_ENROCADO = "enrocado"
+MEDIDAS_CONTRA_LA_HOYA = (MEDIDA_CABEZAL, MEDIDA_ENROCADO)
 
 
 @dataclass(frozen=True)
@@ -2248,6 +2268,10 @@ class HoyaDeSocavacion:
 ORIGEN_SOCAVACION_DECLARADA = "declarada (dato externo)"
 ORIGEN_SOCAVACION_ESTIMADA = "estimada (HEC-14, Cap. 5)"
 ORIGEN_SOCAVACION_SIN_DATO = "sin dato"
+# --- aud3 --- Las dos salidas sin hoya que entregar al desplante.
+ORIGEN_SOCAVACION_CONTENIDA = ("hoya contenida: el enrocado de salida llega "
+                               "hasta su final")
+ORIGEN_SOCAVACION_NO_SE_ESPERA = "no se espera socavacion local"
 
 
 @dataclass(frozen=True)
@@ -2257,6 +2281,11 @@ class SocavacionSalida:
     desplante del cabezal (T-7a): la DECLARADA si el punto la trae, y si no
     la ESTIMADA por HEC-14. `profundidad_para_desplante` es None cuando no
     hay ninguna de las dos, y `motivo_no_estimada` dice que dato falta.
+
+    --- aud3 --- Y es None tambien cuando la socavacion esta RESUELTA sin
+    bajar el cabezal (`resuelta`): la velocidad de salida no socava
+    (`sin_socavacion` dice por que), o el enrocado llega hasta el final de la
+    hoya (`contenida`).
     """
 
     profundidad_para_desplante: Optional[float]   # m
@@ -2278,6 +2307,15 @@ class SocavacionSalida:
     # mas alla de la Tabla 5.2). None si no hace falta o no es evaluable
     # (lo dice un aviso).
     caida: Optional["EstructuraDeCaida"] = None
+    # --- aud3 ---
+    sin_socavacion: str = ""
+    contenida: bool = False
+
+    @property
+    def resuelta(self) -> bool:
+        """Hay profundidad para el desplante, o no hace falta ninguna."""
+        return (self.profundidad_para_desplante is not None
+                or self.contenida or bool(self.sin_socavacion))
 
 
 @dataclass(frozen=True)

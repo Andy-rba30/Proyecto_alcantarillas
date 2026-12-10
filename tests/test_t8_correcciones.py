@@ -59,7 +59,8 @@ from src.constantes_normativas import (
     HEC14_APRON_ALTURA_MAX_M, HEC14_SOCAVACION_CH, HEC14_SOCAVACION_COHESIVO,
     HEC14_SOCAVACION_CS, HEC14_SOCAVACION_NO_COHESIVO, V_MAX_NO_REVESTIDOS)
 from src.modelos import (
-    ControlGobernante, DatoInvalidoError, LimiteNumericoError, Magnitud,
+    ControlGobernante, DatoFaltanteError, DatoInvalidoError,
+    LimiteNumericoError, Magnitud,
     MaterialLecho, MetodoNoEvaluableError, SeccionCircular, TiranteDeBorde,
     TipoDeVeredicto)
 from src.modulos import M11_reporte as M11
@@ -799,10 +800,15 @@ def test_h6_y_h10a_el_limite_del_tw_con_el_diametro_ajustado_se_llama_D_prima():
 
 def test_h7_un_terreno_o_una_embocadura_que_no_son_texto_son_dato_invalido(
         resultado_a01):
-    for malo in (["grava_fina"], {"a": 1}, 3, None):
+    for malo in (["grava_fina"], {"a": 1}, 3):
         with pytest.raises(DatoInvalidoError):
             M6.velocidad_admisible_del_cauce(
                 V=_V(1.0), tipo_terreno=malo, regimen_flujo="intermitente")
+    # --- aud3 --- sin declarar no es un dato malo: es uno que falta, porque
+    # 1.0 m/s pasa de la menor admisible de la tabla.
+    with pytest.raises(DatoFaltanteError):
+        M6.velocidad_admisible_del_cauce(
+            V=_V(1.0), tipo_terreno=None, regimen_flujo="intermitente")
     with pytest.raises(DatoInvalidoError):
         M6.velocidad_admisible_del_cauce(
             V=_V(1.0), tipo_terreno="grava_fina", regimen_flujo=["x"])

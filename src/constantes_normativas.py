@@ -4931,6 +4931,9 @@ V_MAX_NO_REVESTIDOS = {
     _T11.clave_corta(_f): {_r: _f.valores[_r] for _r in REGIMENES_DE_FLUJO_T11}
     for _f in _T11.filas}                                   # m/s
 TERRENO_T11_ROTULO = {_T11.clave_corta(_f): _f.legible() for _f in _T11.filas}
+# --- HEC-14 num. 1.1, paso 2 (pag. impresa 1-4): la velocidad de salida que se
+# aproxima a la del cauce («ranges of less than 10 percent»), como relacion.
+HEC14_VELOCIDAD_APROXIMADA_MAX = 1.10
 
 # --- HEC-14 Sec. 10.2, apron de enrocado (pags. impresas 10-17 a 10-19) -----
 # Ec. (10.4):  D50 = 0.2·D·[Q/(g^0.5·D^2.5)]^(4/3)·(D/TW)   (Fletcher y Grace)

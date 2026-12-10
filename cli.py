@@ -1036,7 +1036,13 @@ def _socavacion_json(s) -> Dict[str, Any]:
     desplante del cabezal, con su origen, y la hoya estimada si la hay.
     """
     e = s.estimada
-    return {"profundidad_para_desplante_m": _num(s.profundidad_para_desplante),
+    # --- aud3 --- por que no hay hoya que entregar, si la socavacion esta
+    # resuelta sin bajar el cabezal.
+    resuelta = ({"sin_socavacion": s.sin_socavacion} if s.sin_socavacion
+                else {"contenida_por_el_enrocado": True} if s.contenida
+                else {})
+    return {**resuelta,
+            "profundidad_para_desplante_m": _num(s.profundidad_para_desplante),
             "origen": s.origen, "declarada_m": _num(s.declarada_m),
             "referencia": s.referencia,
             "cota_referencia_msnm": _num(s.cota_referencia),

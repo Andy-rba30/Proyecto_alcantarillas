@@ -1645,9 +1645,16 @@ SOCAVACION_PARA_DESPLANTE = _fundamento(
         "de un estudio del cauce, que conoce el lecho y su historia, o de "
         "la estimacion de este programa. Cuando el estudio existe manda el "
         "estudio, y la estimacion se imprime al lado para que se vea cuanto "
-        "difieren."),
+        "difieren. Hay dos casos en que el cabezal no tiene que bajar: "
+        "cuando el agua sale a una velocidad que el cauce ya admite, y no "
+        "se espera hoya que lo descalce; y cuando el proyecto decide que "
+        "el enrocado llegue hasta el final de la hoya, que es la otra "
+        "medida que las fuentes dan contra ella."),
     verbo=Verbo.RECOMIENDA,
-    citas=("HEC14.5.1.3#CABEZAL", "HDS5_3ED.5.3.2#APRON", "HEC14.10.1#HS"),
+    citas=("HEC14.5.1.3#CABEZAL", "HDS5_3ED.5.3.2#APRON", "HEC14.10.1#HS",
+           "MC_HHD.4.1.1.3.6#V_SALIDA", "MC_HHD.4.1.1.3.6#T11",
+           "HEC14.1.1#PASO_2", "MC_HHD.4.1.1.3.7c#REVESTIMIENTOS",
+           "HDS5_3ED.5.8.2#HOYA_NATURAL", "HDS5_3ED.5.8.2#DISIPADOR"),
     que_pasa_si_no_se_hace=(
         "El cabezal se cimentaria a la profundidad minima constructiva, "
         "sin relacion con lo que el lecho puede perder."),

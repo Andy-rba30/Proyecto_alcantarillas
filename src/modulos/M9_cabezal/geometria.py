@@ -138,6 +138,8 @@ from src.modelos import (ORIGEN_DIMENSION_DECLARADA,  # noqa: E402
                          ORIGEN_DIMENSION_ESTABILIDAD, IntentoDeZapata,
                          ORIGEN_DIMENSION_ARMADO, IntentoDePeralte,
                          ORIGEN_DIMENSION_REGLA, Aleros, CabezalDelPunto,
+                         ORIGEN_SOCAVACION_CONTENIDA,
+                         ORIGEN_SOCAVACION_NO_SE_ESPERA,
                          Familia, LimiteNumericoError, PasoDeMemoria,
                          DimensionDeCabezal, EmbocaduraDelPunto,
                          ExtremoDelConducto, LosaDeEntrega, CIFRAS_MAGNITUD,
@@ -1252,8 +1254,10 @@ def predimensionar_cabezal(*, extremo: ExtremoDelConducto,
         (f"max({df_min:.2f} m de E.050 Art. 26.2 por analogia, pie - (fondo "
          f"de la hoya - margen de '{CRITERIO_MARGEN_SOCAVACION}'))"
          if df_por_socavacion is not None else
-         f"{df_min:.2f} m de E.050 Art. 26.2 por analogia (sin socavacion "
-         "entregada por la Fase 6)"),
+         f"{df_min:.2f} m de E.050 Art. 26.2 por analogia ("
+         + (extremo.origen_socavacion if extremo.origen_socavacion in (
+             ORIGEN_SOCAVACION_CONTENIDA, ORIGEN_SOCAVACION_NO_SE_ESPERA)
+            else "sin socavacion entregada por la Fase 6") + ")"),
         CRITERIO_DESPLANTE_MIN, df_decl))
 
     # 2. Coronacion y altura total
@@ -2364,7 +2368,9 @@ def cabezal_del_punto(*, punto, resultado, geometria, embocadura,
                 "control de salida use esta, declarar `longitud_m` por "
                 "punto. " + NOTA_FORMULA_DEL_PROYECTO)))
     avisos = []
-    if salida.cota_fondo_hoya is None:
+    # --- aud3 --- resuelta sin bajar el cabezal: no falta nada que avisar.
+    if salida.cota_fondo_hoya is None and not getattr(
+            socavacion, "resuelta", False):
         avisos.append(
             f"Cabezal de salida de {punto.id}: desplante sin socavacion "
             "entregada por la Fase 6 ("

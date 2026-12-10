@@ -133,8 +133,9 @@ def _dos_celdas_con_receptor_bajo(corrida_base):
     return _salida(r, MARCO, **ARENA)
 
 
-def _con_hoya(longitud):
-    return SimpleNamespace(estimada=SimpleNamespace(longitud=longitud))
+def _con_hoya(longitud, contenida=False):
+    return SimpleNamespace(estimada=SimpleNamespace(longitud=longitud),
+                           contenida=contenida)
 
 
 def test_sin_ninguna_pieza_de_hec14_la_hoya_fija_la_longitud(corrida_base):
@@ -160,6 +161,13 @@ def test_con_la_figura_10_3_la_hoya_no_alarga_nada(corrida_base):
     p = _salida(r, MARCO, **ARENA)
     assert not p.sin_pieza_de_hec14
     assert M6.proteccion_hasta_la_hoya(p, _con_hoya(30.0)) is p
+    # Salvo que la obra resuelva la hoya con el enrocado (AUD3-05): llega
+    # hasta su final.
+    larga = M6.proteccion_hasta_la_hoya(p, _con_hoya(30.0, contenida=True))
+    assert larga.longitud == pytest.approx(30.0, rel=REL_FORMULA)
+    assert larga.pasos[-1].codigo == "6.6h"
+    assert M6.proteccion_hasta_la_hoya(
+        p, _con_hoya(2.0, contenida=True)) is p
 
 
 # --- m-1 ------------------------------------------------------------------

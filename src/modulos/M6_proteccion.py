@@ -183,6 +183,7 @@ from src.constantes_normativas import (
     HEC14_APRON_TW_SOBRE_D_MIN, HEC14_EXPONENTE_LONGITUD_DEL_CAUDAL_ADIMENSIONAL,
     HEC14_SOCAVACION_CH, HEC14_SOCAVACION_COHESIVO, HEC14_SOCAVACION_CS,
     HEC14_SOCAVACION_EXPONENTE_SIGMA, HEC14_SOCAVACION_FRACCION_LS_DEL_MAXIMO,
+    HEC14_VELOCIDAD_APROXIMADA_MAX,
     HEC14_SOCAVACION_IP_MAX, HEC14_SOCAVACION_IP_MIN,
     HEC14_SOCAVACION_NO_COHESIVO, HEC14_SOCAVACION_T_MINIMO_MIN,
     HEC14_SOCAVACION_T_REFERENCIA_MIN, HEC14_TABLA_10_1, HEC14_TAU_C_ALFA_U_SI,
@@ -221,7 +222,8 @@ from src.modelos import (
     EstructuraDeCaida, FiltroGranularHEC11, FroudeSalida,
     HoyaDeSocavacion, LimiteNumericoError, Magnitud, MaterialLecho,
     MetodoNoEvaluableError, MOTIVO_METODO_NO_EVALUABLE_HEC14,
-    ORIGEN_SOCAVACION_DECLARADA,
+    MEDIDA_ENROCADO, MEDIDAS_CONTRA_LA_HOYA, ORIGEN_SOCAVACION_CONTENIDA,
+    ORIGEN_SOCAVACION_DECLARADA, ORIGEN_SOCAVACION_NO_SE_ESPERA,
     ORIGEN_SOCAVACION_ESTIMADA, ORIGEN_SOCAVACION_SIN_DATO, PasoDeMemoria,
     PozaDeEnrocado, ProteccionTWAlto, ExtensionTWAlto,
     ProteccionEntrada, ProteccionSalida, RelacionesDeFiltro,
@@ -737,7 +739,19 @@ def regimen_indiferente(tipo_terreno: Optional[str]) -> bool:
     return fila is not None and len(set(fila.values())) == 1
 
 
-def velocidad_admisible_del_cauce(*, V: Magnitud, tipo_terreno: str,
+def terreno_mas_erosionable() -> Tuple[str, float]:
+    """
+    --- aud3 --- La fila de la Tabla Nº 11 con la velocidad admisible mas
+    baja, la peor de sus dos columnas, y esa velocidad: una velocidad que no
+    la pasa no pasa la de NINGUN terreno de la tabla.
+    """
+    clave = min(V_MAX_NO_REVESTIDOS,
+                key=lambda k: min(V_MAX_NO_REVESTIDOS[k].values()))
+    return clave, min(V_MAX_NO_REVESTIDOS[clave].values())
+
+
+def velocidad_admisible_del_cauce(*, V: Magnitud,
+                                  tipo_terreno: Optional[str],
                                   regimen_flujo: Optional[str],
                                   donde: str = DONDE_SALIDA,
                                   cota_inferior: bool = False
@@ -772,11 +786,25 @@ def velocidad_admisible_del_cauce(*, V: Magnitud, tipo_terreno: str,
     el cierre de T8-08, solo ahi)--. Si aun asi supera la admisible, el
     contraste vale; si no la supera, NO CONCLUYE: el resultado lleva
     `concluyente=False` y el veredicto es INDICADOR.
+
+    --- aud3 --- `tipo_terreno` puede ser None si la velocidad no pasa de la
+    menor admisible de toda la tabla (`terreno_mas_erosionable`): entonces
+    no la pasa en ningun terreno, y no saber cual es no deja nada sin
+    comparar. Con una velocidad mayor hace falta el dato.
     """
     _exigir_velocidad(V, "velocidad_admisible_del_cauce")
     _exigir_texto_de("donde", donde, (DONDE_SALIDA, DONDE_ENTRADA),
                      f"es '{DONDE_SALIDA}' o '{DONDE_ENTRADA}'")
     dato = DATO_TERRENO_RECEPTOR if donde == DONDE_SALIDA else DATO_TERRENO_ENTRADA
+    sin_terreno = tipo_terreno is None
+    if sin_terreno:
+        tipo_terreno, V_minima = terreno_mas_erosionable()
+        if V.valor > V_minima + TOL_UMBRAL_NORMATIVO:
+            raise DatoFaltanteError(
+                dato, detalle=f"la velocidad ({V.valor:.2f} m/s) pasa de la "
+                              f"menor admisible de la Tabla Nº 11 "
+                              f"({V_minima:.2f} m/s) y hace falta saber que "
+                              "terreno es")
     _exigir_texto_de(dato, tipo_terreno, V_MAX_NO_REVESTIDOS,
                      "no es una fila de la Tabla Nº 11 del Manual. Las filas "
                      "son: " + ", ".join(V_MAX_NO_REVESTIDOS))
@@ -809,6 +837,13 @@ def velocidad_admisible_del_cauce(*, V: Magnitud, tipo_terreno: str,
     supera = V.valor > V_adm + TOL_UMBRAL_NORMATIVO
     concluyente = supera or not cota_inferior
     rotulo = TERRENO_T11_ROTULO[tipo_terreno]
+    procedencia_terreno = (f"dato de sitio del punto, `{dato}`: fila de la "
+                           "Tabla Nº 11")
+    if sin_terreno:
+        rotulo = f"cualquiera de la Tabla Nº 11; la menor es la de {rotulo}"
+        procedencia_terreno = (f"`{dato}` sin declarar: la velocidad no pasa "
+                               "de la menor admisible de la tabla, y la "
+                               "conclusion vale para todas sus filas")
     if donde == DONDE_SALIDA:
         codigo, lugar = "6.4", "a la salida"
         aplicacion = ("el contraste INFORMA: si la velocidad de salida supera "
@@ -860,8 +895,8 @@ def velocidad_admisible_del_cauce(*, V: Magnitud, tipo_terreno: str,
                         "segun la tabla el terreno natural la resistiria, y "
                         "asi lo lee el proyecto; " + resto)
     return VelocidadAdmisible(
-        donde=donde, tipo_terreno=tipo_terreno, regimen_flujo=regimen_flujo,
-        V=V.valor, V_admisible=V_adm, supera=supera, concluyente=concluyente,
+        donde=donde, tipo_terreno=None if sin_terreno else tipo_terreno,
+        regimen_flujo=regimen_flujo, V=V.valor, V_admisible=V_adm, supera=supera, concluyente=concluyente,
         paso=paso(
             "F6.V_ADMISIBLE",
             codigo=codigo,
@@ -872,9 +907,7 @@ def velocidad_admisible_del_cauce(*, V: Magnitud, tipo_terreno: str,
             sustitucion=(
                 Magnitud("V", V.valor, "m/s", V.procedencia,
                          cifras=CIFRAS_MAGNITUD),
-                Magnitud("terreno", rotulo, "",
-                         f"dato de sitio del punto, `{dato}`: fila de la "
-                         "Tabla Nº 11"),
+                Magnitud("terreno", rotulo, "", procedencia_terreno),
                 Magnitud("flujo", valor_flujo, "", procedencia_flujo)),
             resultado=Magnitud("V_adm", V_adm, "m/s",
                                "celda de la Tabla Nº 11 "
@@ -2891,10 +2924,17 @@ def _faltan_para_el_contraste(donde: str, tipo_terreno: Optional[str],
 
 
 def _se_puede_comparar(tipo_terreno: Optional[str],
-                       regimen_flujo: Optional[str]) -> bool:
-    """El terreno declarado y, si su fila lo distingue, el regimen."""
-    return tipo_terreno is not None and (
-        regimen_flujo is not None or regimen_indiferente(tipo_terreno))
+                       regimen_flujo: Optional[str],
+                       V: Optional[float] = None) -> bool:
+    """
+    El terreno declarado y, si su fila lo distingue, el regimen. --- aud3 ---
+    O sin terreno, si la velocidad `V` no pasa de la menor admisible de la
+    Tabla Nº 11 (`terreno_mas_erosionable`).
+    """
+    if tipo_terreno is None:
+        return V is not None and not (
+            V > terreno_mas_erosionable()[1] + TOL_UMBRAL_NORMATIVO)
+    return regimen_flujo is not None or regimen_indiferente(tipo_terreno)
 
 
 def _aviso_sin_terreno(donde: str, tipo_terreno: Optional[str],
@@ -3622,12 +3662,20 @@ def proteccion_hasta_la_hoya(proteccion: ProteccionSalida,
 
     En los demas casos la hoya no entra: es la maxima de los ensayos sin
     proteccion, y la Tabla 1.1 de HEC-14 la da como alternativa al enrocado,
-    no como su longitud (`extension_tw_alto_hec14`).
+    no como su longitud (`extension_tw_alto_hec14`). Salvo que la obra la
+    resuelva con el enrocado (`SocavacionSalida.contenida`, aud3): entonces
+    llega siempre hasta el final de la hoya.
     """
     hoya = None if socavacion is None else socavacion.estimada
-    if not proteccion.sin_pieza_de_hec14 or hoya is None \
+    if hoya is None or not (socavacion.contenida
+                            or proteccion.sin_pieza_de_hec14) \
             or not hoya.longitud > proteccion.longitud + TOL_UMBRAL_NORMATIVO:
         return proteccion
+    por_que = ("el punto resuelve la hoya con el enrocado, que llega hasta "
+               "su final" if socavacion.contenida else
+               "la velocidad supera la admisible y ninguna pieza de "
+               "HEC-14 da la longitud en este punto: la hoya es la "
+               "medida de hasta donde llega la socavacion local")
     paso_l = paso(
         "F6.GEOMETRIA_ADOPTADA",
         codigo="6.6h",
@@ -3644,18 +3692,14 @@ def proteccion_hasta_la_hoya(proteccion: ProteccionSalida,
         resultado=Magnitud("L", hoya.longitud, "m", "longitud que rige",
                            cifras=CIFRAS_MAGNITUD),
         veredicto=Veredicto(
-            tipo=TipoDeVeredicto.SIN_VEREDICTO,
-            explicacion="la velocidad supera la admisible y ninguna pieza de "
-                        "HEC-14 da la longitud en este punto: la hoya es la "
-                        "medida de hasta donde llega la socavacion local"))
+            tipo=TipoDeVeredicto.SIN_VEREDICTO, explicacion=por_que))
     return dataclasses.replace(
         proteccion, longitud=hoya.longitud,
         pasos=proteccion.pasos + (paso_l,),
         avisos=proteccion.avisos + (
-            f"Proteccion de salida: ninguna pieza de HEC-14 da la longitud "
-            f"en este punto y la velocidad supera la admisible: la longitud "
-            f"sube de {proteccion.longitud:.2f} a {hoya.longitud:.2f} m, la "
-            "de la hoya estimada (Manual num. 4.1.1.3.7 c))",))
+            f"Proteccion de salida: {por_que}. La longitud sube de "
+            f"{proteccion.longitud:.2f} a {hoya.longitud:.2f} m, la de la "
+            "hoya estimada (Manual num. 4.1.1.3.7 c))",))
 
 
 def _d50_de_la_clase_minima() -> Tuple[int, float]:
@@ -4004,7 +4048,8 @@ def proteccion_salida(*, V: Magnitud,
         avisos.extend(_aviso_ramas_de_salida_distintas(resultado))
 
     admisible = None
-    if _se_puede_comparar(tipo_terreno, regimen_flujo):
+    if _se_puede_comparar(tipo_terreno, regimen_flujo,
+                          None if al_critico else V.valor):
         admisible = velocidad_admisible_del_cauce(
             V=V, tipo_terreno=tipo_terreno, regimen_flujo=regimen_flujo,
             donde=DONDE_SALIDA, cota_inferior=al_critico)
@@ -4181,8 +4226,9 @@ def proteccion_salida(*, V: Magnitud,
         longitud_sin_extension=longitud_regla,
         extension_no_evaluable=no_evaluable,
         poza_fuera_de_metodo=fuera_de_metodo, rige_el_piso=rige.piso,
-        faltan_para_el_contraste=_faltan_para_el_contraste(
-            DONDE_SALIDA, tipo_terreno, regimen_flujo),
+        faltan_para_el_contraste=(
+            () if admisible is not None else _faltan_para_el_contraste(
+                DONDE_SALIDA, tipo_terreno, regimen_flujo)),
     )
 
 
@@ -4366,7 +4412,7 @@ def proteccion_entrada(*, resultado: ResultadoHidraulico,
             "la longitud y el espesor del zampeado y el dentellon son "
             "geometria del cabezal, no de este paso.")
     admisible = None
-    if _se_puede_comparar(tipo_terreno, regimen_flujo):
+    if _se_puede_comparar(tipo_terreno, regimen_flujo, V.valor):
         admisible = velocidad_admisible_del_cauce(
             V=V, tipo_terreno=tipo_terreno, regimen_flujo=regimen_flujo,
             donde=DONDE_ENTRADA)
@@ -4409,8 +4455,9 @@ def proteccion_entrada(*, resultado: ResultadoHidraulico,
         elementos=elementos,
         requerida=None if admisible is None else admisible.supera,
         velocidad_admisible=admisible, pasos=pasos, avisos=tuple(avisos),
-        faltan_para_el_contraste=_faltan_para_el_contraste(
-            DONDE_ENTRADA, tipo_terreno, regimen_flujo))
+        faltan_para_el_contraste=(
+            () if admisible is not None else _faltan_para_el_contraste(
+                DONDE_ENTRADA, tipo_terreno, regimen_flujo)))
 
 
 # ---------------------------------------------------------------------------
@@ -4461,7 +4508,10 @@ def tension_tractiva_critica(*, Sv_Pa: float, IP: float) -> float:
     en N/m2. La fuente limita las ecuaciones de suelo cohesivo a un indice de
     plasticidad de 5 a 16: fuera, `MetodoNoEvaluableError`.
     """
-    _exigir_positivo("Sv_Pa", Sv_Pa, "resistencia al corte saturada, N/m2")
+    # --- aud3 --- Sv = 0 es la cota inferior fisica: con ella τc es la menor
+    # que la ecuacion da para ese indice de plasticidad, y la hoya, la mayor.
+    _exigir_no_negativo("Sv_Pa", Sv_Pa,
+                        "resistencia al corte saturada, N/m2")
     # El MISMO dominio que la puerta de carga (`servicio`): un indice de
     # plasticidad no es negativo, y 0 es un suelo sin plasticidad. Fuera del
     # rango 5-16 de la fuente es METODO NO EVALUABLE, que la Fase 6 convierte
@@ -4484,6 +4534,14 @@ def tension_tractiva_critica(*, Sv_Pa: float, IP: float) -> float:
                           + HEC14_TAU_C_GRADOS_POR_IP * IP)
     return (HEC14_TAU_C_COEFICIENTE * (Sv_Pa + HEC14_TAU_C_ALFA_U_SI)
             * math.tan(angulo))
+
+
+def _procedencia_del_lecho(material: MaterialLecho) -> str:
+    """De donde sale el suelo del lecho: del ensayo, o la cota superior."""
+    if material.cota_superior:
+        return (f"`{DATO_MATERIAL_LECHO}`, declarado por el lado que da la "
+                f"hoya MAYOR: {material.cota_superior}")
+    return f"dato del EMS (`{DATO_MATERIAL_LECHO}`)"
 
 
 def hoya_de_socavacion_hec14(*, Q_celda: float, seccion: Seccion, S: float,
@@ -4665,8 +4723,8 @@ def hoya_de_socavacion_hec14(*, Q_celda: float, seccion: Seccion, S: float,
                              "seccion LLENA", cifras=CIFRAS_FINA),
                     Magnitud("sigma", sigma, "-",
                              f"(D84/D16)^0.5 con D84 = {material.D84_m:g} m y "
-                             f"D16 = {material.D16_m:g} m, dato del EMS "
-                             f"(`{DATO_MATERIAL_LECHO}`)",
+                             f"D16 = {material.D16_m:g} m, "
+                             + _procedencia_del_lecho(material),
                              cifras=CIFRAS_MAGNITUD),
                     Magnitud("alfa, beta, theta",
                              f"{alfa:g}, {beta:g}, {theta:g}", "",
@@ -4702,8 +4760,8 @@ def hoya_de_socavacion_hec14(*, Q_celda: float, seccion: Seccion, S: float,
             citas_textuales=("HEC14.5.2#EC_5_4", "HEC14.5.2#RANGO_IP"),
             sustitucion=(
                 Magnitud("Sv", material.Sv_Pa, "N/m2",
-                         "resistencia al corte saturada del lecho, dato del "
-                         f"EMS (`{DATO_MATERIAL_LECHO}`)",
+                         "resistencia al corte saturada del lecho, "
+                         + _procedencia_del_lecho(material),
                          cifras=CIFRAS_FACTOR),
                 Magnitud("PI", material.IP, "-",
                          "indice de plasticidad del lecho, dato del EMS",
@@ -5127,6 +5185,127 @@ def _caida_de_la_fase(*, resultado: ResultadoHidraulico, seccion: Seccion,
     return caida
 
 
+def velocidad_del_cauce(*, Q: float, seccion, y: float) -> Magnitud:
+    """
+    --- aud3 --- La velocidad media del cauce receptor con el caudal `Q` y el
+    tirante `y` en su seccion trapecial (`SeccionReceptor`): Q / A(y).
+    """
+    _exigir_positivo("Q", Q, "caudal del cauce, m3/s")
+    _exigir_positivo("y", y, "tirante del cauce, m")
+    return Magnitud(
+        "V_cauce", Q / ((seccion.b_m + seccion.z_HV * y) * y), "m/s",
+        f"Q / A del cauce receptor: Q = {Q:.3f} m3/s, y = {y:.3f} m, "
+        f"b = {seccion.b_m:g} m y z = {seccion.z_HV:g}",
+        cifras=CIFRAS_MAGNITUD)
+
+
+def _la_salida_no_socava(resultado: ResultadoHidraulico,
+                         admisible: Optional[VelocidadAdmisible],
+                         V_cauce: Optional[Magnitud]
+                         ) -> Optional[Tuple[str, PasoDeMemoria]]:
+    """
+    --- aud3 --- Por que la salida no socava el cauce, con su paso; None si
+    no se puede decir. Dos razones, en este orden:
+
+      * la velocidad de salida NO SUPERA la admisible del terreno (Tabla Nº
+        11): es la que el Manual manda no pasar «a fin de evitar procesos de
+        socavación del cauce aguas abajo» (num. 4.1.1.3.6);
+      * la velocidad Y EL TIRANTE de salida se aproximan a los del cauce
+        (HEC-14 num. 1.1, paso 2: menos de un 10 % por encima): el conducto
+        entrega el agua como el cauce ya la lleva, y la fuente da el diseño
+        por aceptable sin pasar a la hoya, que es su paso 3.
+
+    Con la velocidad al critico (`_con_la_velocidad_al_critico`) la de salida
+    es una cota inferior, y no se concluye nada.
+    """
+    if _con_la_velocidad_al_critico(resultado):
+        return None
+    V = resultado.V_salida
+    y, TW = resultado.y_salida_m, resultado.TW_m
+    if admisible is not None and admisible.concluyente \
+            and not admisible.supera:
+        limite = Magnitud("V_adm", admisible.V_admisible, "m/s",
+                          "maxima admisible del terreno, Tabla Nº 11 (paso "
+                          "6.4)", cifras=CIFRAS_FACTOR)
+        citas = ("MC_HHD.4.1.1.3.6#V_SALIDA", "MC_HHD.4.1.1.3.6#T11")
+        formula = "V_salida <= V_adm"
+        texto = (f"la velocidad de salida ({V.valor:.2f} m/s) no supera la "
+                 f"maxima admisible del terreno ({admisible.V_admisible:.2f} "
+                 "m/s, Tabla Nº 11), la que el Manual fija para que la salida "
+                 "no socave el cauce (num. 4.1.1.3.6)")
+    elif V_cauce is not None and y is not None and TW is not None \
+            and abs(y - TW) <= TOL_UMBRAL_NORMATIVO \
+            and V.valor <= HEC14_VELOCIDAD_APROXIMADA_MAX * V_cauce.valor:
+        limite = V_cauce
+        citas = ("HEC14.1.1#PASO_2",)
+        formula = f"V_salida <= {HEC14_VELOCIDAD_APROXIMADA_MAX:g} * V_cauce"
+        texto = (f"el conducto entrega el agua como el cauce ya la lleva: con "
+                 f"el mismo tirante ({TW:.2f} m) y a {V.valor:.2f} m/s, "
+                 f"contra {V_cauce.valor:.2f} m/s del cauce; HEC-14 num. 1.1, "
+                 "paso 2, acepta la salida sin estimar la hoya")
+    else:
+        return None
+    return texto, paso(
+        "F6.SOCAVACION_DESPLANTE",
+        codigo="6.14n",
+        que="Socavacion local a la salida: no se espera",
+        formula=formula,
+        formula_cita_id=citas[0],
+        citas_textuales=citas,
+        sustitucion=(Magnitud("V_salida", V.valor, "m/s", V.procedencia,
+                              cifras=CIFRAS_MAGNITUD), limite),
+        resultado=Magnitud("hs", "no se espera", "",
+                           "el cabezal de salida queda con su desplante "
+                           "minimo y su dentellon"),
+        veredicto=Veredicto(tipo=TipoDeVeredicto.SIN_VEREDICTO,
+                            explicacion=texto))
+
+
+def _paso_hoya_contenida(hoya: HoyaDeSocavacion, longitud: float,
+                         material: MaterialLecho) -> PasoDeMemoria:
+    """
+    --- aud3 --- La hoya que la obra resuelve con el enrocado: la proteccion
+    llega hasta su final y el lecho donde se abriria queda cubierto.
+    """
+    return paso(
+        "F6.SOCAVACION_DESPLANTE",
+        codigo="6.14e",
+        que="Hoya de socavacion contenida por el enrocado de salida",
+        formula="L enrocado = max(L de la proteccion, Ls de la hoya)",
+        formula_cita_id="MC_HHD.4.1.1.3.7c#REVESTIMIENTOS",
+        citas_textuales=("MC_HHD.4.1.1.3.7c#REVESTIMIENTOS",
+                         "HDS5_3ED.5.8.2#HOYA_NATURAL",
+                         "HDS5_3ED.5.8.2#DISIPADOR"),
+        sustitucion=(
+            Magnitud("L proteccion", longitud, "m",
+                     "la que fijo la Fase 6", cifras=CIFRAS_MAGNITUD),
+            Magnitud("Ls", hoya.longitud, "m", "paso 6.13, "
+                     + _procedencia_del_lecho(material),
+                     cifras=CIFRAS_MAGNITUD)),
+        resultado=Magnitud("L enrocado", max(longitud, hoya.longitud), "m",
+                           "hasta el final de la hoya",
+                           cifras=CIFRAS_MAGNITUD),
+        veredicto=Veredicto(
+            tipo=TipoDeVeredicto.SIN_VEREDICTO,
+            explicacion="el lecho queda cubierto por enrocado con filtro en "
+                        "todo el largo de la hoya y, a lo ancho, en el del "
+                        "apron o la poza de HEC-14, o en el perimetro mojado "
+                        "del canal de salida: el cabezal no baja los "
+                        f"{hoya.profundidad:.2f} m de la hoya sin proteger y "
+                        "queda con su desplante minimo y su dentellon"),
+        elecciones=(EleccionDeProyecto(
+            que_se_adopto="medida contra la hoya de la salida",
+            valor=material.medida, entre=MEDIDAS_CONTRA_LA_HOYA,
+            de_donde=f"el dato externo del punto, `{DATO_MATERIAL_LECHO}."
+                     "medida`",
+            por_que="HDS-5 las da como alternativas: la hoya natural con una "
+                    "pantalla que baje hasta su fondo, o el disipador "
+                    "externo donde la hoya no es aceptable; y el Manual pide "
+                    "que el revestimiento llegue hasta donde la socavacion "
+                    "local no incida",
+            cita_id="HDS5_3ED.5.8.2#DISIPADOR"),))
+
+
 def socavacion_salida(*, resultado: ResultadoHidraulico, seccion: Seccion,
                       altura_caida_m: Optional[float] = None,
                       material: Optional[MaterialLecho] = None,
@@ -5136,7 +5315,9 @@ def socavacion_salida(*, resultado: ResultadoHidraulico, seccion: Seccion,
                       proteccion_requerida: Optional[bool] = None,
                       cota_fondo_receptor: Optional[float] = None,
                       cota_solera_salida: Optional[float] = None,
-                      pendiente_maxima_gobierna: bool = False
+                      pendiente_maxima_gobierna: bool = False,
+                      velocidad_admisible: Optional[VelocidadAdmisible] = None,
+                      V_cauce: Optional[Magnitud] = None
                       ) -> SocavacionSalida:
     """
     La profundidad de socavacion a la salida que la Fase 6 ENTREGA AL
@@ -5194,6 +5375,16 @@ def socavacion_salida(*, resultado: ResultadoHidraulico, seccion: Seccion,
     (control de salida con el TW bajo el critico) la hoya tambien lo es, y se
     avisa con el orden de magnitud. En suelo no cohesivo la Ec. (5.1) no
     lleva la velocidad.
+
+    LAS DOS SALIDAS QUE NO BAJAN EL CABEZAL (aud3, cierre de la socavacion).
+      * La velocidad de salida no socava (`_la_salida_no_socava`): no supera
+        la admisible del terreno (`velocidad_admisible`) o se aproxima a la
+        del cauce (`V_cauce`). Solo se mira donde la hoya no se puede
+        estimar o la obra la resuelve con el enrocado: un cabezal que ya
+        baja hasta una hoya calculada con su ensayo no se sube.
+      * La obra resuelve la hoya con el enrocado (`material.medida`): la
+        proteccion llega hasta el final de la hoya
+        (`proteccion_hasta_la_hoya`) y el cabezal queda con su minimo.
     """
     if declarada_m is not None:
         _exigir_no_negativo(DATO_SOCAVACION_DECLARADA, declarada_m,
@@ -5201,6 +5392,11 @@ def socavacion_salida(*, resultado: ResultadoHidraulico, seccion: Seccion,
     estimada = None
     motivo = ""
     avisos: List[str] = []
+    con_enrocado = (material is not None and material.tipo is not None
+                    and material.medida == MEDIDA_ENROCADO
+                    and longitud_proteccion_m is not None)
+    no_socava = (None if declarada_m is not None else _la_salida_no_socava(
+        resultado, velocidad_admisible, V_cauce))
     # --- cierre de condiciones (2026-12-08) --- una salida a menos de
     # medio milimetro bajo el fondo del receptor esta a ras del lecho: la
     # diferencia es la aritmetica de S*L sobre cotas declaradas al mm.
@@ -5213,7 +5409,9 @@ def socavacion_salida(*, resultado: ResultadoHidraulico, seccion: Seccion,
             "menos que la resolucion de las cotas declaradas (al milimetro): "
             "se toma a ras del lecho, con altura de caida nula")
         altura_caida_m = 0.0
-    if material is None or material.tipo is None:
+    if con_enrocado and no_socava is not None:
+        motivo = no_socava[0]
+    elif material is None or material.tipo is None:
         motivo = (f"falta el suelo del lecho (`{DATO_MATERIAL_LECHO}`, dato "
                   "del EMS: tipo, y D84 y D16 si no es cohesivo o indice de "
                   "plasticidad y resistencia al corte saturada si lo es)")
@@ -5237,10 +5435,20 @@ def socavacion_salida(*, resultado: ResultadoHidraulico, seccion: Seccion,
             motivo = str(error)
     pasos: List[PasoDeMemoria] = list(estimada.pasos) if estimada else []
 
+    contenida, sin_socavacion = False, ""
     if declarada_m is not None:
         profundidad, origen = declarada_m, ORIGEN_SOCAVACION_DECLARADA
+    elif estimada is not None and con_enrocado:
+        profundidad, origen = None, ORIGEN_SOCAVACION_CONTENIDA
+        contenida = True
+        pasos.append(_paso_hoya_contenida(estimada, longitud_proteccion_m,
+                                          material))
     elif estimada is not None:
         profundidad, origen = estimada.profundidad, ORIGEN_SOCAVACION_ESTIMADA
+    elif no_socava is not None:
+        profundidad, origen = None, ORIGEN_SOCAVACION_NO_SE_ESPERA
+        sin_socavacion, paso_no = no_socava
+        pasos.append(paso_no)
     else:
         profundidad, origen = None, ORIGEN_SOCAVACION_SIN_DATO
 
@@ -5264,7 +5472,7 @@ def socavacion_salida(*, resultado: ResultadoHidraulico, seccion: Seccion,
             "HEC-14 no aplican (num. 5.1.2); la hoya CRECE con t y se estimo "
             f"con {HEC14_SOCAVACION_T_MINIMO_MIN:g} min como cota superior")
     if estimada is None:
-        if declarada_m is None:
+        if declarada_m is None and not sin_socavacion:
             avisos.append("Socavacion a la salida: NO se estimo -- " + motivo
                           + ". El desplante del cabezal de salida queda sin "
                           "profundidad de socavacion; tambien se puede "
@@ -5300,7 +5508,7 @@ def socavacion_salida(*, resultado: ResultadoHidraulico, seccion: Seccion,
                 "descarga libre la velocidad de borde es de 1.35 a 1.43 "
                 "veces la critica, y con ella la profundidad seria de 1.11 a "
                 "1.14 veces la impresa")
-        if longitud_proteccion_m is not None and \
+        if longitud_proteccion_m is not None and not contenida and \
                 longitud_proteccion_m < estimada.longitud - TOL_UMBRAL_NORMATIVO:
             avisos.append(
                 f"Socavacion a la salida: la hoya estimada por HEC-14 Cap. 5 "
@@ -5386,7 +5594,7 @@ def socavacion_salida(*, resultado: ResultadoHidraulico, seccion: Seccion,
         motivo_no_estimada="" if estimada is not None else motivo,
         pasos=tuple(pasos), avisos=tuple(avisos), referencia=referencia,
         cota_referencia=cota_ref, cota_fondo_de_la_hoya=cota_hoya,
-        caida=caida)
+        caida=caida, sin_socavacion=sin_socavacion, contenida=contenida)
 
 
 # --- VE-5 (ficha T8-11) --- Los datos de la Fase 6 que entran sin techo

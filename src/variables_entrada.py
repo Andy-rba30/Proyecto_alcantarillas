@@ -1677,7 +1677,10 @@ _EXTERNOS: Dict[str, _Externo] = {
                  "`Sv_Pa`) para estimar la hoya de socavacion por HEC-14 "
                  "Cap. 5, `pasa_200_pct` (pasante del tamiz N. 200) para "
                  "el geotextil de filtro de EG-2013, y `D85_m` y `D15_m` "
-                 "(juntos) para el filtro granular de HEC-11. Sin el, la "
+                 "(juntos) para el filtro granular de HEC-11. Con `tipo`, "
+                 "ademas, `cota_superior` (el ensayo que falta: lo declarado "
+                 "es el lado que da la hoya mayor) y `medida` contra la "
+                 "hoya ('cabezal', por defecto, o 'enrocado'). Sin el, la "
                  "socavacion no se estima y el filtro no se dimensiona; la "
                  "corrida lo avisa",
         unidad="objeto (-, m, m, -, N/m2, %, m, m)",
@@ -1689,7 +1692,8 @@ _EXTERNOS: Dict[str, _Externo] = {
                         "defecto",
             dominio="tres formas: solo `pasa_200_pct` (0 a 100); "
                     "`tipo`='no_cohesivo' con D84_m >= D16_m > 0; "
-                    "`tipo`='cohesivo' con IP >= 0 y Sv_Pa > 0; las tres "
+                    "`tipo`='cohesivo' con IP >= 0 y Sv_Pa > 0 (0 solo con "
+                    "`cota_superior`); las tres "
                     "admiten D85_m >= D15_m > 0, juntos, y en orden con "
                     "D84_m y D16_m si vienen",
         ),
