@@ -438,6 +438,10 @@ def test_v7l_con_el_manto_drenante_a_mano():
     i_c = (17.6 - ML.GAMMA_AGUA_KN_M3) / ML.GAMMA_AGUA_KN_M3
     dh = 1e-4 * i_c * 1.0 * 2.0 / (1e-2 * 0.4)
     assert _mag(v, "dh") == pytest.approx(dh, rel=REL)
+    drenaje = ML.validar_suelo_lateral(DRENADO)["drenaje"]
+    assert ML.carga_en_el_dren_m(drenaje) == pytest.approx(dh, rel=REL)
+    # un esfuerzo efectivo menor que la carga del dren: licuado entero
+    assert ML.ru_con_drenaje(drenaje, 0.5 * ML.GAMMA_AGUA_KN_M3 * dh) == 1.0
     assert _mag(v, "ru") == pytest.approx(
         ML.GAMMA_AGUA_KN_M3 * dh / _mag(v, "sigma'_v0"), rel=REL)
     assert v.cumple and ML.CITA_DRENAJE in v.paso.citas_textuales
