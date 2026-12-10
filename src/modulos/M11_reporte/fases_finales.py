@@ -120,7 +120,16 @@ def _fase_6_ampliada(informe: Any) -> str:
             f"{_esc('; '.join(e.elementos))}.</p>")
     soc = getattr(informe, "socavacion", None)
     if soc is not None:
-        if soc.profundidad_para_desplante is None:
+        if getattr(soc, "sin_socavacion", ""):
+            texto = ("<b>no se espera</b>: " + _esc(soc.sin_socavacion))
+        elif getattr(soc, "contenida", False):
+            h = soc.estimada
+            texto = ("la hoya queda <b>contenida por el enrocado</b>, que "
+                     f"llega hasta su final ({_num(h.longitud)} m), y el "
+                     "cabezal queda con su desplante minimo. Sin proteger, "
+                     f"{_esc(h.metodo)}: profundidad {_num(h.profundidad)} m, "
+                     f"ancho {_num(h.ancho)} m")
+        elif soc.profundidad_para_desplante is None:
             texto = ("<b>sin dato</b>: " + _esc(soc.motivo_no_estimada))
         else:
             texto = (f"<b>{_num(soc.profundidad_para_desplante)} m</b> "

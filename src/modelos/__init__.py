@@ -111,6 +111,8 @@ from src.modelos.hidraulica import (
     TIPO_LECHO_COHESIVO, TIPOS_DE_LECHO, MaterialLecho, HoyaDeSocavacion,
     ORIGEN_SOCAVACION_DECLARADA, ORIGEN_SOCAVACION_ESTIMADA,
     ORIGEN_SOCAVACION_SIN_DATO, SocavacionSalida, CamaApoyoRelleno,
+    MEDIDA_CABEZAL, MEDIDA_ENROCADO, MEDIDAS_CONTRA_LA_HOYA,
+    ORIGEN_SOCAVACION_CONTENIDA, ORIGEN_SOCAVACION_NO_SE_ESPERA,
     FactoresFlotacion,
 )
 from src.modelos.rasante_espaciamiento import (

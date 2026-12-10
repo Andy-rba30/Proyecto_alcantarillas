@@ -501,7 +501,9 @@ def test_hec14_la_cita_T8_y_wsdot_las_tiene_desde_t4():
     assert de_canales == {
         "HEC14.2.1.1#APROXIMACION", "HEC14.2.1.2#DEPRIMIDA",
         "HEC14.7.3#VELOCIDAD", "HEC14.7.3#LIMITES", "HEC14.7.3#BLOQUES",
-        "HEC14.7.3#FILAS"}
+        "HEC14.7.3#FILAS",
+        # y el cierre de la socavacion, el paso 2 del procedimiento
+        "HEC14.1.1#PASO_2"}
     # La correccion del enrocado (2026-12-08) suma TRES de la Sec. 10.1 (el
     # receptor alto, la salida de la poza ajustada al canal y la proteccion
     # mas alla de la poza del ejemplo SI), firmadas por su propia sesion. Se

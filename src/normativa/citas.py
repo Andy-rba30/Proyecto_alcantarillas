@@ -22051,6 +22051,74 @@ AASHTO_5_12_7_3_SOMERO = _cita(
           "declarado de M8b, como en el portico)."),
 )
 
+# ---- --- aud3 (cierre de la socavacion) --- Cuando la hoya de la salida no se
+# estima, y las dos medidas contra ella: HEC-14 num. 1.1 y HDS-5 num. 5.8.2.
+HEC14_1_1_PASO_2 = _cita(
+    id="HEC14.1.1#PASO_2",
+    fuente_id="HEC14",
+    numeral="1.1, Step 2",
+    titulo_numeral="1.1 ENERGY DISSIPATOR DESIGN PROCEDURE",
+    pagina_impresa="1-4",
+    pagina_pdf=17,
+    pagina_pdf_titulo=14,
+    texto_literal=Verbatim(
+        texto=("If the exit velocity and flow depth approximates the natural "
+               "flow condition in the downstream channel, the culvert design "
+               "is acceptable."),
+        pagina_pdf=17),
+    caracter=Caracter.RECOMENDACION,
+    sesion=CANALES,
+    nota=("Es el paso 2 de los cinco del procedimiento; la hoya de "
+          "socavacion es el 3, y solo se llega a el si la velocidad es "
+          "mayor. Cuanto es «approximately equal» lo dice el mismo parrafo, "
+          "como guia que hay que revisar en cada sitio: «the ranges of less "
+          "than 10 percent, between 10 and 30 percent, and greater than 30 "
+          "percent». El programa usa el 10 %."),
+)
+
+HDS5_5_8_2_HOYA_NATURAL = _cita(
+    id="HDS5_3ED.5.8.2#HOYA_NATURAL",
+    fuente_id="HDS5_3ED",
+    numeral="5.8.2",
+    titulo_numeral="5.8.2  Selection Guidelines",
+    pagina_impresa="5.25",
+    pagina_pdf=161,
+    texto_literal=Verbatim(
+        texto=("Natural scour holes are used where undermining of the culvert "
+               "outlet will not occur or it is practical to be checked by a "
+               "cutoff wall"),
+        pagina_pdf=161),
+    caracter=Caracter.RECOMENDACION,
+    sesion=CANALES,
+    nota=("Dejar que la hoya se abra es UNA de las medidas, y pide que el "
+          "conducto no se descalce: la pantalla que baja hasta su fondo es "
+          "la forma de impedirlo. Es lo que el proyecto hace donde la hoya "
+          "se calcula con el suelo ensayado."),
+)
+
+HDS5_5_8_2_DISIPADOR = _cita(
+    id="HDS5_3ED.5.8.2#DISIPADOR",
+    fuente_id="HDS5_3ED",
+    numeral="5.8.2",
+    titulo_numeral="5.8.2  Selection Guidelines",
+    pagina_impresa="5.25",
+    pagina_pdf=161,
+    texto_literal=Verbatim(
+        texto=("External Dissipators (HEC-14, Chapters 9, 10, and 11).  "
+               "External dissipators are used where:"),
+        pagina_pdf=161),
+    caracter=Caracter.RECOMENDACION,
+    derivado_de="HDS5_3ED.5.8.2#HOYA_NATURAL",
+    sesion=CANALES,
+    nota=("Sigue una lista que empieza por «Estimated outlet scour hole is "
+          "not acceptable»: el enrocado del Cap. 10 de HEC-14 es la "
+          "alternativa a la hoya y no un añadido a ella. En contra: el num. "
+          "5.3.2 del mismo HDS-5 dice que el apron esta pensado para "
+          "tormentas menores y que para crecidas grandes la proteccion se "
+          "diseña con HEC-14; la del proyecto se dimensiona asi, con el "
+          "caudal de diseño."),
+)
+
 # ---- --- aud3 (cierre) --- HEC-14 num. 7.3, la rapida con bloques (USBR Tipo
 # IX), y el umbral de su embocadura (USBR, Small Canal Structures, 6-3).
 HEC14_7_3_VELOCIDAD = _cita(

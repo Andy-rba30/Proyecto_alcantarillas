@@ -104,6 +104,7 @@ from src.modelos import (Bloqueo, CaudalDeDiseno, Clasificacion,
                          PasoDiseno,
                          ProteccionSalida, PuntoCritico, ResultadoPunto,
                          MaterialLecho, ProteccionEntrada, SocavacionSalida,
+                         MEDIDAS_CONTRA_LA_HOYA,
                          TIPO_LECHO_COHESIVO, TIPO_LECHO_NO_COHESIVO,
                          TIPOS_DE_LECHO,
                          AVISO_SIN_ACCESO_DE_MANTENIMIENTO,
@@ -191,7 +192,8 @@ from src.modulos.M6_proteccion import (DATO_TW_MINIMO,
                                        exigir_proteccion_dentro_de_la_tabla,
                                        proteccion_entrada,
                                        proteccion_hasta_la_hoya,
-                                       proteccion_salida, socavacion_salida)
+                                       proteccion_salida, socavacion_salida,
+                                       velocidad_del_cauce)
 from src.modulos import M3_hidraulica as M3
 from src.modulos import M4_control as M4                # --- T-7b --- (V8)
 from src.tolerancias import TOL_UMBRAL_NORMATIVO        # --- T-7b ---
@@ -810,7 +812,10 @@ CAMPOS_SECCION_RECEPTOR: Tuple[str, ...] = ("b_m", "z_HV", "S", "n",
 #       `IP` y `Sv_Pa`) para la hoya de socavacion de HEC-14 Cap. 5, y
 #       `pasa_200_pct` para el geotextil de filtro (EG-2013, Tabla 511-06).
 #       Desde N3, `D85_m` y `D15_m` (juntos) para el filtro granular de
-#       HEC-11 Sec. 4.4.1.
+#       HEC-11 Sec. 4.4.1. --- aud3 --- `cota_superior` (texto: el ensayo que
+#       falta) si el suelo se declara por el lado que da la hoya mayor, y
+#       entonces `Sv_Pa` puede ser 0; y `medida` contra la hoya: "cabezal"
+#       (por defecto: baja hasta su fondo) o "enrocado" (llega hasta su final).
 #   duracion_caudal_pico_min  duracion del caudal pico, en minutos (estudio
 #       hidrologico): el tiempo t de la hoya de socavacion.
 #   profundidad_socavacion_estimada_m   la socavacion a la salida que da un
@@ -837,7 +842,10 @@ CLAVES_DE_CATALOGO: Dict[str, Tuple[str, ...]] = {
 }
 CAMPOS_MATERIAL_LECHO: Tuple[str, ...] = ("tipo", "D84_m", "D16_m", "IP",
                                           "Sv_Pa", "pasa_200_pct",
-                                          "D85_m", "D15_m")
+                                          "D85_m", "D15_m",
+                                          "cota_superior", "medida")
+# --- aud3 --- Los dos que dicen COMO se usa la hoya, y no como es el suelo.
+CAMPOS_DE_LA_HOYA: Tuple[str, ...] = ("cota_superior", "medida")
 # --- N3 --- Los campos del FILTRO (no de la hoya): entran con o sin `tipo`.
 # El pasante elige la columna del geotextil (EG-2013); D85 y D15, que van
 # juntos, la ventana del filtro granular (HEC-11 Ec. 14).
@@ -1860,6 +1868,10 @@ def _material_lecho_externo(bruto: Any, origen: str) -> DatoDeclarado:
     un dato que el proyectista cree estar usando. El dominio es el fisico; el
     rango de VALIDEZ de las ecuaciones (indice de plasticidad de 5 a 16) no
     se juzga aqui: es del metodo, y M6 lo declara no evaluable.
+
+    --- aud3 --- Con `tipo` caben ademas `cota_superior` (el motivo por el
+    que el suelo se declara por el lado de la hoya mayor; solo con el vale
+    `Sv_Pa` = 0) y `medida` contra la hoya (`MEDIDAS_CONTRA_LA_HOYA`).
     """
     clave = CLAVE_MATERIAL_LECHO
     if not isinstance(bruto, dict) or not bruto:
@@ -1883,6 +1895,22 @@ def _material_lecho_externo(bruto: Any, origen: str) -> DatoDeclarado:
                            + f"'; origen: {origen}")
             valores[campo] = crudo
             continue
+        if campo == "cota_superior":
+            if not isinstance(crudo, str) or not crudo.strip():
+                raise DatoInvalidoError(
+                    f"{clave}.{campo}", valor=crudo,
+                    motivo="es el texto que dice que ensayo falta y por que "
+                           f"lo declarado da la hoya mayor; origen: {origen}")
+            valores[campo] = crudo.strip()
+            continue
+        if campo == "medida":
+            if crudo not in MEDIDAS_CONTRA_LA_HOYA:
+                raise DatoInvalidoError(
+                    f"{clave}.{campo}", valor=crudo,
+                    motivo="es '" + "' o '".join(MEDIDAS_CONTRA_LA_HOYA)
+                           + f"'; origen: {origen}")
+            valores[campo] = crudo
+            continue
         if isinstance(crudo, bool) or not isinstance(crudo, (int, float)) \
                 or not math.isfinite(crudo):
             raise DatoInvalidoError(
@@ -1890,8 +1918,15 @@ def _material_lecho_externo(bruto: Any, origen: str) -> DatoDeclarado:
                 motivo=f"no es un numero finito (SI); origen: {origen}")
         valores[campo] = float(crudo)
     tipo = valores.get("tipo")
+    sueltos = [c for c in CAMPOS_DE_LA_HOYA if c in valores]
+    if tipo is None and sueltos:
+        raise DatoInvalidoError(
+            clave, valor=sorted(bruto),
+            motivo=f"los campos {sueltos} son de la hoya de socavacion y sin "
+                   f"`tipo` no hay hoya; origen: {origen}")
     de_ecuacion = [c for c in valores
-                   if c not in ("tipo",) + CAMPOS_DEL_LECHO_PARA_EL_FILTRO]
+                   if c not in ("tipo",) + CAMPOS_DEL_LECHO_PARA_EL_FILTRO
+                   + CAMPOS_DE_LA_HOYA]
     if tipo is None and de_ecuacion:
         raise DatoInvalidoError(
             clave, valor=sorted(bruto),
@@ -1913,10 +1948,16 @@ def _material_lecho_externo(bruto: Any, origen: str) -> DatoDeclarado:
                           if ajenos else "")
                        + f"; origen: {origen}")
     for campo in ("D84_m", "D16_m", "Sv_Pa", "D85_m", "D15_m"):
-        if campo in valores and not valores[campo] > 0:
+        # --- aud3 --- Sv = 0 es la cota inferior, y solo como tal.
+        es_cota = (campo == "Sv_Pa" and valores.get(campo) == 0
+                   and "cota_superior" in valores)
+        if campo in valores and not valores[campo] > 0 and not es_cota:
             raise DatoInvalidoError(
                 f"{clave}.{campo}", valor=valores[campo],
-                motivo=f"tiene que ser positivo; origen: {origen}")
+                motivo="tiene que ser positivo"
+                       + (" (0 solo con `cota_superior`, que dice que falta "
+                          "el ensayo)" if campo == "Sv_Pa" else "")
+                       + f"; origen: {origen}")
     if "IP" in valores and not valores["IP"] >= 0:
         raise DatoInvalidoError(
             f"{clave}.IP", valor=valores["IP"],
@@ -3443,8 +3484,7 @@ class InformePunto:
             condiciones.append(CondicionDelCierre(
                 CONDICION_RU_ADOPTADO, id_punto, *ru))
         condiciones.extend(self._condiciones_de_la_velocidad())
-        if self.socavacion is not None \
-                and self.socavacion.profundidad_para_desplante is None:
+        if self.socavacion is not None and not self.socavacion.resuelta:
             # --- cierre de condiciones (2026-12-08) --- con el motivo REAL
             # (`motivo_no_estimada`): no siempre falta el suelo del lecho.
             motivo = self.socavacion.motivo_no_estimada
@@ -6469,6 +6509,15 @@ def _fase_6_socavacion(informe: InformePunto,
     caida = (None if geometria is None else
              geometria.cota_salida - informe.punto_de_calculo.cota_fondo_receptor)
     proteccion = informe.proteccion
+    # --- aud3 --- en un paso de canal el receptor es el mismo canal: su
+    # velocidad, con la seccion medida, contra la de salida (HEC-14 1.1).
+    V_cauce = None
+    if informe.punto.familia is Familia.C and resultado.TW_m:
+        medida = dato(CLAVE_SECCION_RECEPTOR_MEDIDA)
+        if medida is not None:
+            V_cauce = velocidad_del_cauce(
+                Q=resultado.Q, seccion=SeccionReceptor(**medida),
+                y=resultado.TW_m)
     informe.socavacion = _etapa(
         informe.bloqueos, FASE_PROTECCION, ETAPA_SOCAVACION_SALIDA,
         lambda: socavacion_salida(
@@ -6488,7 +6537,10 @@ def _fase_6_socavacion(informe: InformePunto,
             # la caida recta de HEC-14 Cap. 11.
             pendiente_maxima_gobierna=(
                 informe.pendiente is not None
-                and informe.pendiente.origen is OrigenPendiente.MAXIMA)))
+                and informe.pendiente.origen is OrigenPendiente.MAXIMA),
+            velocidad_admisible=(None if proteccion is None
+                                 else proteccion.velocidad_admisible),
+            V_cauce=V_cauce))
     # --- aud3 M-1 --- la proteccion no mas corta que la hoya donde ninguna
     # pieza de HEC-14 dio su longitud.
     if informe.proteccion is not None:
