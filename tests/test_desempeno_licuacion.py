@@ -60,7 +60,13 @@ from tests.test_t8_correcciones import corrida_base, resultado_a01  # noqa: F401
 
 REL = 1e-9
 ESTUDIO = "estudio de desempeño de PRUEBA, secciones 4 y 7"
-ACEPTACION = {"quien": "el autor de PRUEBA", "fecha": "2026-12-08"}
+# --- auditoria Fable 09/12 (B-1) --- la aceptacion es una lista, y la que
+# cuenta es la de quien no es el autor del diseño.
+DEL_AUTOR = {"quien": "el autor de PRUEBA", "rol": "autor",
+             "documento": "decision de PRUEBA", "fecha": "2026-12-08"}
+DEL_ASESOR = {"quien": "el asesor de PRUEBA", "rol": "asesor",
+              "documento": "carta de PRUEBA", "fecha": "2026-12-09"}
+ACEPTACION = [DEL_AUTOR, DEL_ASESOR]
 EMS_DESEMPENO = {
     "resultado": "licua", "Mw": 8.0, "periodo_retorno_anios": 1000,
     "mitigacion": "juntas positivas y pasadores de PRUEBA",
@@ -78,7 +84,7 @@ EMS_DESEMPENO = {
 def test_el_enfoque_por_desempeno_se_valida_con_sus_campos():
     d = ML.validar_licuefaccion_declarada(EMS_DESEMPENO)
     assert ML.es_desempeno(d) and ML.desempeno_aceptado(d)
-    assert d[ML.CAMPO_ACEPTADO_POR] == ACEPTACION
+    assert list(d[ML.CAMPO_ACEPTADO_POR]) == ACEPTACION
     sin_aceptar = {k: v for k, v in EMS_DESEMPENO.items()
                    if k != ML.CAMPO_ACEPTADO_POR}
     d = ML.validar_licuefaccion_declarada(sin_aceptar)
@@ -89,8 +95,14 @@ def test_el_enfoque_por_desempeno_se_valida_con_sus_campos():
     {"enfoque": "otro"},
     {"resultado": "no_licua"},                       # desempeño sin licua
     {"nivel_desempeno": ""},
-    {"aceptado_por": {"quien": "x"}},                # falta la fecha
+    {"aceptado_por": {"quien": "x"}},                # no es una lista
     {"aceptado_por": "el autor"},
+    {"aceptado_por": []},
+    {"aceptado_por": [{k: v for k, v in DEL_ASESOR.items()
+                       if k != "documento"}]},
+    {"aceptado_por": [{**DEL_ASESOR, "documento": "  "}]},
+    {"aceptado_por": [{**DEL_ASESOR, "rol": "jurado"}]},
+    {"aceptado_por": [{**DEL_ASESOR, "fecha": "09/12/2026"}]},
 ])
 def test_el_desempeno_mal_declarado_es_dato_invalido(cambio):
     with pytest.raises(DatoInvalidoError):
@@ -125,7 +137,31 @@ def test_con_aceptacion_es_riesgo_aceptado_y_no_condicion():
     d = ML.validar_licuefaccion_declarada(EMS_DESEMPENO)
     assert ML.condicion_de_licuefaccion(v, d) is None
     riesgo = ML.riesgo_aceptado_de_licuefaccion(v, d)
-    assert ESTUDIO in riesgo and "el autor de PRUEBA" in riesgo
+    assert ESTUDIO in riesgo and "el asesor de PRUEBA" in riesgo
+    assert "carta de PRUEBA" in riesgo
+
+
+@pytest.mark.parametrize("rol, acepta", [("autor", False), ("asesor", True),
+                                         ("entidad", True)])
+def test_solo_cuenta_la_aceptacion_de_quien_no_es_el_autor(rol, acepta):
+    """
+    --- auditoria Fable 09/12 (B-1) --- Con solo la aceptacion del autor el
+    riesgo NO esta aceptado: es una condicion del cierre que nombra lo que
+    falta.
+    """
+    v = _indicador_licua()
+    d = ML.validar_licuefaccion_declarada(
+        {**EMS_DESEMPENO, "aceptado_por": [{**DEL_ASESOR, "rol": rol}]})
+    assert ML.desempeno_aceptado(d) is acepta
+    assert (ML.riesgo_aceptado_de_licuefaccion(v, d) is not None) is acepta
+    assert (ML.condicion_de_licuefaccion(v, d) is None) is acepta
+    texto, no_licuada = ML.marca_de_las_filas_sismicas(v, d)
+    assert no_licuada and texto.startswith(ML.MARCA_CONFIGURACION_NO_LICUADA)
+    assert ML.texto_de_las_aceptaciones(d) == (
+        f"el asesor de PRUEBA ({rol}; carta de PRUEBA, 2026-12-09)")
+    if not acepta:
+        assert "asesor o entidad" in ML.dato_de_la_condicion(d)
+        assert "falta la aceptacion" in ML.condicion_de_licuefaccion(v, d)
 
 
 def test_sin_aceptacion_es_condicion_con_el_dato_de_la_aceptacion():
@@ -147,14 +183,14 @@ def test_la_mitigacion_sigue_siendo_condicion():
 class _CierreDesempeno(idx.CorridaDeReferencia):
     """El expediente de dos obras con la licuacion tratada por desempeño."""
 
-    def __init__(self, carpeta_externos: Path):
+    def __init__(self, carpeta_externos: Path, ems: dict = EMS_DESEMPENO):
         super().__init__("cierre_desempeno", "expediente",
                          "DATOS DE PRUEBA: el expediente de dos obras con "
                          "el desempeño declarado")
         self._externos = carpeta_externos / "externos.json"
         base = json.loads(CARPETA_CIERRE.joinpath("externos.json")
                           .read_text(encoding="utf-8"))
-        base["globales"]["licuefaccion_ems"] = EMS_DESEMPENO
+        base["globales"]["licuefaccion_ems"] = ems
         self._externos.write_text(json.dumps(base, ensure_ascii=False),
                                   encoding="utf-8")
 
@@ -173,6 +209,72 @@ def con_desempeno(tmp_path_factory):
         _CierreDesempeno(tmp_path_factory.mktemp("desempeno")))
 
 
+@pytest.fixture(scope="module")
+def solo_el_autor(tmp_path_factory):
+    return idx.correr_referencia(_CierreDesempeno(
+        tmp_path_factory.mktemp("solo_el_autor"),
+        {**EMS_DESEMPENO, "aceptado_por": [DEL_AUTOR]}))
+
+
+def test_solo_con_el_autor_es_una_condicion_del_proyecto(solo_el_autor):
+    """
+    --- auditoria Fable 09/12 (B-1) --- El dato es de `globales` y las dos
+    obras licuan: UNA condicion, no dos, con las obras que alcanza; y ningun
+    riesgo aceptado en el titular.
+    """
+    informe = solo_el_autor
+    c, = [c for c in informe.condiciones_del_cierre()
+          if c.clase == servicio.CONDICION_LICUEFACCION_SIN_ACEPTACION]
+    assert c.punto is None and "2 obras: 0+200, 1+100" in c.que
+    assert informe.riesgos_aceptados() == ()
+    assert "riesgos aceptados" not in informe.titular_del_cierre()
+    assert "1 licuefaccion por desempeño sin el riesgo residual aceptado" \
+        in informe.titular_del_cierre()
+    for p in informe.puntos:
+        assert "CONDICIONADO" in p.licuefaccion.paso.veredicto.explicacion
+
+
+def test_declarada_por_obra_es_una_condicion_por_obra(solo_el_autor):
+    """El mismo dato declarado en el punto deja su condicion en el punto."""
+    from dataclasses import replace
+    p = solo_el_autor.puntos[0]
+    del_punto = replace(p, licuefaccion_del_proyecto=False)
+    clase = servicio.CONDICION_LICUEFACCION_SIN_ACEPTACION
+    assert [c for c in del_punto.condiciones_del_cierre() if c.clase == clase]
+    assert not [c for c in p.condiciones_del_cierre() if c.clase == clase]
+
+
+def test_la_marca_llega_a_los_aleros_al_json_y_a_la_cli(con_desempeno):
+    """--- auditoria Fable 09/12 (M-7) ---"""
+    con_aleros = 0
+    for p in con_desempeno.puntos:
+        bloque = "\n".join(cli._lineas_verificaciones(p))
+        sismicas = 0
+        for fase, v in p.verificaciones():
+            codigo = v.codigo or ""
+            if codigo[:2] not in ("E1", "E2", "E3"):
+                continue
+            fila = cli._verificacion_json(fase, v)
+            sismica = ".sis." in codigo
+            con_aleros += sismica and codigo.endswith(".alero")
+            sismicas += sismica
+            assert (fila.get("configuracion")
+                    == ML.MARCA_CONFIGURACION_NO_LICUADA) is sismica, codigo
+            assert ("suelo_de_fundacion" in fila) is (codigo[:2] != "E2") \
+                or codigo[:2] == "E2"
+        assert sismicas == bloque.count(
+            f"{ML.MARCA_CONFIGURACION_NO_LICUADA} (AASHTO")
+        assert "Suelo de fundacion de E1, E3" in bloque \
+            or "Suelo de fundacion de" in bloque
+    assert con_aleros > 0
+
+
+def test_la_fila_0B1_publica_su_veredicto_junto_a_cumple(con_desempeno):
+    for p in con_desempeno.puntos:
+        js = cli._licuefaccion_json(p.licuefaccion)
+        assert js["cumple"] is True and js["veredicto"] == "indicador"
+
+
 def test_el_titular_nombra_los_riesgos_aceptados_en_su_clase(con_desempeno):
     informe = con_desempeno
     assert informe.cerrado is True
@@ -185,7 +287,7 @@ def test_el_titular_nombra_los_riesgos_aceptados_en_su_clase(con_desempeno):
     titular = informe.titular_del_cierre()
     assert "2 riesgos aceptados por desempeño, evaluados fuera de la app" \
         in titular
-    assert ESTUDIO in titular and "el autor de PRUEBA" in titular
+    assert ESTUDIO in titular and "el asesor de PRUEBA" in titular
 
 
 def test_la_fila_0B1_no_dice_cumple(con_desempeno):
@@ -194,6 +296,11 @@ def test_la_fila_0B1_no_dice_cumple(con_desempeno):
         assert v.estado is EstadoDeVerificacion.INDICADOR
         assert "RIESGO ACEPTADO" in v.paso.veredicto.explicacion
         assert ML.CITA_DOS_CONFIGURACIONES in v.paso.citas_textuales
+        # --- auditoria Fable 09/12 (M-6) --- lo que la E.050 dice.
+        assert {ML.CITA_E050_CIMENTAR, ML.CITA_E050_MUROS} <= set(
+            v.paso.citas_textuales)
+        assert "38.6.1" in v.paso.nota_del_proyecto
+        assert "EMS declara" not in v.paso.veredicto.explicacion
 
 
 def test_las_filas_sismicas_son_la_configuracion_no_licuada(con_desempeno):
@@ -210,7 +317,7 @@ def test_las_filas_sismicas_son_la_configuracion_no_licuada(con_desempeno):
     # el rotulo es el de ML, con el estudio y quien acepta el riesgo
     rotulo = ML.texto_configuracion_no_licuada(
         ML.validar_licuefaccion_declarada(EMS_DESEMPENO))
-    assert ESTUDIO in rotulo and ACEPTACION["quien"] in rotulo
+    assert ESTUDIO in rotulo and DEL_ASESOR["quien"] in rotulo
     assert any(rotulo in v.paso.veredicto.explicacion
                for p in con_cabezal for e in p.cabezal.estabilidad
                if e.condicion.value == "sismico" for v in e.verificaciones)
@@ -268,8 +375,45 @@ def _mag(v, nombre):
     return next(m for m in v.paso.sustitucion if m.simbolo == nombre).valor
 
 
-def test_v7l_no_se_emite_con_la_base_sobre_el_freatico():
-    assert _v7l(0.50) is None                 # freatico en 41.60 < 42.00
+def test_v7l_no_aplica_con_la_base_sobre_el_freatico():
+    """--- auditoria Fable 09/12 (m-6) --- la fila sale, con los metros."""
+    v = _v7l(0.50)                            # freatico en 41.60 < 42.00
+    assert v.estado is EstadoDeVerificacion.NO_APLICA
+    assert "0.40 m sobre el nivel freatico medido" in v.motivo_no_aplica
+    assert "estacional" in v.motivo_no_aplica
+
+
+def test_v7l_dice_que_no_se_combina_con_la_crecida():
+    """--- auditoria Fable 09/12 (B-1) ---"""
+    v = _v7l(0.05, SUELO_DENSO)
+    assert {ML.CITA_EVENTOS_SEPARADOS, ML.CITA_FREATICO_SISMICO} <= set(
+        v.paso.citas_textuales)
+    assert "NO SE COMBINA CON LA CRECIDA" in v.paso.nota_del_proyecto
+
+
+def test_el_ru_adoptado_se_dice_y_es_condicion():
+    """
+    --- auditoria Fable 09/12 (m-5) --- Con ru = 0 adoptado la fila cumple y
+    el ru limite, a mano, es (estabilizante/gamma_WA - U)/(sigma'_v0·Bc).
+    """
+    v = _v7l(0.05, SUELO_DENSO)
+    lateral = ML.validar_suelo_lateral(SUELO_DENSO)
+    assert lateral[ML.CAMPO_ORIGEN_RU] == ML.ORIGEN_RU_ADOPTADO
+    limite = ((v.valor_obtenido / _mag(v, "gamma_WA") - _mag(v, "U"))
+              / (_mag(v, "sigma'_v0") * _mag(v, "Bc")))
+    assert 0 < limite < 1
+    assert _mag(v, "ru_limite") == pytest.approx(limite, rel=REL)
+    que, dato = ML.condicion_del_ru_adoptado(v, lateral)
+    assert f"ru > {limite:.2f}" in que and f"ru <= {limite:.2f}" in dato
+    assert "ru = 0.00, cumple" in v.paso.nota_del_proyecto
+    assert "ru = 1.00, NO cumple" in v.paso.nota_del_proyecto
+    # de un ensayo no es condicion, ni lo es el suelo natural licuado entero
+    ensayado = ML.validar_suelo_lateral({**SUELO_DENSO,
+                                         "origen_ru": "ensayo"})
+    assert ML.condicion_del_ru_adoptado(v, ensayado) is None
+    assert ML.condicion_del_ru_adoptado(v, None) is None
+    with pytest.raises(DatoInvalidoError):
+        ML.validar_suelo_lateral({**SUELO_DENSO, "origen_ru": "x"})
 
 
 def test_v7l_sin_nf_es_dato_faltante():
@@ -320,7 +464,8 @@ def test_el_fundamento_y_las_citas_de_v7l():
     reg = construir()
     f = reg.fundamento("F0.FLOTACION_LICUADA")
     for cita in (ML.CITA_FLOTACION, ML.CITA_PRESION_DE_POROS,
-                 ML.CITA_E050_PRESION_DE_POROS):
+                 ML.CITA_E050_PRESION_DE_POROS, ML.CITA_EVENTOS_SEPARADOS,
+                 ML.CITA_FREATICO_SISMICO):
         assert cita in f.citas
 
 
@@ -328,6 +473,11 @@ def test_el_fundamento_y_las_citas_de_v7l():
     "AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES",
     "AASHTO_LRFD_9.C10.5.4.2#PRESION_DE_POROS",
     "E050.38.1#PRESION_DE_POROS",
+    # --- auditoria Fable 09/12 ---
+    "E050.38.6.1",
+    "E050.6.2.1g",
+    "AASHTO_LRFD_9.C3.4.1#EVENTOS_SEPARADOS",
+    "AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO",
 ])
 def test_las_citas_nuevas_estan_en_su_pagina(cita_id):
     reg = construir()
@@ -433,6 +583,61 @@ def test_una_parte_mal_declarada_es_dato_invalido(parte):
         MH.validar_procedencia_caudal({**PROCEDENCIA, "componentes": [parte]})
 
 
+CONFIRMACION = {"entidad": "Junta de Usuarios de PRUEBA",
+                "documento": "oficio de PRUEBA", "fecha": "2026-12-09"}
+
+
+@pytest.mark.parametrize("mala", [
+    "oficio", {"entidad": "x"}, {**CONFIRMACION, "documento": ""},
+    {**CONFIRMACION, "fecha": "diciembre"}])
+def test_la_confirmacion_del_operador_se_valida(mala):
+    """--- auditoria Fable 09/12 (M-5) ---"""
+    with pytest.raises(DatoInvalidoError):
+        MH.validar_procedencia_caudal(
+            {**PROCEDENCIA, "confirmacion_operador": mala})
+
+
+def test_la_fila_3_1_pide_la_confirmacion_del_operador():
+    """
+    --- auditoria Fable 09/12 (M-5) --- Con la Familia C dimensionada y el
+    caudal medido en campo, la fila 3.1 (ANA / Junta, criticidad maxima)
+    sigue abierta hasta que cada obra traiga la confirmacion del operador; y
+    sin obras de la Familia C se resuelve como antes.
+    """
+    from src.modelos import ViaDelTW
+    from src.modulos.M11_reporte.tableros import (ESTADO_FILA_ABIERTA,
+                                                  ESTADO_FILA_RESUELTA,
+                                                  _tw_y_familia_c)
+
+    def obra(id_, familia, procedencia=None):
+        p = _Punto(id_, familia, procedencia)
+        p.dimensionado = True
+        p.tw_sec13 = type("TW", (), {"via": ViaDelTW.COTA_TW,
+                                     "origen_seccion": None})()
+        return p
+
+    def fila(*obras):
+        informe = type("I", (), {"puntos": list(obras)})()
+        return _tw_y_familia_c(informe, ("3.1",))
+
+    sin = MH.validar_procedencia_caudal(PROCEDENCIA)
+    con = MH.validar_procedencia_caudal(
+        {**PROCEDENCIA, "confirmacion_operador": CONFIRMACION})
+    assert not MH.confirmada_por_el_operador(None)
+    assert not MH.confirmada_por_el_operador(sin)
+    assert MH.confirmada_por_el_operador(con)
+
+    estado, texto = fila(obra("A-1", Familia.A), obra("C-1", Familia.C, con),
+                         obra("C-2", Familia.C, sin), obra("C-3", Familia.C))
+    assert estado == ESTADO_FILA_ABIERTA
+    assert "2 de las 3 obras" in texto and "C-2, C-3" in texto
+    assert "sin procedencia declarada: C-3" in texto
+    estado, texto = fila(obra("A-1", Familia.A), obra("C-1", Familia.C, con))
+    assert estado == ESTADO_FILA_RESUELTA and "confirmado" in texto
+    estado, _texto = fila(obra("A-1", Familia.A))
+    assert estado == ESTADO_FILA_RESUELTA
+
+
 class _Serie:
     def __init__(self, anios):
         self.registros = [type("R", (), {"anio": a})() for a in anios]
@@ -445,8 +650,11 @@ class _Hidrologia:
 
 
 class _Punto:
-    # el metodo real del informe del punto: solo lee `procedencia_caudal`
+    # los metodos reales del informe del punto: solo leen
+    # `procedencia_caudal`
     partes_de_la_lluvia = servicio.InformePunto.partes_de_la_lluvia
+    caudal_confirmado_por_el_operador = (
+        servicio.InformePunto.caudal_confirmado_por_el_operador)
 
     def __init__(self, id_, familia, procedencia=None):
         self.punto = type("P", (), {"id": id_, "familia": familia})()

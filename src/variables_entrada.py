@@ -1703,8 +1703,10 @@ _EXTERNOS: Dict[str, _Externo] = {
                  "del cauce receptor al pie de la salida). GANA sobre la "
                  "hoya estimada por el programa (HEC-14 Cap. 5) y es la que "
                  "se entrega al desplante del cabezal de salida; si es menor "
-                 "que la estimada, la corrida lo avisa. Admite 0: el estudio "
-                 "dice que no hay socavacion (lecho de roca)",
+                 "que la estimada, la corrida lo avisa. Admite 0 (el estudio "
+                 "dice que no hay socavacion: lecho de roca), pero solo como "
+                 "objeto {valor, documento, fecha, metodo}: un 0 suelto "
+                 "apagaria la condicion del cierre sin decir quien lo dice",
         unidad="m",
         resolucion=Libre(
             que_lo_fija="el estudio de socavacion o de hidraulica fluvial "

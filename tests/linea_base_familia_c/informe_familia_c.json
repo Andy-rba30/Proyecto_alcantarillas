@@ -3,7 +3,7 @@
     "csv": "<SALIDA>/puntos_c.csv",
     "generado_utc": "<UTC>",
     "csv_sha1": "b715b1694f4a17566bcbb365c439af196c47e185",
-    "criterios_sha1": "a31839ee236b5efa995899e0ac2e1d2f67e14da8",
+    "criterios_sha1": "7633fc287576311911130a84101fb1a813af4d38",
     "corredor_del_proyecto": {
       "valor": "terraplen de ~5 km de la Fase 0-bis de la hoja de ruta, num. 150",
       "origen": "src/datos_sitio.py"
@@ -66,6 +66,12 @@
         "clase": "socavacion_salida",
         "que": "socavacion a la salida sin estimar (HEC-14 Cap. 5): falta el suelo del lecho (`material_lecho_salida`, dato del EMS: tipo, y D84 y D16 si no es cohesivo o indice de plasticidad y resistencia al corte saturada si lo es); el desplante del cabezal de salida queda sin profundidad de socavacion",
         "dato": "'material_lecho_salida' o 'profundidad_socavacion_estimada_m'"
+      },
+      {
+        "punto": null,
+        "clase": "durabilidad",
+        "que": "durabilidad de los materiales (Sec. 3.3) sin ningun ensayo declarado: la matriz no filtro los materiales ni la mezcla (4 obras: A-01, A-02, B-01, C-01)",
+        "dato": "'sulfatos_suelo_ppm' y los demas ensayos de durabilidad del EMS"
       }
     ],
     "riesgos_aceptados": []
@@ -323,9 +329,15 @@
       },
       {
         "clave": "configuracion_licuada",
-        "texto": "La configuracion LICUADA de AASHTO LRFD 10.5.4.2 (el flujo, el corrimiento lateral y el asentamiento de los extremos con el suelo licuado) NO SE CALCULA: las filas sismicas E1 a E3 de los cabezales son la configuracion no licuada. Con el enfoque por desempeño de 'licuefaccion_ems' la evalua el estudio declarado, y con su aceptacion la fila 0B.1 es un riesgo aceptado, no un cumplimiento; de esa configuracion el programa verifica solo la flotacion del conducto con la sobrepresion de poros del suelo lateral (V7-L), donde la base queda bajo el freatico medido",
+        "texto": "La configuracion LICUADA de AASHTO LRFD 10.5.4.2 (el flujo, el corrimiento lateral y el asentamiento de los extremos con el suelo licuado) NO SE CALCULA: las filas sismicas E1 a E3 de los cabezales son la configuracion no licuada. Con el enfoque por desempeño de 'licuefaccion_ems' la evalua el estudio declarado, y con la aceptacion del asesor o de la entidad la fila 0B.1 es un riesgo aceptado, no un cumplimiento (con la del autor sola, una condicion del cierre); de esa configuracion el programa verifica solo la flotacion del conducto con la sobrepresion de poros del suelo lateral (V7-L), donde la base queda bajo el freatico medido",
         "ficha": "LIC-01",
         "simbolo": "ML_licuefaccion.flotacion_con_suelo_lateral_licuado"
+      },
+      {
+        "clave": "armado_del_vano_y_de_la_losa_de_entrega",
+        "texto": "El armado del cabezal (Fase 9) no cubre el VANO del conducto en la pantalla (el refuerzo de borde de la abertura, E.060 22.6.6.5 por analogia), ni la losa de entrega y su dentellon (se miden con el concreto que el proyecto declara, sin acero), ni el desarrollo y los empalmes de las barras: los dan los planos",
+        "ficha": "AUD3-01",
+        "simbolo": "M9_cabezal.ensamblar_armado"
       },
       {
         "clave": "escalon_regla_salida_hw_1_2_d",
@@ -532,7 +544,7 @@
           "ancho_final_m": 6.300000000000001
         },
         "regla_espesor_longitud": "envolvente_hec14",
-        "espesor_adoptado_m": 0.5323880477935501,
+        "espesor_laushey_m": 0.5323880477935501,
         "longitud_adoptada_m": 5.0,
         "filtro": {
           "requisito": "El enrocado lleva FILTRO entre la piedra y el suelo (Lámina Nº 05 del Manual; HEC-14 Sec. 10.2). Si es geotextil: Clase 1 de la Tabla 511-01 (Clase 2 para geotextiles tejidos de monofilamento), con la permitividad y la abertura aparente de la Tabla 511-06 de EG-2013 (num. 511.08). NO SE DIMENSIONA: la tabla entra por el pasante del tamiz N.º 200 del suelo, que es dato del EMS (`material_lecho_salida.pasa_200_pct`). Si es GRANULAR (HEC-11 Sec. 4.4.1): una manta de grava de 0.15 a 0.38 m en una capa, con no mas de 5 % pasando el tamiz N.º 200, cuyos tamaños cumplan la Ec. (14) contra el suelo y contra la piedra. NO SE DIMENSIONA: falta `material_lecho_salida.D85_m` y `material_lecho_salida.D15_m` (granulometria del lecho, dato del EMS)",
@@ -1211,7 +1223,7 @@
           "ancho_final_m": 5.7
         },
         "regla_espesor_longitud": "envolvente_hec14",
-        "espesor_adoptado_m": 0.41393450642013,
+        "espesor_laushey_m": 0.41393450642013,
         "longitud_adoptada_m": 5.0,
         "filtro": {
           "requisito": "El enrocado lleva FILTRO entre la piedra y el suelo (Lámina Nº 05 del Manual; HEC-14 Sec. 10.2). Si es geotextil: Clase 1 de la Tabla 511-01 (Clase 2 para geotextiles tejidos de monofilamento), con la permitividad y la abertura aparente de la Tabla 511-06 de EG-2013 (num. 511.08). NO SE DIMENSIONA: la tabla entra por el pasante del tamiz N.º 200 del suelo, que es dato del EMS (`material_lecho_salida.pasa_200_pct`). Si es GRANULAR (HEC-11 Sec. 4.4.1): una manta de grava de 0.15 a 0.38 m en una capa, con no mas de 5 % pasando el tamiz N.º 200, cuyos tamaños cumplan la Ec. (14) contra el suelo y contra la piedra. NO SE DIMENSIONA: falta `material_lecho_salida.D85_m` y `material_lecho_salida.D15_m` (granulometria del lecho, dato del EMS)",
@@ -2339,7 +2351,7 @@
         "extension_tw_alto": null,
         "clase_hec14_de_la_piedra": null,
         "regla_espesor_longitud": "envolvente_hec14",
-        "espesor_adoptado_m": 0.2759836852196544,
+        "espesor_laushey_m": 0.2759836852196544,
         "longitud_adoptada_m": 5.0,
         "filtro": {
           "requisito": "El enrocado lleva FILTRO entre la piedra y el suelo (Lámina Nº 05 del Manual; HEC-14 Sec. 10.2). Si es geotextil: Clase 1 de la Tabla 511-01 (Clase 2 para geotextiles tejidos de monofilamento), con la permitividad y la abertura aparente de la Tabla 511-06 de EG-2013 (num. 511.08). NO SE DIMENSIONA: la tabla entra por el pasante del tamiz N.º 200 del suelo, que es dato del EMS (`material_lecho_salida.pasa_200_pct`). Si es GRANULAR (HEC-11 Sec. 4.4.1): una manta de grava de 0.15 a 0.38 m en una capa, con no mas de 5 % pasando el tamiz N.º 200, cuyos tamaños cumplan la Ec. (14) contra el suelo y contra la piedra. NO SE DIMENSIONA: falta `material_lecho_salida.D85_m` y `material_lecho_salida.D15_m` (granulometria del lecho, dato del EMS)",

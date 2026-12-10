@@ -229,7 +229,8 @@ EJERCITA_LA_SEPTIMA = frozenset({
     "F7K.EMPALME", "F7K.NIVEL_SALIDA", "F7K.LLEGADA", "F7K.RAPIDA",
     "F11.CANAL",
     "F8.LOSA_APROXIMACION", "F8.LOSA_APROX_CORTANTE",
-    "F8.LOSA_APROX_QUIEBRE", "F8.VIGA_BORDE", "F4.CARTELAS"})
+    "F8.LOSA_APROX_QUIEBRE", "F8.VIGA_BORDE", "F8.LOSA_APROX_BORDE",
+    "F4.CARTELAS"})
 # Medido: con sus datos las tres obras dimensionan y ninguna verificacion
 # queda sin cumplir (A-11 lleva el canto de 0.40 m porque con 0.30 la viga
 # de borde no cumplia A2; A-12 cierra A2 y A2-3D con las cartelas).

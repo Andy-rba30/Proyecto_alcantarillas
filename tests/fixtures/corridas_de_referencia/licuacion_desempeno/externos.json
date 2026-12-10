@@ -24,10 +24,14 @@
    "nivel_desempeno": "nivel 3 de PRUEBA: sin colapso, extremos reparables",
    "estudio_desempeno": "estudio de desempeño de DATOS DE PRUEBA, NO DEL PROYECTO",
    "riesgo_residual": "extremos que se desplazan y se reparan (DATOS DE PRUEBA)",
-   "aceptado_por": {
-    "quien": "el responsable de PRUEBA",
-    "fecha": "2026-12-08"
-   }
+   "aceptado_por": [
+    {
+     "quien": "el responsable de PRUEBA",
+     "rol": "asesor",
+     "documento": "carta de DATOS DE PRUEBA, NO DEL PROYECTO",
+     "fecha": "2026-12-08"
+    }
+   ]
   }
  },
  "puntos": {

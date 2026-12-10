@@ -241,7 +241,9 @@ MD recibe L y TW en vez de derivarlos:
                           filtro no elige columna de EG-2013; la corrida avisa.
     duracion_caudal_pico_min  min. Sin ella rige el criterio
                           'duracion_caudal_pico_socavacion_min'.
-    profundidad_socavacion_estimada_m  m. Admite 0; si falta, la estimada.
+    profundidad_socavacion_estimada_m  m, positiva; o el objeto con valor
+                          (admite 0), documento, fecha y metodo. Si falta,
+                          rige la estimada.
 
 Ninguna tiene valor por defecto. Sin declararla, la etapa que la
 necesita queda bloqueada y el informe lo dice; no se sustituye por un numero
@@ -358,6 +360,7 @@ from src.modelos import MURO_ALERO                      # --- VE-7 ---
 from src.modelos import CapacidadBordillo, LADO_MAYOR   # --- Fase 10 con bordillo ---
 from src.modulos import M2_material as M2
 from src.modulos import M5_verificaciones as M5
+from src.modulos import ML_licuefaccion as ML
 from src.modulos.M8_estructural import (CODIGO_PASO_HMAX_TIPO4,
                                         verificacion_diferida_estructural)
 # La agregacion de criterios bloqueantes y el armado de la memoria son de la
@@ -463,6 +466,38 @@ def _veredicto_de(v: Verificacion) -> Optional[str]:
     return v.paso.veredicto.tipo.value
 
 
+# --- auditoria Fable 09/12 (M-7 y m-8) --- lo que la fila no decia en la
+# salida publicada: que vale solo para la configuracion no licuada, y con que
+# suelo de fundacion se calculo. Las dos cosas estaban en la memoria (la
+# explicacion del veredicto y la sustitucion del paso) y no en el volcado.
+MARCA_CONDICIONADA_POR_LICUEFACCION = (
+    "CONDICIONADA a la mitigacion de la licuefaccion")
+_SEPARADOR_CONDICIONADO = " -- CONDICIONADO: "
+_MAGNITUD_SUELO_DE_FUNDACION = "suelo de fundacion"
+
+
+def _marca_de_licuefaccion(v: Verificacion) -> Optional[str]:
+    """La marca de una fila sismica de un muro sobre suelo que licua."""
+    if v.paso is None or v.paso.veredicto is None:
+        return None
+    explicacion = v.paso.veredicto.explicacion or ""
+    if f" -- {ML.MARCA_CONFIGURACION_NO_LICUADA}" in explicacion:
+        return ML.MARCA_CONFIGURACION_NO_LICUADA
+    if _SEPARADOR_CONDICIONADO in explicacion:
+        return MARCA_CONDICIONADA_POR_LICUEFACCION
+    return None
+
+
+def _suelo_de_fundacion_de(v: Verificacion) -> Optional[Dict[str, str]]:
+    """Los parametros del suelo con que se calculo la fila, y su origen."""
+    if v.paso is None:
+        return None
+    for m in v.paso.sustitucion:
+        if m.simbolo == _MAGNITUD_SUELO_DE_FUNDACION:
+            return {"parametros": str(m.valor), "origen": m.procedencia}
+    return None
+
+
 def _verificacion_json(fase: str, v: Verificacion) -> Dict[str, Any]:
     # `veredicto` entra en PF-4: `cumple` dice si el punto se detiene y el
     # veredicto dice que juzgo la memoria. Bajo `regimen_v2b` =
@@ -476,7 +511,12 @@ def _verificacion_json(fase: str, v: Verificacion) -> Dict[str, Any]:
             "cumple": v.cumple, "veredicto": _veredicto_de(v),
             "valor_obtenido": _num(v.valor_obtenido),
             "valor_admisible": _num(v.valor_admisible),
-            "criterio_aplicado": v.criterio_aplicado}
+            "criterio_aplicado": v.criterio_aplicado,
+            # --- auditoria Fable 09/12 --- solo en las filas que lo llevan.
+            **{clave: dato for clave, dato in (
+                ("configuracion", _marca_de_licuefaccion(v)),
+                ("suelo_de_fundacion", _suelo_de_fundacion_de(v)))
+               if dato is not None}}
 
 
 def _paso_json(paso: PasoDiseno) -> Dict[str, Any]:
@@ -927,7 +967,9 @@ def _proteccion_json(p: ProteccionSalida) -> Dict[str, Any]:
         "D50_clase_m": _num(c.D50_clase), "longitud_m": _num(c.longitud),
         "espesor_m": _num(c.espesor), "ancho_final_m": _num(c.ancho_final)}
     salida["regla_espesor_longitud"] = p.regla_espesor_longitud
-    salida["espesor_adoptado_m"] = _num(p.espesor_adoptado)
+    # --- aud3 H-11 --- con su nombre: el multiplo de la piedra de Laushey,
+    # no el espesor que se construye (`espesor_m`).
+    salida["espesor_laushey_m"] = _num(p.espesor_adoptado)
     salida["longitud_adoptada_m"] = _num(p.longitud_adoptada)
     f = p.filtro
     salida["filtro"] = None if f is None else {
@@ -1384,7 +1426,9 @@ def _procedencia_caudal_json(procedencia: Optional[dict]
                 {**c, **({"anios": list(c["anios"])} if "anios" in c else {})}
                 for c in procedencia["componentes"]],
             "documento": procedencia["documento"],
-            "fecha": procedencia["fecha"]}
+            "fecha": procedencia["fecha"],
+            # --- auditoria Fable 09/12 (M-5) --- la del operador del canal.
+            "confirmacion_operador": procedencia["confirmacion_operador"]}
 
 
 def _licuefaccion_json(v: Optional[Verificacion]) -> Optional[Dict[str, Any]]:
@@ -1401,6 +1445,7 @@ def _licuefaccion_json(v: Optional[Verificacion]) -> Optional[Dict[str, Any]]:
         return None
     return {"codigo": v.codigo, "numeral": v.numeral,
             "estado": v.estado.value, "cumple": v.cumple,
+            "veredicto": _veredicto_de(v),
             "valor_obtenido": _num(v.valor_obtenido),
             "valor_admisible": _num(v.valor_admisible),
             "criterio_aplicado": v.criterio_aplicado,
@@ -1565,7 +1610,7 @@ def _losa_portante_json(d: Any) -> Optional[Dict[str, Any]]:
         return {"posicion": f.posicion, "As_adoptado_mm2_m": _num(f.As_adoptado),
                 "barra": None if f.barra is None else f.barra.texto}
 
-    lo, v = d.losa, d.viga_borde
+    lo, v, b = d.losa, d.viga_borde, d.losa.borde
     return {
         "cumple": d.cumple, "relleno_m": _num(d.relleno_m),
         "losas_de_aproximacion": {
@@ -1578,6 +1623,13 @@ def _losa_portante_json(d: Any) -> Optional[Dict[str, Any]]:
             "presion_relleno_kPa": _num(lo.presion_relleno_kpa),
             "quiebre_rad": _num(lo.quiebre_rad),
             "armado": _armado(lo.armado),
+            # --- auditoria Fable 09/12 (M-10) --- la viga de los dos bordes
+            "viga_de_borde": (None if b is None else {
+                "ancho_m": _num(b.ancho_m), "V_u_kN_m": _num(b.V_u),
+                "V_r_kN_m": _num(b.V_r), "estribos": b.estribos or None,
+                "barra": (None if b.barra_principal is None
+                          else b.barra_principal.texto),
+                "cumple": b.cumple}),
             "distribucion": _fila(lo.distribucion),
             "cara_superior": _fila(lo.temperatura)},
         "vigas_de_borde": (None if v is None else {
@@ -2007,6 +2059,10 @@ def _lineas_verificaciones(informe: InformePunto) -> List[str]:
                    f"{_fmt(v.valor_admisible)}")
         if v.estado is EstadoDeVerificacion.NO_APLICA:
             out.append(f"{SANGRIA_DETALLE}no aplica: {v.motivo_no_aplica}")
+        marca_sismica = _marca_de_licuefaccion(v)
+        if marca_sismica is not None:
+            out.append(f"{SANGRIA_DETALLE}{marca_sismica} (AASHTO LRFD "
+                       "10.5.4.2)")
         if v.criterio_aplicado:
             # Consulta tolerante: una clave que no este en CRITERIOS se imprime
             # tal cual, sin etiqueta. Un desajuste de nombre es un problema de
@@ -2022,6 +2078,17 @@ def _lineas_verificaciones(informe: InformePunto) -> List[str]:
                 continue
             out.append(f"{SANGRIA_DETALLE}umbral del criterio "
                        f"'{v.criterio_aplicado}'{etiqueta}")
+    # --- auditoria Fable 09/12 (m-8) --- con que suelo se calcularon E1 y
+    # E3, y de donde sale: una linea por suelo distinto, no una por fila.
+    suelos: Dict[str, List[str]] = {}
+    for _fase, v in filas:
+        suelo = _suelo_de_fundacion_de(v)
+        if suelo is not None:
+            suelos.setdefault(" -- ".join(suelo.values()), []).append(
+                (v.codigo or "").split("-")[0])
+    for suelo, codigos in suelos.items():
+        out.append(f"{SANGRIA}Suelo de fundacion de "
+                   f"{', '.join(dict.fromkeys(codigos))}: {suelo}")
     return out
 
 
@@ -2059,7 +2126,7 @@ def _lineas_licuefaccion(informe: InformePunto) -> List[str]:
         return []
     linea = f"{SANGRIA}Fase 0-bis {v.codigo} ({v.numeral}): {v.estado.value}"
     if v.valor_obtenido is not None:
-        linea += f" · EMS: {v.valor_obtenido}"
+        linea += f" · declarado: {v.valor_obtenido}"
     if v.valor_admisible is not None:
         linea += f" · exige: {v.valor_admisible}"
     if v.criterio_aplicado:

@@ -563,6 +563,8 @@ def test_el_metrado_de_la_rapida():
     assert concreto.cantidad == pytest.approx(sum(partes.values()),
                                               rel=TOL_REL)
     assert concreto.partida.startswith("503")
+    # El concreto es el de la losa de entrega; sin analisis quimico, avisa.
+    assert any("durabilidad" in a for a in concreto.avisos)
     por = {x.partida: x for x in renglones}
     assert set(por) >= {"504.A", "511.A", ""}
     assert por["511.A"].cantidad == pytest.approx(

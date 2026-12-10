@@ -1080,13 +1080,26 @@ ALCANCE_DECLARADO: Tuple[AlcanceDeclarado, ...] = (
                "extremos con el suelo licuado) NO SE CALCULA: las filas "
                "sismicas E1 a E3 de los cabezales son la configuracion no "
                "licuada. Con el enfoque por desempeño de 'licuefaccion_ems' "
-               "la evalua el estudio declarado, y con su aceptacion la fila "
-               "0B.1 es un riesgo aceptado, no un cumplimiento; de esa "
+               "la evalua el estudio declarado, y con la aceptacion del "
+               "asesor o de la entidad la fila 0B.1 es un riesgo aceptado, "
+               "no un cumplimiento (con la del autor sola, una condicion del "
+               "cierre); de esa "
                "configuracion el programa verifica solo la flotacion del "
                "conducto con la sobrepresion de poros del suelo lateral "
                "(V7-L), donde la base queda bajo el freatico medido"),
         ficha="LIC-01",
         simbolo="ML_licuefaccion.flotacion_con_suelo_lateral_licuado"),
+    # --- auditoria Fable 09/12 (M-8) --- lo que M9 avisa en cada cabezal y
+    # el alcance callaba (ficha AUD3-01).
+    AlcanceDeclarado(
+        clave="armado_del_vano_y_de_la_losa_de_entrega",
+        texto=("El armado del cabezal (Fase 9) no cubre el VANO del conducto "
+               "en la pantalla (el refuerzo de borde de la abertura, E.060 "
+               "22.6.6.5 por analogia), ni la losa de entrega y su dentellon "
+               "(se miden con el concreto que el proyecto declara, sin "
+               "acero), ni el desarrollo y los empalmes de las barras: los "
+               "dan los planos"),
+        ficha="AUD3-01", simbolo="M9_cabezal.ensamblar_armado"),
     # --- T-11 --- El escalon de la regla de E-A en HW/D = 1.2 (medido por
     # la verificacion de T-7, no corregido), que el dueño dejo fuera
     # (PRECISIONES_T-11, punto 4 (ii)).
@@ -1101,6 +1114,113 @@ ALCANCE_DECLARADO: Tuple[AlcanceDeclarado, ...] = (
                "la fuente escribe y no se suaviza; en V8 lo cubre la guardia "
                "de la carga del evento extremo"),
         ficha="T7V-01", simbolo="M4_control.resolver_control"),
+)
+
+
+# --- auditoria Fable 09/12 (m-14) --- LOS LIMITES DECLARADOS: las
+# simplificaciones de lo que el programa SI calcula. No son alcance (no hay
+# nada que falte calcular) ni condiciones del cierre (no falta ningun dato):
+# son lecturas y supuestos que la auditoria del 07/12 dejo para despues y que
+# el jurado tiene que poder leer en la memoria (`M11.bloque_limites`). Cada
+# una dice que se simplifica, hacia que lado y, si la hay, la salida.
+LIMITES_DECLARADOS: Tuple[AlcanceDeclarado, ...] = (
+    AlcanceDeclarado(                                                # m-01
+        clave="nivel_de_salida",
+        texto=("La velocidad de salida se calcula con el nivel del receptor "
+               "(TW) del punto, que es el de su crecida. Si la obra puede "
+               "descargar antes de que el receptor suba, la poza de enrocado "
+               "se dimensiona con el tirante minimo que el punto declare "
+               "(`TW_minimo_m`); la velocidad con ese nivel, que bajo "
+               "control de salida es mayor, pide correr el punto tambien con "
+               "el"),
+        ficha="AUD3-02", simbolo="M4_control.resolver_control"),
+    AlcanceDeclarado(                                                # m-02
+        clave="envolvente_de_salida_bajo_075D",
+        texto=("Con HW/D menor que 0.75 la aproximacion del control de "
+               "salida no vale (HDS-5 3.3.3) y rige el remanso: alli la "
+               "envolvente del paso 4.3e compara el remanso consigo mismo y "
+               "no contrasta nada"),
+        ficha="AUD3-02", simbolo="M4_control.resolver_control"),
+    AlcanceDeclarado(                                                # m-07
+        clave="espesor_del_enrocado_en_tubos_y_marcos",
+        texto=("Con la misma clase de piedra el enrocado de salida sale mas "
+               "grueso en un tubo que en un marco: el apron de HEC-14, que "
+               "multiplica el D50 de la clase, es de salidas circulares; en "
+               "el marco rigen los 2 D50 de su poza o, sin poza, el multiplo "
+               "del proyecto, con el minimo practico de HEC-11"),
+        ficha="AUD3-02", simbolo="M6_proteccion.proteccion_salida"),
+    AlcanceDeclarado(                                                # m-08
+        clave="reduccion_del_empuje_3_11_7",
+        texto=("La reduccion a la mitad del empuje que alivia (AASHTO LRFD "
+               "3.11.7) se toma en el momento positivo de la losa superior "
+               "del marco. En el de la losa inferior se deja el empuje "
+               "entero con el gamma minimo; reducirlo subiria esa demanda "
+               "unos 4 puntos de la resistencia en el marco de mayor luz "
+               "que se reviso (de 0.92 a 0.96)"),
+        ficha="AUD3-02", simbolo="M8_estructural.disenar_portico"),
+    AlcanceDeclarado(                                                # m-10
+        clave="relleno_dentro_del_terraplen",
+        texto=("El relleno de la obra que queda dentro del terraplen de la "
+               "via se mide en la partida 502 y su volumen se imprime en el "
+               "paso 11.9; el programa no conoce el modelo de la via y no "
+               "lo descuenta del terraplen: lo hace el metrado de la via"),
+        ficha="AUD3-02", simbolo="M12_metrados.renglones_relleno_estructuras"),
+    AlcanceDeclarado(                                                # m-12
+        clave="reemplazo_solo_bajo_el_conducto",
+        texto=("El material de reemplazo se mide bajo el conducto con el "
+               "espesor y el sobreancho del estudio de suelos: ni bajo las "
+               "zapatas de los cabezales, ni con geotextil de separacion, "
+               "ni con la zanja mas ancha que pida su talud"),
+        ficha="AUD3-02", simbolo="M12_metrados.renglones_cama_y_reemplazo"),
+    AlcanceDeclarado(                                                # m-13
+        clave="criterios_sin_ventana",
+        texto=("Cinco criterios de expediente que el archivo deja sin valor "
+               "('TR_evento_extremo', 'Mw_licuefaccion', "
+               "'metodo_estabilidad_global', "
+               "'caudal_unitario_admisible_desborde_m2s' e "
+               "'incremento_acero_por_despiece') no declaran ventana de "
+               "sensibilidad: el barrido no los mueve"),
+        ficha="AUD3-02", simbolo="M11_reporte.bloque_criterios"),
+    AlcanceDeclarado(                                                # H-09
+        clave="un_solo_n_en_el_canal",
+        texto=("El canal excavado se calcula con una sola rugosidad para la "
+               "capacidad y la velocidad, y el tipo de terreno declarado no "
+               "se cruza con el material del corte del metrado"),
+        ficha="AUD3-02", simbolo="MC_canales.disenar_canal"),
+    AlcanceDeclarado(                                                # H-10
+        clave="sentido_del_agua",
+        texto=("El sentido del agua no es un dato: lo fijan las cotas de "
+               "entrada y de salida del CSV, y quien las declara responde "
+               "por el"),
+        ficha="AUD3-02", simbolo="M7_geometria.cota_salida"),
+    AlcanceDeclarado(                                                # EG-09
+        clave="validacion_externa_del_portico",
+        texto=("La validacion del portico contra SAP2000 (2D y 3D) se hizo "
+               "con rellenos de mas de 2.0 ft, sin cartelas y con luces de "
+               "hasta 4.00 m: fuera de ahi el resultado es el del programa"),
+        ficha="AUD3-02", simbolo="M8_estructural.disenar_portico"),
+    AlcanceDeclarado(                                                # EG-10
+        clave="cerca_de_un_umbral_de_metodo",
+        texto=("La norma cambia de metodo en umbrales (2.0 ft de relleno "
+               "para repartir la rueda, 16.0 in de canto para el cortante "
+               "simplificado): el programa aplica el metodo de cada lado y "
+               "no avisa que una obra queda cerca"),
+        ficha="AUD3-02", simbolo="M8_estructural.disenar_portico"),
+    AlcanceDeclarado(                                                # EG-11
+        clave="vigas_de_borde_del_marco",
+        texto=("Las vigas de borde del extremo del barril (C12.11.2.1) se "
+               "diseñan solo con la losa portante declarada, sin estribos: "
+               "si su cortante no cierra con el canto de la losa, un aviso "
+               "lo dice"),
+        ficha="AUD3-02", simbolo="M8b_losa_aproximacion.disenar_viga_de_borde"),
+    AlcanceDeclarado(
+        clave="apoyo_de_la_losa_de_aproximacion",
+        texto=("La losa de aproximacion se calcula simplemente apoyada, sin "
+               "contar el relleno entre sus apoyos (lado seguro); la presion "
+               "en el extremo sobre el relleno se informa y se juzga por el "
+               "quiebre angular, no por capacidad portante"),
+        ficha="AUD3-02",
+        simbolo="M8b_losa_aproximacion.disenar_losa_aproximacion"),
 )
 
 

@@ -818,7 +818,7 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # `tests/test_M8b_losa_aproximacion.py`, que lee el fundamento de los
         # pasos del punto.
         "F8.LOSA_APROXIMACION", "F8.LOSA_APROX_CORTANTE",
-        "F8.LOSA_APROX_QUIEBRE", "F8.VIGA_BORDE",
+        "F8.LOSA_APROX_QUIEBRE", "F8.VIGA_BORDE", "F8.LOSA_APROX_BORDE",
         # --- desempeño de la licuacion (ficha LIC-01) --- la fila V7-L solo
         # sale si el EMS declara que el suelo licua y la base exterior del
         # conducto queda bajo el freatico medido; esta corrida no declara el

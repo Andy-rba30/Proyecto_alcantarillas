@@ -96,7 +96,9 @@ def test_un_cruce_de_canal_no_deja_la_3_2_abierta_y_se_nombra(informe):
     assert f.estado == M11.ESTADO_FILA_RESUELTA
     assert "El caudal de las 1 obras que dependen de la lluvia" in f.como
     assert f"{marco.punto.id}: Q declarado, no depende de la serie" in f.como
-    assert M11.filas_abiertas_de_criticidad_maxima(cruce) == ()
+    # --- auditoria Fable 09/12 (M-5) --- lo que el cruce si abre es la 3.1:
+    # su caudal no lo confirma el operador del canal.
+    assert [x.item for x in M11.filas_abiertas_de_criticidad_maxima(cruce)]         == ["3.1"]
 
 
 def test_una_obra_A_con_Q_declarado_si_deja_la_3_2_abierta(informe):

@@ -40,27 +40,71 @@ def test_cerrado_no_cambia_de_semantica_y_las_condiciones_se_cuentan(informe):
     condiciones = informe.condiciones_del_cierre()
     # Las dos obras: licuefaccion con mitigacion no verificada (M-04),
     # velocidad de salida y de entrada, socavacion y E4/E5 de los dos
-    # cabezales, por obra; y la fila 3.2 de los tableros (M-09).
-    assert len(condiciones) == 13
+    # cabezales, por obra; y, del proyecto, la durabilidad sin ensayos
+    # (auditoria Fable 09/12, M-8) y la fila 3.2 de los tableros (M-09).
+    assert len(condiciones) == 14
     clases = {c.clase for c in condiciones}
     assert clases == {servicio.CONDICION_LICUEFACCION,
                       servicio.CONDICION_TABLERO,
+                      servicio.CONDICION_DURABILIDAD,
                       servicio.CONDICION_VELOCIDAD_SALIDA,
                       servicio.CONDICION_VELOCIDAD_ENTRADA,
                       servicio.CONDICION_SOCAVACION,
                       servicio.CONDICION_ESTABILIDAD_GLOBAL}
-    assert informe.resumen().condiciones == 13
+    assert informe.resumen().condiciones == 14
     for c in condiciones:
-        if c.clase == servicio.CONDICION_TABLERO:
+        if c.clase in (servicio.CONDICION_TABLERO,
+                       servicio.CONDICION_DURABILIDAD):
             assert c.punto is None
             continue
         assert c.punto in {"0+200", "1+100"}
         assert c.dato.startswith("'"), c
 
 
+# --- auditoria Fable 09/12 (M-8 y m-11) --- lo que el contador callaba.
+
+def _velocidad(informe_punto, **pieza):
+    from types import SimpleNamespace as N
+    ip = replace(informe_punto, proteccion=None, proteccion_entrada=N(**pieza))
+    return [c for c in ip.condiciones_del_cierre()
+            if c.clase == servicio.CONDICION_VELOCIDAD_ENTRADA]
+
+
+def test_la_velocidad_de_entrada_que_no_concluye_es_condicion(informe):
+    """Con los dos datos declarados: sin velocidad publicada o con un
+    contraste que no concluye hay condicion; con uno hecho, no."""
+    from types import SimpleNamespace as N
+    ip = informe.puntos[0]
+    kw = dict(faltan_para_el_contraste=())
+    (c,) = _velocidad(ip, velocidad_admisible=None, **kw)
+    assert "no publica la velocidad" in c.que
+    (c,) = _velocidad(ip, velocidad_admisible=N(concluyente=False), **kw)
+    assert "no concluye" in c.que
+    assert not _velocidad(ip, velocidad_admisible=N(concluyente=True), **kw)
+
+
+def test_el_portico_sin_el_ascenso_del_freatico_es_una_condicion(informe):
+    """Una del proyecto, con las obras que alcanza, y no una por obra."""
+    from types import SimpleNamespace as N
+    from src.modulos import M8_estructural as M8
+
+    def con(avisos):
+        return replace(informe, puntos=tuple(
+            replace(p, estructural=N(portico=N(avisos=avisos)))
+            for p in informe.puntos))
+
+    def las(i):
+        return [c for c in i._condiciones_del_proyecto()
+                if c.clase == servicio.CONDICION_NF_ESTACIONAL]
+    (c,) = las(con((f"{M8.AVISO_NIVEL_SIN_ASCENSO} -- el agua ...",)))
+    assert c.punto is None and "2 obras: 0+200, 1+100" in c.que
+    assert c.dato.startswith("'margen_estacional_nf_v7_m'")
+    assert not las(con(("otro aviso",)))
+
+
 def test_el_titular_dice_si_con_n_condiciones_y_las_lista(informe):
     titular = informe.titular_del_cierre()
-    assert titular.startswith("si, con 13 condiciones (")
+    assert titular.startswith("si, con 14 condiciones (")
     assert "4 E4/E5 sin evaluar (falta 'estabilidad_global_declarada')" in titular
     assert "2 socavacion a la salida sin estimar" in titular
     assert "'tipo_terreno_receptor'" in titular
@@ -73,6 +117,8 @@ def test_sin_condiciones_el_titular_es_si_a_secas(informe, monkeypatch):
                         lambda self: ())
     monkeypatch.setattr(servicio.Informe, "_condiciones_de_los_tableros",
                         lambda self: ())
+    monkeypatch.setattr(servicio.Informe, "_condiciones_del_proyecto",
+                        lambda self: ())
     assert informe.titular_del_cierre() == "si"
     assert informe.resumen().condiciones == 0
     html = M11.bloque_alcance(informe)
@@ -83,17 +129,17 @@ def test_con_condiciones_la_memoria_no_dice_sin_reservas(informe):
     html = M11.bloque_alcance(informe)
     assert M11.bloque_condiciones(informe) in html
     assert "sin reservas de alcance" not in html
-    assert "con 13 condiciones" in html
+    assert "con 14 condiciones" in html
     assert "estabilidad_global_declarada" in html
     estado = M11.estado_del_expediente(informe, "los bloques 1 y 4")
-    assert "con 13 condiciones" in estado
+    assert "con 14 condiciones" in estado
 
 
 def test_el_bloque_de_la_cli_lista_cada_condicion_con_su_dato(informe):
     lineas = cli._lineas_condiciones(informe)
     assert lineas[1] == "CONDICIONES DEL CIERRE"
     cuerpo = [ln for ln in lineas if ln.startswith(cli.SANGRIA + "[")]
-    assert len(cuerpo) == 13
+    assert len(cuerpo) == 14
     assert all("(falta " in ln for ln in cuerpo)
 
 
@@ -102,7 +148,7 @@ def test_el_json_lleva_el_titular_y_las_condiciones(informe):
     exp = datos["expediente"]
     assert exp["cerrado"] is True
     assert exp["titular"] == informe.titular_del_cierre()
-    assert len(exp["condiciones_del_cierre"]) == 13
+    assert len(exp["condiciones_del_cierre"]) == 14
     assert {"punto", "clase", "que", "dato"} == set(
         exp["condiciones_del_cierre"][0])
     por_punto = {p["id"]: p["verificaciones_no_evaluadas"]

@@ -6931,6 +6931,23 @@ VN_TOPE_SOBRE_FC_AASHTO = 0.25
 BETA_SIMPLIFICADO_AASHTO = 2.0
 PERALTE_MAX_SIMPLIFICADO_AASHTO_SI = 16.0 * _M_POR_PULG    # 16.0 in = 0.4064 m (estricto)
 ZAPATA_SIMPLIFICADO_VECES_DV = 3.0
+# --- auditoria Fable 09/12 (M-10) --- Los estribos de una viga (5.7), para
+# la viga de borde de la losa de aproximacion:
+#   5.7.2.3-1 (pag. impresa 5-61, PDF 420): hacen falta si V_u > 0.5·φ·V_c
+#   5.7.2.5-1 (5-62, PDF 421): A_v >= 0.0316·λ·√f'c·b_v·s / f_y (ksi, in); en
+#       SI, A_v/(b_v·s) >= 0.0830·√f'c/f_y (MPa): el mismo coeficiente de V_c
+#   5.7.2.6-1 y -2 (5-63, PDF 422): s <= 0.8·d_v <= 24.0 in si v_u < 0.125·f'c;
+#       si no, s <= 0.4·d_v <= 12.0 in
+#   C5.7.3.3-1 (5-67, PDF 426): V_s = A_v·f_y·d_v·cot θ / s, con θ = 45 grados
+#       en el simplificado de 5.7.3.4.1 (cot θ = 1)
+FRACCION_VC_QUE_PIDE_ESTRIBOS_AASHTO = 0.5
+AV_MINIMO_COEFICIENTE_AASHTO_SI = VC_COEFICIENTE_AASHTO_SI
+TENSION_CORTANTE_ESTRIBOS_SOBRE_FC_AASHTO = 0.125
+S_ESTRIBOS_SOBRE_DV_AASHTO = 0.8
+S_ESTRIBOS_MAX_AASHTO_M = 24.0 * _M_POR_PULG               # 24.0 in = 0.6096 m
+S_ESTRIBOS_SOBRE_DV_TENSION_ALTA_AASHTO = 0.4
+S_ESTRIBOS_MAX_TENSION_ALTA_AASHTO_M = 12.0 * _M_POR_PULG  # 12.0 in = 0.3048 m
+COT_THETA_SIMPLIFICADO_AASHTO = 1.0
 # ---- 5.7.3.4.2 «General Procedure», pags. impresas 5-70 a 5-72 (PDF 429 a
 # 431) (VE-3.14, H-2 de los ensayos del cabezal). Seccion SIN el refuerzo
 # transversal minimo de 5.7.2.5 (el cabezal no lleva estribos):

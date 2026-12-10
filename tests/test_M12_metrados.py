@@ -29,6 +29,7 @@ from src import criterios_adoptados as ca
 from src.constantes_fisicas import G
 from src.constantes_normativas import PESO_BARRA_KG_M_EG2013
 from src.modelos import (CriterioPendienteError, DatoFaltanteError,
+                         DatoInvalidoError,
                          ESTADO_RASANTE_COMPATIBLE, ESTADO_RASANTE_SIN_TAMIZADO,
                          ESTADO_RASANTE_SUBIR, FormaSeccion,
                          MetodoNoEvaluableError, MetradoDelPunto,
@@ -37,6 +38,7 @@ from src.modelos import (CriterioPendienteError, DatoFaltanteError,
 from src.modulos import M12_metrados as M12
 from src.modulos.M9_cabezal import TIPO_GRAVEDAD, TIPO_VOLADIZO
 from tests.apoyo.aproximacion import ABS_CERO, REL_TRANSPORTE
+from tests.apoyo.criterios import declarados, sin_valor
 from tests.fixtures.casos_patron import CP_M12_METRADOS as CP
 
 TOL = 1e-6
@@ -407,6 +409,62 @@ def test_losa_de_entrega_entre_los_aleros_a_mano():
 # ===========================================================================
 # Enrocado y geotextil (HEC-14 10.2, EG-2013 511.13)
 # ===========================================================================
+
+# --- auditoria Fable del 09/12/2026 (M-4) --- el concreto de la losa de
+# entrega contra los sulfatos del sitio. E.060 Tabla 4.4: con 0,25 % de SO4
+# en el suelo la exposicion es severa y pide f'c >= 31 MPa; con 0,05 %,
+# insignificante, no pide nada. La fila de cloruros de la Tabla 4.2 (35 MPa)
+# es del concreto con refuerzo: avisa.
+def _exposicion(so4_pct: float, cloruros: bool = False) -> dict:
+    return {"so4_suelo_pct": so4_pct, "so4_agua_ppm": None,
+            "tabla_4_2": {"baja_permeabilidad": False,
+                          "congelamiento_deshielo": False,
+                          "cloruros": cloruros}}
+
+
+def _losa_con(concreto, exposicion=None):
+    datos = {"clase_concreto_losa_entrega": concreto}
+    if exposicion is not None:
+        datos["exposicion_quimica_ems"] = exposicion
+    with declarados(datos):
+        return M12.renglones_losa_entrega(cabezal=_cabezal())
+
+
+@pytest.mark.parametrize("concreto", ["C", 30.0])
+def test_la_losa_de_entrega_no_puede_bajar_del_fc_por_sulfatos(concreto):
+    with pytest.raises(DatoInvalidoError, match="31 MPa"):
+        _losa_con(concreto, _exposicion(0.25))
+
+
+@pytest.mark.parametrize("concreto, so4, cloruros, partida, texto, aviso", [
+    (35.0, 0.25, True, "", "35", ""),          # partida especial, cumple todo
+    (31.0, 0.25, False, "", "31", ""),         # el minimo por sulfatos
+    (31.0, 0.25, True, "", "31", "35 MPa"),    # los cloruros avisan
+    ("E", 0.05, False, "503.A", "Clase E", ""),
+    (21.0, 0.05, False, "503.A", "Clase D", "")])
+def test_el_concreto_de_la_losa_de_entrega(concreto, so4, cloruros, partida,
+                                           texto, aviso):
+    with declarados({"clase_concreto_losa_entrega": concreto,
+                     "exposicion_quimica_ems": _exposicion(so4, cloruros)}):
+        pc, _fc, dicho = M12.concreto_de_la_losa("P-1")
+    assert pc.partida == partida and aviso in dicho
+    for r in _losa_con(concreto, _exposicion(so4, cloruros)):
+        assert r.partida == partida and texto in r.descripcion
+        assert bool(r.avisos) is bool(aviso)
+        assert all(aviso in a for a in r.avisos)
+
+
+def test_sin_analisis_quimico_el_contraste_de_la_losa_no_se_hace_y_se_dice():
+    with sin_valor("exposicion_quimica_ems"):
+        for r in _losa_con("C"):
+            assert "no se contrasto" in r.avisos[0]
+
+
+def test_un_fc_imposible_de_la_losa_es_dato_invalido():
+    with declarados({"clase_concreto_losa_entrega": -1.0}):
+        with pytest.raises(DatoInvalidoError):
+            M12.renglones_losa_entrega(cabezal=_cabezal())
+
 
 def test_enrocado_y_geotextil_a_mano():
     """

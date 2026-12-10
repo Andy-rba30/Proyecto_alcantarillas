@@ -45,7 +45,8 @@ import pytest
 import cli
 from src import criterios_adoptados as ca
 from src import indice_formulas as ind
-from src.modelos import ALCANCE_DECLARADO, TipoDeBloqueo
+from src.modelos import (ALCANCE_DECLARADO, LIMITES_DECLARADOS,
+                         TipoDeBloqueo)
 from src.modulos import M11_reporte as M11
 from src.normativa import fundamentos as F
 
@@ -432,6 +433,19 @@ def test_el_alcance_declarado_sale_en_las_tres_vistas(corrida):
         assert _plano(_html.escape(a.texto)) in plano
 
 
+def test_la_memoria_imprime_los_limites_declarados(corrida):
+    """--- auditoria Fable 09/12 (m-14) --- Aparte del alcance."""
+    _informe, _js, _texto_cli, html = corrida
+    plano = _plano(html)
+    assert "Límites declarados" in plano
+    claves = [a.clave for a in LIMITES_DECLARADOS]
+    assert len(set(claves)) == len(claves)
+    assert not set(claves) & {a.clave for a in ALCANCE_DECLARADO}
+    assert _plano(M11.bloque_limites()) in plano
+    for a in LIMITES_DECLARADOS:
+        assert _plano(_html.escape(a.texto)) in plano
+
+
 def test_cada_alcance_declarado_nombra_una_ficha_que_existe():
     texto = DECISIONES.read_text(encoding="utf-8")
     # REESCRITO EN T-11, declarandolo: T-11 suma las dos entradas que el
@@ -458,8 +472,10 @@ def test_cada_alcance_declarado_nombra_una_ficha_que_existe():
         # portante bajo el conducto (AASHTO 12.6.2.2 y 12.6.3.1; AUD2-01).
         "asentamientos_y_portante_bajo_el_conducto",
         # desempeño de la licuacion: la configuracion licuada (LIC-01).
-        "configuracion_licuada"}
-    for a in ALCANCE_DECLARADO:
+        "configuracion_licuada",
+        # auditoria Fable 09/12 (M-8): el vano y la losa de entrega.
+        "armado_del_vano_y_de_la_losa_de_entrega"}
+    for a in ALCANCE_DECLARADO + LIMITES_DECLARADOS:
         assert f"## {a.ficha} · " in texto, a.ficha
         modulo, simbolo = a.simbolo.split(".")
         # D1: un modulo puede ser un subpaquete (M9_cabezal/); se buscan las

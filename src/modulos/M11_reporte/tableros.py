@@ -282,7 +282,17 @@ def _sin_material(tipo_valor: str, nombre: str):
 
 
 def _tw_y_familia_c(informe: Any, celdas: Tuple[str, ...]):
-    """3.1: el TW de todas las obras y la Familia C completa."""
+    """
+    3.1: el TW de todas las obras y la Familia C completa.
+
+    --- auditoria Fable 09/12 (M-5) --- La fila pide el caudal y la seccion
+    de los canales a ANA o a la Junta de Usuarios, y se daba por resuelta con
+    que las obras dimensionaran. Hoy, ademas, el caudal de CADA obra de la
+    Familia C tiene que llevar la confirmacion de quien opera el canal
+    (`procedencia_caudal_del_punto.confirmacion_operador`). Sin ella la fila
+    sigue ABIERTA y dice de que obras: haberlo medido en campo da un diseño
+    con datos, no la conformidad del operador.
+    """
     from src.modelos import Familia, SECCION_RECEPTOR_MEDIDA, ViaDelTW
     puntos = list(informe.puntos)
     if not puntos or not all(p.dimensionado for p in puntos):
@@ -298,14 +308,29 @@ def _tw_y_familia_c(informe: Any, celdas: Tuple[str, ...]):
         if tw.via not in determinadas and not medido:
             return None
         cuenta[tw.via.value] = cuenta.get(tw.via.value, 0) + 1
-    de_c = sum(1 for p in puntos if p.punto.familia is Familia.C)
+    de_c = [p for p in puntos if p.punto.familia is Familia.C]
     vias = "; ".join(f"{n} por {via}" for via, n in cuenta.items())
-    familia_c = (f"las {de_c} obras de la Familia C estan dimensionadas"
+    tw_resuelto = (f"el TW de las {len(puntos)} obras sale de datos del "
+                   f"proyecto ({vias}), ninguno de escenarios acotados ni "
+                   "del criterio 'TW_receptor'")
+    sin_confirmar = [p.punto.id for p in de_c
+                     if not p.caudal_confirmado_por_el_operador()]
+    if sin_confirmar:
+        sin_procedencia = [p.punto.id for p in de_c
+                           if p.procedencia_caudal is None]
+        return (ESTADO_FILA_ABIERTA,
+                f"{tw_resuelto}; pero el caudal y la seccion del canal de "
+                f"{len(sin_confirmar)} de las {len(de_c)} obras de la Familia "
+                "C son de levantamiento de campo o del proyecto, sin "
+                "confirmacion de ANA ni de la Junta de Usuarios: "
+                + ", ".join(sin_confirmar)
+                + (f" (sin procedencia declarada: "
+                   f"{', '.join(sin_procedencia)})" if sin_procedencia
+                   else ""))
+    familia_c = (f"las {len(de_c)} obras de la Familia C estan dimensionadas "
+                 "con el caudal confirmado por el operador del canal"
                  if de_c else "la corrida no tiene obras de la Familia C")
-    return (ESTADO_FILA_RESUELTA,
-            f"el TW de las {len(puntos)} obras sale de datos del proyecto "
-            f"({vias}), ninguno de escenarios acotados ni del criterio "
-            f"'TW_receptor'; {familia_c}")
+    return (ESTADO_FILA_RESUELTA, f"{tw_resuelto}; {familia_c}")
 
 
 def _serie_con_los_anios_fen(informe: Any, celdas: Tuple[str, ...]):

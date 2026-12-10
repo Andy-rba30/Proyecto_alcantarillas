@@ -1156,3 +1156,18 @@ del proyecto), en la rama `claude/desempeno-licuacion` (ficha LIC-01). Lo que se
 
 **Diámetros, secciones, materiales, HW, verificaciones y bloqueos movidos: ninguno.** Los CSV de
 resumen y la memoria del punto cajón no cambian.
+
+## 33. Auditoría Fable del 09/12: aceptación con rol, alcance y durabilidad (2026-12-09)
+
+Regenerada en la rama `claude/aud3-cierre` (B-1, M-4, M-8, M-10). Lo que se mueve:
+
+- La huella `criterios_sha1`: cambian `clase_concreto_losa_entrega` (admite f'c en MPa) y el
+  valor de archivo de `cortante_losa_aproximacion` (`verificar_5_7`).
+- El alcance declarado suma `armado_del_vano_y_de_la_losa_de_entrega` (ficha AUD3-01) y el
+  texto de `configuracion_licuada` dice de quién es la aceptación; las memorias suman los
+  «Límites declarados» (ficha AUD3-02).
+- Una condición del cierre más, del proyecto: la durabilidad de los materiales sin ningún
+  ensayo declarado (la línea base no declara ninguno). Sale en la CLI, el JSON y la memoria.
+
+**Diámetros, secciones, materiales, HW, verificaciones y bloqueos movidos: ninguno.** Los CSV de
+resumen y la memoria del punto cajón no cambian.

@@ -111,12 +111,20 @@ CRITERIOS: Dict[str, Criterio] = {
         valor=None,                 # VACIO: la losa no tiene diseño estructural
         nivel=NIVEL_EXPEDIENTE,
         etiqueta="A",
-        forma=FORMA_CATEGORIA,
+        # --- auditoria Fable 09/12 (M-4) --- la clase, o el f'c en MPa.
+        forma=(FORMA_CATEGORIA, FORMA_FLOAT),
         sensibilidad=("C", "D", "E", "F", "G"),
-        concepto="Clase de concreto de la Tabla 503-07 del EG-2013 de la "
-                 "losa de entrega (zampeado) y su dentellon",
-        justificacion="Decide la partida 503.A de la losa de entrega y del "
-                      "dentellon de cada cabezal. Su geometria la propone la "
+        concepto="Concreto de la losa de entrega (zampeado) y su dentellon: "
+                 "una clase de la Tabla 503-07 del EG-2013, o su f'c en MPa "
+                 "(un numero) cuando ninguna clase de la ventana lo alcanza",
+        justificacion="Decide la partida de la losa de entrega y del "
+                      "dentellon de cada cabezal: la 503.A con la clase, o la "
+                      "especial con su f'c si pasa de la Clase C. La losa "
+                      "esta en contacto con el mismo suelo y la misma agua "
+                      "que el cabezal: con el analisis quimico del EMS "
+                      "declarado ('exposicion_quimica_ems'), un concreto con "
+                      "menos f'c que el minimo por sulfatos (E.060 Tabla 4.4) "
+                      "se rechaza al metrarlo. Su geometria la propone la "
                       "Fase 9 (T-7a), pero ninguna fase la diseña "
                       "estructuralmente ni le fija un material: la Lamina "
                       "Nº 04 del Manual la dibuja sin especificarlo y la "
@@ -127,12 +135,13 @@ CRITERIOS: Dict[str, Criterio] = {
                       "declararla, el renglon de la losa se detiene",
         fuente="PENDIENTE - EG-2013 503.04, Tabla 503-07, pag. impresa 912 "
                "(PDF 920): las clases; cual es la de la losa es del "
-               "proyecto",
+               "proyecto, con el minimo de E.060 Tabla 4.4 (pag. impresa 38) "
+               "si el suelo o el agua llevan sulfatos",
         reemplazado_por="La especificacion de la losa de entrega en los "
                         "planos del expediente",
         resolucion=Libre(
             que_lo_fija="el proyectista, con la especificacion del zampeado",
-            dominio="una de las clases de la ventana",
+            dominio="una de las clases de la ventana, o el f'c en MPa",
         ),
     ),
     # =======================================================================

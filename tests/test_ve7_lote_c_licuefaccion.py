@@ -224,7 +224,7 @@ def test_iii_la_cli_imprime_la_fase_0_bis_de_los_cuatro_puntos(cuarta):
         v = p.licuefaccion
         assert v is not None, p.punto.id
         assert lineas[0].strip().startswith(f"Fase 0-bis {v.codigo} ")
-        assert " · EMS: no_licua" in lineas[0]
+        assert " · declarado: no_licua" in lineas[0]
         for linea in lineas:
             assert linea in texto
         # guardia T-10: lo que la linea dice esta en el bloque de la memoria

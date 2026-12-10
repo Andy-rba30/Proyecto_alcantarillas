@@ -136,7 +136,11 @@ LICUEFACCION = _fundamento(
     citas=("AASHTO_LRFD_9.10.5.4.2",       # EXIGENCIA -> sostiene OBLIGA
            "E050.38.3",                    # EXIGENCIA
            # --- desempeño de la licuacion --- las dos configuraciones
-           "AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES"),   # RECOMENDACION
+           "AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES",   # RECOMENDACION
+           # --- auditoria Fable 09/12 (M-6) --- lo que la E.050 dice del
+           # suelo que licua y de los muros; solo se imprimen si licua.
+           "E050.38.6.1",                  # EXIGENCIA
+           "E050.6.2.1g"),                 # EXIGENCIA
     que_pasa_si_no_se_hace=(
         "El expediente se cerraria sobre la llanura licuable del Bajo Piura "
         "sin que nadie hubiera dicho si el suelo licua, que es el "
@@ -169,14 +173,19 @@ FLOTACION_LICUADA = _fundamento(
         "suelo lateral (1 si es el natural que licua, o la que el estudio "
         "asigna al relleno que lo reemplaza). Se imprime tambien el ru con el "
         "que dejaria de cumplir, para que se vea cuanto margen deja la medida "
-        "del proyecto."),
+        "del proyecto. No se combina con la crecida de V7: el sismo y la "
+        "crecida son dos acciones extremas que no se aplican a la vez, y el "
+        "freatico que acompaña al sismo es el medio, no el maximo."),
     verbo=Verbo.OBLIGA,
     citas=("AASHTO_LRFD_9.12.6.1#FLOTACION",          # EXIGENCIA -> OBLIGA
            "AASHTO_LRFD_9.C10.5.4.2#PRESION_DE_POROS",  # DEFINICION
            "E050.38.1#PRESION_DE_POROS",              # DEFINICION
            "MP.2.4.3.8.2",                            # EXIGENCIA (subpresion)
            "MP.2.4.5.3.1#MINIMO",                     # EXIGENCIA: minorar
-           "AASHTO_LRFD_9.12.6.1#GAMMA_EV_MAX"),      # la que apunta al reves
+           "AASHTO_LRFD_9.12.6.1#GAMMA_EV_MAX",       # la que apunta al reves
+           # --- auditoria Fable 09/12 (B-1, Codex 2) --- sin la crecida
+           "AASHTO_LRFD_9.C3.4.1#EVENTOS_SEPARADOS",  # RECOMENDACION
+           "AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO"),  # RECOMENDACION
     que_pasa_si_no_se_hace=(
         "El conducto que cruza bajo el freatico en suelo licuable se daria "
         "por estable con la flotacion hidrostatica, que es la de un suelo que "
@@ -5377,10 +5386,15 @@ METRADO_CONCRETO = _fundamento(
         "y consolidada, de modo que el vano por donde pasa el conducto se "
         "descuenta, y el desperdicio no se suma: esta en el precio unitario. "
         "La clase de la partida es la de la tabla de clases de concreto "
-        "estructural que alcanza la resistencia con que se diseño."),
+        "estructural que alcanza la resistencia con que se diseño. La losa "
+        "de entrega, que ninguna fase arma, tambien esta en el suelo y el "
+        "agua del cauce: su concreto no puede tener menos resistencia que la "
+        "que E.060 exige por la exposicion a sulfatos."),
     verbo=Verbo.OBLIGA,
     citas=("EG2013.503.12", "EG2013.503.13#DESPERDICIOS",
-           "EG2013.503.04#T503_07"),
+           "EG2013.503.04#T503_07",
+           # --- auditoria Fable 09/12 (M-4) --- la losa de entrega
+           "E060.T4.4", "E060.T4.2"),
     que_pasa_si_no_se_hace=(
         "El cabezal se pagaria con el volumen bruto o con un factor de "
         "desperdicio que la especificacion ya pone en el precio: dos veces."),
@@ -5668,7 +5682,8 @@ METRADO_RELLENO = _fundamento(
         "especificacion pide a las secciones del terreno y una seccion "
         "adicional en cada quiebre."),
     verbo=Verbo.OBLIGA,
-    citas=("EG2013.502.10", "EG2013.502.10#LINEAS", "EG2013.502.01",
+    citas=("EG2013.502.10", "EG2013.502.10#AREAS_PROMEDIOS",
+           "EG2013.502.10#LINEAS", "EG2013.502.01",
            "EG2013.102.03d#SECCIONES"),
     que_pasa_si_no_se_hace=(
         "El relleno alrededor de la obra quedaria sin cantidad, y el "
@@ -5841,14 +5856,59 @@ LOSA_APROXIMACION_CORTANTE = _fundamento(
         "En una losa maciza de un tramo corto la carga de la rueda se "
         "reparte en las dos direcciones, y la experiencia con los puentes "
         "losa muestra que, dimensionada por flexion con el ancho equivalente "
-        "de las losas, la losa no falla por cortante. La franja del borde, "
-        "que concentra una linea de ruedas en un ancho angosto, da un "
-        "cortante por metro que la losa real reparte; por eso la norma "
-        "permite dar el cortante por cumplido en esas losas."),
+        "de las losas, la losa no falla por cortante: por eso la norma "
+        "permite darlo por cumplido, y en el mismo parrafo pide las vigas de "
+        "borde, porque el borde libre concentra una linea de ruedas en un "
+        "ancho angosto. La losa de aproximacion no es un puente losa y el "
+        "permiso le llega por analogia; si el proyecto no lo toma, el "
+        "cortante se verifica en la cara del apoyo, con la franja interior "
+        "sin refuerzo transversal y el borde como una viga."),
     verbo=Verbo.PERMITE,
-    citas=("AASHTO_LRFD_9.5.12.2.1#CORTANTE",),
+    citas=("AASHTO_LRFD_9.5.12.2.1#CORTANTE",
+           "AASHTO_LRFD_9.5.12.2.1#VIGAS_DE_BORDE",
+           "AASHTO_LRFD_9.5.7.3.2#CARA"),
     que_pasa_si_no_se_hace=(
-        "La losa de aproximacion se engrosaria por un cortante de franja que "
-        "la losa real no tiene, o se declararia que no cumple con cualquier "
-        "espesor razonable."),
+        "El cortante de la losa quedaria dado por cumplido con un permiso "
+        "que es de otra estructura y sin las vigas de borde que lo "
+        "acompañan, o la losa se engrosaria por el cortante de una franja "
+        "de borde que se resuelve con estribos."),
+)
+
+# --- auditoria Fable 09/12 (M-10) ---
+LOSA_APROXIMACION_BORDE = _fundamento(
+    id="F8.LOSA_APROX_BORDE",
+    fase=F8,
+    que_paso=("Losa de aproximacion: viga de borde de cada lado, con sus "
+              "estribos"),
+    por_que=(
+        "En los dos bordes laterales de la losa la rueda no puede "
+        "repartirse hacia afuera: toda una linea de ruedas baja por una "
+        "franja de menos de un metro y el cortante por metro sube a una vez y "
+        "media el del interior. La norma pide reforzar ese borde o apoyarlo "
+        "en una viga, y deja diseñarla como viga con el ancho de la franja. "
+        "El concreto solo no alcanza con un espesor razonable; con estribos "
+        "cerrados si, sin engrosar el resto de la losa. El estribo va por "
+        "fuera del acero principal, que en esa franja pierde el diametro del "
+        "estribo de peralte: la flexion y la fisuracion se comprueban con "
+        "el peralte que queda y, si hace falta, el borde lleva una barra "
+        "mayor."),
+    verbo=Verbo.OBLIGA,
+    citas=("AASHTO_LRFD_9.9.7.1.4#BORDE",              # EXIGENCIA
+           "AASHTO_LRFD_9.5.12.2.1#VIGAS_DE_BORDE",
+           "AASHTO_LRFD_9.9.7.1.4#ANCHO",
+           "AASHTO_LRFD_9.4.6.2.1.4b#UNA_LINEA",
+           "AASHTO_LRFD_9.4.6.2.1.4b#ANCHO",
+           "AASHTO_LRFD_9.5.7.3.2#CARA",
+           "AASHTO_LRFD_9.5.7.2.3#TRANSVERSAL",
+           "AASHTO_LRFD_9.5.7.3.3#VN",
+           "AASHTO_LRFD_9.C5.7.3.3#VS",
+           "AASHTO_LRFD_9.5.7.3.4.1#SIMPLIFICADO",
+           "AASHTO_LRFD_9.5.7.2.8#DV",
+           "AASHTO_LRFD_9.5.7.2.5#MINIMO",
+           "AASHTO_LRFD_9.5.7.2.6#ESPACIAMIENTO",
+           "AASHTO_LRFD_9.5.5.4.2#CORTE",
+           "AASHTO_LRFD_9.5.6.3.2.1#MR"),
+    que_pasa_si_no_se_hace=(
+        "El borde de la losa, que es donde la rueda concentra mas, quedaria "
+        "con un cortante de una vez y media el que el concreto resiste."),
 )
