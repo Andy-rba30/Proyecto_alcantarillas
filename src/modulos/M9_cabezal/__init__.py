@@ -1078,6 +1078,7 @@ from src.modulos.M9_cabezal.armado import (
     _EntornoMinimo,
     clave_del_talon_del_alero,
     armar_elemento,
+    armado_minimo_de_losa,
     _fila_de_reparto,
     _fila_de_peralte_de_zapata,
     _fila_de_durabilidad,
