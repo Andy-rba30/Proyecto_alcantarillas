@@ -32,6 +32,7 @@ from src import servicio
 from src.modelos import CondicionAnalisis, DatoInvalidoError, \
     EstadoDeVerificacion
 from src.modulos import M9_cabezal as M9
+from src.modulos import ML_licuefaccion as ML
 from tests.apoyo.aproximacion import REL_TRANSPORTE
 from tests.apoyo.criterios import declarados
 
@@ -252,7 +253,7 @@ def test_el_suelo_licuado(entorno):
 
 # --- el titular -------------------------------------------------------------
 
-def test_el_titular_los_cuenta_como_riesgos(informe):
+def test_el_titular_los_cuenta_como_riesgos(informe, monkeypatch):
     p = next(q for q in informe.puntos if q.punto.id == "A-14")
     riesgos = p.riesgos_de_la_global()
     assert [(r.clase, r.que.split(",")[0]) for r in riesgos] == [
@@ -261,10 +262,17 @@ def test_el_titular_los_cuenta_como_riesgos(informe):
     assert "asesor de PRUEBA" in riesgos[0].aceptado_por
     assert set(r.clase for r in riesgos) <= set(
         r.clase for r in informe.riesgos_aceptados())
-    # la salida declara E4/E5 sin la configuracion licuada: condicion
-    cond = [c for c in p.condiciones_del_cierre()
-            if c.clase == servicio.CONDICION_GLOBAL_LICUADA]
-    assert len(cond) == 1 and "salida" in cond[0].que
+    # la salida declara E4/E5 sin la configuracion licuada: la evalua el
+    # estudio de la licuacion por desempeño, y ya la cuenta la 0B.1...
+    def condiciones():
+        return [c for c in p.condiciones_del_cierre()
+                if c.clase == servicio.CONDICION_GLOBAL_LICUADA]
+    assert condiciones() == []
+    # ... pero con una mitigacion declarada, que nadie verifica, es condicion
+    monkeypatch.setattr(p, "licuefaccion_declarada", {
+        k: v for k, v in p.licuefaccion_declarada.items()
+        if k != ML.CAMPO_ENFOQUE})
+    assert len(condiciones()) == 1 and "salida" in condiciones()[0].que
 
 
 @pytest.mark.parametrize("firmas", [(), (dict(FIRMA, rol="autor"),)])

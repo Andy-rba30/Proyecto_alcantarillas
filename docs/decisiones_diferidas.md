@@ -11281,7 +11281,8 @@ sigue diferida.
 - **Abierto:** el admisible de este proyecto y su firma; la resistencia no drenada del natural
   fino (`c_u_kpa`), que con un SUCS fino sale como condición del cierre (10.6.3.1.2a, pág.
   10-70: los suelos cohesivos se evalúan en esfuerzos totales); y el FS con el suelo licuado
-  (filas E4L y E5L), condición del cierre donde el EMS dice que licúa.
+  (filas E4L y E5L), condición del cierre donde el EMS dice que licúa y no se trata por
+  desempeño (si se trata así, la cuenta la fila 0B.1).
 - **Qué haría falta:** (a) la ecuación 10.6.3.1.2e con su factor de forma; (b) la cuña de
   tanteo hasta el fondo de la capa, con los dos suelos; (c) un programa de equilibrio límite.
 - **Dónde vive:** `src/modulos/M9_cabezal/estratos.py::filas_del_estrato_inferior`,

@@ -3529,12 +3529,14 @@ class InformePunto:
         --- E4/E5 por desempeño --- Una por cabezal, si el suelo del punto
         licua y los codigos declarados de E4/E5 no traen `post_licuacion`.
         Sin nada declarado, la condicion es la de siempre (E4/E5 sin
-        evaluar).
+        evaluar). Si la licuacion se trata por desempeño, no: la
+        configuracion licuada la evalua el estudio declarado y ya la cuenta
+        la 0B.1, como riesgo aceptado o como la condicion de su firma; el FS
+        del cabezal saldria como indicador de ese mismo riesgo.
         """
-        if self.cabezal is None or not (
-                ML.condicion_de_licuefaccion(
-                    self.licuefaccion, self.licuefaccion_declarada)
-                or ML.riesgo_aceptado_de_licuefaccion(
+        if (self.cabezal is None
+                or ML.es_desempeno(self.licuefaccion_declarada)
+                or not ML.condicion_de_licuefaccion(
                     self.licuefaccion, self.licuefaccion_declarada)):
             return ()
         faltan: Dict[str, Tuple[str, ...]] = {}
