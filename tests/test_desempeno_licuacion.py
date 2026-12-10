@@ -535,6 +535,7 @@ def test_el_fundamento_y_las_citas_de_v7l():
         assert cita in f.citas
 
 
+@pytest.mark.pdf
 @pytest.mark.parametrize("cita_id", [
     "AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES",
     "AASHTO_LRFD_9.C10.5.4.2#PRESION_DE_POROS",

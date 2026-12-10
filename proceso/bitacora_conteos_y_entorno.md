@@ -3095,3 +3095,20 @@ La primera suite completa, sobre `95504d7`, dio `4 failed, 10253 passed, 39 skip
 El paso aislado falló dos veces en `test_ext8_rendimiento_gui.py::test_pc10_import_cli_cabe_en_el_presupuesto_sin_weasyprint` (`0.312 s` y `0.422 s` de CPU contra `0.3 s`) mientras otra sesión corría su suite rápida `-n 4` en el mismo equipo (procesos desde las `13:59`). Medido en el mismo momento, alternando 60 importaciones de cada árbol, `import cli` de `5a79117` no cuesta más que el de `dc6af03` (mínimo `0.4375` contra `0.4531 s`, media `0.540` contra `0.621 s`). Con el equipo libre pasó (`2 passed`): se cuenta ese intento y no se cambió el presupuesto.
 
 Frente al sello de `494e955` (`10200 passed, 39 skipped`, `10239` recogidos): `+59` pasados (las pruebas nuevas de `tests/test_desempeno_licuacion.py`, la octava corrida y los censos), los mismos `39` saltos y `0` fallos.
+
+## v2.4.0 (2026-12-10): el par MEDIDO, sellado sobre `64b5b8a3`
+
+Árbol del código sellado: `claude/cierre-definitivo` en `64b5b8a3` = `main` `07fba70` más la integración del cierre definitivo (C1–C6, PR #59 a #63), las correcciones de las auditorías Fable del 07/12 y del 09/12, el desempeño sísmico de los cabezales (E4/E5), los aleros esviados, la cota superior de la socavación (AUD3-05) y los generados. Con este árbol corre la iteración 17, la definitiva, de las 29 alcantarillas y la obra 30.
+
+Entorno medido: Windows 11 Home (`10.0.26300`), `16` hilos lógicos (i7-11800H), Python `3.13.2`, ventana Tk sí, `NORMAS_DIR` = clon local de Normas, worktree limpio. **`-n 5`** `--dist loadfile`.
+
+| Suite y árbol | `NORMAS_DIR` | Ventana Tk | `passed` | `skipped` | `collected` |
+|---|---|---|---|---|---|
+| entregable, `67df35a5`, `-n 5` `--dist loadfile` (64 min 08 s) | sí | sí | 10505 y 8 `failed` | 39 | 10552 (+2 `aislado` deseleccionados) |
+| entregable, `64b5b8a3`, `-n 5` `--dist loadfile` (63 min 02 s) | sí | sí | 10513 | 39 | 10552 (+2 `aislado` deseleccionados) |
+| entregable, `64b5b8a3`, paso `-m aislado` sin `-n` (51.88 s) | sí | sí | 2 | 0 | 2 (10552 deseleccionados) |
+| **entregable, `64b5b8a3`, par del sello** | sí | sí | **10515** | **39** | **10554** |
+
+Después del sello solo cambió la marca `pdf` de una prueba de `tests/test_desempeno_licuacion.py`, para que la integración continua, sin los PDF, la salte. Las 8 fallas de `67df35a5` se corrigieron en `64b5b8a3` sin tocar ningún cálculo: seis del recorrido de la ventana (el JSON de la ventana y el de la CLI dan los mismos números y solo difieren en la procedencia con que se declaró `c_phi_fundacion`, que la ventana pide y `--declarar` no lleva), el bloque `externos` de la guía de perfil y los reexportes de `M9_cabezal`.
+
+Frente al sello de `5a79117` (`10259 passed, 39 skipped`, `10298` recogidos): `+256` pasados, los mismos `39` saltos y `0` fallos.
