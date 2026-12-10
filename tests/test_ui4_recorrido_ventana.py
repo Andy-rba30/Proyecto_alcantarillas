@@ -471,6 +471,35 @@ def test_c1_el_cuadro_resumen_de_la_ventana_es_el_de_la_linea_base(r):
     assert ventana == (LINEA_BASE / recorrido.RESUMEN_DE_LA_LINEA_BASE).read_bytes()
 
 
+# --- tercera auditoria Fable --- `origen_suelo` (y el `origen` de
+# `suelo_de_fundacion`, en las verificaciones) dice con que procedencia se
+# declaro el criterio de corredor. La ventana la pide (fecha y nota) y
+# `--declarar` de la CLI no la lleva: esa cola es lo UNICO que las dos corridas
+# pueden decir distinto, y cada una tiene que decir la suya.
+_ORIGEN_DE_CORREDOR = re.compile(
+    r"^(criterio de corredor '\w+' \[S\] declarado para esta corrida)(.*)$",
+    re.DOTALL)
+_COLA_DE_LA_CLI = ", sin procedencia registrada en la sesion"
+
+
+def _sin_la_procedencia(dato, colas):
+    """Copia del JSON con el origen del suelo sin su cola, que va a `colas`."""
+    if isinstance(dato, list):
+        return [_sin_la_procedencia(x, colas) for x in dato]
+    if not isinstance(dato, dict):
+        return dato
+    copia = {}
+    for clave, valor in dato.items():
+        casa = (_ORIGEN_DE_CORREDOR.match(valor)
+                if clave in ("origen_suelo", "origen")
+                and isinstance(valor, str) else None)
+        if casa:
+            colas.add(casa.group(2))
+            valor = casa.group(1)
+        copia[clave] = _sin_la_procedencia(valor, colas)
+    return copia
+
+
 @pytest.mark.parametrize("nombre", [c.nombre for c in ind.CORRIDAS_DE_REFERENCIA])
 def test_c2_la_corrida_de_la_ventana_es_la_de_la_cli(r, json_de_la_cli, nombre):
     medido = r.datos[nombre]
@@ -480,7 +509,12 @@ def test_c2_la_corrida_de_la_ventana_es_la_de_la_cli(r, json_de_la_cli, nombre):
     assert medido["alcance"] == referencia.alcance
     assert medido["con_hidrologia"] == (referencia.cuencas is not None)
     ventana = _json(r.salida, f"{nombre}.json")
-    assert ses.sin_marca_de_tiempo(ventana) == ses.sin_marca_de_tiempo(json_de_la_cli[nombre])
+    de_la_ventana, de_la_cli = set(), set()
+    assert (_sin_la_procedencia(ses.sin_marca_de_tiempo(ventana), de_la_ventana)
+            == _sin_la_procedencia(ses.sin_marca_de_tiempo(json_de_la_cli[nombre]), de_la_cli))
+    assert all(recorrido.NOTA in cola for cola in de_la_ventana)
+    assert all(cola.startswith(_COLA_DE_LA_CLI) for cola in de_la_cli)
+    assert bool(de_la_cli) == bool(de_la_ventana)
     assert all(e["encendido"] for e in medido["exportadores"].values())
 
 

@@ -899,6 +899,8 @@ from src.modulos.M9_cabezal.estabilidad_cargas import (
 )
 from src.modulos.M9_cabezal import geometria as _mod_geometria
 from src.modulos.M9_cabezal.geometria import (
+    ORIGEN_SOCAVACION_CONTENIDA,
+    ORIGEN_SOCAVACION_NO_SE_ESPERA,
     EMBOCADURA_CORTADA_AL_TALUD,
     CRITERIO_EMBOCADURA_CABEZAL,
     CRITERIO_ANGULO_ALETAS,
