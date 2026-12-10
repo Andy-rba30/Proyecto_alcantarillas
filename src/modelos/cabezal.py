@@ -157,8 +157,9 @@ class GeometriaCabezal:
     orientacion_trafico: Optional[str] = None
     distancia_borde_calzada_m: Optional[float] = None
     # --- relleno con la geometria real --- la superficie del relleno que el
-    # muro retiene contra su trasdos, msnm: la coronacion menos el bordillo
-    # de la regla (ficha T6-01; la misma que da `longitud_entre_cabezales`).
+    # muro retiene contra su trasdos, en el eje, msnm: la coronacion menos el
+    # bordillo de la regla, o menos Δz/2 con esviaje si es mas (ficha T6-01;
+    # la misma que da `longitud_entre_cabezales`).
     # Desde ahi sube el talud del terraplen; la lee el metrado del relleno
     # (M12). None en una geometria armada sin la regla.
     cota_relleno_retenido: Optional[float] = None

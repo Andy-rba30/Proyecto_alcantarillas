@@ -3435,7 +3435,8 @@ CP_VE4C_USBR_WSP = {
 #
 # Tubo de concreto reforzado D = 1.00 m, pared t = 0.10 m: Bc = 1.20 m,
 # A_ext = pi·1.20²/4 = 1.130973 m2. L_metrado = 12.0 m, S = 0.01. Fondo del
-# conducto: 99.90 (entrada) y 99.78 (salida). NF = 0.10 m. SUCS «SP-SM».
+# conducto: 99.90 (entrada) y 99.78 (salida). Terreno del cruce a 99.85 y NF
+# = 0.10 m: freatico a 99.75. SUCS «SP-SM».
 # Cabezales: H = 2.0, B = 3.0, D_f = 1.0, e_corona = e_base = 0.30,
 # e_zapata = 0.40, talon = 1.5, L_c = 1.8; desplante 99.0 (pie 100.0) en la
 # entrada, recto; 98.0 (pie 99.0) en la salida, con dos aleros a 45° de
@@ -3454,11 +3455,13 @@ CP_VE4C_USBR_WSP = {
 #       talones: x_a = 1.8, x_b = 10.2 -> d_a = 0.218, d_b = -0.398
 #       corte en 8.4·0.218/0.616 = 2.972727 m del talon de entrada
 #       V      = 1.80 · 0.218 · 2.972727 / 2                  = 0.583249 m3
-#       V_agua = 1.80 · 0.118 · (8.4·0.118/0.616) / 2         = 0.170885 m3
+#       el terreno corta el freatico en x = 3.0: en seco va el triangulo
+#       V_agua = V - 1.80 · 0.10 · (3.0 - 1.8) / 2            = 0.475249 m3
 #   cimientos de entrada (501.04, s = 0): zapata 3.0·1.8·1.0, cajeo de la
 #       losa 2.7·0.40, dentellon 0.4·1.8·(0.80 - 0.40)
 #                                 = 5.400 + 1.080 + 0.288     = 6.768 m3
-#       bajo el freatico: 3.0·1.8·0.9 + 2.7·0.30 + 0.4·1.8·0.40 = 5.958 m3
+#       bajo el freatico, 0.25 m bajo el pie:
+#       3.0·1.8·0.75 + 2.7·0.15 + 0.4·1.8·0.40                  = 4.743 m3
 #   cimientos de salida con s = 0.45 y NF = 5.0 (todo en seco):
 #       (3.9·2.7 + 2·3.9·2.9)·1.0 + 0.4·(1.8 + 4·sen45)·0.8    = 34.631097 m3
 #   concreto (503.12): entrada 1.08 + 2.16 - 0.339292         = 2.900708 m3
@@ -3478,8 +3481,8 @@ CP_VE4C_USBR_WSP = {
 #       W_L = 3.0 + (2/3)·5.0 = 6.333333; A = 23.333333 m2; V = 14.0 m3
 CP_M12_METRADOS = {
     "conducto_m": 12.000600,
-    "zanja_m3": 0.583249, "zanja_agua_m3": 0.170885,
-    "cimientos_entrada_m3": 6.768, "cimientos_entrada_agua_m3": 5.958,
+    "zanja_m3": 0.583249, "zanja_agua_m3": 0.475249,
+    "cimientos_entrada_m3": 6.768, "cimientos_entrada_agua_m3": 4.743,
     "cimientos_salida_s045_m3": 34.631097,
     "concreto_entrada_m3": 2.900708, "concreto_salida_m3": 9.860708,
     "acero_cabezal_kg": 61.3008,

@@ -237,7 +237,7 @@ def test_lo_que_ninguna_corrida_invoca_se_clasifica_por_su_consumidor(
             # M12 corre a perfil (el cuadro de compatibilidad); sus metrados,
             # que son los que leen estos criterios, van detras de la Fase 9.
             assert DETRAS_DEL_CABEZAL[clave] in diferidos, clave
-            assert consumidores == {"M12_metrados"}, clave
+            assert corren_a_perfil == {"M12_metrados"}, clave
             continue
         if clave in DE_UNA_ALTERNATIVA_NO_DE_ARCHIVO:
             # V7 corre a perfil, y lo lee solo con una alternativa de otro
@@ -334,6 +334,14 @@ DETRAS_DEL_CABEZAL = {
     "revestimiento_talud_entrada": "M9_cabezal",
     # --- relleno con la geometria real --- las secciones del relleno.
     "separacion_secciones_relleno_m": "M9_cabezal",
+    # --- cierre de E4/E5 --- el acero de la losa arriostrante.
+    "acero_refuerzo_cabezal": "M9_cabezal",
+    "catalogo_barras_refuerzo_cabezal": "M9_cabezal",
+    "regla_minimos_constructivos_cabezal": "M9_cabezal",
+    "regimen_cortante_muro_e060_art_11_10_2": "M9_cabezal",
+    "fc_cabezal_mpa": "M9_cabezal",
+    "cuantia_vertical_cortante_alto_e060_art_11_10_10_3": "M9_cabezal",
+    "cortante_alto_muro_e060_art_11_10_10_2": "M9_cabezal",
 }
 
 DE_UNA_ALTERNATIVA_NO_DE_ARCHIVO = {

@@ -923,6 +923,13 @@ def _suelo_lateral_con_drenaje(bruto: dict) -> dict:
     return normal
 
 
+def espesor_del_manto(suelo_lateral: Optional[dict]) -> float:
+    """El manto drenante a cada lado del conducto, m: el de `drenaje` en
+    `suelo_lateral_bajo_nf`, o 0 sin el (M12 lo excava con la zanja)."""
+    drenaje = (suelo_lateral or {}).get(CAMPO_DRENAJE)
+    return 0.0 if drenaje is None else drenaje[CAMPO_ESPESOR_DREN]
+
+
 def carga_en_el_dren_m(drenaje: dict) -> float:
     """
     --- cierre de E4/E5 (D1) --- La carga, en m de agua, que hace falta para

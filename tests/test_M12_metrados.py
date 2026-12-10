@@ -55,7 +55,7 @@ BC = D + 2 * T                        # 1.20 m, diametro exterior
 A_EXT = math.pi * BC ** 2 / 4         # 1.130973 m2, el vano
 L_MET, S = 12.0, 0.01                 # longitud de metrado, pendiente
 SOLERA_E, SOLERA_S = 99.90, 99.78     # fondo del conducto en los extremos
-NF = 0.10                             # profundidad del freatico
+NF, TERRENO = 0.10, 99.85              # freatico, a 99.75 msnm
 
 
 def _losa(terreno, solera):
@@ -131,7 +131,8 @@ class _Punto(SimpleNamespace):
 def _punto(**kw):
     datos = dict(id="P-1", progresiva_display="0+100",
                  familia=SimpleNamespace(value="A"), cota_rasante=102.0,
-                 sucs_fundacion="SP-SM", NF_profundidad_m=NF)
+                 sucs_fundacion="SP-SM", cota_terreno=TERRENO,
+                 NF_profundidad_m=NF)
     datos.update(kw)
     return _Punto(**datos)
 
@@ -187,6 +188,9 @@ def test_zanja_del_conducto_a_mano():
         fondo(x)   = 99.65 - 0.01·x        (99.90 - 0.25 ; 99.78 - 0.25)
         d(x)       = 0.35 - (1/12 - 0.01)·x
     La zanja corre entre los talones: x_a = 0.3 + 1.5 = 1.8 y x_b = 10.2.
+    El freatico esta a 99.85 - 0.10 = 99.75 msnm y el terreno lo corta en
+    x = 3.0: hasta ahi va en seco el triangulo de 0.10 m de alto, y de ahi en
+    adelante va bajo agua todo lo que se excava.
     """
     pendiente = 1 / 12 - 0.01
     d_a = 0.35 - pendiente * 1.8
@@ -196,8 +200,7 @@ def test_zanja_del_conducto_a_mano():
     # la parte positiva es un triangulo
     corte = L * d_a / (d_a - d_b)
     V = 1.80 * d_a * corte / 2
-    corte_nf = L * (d_a - NF) / ((d_a - NF) - (d_b - NF))
-    V_agua = 1.80 * (d_a - NF) * corte_nf / 2
+    V_agua = V - 1.80 * 0.10 * (3.0 - 1.8) / 2
     r = _por_elemento(_excavacion())
     seco = r["zanja del conducto, en seco"]
     agua = r["zanja del conducto, bajo agua (bajo el nivel freatico)"]
@@ -215,12 +218,13 @@ def test_cimientos_del_cabezal_recto_a_mano():
     cara superior en la solera (99.90) y el terreno del pie a 100.00, entra
     d_c = 100.00 - 99.60 = 0.40 m: cajeo 1.8·1.5·0.40 = 1.08 m3; bajo el, la
     zanja del dentellon b·ancho·(h_d - d_c) = 0.4·1.8·0.40 = 0.288 m3 (sin
-    aleros la losa tiene el ancho del cabezal). Bajo el freatico (NF =
-    0.10): 3.0·1.8·0.9 + 2.7·0.30 + 0.4·1.8·0.40 = 4.86 + 0.81 + 0.288.
+    aleros la losa tiene el ancho del cabezal). El freatico (99.75) queda
+    0.25 m bajo el pie: 3.0·1.8·0.75 + 2.7·0.15 + 0.4·1.8·0.40 = 4.05 +
+    0.405 + 0.288.
     """
     r = _por_elemento(_excavacion())
     total = 5.40 + 1.08 + 0.288
-    agua = 4.86 + 0.81 + 0.288
+    agua = 4.05 + 0.405 + 0.288
     assert (total, agua) == pytest.approx(
         (CP["cimientos_entrada_m3"], CP["cimientos_entrada_agua_m3"]),
         abs=TOL_CP)
@@ -228,6 +232,56 @@ def test_cimientos_del_cabezal_recto_a_mano():
              "freatico)"].cantidad == pytest.approx(agua, abs=TOL)
     assert r["cimientos del cabezal de entrada, en seco"].cantidad == \
         pytest.approx(total - agua, abs=TOL)
+
+
+def test_el_agua_se_cuenta_desde_la_cota_del_freatico_y_no_desde_el_pie():
+    """
+    Un dren: el terreno del cruce a 102.00 y el freatico a 1.50 m, 100.50
+    msnm, sobre los pies (100.00 y 99.00). Todo lo que se excava va bajo
+    agua, aunque el freatico este 1.50 m «bajo el terreno»: contado desde el
+    pie salia entero en seco. Con el freatico a 99.20 (2.80 m), la entrada
+    tiene 0.80 m en seco y 0.20 bajo agua; la salida, todo bajo agua.
+    """
+    r = _por_elemento(_excavacion(punto=_punto(cota_terreno=102.0,
+                                               NF_profundidad_m=1.5)))
+    assert r and not [e for e in r if "en seco" in e]
+    assert r["zanja del conducto, bajo agua (bajo el nivel freatico)"
+             ].cantidad == pytest.approx(CP["zanja_m3"], abs=TOL_CP)
+    r = _por_elemento(_excavacion(punto=_punto(cota_terreno=102.0,
+                                               NF_profundidad_m=2.8)))
+    zapata = 3.0 * 1.8
+    assert r["cimientos del cabezal de entrada, bajo agua (bajo el nivel "
+             "freatico)"].cantidad == pytest.approx(zapata * 0.20, abs=TOL)
+    assert "cimientos del cabezal de salida, en seco" not in r
+
+
+def test_la_integral_bajo_agua_se_parte_donde_el_terreno_corta_el_freatico():
+    """
+    L = 10, profundidad 2.0 constante y el terreno de 1.0 sobre el freatico
+    a 1.0 bajo el: en la primera mitad va bajo agua 1.0 -> 2.0 (7.5 m2) y en
+    la segunda todo (10 m2). Con el terreno siempre sobre el freatico, la
+    cuenta de siempre; siempre debajo, todo.
+    """
+    f = M12.integral_bajo_agua
+    assert f(2.0, 2.0, 1.0, -1.0, 10.0) == pytest.approx(17.5, abs=TOL)
+    assert f(2.0, 2.0, -1.0, 1.0, 10.0) == pytest.approx(17.5, abs=TOL)
+    assert f(2.0, 2.0, 1.5, 1.5, 10.0) == pytest.approx(5.0, abs=TOL)
+    assert f(2.0, 2.0, -3.0, -0.5, 10.0) == pytest.approx(20.0, abs=TOL)
+    assert M12.cota_del_freatico(_punto()) == pytest.approx(99.75, abs=TOL)
+
+
+def test_el_manto_drenante_ensancha_la_zanja():
+    """El manto de 0.50 m a cada lado: W = 1.20 + 1.00 = 2.20 m, mas que los
+    1.80 m de 506.06. Uno de 0.20 cabe en la zanja y no la cambia."""
+    sin, angosto, ancho = (
+        sum(x.cantidad for x in _excavacion(espesor_manto=m)
+            if x.elemento.startswith("zanja")) for m in (0.0, 0.20, 0.50))
+    assert angosto == pytest.approx(sin, abs=TOL)
+    assert ancho == pytest.approx(sin * 2.20 / 1.80, abs=TOL)
+    from src.modulos import ML_licuefaccion as ML
+    assert ML.espesor_del_manto(None) == pytest.approx(0.0, abs=TOL)
+    assert ML.espesor_del_manto({"drenaje": {"espesor_m": 0.4}}) == \
+        pytest.approx(0.4, abs=TOL)
 
 
 def test_cimientos_del_cabezal_con_aleros_y_sobreancho_declarado():
@@ -643,11 +697,13 @@ def test_la_excavacion_del_enrocado_y_del_pozo_de_la_poza():
     V = A·e + A_pozo·hs: con L = LB = 22.0 m, A = 126.5 m2; el pozo llega a
     Ls = 16.5 m, donde el ancho es 5.5 + 0.5·16.5/22 = 5.875 m: A_pozo =
     (5.5 + 5.875)/2·16.5 = 93.84 m2. Sin poza, solo A·e. Con el agua a 0.50
-    m, lo que queda por debajo va a la partida bajo agua.
+    m de la solera, lo que queda por debajo va a la partida bajo agua; con
+    la solera 2.0 m mas abajo, todo.
     """
     from src.modelos import SeccionRectangular
     seccion = SeccionRectangular(B=5.5, H=0.8)
-    kw = dict(proteccion=_poza_ajustada(22.0), seccion=seccion, celdas=1)
+    kw = dict(proteccion=_poza_ajustada(22.0), seccion=seccion, celdas=1,
+              cota_solera=TERRENO)
     (seco,) = M12.renglones_excavacion_enrocado(
         punto=_punto(NF_profundidad_m=5.0), **kw)
     A, A_pozo, e, hs = 126.5, (5.5 + 5.875) / 2 * 16.5, 0.626, 0.135
@@ -659,10 +715,14 @@ def test_la_excavacion_del_enrocado_y_del_pozo_de_la_poza():
     assert agua.cantidad == pytest.approx(bajo, abs=TOL)
     assert seco.cantidad + agua.cantidad == pytest.approx(
         A * e + A_pozo * hs, abs=TOL)
+    kw["cota_solera"] = TERRENO - 2.0
+    (agua,) = M12.renglones_excavacion_enrocado(
+        punto=_punto(NF_profundidad_m=0.50), **kw)
+    assert agua.partida == "501.D"
     prot = SimpleNamespace(longitud=5.0, espesor=0.6, d50=None, filtro=None)
     (sin_poza,) = M12.renglones_excavacion_enrocado(
         punto=_punto(NF_profundidad_m=5.0), proteccion=prot,
-        seccion=SeccionCircular(D=D), celdas=1)
+        seccion=SeccionCircular(D=D), celdas=1, cota_solera=TERRENO)
     assert sin_poza.cantidad == pytest.approx(CP["enrocado_m3"], abs=TOL_CP)
 
 

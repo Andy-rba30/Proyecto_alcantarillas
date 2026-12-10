@@ -24,7 +24,7 @@ from src.modelos import (CriterioPendienteError, FormaSeccion,
                          MetodoNoEvaluableError, PARTIDA_ESPECIAL,
                          SeccionCircular, SeccionRectangular, TipoMaterial)
 from src.modulos import M12_metrados as M12
-from tests.test_M12_metrados import (D, L_MET, NF, SOLERA_E, SOLERA_S, T,
+from tests.test_M12_metrados import (D, L_MET, SOLERA_E, SOLERA_S, T,
                                      _cabezal, _material, _punto)
 
 TOL = 1e-6
@@ -160,16 +160,17 @@ def test_la_excavacion_del_reemplazo_a_mano():
     profundidad d(x) = 0.35 - (1/12 - 0.01)·x (`test_zanja_del_conducto_a_
     mano`). El reemplazo se excava de d a d + 0.60 con su ancho, Bc + 1.00:
         V = W_r·[∫max(0, d + 0.60) - ∫max(0, d)]
-    y bajo agua lo mismo con d - NF.
+    Con el freatico a 99.85 - 0.40 = 99.45 msnm, el terreno lo corta en x =
+    6.6: hasta ahi va bajo agua d + 0.60 menos lo que hay sobre el (de 0.418
+    a 0.466 m), y despues d + 0.60 entero (de 0.466 a 0.202).
     """
     p = 1 / 12 - 0.01
     d_a, d_b = 0.35 - p * X_A, 0.35 - p * X_B
     W_r = BC + 2 * S_R
     V = W_r * (_positiva(d_a + E_R, d_b + E_R, L_Z) - _positiva(d_a, d_b, L_Z))
-    V_agua = W_r * (_positiva(d_a + E_R - NF, d_b + E_R - NF, L_Z)
-                    - _positiva(d_a - NF, d_b - NF, L_Z))
+    V_agua = W_r * ((0.418 + 0.466) / 2 * 4.8 + (0.466 + 0.202) / 2 * 3.6)
     r = {x.elemento: x for x in M12.renglones_excavacion(
-        punto=_punto(), **_cotas())}
+        punto=_punto(NF_profundidad_m=0.40), **_cotas())}
     seco = r["reemplazo bajo el conducto, en seco"]
     agua = r["reemplazo bajo el conducto, bajo agua (bajo el nivel "
              "freatico)"]

@@ -1575,7 +1575,9 @@ def predimensionar_cabezal(*, extremo: ExtremoDelConducto,
         losa=losa, dimensiones=tuple(dims),
         orientacion_trafico=orientacion_trafico,
         distancia_borde_calzada_m=distancia_borde,
-        cota_relleno_retenido=coronacion - reglas["bordillo_m"])
+        cota_relleno_retenido=coronacion - relleno_bajo_la_corona(
+            bordillo=reglas["bordillo_m"], longitud_muro=L_c, talud=talud,
+            embocadura=embocadura))
 
 
 def _verificacion_cb(*, codigo: str, extremo: str, que: str, formula: str,
@@ -1917,6 +1919,42 @@ def _registro_t7a():
 # La longitud entre cabezales (ficha T6-01)
 # ---------------------------------------------------------------------------
 
+def desnivel_del_talud_en_el_muro(*, longitud_muro: float, talud: float,
+                                  embocadura: EmbocaduraDelPunto) -> float:
+    """
+    El desnivel del talud entre los dos extremos de un muro, m:
+    Δz = L_c·sen(theta)/talud. El muro es normal al eje del conducto y el
+    talud baja perpendicular a la via, de modo que sus extremos quedan a
+    distancias distintas del borde; con el muro paralelo a la via es 0.
+    """
+    if es_paralelo_a_la_via(embocadura):
+        return 0.0
+    return (longitud_muro * math.sin(math.radians(embocadura.esviaje_grados))
+            / talud)
+
+
+def relleno_bajo_la_corona(*, bordillo: float, longitud_muro: float,
+                           talud: float,
+                           embocadura: EmbocaduraDelPunto) -> float:
+    """
+    Cuanto queda el relleno por debajo de la corona del muro, EN EL EJE del
+    conducto, m: max(bordillo, Δz/2).
+
+    Con el talud plano, el extremo del muro mas cercano a la via tiene el
+    relleno Δz/2 por encima del que hay en el eje. Si eso pasa del bordillo,
+    el talud rebasa la corona y se derrama sobre la boca, y el alero de ese
+    lado arranca mas bajo que el relleno que contiene. El terraplen no se
+    alabea (en esa esquina quedaria mas parado que el talud del proyecto): el
+    muro se aleja del eje de la via hasta que el talud muere en la corona del
+    extremo alto. La altura del muro y el
+    relleno con que se verifica su estabilidad (coronacion - bordillo) no
+    cambian: quedan del lado seguro.
+    """
+    return max(bordillo, desnivel_del_talud_en_el_muro(
+        longitud_muro=longitud_muro, talud=talud,
+        embocadura=embocadura) / 2)
+
+
 def longitud_entre_cabezales(*, longitud, ancho_plataforma: float,
                              cota_relleno_entrada: float,
                              cota_relleno_salida: float
@@ -1932,8 +1970,9 @@ def longitud_entre_cabezales(*, longitud, ancho_plataforma: float,
     con `borde` la cota del borde de la plataforma en cada lado y `rel` la
     cota del relleno retenido por el cabezal de ese extremo: la coronacion
     MENOS EL BORDILLO, que por definicion sobresale del relleno (msnm,
-    absolutas). Hasta las correcciones de T-7a (H6) el talud moria en la
-    corona del bordillo, lo que acortaba la longitud en talud·bordillo por
+    absolutas), o menos Δz/2 si con el esviaje es mas
+    (`relleno_bajo_la_corona`). Hasta las correcciones de T-7a (H6) el
+    talud moria en la corona del bordillo, lo que acortaba la longitud en talud·bordillo por
     extremo (en A-01, 12.865 m en vez de 13.486 m). Es la formula de
     `M7.longitud_a_la_clave` con el relleno en lugar de la clave: el termino
     talud·S desaparece porque las dos cotas ya son absolutas. La longitud de
@@ -1985,6 +2024,18 @@ def longitud_entre_cabezales(*, longitud, ancho_plataforma: float,
 NOTA_FORMULA_DEL_PROYECTO = ("La formula es geometria del proyecto: ninguna "
                              "fuente de normas/ la escribe, y por eso el paso "
                              "no le atribuye una cita.")
+
+
+# Cuantas veces lo que corre el talud puede medir el alero largo antes de
+# avisar. [A] solo de aviso: 1/cos(alfa + theta) = 3 son 70 grados, y desde
+# ahi cada grado alarga el alero un 5 % o mas.
+VECES_EL_TALUD_DEL_ALERO_LARGO = 3.0   # literal-ok: umbral de aviso [A]
+
+
+def _talud_del_alero(g: GeometriaCabezal, talud: float) -> float:
+    """Lo que corre el talud que contienen los aleros de un cabezal, m: es
+    su longitud si bajaran con el, (h0 - H_f)·talud."""
+    return max(0.0, g.aleros.altura_inicial - g.aleros.altura_final) * talud
 
 
 def _pasos_del_extremo(*, geometria: GeometriaCabezal,
@@ -2296,8 +2347,8 @@ def cabezal_del_punto(*, punto, resultado, geometria, embocadura,
     bordillo = reglas["bordillo_m"]
     L, motivo = longitud_entre_cabezales(
         longitud=calculada, ancho_plataforma=punto.ancho_plataforma,
-        cota_relleno_entrada=geometrias[0].cota_coronacion - bordillo,
-        cota_relleno_salida=geometrias[1].cota_coronacion - bordillo)
+        cota_relleno_entrada=geometrias[0].cota_relleno_retenido,
+        cota_relleno_salida=geometrias[1].cota_relleno_retenido)
     L_metrado = None
     if L is None and calculada is not None             and calculada.metodo is MetodoLongitud.DECLARADA:
         # --- paso 4 --- LA LONGITUD DECLARADA ES LA DEL BARRIL ENTERO, de
@@ -2330,16 +2381,17 @@ def cabezal_del_punto(*, punto, resultado, geometria, embocadura,
             "F9.LONGITUD", codigo="9.0.5",
             que="Longitud entre cabezales y longitud de metrado del barril",
             formula=("L_cab = [ancho + talud·(borde_e - rel_e + borde_s - "
-                     "rel_s)] / cos(esviaje), rel = coronacion - bordillo;  "
+                     "rel_s)] / cos(esviaje), rel = coronacion - "
+                     "max(bordillo, L_c·sen(esviaje)/(2·talud));  "
                      "L_metrado = L_cab + e_e + e_s"),
             sustitucion=(
-                Magnitud("rel_e", geometrias[0].cota_coronacion - bordillo,
-                         "msnm", "relleno retenido por el cabezal de entrada "
-                         "(coronacion de 9.0.1e - bordillo)",
+                Magnitud("rel_e", geometrias[0].cota_relleno_retenido,
+                         "msnm", "relleno contra el cabezal de entrada, en "
+                         "el eje (bajo la coronacion de 9.0.1e)",
                          cifras=CIFRAS_MAGNITUD),
-                Magnitud("rel_s", geometrias[1].cota_coronacion - bordillo,
-                         "msnm", "relleno retenido por el cabezal de salida "
-                         "(coronacion de 9.0.1s - bordillo)",
+                Magnitud("rel_s", geometrias[1].cota_relleno_retenido,
+                         "msnm", "relleno contra el cabezal de salida, en "
+                         "el eje (bajo la coronacion de 9.0.1s)",
                          cifras=CIFRAS_MAGNITUD),
                 Magnitud("e_e + e_s", geometrias[0].espesor_base_muro
                          + geometrias[1].espesor_base_muro, "m",
@@ -2354,8 +2406,11 @@ def cabezal_del_punto(*, punto, resultado, geometria, embocadura,
                 "barril completo, que atraviesa los dos muros"),
             nota_del_proyecto=(
                 "El talud muere en el RELLENO que cada muro retiene "
-                "(coronacion menos bordillo), contra su cara interior: L_cab "
-                "se mide entre los trasdos. El barril atraviesa ademas los "
+                "(coronacion menos bordillo, o menos lo que el esviaje lo "
+                "sube en el extremo del muro mas cercano a la via si es mas: "
+                "asi el talud no rebasa la corona en ninguno de los dos), "
+                "contra su cara interior: L_cab se mide entre los trasdos. El "
+                "barril atraviesa ademas los "
                 "dos muros, normales al eje, y su longitud de metrado suma "
                 f"sus espesores. L_cab es {calculada.longitud - L:.3f} m "
                 "menor que la aproximada con que corrio el diseño hidraulico, "
@@ -2384,9 +2439,11 @@ def cabezal_del_punto(*, punto, resultado, geometria, embocadura,
             "talud (que baja perpendicular a la via) queda a cotas distintas "
             "en los dos extremos de cada muro, Δz = L_c·sen(theta)/talud ("
             + partes + "): la corona horizontal no sigue al talud en toda su "
-            f"longitud y, con el relleno al nivel de diseño en el eje, un "
-            f"extremo queda Δz/2 por encima (bordillo de {bordillo:.2f} m). "
-            "Los dos aleros de cada cabezal miden distinto (paso 9.0.3): el "
+            f"longitud. El relleno en el eje queda max(bordillo de "
+            f"{bordillo:.2f} m, Δz/2) bajo ella, y la longitud entre "
+            "cabezales sale de ahi: en el extremo mas cercano a la via el "
+            "talud no la rebasa. Los dos aleros de cada cabezal miden "
+            "distinto (paso 9.0.3): el "
             f"largo se acorta declarando un alfa menor de ese lado en "
             f"`cabezal_declarado` (`{CAMPO_ANGULO_ALERO_LARGO}`, aleros "
             "asimetricos). El cabezal normal al eje es el de archivo en las "
@@ -2409,24 +2466,31 @@ def cabezal_del_punto(*, punto, resultado, geometria, embocadura,
     # --- correcciones de T-7b (H9) --- ALEROS DESPROPORCIONADOS. La guardia
     # de `predimensionar_aleros` solo cubre la singularidad (alfa + theta >=
     # 90); cerca de ella el alero largo crece sin cota (12 m con theta = 50 y
-    # alfa = 30; decenas de metros cerca de 59). Sin umbral nuevo: se compara
-    # con una magnitud que ya existe, la longitud entre cabezales. Un alero
-    # mas largo que el conducto que encauza no es un alero.
-    if L is not None:
-        largos = [g for g in geometrias if g.aleros is not None
-                  and g.aleros.longitud_largo > L + TOL_UMBRAL_NORMATIVO]
-        if largos:
-            avisos.append(
-                f"Cabezales de {punto.id}: el alero largo "
-                + ", ".join(f"del cabezal de {g.extremo} mide "
-                            f"{g.aleros.longitud_largo:.2f} m (alfa + theta "
-                            f"= {g.aleros.angulo_largo_grados + theta:g} "
-                            "grados)" for g in largos)
-                + f", MAS que la longitud entre cabezales ({L:.2f} m): con "
-                "alfa + theta cerca de 90 grados el alero largo crece sin "
-                "cota y queda desproporcionado. Declarar un alfa menor de "
-                f"ese lado (`cabezal_declarado.{CAMPO_ANGULO_ALERO_LARGO}`, "
-                "aleros asimetricos) o la longitud de los aleros")
+    # alfa = 30; decenas de metros cerca de 59). Se comparaba con la longitud
+    # entre cabezales, y un alero de 21 m con 1.65 m de altura pasaba: se
+    # compara ademas con lo que corre el talud que contiene (aud3 E4/E5).
+    largos = [g for g in geometrias if g.aleros is not None
+              and g.aleros.longitud_largo > TOL_UMBRAL_NORMATIVO + min(
+                  VECES_EL_TALUD_DEL_ALERO_LARGO * _talud_del_alero(g, talud),
+                  L if L is not None else math.inf)]
+    if largos:
+        avisos.append(
+            f"Cabezales de {punto.id}: el alero largo "
+            + ", ".join(f"del cabezal de {g.extremo} mide "
+                        f"{g.aleros.longitud_largo:.2f} m (alfa + theta "
+                        f"= {g.aleros.angulo_largo_grados + theta:g} "
+                        "grados) para contener un talud que corre "
+                        f"{_talud_del_alero(g, talud):.2f} m"
+                        for g in largos)
+            + (f"; alguno mide MAS que la longitud entre cabezales ({L:.2f} m)"
+               if L is not None and any(
+                   g.aleros.longitud_largo > L + TOL_UMBRAL_NORMATIVO
+                   for g in largos) else "")
+            + ". Con alfa + theta cerca de 90 grados el alero largo sigue el "
+            "pie del terraplen en vez de bajar con el: queda "
+            "desproporcionado. Declarar un alfa menor de "
+            f"ese lado (`cabezal_declarado.{CAMPO_ANGULO_ALERO_LARGO}`, "
+            "aleros asimetricos) o la longitud de los aleros")
     if tipos_por_regla and all(g.tipo == TIPO_VOLADIZO for g in tipos_por_regla):
         avisos.append(
             f"Cabezales de {punto.id}: tipo voladizo armado por la regla de "

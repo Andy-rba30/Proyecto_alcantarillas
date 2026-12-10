@@ -245,6 +245,42 @@ def integral_positiva(d0: float, d1: float, longitud: float) -> float:
     return positiva * corte / 2
 
 
+def cota_del_freatico(punto) -> float:
+    """
+    La cota del nivel freatico de la obra, msnm: `cota_terreno` menos
+    `NF_profundidad_m`, que se mide bajo el terreno natural del cruce. Es la
+    misma que usan la flotacion (M8) y los cabezales (M9). Contra ella se
+    reparte la excavacion en seco y bajo agua: el pie de un cabezal en un
+    dren esta muy por debajo del terreno, y contarla desde el dejaba en seco
+    lo que va bajo agua.
+    """
+    return punto.cota_terreno - punto.exigir("NF_profundidad_m")
+
+
+def _seco_bajo(cota: float, cota_nf: float) -> float:
+    """Cuanto se excava en seco desde `cota` hasta el freatico, m: cero si
+    la cota ya esta bajo el agua."""
+    return max(0.0, cota - cota_nf)
+
+
+def integral_bajo_agua(d0: float, d1: float, sobre_nf0: float,
+                       sobre_nf1: float, longitud: float) -> float:
+    """
+    ∫_0^L max(0, d(x) - max(0, h(x))) dx, con d (la profundidad excavada) y h
+    (lo que el terreno queda sobre el freatico) lineales: el area excavada
+    bajo el agua. Donde el terreno esta bajo el freatico (h < 0) va bajo el
+    agua todo lo excavado. Exacta: se parte donde h cambia de signo.
+    """
+    if (sobre_nf0 < 0) == (sobre_nf1 < 0):
+        return integral_positiva(d0 - max(0.0, sobre_nf0),
+                                 d1 - max(0.0, sobre_nf1), longitud)
+    t = sobre_nf0 / (sobre_nf0 - sobre_nf1)
+    d_c = d0 + (d1 - d0) * t
+    return (integral_positiva(d0 - max(0.0, sobre_nf0), d_c, t * longitud)
+            + integral_positiva(d_c, d1 - max(0.0, sobre_nf1),
+                                (1 - t) * longitud))
+
+
 def _pie(g) -> float:
     """El terreno al pie del muro, msnm: desplante + D_f (la referencia de
     `M9.predimensionar_cabezal`)."""
@@ -543,23 +579,27 @@ def _clasificacion_del_material(punto) -> bool:
 
 def renglones_excavacion(*, punto, material, seccion, celdas: int,
                          espesor: float, cabezal, cota_solera_entrada: float,
-                         cota_solera_salida: float
+                         cota_solera_salida: float,
+                         espesor_manto: float = 0.0
                          ) -> Tuple[RenglonDeMetrado, ...]:
     """
     La excavacion para estructuras (EG-2013 501.09): la zanja del conducto y
     la de los cimientos de los dos cabezales (zapata, aleros y dentellon),
-    cada una partida en «en seco» y «bajo agua» por el nivel freatico del
-    punto (501.01). Volumen en su posicion original, caras verticales.
+    cada una partida en «en seco» y «bajo agua» por la COTA del nivel
+    freatico de la obra (501.01; `cota_del_freatico`). Volumen en su posicion
+    original, caras verticales.
 
     ZANJA. Ancho W de la Seccion del tubo (506.06: Bc + 0.60 m; 507.05:
     1.5·D; 508.04: 2·D) o, en un marco, su ancho exterior mas el sobreancho
-    de 501.04 o, si es mayor, el de su cama. Fondo bajo el fondo exterior
+    de 501.04 o, si es mayor, el de su cama; y no menos que el manto
+    drenante, con `espesor_manto` a cada lado (cero sin el). Fondo bajo el fondo exterior
     del conducto con el solado o la cama minima (15 cm; el marco, su cama,
     'cama_marco'). Debajo, el reemplazo del estudio de suelos, con su ancho
     (paso 11.2.r). Corre entre los bordes de los
     talones, y su profundidad d(x) = terreno(x) - fondo(x) es lineal:
 
-        V = W · ∫ max(0, d(x)) dx       V_agua = W · ∫ max(0, d(x) - NF) dx
+        V = W · ∫ max(0, d(x)) dx
+        V_agua = W · ∫ max(0, d(x) - max(0, terreno(x) - freatico)) dx
 
     CIMIENTOS. Por cabezal, con s el sobreancho ('sobreancho_excavacion_
     estructuras_m', cero sin declarar):
@@ -573,7 +613,9 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
 
     (`cortes_de_la_losa`: d_c = max(0, terreno - (solera - e)).)
     """
-    NF = punto.exigir("NF_profundidad_m")
+    cota_nf = cota_del_freatico(punto)
+    m_nf = _m("freatico", cota_nf, "msnm",
+              "cota_terreno - NF_profundidad_m del punto")
     en_roca = _clasificacion_del_material(punto)
     s = ca.valor_si_declarado(CRITERIO_SOBREANCHO)
     s_origen = (f"'{CRITERIO_SOBREANCHO}' declarado" if s is not None else
@@ -597,19 +639,28 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
                            cota_solera_entrada=cota_solera_entrada,
                            cota_solera_salida=cota_solera_salida)
     W, regla_ancho, cama, L_zanja = z.W, z.regla_ancho, z.cama, z.L_zanja
+    W_manto = z.ancho_exterior + 2 * espesor_manto
+    if W_manto > W:
+        W = W_manto
+        regla_ancho = (f"Bc + 2·{espesor_manto:.3f} del manto drenante = "
+                       f"{z.ancho_exterior:.3f} + {2 * espesor_manto:.3f}")
     es_marco = material.forma is FormaSeccion.RECTANGULAR
     pie_e, pie_s = _pie(ent), _pie(sal)
     d_a = z.terreno_a - (z.fondo_a - cama)
     d_b = z.terreno_b - (z.fondo_b - cama)
+    # lo que el terreno queda sobre el freatico en cada borde (negativo: el
+    # terreno esta bajo el agua)
+    h_a, h_b = z.terreno_a - cota_nf, z.terreno_b - cota_nf
     V_zanja = W * integral_positiva(d_a, d_b, L_zanja)
-    V_zanja_agua = W * integral_positiva(d_a - NF, d_b - NF, L_zanja)
+    V_zanja_agua = W * integral_bajo_agua(d_a, d_b, h_a, h_b, L_zanja)
     citas_zanja = tuple(c for c in ("EG2013.501.09", z.cita_ancho,
                                     *z.citas_de_tubos, z.cita_cama,
                                     "EG2013.501.01#CLASES") if c)
     p = paso(
         "F11.EXCAVACION", codigo=CODIGO_ZANJA,
         que="Metrado de la excavacion de la zanja del conducto",
-        formula="V = W·∫max(0, d(x))dx;  V_agua = W·∫max(0, d(x) - NF)dx;  "
+        formula="V = W·∫max(0, d(x))dx;  V_agua = W·∫max(0, d(x) - "
+                "max(0, terreno(x) - freatico))dx;  "
                 "d = terreno - (solera - t - cama)",
         formula_cita_id="EG2013.501.09",
         sustitucion=(
@@ -628,8 +679,7 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
             _m("d_a / d_b", f"{d_a:.3f} / {d_b:.3f}", "m", "profundidad en "
                "los bordes de los talones (negativa: el conducto va sobre el "
                "terreno, en relleno)"),
-            _m("NF", NF, "m", "profundidad del nivel freatico del punto "
-               "(columna NF_profundidad_m)")),
+            m_nf),
         resultado=_m("V", V_zanja, "m3", f"de ellos {V_zanja_agua:.3f} m3 "
                      "bajo el nivel freatico"),
         veredicto=_sin_veredicto("metrado: no se contrasta"),
@@ -648,9 +698,9 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
     W_r = z.ancho_exterior + 2 * s_r
     V_r = W_r * (integral_positiva(d_a + e_r, d_b + e_r, L_zanja)
                  - integral_positiva(d_a, d_b, L_zanja))
-    V_r_agua = W_r * (integral_positiva(d_a + e_r - NF, d_b + e_r - NF,
-                                        L_zanja)
-                      - integral_positiva(d_a - NF, d_b - NF, L_zanja))
+    V_r_agua = W_r * (integral_bajo_agua(d_a + e_r, d_b + e_r, h_a, h_b,
+                                         L_zanja)
+                      - integral_bajo_agua(d_a, d_b, h_a, h_b, L_zanja))
     p = paso(
         "F11.EXCAVACION", codigo=f"{CODIGO_ZANJA}.r",
         que="Metrado de la excavacion del reemplazo bajo el conducto",
@@ -664,7 +714,7 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
             _m("W_r", W_r, "m", "ancho del reemplazo"),
             _m("d_a / d_b", f"{d_a:.3f} / {d_b:.3f}", "m", "profundidad del "
                "fondo de la zanja en los bordes de los talones"),
-            _m("NF", NF, "m", "profundidad del nivel freatico del punto")),
+            m_nf),
         resultado=_m("V", V_r, "m3", f"de ellos {V_r_agua:.3f} m3 bajo el "
                      "nivel freatico"),
         veredicto=_sin_veredicto("metrado: no se contrasta"),
@@ -683,7 +733,8 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
     # --- cimientos de los cabezales ---------------------------------------
     for extremo, g in _extremos(cabezal):
         partes: List[Tuple[str, float, float]] = []   # (parte, V, V_agua)
-        D_agua = max(0.0, g.D_f - NF)
+        seco = _seco_bajo(_pie(g), cota_nf)
+        D_agua = max(0.0, g.D_f - seco)
         A_zap = (g.B + 2 * s) * (g.longitud + 2 * s)
         partes.append(("zapata del cabezal", A_zap * g.D_f, A_zap * D_agua))
         for nombre, L_i, _alfa in _aleros(g):
@@ -700,11 +751,11 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
             A_cajeo = area_losa(g) - solape_losa_y_zapatas(g, s)
             if d_c > TOL_UMBRAL_NORMATIVO:
                 partes.append(("cajeo de la losa de entrega", A_cajeo * d_c,
-                               A_cajeo * max(0.0, d_c - NF)))
+                               A_cajeo * max(0.0, d_c - seco)))
             A_dent = lo.ancho_dentellon * ancho_losa(g, lo.longitud)
             partes.append(("dentellon de la losa", A_dent * h_exc,
                            A_dent * max(0.0, lo.profundidad_dentellon
-                                        - max(NF, d_c))))
+                                        - max(seco, d_c))))
         V = sum(v for _p, v, _a in partes)
         V_agua = sum(a for _p, _v, a in partes)
         p = paso(
@@ -721,8 +772,8 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
                 _m("B / L_c / D_f", f"{g.B:.3f} / {g.longitud:.3f} / "
                    f"{g.D_f:.3f}", "m", "geometria final del cabezal (Fase "
                    "9)"),
-                _m("NF", NF, "m", "profundidad del nivel freatico del "
-                   "punto")) + tuple(
+                _m("pie", _pie(g), "msnm", "el terreno al pie del cabezal, "
+                   "desde donde se excava"), m_nf) + tuple(
                 _m(parte, v, "m3", f"{a:.3f} m3 bajo el nivel freatico")
                 for parte, v, a in partes),
             resultado=_m("V", V, "m3", f"de ellos {V_agua:.3f} m3 bajo el "
@@ -749,7 +800,9 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
                    caja.espesor_m)
         A = (a + 2 * e + 2 * s) * (l + 2 * e + 2 * s)
         D = caja.altura_libre_m + e
-        V, V_agua = A * D, A * max(0.0, D - NF)
+        cota_borde = caja.caja.cota_borde
+        V = A * D
+        V_agua = A * max(0.0, D - _seco_bajo(cota_borde, cota_nf))
         p = paso(
             "F11.EXCAVACION", codigo=f"{CODIGO_CIMIENTOS}.c",
             que="Metrado de la excavacion de la caja de entrada",
@@ -761,9 +814,8 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
                 _m("borde - fondo", caja.altura_libre_m, "m",
                    "altura libre de la caja (Fase 9)"),
                 _m("s", s, "m", s_origen),
-                _m("NF", NF, "m", "profundidad del nivel freatico del "
-                   "punto, medida desde el terreno; se aplica desde el "
-                   "borde de la caja (lectura del proyecto)")),
+                _m("borde", cota_borde, "msnm", "de donde se excava"),
+                m_nf),
             resultado=_m("V", V, "m3", f"de ellos {V_agua:.3f} m3 bajo el "
                          "nivel freatico"),
             veredicto=_sin_veredicto("metrado: no se contrasta"),
@@ -773,11 +825,7 @@ def renglones_excavacion(*, punto, material, seccion, celdas: int,
             nota_del_proyecto=(
                 "Desde el borde de la caja, al nivel del terreno o de la "
                 "cuneta que recibe, hasta el fondo de su losa, con caras "
-                "verticales. En su posicion original: sin esponjamiento. "
-                "El nivel freatico es una profundidad bajo el terreno (EMS) "
-                "y se cuenta desde el borde: con la caja bajo una cuneta "
-                "mas baja que el terreno, el reparto bajo agua queda del "
-                "lado mayor."))
+                "verticales. En su posicion original: sin esponjamiento."))
         renglones.extend(_renglones_por_agua(
             punto=punto, en_roca=en_roca, elemento="caja de entrada",
             V=V, V_agua=V_agua, paso_=p))
@@ -1717,7 +1765,8 @@ def renglones_proteccion_salida(*, proteccion, seccion, celdas: int,
 
 
 def renglones_excavacion_enrocado(*, punto, proteccion, seccion, celdas: int,
-                                  canal=None) -> Tuple[RenglonDeMetrado, ...]:
+                                  cota_solera: float, canal=None
+                                  ) -> Tuple[RenglonDeMetrado, ...]:
     """
     --- aud3 m-2 (2026-12-09) --- La excavacion (501.09) que aloja el
     enrocado de salida bajo la solera: el espesor en toda la planta y, con la
@@ -1725,12 +1774,15 @@ def renglones_excavacion_enrocado(*, punto, proteccion, seccion, celdas: int,
 
         V = A·e + A_pozo·hs
 
-    Lo que haya que cortar sobre la solera es del canal de salida (208).
+    Va bajo agua lo que queda bajo la cota del freatico (`cota_del_freatico`),
+    contada desde `cota_solera`, la de salida. Lo que haya que cortar sobre
+    la solera es del canal de salida (208).
     """
     A, sust, formula_area, _citas, poza = _planta_del_enrocado(
         proteccion=proteccion, seccion=seccion, celdas=celdas, canal=canal)
     e = proteccion.espesor
-    NF = punto.exigir("NF_profundidad_m")
+    cota_nf = cota_del_freatico(punto)
+    seco = _seco_bajo(cota_solera, cota_nf)
     hs, A_pozo = 0.0, 0.0
     if poza is not None:
         hs = poza.hs
@@ -1738,8 +1790,8 @@ def renglones_excavacion_enrocado(*, punto, proteccion, seccion, celdas: int,
             * poza.longitud_poza / poza.longitud_total
         A_pozo = (poza.Wo + W_pozo) / 2 * poza.longitud_poza
     V = A * e + A_pozo * hs
-    V_agua = ((A - A_pozo) * max(0.0, e - NF)
-              + A_pozo * max(0.0, hs + e - NF))
+    V_agua = ((A - A_pozo) * max(0.0, e - seco)
+              + A_pozo * max(0.0, hs + e - seco))
     p = paso(
         "F11.EXCAVACION", codigo=CODIGO_EXCAVACION_ENROCADO,
         que="Metrado de la excavacion del enrocado de salida",
@@ -1751,7 +1803,10 @@ def renglones_excavacion_enrocado(*, punto, proteccion, seccion, celdas: int,
                "de la boca a Ls (cero sin poza)"),
             _m("hs", hs, "m", "profundidad de la poza bajo la solera, paso "
                "6.5p (cero sin poza)"),
-            _m("NF", NF, "m", "profundidad del nivel freatico del punto")),
+            _m("solera", cota_solera, "msnm", "salida de la obra (7.B), "
+               "desde donde se excava"),
+            _m("freatico", cota_nf, "msnm", "cota_terreno - "
+               "NF_profundidad_m del punto")),
         resultado=_m("V", V, "m3", f"de ellos {V_agua:.3f} m3 bajo el nivel "
                      "freatico"),
         veredicto=_sin_veredicto("metrado: no se contrasta"),
@@ -2492,7 +2547,8 @@ def renglones_relleno_estructuras(*, punto, material, seccion, celdas: int,
                "del conducto"),
             _m("relleno retenido e / s",
                f"{sup.relleno_entrada:.3f} / {sup.relleno_salida:.3f}",
-               "msnm", "coronacion de cada cabezal menos el bordillo "
+               "msnm", "coronacion de cada cabezal menos el bordillo, o lo "
+               "que baje por el esviaje si es mas "
                "(Fase 9, `cota_relleno_retenido`), contra su trasdos: de "
                "ahi sube el talud del terraplen (la convencion de la "
                "longitud entre cabezales, 9.0.5)"),
@@ -2794,13 +2850,10 @@ def renglones_reemplazo_cabezales(*, punto, cabezal
         capa = capa_bajo_el_cabezal(cabezal, extremo)
         if capa is None:
             continue
-        NF = punto.exigir("NF_profundidad_m")
         e, s = capa.espesor, capa.sobreancho
         A = area_de_la_capa(g, s)
         V = e * A
-        # El freatico, como COTA (la de M9: `cota_terreno` - NF): en un dren
-        # el pie del cabezal esta muy por debajo del terreno del cruce.
-        cota_nf = punto.cota_terreno - NF
+        cota_nf = cota_del_freatico(punto)
         V_agua = A * min(e, max(0.0, cota_nf - (g.cota_desplante - e)))
         sustitucion = (
             _m("e_capa", e, "m", f"`suelo_fundacion.{CAMPO_ESPESOR_CAPA}`"),

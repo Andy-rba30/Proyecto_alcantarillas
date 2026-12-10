@@ -6120,7 +6120,8 @@ sobre el árbol corregido, y cada una dice qué cambió.
   4.200 m, donde la FASE A daba 2.970 m a los dos. El CSV da la magnitud del esviaje, no
   su sentido: «corto» y «largo», y el lado lo fija la planta. Con α + θ ≥ 90°,
   `LimiteNumericoError` con el par y su remedio. Un muro normal al eje deja el talud a
-  cotas distintas en sus extremos, Δz = L_c·sen θ/talud (0.22 m en A-01), y se AVISA.
+  cotas distintas en sus extremos, Δz = L_c·sen θ/talud (0.22 m en A-01), y se AVISA;
+  si rebasa la corona, T7A-06.
 - **Abierto:** (1) **el cabezal PARALELO A LA VÍA**, que haría coincidir corona y talud:
   el dueño (2026-11-13) dejó el NORMAL AL EJE como el de archivo en las tres familias —es
   lo que supone la hidráulica del HDS-5— y el paralelo como alternativa SOLO para el marco
@@ -6200,7 +6201,8 @@ sobre el árbol corregido, y cada una dice qué cambió.
 
 - **Cerrado (T-7a, corregido en H6):** la ficha T6-01 pedía la coronación del cabezal para
   cerrar la longitud entre cabezales. **El talud muere en el RELLENO que cada muro retiene
-  —la coronación menos el bordillo, que por definición sobresale—, contra la cara
+  —la coronación menos el bordillo, que por definición sobresale, o menos Δz/2 de T7A-03
+  si el esviaje pide más (09/12/2026: 0,71 m en D1)—, contra la cara
   interior (trasdós) del muro**: `L_cab = [ancho + talud·(borde_e − rel_e + borde_s −
   rel_s)] / cos(esviaje)`, paso 9.0.5. La FASE A lo hacía morir en la corona del bordillo:
   en A-01 daba 12.865 m y ahora 13.486 m (frente a 18.869 m al fondo y 14.676 m a la

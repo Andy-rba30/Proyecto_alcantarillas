@@ -7884,7 +7884,8 @@ def _fase_11_metrados(informe: InformePunto) -> None:
         punto=informe.punto_de_calculo, material=material, seccion=seccion,
         celdas=celdas, espesor=t, cabezal=c,
         cota_solera_entrada=g.cota_entrada.valor,
-        cota_solera_salida=g.cota_salida))
+        cota_solera_salida=g.cota_salida,
+        espesor_manto=ML.espesor_del_manto(informe.suelo_lateral_declarado)))
     _rubro(ETAPA_METRADO_CONCRETO, lambda: M12.renglones_concreto_cabezales(
         cabezal=c, seccion=seccion, celdas=celdas, espesor=t))
     _rubro(ETAPA_METRADO_ACERO,
@@ -7907,7 +7908,8 @@ def _fase_11_metrados(informe: InformePunto) -> None:
                lambda: M12.renglones_excavacion_enrocado(
                    punto=informe.punto_de_calculo,
                    proteccion=informe.proteccion, seccion=seccion,
-                   celdas=celdas, canal=canal_salida))
+                   celdas=celdas, cota_solera=g.cota_salida,
+                   canal=canal_salida))
         # --- aud3 (cierre) --- y el corte que enrasa su final.
         if informe.proteccion.enrase is not None:
             _rubro(ETAPA_METRADO_ENRASE, lambda: M12.renglones_enrase_enrocado(

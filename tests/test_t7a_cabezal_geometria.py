@@ -764,6 +764,34 @@ def test_la_longitud_entre_cabezales_con_la_aritmetica_escrita():
     assert L == pytest.approx(13.026 / math.cos(math.radians(15.0)), rel=REL)
 
 
+def test_con_esviaje_el_talud_no_rebasa_la_corona_del_muro():
+    """
+    C7-L2: muro de 2.40 m normal a un conducto esviado 54.9 grados, talud
+    1.5. Δz = 2.40·sen 54.9/1.5 = 1.309 m: en el extremo mas cercano a la via
+    el relleno queda 0.655 m mas alto que en el eje, y el bordillo es de 0.15.
+    El relleno en el eje baja a 0.655 m bajo la corona y la longitud entre
+    cabezales crece. Con poco esviaje rige el bordillo, y con el muro
+    paralelo a la via no hay desnivel.
+    """
+    emb = _embocadura(30.0, esviaje=54.9)
+    dz = 2.40 * math.sin(math.radians(54.9)) / 1.5
+    kw = dict(longitud_muro=2.40, talud=1.5)
+    assert M9.desnivel_del_talud_en_el_muro(embocadura=emb, **kw) ==         pytest.approx(dz, rel=REL)
+    assert M9.relleno_bajo_la_corona(bordillo=0.15, embocadura=emb, **kw) ==         pytest.approx(dz / 2, rel=REL)
+    assert M9.relleno_bajo_la_corona(
+        bordillo=0.15, embocadura=_embocadura(45.0, esviaje=5.0), **kw
+        ) == pytest.approx(0.15, rel=REL)
+    g = M9.predimensionar_cabezal(extremo=_extremo(), embocadura=emb,
+                                  talud=1.5)
+    bajo = g.longitud * math.sin(math.radians(54.9)) / 1.5 / 2
+    assert bajo > 0.15
+    assert g.cota_coronacion - g.cota_relleno_retenido == pytest.approx(
+        bajo, rel=REL)
+    # el extremo mas cercano a la via: el talud muere justo en la corona
+    assert g.cota_relleno_retenido + bajo == pytest.approx(
+        g.cota_coronacion, rel=REL)
+
+
 def test_sin_metodo_por_extremo_no_hay_longitud_entre_cabezales():
     L, motivo = M9.longitud_entre_cabezales(
         longitud=None, ancho_plataforma=9.6, cota_relleno_entrada=1.0,

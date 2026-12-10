@@ -288,6 +288,33 @@ def test_h1_sin_esviaje_no_hay_aviso_de_desnivel(corrida_perfil):
     assert a.longitud_corto == pytest.approx(a.longitud_largo, rel=REL)
 
 
+@pytest.mark.parametrize("theta, avisa", [(30.0, False), (45.0, True)])
+def test_un_alero_que_sigue_el_pie_del_terraplen_se_avisa(
+        corrida_perfil, theta, avisa):
+    """
+    A 30 grados del barril, con 45 de esviaje el alero largo mide
+    1/cos 75 = 3.9 veces lo que corre el talud que contiene: se avisa,
+    aunque mida menos que la longitud entre cabezales (C7-L2: 21.1 m de
+    alero para 1.65 m de altura, con 28.6 entre cabezales). Con 30 grados de
+    esviaje son 2.0 veces, y no.
+    """
+    informe, externos = corrida_perfil
+    original = _punto(informe, "A-02")
+    a02 = replace(original, cabezal=None, bloqueos=list(original.bloqueos),
+                  embocadura=replace(original.embocadura, angulo_aletas=30.0,
+                                     esviaje_grados=theta))
+    servicio._fase_9(a02, externos)
+    a = a02.cabezal.entrada.aleros
+    veces = 1 / math.cos(math.radians(30.0 + theta))
+    assert (veces > M9.VECES_EL_TALUD_DEL_ALERO_LARGO) is avisa
+    assert a.longitud_largo < a02.cabezal.longitud_entre_cabezales
+    avisos = [x for x in a02.avisos() if "sigue el pie del terraplen" in x]
+    assert len(avisos) == (1 if avisa else 0)
+    if avisa:
+        assert "MAS que la longitud entre" not in avisos[0]
+        assert "angulo_alero_largo_grados" in avisos[0]
+
+
 def test_h1_el_paso_9_0_3_lleva_theta_y_las_dos_longitudes(a01):
     p = next(x for x in a01.cabezal.pasos if x.codigo == "9.0.3e")
     nombres = [m.simbolo for m in p.sustitucion]
