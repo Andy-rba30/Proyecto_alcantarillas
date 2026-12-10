@@ -549,6 +549,7 @@ def test_el_metrado_de_la_rapida():
             elemento="rapida", posicion="losa", espesor=0.20, ancho=1.40))
         with pytest.raises(DatoFaltanteError, match="armado minimo"):
             M12.renglones_rapida(d, None)
+        losa = M12.concreto_de_la_losa()[0]
     finally:
         for clave in criterios:
             ca.quitar_valor_dinamico(clave)
@@ -563,8 +564,8 @@ def test_el_metrado_de_la_rapida():
     assert concreto.cantidad == pytest.approx(sum(partes.values()),
                                               rel=TOL_REL)
     assert concreto.partida.startswith("503")
-    # El concreto es el de la losa de entrega; sin analisis quimico, avisa.
-    assert any("durabilidad" in a for a in concreto.avisos)
+    # El concreto es el de la losa de entrega, con su contraste.
+    assert concreto.descripcion == losa.descripcion
     por = {x.partida: x for x in renglones}
     assert set(por) >= {"504.A", "511.A", ""}
     assert por["511.A"].cantidad == pytest.approx(
