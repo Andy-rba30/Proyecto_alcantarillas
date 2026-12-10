@@ -710,9 +710,10 @@ def test_con_el_canal_de_salida_la_poza_no_se_abre_mas_que_su_solera(
     Paso 3: «the cross section of the basin at the exit conforms to the cross
     section of the natural channel». El ejemplo SI con TW = 0.85 y la piedra
     de 0.75 m alarga la poza hasta WB ≈ 22 m. Con un canal de 18 m de solera
-    se queda en WB = 18 m (LB = (18 - 2.44)·3/2) y Vc sigue sobre 2.1: aviso
-    de revestir o disipador. Con uno de 10 m, mas angosto que la poza del paso
-    3 (WB = 16.6 m), no se alarga.
+    se queda en WB = 18 m (LB = (18 - 2.44)·3/2) y Vc sigue sobre 2.1: la
+    proteccion sigue por el canal (paso 6.6r). Con uno de 10 m, mas angosto
+    que la poza del paso 3 (WB = 16.6 m), la poza se abre solo hasta los 10 m
+    (aud3 M-3: hasta el 09/12 quedaba en 16.6) y no se alarga.
     """
     p = M6.poza_de_enrocado_hec14(
         V=_V(7.63), Q_celda=22.7, seccion=SeccionRectangular(B=2.44, H=1.83),
@@ -723,7 +724,15 @@ def test_con_el_canal_de_salida_la_poza_no_se_abre_mas_que_su_solera(
     assert p.V_salida_poza > 2.1
     assert p.pasos[1].veredicto.tipo is TipoDeVeredicto.INDICADOR
     assert "HEC14.10.1.5#PASO_3" in p.pasos[1].citas_textuales
-    assert any("disipador" in a for a in p.avisos)
+    # --- aud3 M-3 --- la cola por el canal, con la Figura 10.3 desde la
+    # salida de la poza y la piedra de la Ec. (10.6).
+    cola = next(x for x in p.pasos if x.codigo == "6.6r")
+    assert p.proteccion_adicional_hasta == pytest.approx(
+        p.longitud_total + cola.resultado.valor, rel=REL_FORMULA)
+    assert p.D50_proteccion_adicional == pytest.approx(
+        0.692 / 1.65 * p.V_salida_poza ** 2 / (2 * 9.81), rel=REL_ARITMETICA)
+    assert p.ancho_final == pytest.approx(b_canal, rel=REL_FORMULA)
+    assert p.ajustada_al_canal is not alarga
     if alarga:
         assert p.ancho_final == pytest.approx(b_canal, rel=REL_FORMULA)
         assert p.longitud_total == pytest.approx((b_canal - 2.44) * 3 / 2,
@@ -772,5 +781,7 @@ def test_e10_en_la_fase_6_la_longitud_es_la_de_la_figura_10_3(corrida_base):
     regla = next(x for x in p.pasos if x.codigo == "6.6c")
     assert "L Figura 10.3" in regla.formula
     assert "6.6q" in [x.codigo for x in p.pasos]
-    assert len(p.advertencias) == 4
+    # --- aud3 M-9 --- la quinta: la poza con un solo tirante del receptor.
+    assert len(p.advertencias) == 5
     assert "B/H = 6.88" in p.advertencias[3]
+    assert p.advertencias[4] == M6.ADVERTENCIA_ALCANCE_POZA_UN_SOLO_TW

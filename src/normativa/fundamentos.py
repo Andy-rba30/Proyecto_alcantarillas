@@ -1397,6 +1397,33 @@ POZA_TW_ALTO = _fundamento(
         "poza aunque la velocidad del eje siguiera sobre la admisible."),
 )
 
+# --- aud3 M-1 (2026-12-09) --- La longitud de la proteccion sin poza.
+LONGITUD_TW_ALTO = _fundamento(
+    id="F6.LONGITUD_TW_ALTO",
+    fase=F6,
+    que_paso=("Longitud de la proteccion de salida con el receptor alto y "
+              "sin poza, hasta donde la velocidad baja a la admisible "
+              "(Figura 10.3 de HEC-14)"),
+    por_que=(
+        "El Manual pide que el revestimiento de la salida se extienda hasta "
+        "donde la socavacion local no incida sobre el, y no da con que "
+        "medirlo. La socavacion local es la del flujo rapido que sale del "
+        "conducto, y deja de actuar donde su velocidad baja a la que el "
+        "cauce resiste. Con el receptor alto ese flujo no se abre ni cae: "
+        "atraviesa el agua quieta y se atenua despacio, y HEC-14 da la "
+        "atenuacion en su Figura 10.3 y dice que sirve para fijar hasta "
+        "donde hace falta el enrocado. La figura no depende de que haya "
+        "una poza, de modo que se aplica igual donde la salida lleva solo "
+        "enrocado."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("MC_HHD.4.1.1.3.7c#REVESTIMIENTOS", "HEC14.10.1.3#FIGURA_10_3",
+           "HEC14.10.1#HASTA_VALLOW", "HEC14.10.3#EC_10_6"),
+    que_pasa_si_no_se_hace=(
+        "La proteccion terminaria donde la corriente todavia va mas rapido "
+        "de lo que el cauce resiste, y la erosion empezaria al pie del "
+        "enrocado."),
+)
+
 # --- VE-5 (lote m6) --- La Figura 10.3 de HEC-14: el tirante alto.
 TW_ALTO = _fundamento(
     id="F6.TW_ALTO",
@@ -5453,16 +5480,19 @@ CANAL_VELOCIDAD = _fundamento(
 CANAL_BORDE_LIBRE = _fundamento(
     id="F7K.BORDE_LIBRE",
     fase=F7,
-    que_paso=("Canal excavado: el terreno contiene el tirante normal mas el "
-              "borde libre desde la boca hasta el empalme con el terreno"),
+    que_paso=("Canal excavado: el terreno, o los bordos, contienen el tirante "
+              "normal mas el borde libre"),
     por_que=(
-        "Un canal excavado contiene el agua con el terreno que lo rodea, y "
-        "la seccion se diseña con una holgura sobre el nivel de diseño. El "
-        "Manual no fija esa holgura para un canal (sus dos borde libre son "
-        "de la alcantarilla y del baden), de modo que se toma la de la zanja "
-        "al pie de la via de una fuente tecnica reconocida, que admite menos "
-        "en terreno plano si la profundidad basta para evacuar el agua. Por "
-        "eso la comprobacion avisa y no detiene."),
+        "Un canal excavado contiene el agua con el terreno que lo rodea o "
+        "con los bordos que se le dan, y la seccion se diseña con una "
+        "holgura sobre el nivel de diseño. Que el agua quepa no se negocia: "
+        "el tirante normal es el de un canal, y si sus paredes no llegan a "
+        "el, el agua sale al terreno y el nivel aguas abajo con que se "
+        "diseño la obra no existe; eso no cumple. La holgura, en cambio, el "
+        "Manual no la fija para un canal (sus dos borde libre son de la "
+        "alcantarilla y del baden): se toma la de la zanja al pie de la via "
+        "de una fuente tecnica reconocida, que admite menos en terreno plano "
+        "si la profundidad basta, y por eso solo se avisa."),
     verbo=Verbo.OBLIGA,
     citas=("WSDOT_HM.5-5#BORDE_LIBRE", "MC_HHD.4.1.1.4.1e#RANGO"),
     que_pasa_si_no_se_hace=(
@@ -5549,23 +5579,52 @@ CANAL_LLEGADA = _fundamento(
         "hubiera dicho."),
 )
 
+CANAL_RAPIDA = _fundamento(
+    id="F7K.RAPIDA",
+    fase=F7,
+    que_paso=("Canal de salida que entrega a un receptor mas bajo: la rapida "
+              "con bloques (USBR Tipo IX) que baja el agua sin acelerarla"),
+    por_que=(
+        "Donde el canal termina sobre el talud de un cauce mas hondo, el agua "
+        "baja ese desnivel y llega abajo con toda su energia: erosiona el "
+        "talud, se come el canal hacia atras y socava el receptor. La rapida "
+        "con bloques rompe esa energia fila por fila en vez de disiparla al "
+        "pie, de modo que la velocidad de salida depende del caudal por metro "
+        "de ancho y no de la altura, y no necesita que el receptor lleve agua. "
+        "Su cresta se fija con el balance de energia del canal para que la "
+        "lamina de aguas arriba quede en el tirante normal con que se diseño "
+        "la obra: sin esa seccion de control el agua se aceleraria en tierra "
+        "antes de caer. Si el receptor es un cauce o un dren, la obra la "
+        "aprueba la autoridad del agua."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("HEC14.7.3#LIMITES", "HEC14.7.3#VELOCIDAD", "HEC14.7.3#BLOQUES",
+           "HEC14.7.3#FILAS", "USBR_DSCS.6-3c#UMBRAL", "LEY_29338.104",
+           "MC_HHD.4.1.1.3.6#T11"),
+    que_pasa_si_no_se_hace=(
+        "El talud del receptor se erosionaria bajo la entrega y el canal "
+        "retrocederia hasta la obra."),
+)
+
 METRADO_CANAL = _fundamento(
     id="F11.CANAL",
     fase=F11,
     que_paso=("Metrado del canal excavado de entrada o de salida: volumen de "
-              "corte, su disposicion en el DME y, si va revestido, la "
-              "longitud de canal revestido"),
+              "corte, el de sus bordos, su disposicion en el DME y, si va "
+              "revestido, la longitud de canal revestido"),
     por_que=(
         "El canal es una obra de encauzamiento: profundiza el cauce para el "
         "funcionamiento de la obra de drenaje, y su corte se mide por metro "
-        "cubico, geometricamente, segun los perfiles del proyecto. El "
+        "cubico, geometricamente, segun los perfiles del proyecto. Los "
+        "bordos, si los lleva, se conforman con ese corte y se miden como "
+        "terraplen. El "
         "material que no se reutiliza va a un deposito de material "
         "excedente, que se mide por el volumen depositado. El canal revestido "
         "se mide como una cuneta revestida, por metro lineal, con el espesor "
         "de revestimiento que el Manual recomienda."),
     verbo=Verbo.OBLIGA,
     citas=("EG2013.208.01", "EG2013.208.09", "EG2013.208.05",
-           "EG2013.209.04", "EG2013.510.09", "MC_HHD.4.1.2.1e"),
+           "EG2013.205.14", "EG2013.209.04", "EG2013.510.09",
+           "MC_HHD.4.1.2.1e"),
     que_pasa_si_no_se_hace=(
         "El canal se excavaria sin partida que lo pague, y el presupuesto de "
         "la obra quedaria corto en el movimiento de tierras."),

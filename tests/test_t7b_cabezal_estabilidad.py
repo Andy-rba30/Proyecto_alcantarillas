@@ -809,8 +809,10 @@ def test_las_tres_claves_de_V5_y_V8_son_datos_externos_por_punto():
     # con la serie de marcos de la obra (`secciones_cajon_del_punto`). Canales
     # excavados: 44, con `canal_entrada_del_punto` y `canal_salida_del_punto`.
     # aud2 (pre-vuelo de iter17): 45, con el origen de la cota de fondo de
-    # entrada del CSV (`origen_cota_fondo_entrada_del_punto`).
-    assert len(servicio.CLAVES_EXTERNAS) == 45
+    # entrada del CSV (`origen_cota_fondo_entrada_del_punto`). aud3 (M-9): 46,
+    # con el TW minimo de la poza de enrocado (`TW_minimo_m`), y 47 con el
+    # enrase del enrocado (`enrase_enrocado_salida`).
+    assert len(servicio.CLAVES_EXTERNAS) == 47
     assert "desnivel_perfil_canal_m" in servicio.CLAVES_EXTERNAS
     cota = "cota_afectacion_aguas_arriba_msnm"
     assert {f.value for f in servicio.FAMILIAS_QUE_USAN[cota]} == {"A", "B"}

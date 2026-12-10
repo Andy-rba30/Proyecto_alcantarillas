@@ -19,6 +19,7 @@ from src.tolerancias import TOL_UMBRAL_NORMATIVO
 
 if TYPE_CHECKING:  # solo anotaciones (cadenas con `from __future__`)
     from src.modelos.base import RegimenEntrada, TipoDePerfil
+    from src.modelos.canal import EnraseDelEnrocado
     from src.modelos.conducto import ConstantesHDS5, Geometria
     from src.modelos.memoria import Magnitud, PasoDeMemoria
 
@@ -1125,11 +1126,13 @@ ALCANCE_DECLARADO: Tuple[AlcanceDeclarado, ...] = (
 LIMITES_DECLARADOS: Tuple[AlcanceDeclarado, ...] = (
     AlcanceDeclarado(                                                # m-01
         clave="nivel_de_salida",
-        texto=("La velocidad de salida y la proteccion se calculan con el "
-               "nivel del receptor (TW) del punto, que es el de su crecida. "
-               "Si la obra puede descargar antes de que el receptor suba, "
-               "la velocidad es mayor: hay que correr el punto tambien con "
-               "el nivel bajo"),
+        texto=("La velocidad de salida se calcula con el nivel del receptor "
+               "(TW) del punto, que es el de su crecida. Si la obra puede "
+               "descargar antes de que el receptor suba, la poza de enrocado "
+               "se dimensiona con el tirante minimo que el punto declare "
+               "(`TW_minimo_m`); la velocidad con ese nivel, que bajo "
+               "control de salida es mayor, pide correr el punto tambien con "
+               "el"),
         ficha="AUD3-02", simbolo="M4_control.resolver_control"),
     AlcanceDeclarado(                                                # m-02
         clave="envolvente_de_salida_bajo_075D",
@@ -1143,8 +1146,8 @@ LIMITES_DECLARADOS: Tuple[AlcanceDeclarado, ...] = (
         texto=("Con la misma clase de piedra el enrocado de salida sale mas "
                "grueso en un tubo que en un marco: el apron de HEC-14, que "
                "multiplica el D50 de la clase, es de salidas circulares; en "
-               "el marco rige el multiplo del proyecto con el minimo "
-               "practico de HEC-11"),
+               "el marco rigen los 2 D50 de su poza o, sin poza, el multiplo "
+               "del proyecto, con el minimo practico de HEC-11"),
         ficha="AUD3-02", simbolo="M6_proteccion.proteccion_salida"),
     AlcanceDeclarado(                                                # m-08
         clave="reduccion_del_empuje_3_11_7",
@@ -1190,12 +1193,6 @@ LIMITES_DECLARADOS: Tuple[AlcanceDeclarado, ...] = (
                "entrada y de salida del CSV, y quien las declara responde "
                "por el"),
         ficha="AUD3-02", simbolo="M7_geometria.cota_salida"),
-    AlcanceDeclarado(                                                # H-11
-        clave="espesor_adoptado_del_json",
-        texto=("En informe.json, `espesor_adoptado_m` de la proteccion es el "
-               "multiplo de la piedra de Laushey y no el que se construye, "
-               "que es `espesor_m`"),
-        ficha="AUD3-02", simbolo="M6_proteccion.proteccion_salida"),
     AlcanceDeclarado(                                                # EG-09
         clave="validacion_externa_del_portico",
         texto=("La validacion del portico contra SAP2000 (2D y 3D) se hizo "
@@ -1715,6 +1712,36 @@ class ProteccionSalida:
     # vacio si el contraste se hizo. Es una condicion del cierre que el
     # titular cuenta, con el nombre del dato que la levanta.
     faltan_para_el_contraste: Tuple[str, ...] = ()
+    # --- aud3 M-1 (2026-12-09) --- La longitud por la velocidad del eje
+    # (Figura 10.3 de HEC-14, paso 6.6v) donde el receptor es alto (TW/yo >
+    # 0.75) y no hay poza ni tw_alto que ya la traigan. None si no aplica.
+    extension: Optional["ExtensionTWAlto"] = None
+    # La longitud que daba la regla, antes de la extension: hasta ella se
+    # abre el apron (abocinado 1:3) en el metrado; la cola sigue recta.
+    longitud_sin_extension: Optional[float] = None
+    # --- aud3 (cierre) --- el enrase del final del enrocado con el terreno,
+    # si la obra lo declara (`EnraseDelEnrocado`).
+    enrase: Optional["EnraseDelEnrocado"] = None
+    # --- aud3 m-1 --- El motivo por el que la Figura 10.3 no da la longitud
+    # que el receptor alto pide: no es un aviso, detiene la etapa
+    # (`M6.exigir_proteccion_dentro_de_la_tabla`).
+    extension_no_evaluable: Optional[str] = None
+    # --- aud3 M-8.5 --- El motivo por el que la poza de un marco (o de un
+    # conducto de mas de 60 in) queda fuera de metodo por su Froude: detiene
+    # la etapa por la misma puerta.
+    poza_fuera_de_metodo: Optional[str] = None
+
+    @property
+    def sin_pieza_de_hec14(self) -> bool:
+        """
+        --- aud3 M-1 --- True si la velocidad supera la admisible y ninguna
+        pieza de HEC-14 --apron, poza, Figura 10.3-- dio una longitud: rige
+        lo adoptado, y entonces la unica medida de hasta donde llega la
+        socavacion local es la hoya estimada (`M6.proteccion_hasta_la_hoya`).
+        """
+        return (bool(self.requerida) and self.apron is None
+                and self.poza is None and self.tw_alto is None
+                and self.extension is None)
 
     @property
     def fuera_de_la_tabla_10_1(self) -> bool:
@@ -1876,6 +1903,9 @@ class PozaDeEnrocado:
     # piedra en la salida de la poza (Ec. 10.6). None si no aplica.
     proteccion_adicional_hasta: Optional[float] = None
     D50_proteccion_adicional: Optional[float] = None
+    # --- aud3 m-1 --- El motivo por el que la Figura 10.3 no da esa
+    # longitud. Detiene la etapa; None si la dio o si no hacia falta.
+    extension_no_evaluable: Optional[str] = None
     # --- enrocado-hec14 (2026-12-08) --- El alargamiento por velocidad del
     # paso 4 solo con el receptor bajo (TW/yo <= 0.75):
     # `no_se_alarga_por_tw_alto` dice que Vc superaba la admisible y la poza
@@ -1883,9 +1913,17 @@ class PozaDeEnrocado:
     # 10.3, paso 6.6q). Con el canal de salida declarado la poza no se abre
     # mas que su solera (`ancho_canal_salida`): `limitada_por_el_canal`
     # dice que ese tope corto el alargamiento y Vc quedo sobre la admisible.
+    # --- aud3 M-3 --- y `ajustada_al_canal`, que el abocinado 3:1 la abria
+    # mas que el canal y se redujo para que su salida tenga el ancho de el
+    # (pasos 3 y 4), con el receptor alto o bajo. El tope nunca baja del
+    # ancho del conducto.
     no_se_alarga_por_tw_alto: bool = False
     ancho_canal_salida: Optional[float] = None
     limitada_por_el_canal: bool = False
+    ajustada_al_canal: bool = False
+    # --- aud3 M-9 --- El tirante MINIMO del receptor con que se dimensiona
+    # la poza, si el punto lo declara; None si hay un solo TW.
+    TW_min: Optional[float] = None
     # La relacion ancho/alto del marco (None en un tubo) y si queda fuera
     # de la de los marcos ensayados (num. 10.1.1: de 2 a 4).
     relacion_ancho_alto: Optional[float] = None
@@ -1913,6 +1951,24 @@ class ProteccionTWAlto:
     pasos: Tuple["PasoDeMemoria", ...] = ()
     # --- N3 --- el +50 % bajo agua de HEC-11 Sec. 4.3, que no se aplica.
     avisos: Tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class ExtensionTWAlto:
+    """
+    --- aud3 M-1 (2026-12-09) --- Hasta donde llega la proteccion de salida
+    con el receptor alto (TW/yo > 0.75) donde no hay poza: la Figura 10.3 de
+    HEC-14 (num. 10.1.3), hasta que la velocidad del eje baja a la admisible
+    del terreno. `M6.extension_tw_alto_hec14`, paso 6.6v.
+    """
+
+    De: float                             # m - diametro equivalente de borde
+    Vo: float                             # m/s - velocidad de salida
+    V_admisible: float                    # m/s
+    TW_sobre_yo: Optional[float]          # - alto si pasa 0.75; None sin yo
+    longitud: float                       # m - hasta VL = Vallow
+    D50: float                            # m - Ec. (10.6) con Vo, en la boca
+    pasos: Tuple["PasoDeMemoria", ...] = ()
 
 
 # --- caja de entrada (paso 4) --- Que controla el nivel aguas arriba.

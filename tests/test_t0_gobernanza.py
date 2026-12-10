@@ -495,8 +495,13 @@ def test_hec14_la_cita_T8_y_wsdot_las_tiene_desde_t4():
     # Los canales excavados (2026-12-06) suman DOS del num. 2.1 (el canal de
     # aproximacion y la entrada deprimida), firmadas por su propia sesion.
     # Se amplia declarandolo.
+    # Y el cierre de la auditoria 3 (2026-12-09), CUATRO del num. 7.3 (la
+    # rapida con bloques en que termina el canal de salida).
     de_canales = {c.id for c in hec14 if "canales-excavados" in c.verificado.por}
-    assert de_canales == {"HEC14.2.1.1#APROXIMACION", "HEC14.2.1.2#DEPRIMIDA"}
+    assert de_canales == {
+        "HEC14.2.1.1#APROXIMACION", "HEC14.2.1.2#DEPRIMIDA",
+        "HEC14.7.3#VELOCIDAD", "HEC14.7.3#LIMITES", "HEC14.7.3#BLOQUES",
+        "HEC14.7.3#FILAS"}
     # La correccion del enrocado (2026-12-08) suma TRES de la Sec. 10.1 (el
     # receptor alto, la salida de la poza ajustada al canal y la proteccion
     # mas alla de la poza del ejemplo SI), firmadas por su propia sesion. Se

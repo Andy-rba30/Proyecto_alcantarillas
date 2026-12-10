@@ -185,10 +185,12 @@ from src.modulos.M2_material import (CRITERIO_BUSQUEDA_ALTERNATIVAS,
                                      cabezal_de_la_embocadura,
                                      clave_del_canto, matriz_durabilidad,
                                      numero_de_barriles)
-from src.modulos.M6_proteccion import (avisos_de_transcripcion,
+from src.modulos.M6_proteccion import (DATO_TW_MINIMO,
+                                       avisos_de_transcripcion,
                                        exigir_proteccion_dentro_de_la_tabla,
-                                       proteccion_entrada, proteccion_salida,
-                                       socavacion_salida)
+                                       proteccion_entrada,
+                                       proteccion_hasta_la_hoya,
+                                       proteccion_salida, socavacion_salida)
 from src.modulos import M3_hidraulica as M3
 from src.modulos import M4_control as M4                # --- T-7b --- (V8)
 from src.tolerancias import TOL_UMBRAL_NORMATIVO        # --- T-7b ---
@@ -244,6 +246,7 @@ from src.modulos.M9_cabezal import (EMBOCADURA_CORTADA_AL_TALUD,
                                     verificar_coherencia_embocadura_cajon)
 # --- T-7b --- el ensamble de estabilidad del cabezal y la puerta del suelo.
 from src.modulos.M9_cabezal import DIRECCIONES_CUANTIA_MURO  # --- VE-6 ---
+from src.modulos.M9_cabezal.armado import armado_minimo_de_losa
 from src.modulos.M9_cabezal import (ELEMENTOS_ARMADOS,  # --- T-7c ---
                                     TIPO_GRAVEDAD, armar_elemento,
                                     ensamblar_armado, integrar_armado,
@@ -706,6 +709,9 @@ FASE_ALIVIO = "Fase 10 - Espaciamiento de alivio (M10)"
 FASE_METRADOS = "Fase 11 - Metrados y compatibilidad rasante (M12)"
 ETAPA_METRADO_CONDUCTO = "metrado del conducto (EG-2013 503, 506 a 508)"
 ETAPA_METRADO_EXCAVACION = "metrado de la excavacion (EG-2013 501)"
+ETAPA_METRADO_EXCAVACION_ENROCADO = ("metrado de la excavacion del enrocado de "
+                                     "salida (EG-2013 501)")
+ETAPA_METRADO_ENRASE = "metrado del enrase del enrocado (EG-2013 501)"
 ETAPA_METRADO_CONCRETO = "metrado del concreto de los cabezales (EG-2013 503)"
 ETAPA_METRADO_ACERO = "metrado del acero de los cabezales (EG-2013 504)"
 ETAPA_METRADO_LOSA = "metrado de la losa de entrega (EG-2013 503)"
@@ -959,6 +965,15 @@ CLAVE_ANCHO_DERECHO_VIA = "ancho_derecho_via_m"
 CLAVE_COTA_AFECTACION = "cota_afectacion_aguas_arriba_msnm"
 CLAVE_Q_EVENTO_EXTREMO = "Q_evento_extremo_m3s"
 CLAVE_TW_EVENTO_EXTREMO = "TW_evento_extremo_m"
+# --- aud3 M-9 --- El tirante MINIMO del receptor que puede coincidir con el
+# caudal de diseño (`M6.poza_de_enrocado_hec14`): HEC-14 dimensiona la poza
+# con el TW mas bajo del rango. Opcional; admite 0 (salida libre).
+CLAVE_TW_MINIMO = DATO_TW_MINIMO
+# --- aud3 (cierre) --- El enrase del final del enrocado de salida con el
+# terreno (objeto {cota_fin_msnm, perfil_terreno, fuente},
+# `MC.validar_enrase`), donde no hay canal y el terreno queda sobre la
+# solera. Opcional: mide su corte (`M12.renglones_enrase_enrocado`).
+CLAVE_ENRASE_ENROCADO = "enrase_enrocado_salida"
 # --- VE-4c --- (ficha T7B-01) Y una QUINTA, la del metodo del perfil de
 # remanso de V5:
 #
@@ -980,6 +995,12 @@ CLAVES_EXTERNAS += CLAVES_DE_V5_Y_V8
 CLAVES_OBJETO += (CLAVE_SECCION_CAUCE_APROXIMACION,)
 CLAVES_QUE_ADMITEN_CERO += (CLAVE_TW_EVENTO_EXTREMO, CLAVE_COTA_AFECTACION)
 CLAVES_CON_SIGNO += (CLAVE_COTA_AFECTACION,)
+CLAVES_EXTERNAS += (CLAVE_TW_MINIMO,)
+EXTERNOS_CON_VIA_ALTERNA += (CLAVE_TW_MINIMO,)
+CLAVES_QUE_ADMITEN_CERO += (CLAVE_TW_MINIMO,)
+CLAVES_EXTERNAS += (CLAVE_ENRASE_ENROCADO,)
+EXTERNOS_CON_VIA_ALTERNA += (CLAVE_ENRASE_ENROCADO,)
+CLAVES_OBJETO += (CLAVE_ENRASE_ENROCADO,)
 FAMILIAS_QUE_USAN[CLAVE_ANCHO_DERECHO_VIA] = (Familia.A, Familia.B)
 FAMILIAS_QUE_USAN[CLAVE_COTA_AFECTACION] = (Familia.A, Familia.B)
 FAMILIAS_QUE_USAN[CLAVE_SECCION_CAUCE_APROXIMACION] = (Familia.A, Familia.B)
@@ -1589,6 +1610,11 @@ def _dato_externo(clave: str, bruto: Any, origen: str) -> DatoDeclarado:
         return DatoDeclarado(
             nombre=clave,
             valor=validar_origen_cota_fondo_entrada(bruto, origen),
+            origen=origen)
+    if clave == CLAVE_ENRASE_ENROCADO:
+        return DatoDeclarado(
+            nombre=clave,
+            valor=MC.validar_enrase(bruto, clave=clave, origen=origen),
             origen=origen)
     if clave in EXTREMO_DE_LA_CLAVE_CANAL:
         # --- canales excavados --- el canal entra completo o no entra.
@@ -6063,7 +6089,12 @@ def _fase_6(informe: InformePunto,
             D85_lecho=None if lecho is None else lecho.D85_m,
             D15_lecho=None if lecho is None else lecho.D15_m,
             ancho_canal_salida=(None if canal_salida is None
-                                else canal_salida.ancho_fondo_m)), id_punto))
+                                else canal_salida.ancho_fondo_m),
+            # --- aud3 M-9 ---
+            TW_min=dato(CLAVE_TW_MINIMO)), id_punto))
+    enrase = dato(CLAVE_ENRASE_ENROCADO)
+    if enrase is not None and informe.proteccion is not None:
+        informe.proteccion = replace(informe.proteccion, enrase=enrase)
     # --- T-7a --- LA EMBOCADURA DEL PUNTO, ya no la adoptada para todo el
     # proyecto (ficha T8-03): la resolvio `_fase_embocadura` antes del bucle
     # de MD, y un punto dimensionado la tiene siempre.
@@ -6129,6 +6160,11 @@ def _fase_6_socavacion(informe: InformePunto,
             pendiente_maxima_gobierna=(
                 informe.pendiente is not None
                 and informe.pendiente.origen is OrigenPendiente.MAXIMA)))
+    # --- aud3 M-1 --- la proteccion no mas corta que la hoya donde ninguna
+    # pieza de HEC-14 dio su longitud.
+    if informe.proteccion is not None:
+        informe.proteccion = proteccion_hasta_la_hoya(informe.proteccion,
+                                                      informe.socavacion)
 
 
 def _fase_7(informe: InformePunto,
@@ -7422,6 +7458,17 @@ def _fase_11_compatibilidad(informe: InformePunto) -> None:
         motivo=motivo)
 
 
+def _armado_de_la_rapida(canal):
+    """--- aud3 (cierre) --- El acero de la rapida con bloques del canal."""
+    if canal.rapida is None:
+        return None
+    r = canal.rapida.rapida
+    return armado_minimo_de_losa(
+        elemento="rapida con bloques", posicion="rapida: losa y muros",
+        espesor=r.espesor_concreto_m,
+        ancho=r.ancho_m + 2 * r.espesor_concreto_m)
+
+
 def _sin_cabezal_no_hay_metrado(informe: InformePunto) -> None:
     """
     --- VE-6 (dictamen Fable) --- Lanza la falta del cabezal para el metrado,
@@ -7499,16 +7546,34 @@ def _fase_11_metrados(informe: InformePunto) -> None:
         _rubro(M12.ETAPA_METRADO_CAJA, lambda: M12.renglones_caja_entrada(
             cabezal=c, seccion=seccion, celdas=celdas))
     _rubro(ETAPA_METRADO_LOSA, lambda: M12.renglones_losa_entrega(cabezal=c))
+    # --- aud3 M-1 y M-3 --- el enrocado se ajusta al canal de salida.
+    canal_salida = next((x for x in informe.canales
+                         if x.canal.extremo == MC.EXTREMO_CANAL_SALIDA), None)
     if informe.proteccion is not None:
         _rubro(ETAPA_METRADO_PROTECCION,
                lambda: M12.renglones_proteccion_salida(
                    proteccion=informe.proteccion, seccion=seccion,
-                   celdas=celdas))
+                   celdas=celdas, canal=canal_salida))
+        # --- aud3 m-2 --- y la excavacion que lo aloja.
+        _rubro(ETAPA_METRADO_EXCAVACION_ENROCADO,
+               lambda: M12.renglones_excavacion_enrocado(
+                   punto=informe.punto_de_calculo,
+                   proteccion=informe.proteccion, seccion=seccion,
+                   celdas=celdas, canal=canal_salida))
+        # --- aud3 (cierre) --- y el corte que enrasa su final.
+        if informe.proteccion.enrase is not None:
+            _rubro(ETAPA_METRADO_ENRASE, lambda: M12.renglones_enrase_enrocado(
+                punto=informe.punto_de_calculo,
+                proteccion=informe.proteccion, seccion=seccion,
+                celdas=celdas, cota_solera=g.cota_salida,
+                Q=informe.caudal.Q_m3s,
+                canal=canal_salida))
     # --- canales excavados --- el corte, el DME y el revestimiento de cada
     # canal declarado.
     for canal in informe.canales:
         _rubro(ETAPA_METRADO_CANAL[canal.canal.extremo],
-               lambda canal=canal: M12.renglones_canal(canal))
+               lambda canal=canal: M12.renglones_canal(
+                   canal, _armado_de_la_rapida(canal)))
     # --- VE-7 lote B, B6 --- el acero del portico del marco, si se armo.
     portico = getattr(informe.estructural, "portico", None)
     if portico is not None:

@@ -102,7 +102,8 @@ from src.modelos.hidraulica import (
     LIMITES_DECLARADOS,
     ViaDelTW, TWDeterminado, TiranteDeBorde, ResultadoHidraulico,
     ProteccionSalida, FroudeSalida, VelocidadAdmisible, ApronHEC14,
-    ClaseHEC14, PozaDeEnrocado, ProteccionTWAlto, EstructuraDeCaida,
+    ClaseHEC14, PozaDeEnrocado, ProteccionTWAlto, ExtensionTWAlto,
+    EstructuraDeCaida,
     IngresoACaja, INGRESO_POR_VERTEDERO, INGRESO_POR_ORIFICIO,
     INGRESO_POR_EL_CONDUCTO,
     RequisitoDeFiltro, RelacionesDeFiltro, FiltroGranularHEC11,
@@ -207,7 +208,10 @@ from src.modelos.metrados import (
 from src.modelos.canal import (
     EXTREMO_CANAL_ENTRADA, EXTREMO_CANAL_SALIDA, EXTREMOS_CANAL,
     REVESTIMIENTO_CANAL_NINGUNO, REVESTIMIENTO_CANAL_CONCRETO,
-    REVESTIMIENTOS_CANAL, CanalExcavado, ResultadoCanal,
+    REVESTIMIENTOS_CANAL, ZONA_EMBALSE_DE_OBRA, ZONA_BAJO_INUNDABLE,
+    TIPOS_ZONA_INUNDADA, BordosCanal, ZonaInundada, RapidaConBloques,
+    EnraseDelEnrocado,
+    CanalExcavado, ResultadoRapida, ResultadoCanal,
 )
 
 

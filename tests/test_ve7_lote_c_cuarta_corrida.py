@@ -226,7 +226,8 @@ def test_la_sexta_es_de_prueba_y_ejercita_la_caja_y_el_transito(emitidos):
 SEPTIMA = "canal_losa_cartelas"
 EJERCITA_LA_SEPTIMA = frozenset({
     "F7K.TIRANTES", "F7K.VELOCIDAD", "F7K.BORDE_LIBRE", "F7K.TALUD",
-    "F7K.EMPALME", "F7K.NIVEL_SALIDA", "F7K.LLEGADA", "F11.CANAL",
+    "F7K.EMPALME", "F7K.NIVEL_SALIDA", "F7K.LLEGADA", "F7K.RAPIDA",
+    "F11.CANAL",
     "F8.LOSA_APROXIMACION", "F8.LOSA_APROX_CORTANTE",
     "F8.LOSA_APROX_QUIEBRE", "F8.VIGA_BORDE", "F8.LOSA_APROX_BORDE",
     "F4.CARTELAS"})

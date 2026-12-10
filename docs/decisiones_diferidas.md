@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **435** fichas del documento (`93` cerradas, `159` abiertas/parciales, `183` diferidas/declaradas).
+> Tabla derivada automáticamente de las **437** fichas del documento (`95` cerradas, `159` abiertas/parciales, `183` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -499,6 +499,8 @@ registro.
 | LIC-01 | La configuración licuada se evalúa fuera de la app: riesgo aceptado por desempeño y V7-L | abierta / parcial |
 | AUD3-01 | El armado del cabezal no cubre el vano, la losa de entrega ni su dentellón | diferida / declarada |
 | AUD3-02 | Los límites declarados del cálculo, en la memoria | diferida / declarada |
+| AUD3-03 | Hasta dónde llega el enrocado de salida: la Figura 10.3 también sin poza, la poza ajustada al canal y el TW mínimo | cerrada |
+| AUD3-04 | Cómo entrega el canal de salida a un receptor más hondo: la rápida con bloques, y el enrase del enrocado | cerrada |
 
 ---
 
@@ -9042,6 +9044,7 @@ la línea base se regeneró y su diff es la frase de la remisión en la resumida
   la longitud la da la Figura 10.3 (paso 6.6q), y con canal de salida la poza no pasa su
   solera. (4) queda justificado (`M6.LECTURA_VALLOW_POZA`). Nuevo (6): marco fuera de B/H 2–4
   de los ensayos, en el alcance.
+- **Enmendado (auditoría 3, 2026-12-09):** ver AUD3-03.
 - **Dónde vive:** `src/modulos/M6_proteccion.py::poza_de_enrocado_hec14`
 
 ## VE5-M6-02 · La Figura 10.3 de HEC-14 está digitalizada: el TW sobre 1.0·D y el paso 5 de la poza (VE-5, lote m6)
@@ -9074,6 +9077,7 @@ la línea base se regeneró y su diff es la frase de la remisión en la resumida
   HEC-11 trata revestimientos de talud y de cauce y no da el ancho de la protección a la
   salida de una alcantarilla; su detalle de bordes (Sec. 4.6, Figuras 20 y 21) es de talud.
   (2) y (3) no dependen de HEC-11 y siguen como estaban.
+- **Enmendado (auditoría 3, 2026-12-09):** ver AUD3-03; cierra (4).
 - **Dónde vive:** `src/modulos/M6_proteccion.py::proteccion_tw_alto_hec14`
 
 ## VE5-M6-03 · La salida colgada se cierra con la caída recta de HEC-14 Cap. 11 (decisión del dueño: dentro del alcance)
@@ -11140,7 +11144,7 @@ sigue diferida.
 - **Qué se difirió:** `MC_canales` comprueba el canal que la obra declara
   (`canal_entrada_del_punto`, `canal_salida_del_punto`): tirantes,
   velocidad, borde libre, talud, empalme con la boca y el borde que impone
-  (CE1–CE5, CS1–CS5) y su metrado (208.A, 209.A, 510.A). No traza el canal
+  (CE1–CE5, CS1–CS5) y su metrado (208.A, 205.A, 209.A, 510.A). No traza el canal
   ni lee el MDT, no calcula su remanso (lámina uniforme), no verifica la
   estabilidad del talud por equilibrio límite y no cambia el TW ni el fondo
   de entrada de la obra.
@@ -11153,6 +11157,12 @@ sigue diferida.
 - **Qué haría falta:** el perfil del canal medido en campo o en el MDT
   confiable por obra; el remanso del canal si el TW del receptor lo
   gobierna; la estabilidad del talud con los parámetros del EMS.
+- **Enmendado (auditoría 3, M-2, 2026-12-09):** que el tirante normal no quepa en el canal
+  es NO CUMPLE (CE2/CS2), no aviso: sin paredes no hay canal, ni el TW con que se diseñó la
+  obra. El borde libre sigue siendo aviso. Lectura del proyecto: el MC-HHD no lo escribe. La
+  salida es física (`bordos`, que se metran en 205.A) o un dato con documento
+  (`zona_inundada`: el embalse de otra obra o un bajo que la crecida llena), que solo vale
+  donde esa agua cubre el nivel del canal y obliga a que el TW de la obra no quede debajo.
 - **Dónde vive:** `src/modulos/MC_canales.py::disenar_canal`
 
 ## M8B-01 · Losas de aproximación y viga de borde de la losa portante: sin acción en dos direcciones, sin estribos de la viga y sin esviaje (#61)
@@ -11264,7 +11274,8 @@ sigue diferida.
 
 - **Qué se difirió:** los menores que la auditoría del 07/12/2026 dejó para después de la
   corrida definitiva (m-01, m-02, m-07, m-08, m-10, m-12, m-13, H-09, H-10, H-11, EG-09,
-  EG-10 y EG-11), más el apoyo de la losa de aproximación. Ninguno deja una verificación sin
+  EG-10 y EG-11), más el apoyo de la losa de aproximación. H-11 ya no está: el JSON dice
+  `espesor_laushey_m`. Ninguno deja una verificación sin
   hacer: son simplificaciones o lecturas de lo que sí se calcula.
 - **Por qué:** estaban escritos solo en una nota del proyecto; quien lee la memoria no los
   veía (auditoría del 09/12/2026, m-14). Desde entonces la memoria los imprime en «Límites
@@ -11274,3 +11285,46 @@ sigue diferida.
 - **Qué haría falta:** cada texto dice la salida que tiene, si la tiene.
 - **Dónde vive:** `src/modelos/hidraulica.py::LIMITES_DECLARADOS` y
   `src/modulos/M11_reporte/memoria.py::bloque_limites`; lo mide `tests/test_t10_memoria.py`.
+
+# Parte LXIX — Lo que la auditoría 3 (09/12) dejó escrito
+
+## AUD3-03 · Hasta dónde llega el enrocado de salida: la Figura 10.3 también sin poza, la poza ajustada al canal y el TW mínimo
+
+- **Cerrado:** (a) con TW/yo > 0.75 y la velocidad de salida sobre la admisible, el apron de
+  un tubo o la regla del Manual en un marco no quedan más cortos que la Figura 10.3 (paso
+  6.6v). (b) La hoya del Cap. 5 solo fija la longitud donde ninguna pieza de HEC-14 da una
+  (paso 6.6h). (c) Con canal de salida la poza toma WB = el menor del abocinado y de la
+  solera del canal, con el receptor alto y con el bajo; si la velocidad sigue sobre la
+  admisible, la protección continúa por el canal (paso 6.6r). (d) Figura 10.3 no evaluable:
+  bloqueo, no aviso. (e) El enrocado no se abre más que el canal (Sec. 10.2,
+  `HEC14.10.2#ANCHO`) y su cola sigue recta. (f) `TW_minimo_m` dimensiona la poza.
+- **Por qué:** el núm. 4.1.1.3.7 c) pide llegar «hasta zonas donde la socavación local no
+  tenga incidencia», que es donde la velocidad baja a la admisible: en los tubos es lectura
+  del Manual, porque la longitud de la Tabla 10.1 de HEC-14 sola no lo pide. La hoya es en
+  la Tabla 1.1 de HEC-14 una alternativa de disipador, sin enrocado y con TW bajo. Con
+  varios TW el ejemplo del núm. 10.1 usa el más bajo: da el Co menor y la poza más honda.
+- **Qué haría falta:** nada; para acortar los tubos, otra lectura del núm. 4.1.1.3.7 c).
+- **Dónde vive:** `src/modulos/M6_proteccion.py::extension_tw_alto_hec14`
+
+## AUD3-04 · Cómo entrega el canal de salida a un receptor más hondo: la rápida con bloques, y el enrase del enrocado
+
+- **Cerrado:** (a) `rapida` en `canal_salida_del_punto`: la rápida con bloques (USBR Tipo IX,
+  HEC-14 núm. 7.3) que baja el canal al talud de un dren. `MC.disenar_rapida` fija la cresta
+  (USBR, *Design of Small Canal Structures*, 6-3: conserva el tirante normal del canal), los
+  bloques, las filas y el pie enterrado; CS6 juzga los límites de HEC-14, CS7 la velocidad al
+  pie con la Tabla Nº 11, y un aviso pide la autorización del cauce (Ley 29338, art. 104).
+  `M12.renglones_rapida` mide 503, 504, 501, 511.A y el enrocado de los muros. (b)
+  `enrase_enrocado_salida`: donde el terreno queda sobre la solera, el enrocado sube hasta él
+  en su final y su corte se mide (501).
+- **Por qué:** en la tesis, los canales de 1+490 y 1+680 acababan en el borde del Dren Sechura,
+  3,2 m sobre su agua. Alternativas: terminar en lámina sobre el borde deja al agua bajar por
+  un talud del 28 % sin protección; otro bajo del DEM queda al otro lado de una carretera y
+  pediría otra alcantarilla; el canal de la obra 30 y el embalse de 1+680 quedan aguas arriba;
+  el enrocado suelto a esa pendiente no tiene criterio en las fuentes del proyecto; la caída
+  recta (HEC-14 Cap. 11, ya en la app) pide un muro de más de 3 m y un estanque dentro del
+  dren. La rápida no depende del nivel del dren y llega abajo a Vc/3, 0,6 m/s.
+- **Qué haría falta:** nada en la app. En obra: el lecho del dren, que el dron no ve (el pie se
+  alarga con él y la velocidad no cambia), la autorización y el paso del camino de vigilancia.
+- **Dónde vive:** `src/modulos/MC_canales.py::disenar_rapida`,
+  `src/modulos/M12_metrados.py::renglones_rapida` y `::renglones_enrase_enrocado`;
+  `tests/test_MC_canales.py` (ejemplo SI de HEC-14) y `tests/test_M12_metrados.py`.

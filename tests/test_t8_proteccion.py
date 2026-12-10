@@ -1046,7 +1046,10 @@ def test_la_salida_al_nivel_del_lecho_se_estima_y_la_declarada_va_en_el_paso(
         1.0, rel=REL_TRANSPORTE)
     simbolos = [m.simbolo for m in s.pasos[-1].sustitucion]
     assert simbolos == ["hs declarada", "hs estimada"]
-    assert any("revestimiento hasta donde" in x for x in s.avisos)
+    # --- aud3 M-1 --- la hoya mas larga que la proteccion se avisa y se dice
+    # que no es su longitud.
+    assert any("es la maxima de los ensayos, sin proteccion" in x
+               for x in s.avisos)
     assert not any("MENOR que la estimada" in x for x in s.avisos)
 
 
