@@ -50,7 +50,7 @@ de la §1-bis, son los PDF de ese repositorio.
 | `MS` | Manual de Carreteras: Suelos, Geologia, Geotecnia y Pavimentos — Seccion Suelos y Pavimentos | Version abril 2014 | corrida, +1 | 281 | `21d19a71090c1e586cd31596db8a4d007dc7b96f` | sí | confirmada 2026-09-14; aprobada por RD 10-2014-MTC/14 |
 | `REG_LEY_29338` | Reglamento de la Ley 29338, Ley de Recursos Hidricos, aprobado por DS 001-2010-AG | DS 001-2010-AG, compilacion con las modificatorias hasta el DS 016-2017-MINAGRI (16-11-2017) | corrida, +0 | 83 | `68fa38ad900a01e2d51384899374ea84fe0272c1` | sí | confirmada 2026-11-24; aprobada por DS 001-2010-AG |
 | `RNGIV` | Reglamento Nacional de Gestion de Infraestructura Vial, aprobado por DS 034-2008-MTC, y sus modificatorias | DS 034-2008-MTC, texto del SPIJ «Actualizado al: 28/05/13», con las modificatorias de los DS 003-2009-MTC, 011-2009-MTC y 012-2011-MTC insertas | corrida, +0 | 17 | `4e41d4a1a9143ab0611ef8010c9b9598dc6f2a10` | sí | confirmada 2026-11-24; aprobada por DS 034-2008-MTC; **con modificatorias posteriores al ejemplar: DS 021-2016-MTC (arts. 10 y 12 a 16) y DS 015-2024-MTC (lit. c del 4.2 y lit. c del 11.2), no leídos** |
-| `USACE_EM_1110_2_2902` | Conduits, Culverts, and Pipes (EM 1110-2-2902) | 31 Mar 1997, Change 1 del 31 Mar 1998 | por capítulo: B=64 | 87 | `cfdc3bfd1c9291d30c98de11f27b1f1fbf7a95d8` | sí | **a gabinete** 2026-11-17 |
+| `USACE_EM_1110_2_2902` | Conduits, Culverts, and Pipes (EM 1110-2-2902) | 31 Mar 1997, Change 1 del 31 Mar 1998 | por capítulo: 3=19, B=64 | 87 | `cfdc3bfd1c9291d30c98de11f27b1f1fbf7a95d8` | sí | **a gabinete** 2026-11-17 |
 | `USBR_DSCS` | Design of Small Canal Structures | 1978 (Aisenbrey, Hayes, Warren, Winsett y Young) | corrida, +23 | 458 | `75510d711ce1f6643333937a1ea38f3b469cc1f7` | sí | confirmada 2026-11-17 |
 | `WSDOT_HM` | WSDOT Hydraulics Manual (M 23-03) | M 23-03.12, April 2026 | por capítulo: 1=14, 10=265, 10A=289, 2=36, 2A=63, 3=65, 4=86, 5=100, 6=120, 7=130, 7A=210, 7B=211, 8=215, 9=264, G=298 | 325 | `b34bb7bd448c249301e2a1a82234be70e8b6d916` | sí | confirmada 2026-11-11 |
 
@@ -119,9 +119,12 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.10.5.5.2.2#T1` | 10.5.5.2.2, Tabla 10.5.5.2.2-1 | «Spread Footings» | pág. impresa **10-42** · PDF 1331 | exigencia | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.10.6.1.2#DESPLANTE` | 10.6.1.2 | «Bearing Depth» | pág. impresa **10-52** · PDF 1341 | exigencia | 2026-11-12 · texto |
 | `AASHTO_LRFD_9.10.6.3.1.1#NIVEL_FREATICO` | 10.6.3.1.1 | «General» | pág. impresa **10-69** · PDF 1358 | exigencia | 2026-11-13 · texto |
+| `AASHTO_LRFD_9.10.6.3.1.2a#COHESIVO` | 10.6.3.1.2a | «Basic Formulation» | pág. impresa **10-70** · PDF 1359 | exigencia | 2026-12-09 · texto |
 | `AASHTO_LRFD_9.10.6.3.1.2a#QN` | 10.6.3.1.2a | «Basic Formulation» | pág. impresa **10-70** · PDF 1359 | recomendacion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.10.6.3.1.2a#T1` | 10.6.3.1.2a, Tabla 10.6.3.1.2a-1 | «Basic Formulation» | pág. impresa **10-72** · PDF 1361 | definicion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.10.6.3.1.2c#TALUD` | 10.6.3.1.2c | «Considerations for Footings on Slopes» | pág. impresa **10-74** · PDF 1363 | exigencia | 2026-11-13 · texto |
+| `AASHTO_LRFD_9.10.6.3.1.2d#ESTRATOS` | 10.6.3.1.2d | «Considerations for Two-Layer Soil Systems—Critical Depth» | pág. impresa **10-79** · PDF 1368 | exigencia | 2026-12-09 · texto |
+| `AASHTO_LRFD_9.10.6.3.1.2f#DRENADO` | 10.6.3.1.2f | «Two-Layered Soil System in Drained Loading» | pág. impresa **10-81** · PDF 1370 | permiso | 2026-12-09 · texto |
 | `AASHTO_LRFD_9.10.6.3.4#RESISTENCIA` | 10.6.3.4 | «Failure by Sliding» | pág. impresa **10-84** · PDF 1373 | exigencia | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.10.6.5#LINEAL` | 10.6.5 | «Structural Design» | pág. impresa **10-86** · PDF 1375 | exigencia | 2026-11-13 · ambos |
 | `AASHTO_LRFD_9.10.7.5#INDICATIVOS` | 10.7.5 | «Corrosion and Deterioration» | pág. impresa **10-125** · PDF 1414 | recomendacion | 2026-11-11 · texto |
@@ -132,6 +135,7 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.11.5.8#GLOBAL` | 11.5.8 | «Resistance Factors—Extreme Event Limit State» | pág. impresa **11-18** · PDF 1487 | exigencia | 2026-11-20 · texto |
 | `AASHTO_LRFD_9.11.5.8#PORTANTE` | 11.5.8 | «Resistance Factors—Extreme Event Limit State» | pág. impresa **11-18** · PDF 1487 | exigencia | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.11.6.1.2#TALON` | 11.6.1.2 | «Loading» | pág. impresa **11-20** · PDF 1489 | exigencia | 2026-11-13 · texto |
+| `AASHTO_LRFD_9.11.6.1.4#MONOLITICO` | 11.6.1.4 | «Wingwalls» | pág. impresa **11-20** · PDF 1489 | permiso | 2026-12-09 · texto |
 | `AASHTO_LRFD_9.11.6.1.5.1#TEMPERATURA` | 11.6.1.5.1 | «Conventional Walls and Abutments» | pág. impresa **11-20** · PDF 1489 | exigencia | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.11.6.3.2#PORTANTE` | 11.6.3.2 | «Bearing Resistance» | pág. impresa **11-21** · PDF 1490 | exigencia | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.11.6.3.3#EXC` | 11.6.3.3 | «Eccentricity Limits» | pág. impresa **11-24** · PDF 1493 | exigencia | 2026-09-12 · texto |
@@ -141,7 +145,9 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.11.6.3.7#PHI` | 11.6.3.7 | «Overall Stability» | pág. impresa **11-25** · PDF 1494 | recomendacion | 2026-11-20 · texto |
 | `AASHTO_LRFD_9.11.6.5.1#EXC` | 11.6.5.1 | «General» | pág. impresa **11-25** · PDF 1494 | exigencia | 2026-08-28 · texto |
 | `AASHTO_LRFD_9.11.6.5.2.1#ROCA` | 11.6.5.2.1 | «Characterization of Acceleration at Wall Base» | pág. impresa **11-27** · PDF 1496 | exigencia | 2026-08-28 · texto |
+| `AASHTO_LRFD_9.11.6.5.2.2#ADMISIBLE` | 11.6.5.2.2 | «Estimation of Acceleration Acting on Wall Mass» | pág. impresa **11-28** · PDF 1497 | recomendacion | 2026-12-09 · texto |
 | `AASHTO_LRFD_9.11.6.5.2.2#ALTURA` | 11.6.5.2.2 | «Estimation of Acceleration Acting on Wall Mass» | pág. impresa **11-28** · PDF 1497 | exigencia | 2026-11-13 · texto |
+| `AASHTO_LRFD_9.11.6.5.2.2#NEWMARK` | 11.6.5.2.2 | «Estimation of Acceleration Acting on Wall Mass» | pág. impresa **11-28** · PDF 1497 | exigencia | 2026-12-09 · texto |
 | `AASHTO_LRFD_9.11.6.5.2.2#REDUCCION` | 11.6.5.2.2 | «Estimation of Acceleration Acting on Wall Mass» | pág. impresa **11-28** · PDF 1497 | permiso | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.11.6.5.3#DISTRIBUCION` | 11.6.5.3 | «Calculation of Seismic Active Earth Pressures» | pág. impresa **11-30** · PDF 1499 | recomendacion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.11.6.5.3#VALIDEZ` | 11.6.5.3 | «Calculation of Seismic Active Earth Pressures» | pág. impresa **11-29** · PDF 1498 | exigencia | 2026-11-13 · texto |
@@ -251,6 +257,7 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.5.6.2.2#BLOQUE` | 5.6.2.2 | «Rectangular Stress Distribution» | pág. impresa **5-36** · PDF 395 | exigencia | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.5.6.3.2.1#MR` | 5.6.3.2.1 | «Factored Flexural Resistance» | pág. impresa **5-40** · PDF 399 | exigencia | 2026-11-13 · ambos |
 | `AASHTO_LRFD_9.5.6.3.3#MINIMO` | 5.6.3.3 | «Minimum Reinforcement» | pág. impresa **5-42** · PDF 401 | exigencia | 2026-11-13 · ambos |
+| `AASHTO_LRFD_9.5.6.6.1#TRACCION` | 5.6.6.1 | «Resistance to Tension» | pág. impresa **5-55** · PDF 414 | exigencia | 2026-12-09 · texto |
 | `AASHTO_LRFD_9.5.6.7#ESPACIAMIENTO` | 5.6.7 | «Control of Cracking by Distribution of Reinforcement» | pág. impresa **5-55** · PDF 414 | exigencia | 2026-11-13 · ambos |
 | `AASHTO_LRFD_9.5.6.7#FISURACION` | 5.6.7 | «Control of Cracking by Distribution of Reinforcement» | pág. impresa **5-55** · PDF 414 | exigencia | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.5.6.7#FSS` | 5.6.7 | «Control of Cracking by Distribution of Reinforcement» | pág. impresa **5-56** · PDF 415 | exigencia | 2026-11-13 · texto |
@@ -271,10 +278,12 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.9.7.2.3#LUZ` | 9.7.2.3 | «9.7.2.3—Effective Length» | pág. impresa **9-9** · PDF 1248 | definicion | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.9.7.3.2#DISTRIBUCION` | 9.7.3.2 | «9.7.3.2—Distribution Reinforcement» | pág. impresa **9-12** · PDF 1251 | exigencia | 2026-12-06 · ambos |
 | `AASHTO_LRFD_9.A11.3.1#KAE` | A11.3.1, ec. A11.3.1-1 | «Mononobe–Okabe Method» | pág. impresa **11-145** · PDF 1614 | aproximacion | 2026-08-28 · imagen renderizada |
+| `AASHTO_LRFD_9.A11.5.2#MEDIA` | A11.5.2 | «NCHRP Report 611—Anderson et al. (2008)» | pág. impresa **11-157** · PDF 1626 | definicion | 2026-12-09 · texto |
 | `AASHTO_LRFD_9.C10.5.2.2.1#LOSA_APROXIMACION` | C10.5.2.2.1 | «C10.5.2.2.1» | pág. impresa **10-30** · PDF 1319 | recomendacion | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.C10.5.4.2#PRESION_DE_POROS` | C10.5.4.2 | «Liquefaction Design Requirements» | pág. impresa **10-34** · PDF 1323 | definicion | 2026-12-08 · texto |
 | `AASHTO_LRFD_9.C10.5.5.2.2#ASD` | C10.5.5.2.2 | «Spread Footings» | pág. impresa **10-42** · PDF 1331 | definicion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.C10.6.3.3#EQUIVALENCIA` | C10.6.3.3 | «Eccentric Load Limitations» | pág. impresa **10-84** · PDF 1373 | definicion | 2026-11-13 · texto |
+| `AASHTO_LRFD_9.C10.6.3.4#SUELO` | C10.6.3.4 | «Failure by Sliding» | pág. impresa **10-84** · PDF 1373 | definicion | 2026-12-09 · texto |
 | `AASHTO_LRFD_9.C11.5.6#FIGURAS` | C11.5.6, Figuras C11.5.6-1 y C11.5.6-2 | «Load Combinations and Load Factors» | pág. impresa **11-13** · PDF 1482 | definicion | 2026-11-13 · ambos |
 | `AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO` | C11.5.6 | «Load Combinations and Load Factors» | pág. impresa **11-12** · PDF 1481 | recomendacion | 2026-12-09 · texto |
 | `AASHTO_LRFD_9.C11.5.6#SOBRECARGA` | C11.5.6 | «Load Combinations and Load Factors» | pág. impresa **11-12** · PDF 1481 | definicion | 2026-11-13 · texto |
@@ -288,6 +297,7 @@ línea que se pueda romper.
 | `AASHTO_LRFD_9.C11.6.5.4#CEDENTE` | C11.6.5.4 | «Calculation of Seismic Earth Pressure for Nonyielding Abutments and Walls» | pág. impresa **11-32** · PDF 1501 | definicion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.C11.6.5.4#H_MEDIOS` | C11.6.5.4 | «Calculation of Seismic Earth Pressure for Nonyielding Abutments and Walls» | pág. impresa **11-32** · PDF 1501 | recomendacion | 2026-11-13 · texto |
 | `AASHTO_LRFD_9.C11.6.5.4#K0` | C11.6.5.4 | «Calculation of Seismic Earth Pressure for Nonyielding Abutments and Walls» | pág. impresa **11-32** · PDF 1501 | recomendacion | 2026-11-13 · texto |
+| `AASHTO_LRFD_9.C11.8.8#DRENAJE` | C11.8.8 | «11.8.8—Drainage» | pág. impresa **11-44** · PDF 1513 | recomendacion | 2026-12-09 · texto |
 | `AASHTO_LRFD_9.C12.11.2.1#COMBINACIONES` | C12.11.2.1 | «C12.11.2.1» | pág. impresa **12-68** · PDF 1706 | recomendacion | 2026-11-20 · texto |
 | `AASHTO_LRFD_9.C12.11.2.1#EXTREMOS` | C12.11.2.1 | «C12.11.2.1» | pág. impresa **12-68** · PDF 1706 | recomendacion | 2026-12-06 · texto |
 | `AASHTO_LRFD_9.C12.11.2.1#SOLO_SOMERO` | C12.11.2.1 | «C12.11.2.1» | pág. impresa **12-68** · PDF 1706 | definicion | 2026-12-06 · texto |
@@ -361,11 +371,17 @@ línea que se pueda romper.
 
 > **`AASHTO_LRFD_9.10.6.3.1.1#NIVEL_FREATICO`** — La misma pagina fija q_R = phi_b·q_n (ec. 10.6.3.1.1-1) y manda usar las dimensiones EFECTIVAS de la zapata cuando la carga es excentrica («shall be used instead of the overall dimensions L and B in all equations, tables, and figures pertaining to bearing resistance»): el ensamble calcula q_n con B' = B - 2e de cada combinacion.
 
+> **`AASHTO_LRFD_9.10.6.3.1.2a#COHESIVO`** — La frase siguiente añade que, si el suelo cohesivo puede ablandarse con el tiempo, «shall also be evaluated for permanent loading conditions using effective stress analyses and drained soil strength parameters». Por eso el estrato inferior admite los dos juegos (`c_u_kpa`) y rige el menor; con un suelo fino y sin c_u, el analisis en esfuerzos totales queda sin hacer y el titular lo cuenta.
+
 > **`AASHTO_LRFD_9.10.6.3.1.2a#QN`** — Ec. 10.6.3.1.2a-1: q_n = c·N_cm + gamma_q·D_f·N_qm·C_wq + 0.5·gamma_f·B·N_gamma_m·C_wgamma, con N_cm = N_c·s_c·i_c, N_qm = N_q·s_q·d_q·i_q y N_gamma_m = N_gamma·s_gamma·i_gamma (ecs. -2 a -4). N_c, N_q y N_gamma, de la Tabla 10.6.3.1.2a-1 (pag. impresa 10-72; `constantes_normativas.FACTORES_CAPACIDAD_CARGA_T10_6_3_1_2A_1`); C_wq y C_wgamma, de la Tabla -2. Los factores de inclinacion de la carga (ecs. -5 a -9, pag. impresa 10-71) usan cargas SIN FACTORAR («H = unfactored horizontal load», «V = unfactored vertical load»), y su comentario PERMITE omitirlos: «In practice, therefore, for footings with modest embedment, consideration may be given to omission of the load inclination factors» (criterio 'factores_inclinacion_carga_portante'). El factor de profundidad d_q «should be used only when the soils above the footing bearing elevation are as competent as the soils beneath the footing level; otherwise … 1.0», y su ecuacion esta verificada para D_f/B de 1 a 8: el ensamble toma d_q = 1.0.
 
 > **`AASHTO_LRFD_9.10.6.3.1.2a#T1`** — 46 filas, phi_f de 0 a 45 grados enteros, transcritas celda a celda y contrastadas con la capa de texto de la pagina por un test. En la misma pagina, la Tabla 10.6.3.1.2a-2 de C_wq y C_wgamma por profundidad del nivel freatico (tres filas: D_w = 0.0, D_w = D_f, D_w > 1.5B + D_f) y la frase «Where the position of groundwater is at a depth less than 1.5 times the footing width below the footing base, the bearing resistance is affected». La tabla no dice que hacer entre filas: el ensamble interpola linealmente y lo declara.
 
 > **`AASHTO_LRFD_9.10.6.3.1.2c#TALUD`** — LA 9.ª EDICION YA NO USA N_cq NI N_gamma_q. La zapata en talud o junto a el se resuelve con un coeficiente de reduccion RC_BC (Leshchinsky, 2015) aplicado a la resistencia de terreno horizontal, ec. 10.6.3.1.2c-1, tabulado en las Tablas 10.6.3.1.2c-1 y -2 (pags. impresas 10-76 y siguientes) por angulo del talud, phi, B/H, retiro b/B y numero de estabilidad N_s = gamma·H_s/c, donde H_s es «height of sloping ground surface below bottom of footing». Los abacos de N_cq y N_gamma_q (Meyerhof, 1957) son los del Manual de Puentes 2016 (Figuras 2.8.1.3.1.2c-1 y -2), que traduce la 7.ª edicion. Las dos tablas de RC_BC NO estan transcritas: con terreno que DESCIENDE delante de la zapata el programa pide los factores del Manual por el criterio 'N_cq_N_gammaq_meyerhof' (ficha T7B-04). El comentario advierte que los RC_BC valen para zapata SIN empotramiento.
+
+> **`AASHTO_LRFD_9.10.6.3.1.2d#ESTRATOS`** — Ec. 10.6.3.1.2d-1: H_crit = 3·B·ln(q_1/q_2)/{2·(1 + B/L)}, con q_1 la resistencia nominal de la zapata en la capa superior supuesta indefinida y q_2 la de una zapata ficticia igual apoyada en la superficie del estrato inferior. Si el estrato inferior es mas resistente, ln(q_1/q_2) es negativo y no rige.
+
+> **`AASHTO_LRFD_9.10.6.3.1.2f#DRENADO`** — Ec. 10.6.3.1.2f-1: q_n = [q_2 + (1/K)·c_1·cot(phi_1)]·exp{2·[1 + B/L]·K·tan(phi_1)·H_s2/B} - (1/K)·c_1·cot(phi_1); ec. -2: K = (1 - sen²phi_1)/(1 + sen²phi_1). Con la capa friccionante c_1 = 0 y queda q_2 por la exponencial (C10.6.3.1.2f-1, que la aproxima con 0.67·[1 + B/L]·H_s2/B). La ecuacion es independiente de las unidades. No se usa 10.6.3.1.2e (no drenada): es de dos capas cohesivas, y la capa de reemplazo es granular; el estrato inferior no drenado entra en q_2.
 
 > **`AASHTO_LRFD_9.10.6.3.4#RESISTENCIA`** — Ec. 10.6.3.4-1: R_R = phi_tau·R_tau + phi_ep·R_ep (resistencia factorada al deslizamiento; phi de la Tabla 10.5.5.2.2-1). Ec. 10.6.3.4-2: R_tau = C·V·tan(phi_f), con «C = 1.0 for concrete cast against soil» y 0.8 para la zapata prefabricada; V es la fuerza vertical total y phi_f el angulo de friccion interna del suelo drenado. Sobre arcilla (pag. impresa 10-85), con al menos 6.0 in de material granular compactado bajo la zapata, la menor de la cohesion y la mitad del esfuerzo normal: ese caso ESTA implementado (`M9._resistencia_al_deslizamiento`), con la condicion constructiva de las 6.0 in avisada; la nota de la FASE A decia lo contrario (correcciones de T-7b, H8).
 
@@ -387,6 +403,8 @@ línea que se pueda romper.
 
 > **`AASHTO_LRFD_9.11.6.1.2#TALON`** — El talon se arma con el PESO ENTERO de lo que tiene encima (relleno, sobrecarga, componente vertical del empuje y peso propio), sin descontar la reaccion del terreno. La solicitacion que T-7b entrega para el talon SI la descuenta (es el «more exact method»): el armado toma la mayor de las dos y la otra se imprime.
 
+> **`AASHTO_LRFD_9.11.6.1.4#MONOLITICO`** — La oracion siguiente fija la longitud del alero con el talud de la via: «The wingwall lengths shall be computed using the required roadway slopes».
+
 > **`AASHTO_LRFD_9.11.6.1.5.1#TEMPERATURA`** — La remision del muro convencional de la Seccion 11 al acero de temperatura de la Seccion 5.
 
 > **`AASHTO_LRFD_9.11.6.3.2#PORTANTE`** — Cargas Y resistencias factoradas. En suelo: «the vertical stress shall be calculated assuming a uniformly distributed pressure over an effective base area», ec. 11.6.3.2-1, sigma_v = ΣV / (B - 2e). En roca, lineal (ecs. -2 a -5, pag. impresa 11-22). El articulo esta escrito para «Abutments and retaining walls» (11.6.3.1): aplicarlo al cabezal es la hipotesis de modelacion del criterio 'marco_estabilidad_cabezal', no un mandato de la fuente.
@@ -405,7 +423,11 @@ línea que se pueda romper.
 
 > **`AASHTO_LRFD_9.11.6.5.2.1#ROCA`** — El 1.2 esta literal, y del lado correcto de la igualdad: es lo que resuelve la errata de imprenta del Manual, cuyo parentesis lo pone a la izquierda.
 
+> **`AASHTO_LRFD_9.11.6.5.2.2#ADMISIBLE`** — La oracion anterior pone la condicion: «if lateral wall movement during the design seismic event is acceptable to the Owner, kh0 should be reduced to account for the allowed lateral wall deformation». La fuente NO fija el admisible: lo elige el propietario, y el programa exige su sustento, su fecha y quien lo acepta. El «1.0 to 2.0 in. or more» del 0.5·kh0 no es un maximo admisible.
+
 > **`AASHTO_LRFD_9.11.6.5.2.2#ALTURA`** — La altura h del empuje: desde la base del talon hasta el terreno que queda directamente encima del talon. Con el relleno subiendo detras del muro, h es mayor que la altura del muro; el ensamble la mide asi en las dos condiciones.
+
+> **`AASHTO_LRFD_9.11.6.5.2.2#NEWMARK`** — La reduccion por desplazamiento vale tambien para la estabilidad global (E4 y E5). El parrafo siguiente dice con que se estima el desplazamiento: un bloque deslizante de Newmark o una forma simplificada (A11.5.2).
 
 > **`AASHTO_LRFD_9.11.6.5.2.2#REDUCCION`** — Es un PERMISO con dos condiciones, escritas en la oracion anterior: «If the wall is free to move laterally under the influence of seismic loading and if lateral wall movement during the design seismic event is acceptable to the Owner». La segunda no es tecnica: la decide el Propietario. Es la fuente del criterio 'factor_muro_eleccion' (de archivo, sin reduccion).
 
@@ -593,6 +615,8 @@ línea que se pueda romper.
 
 > **`AASHTO_LRFD_9.5.6.3.3#MINIMO`** — Los dos terminos: «1.33 times the factored moment required by the applicable strength load combination» y el momento de agrietamiento de la ec. 5.6.3.3-1, que sin presfuerzo y en seccion monolitica queda M_cr = γ3·γ1·f_r·S, con γ1 = 1.6 («for all other concrete structures») y γ3 = 0.67 para el acero AASHTO M 31 (ASTM A615) Grado 60 o 0.75 para el A706 Grado 60 (pag. 5-43). f_r es el modulo de rotura de 5.4.2.6.
 
+> **`AASHTO_LRFD_9.5.6.6.1#TRACCION`** — P_r = phi·P_n (ec. 5.6.6.1-1), con la P_n del tirante de 5.8.2.4.1, que sin pretensado es A_st·f_y, y la phi de 5.5.4.2, 0.90.
+
 > **`AASHTO_LRFD_9.5.6.7#ESPACIAMIENTO`** — Sigue la ec. 5.6.7-1, en la pag. impresa 5-56 (PDF 415), leida por imagen: s <= 700·γe/(βs·f_ss) − 2·d_c (in, ksi), con βs = 1 + d_c/[0.7·(h − d_c)] (ec. 5.6.7-2). En SI, `FISURACION_COEFICIENTE_AASHTO_SI` = 700 kip/in = 122.589 MPa·m.
 
 > **`AASHTO_LRFD_9.5.6.7#FISURACION`** — El control de fisuracion por distribucion del refuerzo (ec. 5.6.7-1: s <= 700·γe / (βs·f_ss) − 2·d_c, en el estado limite de SERVICIO I) lo evalua la fila A6 del armado desde las correcciones de T-7c (H3; `M9.fisuracion_aashto`). La clase de exposicion (γe = 1.00 o 0.75) la deja la fuente al Propietario: 'clase_exposicion_fisuracion_cabezal' [A], sin valor de archivo.
@@ -633,6 +657,8 @@ línea que se pueda romper.
 
 > **`AASHTO_LRFD_9.A11.3.1#KAE`** — El ENCABEZADO del articulo se imprime en la pag. impresa 11-144 (PDF 1613) y la ECUACION en la 11-145 (PDF 1614). La forma exacta del corchete -- «[1 + raiz(...)]» -- NO ES VERIFICABLE por extraccion de texto: la capa devuelve la formula rota. Se decide sobre la imagen renderizada, y por eso el metodo es IMAGEN. Las unidades de la fuente son imperiales (kcf, ft).
 
+> **`AASHTO_LRFD_9.A11.5.2#MEDIA`** — Las ecuaciones son A11.5.2-3 (todos los sitios menos la roca del centro y este de EE. UU.) y A11.5.2-4; el programa usa la -3. Dan el desplazamiento MEDIO: la memoria lo dice. PGV = 38·Fv·S1 (ec. -5), y k_y es el k_h con que el programa de taludes da FS = 1.0 (misma pagina).
+
 > **`AASHTO_LRFD_9.C10.5.2.2.1#LOSA_APROXIMACION`** — Por analogia [N->]: entre la losa superior del marco (el tramo) y la losa de aproximacion, el quiebre angular es el asentamiento diferencial del relleno bajo el extremo libre de la losa dividido por su luz. Es la regla que liga la longitud de la losa con el asentamiento que tiene que cubrir.
 
 > **`AASHTO_LRFD_9.C10.5.4.2#PRESION_DE_POROS`** — Es la primera de las condiciones generales que el comentario pone para que haya licuacion. Lo que la fila V7-L toma de ella es el mecanismo: la sobrepresion de poros crece a costa del esfuerzo efectivo. Que en el suelo LICUADO la sobrepresion iguale al esfuerzo efectivo inicial (ru = 1) es la lectura de la ficha 'ru_suelo_lateral_licuado' con la definicion de E.050 38.1 (E050.38.1#PRESION_DE_POROS).
@@ -640,6 +666,8 @@ línea que se pueda romper.
 > **`AASHTO_LRFD_9.C10.5.5.2.2#ASD`** — El comentario dice de donde salen los phi: de la calibracion contra los FS de tensiones admisibles. Los FS de E.050 (3,0 y 2,5 al portante; 1,5 al deslizamiento) son esos mismos, de modo que los dos marcos son dos escrituras de un nivel de seguridad parecido y por eso se pueden imprimir lado a lado SIN mezclar sus numeros.
 
 > **`AASHTO_LRFD_9.C10.6.3.3#EQUIVALENCIA`** — El articulo (pag. impresa 10-83) fija el limite «evaluated based on factored loads»: un tercio de la dimension de la zapata en suelo, 0.45 en roca. Este comentario dice de donde sale: B/3 sobre cargas FACTORADAS equivale a B/6 sobre cargas de SERVICIO. Es la razon de la regla de no cruce: comparar e de servicio con B/3, o e factorada con B/6, mezcla los dos marcos.
+
+> **`AASHTO_LRFD_9.C10.6.3.4#SUELO`** — Es comentario: define la falla por deslizamiento y nombra las DOS resistencias que hay que mirar, la del contacto con la zapata (E3) y la del suelo. Con una capa de reemplazo, el suelo menos resistente es el natural, en la cara de abajo de la capa: es la fila E3b.
 
 > **`AASHTO_LRFD_9.C11.5.6#FIGURAS`** — SON DOS FIGURAS, leidas por imagen (los factores estan dibujados, no en la capa de texto). C11.5.6-1, «…for Bearing Resistance»: 1.25 DC en el muro, 1.35 sobre el relleno del talon, y el empuje EH inclinado delta sobre el plano vertical que sube del talon, con 1.50 EH cos(delta) horizontal y 1.50 EH sen(delta) vertical. C11.5.6-2, «…for Sliding and Eccentricity»: 0.90 DC, 1.00 sobre el relleno del talon y el mismo 1.50 en las dos componentes de EH. EL RELLENO DEL TALON VA ROTULADO «EH» EN LAS DOS FIGURAS DE ESTE EJEMPLAR («1.35 EH», «1.00 EH»): son los gamma_p maximo y minimo de EV para muros de la Tabla 3.4.1-2, y la Figura C11.5.6-4 de la pagina 11-15 rotula esa misma carga «1.00 EV». Se lee como EV: es un rotulo errado de la figura, no un factor distinto. La Figura C11.5.6-4 (Evento Extremo I, pag. impresa 11-15, PDF 1484): 1.00 DC, 1.00 EV, 1.00 P_AE cos(delta), 1.00 P_AE sen(delta) y 1.00 P_IR sobre el muro y sobre el relleno del talon.
 
@@ -666,6 +694,8 @@ línea que se pueda romper.
 > **`AASHTO_LRFD_9.C11.6.5.4#H_MEDIOS`** — «These solutions» son las elasticas de Wood (1973) para muros rigidos. La fuente NO da un coeficiente sismico de reposo: manda k_h = 1.0·k_h0 (11.6.5.4) con los mismos metodos de 11.6.5.3, y pide considerar la resultante del empuje total a h/2. Es lo que el armado hace bajo el regimen que no cede: toma el empuje sismico que el ensamble entrega y, para el momento de la pantalla, la mayor de su posicion y h/2.
 
 > **`AASHTO_LRFD_9.C11.6.5.4#K0`** — Liga el muro que no cede con el empuje en REPOSO (K0) en el estado limite de resistencia. Es lo que la interfaz de T-7c marca: las solicitaciones salen con el coeficiente del muro que cede y llevan al lado el K0 de 3.11.5.2 (cita AASHTO_LRFD_9.3.11.5.2#K0).
+
+> **`AASHTO_LRFD_9.C11.8.8#DRENAJE`** — Lo dice de la presion del agua detras de un muro, y añade que la eficacia del drenaje se evalua con un analisis de filtracion. V7-L lo aplica por analogia [N→] a la sobrepresion bajo la base de un conducto con un manto drenante: la reduce solo por el drenaje y con su analisis (Darcy). La fuente no habla de la licuacion.
 
 > **`AASHTO_LRFD_9.C12.11.2.1#COMBINACIONES`** — Comentario. Las tres: vertical maximo con horizontal maximo, vertical maximo con horizontal minimo, vertical minimo con horizontal maximo; y «Controlling force effects with maximum horizontal loads may occur with live load surcharge (LS) present or absent. Both situations should be investigated.» (misma pagina): por eso cada combinacion de horizontal maximo se corre con LS y sin LS.
 
@@ -1170,6 +1200,7 @@ línea que se pueda romper.
 | `EG2013.102.03d#SECCIONES` | 102.03 | «Requerimientos de construcción» | pág. impresa **103** · PDF 111 | exigencia | 2026-12-07 · texto |
 | `EG2013.205.12#COMPACTACION` | 205.12 c) 1 | «Compactación» | pág. impresa **193** · PDF 201 | exigencia | 2026-11-12 · texto |
 | `EG2013.205.12c1` | 205.12 c) 1. | «205.12 Criterio» | pág. impresa **193** · PDF 201 | exigencia | 2026-08-28 · texto |
+| `EG2013.205.14` | 205.14 | «Pago» | pág. impresa **195** · PDF 203 | exigencia | 2026-12-06 · texto |
 | `EG2013.208.01` | 208.01 | «Descripción» | pág. impresa **221** · PDF 229 | definicion | 2026-12-06 · texto |
 | `EG2013.208.05` | 208.05 | «Disposición de los materiales» | pág. impresa **222** · PDF 230 | exigencia | 2026-12-06 · texto |
 | `EG2013.208.09` | 208.09 | «Obras de encauzamiento de ríos y quebradas» | pág. impresa **224** · PDF 232 | exigencia | 2026-12-06 · texto |
@@ -1226,6 +1257,8 @@ línea que se pueda romper.
 > **`EG2013.205.12#COMPACTACION`** — Y «el 95% ... cuando se verifique la compactación de la corona del terraplén». La Seccion 502 (rellenos para estructuras) remite a estos mismos niveles (502.09(c)(1)).
 
 > **`EG2013.205.12c1`** — ES LA REMISION DE SEGUNDO NIVEL de tres de las cuatro fichas de cama y relleno: el «95 % MDS» que el expediente les atribuia no es literal de las Secciones 505, 506 ni 507 -- llega desde aqui, por remision. El valor es correcto; lo que faltaba era decir por que via llega, que es la diferencia entre una cita y una deduccion.
+
+> **`EG2013.205.14`** — La partida es 205.A «Terraplenes», en m3. Con ella se miden los bordos del canal excavado, que 208.05 permite hacer con lo excavado conforme a la Seccion 205.
 
 > **`EG2013.208.01`** — Seccion 208 «Obras de Encauzamiento». Es la partida que mide el corte del canal excavado de entrada o de salida: profundizar el cauce para el funcionamiento de la obra de drenaje. Sigue: «Incluye la eliminación de huaycos o aluviones y materiales que resulten excedentes de las labores de encauzamiento.»
 
@@ -1392,6 +1425,8 @@ línea que se pueda romper.
 | `HDS5_3ED.5.4.4#PENDIENTE_20` | 5.4.4 | «Barrels on Steep Slopes» | pág. impresa **5.16** · PDF 152 | recomendacion | 2026-11-11 · texto |
 | `HDS5_3ED.5.4.5#DESBORDE_ACEPTADO` | 5.4.5 | «Embankment Overtopping» | pág. impresa **5.16** · PDF 152 | permiso | 2026-11-20 · texto |
 | `HDS5_3ED.5.4.5#HEC23` | 5.4.5 | «Embankment Overtopping» | pág. impresa **5.17** · PDF 153 | permiso | 2026-11-20 · texto |
+| `HDS5_3ED.5.8.2#DISIPADOR` | 5.8.2 | «5.8.2  Selection Guidelines» | pág. impresa **5.25** · PDF 161 | recomendacion | 2026-12-06 · texto |
+| `HDS5_3ED.5.8.2#HOYA_NATURAL` | 5.8.2 | «5.8.2  Selection Guidelines» | pág. impresa **5.25** · PDF 161 | recomendacion | 2026-12-06 · texto |
 | `HDS5_3ED.A.2` | A.2, A.2.1 | «INLET CONTROL EQUATIONS» | pág. impresa **A.2** · PDF 191 | definicion | 2026-08-28 · texto |
 | `HDS5_3ED.A.2.1#FORMA_1` | A.2.1 | «Unsubmerged Inlet Control Equations» | pág. impresa **A.1** · PDF 190 | definicion | 2026-11-11 · texto |
 | `HDS5_3ED.A.2.1#KS` | A.2.1 | «Unsubmerged Inlet Control Equations» | pág. impresa **A.2** · PDF 191 | definicion | 2026-08-28 · texto |
@@ -1530,6 +1565,10 @@ línea que se pueda romper.
 
 > **`HDS5_3ED.5.4.5#HEC23`** — Las dos vias que lista: «Downstream fill slope can be protected using Design Guideline 5 – Riprap Design for Embankment Overtopping, or» y «Embankment itself can be constructed of erosion resistant material using Design Guideline 7 – Soil Cement.» HEC-23 no esta en el repositorio de normas: el diseño de la proteccion es del expediente, y su caudal unitario admisible es el criterio 'caudal_unitario_admisible_desborde_m2s' [A].
 
+> **`HDS5_3ED.5.8.2#DISIPADOR`** — Sigue una lista que empieza por «Estimated outlet scour hole is not acceptable»: el enrocado del Cap. 10 de HEC-14 es la alternativa a la hoya y no un añadido a ella. En contra: el num. 5.3.2 del mismo HDS-5 dice que el apron esta pensado para tormentas menores y que para crecidas grandes la proteccion se diseña con HEC-14; la del proyecto se dimensiona asi, con el caudal de diseño.
+
+> **`HDS5_3ED.5.8.2#HOYA_NATURAL`** — Dejar que la hoya se abra es UNA de las medidas, y pide que el conducto no se descalce: la pantalla que baja hasta su fondo es la forma de impedirlo. Es lo que el proyecto hace donde la hoya se calcula con el suelo ensayado.
+
 > **`HDS5_3ED.A.2`** — NOR-HDS-03, confirmado: `Ku` y `Ks` estan en la LISTA DE VARIABLES de las ecuaciones del num. A.2.1, pag. impresa A.2, y NO en la Tabla A.1. La Tabla A.1 tiene nueve columnas y de constantes de la ecuacion solo cuatro -- K, M, c e Y --: no hay columna K_u ni columna K_s.
 
 > **`HDS5_3ED.A.2.1#FORMA_1`** — LA BASE DE LA FORMA 1 ES H_c, y los demas terminos --K(q*)^M y Ks·S-- son «correction factors». Es lo que sostiene el piso «energia_critica» de `hw_entrada_fuera_de_rango`: cuando la correccion por pendiente, extrapolada, anula la carga, el proyecto se queda con la base de la que la ecuacion parte. LA FUENTE NO PRESCRIBE ESE PISO --no dice que hacer cuando HWi/D sale nulo o negativo--: por eso el criterio sigue siendo [A], con «descartar» como alternativa, y no [C].
@@ -1621,6 +1660,7 @@ línea que se pueda romper.
 |---|---|---|---|---|---|
 | `HEC14.1#T1_1_APRON` | 1, Table 1.1, nota 8 | «CHAPTER 1: ENERGY DISSIPATOR DESIGN» | pág. impresa **1-2** · PDF 15 | aproximacion | 2026-11-12 · texto |
 | `HEC14.1#T1_1_POZA` | 1, Table 1.1 | «CHAPTER 1: ENERGY DISSIPATOR DESIGN» | pág. impresa **1-2** · PDF 15 | aproximacion | 2026-11-20 · ambos |
+| `HEC14.1.1#PASO_2` | 1.1, Step 2 | «1.1 ENERGY DISSIPATOR DESIGN PROCEDURE» | pág. impresa **1-4** · PDF 17 | recomendacion | 2026-12-06 · texto |
 | `HEC14.10.1#CO_ENVOLVENTE` | 10.1.1 | «10.1.1 Design Development» | pág. impresa **10-3** · PDF 204 | recomendacion | 2026-11-20 · texto |
 | `HEC14.10.1#DOS_D50` | 10.1 | «10.1 RIPRAP BASIN» | pág. impresa **10-1** · PDF 202 | recomendacion | 2026-11-12 · texto |
 | `HEC14.10.1#EC_10_1` | 10.1.1 | «10.1.1 Design Development» | pág. impresa **10-3** · PDF 204 | definicion | 2026-11-20 · ambos |
@@ -1682,6 +1722,10 @@ línea que se pueda romper.
 | `HEC14.6.2.2#FROUDE` | 6.2.2 | «6.2.2 Circular Channels» | pág. impresa **6-9** · PDF 72 | definicion | 2026-11-20 · texto |
 | `HEC14.6.2.2#LLENO` | 6.2.2 | «6.2.2 Circular Channels» | pág. impresa **6-8** · PDF 71 | definicion | 2026-11-20 · texto |
 | `HEC14.6.3#PENDIENTE` | 6.3 | «6.3 HYDRAULIC JUMP IN SLOPING CHANNELS» | pág. impresa **6-13** · PDF 76 | permiso | 2026-11-20 · texto |
+| `HEC14.7.3#BLOQUES` | 7.3 | «7.3 USBR TYPE IX BAFFLED APRON» | pág. impresa **7-33** · PDF 110 | recomendacion | 2026-12-06 · texto |
+| `HEC14.7.3#FILAS` | 7.3 | «7.3 USBR TYPE IX BAFFLED APRON» | pág. impresa **7-34** · PDF 111 | recomendacion | 2026-12-06 · texto |
+| `HEC14.7.3#LIMITES` | 7.3 | «7.3 USBR TYPE IX BAFFLED APRON» | pág. impresa **7-33** · PDF 110 | aproximacion | 2026-12-06 · texto |
+| `HEC14.7.3#VELOCIDAD` | 7.3 | «7.3 USBR TYPE IX BAFFLED APRON» | pág. impresa **7-32** · PDF 109 | aproximacion | 2026-12-06 · texto |
 | `HEC14.D#SOLO_VELOCIDAD` | D | «APPENDIX D: RIPRAP APRON SIZING EQUATIONS» | pág. impresa **D-2** · PDF 281 | recomendacion | 2026-11-12 · texto |
 | `HEC14.F3.3` | 3.1.3, Figure 3.3 | «3.1.3 Unsubmerged Outlets (Brink Depth)» | pág. impresa **3-5** · PDF 36 | definicion | 2026-11-18 · imagen renderizada |
 | `HEC14.F3.4` | 3.1.3, Figure 3.4 | «3.1.3 Unsubmerged Outlets (Brink Depth)» | pág. impresa **3-6** · PDF 37 | definicion | 2026-11-18 · imagen renderizada |
@@ -1689,6 +1733,8 @@ línea que se pueda romper.
 > **`HEC14.1#T1_1_APRON`** — Es la nota 8 de la Table 1.1 «Energy Dissipators and Limitations», y cuelga de la fila «Riprap apron» (Chapter 10), cuya columna de Froude dice «na». La Sec. 10.2 lo dice como poblacion y no como prohibicion: «The most commonly used device for outlet protection, primarily for culverts 1500 mm (60 in) or smaller, is a riprap apron» (pag. impresa 10-16). La tabla se titula «Limitations» y la nota es una de ellas: un conducto mas alto sale como metodo no evaluable. LA FUENTE DA DOS CIFRAS QUE NO COINCIDEN: 60 in son 1.524 m, no 1.500. Rige 1.524 m (`constantes_normativas.HEC14_APRON_ALTURA_MAX_M`), lectura declarada: es la que deja evaluar el ejemplo resuelto de la propia fuente, que usa D = 5.0 ft = 60 in (pag. impresa 10-19). La misma tabla limita la POZA de enrocado (riprap basin) a Fr < 3.
 
 > **`HEC14.1#T1_1_POZA`** — La fila «Riprap basin» (Chapter 10) da en la columna «Froude Number» el limite «< 3» («At release point from culvert or channel», nota 7) y en la de tailwater «Not needed»; NO lleva la nota 8 del alto del conducto, que cuelga solo de la fila «Riprap apron» (cita HEC14.1#T1_1_APRON). Por eso la poza es la alternativa donde el apron no llega: un marco o un conducto de mas de 60 in. Leida por texto y contrastada por imagen.
+
+> **`HEC14.1.1#PASO_2`** — Es el paso 2 de los cinco del procedimiento; la hoya de socavacion es el 3, y solo se llega a el si la velocidad es mayor. Cuanto es «approximately equal» lo dice el mismo parrafo, como guia que hay que revisar en cada sitio: «the ranges of less than 10 percent, between 10 and 30 percent, and greater than 30 percent». El programa usa el 10 %.
 
 > **`HEC14.10.1#CO_ENVOLVENTE`** — Sigue: «Use of the best fit design relationship (Equations 10.1 and 10.3) is recommended when basin failure may easily be addressed as part of routine maintenance. Intermediate risk levels can be adopted by the use of intermediate values of Co.» Sostiene el criterio [A] 'relacion_co_poza_enrocado_hec14'.
 
@@ -1809,6 +1855,14 @@ línea que se pueda romper.
 > **`HEC14.6.2.2#LLENO`** — La Ec. (6.5), «For y2 greater than or equal to D», resta 0.5 C2 D / (C1 y1): la seccion 2 va llena, con el centroide a D/2 y y2 como carga piezometrica sobre la solera. `M3._MomentoDelBarril` lo escribe para cualquier forma: por encima de la clave el primer momento crece A_llena por metro de carga.
 
 > **`HEC14.6.3#PENDIENTE`** — El volumen es el del agua dentro del resalto, cuyo peso entra a la ecuacion de cantidad de movimiento en un canal inclinado. Es el dominio de `M3.resalto_hidraulico` (`HEC14_RESALTO_PENDIENTE_HORIZONTAL_MAX`); por encima, la fuente remite a Bradley (1961) y a ensayos de modelo.
+
+> **`HEC14.7.3#BLOQUES`** — En la pagina siguiente (7-34, PDF 111): «the baffle widths and horizontal baffle spacing should be equal to 1.5H, but not less than H. Each row should be alternating and partial blocks will likely be necessary at the culvert/chute walls». La Figura 7.9 (por imagen) da el perfil del bloque: tope de 0.2H, 9 in como minimo, y base de H/2 + 0.2H.
+
+> **`HEC14.7.3#FILAS`** — Antes: «the spacing along the apron slope may be increased such that the vertical drop between baffle rows is 0.89H». Despues: «the chute is generally extended below the bed level of the downstream channel with the lower row of baffles buried to control scour. Riprap consisting of 6 to 12-inch rock should be placed at the downstream ends of the sidewalls».
+
+> **`HEC14.7.3#LIMITES`** — Siguen las tres: «1. Culvert/chute slopes of no greater than 50 percent (1:2) and no less than 25 percent (1:4). 2. Unit discharge less than or equal to 5.6 m3/s/m (60 ft3/s/ft). 3. Approach velocity less than critical velocity (Froude number prior to drop less than 1)». La velocidad de llegada «recommended», 1.5 m/s menor que la critica, es para que el agua no salte sobre las primeras filas: con caudales unitarios chicos la critica no llega a 1.5 m/s y la recomendacion no se puede cumplir.
+
+> **`HEC14.7.3#VELOCIDAD`** — Sigue: «This approach works satisfactorily with or without downstream tailwater and is generally not susceptible to trash or debris accumulation». Es la razon de usarla donde el nivel del receptor no se conoce o varia.
 
 > **`HEC14.D#SOLO_VELOCIDAD`** — Las dos ecuaciones que HEC-14 descarta son las que dimensionan la piedra SOLO con la velocidad de salida: D.2 (Berry, 1948; Peterka, 1978), D50 = α·V² con α = 0.0413 en SI, y D.3 (Searcy, 1967; la de la edicion anterior de HEC-14 y de HEC 11), D50 = 0.692/(S − 1)·V²/(2g). Ninguna de las dos es la de Laushey, que HEC-14 no nombra. El apendice compara seis relaciones sobre diez casos de HY8 y retiene la de Fletcher y Grace (Ec. D.5), que es la Ec. (10.4) del Capitulo 10 escrita sin la gravedad. La lectura de que la ec. (49) del Manual pertenece a la misma familia que D.2 y D.3 es del proyecto y va en `M6_proteccion`, no aqui.
 
@@ -2474,7 +2528,10 @@ línea que se pueda romper.
 
 | id de la cita | Numeral | Título literal del numeral | Página | Carácter | Verificada |
 |---|---|---|---|---|---|
+| `USACE_EM_1110_2_2902.3-5.f#U` | 3-5.f | «Installation: Levees» | pág. impresa **3-6** · PDF 25 | recomendacion | 2026-12-09 · texto |
 | `USACE_EM_1110_2_2902.B-7#C76` | Appendix B, Chapter 3 | «D-Load Analysis» | pág. impresa **B-7** · PDF 71 | definicion | 2026-11-17 · texto |
+
+> **`USACE_EM_1110_2_2902.3-5.f#U`** — La boca usual de un conducto: muros y losa de piso monoliticos, en U. El parrafo 4-3 c lo repite para el metalico. La fuente no dice como se reparte el empuje: eso es equilibrio.
 
 > **`USACE_EM_1110_2_2902.B-7#C76`** — Titulo de la tabla del EJEMPLO RESUELTO (no tabla normativa) de la pag. impresa B-7: «I 40 (800)», «II 50 (1,000)», «III 65 (1,350)», «IV 100 (2,000)», «V 140 (3,000)», N/m/mm con el valor de la norma inglesa en lb/ft/ft entre parentesis. Las cifras metricas son las NOMINALES de ASTM C76M / AASHTO M 170M, no una conversion (100 y 140 no son 95.76 ni 143.64). El ejemplar de M 170M de normas/ corrobora la Clase II (0.3 mm = 50.0, AASHTO_M170M.T2#DLOAD), la ultima de la Clase III (100.0, coherente con 65 x 1.5) y la Clase V con la primera cifra ilegible («?40.0»); I, IV y el 65 de la III no se confirman en el. El proyecto transcribe III, IV y V (decision 1 del dueño); la I no, porque la norma solo la tabula desde 1500 mm. El tubo suministrado tiene que ser M 170M (EG-2013 506): la clase homonima de ASTM C76 en unidades inglesas resiste hasta un 4.2 % menos.
 
@@ -2485,12 +2542,15 @@ línea que se pueda romper.
 | `USBR_DSCS.2-5#PLANTILLA` | 2-5 (a) | ROAD CROSSINGS › «2-5. Design Considerations» | pág. impresa **22** · PDF 45 | recomendacion | 2026-12-06 · texto |
 | `USBR_DSCS.2-6#CHECK` | 2-6 | ROAD CROSSINGS › «2-6. Design Example» | pág. impresa **24** · PDF 47 | recomendacion | 2026-11-17 · texto |
 | `USBR_DSCS.2-6#F` | 2-6 | ROAD CROSSINGS › «2-6. Design Example» | pág. impresa **23** · PDF 46 | definicion | 2026-11-17 · texto |
+| `USBR_DSCS.6-3c#UMBRAL` | 6-3 | «6-3. Design Considerations» | pág. impresa **302** · PDF 325 | recomendacion | 2026-12-06 · texto |
 
 > **`USBR_DSCS.2-5#PLANTILLA`** — La lectura de la rasante como FONDO del canal: el cruce puede hundir su plantilla bajo la del canal (para ganar cobertura), pero no mas de medio diametro. Las obras C del proyecto arrancan en la plantilla del canal (columna cota_fondo_entrada) y VC2 controla el empalme de la salida con ella, de modo que el canal conserva fondo y pendiente; la cita queda para el dia que una obra se hunda.
 
 > **`USBR_DSCS.2-6#CHECK`** — Paso (c)(1) «Check of Design» del mismo ejemplo: perdidas calculadas 0.27 ft contra F = 0.30 ft; «The excess head of 0.03 foot (0.30 - 0.27) provided on the profile sheet is inconsequential and the hydraulic design is considered adequate». Es el paso de un procedimiento de diseño (por eso RECOMENDACION, no EXIGENCIA): el diseño es adecuado si las perdidas de la obra no superan el desnivel que el perfil provee. Las perdidas del ejemplo son las de entrada y salida mas la friccion del tubo (paso (b)(11)); el proyecto las mide como la diferencia de lamina entre la entrada y la salida de la obra (ver VC3).
 
 > **`USBR_DSCS.2-6#F`** — Dato (a)(10) del ejemplo resuelto de un cruce de camino sobre un canal: F es el desnivel de la lamina NORMAL del canal (NWS) entre la estacion aguas arriba y la aguas abajo del cruce, tomado del perfil del canal («from a profile sheet»): 5408.10 - 5407.80 = 0.30 ft en el ejemplo. Es un dato del proyecto del CANAL, no de la obra.
+
+> **`USBR_DSCS.6-3c#UMBRAL`** — Apartado (c)(1) «Sill control»: la altura del umbral sale del balance de energia entre la embocadura y el canal, hs = Es1 - Esc - hi, con hi = 0.5·Δhv y el flujo critico en la cresta. Con hs negativo la embocadura baja bajo el fondo del canal, que es la llegada rehundida que HEC-14 admite («providing a recessed approach»). El mismo apartado pide una embocadura de 2·d1, y el (d)(9) muros de tres veces el bloque, normales a la losa. Escaneo con OCR: se cita el tramo que sale limpio.
 
 ### WSDOT Hydraulics Manual (M 23-03)  (`WSDOT_HM`)
 
@@ -3948,7 +4008,7 @@ recomienda.
 
 | id | Fase | Paso | Verbo | Citas |
 |---|---|---|---|---|
-| `F0.FLOTACION_LICUADA` | Fase 0-bis - Licuefaccion | V7-L - Flotacion del conducto vacio con la sobrepresion de poros del suelo lateral licuado | **obliga** | `AASHTO_LRFD_9.12.6.1#FLOTACION`, `AASHTO_LRFD_9.C10.5.4.2#PRESION_DE_POROS`, `E050.38.1#PRESION_DE_POROS`, `MP.2.4.3.8.2`, `MP.2.4.5.3.1#MINIMO`, `AASHTO_LRFD_9.12.6.1#GAMMA_EV_MAX`, `AASHTO_LRFD_9.C3.4.1#EVENTOS_SEPARADOS`, `AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO` |
+| `F0.FLOTACION_LICUADA` | Fase 0-bis - Licuefaccion | V7-L - Flotacion del conducto vacio con la sobrepresion de poros del suelo lateral licuado | **obliga** | `AASHTO_LRFD_9.12.6.1#FLOTACION`, `AASHTO_LRFD_9.C10.5.4.2#PRESION_DE_POROS`, `E050.38.1#PRESION_DE_POROS`, `MP.2.4.3.8.2`, `MP.2.4.5.3.1#MINIMO`, `AASHTO_LRFD_9.12.6.1#GAMMA_EV_MAX`, `AASHTO_LRFD_9.C3.4.1#EVENTOS_SEPARADOS`, `AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO`, `AASHTO_LRFD_9.C11.8.8#DRENAJE` |
 | `F0.LICUEFACCION` | Fase 0-bis - Licuefaccion | Evaluacion de licuefaccion del punto: donde AASHTO 10.5.4.2 la exige, el resultado declarado del EMS y, si licua, su medida de mitigacion | **obliga** | `AASHTO_LRFD_9.10.5.4.2`, `E050.38.3`, `AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES`, `E050.38.6.1`, `E050.6.2.1g` |
 | `F1.TW` | Fase 1 - Datos de entrada | TW en el cuerpo receptor: nivel de agua durante la avenida, por Manning en la seccion del receptor (Sec. 1.3) | **define** | `MC_HHD.4.1.1.3.6` |
 | `F10.APORTE` | Fase 10 - Alcantarillas de alivio: espaciamiento | Caudal aportante por metro de cuneta: escorrentia especifica del area tributaria por su ancho | **define** | `MC_HHD.4.1.2.1b`, `MC_HHD.4.1.2a` |
@@ -3961,7 +4021,7 @@ recomienda.
 | `F10.TRAMO` | Fase 10 - Alcantarillas de alivio: espaciamiento | Verificacion VB1: espaciamiento adoptado entre alcantarillas de alivio contra el espaciamiento maximo | **obliga** | `MC_HHD.4.1.2.1d`, `DG2018.304.11#DESAGUE`, `MC_HHD.4.1.2.1d#ALIVIO` |
 | `F11.ACERO` | Fase 11 - Entregables | Metrado del acero de refuerzo de los cabezales: peso de las barras propuestas por cara, con los pesos unitarios de la Tabla 504-01 | **obliga** | `EG2013.504.10`, `EG2013.504.01#PESOS` |
 | `F11.CAMA` | Fase 11 - Entregables | Metrado de la cama de apoyo del marco | **obliga** | `EG2013.506.07#ESPESOR` |
-| `F11.CANAL` | Fase 11 - Entregables | Metrado del canal excavado de entrada o de salida: volumen de corte, su disposicion en el DME y, si va revestido, la longitud de canal revestido | **obliga** | `EG2013.208.01`, `EG2013.208.09`, `EG2013.208.05`, `EG2013.209.04`, `EG2013.510.09`, `MC_HHD.4.1.2.1e` |
+| `F11.CANAL` | Fase 11 - Entregables | Metrado del canal excavado de entrada o de salida: volumen de corte, el de sus bordos, su disposicion en el DME y, si va revestido, la longitud de canal revestido | **obliga** | `EG2013.208.01`, `EG2013.208.09`, `EG2013.208.05`, `EG2013.205.14`, `EG2013.209.04`, `EG2013.510.09`, `MC_HHD.4.1.2.1e` |
 | `F11.CONCRETO` | Fase 11 - Entregables | Metrado del concreto estructural de los cabezales: muro, zapata y aleros, con el vano del conducto descontado | **obliga** | `EG2013.503.12`, `EG2013.503.13#DESPERDICIOS`, `EG2013.503.04#T503_07`, `E060.T4.4`, `E060.T4.2` |
 | `F11.CONDUCTO` | Fase 11 - Entregables | Metrado del conducto: longitud entre las caras exteriores de los cabezales, a lo largo del eje y siguiendo la pendiente | **obliga** | `EG2013.506.14#LONGITUD`, `EG2013.507.12#LONGITUD`, `EG2013.508.11#LONGITUD`, `EG2013.503.12` |
 | `F11.ENROCADO` | Fase 11 - Entregables | Metrado del enrocado de salida y del geotextil bajo el: area en planta del apron o de la poza con su abocinado y volumen con el espesor que rige | **permite** | `HEC14.10.2#ANCHO`, `HEC14.10.1#LONGITUDES`, `HEC14.10.1.2#ABOCINADO`, `HEC14.10.1#MAS_ALLA_DE_LA_POZA`, `EG2013.603.10`, `EG2013.511.13` |
@@ -4033,12 +4093,13 @@ recomienda.
 | `F6.FROUDE` | Fase 6 - Proteccion de entrada y salida | Numero de Froude de HEC-14 a la salida del conducto, Fr_e = V / (g·ye)^0.5, con el tirante equivalente | **define** | `HEC14.10.1.1#YE`, `HDS5_3ED.3.1.6#V_SALIDA`, `HEC14.3#CONTINUIDAD`, `HEC14.1#T1_1_APRON` |
 | `F6.GEOMETRIA_ADOPTADA` | Fase 6 - Proteccion de entrada y salida | Espesor y longitud de la proteccion de salida que el proyecto adopta | **recomienda** | `MC_HHD.4.1.1.3.7c#REVESTIMIENTOS`, `MC_HHD.4.1.1.3.7c`, `HEC14.10.2#T10_1`, `HEC14.10.2#PROFUNDIDAD`, `HEC14.10.2#EC_10_4` |
 | `F6.LAUSHEY` | Fase 6 - Proteccion de entrada y salida | Diametro medio del enrocado de proteccion a la salida, d50 = V^2 / (3.1 g) | **define** | `MC_HHD.4.1.1.3.7c` |
+| `F6.LONGITUD_TW_ALTO` | Fase 6 - Proteccion de entrada y salida | Longitud de la proteccion de salida con el receptor alto y sin poza, hasta donde la velocidad baja a la admisible (Figura 10.3 de HEC-14) | **recomienda** | `MC_HHD.4.1.1.3.7c#REVESTIMIENTOS`, `HEC14.10.1.3#FIGURA_10_3`, `HEC14.10.1#HASTA_VALLOW`, `HEC14.10.3#EC_10_6` |
 | `F6.PISO_ENROCADO` | Fase 6 - Proteccion de entrada y salida | Piso constructivo de la proteccion de salida: espesor minimo de la capa y piedra minima | **recomienda** | `HEC11.4.3#300_MM`, `HEC14.10.2#T10_1` |
 | `F6.POZA` | Fase 6 - Proteccion de entrada y salida | Profundidad de la poza de enrocado de HEC-14 y piedra con que se dimensiona, por la Ec. (10.1) | **recomienda** | `HEC14.1#T1_1_POZA`, `HEC14.10.1#EC_10_1`, `HEC14.10.1#CO_ENVOLVENTE`, `HEC14.10.1.5#RANGO`, `HEC14.10.1#MAYOR_REVISTE`, `HEC14.10.1.1#ENSAYOS`, `HEC14.10.1.1#YE`, `HEC14.10.1#DOS_D50`, `HEC14.10.1.4#TALUD` |
 | `F6.POZA_SALIDA` | Fase 6 - Proteccion de entrada y salida | Longitud y ancho de la poza de enrocado y velocidad a su salida contra la admisible | **recomienda** | `HEC14.10.1#LONGITUDES`, `HEC14.10.1.2#ABOCINADO`, `HEC14.10.1.5#SALIDA`, `HEC14.10.1#EXTENDER`, `HEC14.10.1.5#PASO_3`, `HEC14.10.1.1#TW_ALTO`, `HEC14.10.1.5#PASO_5`, `MC_HHD.4.1.1.3.6#T11` |
 | `F6.POZA_TW_ALTO` | Fase 6 - Proteccion de entrada y salida | Longitud de la proteccion de salida de la poza de enrocado con el tirante del receptor alto, por la Figura 10.3 de HEC-14 | **recomienda** | `HEC14.10.1.5#PASO_5`, `HEC14.10.1.1#TW_ALTO`, `HEC14.10.1.3#FIGURA_10_3`, `HEC14.10.1#HASTA_VALLOW`, `HEC14.10.1#MAS_ALLA_DE_LA_POZA`, `HEC14.10.3#EC_10_6` |
 | `F6.SOCAVACION` | Fase 6 - Proteccion de entrada y salida | Hoya de socavacion local a la salida por HEC-14, Cap. 5: profundidad, ancho y longitud | **recomienda** | `HEC14.5.1#EC_5_1`, `HEC14.5#PEOR_CASO`, `HEC14.5.1.1#T5_1`, `HEC14.5.1.4#T5_2`, `HEC14.5.1.5#T5_3`, `HEC14.5.1.2#T30`, `HEC14.5.1.2#NO_BAJO_30`, `HEC14.5.1.2#DOS_TERCIOS`, `HEC14.5.2#EC_5_2`, `HEC14.5.2#RANGO_IP`, `HEC14.5.2#EC_5_4` |
-| `F6.SOCAVACION_DESPLANTE` | Fase 6 - Proteccion de entrada y salida | Profundidad de socavacion que se entrega al desplante del cabezal de salida | **recomienda** | `HEC14.5.1.3#CABEZAL`, `HDS5_3ED.5.3.2#APRON`, `HEC14.10.1#HS` |
+| `F6.SOCAVACION_DESPLANTE` | Fase 6 - Proteccion de entrada y salida | Profundidad de socavacion que se entrega al desplante del cabezal de salida | **recomienda** | `HEC14.5.1.3#CABEZAL`, `HDS5_3ED.5.3.2#APRON`, `HEC14.10.1#HS`, `MC_HHD.4.1.1.3.6#V_SALIDA`, `MC_HHD.4.1.1.3.6#T11`, `HEC14.1.1#PASO_2`, `MC_HHD.4.1.1.3.7c#REVESTIMIENTOS`, `HDS5_3ED.5.8.2#HOYA_NATURAL`, `HDS5_3ED.5.8.2#DISIPADOR` |
 | `F6.TW_ALTO` | Fase 6 - Proteccion de entrada y salida | Proteccion aguas abajo con el tirante del receptor alto: atenuacion de la velocidad por la Figura 10.3 de HEC-14 y piedra por la Ec. (10.6) | **recomienda** | `HEC14.10.2#TW_ALTO`, `HEC14.10.1.3#FIGURA_10_3`, `HEC14.10.3#EC_10_6`, `HEC14.10.1#HASTA_VALLOW`, `HEC14.10.1.5#PASO_5` |
 | `F6.V_ADMISIBLE` | Fase 6 - Proteccion de entrada y salida | Velocidad del flujo contra la maxima admisible del terreno del cauce (Tabla Nº 11) | **recomienda** | `MC_HHD.4.1.1.3.6#V_SALIDA`, `MC_HHD.4.1.1.3.6#T11`, `MC_HHD.4.1.1.3.7c#PROTECCION`, `HDS5_3ED.5.3.2#PRACTICA` |
 | `F7.COTA_SALIDA` | Fase 7 - Compatibilidad geometrica | Caida del conducto y cota de fondo de la salida | **define** | `MC_HHD.LAMINA_01`, `HDS5_3ED.2.2.4#LONGITUD` |
@@ -4054,10 +4115,11 @@ recomienda.
 | `F7.REMANSO_CANAL` | Fase 7 - Compatibilidad geometrica | Sobreelevacion de la lamina del canal en el cruce y longitud del remanso aguas arriba (aviso) | **define** | `MC_HHD.4.1.1.3.6`, `HDS5_3ED.3.5#PERFIL`, `HDS5_3ED.3.1.4#HW_ENERGIA`, `HDS5_3ED.3.1.4#VELOCIDAD_LLEGADA` |
 | `F7.TUBOS_PARALELOS` | Fase 7 - Compatibilidad geometrica | Geometria de los tubos en paralelo: separacion entre sus superficies externas y ancho exterior del conjunto | **obliga** | `EG2013.506.08#MULTIPLES`, `MC_HHD.4.1.1.3.4a#SEPARACION` |
 | `F7.VC3` | Fase 7 - Compatibilidad geometrica | VC3: rasante hidraulica del canal -- sobreelevacion aguas arriba, con las perdidas de la obra frente al desnivel que el perfil del canal provee en el cruce | **recomienda** | `USBR_DSCS.2-6#CHECK`, `USBR_DSCS.2-6#F`, `HDS5_3ED.3.1.4#HW_ENERGIA`, `HDS5_3ED.3.1.4#VELOCIDADES`, `HDS5_3ED.3.1.4#PERDIDA_SALIDA`, `USBR_DSCS.2-5#PLANTILLA` |
-| `F7K.BORDE_LIBRE` | Fase 7 - Compatibilidad geometrica | Canal excavado: el terreno contiene el tirante normal mas el borde libre desde la boca hasta el empalme con el terreno | **obliga** | `WSDOT_HM.5-5#BORDE_LIBRE`, `MC_HHD.4.1.1.4.1e#RANGO` |
+| `F7K.BORDE_LIBRE` | Fase 7 - Compatibilidad geometrica | Canal excavado: el terreno, o los bordos, contienen el tirante normal mas el borde libre | **obliga** | `WSDOT_HM.5-5#BORDE_LIBRE`, `MC_HHD.4.1.1.4.1e#RANGO` |
 | `F7K.EMPALME` | Fase 7 - Compatibilidad geometrica | Canal excavado: su fondo en la boca frente a la cota de fondo de la obra en ese extremo | **obliga** | `EG2013.503.11g#COTAS`, `MC_HHD.4.1.1.3.2` |
 | `F7K.LLEGADA` | Fase 7 - Compatibilidad geometrica | Canal de entrada: el regimen con que el agua llega a la boca y la profundidad de la entrada bajo el terreno | **define** | `HEC14.2.1.1#APROXIMACION`, `HDS5_3ED.A.3.1#CRITICO`, `HEC14.2.1.2#DEPRIMIDA` |
 | `F7K.NIVEL_SALIDA` | Fase 7 - Compatibilidad geometrica | Canal de salida: el nivel del agua que impone en la boca de salida frente al TW con que se diseño la obra | **obliga** | `EG2013.503.11g#COTAS`, `MC_HHD.4.1.1.3.2` |
+| `F7K.RAPIDA` | Fase 7 - Compatibilidad geometrica | Canal de salida que entrega a un receptor mas bajo: la rapida con bloques (USBR Tipo IX) que baja el agua sin acelerarla | **recomienda** | `HEC14.7.3#LIMITES`, `HEC14.7.3#VELOCIDAD`, `HEC14.7.3#BLOQUES`, `HEC14.7.3#FILAS`, `USBR_DSCS.6-3c#UMBRAL`, `LEY_29338.104`, `MC_HHD.4.1.1.3.6#T11` |
 | `F7K.TALUD` | Fase 7 - Compatibilidad geometrica | Canal excavado: talud de corte frente al valor referencial de la Tabla 304.10 del DG-2018 para su material y su altura | **define** | `DG2018.304.10#T304_10`, `DG2018.304.10` |
 | `F7K.TIRANTES` | Fase 7 - Compatibilidad geometrica | Canal excavado de entrada o de salida: tirante normal por Manning y tirante critico con el caudal de diseño de la obra, velocidad y regimen | **define** | `MC_HHD.4.1.2.1a#MANNING`, `MC_HHD.4.1.2.1#T32`, `HDS5_3ED.A.3.1#CRITICO`, `MC_HHD.4.1.1.3.2`, `MC_HHD.4.1.2.3` |
 | `F7K.VELOCIDAD` | Fase 7 - Compatibilidad geometrica | Canal excavado: revestimiento y velocidad frente a la admisible del terreno (Tabla Nº 11) o del concreto (Tabla Nº 33) | **obliga** | `MC_HHD.4.1.1.3.6#T11`, `MC_HHD.4.1.2.1#T33`, `MC_HHD.4.1.2.1e`, `MC_HHD.4.1.2.2#RECUBRIMIENTO`, `MC_HHD.4.1.2.1#T32` |
@@ -4105,16 +4167,21 @@ recomienda.
 | `F9.DIMENSIONADO_PANTALLA` | Fase 9 - Cabezal y aletas | Dimensionamiento del espesor de la pantalla del cabezal (y de sus aleros) hasta que su armado cumple | **obliga** | `AASHTO_LRFD_9.5.6.3.2.1#MR`, `AASHTO_LRFD_9.5.7.3.3#VN` |
 | `F9.DIMENSIONADO_PERALTE` | Fase 9 - Cabezal y aletas | Dimensionamiento del peralte de la zapata del cabezal hasta que su armado cumple | **obliga** | `AASHTO_LRFD_9.5.6.3.2.1#MR`, `AASHTO_LRFD_9.5.7.3.3#VN` |
 | `F9.DIMENSIONES` | Fase 9 - Cabezal y aletas | Predimensionamiento del cabezal: tipo, espesores, zapata y longitud del muro | **define** | `MC_HHD.LAMINA_02A`, `E060.22.7.4#ZAPATA`, `E060.15.7#PERALTE`, `E060.22.10.2#CICLOPEO` |
+| `F9.E1_DOS_ESTRATOS` | Fase 9 - Cabezal y aletas | E1b: presion sobre la zapata frente a la resistencia portante del sistema de dos estratos, la capa de reemplazo y el terreno natural debajo | **obliga** | `AASHTO_LRFD_9.10.6.3.1.2d#ESTRATOS`, `AASHTO_LRFD_9.10.6.3.1.2f#DRENADO`, `AASHTO_LRFD_9.10.6.3.1.2a#QN`, `AASHTO_LRFD_9.10.6.3.1.2a#COHESIVO` |
 | `F9.E1_LRFD` | Fase 9 - Cabezal y aletas | E1 (LRFD): presion factorada sobre el ancho efectivo frente a la resistencia portante factorada | **obliga** | `AASHTO_LRFD_9.11.6.3.2#PORTANTE`, `AASHTO_LRFD_9.10.6.3.1.1#NIVEL_FREATICO`, `AASHTO_LRFD_9.10.6.3.1.2a#QN`, `AASHTO_LRFD_9.10.6.3.1.2a#T1`, `AASHTO_LRFD_9.10.6.3.1.2c#TALUD`, `AASHTO_LRFD_9.10.5.5.2.2#T1`, `AASHTO_LRFD_9.11.5.7#MUROS`, `AASHTO_LRFD_9.11.5.8#PORTANTE` |
 | `F9.E2_LRFD` | Fase 9 - Cabezal y aletas | E2 (LRFD): excentricidad de la resultante factorada frente al limite de la base | **obliga** | `AASHTO_LRFD_9.11.6.3.3#EXC`, `AASHTO_LRFD_9.C11.6.3.3#REEMPLAZA`, `AASHTO_LRFD_9.C10.6.3.3#EQUIVALENCIA`, `AASHTO_LRFD_9.11.6.5.1#EXC` |
+| `F9.E3_CONTACTO` | Fase 9 - Cabezal y aletas | E3b: fuerza horizontal frente a la resistencia al deslizamiento en el contacto de la capa de reemplazo con el terreno natural | **obliga** | `AASHTO_LRFD_9.C10.6.3.4#SUELO`, `AASHTO_LRFD_9.10.6.3.4#RESISTENCIA`, `AASHTO_LRFD_9.10.5.5.2.2#T1` |
 | `F9.E3_LRFD` | Fase 9 - Cabezal y aletas | E3 (LRFD): fuerza horizontal factorada frente a la resistencia factorada al deslizamiento | **obliga** | `AASHTO_LRFD_9.11.6.3.6#DESLIZAMIENTO`, `AASHTO_LRFD_9.10.6.3.4#RESISTENCIA`, `AASHTO_LRFD_9.11.6.3.5#PASIVA`, `AASHTO_LRFD_9.10.5.5.2.2#T1`, `AASHTO_LRFD_9.11.5.7#MUROS`, `AASHTO_LRFD_9.11.5.8#EXTREMO` |
 | `F9.EMBOCADURA` | Fase 9 - Cabezal y aletas | Embocadura del punto: cabezal con aleros o recto, angulo de los aleros y lo que la Tabla C.2 del HDS-5 hace con ellos | **define** | `HDS5_3ED.TC.2`, `MC_HHD.LAMINA_02A`, `HDS5_3ED.5.4.2#PARALELO`, `HDS5_3ED.5.4.2#EVITAR` |
 | `F9.EMPUJES` | Fase 9 - Cabezal y aletas | Empuje activo del relleno sobre el plano vertical del talon: coeficiente de la cuña de tanteo con la superficie real (o de Coulomb con una pendiente equivalente), altura y componentes horizontal y vertical | **define** | `MP.2.4.4.1.5.3`, `AASHTO_LRFD_9.C3.11.5.3#PLANO_DEL_TALON`, `AASHTO_LRFD_9.C3.11.5.3#DELTA`, `AASHTO_LRFD_9.3.11.5.3#CULMANN`, `AASHTO_LRFD_9.3.11.5.8.1#CUNA`, `AASHTO_LRFD_9.C3.11.5.8.1#TALUD_QUEBRADO`, `AASHTO_LRFD_9.11.6.5.2.2#ALTURA` |
 | `F9.E_ASD` | Fase 9 - Cabezal y aletas | E1 a E3 (ASD): factores de seguridad al portante, al volteo y al deslizamiento con cargas de servicio | **obliga** | `E050.21`, `E050.39.13.6`, `E050.20`, `E050.17.1#SERVICIO`, `AASHTO_LRFD_9.C10.5.5.2.2#ASD` |
 | `F9.GLOBAL` | Fase 9 - Cabezal y aletas | E4 y E5: estabilidad global del muro y del talud, diferidas al estudio de suelos (fuera del alcance del programa) | **obliga** | `AASHTO_LRFD_9.11.6.3.7#GLOBAL`, `E050.39.13.6`, `E050.30.3` |
 | `F9.GLOBAL_DECLARADA` | Fase 9 - Cabezal y aletas | E4 y E5: el factor de seguridad de la estabilidad global del muro y del talud, declarado del estudio de suelos, contra el minimo de cada marco | **obliga** | `AASHTO_LRFD_9.11.6.3.7#GLOBAL`, `E050.39.13.6`, `E050.30.3`, `AASHTO_LRFD_9.11.6.3.7#PHI`, `AASHTO_LRFD_9.C11.6.3.7#FS`, `AASHTO_LRFD_9.11.5.8#GLOBAL` |
+| `F9.GLOBAL_LICUADA` | Fase 9 - Cabezal y aletas | E4L y E5L: factor de seguridad declarado de la estabilidad global con el suelo licuado | **recomienda** | `AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES`, `AASHTO_LRFD_9.11.5.8#GLOBAL` |
 | `F9.LONGITUD` | Fase 9 - Cabezal y aletas | Longitud entre cabezales con el talud muriendo en el relleno que retienen, y longitud de metrado del barril | **obliga** | `HDS5_3ED.3.3.5#ENCAJE`, `HDS5_3ED.3.1.4#LONGITUD` |
 | `F9.LOSA` | Fase 9 - Cabezal y aletas | Losa de entrega y dentellon delante del cabezal | **obliga** | `AASHTO_LRFD_9.12.6.5#DENTELLON`, `MC_HHD.LAMINA_04#DENTELLON`, `MC_HHD.LAMINA_02` |
+| `F9.LOSA_ARRIOSTRANTE` | Fase 9 - Cabezal y aletas | Losa que arriostra los aleros: lo que toma del empuje, el equilibrio del conjunto y el tirante del marco | **obliga** | `AASHTO_LRFD_9.10.6.3.4#RESISTENCIA`, `AASHTO_LRFD_9.5.6.6.1#TRACCION`, `AASHTO_LRFD_9.11.6.1.4#MONOLITICO`, `USACE_EM_1110_2_2902.3-5.f#U` |
+| `F9.NEWMARK` | Fase 9 - Cabezal y aletas | E4N y E5N: desplazamiento permanente del cabezal bajo el sismo de diseño, por Newmark, contra el que admite el propietario | **recomienda** | `AASHTO_LRFD_9.11.6.5.2.2#ADMISIBLE`, `AASHTO_LRFD_9.11.6.5.2.2#NEWMARK`, `AASHTO_LRFD_9.A11.5.2#MEDIA`, `AASHTO_LRFD_9.11.6.5.2.2#REDUCCION` |
 | `F9.REFINAMIENTO_LONGITUD` | Fase 9 - Cabezal y aletas | Control de salida de la seccion adoptada rehecho con la longitud entre cabezales | **recomienda** | `HDS5_3ED.3.3.5#ENCAJE`, `HDS5_3ED.3.1.4#LONGITUD` |
 | `F9.SISMO` | Fase 9 - Cabezal y aletas | Demanda sismica del cabezal: empuje sismico (cuña de tanteo pseudoestatica, o Mononobe-Okabe), su punto de aplicacion, la inercia del muro y los dos casos de combinacion | **obliga** | `AASHTO_LRFD_9.11.6.5.3#VALIDEZ`, `AASHTO_LRFD_9.C11.6.5.3#CUNA`, `AASHTO_LRFD_9.C11.6.5.4#CEDENTE`, `AASHTO_LRFD_9.C11.6.5.4#K0`, `AASHTO_LRFD_9.3.11.5.2#K0`, `AASHTO_LRFD_9.11.6.5.3#DISTRIBUCION`, `AASHTO_LRFD_9.C11.6.5.3#RESULTANTE`, `AASHTO_LRFD_9.11.6.5.4#NO_CEDENTE`, `AASHTO_LRFD_9.11.6.5.2.2#REDUCCION`, `AASHTO_LRFD_9.A11.3.1#KAE`, `MP.2.8.1.1.14.1#EXC`, `AASHTO_LRFD_9.C11.6.5.3#AGUA_TOTAL`, `AASHTO_LRFD_9.C11.6.5.3#AGUA_ABIERTO` |
 | `F9.SOBRECARGA` | Fase 9 - Cabezal y aletas | Sobrecarga viva de trafico sobre el relleno: altura equivalente, empuje y peso sobre el talon | **obliga** | `MP.2.4.2.2#SOBRECARGA`, `AASHTO_LRFD_9.3.11.6.4`, `AASHTO_LRFD_9.3.11.6.4#ALTURA`, `AASHTO_LRFD_9.C11.5.6#SOBRECARGA` |
@@ -4301,7 +4368,7 @@ vigila. Una cita con cualquier campo pendiente NO puede llevar firma de
 verificación.
 
 
-Citas sin firma de verificación: **26** de 792.
+Citas sin firma de verificación: **26** de 812.
 - `AASHTO_M294_TRAD.1.1.1`
 - `AASHTO_M294_TRAD.1.4`
 - `AASHTO_M294_TRAD.7.2.1`

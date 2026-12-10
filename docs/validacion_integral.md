@@ -107,12 +107,12 @@ Cada fila es una corrida: la base sin esa entrada. **DETIENE** = aparece un bloq
 | abrasion (global) | --datos-externos | SIN EFECTO MEDIBLE | — |
 | acceso_mantenimiento_previsto (global) | --datos-externos | SIN EFECTO MEDIBLE | — |
 | ancho_derecho_via_m (global) | --datos-externos | SIN EFECTO MEDIBLE | — |
-| bombeo (global) | --datos-externos | CAMBIA VEREDICTOS | 3 veredictos · 89 avisos nuevos |
+| bombeo (global) | --datos-externos | CAMBIA VEREDICTOS | 3 veredictos · 90 avisos nuevos |
 | cloruros_ppm (global) | --datos-externos | SIN EFECTO MEDIBLE | — |
 | licuefaccion_ems (global) | --datos-externos | DETIENE | A-01: entrada del proyecto que falta — licuefaccion_ems; A-02: entrada del proyecto que falta — licuefaccion_ems; B-01: entrada del proyecto que falta — licuefaccion_ems; C-01: entrada del proyecto que falta — licuefaccion_ems · 4 avisos nuevos |
 | luz_m (global) | --datos-externos | DETIENE | A-01: entrada del proyecto que falta — luz_m; A-02: entrada del proyecto que falta — luz_m; B-01: entrada del proyecto que falta — luz_m; C-01: entrada del proyecto que falta — luz_m · no dimensiona A-01, A-02, B-01, C-01 · 1 avisos nuevos |
 | pH (global) | --datos-externos | SIN EFECTO MEDIBLE | — |
-| regimen_flujo_descarga (global) | --datos-externos | SOLO AVISA | 8 avisos nuevos |
+| regimen_flujo_descarga (global) | --datos-externos | SOLO AVISA | 9 avisos nuevos |
 | resistividad_ohm_cm (global) | --datos-externos | SIN EFECTO MEDIBLE | — |
 | sulfatos_agua_ppm (global) | --datos-externos | SIN EFECTO MEDIBLE | — |
 | sulfatos_suelo_ppm (global) | --datos-externos | SIN EFECTO MEDIBLE | — |
@@ -122,11 +122,11 @@ Cada fila es una corrida: la base sin esa entrada. **DETIENE** = aparece un bloq
 | duracion_caudal_pico_min (A-01) | --datos-externos | SOLO AVISA | 12 avisos nuevos |
 | material_lecho_salida (A-01) | --datos-externos | CAMBIA VEREDICTOS | 7 veredictos · 21 avisos nuevos |
 | tipo_terreno_entrada (A-01) | --datos-externos | SOLO AVISA | 1 avisos nuevos |
-| tipo_terreno_receptor (A-01) | --datos-externos | SOLO AVISA | 1 avisos nuevos |
+| tipo_terreno_receptor (A-01) | --datos-externos | SOLO AVISA | 2 avisos nuevos |
 | Q_evento_extremo_m3s (A-02) | --datos-externos | NO FACTIBLE | A-02: resultado: ningun material ni seccion cumple — Fase 5 · no dimensiona A-02 |
 | TW_evento_extremo_m (A-02) | --datos-externos | DETIENE | A-02: entrada del proyecto que falta — TW_evento_extremo_m · no dimensiona A-02 |
 | cota_afectacion_aguas_arriba_msnm (A-02) | --datos-externos | DETIENE | A-02: entrada del proyecto que falta — cota_afectacion_aguas_arriba_msnm · no dimensiona A-02 |
-| profundidad_socavacion_estimada_m (A-02) | --datos-externos | CAMBIA VEREDICTOS | 6 veredictos · 18 avisos nuevos |
+| profundidad_socavacion_estimada_m (A-02) | --datos-externos | CAMBIA VEREDICTOS | 6 veredictos · 16 avisos nuevos |
 | tipo_terreno_entrada (A-02) | --datos-externos | SOLO AVISA | 1 avisos nuevos |
 | tipo_terreno_receptor (A-02) | --datos-externos | SOLO AVISA | 1 avisos nuevos |
 | Q_evento_extremo_m3s (B-01) | --datos-externos | DETIENE | B-01: entrada del proyecto que falta — Q_evento_extremo_m3s · no dimensiona B-01 · 1 avisos nuevos |
@@ -141,7 +141,7 @@ Cada fila es una corrida: la base sin esa entrada. **DETIENE** = aparece un bloq
 | Q_evento_extremo_m3s (C-01) | --datos-externos | DETIENE | C-01: entrada del proyecto que falta — Q_evento_extremo_m3s · no dimensiona C-01 |
 | Q_m3s (C-01) | --datos-externos | DETIENE | C-01: entrada del proyecto que falta — Q_m3s · no dimensiona C-01 |
 | S_cauce (C-01) | --datos-externos | DETIENE | C-01: entrada del proyecto que falta — S_cauce · no dimensiona C-01 |
-| S_conducto (C-01) | --datos-externos | CAMBIA VEREDICTOS | 1 veredictos · 18 avisos nuevos |
+| S_conducto (C-01) | --datos-externos | CAMBIA VEREDICTOS | 1 veredictos · 19 avisos nuevos |
 | TW_evento_extremo_m (C-01) | --datos-externos | DETIENE | C-01: entrada del proyecto que falta — TW_evento_extremo_m · no dimensiona C-01 |
 | TW_m (C-01) | --datos-externos | SOLO AVISA | 6 avisos nuevos |
 | desnivel_perfil_canal_m (C-01) | --datos-externos | DETIENE | C-01: entrada del proyecto que falta — desnivel_perfil_canal_m · no dimensiona C-01 |
@@ -161,7 +161,7 @@ Cada fila es una corrida: la base sin esa entrada. **DETIENE** = aparece un bloq
 | clase_concreto_losa_entrega | --declarar | DETIENE | A-01: criterio que el Propietario o el proyectista debe declarar — clase_concreto_losa_entrega; A-02: criterio que el Propietario o el proyectista debe declarar — clase_concreto_losa_entrega; B-01: criterio que el Propietario o el proyectista debe declarar — clase_concreto_losa_entrega; C-01: criterio que el Propietario o el proyectista debe declarar — clase_concreto_losa_entrega |
 | clase_exposicion_fisuracion_cabezal | --declarar | SIN EFECTO MEDIBLE | — |
 | distribucion_precipitacion_maxima | --declarar | SIN EFECTO MEDIBLE | — |
-| espesor_pared_cajon | --declarar | DETIENE | C-01: criterio que el Propietario o el proyectista debe declarar — espesor_pared_cajon; C-01: metodo diferido con ficha — VE5-MET-01 · 30 veredictos · 38 avisos nuevos |
+| espesor_pared_cajon | --declarar | DETIENE | C-01: criterio que el Propietario o el proyectista debe declarar — espesor_pared_cajon; C-01: metodo diferido con ficha — VE5-MET-01 · 30 veredictos · 39 avisos nuevos |
 | exposicion_quimica_ems | --declarar | DETIENE | proyecto: entrada del proyecto que falta — exposicion_quimica_ems · 8 veredictos · 26 avisos nuevos |
 | factor_muro_eleccion + regimen_resistencia_elementos_cabezal | --declarar | CAMBIA VEREDICTOS | 100 veredictos · 120 avisos nuevos |
 | homogeneidad_serie_fen | --declarar | SIN EFECTO MEDIBLE | — |
