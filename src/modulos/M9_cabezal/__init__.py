@@ -328,6 +328,7 @@ from src.constantes_normativas import RCBC_BETAS_GRADOS
 from src.constantes_normativas import RCBC_COLUMNAS_NS
 from src.constantes_normativas import RCBC_EN_TALUD_T10_6_3_1_2C_1
 from src.constantes_normativas import RCBC_JUNTO_AL_TALUD_T10_6_3_1_2C_2
+from src.modelos import ArriostreDelCabezal
 from src.modelos import CIFRAS_FACTOR
 from src.modelos import CadenaSismica
 from src.modelos import CasoDemandaSismica
@@ -490,6 +491,7 @@ from src.constantes_normativas import NUCLEO_CENTRAL_DIVISOR
 from src.constantes_normativas import PERALTE_MAX_SIMPLIFICADO_AASHTO_SI
 from src.constantes_normativas import PHI_CICLOPEO_E060
 from src.constantes_normativas import PHI_CORTE_E060
+from src.constantes_normativas import PHI_FLEXION_AASHTO
 from src.constantes_normativas import PHI_FLEXION_E060
 from src.constantes_normativas import RECUBRIMIENTO_BARRA_GRUESA_DESDE
 from src.constantes_normativas import REDUCCION_PERALTE_CONTRA_SUELO_M
@@ -844,6 +846,15 @@ from src.modulos.M9_cabezal.estabilidad_cargas import (
     validar_suelo_fundacion,
     suelo_de_fundacion,
     CAMPOS_TRAZA_SUELO,               # --- aud2 M-05 ---
+    CAMPO_ESPESOR_CAPA,               # --- aud3 B-2 ---
+    CAMPO_SOBREANCHO_CAPA,
+    CAMPO_GEOMALLAS_CAPA,
+    _medidas_de_la_capa,
+    CAMPO_ESTRATO_INFERIOR,
+    CAMPO_CU_ESTRATO,
+    CAMPOS_DE_LA_CAPA,
+    MOTIVO_CAPA_COHESIVA,
+    _capa_y_estrato,
     validar_suelo_fundacion_del_punto,
     traza_del_suelo,
     DATO_ESTABILIDAD_GLOBAL,
@@ -960,8 +971,100 @@ from src.modulos.M9_cabezal.geometria import (
     _texto_de_la_sobrecarga,
     validar_cabezal_declarado,
 )
+from src.modulos.M9_cabezal import newmark as _mod_newmark
+from src.modulos.M9_cabezal.newmark import (
+    date,
+    COEFICIENTES_NEWMARK_A11_5_2_3,
+    DESPLAZAMIENTO_REFERENCIA_SUPERIOR_M,
+    TOL_FS_DECLARADO,
+    CAMPO_DESEMPENO_SISMICO,
+    CAMPO_K_Y,
+    CAMPO_LICUACION_ACEPTADA,
+    LICUACION_ACEPTADA,
+    LICUACION_SIN_FIRMA,
+    CAMPO_POST_LICUACION,
+    CAMPOS_POR_CODIGO_OPCIONALES,
+    CAMPO_D_ADM,
+    CAMPO_FECHA_ADM,
+    CAMPO_SUSTENTO,
+    CAMPO_K_MAX,
+    CAMPO_PGV,
+    CAMPO_CONSECUENCIAS,
+    CAMPO_ACEPTACION,
+    CAMPO_ACEPTADO_POR,
+    hay_aceptacion,
+    texto_de_aceptaciones,
+    validar_aceptaciones,
+    CAMPOS_NUMERICOS,
+    CAMPOS_OBLIGATORIOS,
+    CAMPOS_DE_DESEMPENO,
+    D_SIN_REVISION_M,
+    CODIGO_NEWMARK,
+    CODIGO_LICUADA,
+    _fecha,
+    _texto,
+    aceptado,
+    exigir_admisible_previo,
+    exigir_coherencia,
+    texto_de_la_aceptacion,
+    validar_campos_por_codigo,
+    validar_desempeno_sismico,
+    desplazamiento_newmark,
+)
+from src.modulos.M9_cabezal import estratos as _mod_estratos
+from src.modulos.M9_cabezal.estratos import (
+    DOS_ESTRATOS_DRENADO_COEFICIENTE,
+    DOS_ESTRATOS_HCRIT_COEFICIENTE,
+    NUMERAL_DOS_ESTRATOS,
+    _exigir_capa_friccionante,
+    CODIGO_PORTANTE_ESTRATOS,
+    CODIGO_DESLIZAMIENTO_CONTACTO,
+    tiene_dos_estratos,
+    falta_el_estrato_inferior,
+    analisis_del_estrato_inferior,
+    PortanteEnDosEstratos,
+    portante_en_dos_estratos,
+    phi_suelo_sobre_suelo,
+    CargasEnElContacto,
+    cargas_en_el_contacto,
+    resistencia_en_el_contacto,
+    filas_del_estrato_inferior,
+)
+from src.modulos.M9_cabezal import arriostre as _mod_arriostre
+from src.modulos.M9_cabezal.arriostre import (
+    DATO_LOSA_ARRIOSTRANTE,
+    CODIGO_LOSA,
+    CODIGO_EQUILIBRIO,
+    CODIGO_TIRANTE,
+    NUMERAL_LOSA,
+    PARA_DESLIZAMIENTO,
+    TODA_EN_LA_BASE,
+    NADA_EN_LA_BASE,
+    arriostre_del_cabezal,
+    fraccion_en_la_base,
+    combinaciones_con_la_losa,
+    paso_de_la_losa,
+    FilasDeLaLosa,
+    filas_de_la_losa_arriostrante,
+    _Conjunto,
+    _PorMetro,
+    _conjunto,
+    _exigir_las_franjas,
+    _friccion_factorada,
+    _media_en_el_alero,
+    _mg,
+    _por_metro,
+    _verificacion,
+)
 from src.modulos.M9_cabezal import estabilidad as _mod_estabilidad
 from src.modulos.M9_cabezal.estabilidad import (
+    SimpleNamespace,
+    _longitud_de_la_zapata,               # --- aud3 B-2 ---
+    _presion_de_la_combinacion,
+    _filas_del_estrato,
+    _fila_de_newmark,                     # --- E4/E5 por desempeño ---
+    _fila_licuada,
+    _filas_por_desempeno,
     factores_de_resistencia,
     _empotramiento_delante,
     _q_nominal,
@@ -1164,6 +1267,9 @@ _SUBMODULOS_M9 = (
     _mod_estabilidad_base,
     _mod_estabilidad_cargas,
     _mod_geometria,
+    _mod_newmark,
+    _mod_estratos,
+    _mod_arriostre,
     _mod_estabilidad,
     _mod_armado_secciones,
     _mod_armado,
@@ -1171,7 +1277,7 @@ _SUBMODULOS_M9 = (
     _mod_dimensionamiento,
     _mod_alero,
 )
-_NOMBRES_SUBMODULOS = frozenset(('_criterios', 'durabilidad', 'empujes', 'estabilidad_base', 'estabilidad_cargas', 'geometria', 'estabilidad', 'armado_secciones', 'armado', 'ciclopeo', 'dimensionamiento', 'alero'))
+_NOMBRES_SUBMODULOS = frozenset(('_criterios', 'durabilidad', 'empujes', 'estabilidad_base', 'estabilidad_cargas', 'geometria', 'newmark', 'estratos', 'arriostre', 'estabilidad', 'armado_secciones', 'armado', 'ciclopeo', 'dimensionamiento', 'alero'))
 
 
 # De que submodulos borro `__delattr__` cada nombre, para devolverselo.

@@ -1376,6 +1376,30 @@ _EXTERNOS: Dict[str, _Externo] = {
              "rotula la cota DE PROYECTO o MEDIDA con su fuente en la Fase 7 "
              "de la memoria, en el JSON y en el volcado de la CLI",
     ),
+    "losa_arriostrante_del_punto": _Externo(
+        concepto="La losa de entrega de la obra, monolitica con las zapatas "
+                 "de los aleros, que los arriostra uno contra otro (boca en "
+                 "U): el empuje que toma deja de resistirlo la base de cada "
+                 "muro, y el programa verifica el equilibrio del conjunto "
+                 "(LA1) y, si va unida a un marco, el acero longitudinal que "
+                 "sujeta los dos extremos (LA2). El espesor y la longitud de "
+                 "la losa son los de `cabezal_declarado`. Objeto, opcional",
+        unidad="objeto (booleano, texto)",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, punto a punto, con los planos de la "
+                        "losa y el documento donde se verifican su flexion, "
+                        "su flotacion y sus uniones",
+            dominio="unida_al_marco true o false (true solo en un marco de "
+                    "concreto); documento, fecha (AAAA-MM-DD) y metodo de "
+                    "texto no vacio; opcionales, extremos (lista con "
+                    "«entrada» o «salida») y acero_transversal_mm2_m (> 0, "
+                    "el de alero a alero en cada cara; lo lee el metrado)",
+        ),
+        fase_declarada=_FASE_DE_MODULO["M9_cabezal"],
+        nota="Campo `OpcionesDeObra.losa_arriostrante` del punto "
+             "(`LosaArriostrante`); lo lee la Fase 9 "
+             "(`M9_cabezal.arriostre`)",
+    ),
     "canal_entrada_del_punto": _Externo(
         concepto="El canal excavado que lleva el agua del terreno natural a "
                  "la boca de entrada cuando la entrada queda bajo el terreno: "

@@ -16,7 +16,9 @@ from typing import TYPE_CHECKING, Any, Dict, Optional, Tuple
 from src.modelos.errores import (
     DatoFaltanteError, DatoInvalidoError, LimiteNumericoError
 )
+from src.modelos.base import LosaArriostrante
 from src.modelos.memoria import Verificacion
+from src.tolerancias import TOL_UMBRAL_NORMATIVO
 
 if TYPE_CHECKING:  # solo anotaciones (cadenas con `from __future__`)
     from src.modelos.base import CondicionAnalisis
@@ -1266,6 +1268,37 @@ class SolicitacionDeElemento:
 
 
 @dataclass(frozen=True)
+class ArriostreDelCabezal:
+    """
+    --- cierre de E4/E5 (D1) --- La losa que arriostra los aleros de UN
+    cabezal: lo declarado (`modelos.LosaArriostrante`) con la geometria de la
+    losa de entrega y de los aleros que la regla de T-7a fijo. Viaja en el
+    entorno porque la franja del alero (`M9.franja_del_alero`) no lleva ni
+    sus aleros ni la losa.
+    """
+
+    declarada: LosaArriostrante
+    aleros: Aleros
+    losa: LosaDeEntrega
+    longitud_cabezal: float         # m, la del muro de cabecera
+
+    @property
+    def angulos(self) -> Tuple[float, float]:
+        """(corto, largo): el angulo de cada alero con el barril, grados."""
+        return (self.aleros.angulo_grados, self.aleros.angulo_largo_grados)
+
+    def alcanza(self, fraccion: float) -> bool:
+        """
+        Si la losa llega a la franja de los aleros a esa `fraccion` de su
+        longitud: la losa se mide normal al cabezal y el alero a L mide
+        L·cos(alfa) en ese sentido. Los dos tienen que quedar dentro.
+        """
+        return all(fraccion * L * math.cos(math.radians(a))
+                   <= self.losa.longitud + TOL_UMBRAL_NORMATIVO
+                   for L, a in zip(self.aleros.longitudes, self.angulos))
+
+
+@dataclass(frozen=True)
 class EntornoDelCabezal:
     """
     --- T-7b --- Lo que el ensamble de estabilidad necesita de UN cabezal
@@ -1340,6 +1373,10 @@ class EntornoDelCabezal:
     # (`EmbocaduraDelPunto.orientacion`, una fila de la Carta 11): es
     # paralelo al trafico, y la sobrecarga viva lo lee.
     paralelo_a_la_via: bool = False
+    # --- cierre de E4/E5 (D1) --- la losa que arriostra los aleros de ESTE
+    # cabezal (`M9.arriostre_del_cabezal`), o None: la base de cada muro
+    # resiste sola su empuje.
+    arriostre: Optional[ArriostreDelCabezal] = None
 
 
 @dataclass(frozen=True)
@@ -1404,6 +1441,16 @@ class EstabilidadDelCabezal:
     # franja del arranque de los aleros verificada como muro en voladizo
     # (`M9.estabilidad_del_alero`): sus codigos llevan el sufijo `.alero`.
     muro: str = MURO_CABEZAL
+    # --- aud3 B-2 / M-05 --- el suelo de fundacion con que se evaluaron E1 y
+    # E3 y de donde sale (la traza): lo publican el JSON y la CLI, y el
+    # servicio lee de el si la capa declarada tiene debajo un estrato sin
+    # verificar. None en lo que no es un ensamble.
+    suelo_fundacion: Optional[dict] = None
+    origen_suelo: str = ""
+    # --- E4/E5 por desempeño (2026-12-09) --- lo declarado de E4 y E5
+    # (`EntornoDelCabezal.estabilidad_global`): de ahi saca el servicio el
+    # estudio y la aceptacion de los riesgos, y lo que falta por declarar.
+    global_declarada: Optional[dict] = None
     # --- VE-7 (dictamen Fable, abierto (a)) --- con `MURO_ALERO`, la
     # fraccion de la longitud del alero de la franja verificada (0 el
     # arranque, 1 la punta); None en el cabezal.

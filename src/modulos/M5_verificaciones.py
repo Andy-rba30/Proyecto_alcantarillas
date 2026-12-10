@@ -4410,7 +4410,7 @@ def v7_flotacion(*, punto: PuntoCritico, material: Material,
                      cifras=CIFRAS_MAGNITUD),
             Magnitud("NF", nf, "m",
                      "profundidad del freatico MEDIDA bajo el terreno del "
-                     "cruce (columna NF_profundidad_m del CSV, del EMS): una "
+                     "cruce (columna NF_profundidad_m del CSV): una "
                      "lectura de campo", cifras=CIFRAS_MAGNITUD),
             Magnitud("margen_estacional", margen, "m",
                      "ascenso estacional declarado hasta el freatico mas "

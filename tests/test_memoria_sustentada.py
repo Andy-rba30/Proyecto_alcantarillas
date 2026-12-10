@@ -826,6 +826,17 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # (`licuacion_desempeno`) y la miden `tests/test_desempeno_licuacion.py`
         # y `tests/test_ve7_lote_c_cuarta_corrida.py` (`EJERCITA_LA_OCTAVA`).
         "F0.FLOTACION_LICUADA",
+        # --- aud3 B-2 --- las filas E1b y E3b solo salen si el suelo de
+        # fundacion del punto declara la capa de reemplazo y el estrato que
+        # tiene debajo; esta corrida no lo declara. Las emite la octava
+        # corrida de referencia y las mide
+        # `tests/test_aud3_b2_dos_estratos.py`.
+        "F9.E1_DOS_ESTRATOS", "F9.E3_CONTACTO",
+        "F9.LOSA_ARRIOSTRANTE",
+        # --- E4/E5 por desempeño (ficha E4E5-01) --- y las de E4/E5 por
+        # desplazamiento y con el suelo licuado, que piden el dato declarado:
+        # la octava corrida y `tests/test_e4e5_desempeno.py`.
+        "F9.NEWMARK", "F9.GLOBAL_LICUADA",
     }
     declarados = set(F.FUNDAMENTOS)
     huerfanos = declarados - emitidos - del_bloque_fijo - sin_alcanzar

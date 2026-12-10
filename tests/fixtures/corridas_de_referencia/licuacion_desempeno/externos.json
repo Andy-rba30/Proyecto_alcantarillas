@@ -47,7 +47,17 @@
     "pasa_200_pct": 8
    },
    "duracion_caudal_pico_min": 60,
-   "Q_evento_extremo_m3s": 2.0
+   "Q_evento_extremo_m3s": 2.0,
+   "suelo_fundacion": {
+    "cohesivo": false,
+    "c_kpa": 0.0,
+    "phi_grados": 32.0,
+    "gamma_kn_m3": 18.0,
+    "documento": "EMS de DATOS DE PRUEBA, NO DEL PROYECTO (octava corrida de referencia)",
+    "fecha": "2026-12-09",
+    "metodo": "valores de PRUEBA (ningun ensayo)",
+    "espesor_capa_m": 0.6
+   }
   },
   "A-14": {
    "cota_afectacion_aguas_arriba_msnm": 44.0,
@@ -68,6 +78,83 @@
     "documento": "estudio de desempeño de DATOS DE PRUEBA, NO DEL PROYECTO",
     "fecha": "2026-12-08",
     "metodo": "adopcion de PRUEBA para un relleno granular compactado, sin ensayo ciclico"
+   },
+   "suelo_fundacion": {
+    "cohesivo": false,
+    "c_kpa": 0.0,
+    "phi_grados": 32.0,
+    "gamma_kn_m3": 18.0,
+    "documento": "EMS de DATOS DE PRUEBA, NO DEL PROYECTO (octava corrida de referencia)",
+    "fecha": "2026-12-09",
+    "metodo": "valores de PRUEBA (ningun ensayo)",
+    "espesor_capa_m": 0.6,
+    "sobreancho_capa_m": 0.5,
+    "geomallas_capa": 2,
+    "estrato_inferior": {
+     "cohesivo": false,
+     "c_kpa": 0.0,
+     "phi_grados": 28.0,
+     "gamma_kn_m3": 16.0,
+     "documento": "EMS de DATOS DE PRUEBA, NO DEL PROYECTO (octava corrida de referencia)",
+     "fecha": "2026-12-09",
+     "metodo": "valores de PRUEBA (ningun ensayo)"
+    }
+   },
+   "losa_arriostrante_del_punto": {
+    "unida_al_marco": false,
+    "extremos": [
+     "salida"
+    ],
+    "documento": "memoria de la losa de DATOS DE PRUEBA, NO DEL PROYECTO",
+    "fecha": "2026-12-09",
+    "metodo": "equilibrio de PRUEBA"
+   },
+   "estabilidad_global_declarada": {
+    "documento": "analisis de taludes de DATOS DE PRUEBA, NO DEL PROYECTO",
+    "fecha": "2026-12-09",
+    "metodo": "equilibrio limite de PRUEBA",
+    "desempeno_sismico": {
+     "desplazamiento_admisible_m": 0.15,
+     "fecha_admisible": "2026-12-08",
+     "sustento": "criterio de PRUEBA del propietario",
+     "k_max": 0.6,
+     "PGV_m_s": 1.2,
+     "revision_consecuencias": "revision de PRUEBA: el conducto sigue dentro del muro",
+     "aceptado_por": [
+      {
+       "quien": "el asesor de PRUEBA",
+       "rol": "asesor",
+       "documento": "acta de PRUEBA",
+       "fecha": "2026-12-09"
+      }
+     ]
+    },
+    "entrada": {
+     "E4": {
+      "estatico": 1.6,
+      "sismico": 1.05,
+      "k_y": 0.3,
+      "post_licuacion": 0.5
+     },
+     "E5": {
+      "estatico": 1.6,
+      "sismico": 1.05,
+      "k_y": 0.3,
+      "post_licuacion": 0.5
+     }
+    },
+    "salida": {
+     "E4": {
+      "estatico": 1.6,
+      "sismico": 1.2,
+      "k_y": 0.36
+     },
+     "E5": {
+      "estatico": 1.6,
+      "sismico": 1.2,
+      "k_y": 0.36
+     }
+    }
    }
   }
  }

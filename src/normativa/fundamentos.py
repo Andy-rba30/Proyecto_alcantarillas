@@ -171,7 +171,8 @@ FLOTACION_LICUADA = _fundamento(
         "al mismo equilibrio de factores de V7 se le suma Ud = ru*sigma'_v0*Bc "
         "con el freatico medido, donde ru es la razon de sobrepresion del "
         "suelo lateral (1 si es el natural que licua, o la que el estudio "
-        "asigna al relleno que lo reemplaza). Se imprime tambien el ru con el "
+        "asigna al relleno que lo reemplaza; con un manto drenante bajo el "
+        "conducto se calcula, con el natural licuado entero). Se imprime tambien el ru con el "
         "que dejaria de cumplir, para que se vea cuanto margen deja la medida "
         "del proyecto. No se combina con la crecida de V7: el sismo y la "
         "crecida son dos acciones extremas que no se aplican a la vez, y el "
@@ -185,7 +186,9 @@ FLOTACION_LICUADA = _fundamento(
            "AASHTO_LRFD_9.12.6.1#GAMMA_EV_MAX",       # la que apunta al reves
            # --- auditoria Fable 09/12 (B-1, Codex 2) --- sin la crecida
            "AASHTO_LRFD_9.C3.4.1#EVENTOS_SEPARADOS",  # RECOMENDACION
-           "AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO"),  # RECOMENDACION
+           "AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO",  # RECOMENDACION
+           # --- cierre de E4/E5 (D1) --- con un manto drenante
+           "AASHTO_LRFD_9.C11.8.8#DRENAJE"),          # RECOMENDACION
     que_pasa_si_no_se_hace=(
         "El conducto que cruza bajo el freatico en suelo licuable se daria "
         "por estable con la flotacion hidrostatica, que es la de un suelo que "
@@ -4792,6 +4795,76 @@ E3_LRFD_CABEZAL = _fundamento(
         "El empuje arrastraria el cabezal hacia el cauce."),
 )
 
+E1_DOS_ESTRATOS_CABEZAL = _fundamento(
+    id="F9.E1_DOS_ESTRATOS",
+    fase=F9,
+    que_paso=("E1b: presion sobre la zapata frente a la resistencia portante "
+              "del sistema de dos estratos, la capa de reemplazo y el "
+              "terreno natural debajo"),
+    por_que=(
+        "La resistencia de la capa de reemplazo solo vale si la cuña de "
+        "falla de la zapata cabe dentro de ella. La fuente da la "
+        "profundidad critica hasta la que un segundo estrato cuenta, y manda "
+        "usar entonces sus reglas para dos estratos: la resistencia de una "
+        "zapata igual apoyada en el estrato inferior, aumentada por el "
+        "reparto de la carga a traves de la capa, sin pasar de la que da la "
+        "capa sola. Un estrato cohesivo pide ademas el analisis en "
+        "esfuerzos totales."),
+    verbo=Verbo.OBLIGA,
+    citas=("AASHTO_LRFD_9.10.6.3.1.2d#ESTRATOS",
+           "AASHTO_LRFD_9.10.6.3.1.2f#DRENADO",
+           "AASHTO_LRFD_9.10.6.3.1.2a#QN",
+           "AASHTO_LRFD_9.10.6.3.1.2a#COHESIVO"),
+    que_pasa_si_no_se_hace=(
+        "El cabezal cumpliria con la resistencia de una capa delgada "
+        "mientras el terreno natural, mas debil, falla debajo."),
+)
+
+E3_CONTACTO_CABEZAL = _fundamento(
+    id="F9.E3_CONTACTO",
+    fase=F9,
+    que_paso=("E3b: fuerza horizontal frente a la resistencia al "
+              "deslizamiento en el contacto de la capa de reemplazo con el "
+              "terreno natural"),
+    por_que=(
+        "El muro puede arrastrar consigo la capa de reemplazo y deslizar por "
+        "el contacto con el terreno natural, que tiene menos friccion. La "
+        "fuente define la falla por deslizamiento con la resistencia mas "
+        "critica entre la del suelo y la del contacto con la zapata: E3 mira "
+        "la segunda y esta fila la primera, minorada con el factor de suelo "
+        "sobre suelo."),
+    verbo=Verbo.OBLIGA,
+    citas=("AASHTO_LRFD_9.C10.6.3.4#SUELO",
+           "AASHTO_LRFD_9.10.6.3.4#RESISTENCIA",
+           "AASHTO_LRFD_9.10.5.5.2.2#T1"),
+    que_pasa_si_no_se_hace=(
+        "El deslizamiento se daria por bueno con la friccion de la grava en "
+        "un plano que no es el mas debil."),
+)
+
+LOSA_ARRIOSTRANTE_CABEZAL = _fundamento(
+    id="F9.LOSA_ARRIOSTRANTE",
+    fase=F9,
+    que_paso=("Losa que arriostra los aleros: lo que toma del empuje, el "
+              "equilibrio del conjunto y el tirante del marco"),
+    por_que=(
+        "Con la losa de entrega monolitica con las zapatas, la boca trabaja "
+        "en U: cada alero empuja contra el otro a traves de la losa y su "
+        "base queda descargada de esa parte del empuje. Lo que los dos no "
+        "se compensan va a la friccion, y lo que cada extremo empuja hacia "
+        "afuera lo sujeta el otro por el acero longitudinal del marco, si "
+        "van unidos. Lo que la losa quita de una base hay que verificarlo "
+        "donde llega."),
+    verbo=Verbo.OBLIGA,
+    citas=("AASHTO_LRFD_9.10.6.3.4#RESISTENCIA",
+           "AASHTO_LRFD_9.5.6.6.1#TRACCION",
+           "AASHTO_LRFD_9.11.6.1.4#MONOLITICO",
+           "USACE_EM_1110_2_2902.3-5.f#U"),
+    que_pasa_si_no_se_hace=(
+        "Cada zapata se dimensionaria como si su muro estuviera solo, o se "
+        "le quitaria empuje sin verificar quien lo recibe."),
+)
+
 E_ASD_CABEZAL = _fundamento(
     id="F9.E_ASD",
     fase=F9,
@@ -4862,6 +4935,51 @@ GLOBAL_DECLARADA_CABEZAL = _fundamento(
         "Un cabezal estable por si mismo puede moverse entero con el talud "
         "que lo soporta, y la memoria no diria con que factor de seguridad "
         "se dio por estable."),
+)
+
+# --- E4/E5 por desempeño (2026-12-09) --- E4 y E5 bajo sismo por
+# desplazamiento, y con el suelo licuado.
+NEWMARK_CABEZAL = _fundamento(
+    id="F9.NEWMARK",
+    fase=F9,
+    que_paso=("E4N y E5N: desplazamiento permanente del cabezal bajo el sismo "
+              "de diseño, por Newmark, contra el que admite el propietario"),
+    por_que=(
+        "La fuente deja diseñar el muro con una aceleracion menor si el "
+        "propietario admite que se mueva, y aplica la misma reduccion a la "
+        "estabilidad global. Cuanto se mueve se estima con un bloque "
+        "deslizante a partir de la aceleracion con que el talud llega al "
+        "limite. El admisible no lo fija la fuente: pide elegirlo mirando "
+        "lo que el muro sostiene. Vale solo para el sismo y solo para el "
+        "suelo sin licuar."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("AASHTO_LRFD_9.11.6.5.2.2#ADMISIBLE",
+           "AASHTO_LRFD_9.11.6.5.2.2#NEWMARK",
+           "AASHTO_LRFD_9.A11.5.2#MEDIA",
+           "AASHTO_LRFD_9.11.6.5.2.2#REDUCCION"),
+    que_pasa_si_no_se_hace=(
+        "Un factor de seguridad sismico insuficiente se taparia con una "
+        "frase, sin decir cuanto se mueve el cabezal ni quien lo admite."),
+)
+
+GLOBAL_LICUADA_CABEZAL = _fundamento(
+    id="F9.GLOBAL_LICUADA",
+    fase=F9,
+    que_paso=("E4L y E5L: factor de seguridad declarado de la estabilidad "
+              "global con el suelo licuado"),
+    por_que=(
+        "Donde el suelo licua, la fuente pide mirar dos configuraciones, sin "
+        "licuar y licuada. La segunda tiene la resistencia residual del "
+        "suelo, y su factor de seguridad sale del mismo analisis externo. El "
+        "programa lo contrasta con el factor de resistencia del evento "
+        "extremo y no lo da por cumplido cuando la licuacion se acepta por "
+        "desempeño."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES",
+           "AASHTO_LRFD_9.11.5.8#GLOBAL"),
+    que_pasa_si_no_se_hace=(
+        "La memoria daria la estabilidad global por verificada con el suelo "
+        "sin degradar, en un sitio que licua."),
 )
 
 # --- VE-3.5 --- El dimensionamiento de la zapata por estabilidad. La fuente

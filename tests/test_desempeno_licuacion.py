@@ -416,6 +416,72 @@ def test_el_ru_adoptado_se_dice_y_es_condicion():
         ML.validar_suelo_lateral({**SUELO_DENSO, "origen_ru": "x"})
 
 
+DRENADO = {"descripcion": "manto de grava de PRUEBA en geotextil",
+           "drenaje": {"k_dren_m_s": 1e-2, "k_natural_m_s": 1e-4,
+                       "gamma_sat_natural_kn_m3": 17.6, "semiancho_m": 1.0,
+                       "recorrido_m": 2.0, "espesor_m": 0.4},
+           "documento": "estudio de PRUEBA", "fecha": "2026-12-09",
+           "metodo": "Darcy de PRUEBA"}
+
+
+def _con_k(k_natural):
+    return {**DRENADO, "drenaje": {**DRENADO["drenaje"],
+                                   "k_natural_m_s": k_natural}}
+
+
+def test_v7l_con_el_manto_drenante_a_mano():
+    """
+    --- cierre de E4/E5 (D1) --- El natural licua entero y el ru sale del
+    drenaje: dh = k_n·i_c·b·L/(k_d·e), ru = gamma_w·dh/sigma'_v0.
+    """
+    v = _v7l(0.05, DRENADO)
+    i_c = (17.6 - ML.GAMMA_AGUA_KN_M3) / ML.GAMMA_AGUA_KN_M3
+    dh = 1e-4 * i_c * 1.0 * 2.0 / (1e-2 * 0.4)
+    assert _mag(v, "dh") == pytest.approx(dh, rel=REL)
+    drenaje = ML.validar_suelo_lateral(DRENADO)["drenaje"]
+    assert ML.carga_en_el_dren_m(drenaje) == pytest.approx(dh, rel=REL)
+    # un esfuerzo efectivo menor que la carga del dren: licuado entero
+    assert ML.ru_con_drenaje(
+        drenaje, 0.5 * ML.GAMMA_AGUA_KN_M3 * dh) == pytest.approx(1.0, rel=REL)
+    assert _mag(v, "ru") == pytest.approx(
+        ML.GAMMA_AGUA_KN_M3 * dh / _mag(v, "sigma'_v0"), rel=REL)
+    assert v.cumple and ML.CITA_DRENAJE in v.paso.citas_textuales
+
+
+def test_v7l_con_un_manto_que_no_drena_no_cumple():
+    v = _v7l(0.05, _con_k(1e-1))
+    assert _mag(v, "ru") == pytest.approx(1.0, rel=REL)
+    assert not v.cumple
+    assert ML.condicion_del_ru_adoptado(
+        v, ML.validar_suelo_lateral(_con_k(1e-1))) is None
+
+
+def test_el_manto_drenante_con_poco_margen_sigue_siendo_condicion():
+    holgado = ML.validar_suelo_lateral(DRENADO)
+    v = _v7l(0.05, DRENADO)
+    margen = _mag(v, "margen_k")
+    # en el margen exacto la fila cambia de veredicto
+    assert _v7l(0.05, _con_k(1e-4 * margen * 0.99)).cumple
+    assert not _v7l(0.05, _con_k(1e-4 * margen * 1.01)).cumple
+    k = 1e-4 * margen / ML.MARGEN_DE_PERMEABILIDAD
+    sobra, falta = _con_k(k * 0.9), _con_k(k * 1.1)
+    assert ML.condicion_del_ru_adoptado(
+        _v7l(0.05, sobra), ML.validar_suelo_lateral(sobra)) is None
+    que, dato = ML.condicion_del_ru_adoptado(
+        _v7l(0.05, falta), ML.validar_suelo_lateral(falta))
+    assert "permeabilidad" in que and "permeabilidad" in dato
+    assert holgado[ML.CAMPO_ORIGEN_RU] == ML.ORIGEN_RU_DRENAJE
+
+
+@pytest.mark.parametrize("cambio", [
+    {"ru": 0.0}, {"origen_ru": "ensayo"}, {"drenaje": {}},
+    {"drenaje": {**DRENADO["drenaje"], "espesor_m": 0.0}},
+    {"drenaje": {**DRENADO["drenaje"], "gamma_sat_natural_kn_m3": 9.0}}])
+def test_el_manto_drenante_mal_declarado_no_entra(cambio):
+    with pytest.raises(DatoInvalidoError):
+        ML.validar_suelo_lateral({**DRENADO, **cambio})
+
+
 def test_v7l_sin_nf_es_dato_faltante():
     with pytest.raises(DatoFaltanteError):
         _v7l(None)

@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **437** fichas del documento (`95` cerradas, `159` abiertas/parciales, `183` diferidas/declaradas).
+> Tabla derivada automáticamente de las **439** fichas del documento (`95` cerradas, `160` abiertas/parciales, `184` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -497,6 +497,8 @@ registro.
 | C6-01 | Cartelas del pórtico: solo cuando falla el cortante de los bordes, y la hidráulica se repite una vez con la sección que se construye | diferida / declarada |
 | AUD2-01 | Asentamientos y portante bajo el conducto: dato del EMS, no se evalúan | diferida / declarada |
 | LIC-01 | La configuración licuada se evalúa fuera de la app: riesgo aceptado por desempeño y V7-L | abierta / parcial |
+| E4E5-01 | Cabezales sobre dos estratos y E4/E5 sísmico por desplazamiento: qué verifica el programa y qué no | abierta / parcial |
+| E4E5-02 | La losa que arriostra un alero contra el otro (boca en U): qué verifica el programa y qué no | diferida / declarada |
 | AUD3-01 | El armado del cabezal no cubre el vano, la losa de entrega ni su dentellón | diferida / declarada |
 | AUD3-02 | Los límites declarados del cálculo, en la memoria | diferida / declarada |
 | AUD3-03 | Hasta dónde llega el enrocado de salida: la Figura 10.3 también sin poza, la poza ajustada al canal y el TW mínimo | cerrada |
@@ -11246,6 +11248,9 @@ sigue diferida.
   `AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO` por analogía). Con la base sobre el freático
   medido la fila sale «no aplica» (m-6); con un `ru` adoptado sin ensayo, imprime el `ru`
   con que dejaría de cumplir y es condición del cierre (m-5).
+- **Con un manto drenante** (`suelo_lateral_bajo_nf.drenaje`): el ru se calcula con el
+  natural licuado entero (`ML.carga_en_el_dren_m`; `AASHTO_LRFD_9.C11.8.8#DRENAJE` por
+  analogía). No mira el empuje del suelo licuado que fluye bajo el conducto: es del estudio.
 - **Qué haría falta:** para calcular la configuración licuada en el programa, la
   resistencia residual del suelo por obra (SPT o CPT), el análisis de flujo y de
   desplazamiento de los extremos y un criterio [A] del desplazamiento tolerable.
@@ -11253,6 +11258,60 @@ sigue diferida.
   `src/modulos/ML_licuefaccion.py` y `src/servicio.py::RiesgoAceptado`; la corrida de
   referencia que lo ejercita es la octava, `licuacion_desempeno` (datos de PRUEBA), y lo
   miden `tests/test_desempeno_licuacion.py` y `tests/test_ve7_lote_c_cuarta_corrida.py`.
+
+## E4E5-01 · Cabezales sobre dos estratos y E4/E5 sísmico por desplazamiento: qué verifica el programa y qué no
+
+- **Qué se difirió:** tres cosas. (a) La capacidad portante de dos estratos **cohesivos** en
+  carga no drenada (AASHTO LRFD 9a ed., 10.6.3.1.2e, pág. impresa 10-79, PDF 1368): una capa
+  de reemplazo cohesiva detiene las filas E1b y E3b. (b) El empuje del terreno de detrás sobre
+  el canto de la capa y el pasivo del de delante, que E3b no cuenta: el bloque que arrastra la
+  cuña de detrás es el de la estabilidad global (E4). (c) El análisis de taludes mismo: E4 y E5
+  entran declarados, y con ellos k_y y el FS de la configuración licuada.
+- **Por qué:** la auditoría del 09/12 (B-2) halló E1 y E3 en «cumple» con el φ de un reemplazo
+  de 0,60 m. Con `espesor_capa_m` y `estrato_inferior` el programa verifica ahora E1b
+  (10.6.3.1.2d y f, págs. 10-79 y 10-81, leídas) y E3b (C10.6.3.4, pág. 10-84, leída: la más
+  crítica entre la resistencia del suelo y la del contacto). Y la regla sísmica: 11.6.5.2.2
+  (pág. 11-28) deja el desplazamiento admisible al propietario y A11.5.2-3 (pág. 11-157) da
+  cómo estimarlo. Un FS sísmico menor que 1/φ puede ser un **riesgo aceptado** (fila E4N o E5N)
+  solo si el admisible tiene sustento, fecha anterior al análisis, la revisión de las
+  consecuencias cuando pasa de 2 in, la firma del asesor o de la entidad, y el desplazamiento
+  cabe en él. Sin la firma es una condición del cierre, una por proyecto. Nunca es un
+  cumplimiento, y el estático no se acoge. Un desplazamiento mayor que
+  el admisible es NO CUMPLE aunque el FS alcance 1/φ.
+- **Abierto:** el admisible de este proyecto y su firma; la resistencia no drenada del natural
+  fino (`c_u_kpa`), que con un SUCS fino sale como condición del cierre (10.6.3.1.2a, pág.
+  10-70: los suelos cohesivos se evalúan en esfuerzos totales); y el FS con el suelo licuado
+  (filas E4L y E5L), condición del cierre donde el EMS dice que licúa y no se trata por
+  desempeño (si se trata así, la cuenta la fila 0B.1).
+- **Qué haría falta:** (a) la ecuación 10.6.3.1.2e con su factor de forma; (b) la cuña de
+  tanteo hasta el fondo de la capa, con los dos suelos; (c) un programa de equilibrio límite.
+- **Dónde vive:** `src/modulos/M9_cabezal/estratos.py::filas_del_estrato_inferior`,
+  `src/modulos/M9_cabezal/newmark.py` y `src/servicio.py::RiesgoAceptado`; lo miden
+  `tests/test_aud3_b2_dos_estratos.py` y `tests/test_e4e5_desempeno.py`, y lo ejercita la
+  octava corrida de referencia.
+
+## E4E5-02 · La losa que arriostra un alero contra el otro (boca en U): qué verifica el programa y qué no
+
+- **Qué se difirió:** la losa como elemento de concreto (flexión, cortante y acero), su
+  flotación, las uniones con los aleros y con el marco, y el giro en planta cuando los dos
+  aleros son muy distintos.
+- **Por qué:** con un marco de varios metros de luz, dimensionar cada alero como un muro
+  suelto pide zapatas de más del doble de su altura: el empuje inclina la carga sobre un suelo
+  flojo y el término N_γ se cae (10.6.3.1.2a-7). La boca en U es lo habitual (USACE
+  EM 1110-2-2902, 3-5.f: las estructuras de salida «are normally cast-in-place concrete,
+  U-wall-type structures») y AASHTO 11.6.1.4 admite el alerón monolítico con el estribo. El
+  dato `losa_arriostrante_del_punto` la declara y el programa verifica lo que gobierna: cada
+  muro sin el empuje que la losa le quita a su base, el equilibrio del conjunto (LA1, con el
+  empuje del alero opuesto en su mínimo) y el marco como tirante (LA2). Del lado seguro, los
+  momentos y la excentricidad de cada muro **no** se reducen aunque la losa también los tome.
+  El factor de evento extremo de LA2 es el 0,90 de resistencia, no 1,0.
+  Nada de esto bloquea: lo que no se calcula sale en el aviso de cada cabezal, con el
+  documento que el dato declara, que es el que lo verifica.
+- **Qué haría falta:** un modelo de la sección transversal en U sobre resortes, con su acero y
+  su flotación, dentro del programa.
+- **Dónde vive:** `src/modulos/M9_cabezal/arriostre.py::filas_de_la_losa_arriostrante` y
+  `src/servicio.py::_fase_9_losa_arriostrante`; lo mide `tests/test_losa_arriostrante.py` y lo
+  ejercita la octava corrida de referencia.
 
 ## AUD3-01 · El armado del cabezal no cubre el vano, la losa de entrega ni su dentellón
 

@@ -68,7 +68,7 @@ import copy
 import json
 import math
 from dataclasses import dataclass, field, replace
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
@@ -100,6 +100,7 @@ from src.modelos import (Bloqueo, CaudalDeDiseno, Clasificacion,
                          Familia, MetodoNoEvaluableError, OpcionesDeObra, PerfilVia,
                          CajaEntrada, ALIMENTACIONES_CAJA,
                          OrigenDeCotaDeEntrada, ORIGENES_COTA_DEL_CSV,
+                         LosaArriostrante,
                          PasoDiseno,
                          ProteccionSalida, PuntoCritico, ResultadoPunto,
                          MaterialLecho, ProteccionEntrada, SocavacionSalida,
@@ -212,6 +213,7 @@ from src.modulos.M5_verificaciones import alturas_relleno_del_perfil
 from src.modulos.M5_verificaciones import cota_de_entrada   # --- T-6 ---
 from src.modulos.M5_verificaciones import CRITERIO_BORDE_LIBRE_CANAL
 from src.modulos.M8_estructural import (CODIGOS_FASE_8,
+                                        acero_longitudinal_del_marco,
                                         DIFERIDOS_QUE_EL_PORTICO_CIERRA,
                                         cama_apoyo_relleno_lateral,
                                         disenar_portico,
@@ -268,6 +270,22 @@ from src.modulos.M9_cabezal import (CONDICIONES_DE_ESTABILIDAD,
                                     exigir_clase_de_exposicion,
                                     validar_estabilidad_global_declarada,
                                     validar_suelo_fundacion_del_punto)
+# --- aud3 B-2 --- el suelo de fundacion en dos estratos.
+from src.constantes_normativas import SIMBOLOS_SUCS_FINOS
+from src.modulos.M9_cabezal import (CAMPO_CU_ESTRATO,
+                                    CAMPO_ESPESOR_CAPA,
+                                    CAMPO_ESTRATO_INFERIOR,
+                                    falta_el_estrato_inferior)
+# --- E4/E5 por desempeño ---
+from src.modelos.aceptacion import CAMPO_ACEPTADO_POR
+from src.modulos.M9_cabezal import (CAMPO_DESEMPENO_SISMICO,
+                                    CAMPO_LICUACION_ACEPTADA,
+                                    CAMPO_POST_LICUACION,
+                                    CODIGOS_GLOBALES,
+                                    LICUACION_ACEPTADA,
+                                    LICUACION_SIN_FIRMA,
+                                    texto_de_la_aceptacion)
+from src.modulos.M9_cabezal import aceptado as _desplazamiento_aceptado
 # --- VE-7 (ficha VE7-01) --- los aleros como muros en voladizo.
 from src.modulos.M9_cabezal import (CAMPO_ANCHO_ZAPATA_ALEROS,
                                     CAMPO_ESPESOR_ZAPATA_ALEROS,
@@ -278,6 +296,8 @@ from src.modulos.M9_cabezal import (CAMPO_ANCHO_ZAPATA_ALEROS,
                                     estabilidad_del_alero,
                                     fracciones_del_alero,
                                     integrar_estabilidad_de_aleros,
+                                    DATO_LOSA_ARRIOSTRANTE,
+                                    filas_de_la_losa_arriostrante,
                                     paso_de_las_franjas_del_alero,
                                     verificacion_ciclopea_del_alero)
 from src.modelos import (DatosDeExpediente, DerechoDeViaDelPunto,
@@ -719,6 +739,9 @@ ETAPA_METRADO_PROTECCION = ("metrado del enrocado de salida y el geotextil "
                             "(EG-2013 511)")
 # --- cierre C2 ---
 ETAPA_METRADO_RELLENO = "metrado del relleno para estructuras (EG-2013 502)"
+ETAPA_METRADO_REEMPLAZO_CABEZALES = (
+    "metrado del reemplazo bajo los cabezales y su geomalla")
+ETAPA_METRADO_LOSA_ARRIOSTRANTE = "metrado del acero de la losa arriostrante"
 ETAPA_METRADO_CAMA = ("metrado de la cama del marco y del reemplazo bajo el "
                       "conducto")
 ETAPA_METRADO_REVESTIMIENTO = "metrado del revestimiento de la entrada"
@@ -1141,6 +1164,18 @@ CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO = "origen_cota_fondo_entrada_del_punto"
 CLAVES_EXTERNAS += (CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO,)
 EXTERNOS_CON_VIA_ALTERNA += (CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO,)
 CLAVES_OBJETO += (CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO,)
+# --- cierre de E4/E5 (D1) --- La losa de entrega de la obra, monolitica con
+# las zapatas de los aleros y, si la obra es un marco, con el: arriostra un
+# alero contra el otro (`M9_cabezal.arriostre`). Sin ella, cada muro resiste
+# solo su empuje, como siempre.
+CLAVE_LOSA_ARRIOSTRANTE = DATO_LOSA_ARRIOSTRANTE
+CLAVES_EXTERNAS += (CLAVE_LOSA_ARRIOSTRANTE,)
+EXTERNOS_CON_VIA_ALTERNA += (CLAVE_LOSA_ARRIOSTRANTE,)
+CLAVES_OBJETO += (CLAVE_LOSA_ARRIOSTRANTE,)
+CAMPOS_LOSA_ARRIOSTRANTE: Tuple[str, ...] = ("unida_al_marco", "documento",
+                                             "fecha", "metodo")
+CAMPOS_LOSA_ARRIOSTRANTE_OPCIONALES: Tuple[str, ...] = (
+    "extremos", "acero_transversal_mm2_m")
 CAMPOS_ORIGEN_COTA_ENTRADA: Tuple[str, ...] = ("tipo", "fuente")
 # --- canales excavados --- El canal excavado de entrada y el de salida de la
 # obra: un objeto con su longitud, su seccion trapecial (solera y talud), las
@@ -1611,6 +1646,10 @@ def _dato_externo(clave: str, bruto: Any, origen: str) -> DatoDeclarado:
             nombre=clave,
             valor=validar_origen_cota_fondo_entrada(bruto, origen),
             origen=origen)
+    if clave == CLAVE_LOSA_ARRIOSTRANTE:
+        return DatoDeclarado(nombre=clave,
+                             valor=validar_losa_arriostrante(bruto, origen),
+                             origen=origen)
     if clave == CLAVE_ENRASE_ENROCADO:
         return DatoDeclarado(
             nombre=clave,
@@ -2005,6 +2044,66 @@ def validar_origen_cota_fondo_entrada(bruto: Any,
                        "de donde sale la cota")
     return OrigenDeCotaDeEntrada(tipo=bruto["tipo"],
                                  fuente=bruto["fuente"].strip())
+
+
+def validar_losa_arriostrante(bruto: Any,
+                              origen: str = "") -> LosaArriostrante:
+    """
+    --- cierre de E4/E5 (D1) --- La losa que arriostra los aleros de la obra,
+    validada en la puerta: un objeto con
+
+    - `unida_al_marco`: true si la losa y el cabezal van monoliticos con un
+      marco vaciado en sitio de acero longitudinal continuo; false si la losa
+      solo une los dos aleros;
+    - `documento`, `fecha` (AAAA-MM-DD) y `metodo`: donde se verifica lo que
+      el programa no calcula de ella (flexion, flotacion, uniones);
+    - opcionales `extremos`: lista con «entrada», «salida» o las dos (sin
+      ella, las dos); y `acero_transversal_mm2_m`, positivo: el acero de
+      alero a alero en cada cara que pide el documento (sin el, el minimo).
+
+    Entra completo o no entra (`DatoInvalidoError`).
+    """
+    def invalido(motivo: str) -> DatoInvalidoError:
+        return DatoInvalidoError(CLAVE_LOSA_ARRIOSTRANTE, valor=bruto,
+                                 motivo=f"{motivo}; origen: {origen}")
+
+    if not isinstance(bruto, dict):
+        raise invalido("tiene que ser un objeto con "
+                       + ", ".join(CAMPOS_LOSA_ARRIOSTRANTE))
+    faltan = [c for c in CAMPOS_LOSA_ARRIOSTRANTE if c not in bruto]
+    if faltan:
+        raise invalido(f"faltan los campos {faltan}")
+    sobran = [c for c in bruto
+              if c not in CAMPOS_LOSA_ARRIOSTRANTE
+              + CAMPOS_LOSA_ARRIOSTRANTE_OPCIONALES]
+    if sobran:
+        raise invalido(f"campos desconocidos {sobran}")
+    if not isinstance(bruto["unida_al_marco"], bool):
+        raise invalido("'unida_al_marco' tiene que ser true o false")
+    for campo in ("documento", "fecha", "metodo"):
+        if not isinstance(bruto[campo], str) or not bruto[campo].strip():
+            raise invalido(f"'{campo}' tiene que ser texto no vacio")
+    try:
+        date.fromisoformat(bruto["fecha"].strip())
+    except ValueError:
+        raise invalido("'fecha' tiene que ser AAAA-MM-DD") from None
+    extremos = bruto.get("extremos", list(CAMPOS_EXTREMOS))
+    if (not isinstance(extremos, list) or not extremos
+            or any(e not in CAMPOS_EXTREMOS for e in extremos)
+            or len(set(extremos)) != len(extremos)):
+        raise invalido("'extremos' tiene que ser una lista sin repetir con "
+                       + " o ".join(f"«{e}»" for e in CAMPOS_EXTREMOS))
+    acero = bruto.get("acero_transversal_mm2_m")
+    if acero is not None and (
+            isinstance(acero, bool) or not isinstance(acero, (int, float))
+            or not math.isfinite(acero) or acero <= 0):
+        raise invalido("'acero_transversal_mm2_m' tiene que ser un numero "
+                       "positivo")
+    return LosaArriostrante(
+        acero_transversal_mm2_m=None if acero is None else float(acero),
+        unida_al_marco=bruto["unida_al_marco"],
+        documento=bruto["documento"].strip(), fecha=bruto["fecha"].strip(),
+        metodo=bruto["metodo"].strip(), extremos=tuple(extremos))
 
 
 def validar_caja_entrada(bruto: Any, origen: str = "") -> CajaEntrada:
@@ -2670,6 +2769,9 @@ CONDICION_VELOCIDAD_ENTRADA = "velocidad_entrada"
 # --- desempeño de la licuacion --- el diseño por desempeño declarado SIN la
 # aceptacion del riesgo residual: lo que falta es quien lo acepta.
 CONDICION_LICUEFACCION_SIN_ACEPTACION = "licuefaccion_sin_aceptacion"
+# --- E4/E5 por desempeño (2026-12-09) --- y el diseño por desplazamiento de
+# la estabilidad global sismica sin la firma: tambien UNA para el proyecto.
+CONDICION_DESPLAZAMIENTO_SIN_ACEPTACION = "desplazamiento_sin_aceptacion"
 # --- auditoria Fable del 09/12/2026 --- lo que la corrida no evalua por un
 # dato que falta y el titular callaba:
 #   * m-5: V7-L que cumple gracias a un ru adoptado sin ensayo;
@@ -2681,12 +2783,27 @@ CONDICION_RU_ADOPTADO = "ru_adoptado"
 CONDICION_DURABILIDAD = "durabilidad"
 CONDICION_NF_ESTACIONAL = "nf_estacional"
 
+# --- aud3 B-2 --- el suelo de fundacion del cabezal es una capa de reemplazo
+# de espesor declarado y nadie declaro el estrato de debajo; o lo declaro y
+# es de un suelo fino (SUCS del punto) sin su resistencia no drenada.
+CONDICION_ESTRATO_INFERIOR = "estrato_inferior"
+CONDICION_NO_DRENADO = "estrato_no_drenado"
+# --- E4/E5 por desempeño --- el suelo licua y lo declarado de E4/E5 no trae
+# el FS de la configuracion licuada (AASHTO 10.5.4.2 pide las dos).
+CONDICION_GLOBAL_LICUADA = "global_licuada"
+
 # El rotulo de cada clase en la lista agrupada del titular.
 ROTULOS_DE_CONDICION: Dict[str, str] = {
     CONDICION_ESTABILIDAD_GLOBAL: "E4/E5 sin evaluar",
+    CONDICION_ESTRATO_INFERIOR: "terreno natural bajo la capa de reemplazo "
+                                "sin verificar",
+    CONDICION_NO_DRENADO: "terreno fino sin su resistencia no drenada",
+    CONDICION_GLOBAL_LICUADA: "E4/E5 sin el FS de la configuracion licuada",
     CONDICION_LICUEFACCION: "licuefaccion con mitigacion no verificada",
     CONDICION_LICUEFACCION_SIN_ACEPTACION: "licuefaccion por desempeño sin "
                                            "el riesgo residual aceptado",
+    CONDICION_DESPLAZAMIENTO_SIN_ACEPTACION: "estabilidad global sismica "
+                                             "por desplazamiento sin aceptar",
     CONDICION_TABLERO: "fila de criticidad maxima abierta en los tableros "
                        "de la hoja de ruta",
     CONDICION_SOCAVACION: "socavacion a la salida sin estimar",
@@ -2724,6 +2841,20 @@ class CondicionDelCierre:
         return f"[{donde}] {self.que} (falta {self.dato})"
 
 
+def _desplazamiento_sismico_sin_aceptar(informe: "InformePunto") -> bool:
+    """
+    --- E4/E5 por desempeño (2026-12-09) --- True si alguna fila E4N o E5N
+    del punto esta en INDICADOR sin la firma de alguien distinto del autor.
+    """
+    return informe.cabezal is not None and any(
+        v.estado is EstadoDeVerificacion.INDICADOR
+        and v.codigo.startswith(tuple(f"{c}N-" for c in CODIGOS_GLOBALES))
+        for e in informe.cabezal.estabilidad
+        if not _desplazamiento_aceptado((e.global_declarada or {}).get(
+            CAMPO_DESEMPENO_SISMICO))
+        for v in e.globales)
+
+
 def _portico_sin_ascenso_estacional(informe: "InformePunto") -> bool:
     """
     --- auditoria Fable 09/12 (M-8) --- True si el portico del marco lleva
@@ -2751,8 +2882,16 @@ def _portico_sin_ascenso_estacional(informe: "InformePunto") -> bool:
 # nombra con el estudio que lo evalua y quien lo acepta: un «si» que lo
 # callara diria mas de lo que el expediente sostiene.
 RIESGO_LICUEFACCION_DESEMPENO = "licuefaccion_desempeno"
+# --- E4/E5 por desempeño (2026-12-09) --- la estabilidad global sismica de
+# un cabezal con FS < 1/phi y desplazamiento dentro del admisible (E4N), y la
+# de la configuracion licuada (E4L).
+RIESGO_GLOBAL_SISMICO = "global_sismico"
+RIESGO_GLOBAL_LICUADA = "global_licuada"
 ROTULOS_DE_RIESGO: Dict[str, str] = {
     RIESGO_LICUEFACCION_DESEMPENO: "licuefaccion tratada por desempeño",
+    RIESGO_GLOBAL_SISMICO: "estabilidad global sismica admitida por "
+                           "desplazamiento (Newmark)",
+    RIESGO_GLOBAL_LICUADA: "estabilidad global con el suelo licuado",
 }
 ROTULO_CLASE_RIESGO = ("riesgo aceptado por desempeño, evaluado fuera de la "
                        "app")
@@ -2790,6 +2929,15 @@ def _dato_de_la_socavacion(motivo: str) -> str:
     if CLAVE_MATERIAL_LECHO in motivo:
         return f"'{CLAVE_MATERIAL_LECHO}' o {declarada}"
     return declarada
+
+
+def _sucs_de_suelo_fino(sucs: Any) -> bool:
+    """
+    --- aud3 B-2 --- True si el SUCS del punto trae algun simbolo de suelo
+    fino (E.050, Figura 3), tambien en los dobles («ML-CL»).
+    """
+    return any(s.strip().upper() in SIMBOLOS_SUCS_FINOS
+               for s in str(sucs or "").split("-"))
 
 
 @dataclass
@@ -3307,6 +3455,8 @@ class InformePunto:
                 + "el desplante del cabezal de salida queda sin profundidad "
                 "de socavacion",
                 _dato_de_la_socavacion(motivo)))
+        condiciones.extend(self._condiciones_del_suelo_del_cabezal())
+        condiciones.extend(self._condiciones_de_la_licuada())
         if self.cabezal is not None:
             por_extremo: Dict[str, set] = {}
             for e in self.cabezal.estabilidad:
@@ -3325,6 +3475,83 @@ class InformePunto:
                     "equilibrio limite con el EMS",
                     f"'{CLAVE_ESTABILIDAD_GLOBAL_DECLARADA}'"))
         return tuple(condiciones)
+
+    def _condiciones_del_suelo_del_cabezal(
+            self) -> Tuple[CondicionDelCierre, ...]:
+        """
+        --- aud3 B-2 --- Lo que E1 y E3 de los cabezales dejan sin verificar
+        del suelo de fundacion:
+
+          * una por cabezal, si el suelo declarado es una capa
+            (`espesor_capa_m`) y no se declaro el estrato que tiene debajo:
+            AASHTO LRFD 10.6.3.1.2d manda contarlo;
+          * una por punto, si el estrato inferior se declaro drenado, el SUCS
+            del punto es de un suelo fino (E.050, Figura 3) y no se declaro su
+            resistencia no drenada: AASHTO 10.6.3.1.2a manda evaluar los
+            suelos cohesivos en esfuerzos totales. El programa no deduce el
+            parametro del SUCS: avisa de que falta el analisis.
+        """
+        if self.cabezal is None:
+            return ()
+        condiciones, sin_cu = [], False
+        vistos = set()
+        for e in self.cabezal.estabilidad:
+            suelo = e.suelo_fundacion
+            if suelo is None or e.extremo in vistos:
+                continue
+            vistos.add(e.extremo)
+            if falta_el_estrato_inferior(suelo):
+                condiciones.append(CondicionDelCierre(
+                    CONDICION_ESTRATO_INFERIOR, self.punto.id,
+                    f"E1 y E3 del cabezal de {e.extremo}: el suelo de "
+                    "fundacion declarado es una capa de "
+                    f"{suelo[CAMPO_ESPESOR_CAPA]:g} m y el terreno que queda "
+                    "debajo no se verifica (AASHTO LRFD 10.6.3.1.2d a f)",
+                    f"'{CLAVE_SUELO_FUNDACION}.{CAMPO_ESTRATO_INFERIOR}'"))
+            inferior = suelo.get(CAMPO_ESTRATO_INFERIOR)
+            sin_cu = sin_cu or (
+                inferior is not None and not inferior["cohesivo"]
+                and CAMPO_CU_ESTRATO not in inferior
+                and _sucs_de_suelo_fino(self.punto.sucs_fundacion))
+        if sin_cu:
+            condiciones.append(CondicionDelCierre(
+                CONDICION_NO_DRENADO, self.punto.id,
+                "portante y deslizamiento de los cabezales sobre un suelo "
+                f"fino (SUCS {self.punto.sucs_fundacion}) verificados solo en "
+                "esfuerzos efectivos: falta el analisis en esfuerzos totales "
+                "(AASHTO LRFD 10.6.3.1.2a)",
+                f"'{CLAVE_SUELO_FUNDACION}.{CAMPO_ESTRATO_INFERIOR}."
+                f"{CAMPO_CU_ESTRATO}', de veleta de campo o ensayo UU"))
+        return tuple(condiciones)
+
+    def _condiciones_de_la_licuada(self) -> Tuple[CondicionDelCierre, ...]:
+        """
+        --- E4/E5 por desempeño --- Una por cabezal, si el suelo del punto
+        licua y los codigos declarados de E4/E5 no traen `post_licuacion`.
+        Sin nada declarado, la condicion es la de siempre (E4/E5 sin
+        evaluar). Si la licuacion se trata por desempeño, no: la
+        configuracion licuada la evalua el estudio declarado y ya la cuenta
+        la 0B.1, como riesgo aceptado o como la condicion de su firma; el FS
+        del cabezal saldria como indicador de ese mismo riesgo.
+        """
+        if (self.cabezal is None
+                or ML.es_desempeno(self.licuefaccion_declarada)
+                or not ML.condicion_de_licuefaccion(
+                    self.licuefaccion, self.licuefaccion_declarada)):
+            return ()
+        faltan: Dict[str, Tuple[str, ...]] = {}
+        for e in self.cabezal.estabilidad:
+            declarada = e.global_declarada or {}
+            faltan[e.extremo] = tuple(
+                c for c in CODIGOS_GLOBALES if c in declarada
+                and CAMPO_POST_LICUACION not in declarada[c])
+        return tuple(CondicionDelCierre(
+            CONDICION_GLOBAL_LICUADA, self.punto.id,
+            f"{' y '.join(codigos)} del cabezal de {extremo} con el suelo "
+            "licuado sin declarar (AASHTO LRFD 10.5.4.2 pide analizar las "
+            "dos configuraciones)",
+            f"'{CLAVE_ESTABILIDAD_GLOBAL_DECLARADA}...{CAMPO_POST_LICUACION}'")
+            for extremo, codigos in faltan.items() if codigos)
 
     def _condiciones_de_la_velocidad(self) -> Tuple[CondicionDelCierre, ...]:
         """
@@ -3402,6 +3629,48 @@ class InformePunto:
             "a E3 de los cabezales valen para la configuracion no licuada",
             declarada[ML.CAMPO_ESTUDIO_DESEMPENO],
             ML.texto_de_las_aceptaciones(declarada)),)
+
+
+    def riesgos_de_la_global(self) -> Tuple[RiesgoAceptado, ...]:
+        """
+        --- E4/E5 por desempeño (2026-12-09) --- Uno por cabezal y por clase:
+        las filas E4N/E5N y E4L/E5L en INDICADOR cuyo riesgo esta aceptado.
+        El de la configuracion licuada lo acepta quien acepta la licuacion
+        del punto. Sin la firma no hay riesgo aceptado: es una condicion del
+        cierre del proyecto (`Informe._condiciones_del_proyecto`).
+        """
+        if self.cabezal is None:
+            return ()
+        riesgos = []
+        for e in self.cabezal.estabilidad:
+            declarada = e.global_declarada or {}
+            for letra, clase in (("N", RIESGO_GLOBAL_SISMICO),
+                                 ("L", RIESGO_GLOBAL_LICUADA)):
+                filas = [v for v in e.globales
+                         if v.codigo.startswith(tuple(
+                             f"{c}{letra}-" for c in CODIGOS_GLOBALES))
+                         and v.estado is EstadoDeVerificacion.INDICADOR]
+                firmado = (_desplazamiento_aceptado(declarada.get(CAMPO_DESEMPENO_SISMICO))
+                           if clase == RIESGO_GLOBAL_SISMICO else
+                           declarada.get(CAMPO_LICUACION_ACEPTADA)
+                           == LICUACION_ACEPTADA)
+                if not filas or not firmado:
+                    continue
+                cifras = "; ".join(
+                    f"{v.codigo.split('-')[0]} {v.valor_obtenido:.3f} contra "
+                    f"{v.valor_admisible:.3f}" for v in filas)
+                quien = (texto_de_la_aceptacion(
+                    declarada[CAMPO_DESEMPENO_SISMICO])
+                    if clase == RIESGO_GLOBAL_SISMICO else
+                    next((r.aceptado_por for r in self.riesgos_aceptados()),
+                         "quien acepta la licuacion del punto"))
+                riesgos.append(RiesgoAceptado(
+                    clase, self.punto.id,
+                    f"cabezal de {e.extremo}, {ROTULOS_DE_RIESGO[clase]}: "
+                    f"{cifras}",
+                    f"«{declarada['documento']}» ({declarada['fecha']})",
+                    quien))
+        return tuple(riesgos)
 
 
 @dataclass
@@ -3526,7 +3795,9 @@ class Informe:
         --- desempeño de la licuacion --- Todos los riesgos aceptados por
         desempeño de la corrida, en el orden del CSV.
         """
-        return tuple(r for i in self.puntos for r in i.riesgos_aceptados())
+        return tuple(r for i in self.puntos
+                     for r in i.riesgos_aceptados()
+                     + i.riesgos_de_la_global())
 
     def riesgos_agrupados(self) -> Tuple[Tuple[str, str, str, int], ...]:
         """
@@ -3581,6 +3852,17 @@ class Informe:
                 "E1 a E3 de los muros valen para la configuracion no "
                 f"licuada ({alcance([i.punto.id for i in sin_aceptar])})",
                 ML.dato_de_la_condicion(declarada)))
+        ids = obras(_desplazamiento_sismico_sin_aceptar)
+        if ids:
+            condiciones.append(CondicionDelCierre(
+                CONDICION_DESPLAZAMIENTO_SIN_ACEPTACION, None,
+                "estabilidad global sismica diseñada por desplazamiento "
+                "(AASHTO LRFD 11.6.5.2.2): el FS no alcanza 1/phi, el "
+                "desplazamiento de Newmark cabe en el admisible y nadie "
+                f"distinto del autor lo acepta ({alcance(ids)})",
+                f"'{CLAVE_ESTABILIDAD_GLOBAL_DECLARADA}..."
+                f"{CAMPO_DESEMPENO_SISMICO}.{CAMPO_ACEPTADO_POR}' del asesor "
+                "o de la entidad"))
         ids = obras(lambda i: i.durabilidad is not None
                     and not i.durabilidad.aplicada)
         if ids:
@@ -5535,6 +5817,21 @@ def _fase_9_cabezales(informe: InformePunto,
     # --- VE-4a --- el FS declarado de E4 y E5 del punto, si lo hay.
     global_declarada = (None if externos is None else externos.valor(
         informe.punto.id, CLAVE_ESTABILIDAD_GLOBAL_DECLARADA))
+    # --- E4/E5 por desempeño (2026-12-09) --- y si la licuacion del punto
+    # se trata por desempeño, con o sin su firma: lo leen E4L y E5L.
+    if global_declarada is not None:
+        aceptada = (
+            LICUACION_ACEPTADA if ML.riesgo_aceptado_de_licuefaccion(
+                informe.licuefaccion, informe.licuefaccion_declarada)
+            else LICUACION_SIN_FIRMA if (
+                ML.es_desempeno(informe.licuefaccion_declarada)
+                and ML.condicion_de_licuefaccion(
+                    informe.licuefaccion, informe.licuefaccion_declarada))
+            else None)
+        global_declarada = {
+            extremo: (dict(d, **{CAMPO_LICUACION_ACEPTADA: aceptada})
+                      if d else d)
+            for extremo, d in global_declarada.items()}
     # --- VE-7 (lote A, A5) --- el empuje sismico declarado, si lo hay.
     empuje = (None if externos is None else externos.valor(
         informe.punto.id, CLAVE_EMPUJE_SISMICO_DECLARADO))
@@ -5693,7 +5990,39 @@ def _fase_9_cabezales(informe: InformePunto,
     informe.cabezal = integrar_estabilidad(informe.cabezal, estabilidades)
     entornos, verificados = _fase_9_aleros(informe, entornos, declarados,
                                            vacio)
+    _fase_9_losa_arriostrante(informe, entornos)
     _fase_9_armado(informe, entornos, verificados)
+
+
+def _fase_9_losa_arriostrante(informe: InformePunto, entornos) -> None:
+    """
+    --- cierre de E4/E5 (D1) --- Las filas LA1 y LA2 de los cabezales cuya
+    losa arriostra los aleros (`M9.filas_de_la_losa_arriostrante`), con las
+    franjas de los aleros ya evaluadas. Se suman al cabezal, que es por donde
+    la memoria, el JSON y los conteos las leen. Lo que no se pueda evaluar
+    queda como `Bloqueo` del punto.
+    """
+    if not any(e.arriostre is not None for e in entornos):
+        return
+    portico = getattr(informe.estructural, "portico", None)
+    A_s = acero_longitudinal_del_marco(portico)
+    for entorno in entornos:
+        if entorno.arriostre is None:
+            continue
+        filas = _etapa(
+            informe.bloqueos, FASE_CABEZAL,
+            f"losa arriostrante del cabezal de {entorno.extremo}",
+            lambda e=entorno: filas_de_la_losa_arriostrante(
+                e, informe.cabezal, A_s_longitudinal_mm2=A_s,
+                fy_mpa=None if portico is None else portico.fy_mpa))
+        if filas is None:
+            continue
+        c = informe.cabezal
+        informe.cabezal = replace(
+            c, verificaciones=c.verificaciones + filas.verificaciones,
+            pasos=c.pasos + filas.pasos,
+            avisos=c.avisos + tuple(a for a in filas.avisos
+                                    if a not in c.avisos))
 
 
 def _marcar_por_licuefaccion(informe: InformePunto, estabilidad):
@@ -7106,6 +7435,9 @@ def opciones_de_la_obra(punto: PuntoCritico,
         origen_cota_fondo_entrada=_origen_de_la_cota_de_entrada(
             punto, externos.valor(punto.id,
                                   CLAVE_ORIGEN_COTA_ENTRADA_DEL_PUNTO)),
+        losa_arriostrante=_losa_de_la_obra(
+            punto, externos.valor(punto.id, CLAVE_LOSA_ARRIOSTRANTE),
+            de_la_familia(CLAVE_CAJA_ENTRADA)),
         **_serie_de_la_obra(punto, de_la_familia(CLAVE_SECCIONES_DEL_PUNTO),
                             marco),
     )
@@ -7172,6 +7504,22 @@ def _caja_de_la_obra(punto: PuntoCritico, de_la_familia,
                    " el conducto entra por la pared de la caja, que hace de "
                    "cabezal, y no puede ir cortado al talud")
     return caja
+
+
+def _losa_de_la_obra(punto: PuntoCritico, losa: Optional[LosaArriostrante],
+                     caja: Optional[CajaEntrada]
+                     ) -> Optional[LosaArriostrante]:
+    """
+    --- cierre de E4/E5 (D1) --- La losa que arriostra los aleros. La boca de
+    entrada con caja no tiene aleros: declararla ahi es `DatoInvalidoError`.
+    """
+    if (losa is not None and caja is not None
+            and "entrada" in losa.extremos):
+        raise DatoInvalidoError(
+            CLAVE_LOSA_ARRIOSTRANTE, valor=losa.extremos, id_punto=punto.id,
+            motivo="la entrada es una caja: no hay aleros que arriostrar; "
+                   "declarar 'extremos': [\"salida\"]")
+    return losa
 
 
 def _avisar_opciones_de_la_obra(informe: InformePunto,
@@ -7591,6 +7939,16 @@ def _fase_11_metrados(informe: InformePunto) -> None:
         punto=informe.punto_de_calculo, **cotas))
     _rubro(ETAPA_METRADO_CAMA, lambda: M12.renglones_cama_y_reemplazo(
         **cotas))
+    # --- cierre de E4/E5 --- el afirmado bajo los cabezales, la geomalla de
+    # la capa y el acero de la losa que arriostra los aleros.
+    _rubro(ETAPA_METRADO_REEMPLAZO_CABEZALES,
+           lambda: M12.renglones_reemplazo_cabezales(
+               punto=informe.punto_de_calculo, cabezal=c)
+           + M12.renglones_geomalla(**cotas))
+    _rubro(ETAPA_METRADO_LOSA_ARRIOSTRANTE,
+           lambda: M12.renglones_acero_losa_arriostrante(
+               cabezal=c,
+               losa=informe.punto_de_calculo.opciones.losa_arriostrante))
     if informe.proteccion_entrada is not None:
         _rubro(ETAPA_METRADO_REVESTIMIENTO,
                lambda: M12.renglones_revestimiento_entrada(

@@ -101,7 +101,10 @@ from src.constantes_normativas import (
     UNIDAD_M3)
 from src.dominios import MILIMETROS_POR_METRO, PORCENTAJE_POR_UNIDAD
 from src.modulos.M7_geometria import factor_esviaje
-from src.modulos.M9_cabezal import (TIPO_GRAVEDAD,
+from src.modulos.M9_cabezal import (CAMPO_ESPESOR_CAPA,
+                                    CAMPO_GEOMALLAS_CAPA,
+                                    CAMPO_SOBREANCHO_CAPA,
+                                    TIPO_GRAVEDAD,
                                     requisitos_durabilidad_concreto)
 from src.modulos.MC_canales import MATERIALES_EN_ROCA
 from src.modelos import SECCION_ALERO, SECCION_ALERO_MITAD  # --- VE-6 ---
@@ -1953,6 +1956,8 @@ CODIGO_RELLENO = "11.9"
 CODIGO_CAMA = "11.10"
 CODIGO_REEMPLAZO = "11.11"
 CODIGO_REVESTIMIENTO = "11.12"
+CODIGO_REEMPLAZO_CABEZAL = "11.14"          # --- cierre de E4/E5 ---
+CODIGO_GEOMALLA = "11.15"
 
 
 def _integral_lineal_a_trozos(f, extremos, longitud: float) -> float:
@@ -2709,7 +2714,8 @@ def renglones_cama_y_reemplazo(*, material, seccion, celdas: int,
             "alcantarilla por afirmado compactado al 95 % del Proctor "
             "modificado, mas ancho que la obra a cada lado (mitigacion de "
             "la licuefaccion). Va bajo la cama o el solado, a lo largo de la "
-            "zanja; bajo las zapatas de los cabezales no se mide aqui. Su "
+            "zanja; bajo las zapatas de los cabezales se mide aparte (paso "
+            "11.14, si el suelo de fundacion declara la capa). Su "
             "excavacion esta en el paso 11.2. " + NOTA_SIN_DESPERDICIO))
     renglones.append(RenglonDeMetrado(
         rubro=RUBRO_REEMPLAZO, elemento="reemplazo bajo el conducto",
@@ -2717,11 +2723,269 @@ def renglones_cama_y_reemplazo(*, material, seccion, celdas: int,
                                  "(afirmado; partida especial)"),
         unidad=UNIDAD_M3, cantidad=V_r, paso=p,
         etiqueta_partida=PARTIDA_ESPECIAL,
-        avisos=("reemplazo: se mide bajo el conducto, a lo largo de la "
-                "zanja; bajo las zapatas de los cabezales lo fijan los "
-                "planos",),
+        avisos=(() if any(capa_bajo_el_cabezal(cabezal, e)
+                          for e, _g in _extremos(cabezal)) else
+                ("reemplazo: se mide bajo el conducto, a lo largo de la "
+                 "zanja; bajo las zapatas de los cabezales lo fijan los "
+                 "planos",)),
         desglose=(("ancho (m)", W_r), ("espesor (m)", e_r),
                   ("longitud (m)", z.L_zanja))))
+    return tuple(renglones)
+
+
+class CapaBajoElCabezal(NamedTuple):
+    """--- cierre de E4/E5 --- La capa de reemplazo bajo las zapatas de UN
+    cabezal: espesor, sobreancho a cada lado y numero de geomallas."""
+    espesor: float
+    sobreancho: float
+    origen_sobreancho: str
+    geomallas: int
+
+
+def capa_bajo_el_cabezal(cabezal, extremo: str) -> Optional[CapaBajoElCabezal]:
+    """
+    La capa que el suelo de fundacion declara bajo el cabezal de `extremo`
+    (`EstabilidadDelCabezal.suelo_fundacion`, con el que se verificaron E1 a
+    E3), o None. Sin `sobreancho_capa_m`, el del estudio de suelos.
+    """
+    for e in getattr(cabezal, "estabilidad", ()):
+        suelo = e.suelo_fundacion or {}
+        if e.extremo != extremo or suelo.get(CAMPO_ESPESOR_CAPA) is None:
+            continue
+        s = suelo.get(CAMPO_SOBREANCHO_CAPA)
+        return CapaBajoElCabezal(
+            espesor=suelo[CAMPO_ESPESOR_CAPA],
+            sobreancho=ds.valor(DATO_SOBREANCHO_REEMPLAZO) if s is None else s,
+            origen_sobreancho=(f"'{DATO_SOBREANCHO_REEMPLAZO}' [S]"
+                               if s is None else
+                               f"`suelo_fundacion.{CAMPO_SOBREANCHO_CAPA}`"),
+            geomallas=suelo.get(CAMPO_GEOMALLAS_CAPA, 0))
+    return None
+
+
+def area_de_la_capa(g, s: float) -> float:
+    """
+    La planta de la capa de reemplazo bajo las zapatas de UN cabezal, m2: la
+    del cabezal con el sobreancho en los cuatro lados y la de cada alero con
+    el suyo en los dos lados y en la punta (en el arranque ya esta la del
+    cabezal).
+    """
+    A = (g.B + 2 * s) * (g.longitud + 2 * s)
+    for _nombre, L, _alfa in _aleros(g):
+        A += (g.aleros.ancho_zapata + 2 * s) * (L + s)
+    return A
+
+
+def renglones_reemplazo_cabezales(*, punto, cabezal
+                                  ) -> Tuple[RenglonDeMetrado, ...]:
+    """
+    --- cierre de E4/E5 --- El afirmado bajo las zapatas de los dos cabezales
+    y su excavacion, por cabezal, si el suelo de fundacion declara la capa
+    (`espesor_capa_m`):
+
+        V = e_capa · A_capa            (`area_de_la_capa`)
+        excavacion = V, del desplante hacia abajo; bajo agua, lo que queda
+        por debajo del nivel freatico
+
+    Vacio si no hay capa.
+    """
+    renglones: List[RenglonDeMetrado] = []
+    for extremo, g in _extremos(cabezal):
+        capa = capa_bajo_el_cabezal(cabezal, extremo)
+        if capa is None:
+            continue
+        NF = punto.exigir("NF_profundidad_m")
+        e, s = capa.espesor, capa.sobreancho
+        A = area_de_la_capa(g, s)
+        V = e * A
+        # El freatico, como COTA (la de M9: `cota_terreno` - NF): en un dren
+        # el pie del cabezal esta muy por debajo del terreno del cruce.
+        cota_nf = punto.cota_terreno - NF
+        V_agua = A * min(e, max(0.0, cota_nf - (g.cota_desplante - e)))
+        sustitucion = (
+            _m("e_capa", e, "m", f"`suelo_fundacion.{CAMPO_ESPESOR_CAPA}`"),
+            _m("s", s, "m", f"sobreancho a cada lado: "
+               f"{capa.origen_sobreancho}"),
+            _m("B / L_c", f"{g.B:.3f} / {g.longitud:.3f}", "m",
+               "zapata del cabezal (Fase 9)"),
+            _m("A_capa", A, "m2", "bajo la zapata del cabezal y las de sus "
+               "aleros"))
+        p = paso(
+            "F11.REEMPLAZO", codigo=f"{CODIGO_REEMPLAZO_CABEZAL}.{extremo[0]}",
+            que=f"Metrado del material de reemplazo bajo las zapatas del "
+                f"cabezal de {extremo}",
+            formula=("V = e_capa·A_capa;  A_capa = (B + 2s)(L_c + 2s) + "
+                     "Σ (B_al + 2s)(L_i + s)"),
+            formula_cita_id="EG2013.502.10",
+            sustitucion=sustitucion,
+            resultado=_m("V", V, "m3", "partida especial del proyecto"),
+            veredicto=_sin_veredicto("metrado: no se contrasta"),
+            citas_textuales=("EG2013.502.10", "E050.38.3"),
+            nota_del_proyecto=(
+                "Es la capa con la que se verificaron E1, E1b, E3 y E3b. Los "
+                "aleros se miden desde el extremo del cabezal, sin descontar "
+                "el encuentro de las capas en la esquina. "
+                + NOTA_SIN_DESPERDICIO))
+        renglones.append(RenglonDeMetrado(
+            rubro=RUBRO_REEMPLAZO,
+            elemento=f"reemplazo bajo el cabezal de {extremo}", partida="",
+            descripcion=("Material de reemplazo bajo la alcantarilla "
+                         "(afirmado; partida especial)"),
+            unidad=UNIDAD_M3, cantidad=V, paso=p,
+            etiqueta_partida=PARTIDA_ESPECIAL,
+            desglose=(("planta (m2)", A), ("espesor (m)", e))))
+        p_exc = paso(
+            "F11.EXCAVACION",
+            codigo=f"{CODIGO_REEMPLAZO_CABEZAL}.{extremo[0]}.x",
+            que=f"Metrado de la excavacion del reemplazo bajo el cabezal de "
+                f"{extremo}",
+            formula=("V = e_capa·A_capa;  V_agua = A_capa·min[e_capa, "
+                     "max(0, freatico - (desplante - e_capa))]"),
+            formula_cita_id="EG2013.501.09",
+            sustitucion=sustitucion + (
+                _m("desplante", g.cota_desplante, "msnm", "la capa empieza "
+                   "ahi"),
+                _m("freatico", cota_nf, "msnm", "cota_terreno - "
+                   "NF_profundidad_m")),
+            resultado=_m("V", V, "m3", f"de ellos {V_agua:.3f} m3 bajo el "
+                         "nivel freatico"),
+            veredicto=_sin_veredicto("metrado: no se contrasta"),
+            citas_textuales=("EG2013.501.09", "EG2013.501.01#CLASES"),
+            nota_del_proyecto=(
+                "Bajo el desplante, con caras verticales y en su posicion "
+                "original: sin esponjamiento. La del desplante hacia arriba "
+                "es la de los cimientos (paso 11.3)."))
+        renglones.extend(_renglones_por_agua(
+            punto=punto, en_roca=_clasificacion_del_material(punto),
+            elemento=f"reemplazo bajo el cabezal de {extremo}",
+            V=V, V_agua=V_agua, paso_=p_exc))
+    return tuple(renglones)
+
+
+def renglones_geomalla(*, material, seccion, celdas: int, espesor: float,
+                       cabezal, cota_solera_entrada: float,
+                       cota_solera_salida: float
+                       ) -> Tuple[RenglonDeMetrado, ...]:
+    """
+    --- cierre de E4/E5 --- La geomalla de la capa de reemplazo, m2: las
+    capas que el suelo de fundacion declara (`geomallas_capa`) por la planta
+    de la capa bajo los cabezales y bajo el conducto. Vacio sin ninguna.
+    """
+    capas = [(e, g, capa_bajo_el_cabezal(cabezal, e))
+             for e, g in _extremos(cabezal)]
+    n = max((c.geomallas for _e, _g, c in capas if c is not None), default=0)
+    if n == 0:
+        return ()
+    z = zanja_del_conducto(material=material, seccion=seccion, celdas=celdas,
+                           espesor=espesor, cabezal=cabezal,
+                           cota_solera_entrada=cota_solera_entrada,
+                           cota_solera_salida=cota_solera_salida)
+    _e_r, s_r = reemplazo_bajo_el_conducto()
+    W_r = z.ancho_exterior + 2 * s_r
+    A_conducto = W_r * z.L_zanja
+    A_cabezales = sum(area_de_la_capa(g, c.sobreancho)
+                      for _e, g, c in capas if c is not None)
+    A = n * (A_conducto + A_cabezales)
+    p = paso(
+        "F11.REEMPLAZO", codigo=CODIGO_GEOMALLA,
+        que="Metrado de la geomalla de la capa de reemplazo",
+        formula="A = n·[(Bc + 2·s_r)·L_zanja + Σ A_capa]",
+        sustitucion=(
+            _m("n", n, "", f"`suelo_fundacion.{CAMPO_GEOMALLAS_CAPA}`"),
+            _m("(Bc + 2·s_r)·L_zanja", f"{W_r:.3f} · {z.L_zanja:.3f}", "m",
+               "bajo el conducto (paso 11.11)"),
+            _m("Σ A_capa", A_cabezales, "m2", "bajo los cabezales (paso "
+               "11.14)")),
+        resultado=_m("A", A, "m2", "partida especial del proyecto"),
+        veredicto=_sin_veredicto("metrado: no se contrasta"),
+        citas_textuales=("E050.38.3",),
+        nota_del_proyecto=(
+            "La geomalla reparte el asentamiento diferencial de la capa: es "
+            "un detalle del proyecto, no una exigencia de norma, y el "
+            "EG-2013 no tiene su partida. Se mide la superficie cubierta, "
+            "sin traslapes. " + NOTA_SIN_DESPERDICIO))
+    return (RenglonDeMetrado(
+        rubro=RUBRO_REEMPLAZO, elemento="geomalla de la capa de reemplazo",
+        partida="", descripcion=("Geomalla en la capa de reemplazo (partida "
+                                 "especial)"),
+        unidad=UNIDAD_M2, cantidad=A, paso=p,
+        etiqueta_partida=PARTIDA_ESPECIAL,
+        desglose=(("bajo el conducto", n * A_conducto),
+                  ("bajo los cabezales", n * A_cabezales))),)
+
+
+def renglones_acero_losa_arriostrante(*, cabezal, losa
+                                      ) -> Tuple[RenglonDeMetrado, ...]:
+    """
+    --- cierre de E4/E5 (D1) --- El acero de la losa de entrega de los
+    cabezales cuya losa arriostra los aleros (`modelos.LosaArriostrante`):
+    el minimo de 5.10.6 en las dos direcciones y las dos caras, sobre el area
+    de la losa (504.A); de alero a alero, el que el dato declare si es mayor.
+    La losa de entrega que no arriostra no lleva acero.
+    """
+    from src.modulos import M9_cabezal as M9
+    if losa is None:
+        return ()
+    i = ca.valor(CRITERIO_INCREMENTO_ACERO)
+    mat = M9.materiales_del_armado()
+    codigo, texto = PARTIDA_ACERO_EG2013
+    renglones = []
+    for extremo, g in _extremos(cabezal):
+        if extremo not in losa.extremos or g.losa is None:
+            continue
+        fila = M9._fila_de_reparto(
+            elemento=ELEMENTO_ZAPATA, posicion="losa arriostrante",
+            es_zapata=True, direccion="reparto", espesor=g.losa.espesor,
+            ancho=g.losa.longitud, fy=mat["fy"],
+            regla=M9._regla_de_minimos(), catalogo=M9.catalogo_de_barras(),
+            hm=None, lm=None)
+        b = fila.barra
+        if b is None:
+            raise DatoFaltanteError(
+                "barra del armado", id_punto=cabezal.id_punto,
+                detalle="ninguna barra del catalogo da el acero minimo de la "
+                        "losa arriostrante (504.10)")
+        w = PESO_BARRA_KG_M_EG2013[b.designacion]
+        A = area_losa(g)
+        kg_por_mm2 = w / b.espaciamiento / b.As_provisto
+        As_t = max(b.As_provisto, losa.acero_transversal_mm2_m or 0.0)
+        caras = len(("superior", "inferior"))
+        neto = caras * A * kg_por_mm2 * (b.As_provisto + As_t)
+        P = (1 + i) * neto
+        p = paso(
+            "F11.ACERO", codigo=f"{CODIGO_ACERO}.losa.{extremo[0]}",
+            que=f"Metrado del acero de la losa arriostrante del cabezal de "
+                f"{extremo}",
+            formula="P = (1 + i)·2·A_losa·(As_l + As_t)·w_s",
+            formula_cita_id="EG2013.504.10",
+            sustitucion=(
+                _m("A_losa", A, "m2", "entre los aleros"),
+                _m("As_l", b.As_provisto, "mm2/m", "a lo largo, cada cara: "
+                   f"{b.texto}, {fila.origen_minimo}"),
+                _m("As_t", As_t, "mm2/m", "de alero a alero, cada cara: "
+                   + ("declarado en `losa_arriostrante_del_punto`"
+                      if As_t > b.As_provisto else "el minimo")),
+                _m("w_s", kg_por_mm2, "kg/m2 por mm2/m", f"{w:.2f} kg/m de "
+                   f"Ø {b.designacion}\" (Tabla 504-01)"),
+                _m("i", i, "", f"'{CRITERIO_INCREMENTO_ACERO}' [A]")),
+            resultado=_m("P", P, "kg", f"partida {codigo}"),
+            veredicto=_sin_veredicto("metrado: no se contrasta"),
+            citas_textuales=("EG2013.504.10", CITA_PESO_BARRA_EG2013,
+                             "AASHTO_LRFD_9.5.10.6#TEMPERATURA"),
+            nota_del_proyecto=(
+                "El acero de alero a alero es el del documento que el dato "
+                "declara, que verifica la flexion de la losa. "
+                + NOTA_SIN_DESPERDICIO))
+        renglones.append(RenglonDeMetrado(
+            rubro=RUBRO_ACERO,
+            elemento=f"losa arriostrante del cabezal de {extremo}",
+            partida=codigo, descripcion=f"{texto} (fy = {mat['fy']:.0f} MPa)",
+            unidad=UNIDAD_KG, cantidad=P, paso=p,
+            desglose=tuple((parte, (1 + i) * caras * A * kg_por_mm2 * As)
+                           for parte, As in (
+                               (f"a lo largo, Ø {b.designacion}\"",
+                                b.As_provisto),
+                               ("de alero a alero", As_t)))))
     return tuple(renglones)
 
 

@@ -73,7 +73,7 @@ from src.modelos.base import (
     CajaEntrada, ALIMENTACION_TERRENO, ALIMENTACION_CANAL_REVESTIDO,
     ALIMENTACIONES_CAJA,
     ORIGEN_COTA_MEDIDA, ORIGEN_COTA_DE_PROYECTO, ORIGENES_COTA_DEL_CSV,
-    OrigenDeCotaDeEntrada,
+    OrigenDeCotaDeEntrada, LosaArriostrante,
 )
 from src.modelos.memoria import (
     EstadoDeVerificacion, Verificacion, CIFRAS_MAGNITUD, CIFRAS_FINA,
@@ -150,7 +150,7 @@ from src.modelos.cabezal import (
     SECCION_PANTALLA, SECCION_PUNTA, SECCION_TALON, SECCION_ALERO,
     SECCION_ALERO_MITAD, SECCION_TALON_ALERO, SECCIONES_DEL_ARMADO,
     BarraPropuesta, SolicitacionDeArmado, ArmadoDeSeccion, FilaDeArmado,
-    ArmadoDelCabezal, DisenoCajaEntrada,
+    ArmadoDelCabezal, ArriostreDelCabezal, DisenoCajaEntrada,
 )
 from src.modelos.proyecto import (
     PeriodoRetorno, PerfilFamilia, Clasificacion, GobiernoPorReceptor,

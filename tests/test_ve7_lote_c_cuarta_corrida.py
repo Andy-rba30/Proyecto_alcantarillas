@@ -287,12 +287,17 @@ def test_la_septima_es_de_prueba_y_ejercita_el_canal_la_losa_y_las_cartelas(
 # OCTAVA (`licuacion_desempeno`): la licuacion tratada por desempeño y la fila
 # V7-L, que ninguna de las siete alcanza (todas declaran «no_licua»).
 OCTAVA = "licuacion_desempeno"
-EJERCITA_LA_OCTAVA = frozenset({"F0.FLOTACION_LICUADA"})
+# --- aud3 B-2 --- y, en A-14, el suelo de fundacion en dos estratos.
+EJERCITA_LA_OCTAVA = frozenset({"F0.FLOTACION_LICUADA",
+                                "F9.E1_DOS_ESTRATOS", "F9.E3_CONTACTO",
+                                "F9.LOSA_ARRIOSTRANTE",
+                                "F9.NEWMARK", "F9.GLOBAL_LICUADA"})
 # Medido: las dos obras dimensionan; A-13 (el ru del criterio, = 1) flota en
 # V7-L, y en las dos los cabezales no cumplen la estabilidad con el agua a
 # 0.30 m, que no es el objeto de la corrida (su LEEME lo dice).
 NO_CUMPLE_EN_LA_OCTAVA = {"A-13": {"E1-LRFD", "E3-LRFD", "V7-L"},
-                          "A-14": {"E1-LRFD", "E3-LRFD"}}
+                          "A-14": {"E1-LRFD", "E1b-LRFD", "E3-LRFD",
+                                   "E3b-LRFD"}}
 
 
 def test_la_octava_es_de_prueba_y_ejercita_la_flotacion_licuada(emitidos):
@@ -321,7 +326,9 @@ def test_la_octava_es_de_prueba_y_ejercita_la_flotacion_licuada(emitidos):
     assert a13.criterio_aplicado == ML.CRITERIO_RU_LICUADO and not a13.cumple
     assert a14.criterio_aplicado is None and a14.cumple
     # el riesgo aceptado por desempeño, en su clase y no como condicion
-    assert [r.punto for r in informe.riesgos_aceptados()] == ["A-13", "A-14"]
+    # --- E4/E5 por desempeño --- y los dos de la estabilidad global de A-14
+    assert [r.punto for r in informe.riesgos_aceptados()] == [
+        "A-13", "A-14", "A-14", "A-14"]
 
 
 def test_ic_la_quinta_es_de_prueba_y_ejercita_lo_que_las_cuatro_no(emitidos):

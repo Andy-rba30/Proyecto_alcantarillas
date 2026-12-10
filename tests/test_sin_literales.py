@@ -1129,7 +1129,7 @@ CENSO_DE_MARCAS = {
     "src/modulos/M8b_losa_aproximacion.py": 11,
     # --- auditoria Fable 09/12 (m-5) --- los tres escalones de ru
     # intermedios del barrido que imprime V7-L.
-    "src/modulos/ML_licuefaccion.py": 3,
+    "src/modulos/ML_licuefaccion.py": 4,
     # 1 -> 0 en C7, y por eso desaparece del censo: el `pi/4` de la
     # subpresion se fue a `SeccionCircular.area_exterior`. M8 dejo de
     # saber que forma tiene el conducto, que es justo lo que se buscaba.
@@ -1154,6 +1154,8 @@ CENSO_DE_MARCAS = {
     # del cuerpo se fueron con el diagrama a `diagrama_del_suelo_sobre`,
     # que lo nombra con `LADOS_DEL_TRIANGULO`, como lo nuevo de H1 y H3.
     "src/modulos/M9_cabezal/_criterios.py": 1,
+    # --- cierre de E4/E5 --- la fuerza del tirante, de N a kN.
+    "src/modulos/M9_cabezal/arriostre.py": 1,
     # --- paso 4 --- la caja de entrada: el angulo entre 0 y 90 grados, los
     # tercios y la mitad de los diagramas triangular y rectangular del
     # voladizo, la media losa hasta su eje y el qL^2/8 de la losa de fondo.
@@ -1162,6 +1164,8 @@ CENSO_DE_MARCAS = {
     "src/modulos/M9_cabezal/empujes.py": 3,
     "src/modulos/M9_cabezal/estabilidad_base.py": 3,
     "src/modulos/M9_cabezal/estabilidad_cargas.py": 7,
+    # --- E4/E5 por desempeño --- 10**log d, el antilogaritmo de A11.5.2-3.
+    "src/modulos/M9_cabezal/newmark.py": 1,
     # --- T-9 --- los exponentes de Manning (ecuacion (117)) y el 3/2 de las
     # ecuaciones (4.2) y (4.5) del num. 4.1.2.1 a).
     "src/modulos/M10_espaciamiento.py": 2,
