@@ -2949,7 +2949,8 @@ def renglones_acero_losa_arriostrante(*, cabezal, losa
         A = area_losa(g)
         kg_por_mm2 = w / b.espaciamiento / b.As_provisto
         As_t = max(b.As_provisto, losa.acero_transversal_mm2_m or 0.0)
-        neto = len(("superior", "inferior")) * A * kg_por_mm2             * (b.As_provisto + As_t)
+        caras = len(("superior", "inferior"))
+        neto = caras * A * kg_por_mm2 * (b.As_provisto + As_t)
         P = (1 + i) * neto
         p = paso(
             "F11.ACERO", codigo=f"{CODIGO_ACERO}.losa.{extremo[0]}",
@@ -2980,7 +2981,11 @@ def renglones_acero_losa_arriostrante(*, cabezal, losa
             elemento=f"losa arriostrante del cabezal de {extremo}",
             partida=codigo, descripcion=f"{texto} (fy = {mat['fy']:.0f} MPa)",
             unidad=UNIDAD_KG, cantidad=P, paso=p,
-            desglose=((f"Ø {b.designacion}\"", P),)))
+            desglose=tuple((parte, (1 + i) * caras * A * kg_por_mm2 * As)
+                           for parte, As in (
+                               (f"a lo largo, Ø {b.designacion}\"",
+                                b.As_provisto),
+                               ("de alero a alero", As_t)))))
     return tuple(renglones)
 
 

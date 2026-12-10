@@ -1164,11 +1164,14 @@ LIMITES_DECLARADOS: Tuple[AlcanceDeclarado, ...] = (
                "lo descuenta del terraplen: lo hace el metrado de la via"),
         ficha="AUD3-02", simbolo="M12_metrados.renglones_relleno_estructuras"),
     AlcanceDeclarado(                                                # m-12
-        clave="reemplazo_solo_bajo_el_conducto",
+        # --- cierre de E4/E5 --- bajo los cabezales ya se mide, donde el
+        # suelo de fundacion declara su capa (partidas 11.14 y 11.15).
+        clave="reemplazo_sin_geotextil_ni_talud",
         texto=("El material de reemplazo se mide bajo el conducto con el "
-               "espesor y el sobreancho del estudio de suelos: ni bajo las "
-               "zapatas de los cabezales, ni con geotextil de separacion, "
-               "ni con la zanja mas ancha que pida su talud"),
+               "espesor y el sobreancho del estudio de suelos, y bajo los "
+               "cabezales donde 'suelo_fundacion' declara su capa: ni el "
+               "geotextil de separacion ni la zanja mas ancha que pida su "
+               "talud"),
         ficha="AUD3-02", simbolo="M12_metrados.renglones_cama_y_reemplazo"),
     AlcanceDeclarado(                                                # m-13
         clave="criterios_sin_ventana",

@@ -1953,7 +1953,7 @@ def cargas_del_cabezal(entorno: EntornoDelCabezal,
             "NF_profundidad_m", id_punto=idp,
             detalle="la estabilidad del cabezal necesita la profundidad del "
                     "nivel freatico bajo el terreno del cruce (columna "
-                    "NF_profundidad_m del CSV, del EMS): decide el empuje "
+                    "NF_profundidad_m del CSV): decide el empuje "
                     "del agua, la subpresion y la capacidad portante. No "
                     "tiene valor por defecto")
     cota_nf = entorno.cota_freatico

@@ -14269,6 +14269,29 @@ AASHTO_A11_5_2_MEDIA = _cita(
           "(misma pagina)."),
 )
 
+# --- cierre de E4/E5 (D1) --- el manto drenante bajo el conducto (V7-L).
+AASHTO_C11_8_8_DRENAJE = _cita(
+    id="AASHTO_LRFD_9.C11.8.8#DRENAJE",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C11.8.8",
+    titulo_numeral="11.8.8—Drainage",
+    pagina_impresa="11-44",
+    pagina_pdf=1513,
+    texto_literal=Verbatim(
+        texto=("Water pressures may be considered reduced in design only if "
+               "positive drainage, e.g., drainage blanket, geocomposite "
+               "drainage panels, gravel drains with outlet pipes, is provided "
+               "to prevent buildup of hydrostatic pressure behind the wall."),
+        pagina_pdf=1513),
+    caracter=Caracter.RECOMENDACION,
+    sesion=E4E5,
+    nota=("Lo dice de la presion del agua detras de un muro, y añade que la "
+          "eficacia del drenaje se evalua con un analisis de filtracion. V7-L "
+          "lo aplica por analogia [N→] a la sobrepresion bajo la base de un "
+          "conducto con un manto drenante: la reduce solo por el drenaje y "
+          "con su analisis (Darcy). La fuente no habla de la licuacion."),
+)
+
 # --- cierre de E4/E5 (D1) --- la boca en U: la losa que arriostra los aleros.
 USACE_EM_1110_2_2902_3_5_F_U = _cita(
     id="USACE_EM_1110_2_2902.3-5.f#U",

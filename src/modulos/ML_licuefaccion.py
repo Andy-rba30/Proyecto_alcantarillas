@@ -793,6 +793,26 @@ CAMPO_ORIGEN_RU = "origen_ru"
 ORIGEN_RU_ENSAYO = "ensayo"
 ORIGEN_RU_ADOPTADO = "adoptado"
 ORIGENES_RU = (ORIGEN_RU_ENSAYO, ORIGEN_RU_ADOPTADO)
+# --- cierre de E4/E5 (D1) --- EL ru CALCULADO: el conducto descansa sobre un
+# manto drenante (grava en geotextil) y el suelo natural de debajo licua
+# ENTERO. Lo mas que sube por el manto es lo que deja pasar el natural con el
+# gradiente critico, y la sobrepresion bajo la base es lo que cuesta sacarlo
+# por la grava: Darcy, sin adoptar ningun ru.
+CAMPO_DRENAJE = "drenaje"
+ORIGEN_RU_DRENAJE = "drenaje"
+CAMPO_K_DREN = "k_dren_m_s"
+CAMPO_K_NATURAL = "k_natural_m_s"
+CAMPO_GAMMA_NATURAL = "gamma_sat_natural_kn_m3"
+CAMPO_SEMIANCHO = "semiancho_m"
+CAMPO_RECORRIDO = "recorrido_m"
+CAMPO_ESPESOR_DREN = "espesor_m"
+CAMPOS_DRENAJE = (CAMPO_K_DREN, CAMPO_K_NATURAL, CAMPO_GAMMA_NATURAL,
+                  CAMPO_SEMIANCHO, CAMPO_RECORRIDO, CAMPO_ESPESOR_DREN)
+SIMBOLO_MARGEN_DREN = "margen_k"
+# Las permeabilidades entran sin ensayo: con menos margen que este, V7-L
+# cumple pero la condicion del cierre sigue.
+MARGEN_DE_PERMEABILIDAD = 10.0   # literal-ok: un orden de magnitud, lo que yerra una permeabilidad sin ensayo
+CITA_DRENAJE = "AASHTO_LRFD_9.C11.8.8#DRENAJE"
 # Los ru con que el paso imprime la sensibilidad de la fila.
 RU_DE_LA_SENSIBILIDAD = (0.0, 0.25, 0.5, 0.75, 1.0)   # literal-ok: escalones de un barrido impreso, no un umbral
 SIMBOLO_RU_LIMITE = "ru_limite"
@@ -838,7 +858,16 @@ def validar_suelo_lateral(bruto: Any) -> dict:
     dato del estudio, con su traza; V7-L imprime al lado el ru con que
     dejaria de cumplir. `origen_ru` dice si lo da un ensayo ciclico o se
     adopta; sin el campo, adoptado.
+
+    O, en vez de `ru` y `origen_ru`, `drenaje` (cierre de E4/E5): el manto
+    drenante sobre el que descansa el conducto, con el natural licuado
+    entero debajo. El ru lo calcula el programa (`ru_con_drenaje`):
+
+        {"k_dren_m_s", "k_natural_m_s", "gamma_sat_natural_kn_m3",
+         "semiancho_m", "recorrido_m", "espesor_m"}
     """
+    if isinstance(bruto, dict) and CAMPO_DRENAJE in bruto:
+        return _suelo_lateral_con_drenaje(bruto)
     if not isinstance(bruto, dict) or \
             set(bruto) - {CAMPO_ORIGEN_RU} != set(CAMPOS_SUELO_LATERAL):
         raise DatoInvalidoError(
@@ -861,6 +890,63 @@ def validar_suelo_lateral(bruto: Any) -> dict:
     for campo in ("descripcion",) + CAMPOS_DE_TRAZA:
         normal[campo] = _texto(campo, bruto[campo])
     return normal
+
+
+def _suelo_lateral_con_drenaje(bruto: dict) -> dict:
+    """`suelo_lateral_bajo_nf` con el manto drenante (`CAMPO_DRENAJE`)."""
+    exige = {"descripcion", CAMPO_DRENAJE} | set(CAMPOS_DE_TRAZA)
+    drenaje = bruto[CAMPO_DRENAJE]
+    if set(bruto) != exige or not isinstance(drenaje, dict) \
+            or set(drenaje) != set(CAMPOS_DRENAJE):
+        raise DatoInvalidoError(
+            CLAVE_SUELO_LATERAL, valor=bruto,
+            motivo=f"con '{CAMPO_DRENAJE}' el ru lo calcula el programa: van "
+                   + ", ".join(sorted(exige)) + ", sin 'ru' ni "
+                   f"'{CAMPO_ORIGEN_RU}', y dentro de '{CAMPO_DRENAJE}', "
+                   + ", ".join(CAMPOS_DRENAJE))
+    for campo in CAMPOS_DRENAJE:
+        x = drenaje[campo]
+        if isinstance(x, bool) or not isinstance(x, numbers.Real) \
+                or not math.isfinite(x) or not x > 0:
+            raise DatoInvalidoError(
+                f"{CLAVE_SUELO_LATERAL}.{CAMPO_DRENAJE}.{campo}", valor=x,
+                motivo="es un real positivo")
+    if not drenaje[CAMPO_GAMMA_NATURAL] > GAMMA_AGUA_KN_M3:
+        raise DatoInvalidoError(
+            f"{CLAVE_SUELO_LATERAL}.{CAMPO_DRENAJE}.{CAMPO_GAMMA_NATURAL}",
+            valor=drenaje[CAMPO_GAMMA_NATURAL],
+            motivo="el peso especifico saturado tiene que superar al del agua")
+    normal = {CAMPO_ORIGEN_RU: ORIGEN_RU_DRENAJE,
+              CAMPO_DRENAJE: {c: float(drenaje[c]) for c in CAMPOS_DRENAJE}}
+    for campo in ("descripcion",) + CAMPOS_DE_TRAZA:
+        normal[campo] = _texto(campo, bruto[campo])
+    return normal
+
+
+def carga_en_el_dren_m(drenaje: dict) -> float:
+    """
+    --- cierre de E4/E5 (D1) --- La carga, en m de agua, que hace falta para
+    sacar por el manto drenante lo que el suelo natural licuado le entrega:
+
+        i_c = (gamma_sat - gamma_w)/gamma_w ;  q = k_natural·i_c
+        dh  = q·b·L/(k_dren·e)
+
+    `i_c` es el gradiente critico, el mayor con que puede subir el agua de un
+    suelo licuado entero: con el su esfuerzo efectivo ya es nulo. `b` es el
+    semiancho que recibe, `L` lo que recorre hasta donde drena y `e` el
+    espesor del manto. Todo el caudal recorre todo el camino: del lado
+    seguro.
+    """
+    i_c = (drenaje[CAMPO_GAMMA_NATURAL] - GAMMA_AGUA_KN_M3) / GAMMA_AGUA_KN_M3
+    q = drenaje[CAMPO_K_NATURAL] * i_c
+    return (q * drenaje[CAMPO_SEMIANCHO] * drenaje[CAMPO_RECORRIDO]
+            / (drenaje[CAMPO_K_DREN] * drenaje[CAMPO_ESPESOR_DREN]))
+
+
+def ru_con_drenaje(drenaje: dict, sigma_v0: float) -> float:
+    """La razon de sobrepresion bajo la base con el manto drenante, hasta 1."""
+    return min(RU_MAX_FISICO,
+               GAMMA_AGUA_KN_M3 * carga_en_el_dren_m(drenaje) / sigma_v0)
 
 
 def flotacion_con_suelo_lateral_licuado(*, punto: Any, material: Any,
@@ -939,6 +1025,14 @@ def flotacion_con_suelo_lateral_licuado(*, punto: Any, material: Any,
                           "lateral es el natural, que el expediente declara "
                           "licuable; licuado entero, la sobrepresion iguala al "
                           "esfuerzo efectivo inicial (E.050 38.1)")
+    elif CAMPO_DRENAJE in suelo_lateral:
+        drenaje = suelo_lateral[CAMPO_DRENAJE]
+        ru = ru_con_drenaje(drenaje, sigma_v0)
+        procedencia_ru = (
+            "CALCULADO con el suelo natural licuado entero y el manto "
+            f"drenante del punto: {suelo_lateral['descripcion']} "
+            f"({suelo_lateral['documento']}, {suelo_lateral['fecha']}; "
+            f"{suelo_lateral['metodo']}): gamma_w·dh/sigma'_v0")
     else:
         ru = suelo_lateral[CAMPO_RU]
         procedencia_ru = (f"dato '{CLAVE_SUELO_LATERAL}' del punto: "
@@ -960,6 +1054,31 @@ def flotacion_con_suelo_lateral_licuado(*, punto: Any, material: Any,
     texto_limite = ("" if ru_limite is None else
                     f"; con estas cargas deja de cumplir con ru > "
                     f"{ru_limite:.2f}")
+    # --- cierre de E4/E5 (D1) --- cuanto mas permeable que lo necesario es
+    # la grava frente al natural: el margen con que decide la fila.
+    drenaje = (suelo_lateral or {}).get(CAMPO_DRENAJE)
+    del_dren: Tuple[Magnitud, ...] = ()
+    citas_del_dren: Tuple[str, ...] = ()
+    if drenaje is not None:
+        dh = carga_en_el_dren_m(drenaje)
+        del_dren = (
+            Magnitud("k_dren", drenaje[CAMPO_K_DREN], "m/s", "manto drenante",
+                     cifras=CIFRAS_FACTOR),
+            Magnitud("k_natural", drenaje[CAMPO_K_NATURAL], "m/s",
+                     "suelo natural de debajo", cifras=CIFRAS_FACTOR),
+            Magnitud("dh", dh, "m", "q·b·L/(k_dren·e), con q = "
+                     "k_natural·(gamma_sat - gamma_w)/gamma_w: el gradiente "
+                     f"critico; b = {drenaje[CAMPO_SEMIANCHO]:g} m, L = "
+                     f"{drenaje[CAMPO_RECORRIDO]:g} m, e = "
+                     f"{drenaje[CAMPO_ESPESOR_DREN]:g} m",
+                     cifras=CIFRAS_FACTOR))
+        if ru_limite is not None and ru_limite > 0:
+            margen = ru_limite * sigma_v0 / (GAMMA_AGUA_KN_M3 * dh)
+            del_dren += (Magnitud(
+                SIMBOLO_MARGEN_DREN, margen, "",
+                "veces que la razon k_natural/k_dren puede crecer antes de "
+                "que la fila deje de cumplir", cifras=CIFRAS_FACTOR),)
+        citas_del_dren = (CITA_DRENAJE,)
     # --- auditoria Fable 09/12 (m-5) --- la sensibilidad al ru, impresa.
     holguras = [(x, estabilizante - g.gamma_WA * U - x * empuje_por_ru)
                 for x in RU_DE_LA_SENSIBILIDAD]
@@ -976,7 +1095,8 @@ def flotacion_con_suelo_lateral_licuado(*, punto: Any, material: Any,
         formula_cita_id=CITA_FLOTACION,
         citas_textuales=(CITA_FLOTACION, CITA_PRESION_DE_POROS,
                          CITA_E050_PRESION_DE_POROS,
-                         CITA_EVENTOS_SEPARADOS, CITA_FREATICO_SISMICO),
+                         CITA_EVENTOS_SEPARADOS, CITA_FREATICO_SISMICO)
+        + citas_del_dren,
         sustitucion=(
             Magnitud("cota_freatico", cota_nivel, "msnm",
                      "cota_terreno - NF_profundidad_m: el freatico MEDIDO del "
@@ -996,6 +1116,7 @@ def flotacion_con_suelo_lateral_licuado(*, punto: Any, material: Any,
                      f"({gamma_sat:g} - agua) bajo el, en "
                      f"{columna:.2f} m de columna hasta la subrasante",
                      cifras=CIFRAS_MAGNITUD),
+            *del_dren,
             Magnitud("ru", ru, "", procedencia_ru, cifras=CIFRAS_FACTOR),
             Magnitud("Ud", Ud, "kN/m", "sobrepresion de poros sobre la base",
                      cifras=CIFRAS_MAGNITUD),
@@ -1105,10 +1226,26 @@ def condicion_del_ru_adoptado(v: Optional[Verificacion],
     V7-L no se calculo, no cumple (ya es un incumplimiento), el suelo es el
     natural licuado entero, el ru sale de un ensayo, o la fila cumple con
     cualquier ru hasta 1.
+
+    --- cierre de E4/E5 (D1) --- Con el manto drenante el ru se calcula: la
+    condicion sigue si las permeabilidades, que entran sin ensayo, no dejan
+    un orden de magnitud de margen (`MARGEN_DE_PERMEABILIDAD`).
     """
     if (v is None or v.estado is not EstadoDeVerificacion.CUMPLE
-            or suelo_lateral is None
-            or suelo_lateral[CAMPO_ORIGEN_RU] != ORIGEN_RU_ADOPTADO):
+            or suelo_lateral is None):
+        return None
+    if suelo_lateral[CAMPO_ORIGEN_RU] == ORIGEN_RU_DRENAJE:
+        margen = next((m.valor for m in v.paso.sustitucion
+                       if m.simbolo == SIMBOLO_MARGEN_DREN), None)
+        if margen is None or margen >= MARGEN_DE_PERMEABILIDAD:
+            return None
+        return (f"flotacion con el suelo lateral licuado (V7-L): cumple con "
+                f"el manto drenante declarado ({suelo_lateral['documento']}), "
+                f"pero con solo {margen:.1f} veces de margen en las "
+                "permeabilidades, que no tienen ensayo",
+                "los ensayos de permeabilidad del suelo natural y del manto, "
+                f"en '{CLAVE_SUELO_LATERAL}.{CAMPO_DRENAJE}'")
+    if suelo_lateral[CAMPO_ORIGEN_RU] != ORIGEN_RU_ADOPTADO:
         return None
     limite = next((m.valor for m in v.paso.sustitucion
                    if m.simbolo == SIMBOLO_RU_LIMITE), None)

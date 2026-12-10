@@ -171,7 +171,8 @@ FLOTACION_LICUADA = _fundamento(
         "al mismo equilibrio de factores de V7 se le suma Ud = ru*sigma'_v0*Bc "
         "con el freatico medido, donde ru es la razon de sobrepresion del "
         "suelo lateral (1 si es el natural que licua, o la que el estudio "
-        "asigna al relleno que lo reemplaza). Se imprime tambien el ru con el "
+        "asigna al relleno que lo reemplaza; con un manto drenante bajo el "
+        "conducto se calcula, con el natural licuado entero). Se imprime tambien el ru con el "
         "que dejaria de cumplir, para que se vea cuanto margen deja la medida "
         "del proyecto. No se combina con la crecida de V7: el sismo y la "
         "crecida son dos acciones extremas que no se aplican a la vez, y el "
@@ -185,7 +186,9 @@ FLOTACION_LICUADA = _fundamento(
            "AASHTO_LRFD_9.12.6.1#GAMMA_EV_MAX",       # la que apunta al reves
            # --- auditoria Fable 09/12 (B-1, Codex 2) --- sin la crecida
            "AASHTO_LRFD_9.C3.4.1#EVENTOS_SEPARADOS",  # RECOMENDACION
-           "AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO"),  # RECOMENDACION
+           "AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO",  # RECOMENDACION
+           # --- cierre de E4/E5 (D1) --- con un manto drenante
+           "AASHTO_LRFD_9.C11.8.8#DRENAJE"),          # RECOMENDACION
     que_pasa_si_no_se_hace=(
         "El conducto que cruza bajo el freatico en suelo licuable se daria "
         "por estable con la flotacion hidrostatica, que es la de un suelo que "

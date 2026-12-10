@@ -2541,7 +2541,7 @@ def datos_del_cabezal_del_punto(*, punto, cabezal: CabezalDelPunto,
         origen_nf = (f"cota_terreno - NF_profundidad_m = "
                      f"{punto.cota_terreno:.3f} - {nf:.3f}: el freatico se "
                      "mide bajo el terreno natural del cruce (columna del "
-                     "CSV, del EMS), la misma cota para los dos cabezales")
+                     "CSV), la misma cota para los dos cabezales")
     agua_de = {}
     if resultado is not None:
         for x in extremos_del_conducto(punto=punto, resultado=resultado,

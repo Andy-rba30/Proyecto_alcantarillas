@@ -11248,6 +11248,9 @@ sigue diferida.
   `AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO` por analogía). Con la base sobre el freático
   medido la fila sale «no aplica» (m-6); con un `ru` adoptado sin ensayo, imprime el `ru`
   con que dejaría de cumplir y es condición del cierre (m-5).
+- **Con un manto drenante** (`suelo_lateral_bajo_nf.drenaje`): el ru se calcula con el
+  natural licuado entero (`ML.carga_en_el_dren_m`; `AASHTO_LRFD_9.C11.8.8#DRENAJE` por
+  analogía). No mira el empuje del suelo licuado que fluye bajo el conducto: es del estudio.
 - **Qué haría falta:** para calcular la configuración licuada en el programa, la
   resistencia residual del suelo por obra (SPT o CPT), el análisis de flujo y de
   desplazamiento de los extremos y un criterio [A] del desplazamiento tolerable.
