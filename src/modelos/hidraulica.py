@@ -1126,11 +1126,13 @@ ALCANCE_DECLARADO: Tuple[AlcanceDeclarado, ...] = (
 LIMITES_DECLARADOS: Tuple[AlcanceDeclarado, ...] = (
     AlcanceDeclarado(                                                # m-01
         clave="nivel_de_salida",
-        texto=("La velocidad de salida y la proteccion se calculan con el "
-               "nivel del receptor (TW) del punto, que es el de su crecida. "
-               "Si la obra puede descargar antes de que el receptor suba, "
-               "la velocidad es mayor: hay que correr el punto tambien con "
-               "el nivel bajo"),
+        texto=("La velocidad de salida se calcula con el nivel del receptor "
+               "(TW) del punto, que es el de su crecida. Si la obra puede "
+               "descargar antes de que el receptor suba, la poza de enrocado "
+               "se dimensiona con el tirante minimo que el punto declare "
+               "(`TW_minimo_m`); la velocidad con ese nivel, que bajo "
+               "control de salida es mayor, pide correr el punto tambien con "
+               "el"),
         ficha="AUD3-02", simbolo="M4_control.resolver_control"),
     AlcanceDeclarado(                                                # m-02
         clave="envolvente_de_salida_bajo_075D",
@@ -1144,8 +1146,8 @@ LIMITES_DECLARADOS: Tuple[AlcanceDeclarado, ...] = (
         texto=("Con la misma clase de piedra el enrocado de salida sale mas "
                "grueso en un tubo que en un marco: el apron de HEC-14, que "
                "multiplica el D50 de la clase, es de salidas circulares; en "
-               "el marco rige el multiplo del proyecto con el minimo "
-               "practico de HEC-11"),
+               "el marco rigen los 2 D50 de su poza o, sin poza, el multiplo "
+               "del proyecto, con el minimo practico de HEC-11"),
         ficha="AUD3-02", simbolo="M6_proteccion.proteccion_salida"),
     AlcanceDeclarado(                                                # m-08
         clave="reduccion_del_empuje_3_11_7",
@@ -1194,12 +1196,6 @@ LIMITES_DECLARADOS: Tuple[AlcanceDeclarado, ...] = (
                "entrada y de salida del CSV, y quien las declara responde "
                "por el"),
         ficha="AUD3-02", simbolo="M7_geometria.cota_salida"),
-    AlcanceDeclarado(                                                # H-11
-        clave="espesor_adoptado_del_json",
-        texto=("En informe.json, `espesor_adoptado_m` de la proteccion es el "
-               "multiplo de la piedra de Laushey y no el que se construye, "
-               "que es `espesor_m`"),
-        ficha="AUD3-02", simbolo="M6_proteccion.proteccion_salida"),
     AlcanceDeclarado(                                                # EG-09
         clave="validacion_externa_del_portico",
         texto=("La validacion del portico contra SAP2000 (2D y 3D) se hizo "
@@ -1733,6 +1729,10 @@ class ProteccionSalida:
     # que el receptor alto pide: no es un aviso, detiene la etapa
     # (`M6.exigir_proteccion_dentro_de_la_tabla`).
     extension_no_evaluable: Optional[str] = None
+    # --- aud3 M-8.5 --- El motivo por el que la poza de un marco (o de un
+    # conducto de mas de 60 in) queda fuera de metodo por su Froude: detiene
+    # la etapa por la misma puerta.
+    poza_fuera_de_metodo: Optional[str] = None
 
     @property
     def sin_pieza_de_hec14(self) -> bool:

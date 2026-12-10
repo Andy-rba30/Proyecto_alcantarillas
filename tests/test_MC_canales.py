@@ -23,10 +23,12 @@ from src.constantes_fisicas import G
 from src.constantes_normativas import (CUNETA_STRICKLER_T32,
                                        ESPESOR_REVESTIMIENTO_CUNETA_M,
                                        V_MAX_NO_REVESTIDOS)
-from src.modelos import (DatoInvalidoError, MetodoNoEvaluableError,
+from src.modelos import (DatoFaltanteError, DatoInvalidoError,
+                         MetodoNoEvaluableError,
                          TipoDeVeredicto)
 from src.modulos import MC_canales as MC
 from src.modulos import M12_metrados as M12
+from src.modulos.M9_cabezal.armado import armado_minimo_de_losa
 from tests.apoyo.aproximacion import REL_TRANSPORTE
 from tests.fixtures.casos_patron import CP_MC_CANAL
 from tests.test_ve4g_hec14_limites import ABS_DOS_DECIMALES
@@ -543,7 +545,11 @@ def test_el_metrado_de_la_rapida():
     for clave, valor in criterios.items():
         ca.establecer_valor_dinamico(clave, valor)
     try:
-        renglones = M12.renglones_rapida(d)
+        renglones = M12.renglones_rapida(d, armado_minimo_de_losa(
+            elemento="rapida", posicion="losa", espesor=0.20, ancho=1.40))
+        with pytest.raises(DatoFaltanteError, match="armado minimo"):
+            M12.renglones_rapida(d, None)
+        losa = M12.concreto_de_la_losa()[0]
     finally:
         for clave in criterios:
             ca.quitar_valor_dinamico(clave)
@@ -558,6 +564,8 @@ def test_el_metrado_de_la_rapida():
     assert concreto.cantidad == pytest.approx(sum(partes.values()),
                                               rel=TOL_REL)
     assert concreto.partida.startswith("503")
+    # El concreto es el de la losa de entrega, con su contraste.
+    assert concreto.descripcion == losa.descripcion
     por = {x.partida: x for x in renglones}
     assert set(por) >= {"504.A", "511.A", ""}
     assert por["511.A"].cantidad == pytest.approx(
@@ -567,7 +575,7 @@ def test_el_metrado_de_la_rapida():
         13.80 - r.cota_cresta_msnm + 0.20 * math.sqrt(5) / 2)
     valores = {m.simbolo: m.valor for x in renglones if x.partida in
                ("501.C", "501.D") for m in x.paso.sustitucion}
-    assert valores["corte"] == pytest.approx(corte, rel=1e-3)
+    assert valores["corte"] == pytest.approx(corte, rel=TOL_REL)
 
 
 @pytest.mark.parametrize("extremo, rapida", [
@@ -597,7 +605,8 @@ def test_el_enrase_se_valida_en_la_puerta():
     bueno = {"cota_fin_msnm": 10.2, "fuente": "topografia",
              "perfil_terreno": [[0.0, 10.5], [6.0, 10.2]]}
     e = MC.validar_enrase(bueno, clave="enrase_enrocado_salida")
-    assert e.perfil_terreno == ((0.0, 10.5), (6.0, 10.2))
+    assert e.perfil_terreno == pytest.approx(
+        [(0.0, 10.5), (6.0, 10.2)], rel=REL_TRANSPORTE)
     for malo in ({**bueno, "fuente": " "}, {**bueno, "cota_fin_msnm": None},
                  {**bueno, "perfil_terreno": [[1.0, 10.5], [6.0, 10.2]]},
                  {**bueno, "otra": 1}, 10.2):

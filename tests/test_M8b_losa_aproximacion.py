@@ -577,9 +577,10 @@ def test_la_lectura_del_cortante_y_los_efectos_de_la_carga_viva():
 
 def test_los_espesores_no_pasan_el_relleno():
     assert M8b.espesores_a_probar(0.26) == pytest.approx(
-        (0.2, 0.225, 0.25), rel=REL_CERRADA)
-    assert M8b.espesores_a_probar()[-1] == pytest.approx(0.40,
-                                                         rel=REL_CERRADA)
+        (0.2, 0.25), rel=REL_CERRADA)
+    # El modulo constructivo de 0.05 m (EG-2013 503.11 g): 0.325 no se prueba.
+    assert M8b.espesores_a_probar() == pytest.approx(
+        (0.20, 0.25, 0.30, 0.35, 0.40), rel=REL_CERRADA)
 
 
 # ===========================================================================

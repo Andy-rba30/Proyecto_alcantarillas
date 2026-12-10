@@ -970,7 +970,9 @@ def _proteccion_json(p: ProteccionSalida) -> Dict[str, Any]:
         "D50_clase_m": _num(c.D50_clase), "longitud_m": _num(c.longitud),
         "espesor_m": _num(c.espesor), "ancho_final_m": _num(c.ancho_final)}
     salida["regla_espesor_longitud"] = p.regla_espesor_longitud
-    salida["espesor_adoptado_m"] = _num(p.espesor_adoptado)
+    # --- aud3 H-11 --- con su nombre: el multiplo de la piedra de Laushey,
+    # no el espesor que se construye (`espesor_m`).
+    salida["espesor_laushey_m"] = _num(p.espesor_adoptado)
     salida["longitud_adoptada_m"] = _num(p.longitud_adoptada)
     f = p.filtro
     salida["filtro"] = None if f is None else {

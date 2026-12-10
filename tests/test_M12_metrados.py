@@ -26,6 +26,7 @@ from types import SimpleNamespace
 import pytest
 
 from src import criterios_adoptados as ca
+from src.constantes_fisicas import G
 from src.constantes_normativas import PESO_BARRA_KG_M_EG2013
 from src.modelos import (CriterioPendienteError, DatoFaltanteError,
                          DatoInvalidoError,
@@ -690,7 +691,7 @@ def test_el_enrase_del_enrocado_corta_hasta_el_terreno():
         126.5 / 22 * (11 * (1.00 + 0.11) / 2 + 11 * 0.11 / 2), abs=TOL)
     borde = {m.simbolo: m.valor for m in r.paso.sustitucion}["y_borde"]
     assert borde == pytest.approx(
-        0.22 + (0.20 ** 2 / 9.81) ** (1 / 3), abs=1e-3)
+        0.22 + (0.20 ** 2 / G) ** (1 / 3), abs=TOL)
     prot.enrase.perfil_terreno = ((0.0, 11.00), (11.0, 10.22))
     from src.modelos import DatoInvalidoError
     with pytest.raises(DatoInvalidoError, match="enrocado mide"):

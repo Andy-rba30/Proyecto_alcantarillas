@@ -1176,6 +1176,8 @@ CENSO_DE_MARCAS = {
     # +2 canales excavados: los pesos 4 y 6 de la regla de Simpson
     # (`_simpson`, integral exacta del corte por tramos).
     "src/modulos/M12_metrados.py": 5,   # +1 arreglos de fallas (cartelas)
+    # aud3 (cierre): el centimetro a que se redondea el bloque de la rapida.
+    "src/modulos/MC_canales.py": 1,
     "src/normativa/extraccion/__main__.py": 5,
     "src/normativa/extraccion/pdf.py": 6,
     "src/normativa/manifiesto.py": 3,

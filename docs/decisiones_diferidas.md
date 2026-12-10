@@ -11332,7 +11332,8 @@ sigue diferida.
 
 - **Qué se difirió:** los menores que la auditoría del 07/12/2026 dejó para después de la
   corrida definitiva (m-01, m-02, m-07, m-08, m-10, m-12, m-13, H-09, H-10, H-11, EG-09,
-  EG-10 y EG-11), más el apoyo de la losa de aproximación. Ninguno deja una verificación sin
+  EG-10 y EG-11), más el apoyo de la losa de aproximación. H-11 ya no está: el JSON dice
+  `espesor_laushey_m`. Ninguno deja una verificación sin
   hacer: son simplificaciones o lecturas de lo que sí se calcula.
 - **Por qué:** estaban escritos solo en una nota del proyecto; quien lee la memoria no los
   veía (auditoría del 09/12/2026, m-14). Desde entonces la memoria los imprime en «Límites
@@ -11342,6 +11343,7 @@ sigue diferida.
 - **Qué haría falta:** cada texto dice la salida que tiene, si la tiene.
 - **Dónde vive:** `src/modelos/hidraulica.py::LIMITES_DECLARADOS` y
   `src/modulos/M11_reporte/memoria.py::bloque_limites`; lo mide `tests/test_t10_memoria.py`.
+
 # Parte LXIX — Lo que la auditoría 3 (09/12) dejó escrito
 
 ## AUD3-03 · Hasta dónde llega el enrocado de salida: la Figura 10.3 también sin poza, la poza ajustada al canal y el TW mínimo

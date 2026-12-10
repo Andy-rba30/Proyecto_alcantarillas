@@ -189,6 +189,34 @@ def test_la_poza_con_la_figura_no_evaluable_no_remite_al_paso_que_no_emite():
     assert not any("6.6q" in t for t in textos)
 
 
+# --- M-8.5 ----------------------------------------------------------------
+
+@pytest.mark.parametrize("cambios, motivo", [
+    # A = 0.5/3.5 = 0.143 m2, ye = A/B = 0.071 m: Fr = 3.5/(g·ye)^0.5 = 4.2
+    (dict(Q=0.5, Q_celda_m3s=0.5, TW_m=0.05, y_salida_m=0.071,
+          y_critico=0.185, V_salida=_V(3.5)), "Froude"),
+    # Laushey con 4.5 m/s: d50 = V²/(3.1·g) = 0.67 m; ye = 0.89, Fr = 1.5
+    (dict(Q=8.0, Q_celda_m3s=8.0, TW_m=0.30, y_salida_m=0.85,
+          y_critico=0.90, V_salida=_V(4.5)), "piedra que rige"),
+])
+def test_el_marco_fuera_de_metodo_detiene_la_etapa(corrida_base, cambios,
+                                                   motivo):
+    """Hasta el 09/12 salian como aviso y el expediente cerraba igual."""
+    p = _salida(_resultado(corrida_base, **cambios), MARCO, **ARENA)
+    with pytest.raises(MetodoNoEvaluableError, match=motivo):
+        M6.exigir_proteccion_dentro_de_la_tabla(p, "X")
+
+
+def test_la_poza_limitada_que_no_baja_a_la_admisible_detiene_la_etapa():
+    """
+    E-10 con el receptor bajo y su canal de 6 m: la poza no puede abrirse
+    mas y la Figura 10.3 no llega a 0.05 m/s. La Fase 6 se detiene con
+    `extension_no_evaluable`.
+    """
+    p = _e10(V_admisible=0.05, ancho_canal_salida=6.0, TW_min=0.05)
+    assert p.limitada_por_el_canal and p.extension_no_evaluable
+
+
 # --- M-3 ------------------------------------------------------------------
 
 def test_la_poza_con_el_receptor_alto_se_ajusta_al_canal():

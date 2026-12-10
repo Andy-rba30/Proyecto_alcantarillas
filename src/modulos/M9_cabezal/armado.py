@@ -432,6 +432,21 @@ def _fila_de_reparto(*, elemento: str, posicion: str, es_zapata: bool,
                              desde=catalogo["reparto"]))
 
 
+def armado_minimo_de_losa(*, elemento: str, posicion: str, espesor: float,
+                          ancho: float) -> FilaDeArmado:
+    """
+    --- aud3 (cierre) --- El acero MINIMO, por cara, de una losa o un muro
+    bajo que no es del cabezal (la rapida de un canal): el de retraccion y
+    temperatura, con el acero, el catalogo de barras y la regla de minimos
+    con que se arma el cabezal.
+    """
+    return _fila_de_reparto(
+        elemento=elemento, posicion=posicion, es_zapata=True,
+        direccion="reparto", espesor=espesor, ancho=ancho,
+        fy=materiales_del_armado()["fy"], regla=_regla_de_minimos(),
+        catalogo=catalogo_de_barras(), hm=None, lm=None)
+
+
 def _fila_de_peralte_de_zapata(entorno: EntornoDelCabezal,
                                piezas: Sequence[ArmadoDeSeccion], *,
                                catalogo: dict, regla: str) -> Verificacion:

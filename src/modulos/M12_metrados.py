@@ -3182,7 +3182,8 @@ def integral_por_tramos(perfil: Sequence[Tuple[float, float]], f,
     return total
 
 
-def renglones_canal(resultado) -> Tuple[RenglonDeMetrado, ...]:
+def renglones_canal(resultado, armado_rapida=None
+                    ) -> Tuple[RenglonDeMetrado, ...]:
     """
     El metrado de un canal excavado (`ResultadoCanal`), por la integral
     exacta de su seccion a lo largo del perfil declarado:
@@ -3370,11 +3371,11 @@ def renglones_canal(resultado) -> Tuple[RenglonDeMetrado, ...]:
             desglose=(("area revestida (m2)", A_rev),
                       ("concreto del revestimiento (m3)", V_rev))))
     if resultado.rapida is not None:
-        renglones.extend(renglones_rapida(resultado))
+        renglones.extend(renglones_rapida(resultado, armado_rapida))
     return tuple(renglones)
 
 
-def renglones_rapida(resultado) -> Tuple[RenglonDeMetrado, ...]:
+def renglones_rapida(resultado, armado) -> Tuple[RenglonDeMetrado, ...]:
     """
     --- aud3 (cierre) --- El metrado de la rapida con bloques en que termina
     el canal de salida (`ResultadoCanal.rapida`), con W = B + 2·e:
@@ -3387,8 +3388,8 @@ def renglones_rapida(resultado) -> Tuple[RenglonDeMetrado, ...]:
 
     La pantalla cierra el canal trapecial a los dos lados de la embocadura,
     con su dentellon; el dentellon del pie sigue bajo las dos franjas de
-    enrocado. El acero es el minimo de retraccion y temperatura (5.10.6) en
-    las dos caras y las dos direcciones. La excavacion va de la cara inferior
+    enrocado. El acero, `armado`, es el minimo de retraccion y temperatura
+    (`M9.armado_minimo_de_losa`) en las dos caras y las dos direcciones. La excavacion va de la cara inferior
     de la losa al terreno declarado, con caras verticales (501.04), mas los
     dentellones, la losa de la embocadura y la caja del enrocado.
     """
@@ -3410,8 +3411,7 @@ def renglones_rapida(resultado) -> Tuple[RenglonDeMetrado, ...]:
     V_bloques = (rr.n_filas * B / 2 * H
                  * (rr.tope_bloque_m + HEC14_RAPIDA_BLOQUE_TALUD_EN_H * H / 2))
     V_c = V_losa + V_muros + V_pantalla + V_pie + V_bloques
-    clase = ca.valor(CRITERIO_CLASE_LOSA)
-    codigo, plantilla = PARTIDA_CONCRETO_EG2013
+    pc, fc, sin_contraste = concreto_de_la_losa()
     sust = (
         _m("B / W", f"{B:.3f} / {W:.3f}", "m", "ancho libre y con los muros"),
         _m("e / c", f"{e:.3f} / {c:.3f}", "m", "espesor y dentellones, "
@@ -3430,31 +3430,31 @@ def renglones_rapida(resultado) -> Tuple[RenglonDeMetrado, ...]:
             _m("filas", rr.n_filas, "", f"de bloques de {H:.2f} m de alto y "
                f"{rr.tope_bloque_m:.3f} m de tope (Figura 7.9 de HEC-14): la "
                "mitad del ancho de cada fila"),
-            _m("clase", clase, "", f"'{CRITERIO_CLASE_LOSA}' [A]")),
-        resultado=_m("V", V_c, "m3", f"Clase {clase}"),
+            _m("f'c", fc, "MPa", f"'{CRITERIO_CLASE_LOSA}' [A], el de la "
+               f"losa de entrega: {pc.rotulo}")),
+        resultado=_m("V", V_c, "m3", pc.rotulo),
         veredicto=_sin_veredicto("metrado: no se contrasta"),
-        citas_textuales=("EG2013.503.12", "EG2013.503.04#T503_07"),
+        citas_textuales=("EG2013.503.12", "EG2013.503.04#T503_07",
+                         "E060.T4.4", "E060.T4.2"),
         nota_del_proyecto=NOTA_SIN_DESPERDICIO)
     renglones = [RenglonDeMetrado(
         rubro=RUBRO_CANAL, elemento="rapida con bloques del canal de salida",
-        partida=codigo, descripcion=plantilla.format(clase=clase),
-        unidad=UNIDAD_M3, cantidad=V_c, paso=p_c,
+        partida=pc.partida, descripcion=pc.descripcion,
+        etiqueta_partida=pc.etiqueta, unidad=UNIDAD_M3, cantidad=V_c,
+        paso=p_c, avisos=tuple(f"rapida con bloques: {a}"
+                               for a in (sin_contraste,) if a),
         desglose=(("losa", V_losa), ("muros", V_muros),
                   ("pantalla y dentellon de la embocadura", V_pantalla),
                   ("dentellon del pie", V_pie), ("bloques", V_bloques)))]
 
-    # El acero: el minimo de 5.10.6, la misma fila de reparto del cabezal.
-    from src.modulos import M9_cabezal as M9
-    fila = M9._fila_de_reparto(
-        elemento="rapida con bloques",
-        posicion="rapida: losa y muros (5.10.6)",
-        es_zapata=True, direccion="reparto", espesor=e, ancho=W,
-        fy=M9.materiales_del_armado()["fy"], regla=M9._regla_de_minimos(),
-        catalogo=M9.catalogo_de_barras(), hm=None, lm=None)
-    w = _exigir_barra(fila.barra, "rapida con bloques", "")
+    if armado is None:
+        raise DatoFaltanteError(
+            "acero de la rapida con bloques", detalle="falta el armado "
+            "minimo de su losa (`M9.armado_minimo_de_losa`)")
+    w = _exigir_barra(armado.barra, "rapida con bloques", "")
     A_caras = 2 * (V_c - V_bloques) / e
     i = ca.valor(CRITERIO_INCREMENTO_ACERO)
-    P = (1 + i) * A_caras * 2 / fila.barra.espaciamiento * w
+    P = (1 + i) * A_caras * 2 / armado.barra.espaciamiento * w
     codigo, texto = PARTIDA_ACERO_EG2013
     p_a = paso(
         "F11.ACERO", codigo=CODIGO_RAPIDA_ACERO,
@@ -3464,7 +3464,7 @@ def renglones_rapida(resultado) -> Tuple[RenglonDeMetrado, ...]:
         sustitucion=(
             _m("A_caras", A_caras, "m2", "las dos caras de losa, muros, "
                "pantalla y dentellones: 2·V/e"),
-            _m("barra", fila.barra.texto, "", f"{fila.gobierna}; dos "
+            _m("barra", armado.barra.texto, "", f"{armado.gobierna}; dos "
                "direcciones"),
             _m("w", w, "kg/m", "peso de la barra"),
             _m("i", i, "", f"'{CRITERIO_INCREMENTO_ACERO}' [A]: anclajes, "
