@@ -301,6 +301,10 @@ def test_las_ocho_claves_del_json_tienen_ficha_y_sale_del_censo():
                     # --- T-7b --- las tres de V5 y V8 (PUNTO 0): veinte.
                     "ancho_derecho_via_m", "Q_evento_extremo_m3s",
                     "TW_evento_extremo_m",
+                    # --- aud3 M-9 --- el tirante minimo del receptor.
+                    "TW_minimo_m",
+                    # --- aud3 (cierre) --- el enrase del enrocado.
+                    "enrase_enrocado_salida",
                     # --- cierre de T-7b (H2) --- la cota de afectacion del
                     # metodo de cota de V5: veintiuna.
                     "cota_afectacion_aguas_arriba_msnm",
@@ -332,9 +336,21 @@ def test_las_ocho_claves_del_json_tienen_ficha_y_sale_del_censo():
                     "perfil_via_sobre_conducto", "losa_portante_del_punto",
                     # --- paso 4 --- la caja de entrada: treinta y seis.
                     "caja_entrada_del_punto",
+                    # --- cierre de E4/E5 --- la losa que arriostra los
+                    # aleros.
+                    "losa_arriostrante_del_punto",
                     # --- arreglos de fallas, punto 1 --- la calzada que
                     # confina el embalse: treinta y siete.
-                    "via_de_entrada_confina_embalse_del_punto"}
+                    "via_de_entrada_confina_embalse_del_punto",
+                    # --- cierre C1 --- la serie de marcos de la obra:
+                    # treinta y ocho.
+                    "secciones_cajon_del_punto",
+                    # --- canales excavados --- el canal de entrada y el de
+                    # salida: cuarenta.
+                    "canal_entrada_del_punto", "canal_salida_del_punto",
+                    # --- aud2 (pre-vuelo de iter17) --- el origen de la
+                    # cota de fondo de entrada del CSV: cuarenta y uno.
+                    "origen_cota_fondo_entrada_del_punto"}
     for clave in seis:
         assert ve.variable(clave).poblacion is Poblacion.DATO_EXTERNO
 

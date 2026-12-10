@@ -2255,6 +2255,16 @@ ESPESOR_MIN_CAMA_EG2013_M = {
 # dimensiones de la estructura» (EG2013.501.04#CARAS): cero.
 SOBREANCHO_MAX_ENCOFRADO_EG2013_M = 0.45
 
+# --- relleno con la geometria real --- La separacion de las secciones
+# transversales del terreno a lo largo del eje (102.03 d., pag. impresa 103;
+# cita EG2013.102.03d#SECCIONES): no mayor de 20 m en tangente y de 10 m en
+# curva, y «en caso de quiebres en la topografía», secciones adicionales «por
+# lo menos cada 5 m». El metrado del relleno aplica la de los quiebres por
+# analogia ('separacion_secciones_relleno_m' [N→]).
+SEPARACION_SECCIONES_TANGENTE_EG2013_M = 20.0
+SEPARACION_SECCIONES_QUIEBRES_EG2013_M = 5.0
+CITA_SEPARACION_SECCIONES_EG2013 = "EG2013.102.03d#SECCIONES"
+
 # Las partidas de pago, con su texto literal (501.10, 503.13, 504.11, 506.15,
 # 507.13, 508.12, 511.14) y la unidad de su medicion.
 UNIDAD_M = "m"
@@ -2271,7 +2281,16 @@ PARTIDA_EXCAVACION_EG2013 = {
                              "común bajo agua"),
 }
 PARTIDA_CONCRETO_EG2013 = ("503.A", "Concreto Estructural (Clase {clase})")
+# --- segunda auditoria Fable (M-08) --- El concreto REFORZADO de la Tabla
+# 503-07 llega a la Clase C (28 MPa); las A y B son de concreto pre y
+# postensado. Un armado con f'c mayor no tiene clase de concreto reforzado
+# en la tabla y se entrega como partida especial con su f'c.
+PARTIDA_CONCRETO_ESPECIAL_FC = ("Concreto estructural de f'c = {fc:g} MPa "
+                                "(partida especial)")
 PARTIDA_ACERO_EG2013 = ("504.A", "Acero de Refuerzo")
+# --- cierre C2 --- 502.11 (pag. impresa 902): «502.A Rellenos para
+# estructuras», metro cubico (cita EG2013.502.10).
+PARTIDA_RELLENO_EG2013 = ("502.A", "Rellenos para estructuras")
 PARTIDA_GEOTEXTIL_EG2013 = ("511.A", "Geotextiles")
 PARTIDA_TUBERIA_EG2013 = {
     "concreto_reforzado": ("506.A", "Tubería de concreto reforzado de "
@@ -2596,6 +2615,13 @@ REDUCCION_KH_TEXTO = ("Donde el muro es capaz de desplazamientos de 1.0 a "
 # escrito y si califica segun el Manual (NOR-PUE-07).
 DESPLAZAMIENTO_HABILITA_REDUCCION_M = 0.0254     # 1.0 in exacta
 DESPLAZAMIENTO_REFERENCIA_SUPERIOR_M = 0.0508    # 2.0 in exacta; no es tope
+# --- E4/E5 por desempeño (2026-12-09) --- AASHTO LRFD 9.a ed., ec. A11.5.2-3,
+# pag. impresa 11-157 (PDF 1626): el desplazamiento permanente MEDIO de un
+# bloque deslizante, en pulgadas, para todos los sitios menos la roca del
+# centro y este de EE. UU.: log d = c0 + c1·log(k_y/k_h0) + c2·log(1 -
+# k_y/k_h0) + c3·log(k_h0) + c4·log(PGV), con PGV en pulg/s. En el PDF la
+# fraccion del segundo logaritmo va partida en dos renglones.
+COEFICIENTES_NEWMARK_A11_5_2_3 = (-1.51, -0.74, 3.27, -0.80, 1.59)
 # La reduccion no depende solo de la geometria. AASHTO, del que el numeral es
 # traduccion, acumula TRES condiciones y una de ellas no es tecnica.
 REDUCCION_KH_CONDICIONES = (
@@ -4809,6 +4835,8 @@ NUMERAL_NIVELES_DE_ABRASION = ("WSDOT Hydraulics Manual M 23-03.12 (abril "
 # ensayos lo escriben de las dos formas.
 SIMBOLOS_SUCS = tuple(fila.valores["simbolo"].upper()
                       for fila in _reg.tabla("E050.FIG3").filas)
+# --- aud3 B-2 --- los de suelo fino: limos, arcillas y organicos.
+SIMBOLOS_SUCS_FINOS = tuple(s for s in SIMBOLOS_SUCS if s[0] in "MCO")
 NUMERAL_SIMBOLOS_SUCS = ("NTE E.050, Figura 3 'Simbologia de Suelos "
                          "(Referencial)', pag. impresa 31")
 
@@ -4903,6 +4931,9 @@ V_MAX_NO_REVESTIDOS = {
     _T11.clave_corta(_f): {_r: _f.valores[_r] for _r in REGIMENES_DE_FLUJO_T11}
     for _f in _T11.filas}                                   # m/s
 TERRENO_T11_ROTULO = {_T11.clave_corta(_f): _f.legible() for _f in _T11.filas}
+# --- HEC-14 num. 1.1, paso 2 (pag. impresa 1-4): la velocidad de salida que se
+# aproxima a la del cauce («ranges of less than 10 percent»), como relacion.
+HEC14_VELOCIDAD_APROXIMADA_MAX = 1.10
 
 # --- HEC-14 Sec. 10.2, apron de enrocado (pags. impresas 10-17 a 10-19) -----
 # Ec. (10.4):  D50 = 0.2·D·[Q/(g^0.5·D^2.5)]^(4/3)·(D/TW)   (Fletcher y Grace)
@@ -5103,7 +5134,20 @@ HEC14_POZA_TALUD_LATERAL_Z = 2.0
 # (`HEC14_ESPESOR_MIN_EN_D50`).
 HEC14_POZA_ESPESOR_TALUD_EN_D50 = 3.0
 # Paso 5 (pag. 10-5): «If TW/yo ≤ 0.75, no additional riprap is needed».
+# --- enrocado-hec14 (2026-12-08) --- Es tambien el borde del alargamiento
+# por velocidad del paso 4: «For high tailwater (TW/yo > 0.75), the high
+# velocity core of water passes through the basin» (num. 10.1.1, pag. 10-2),
+# y el ejemplo de la fuente alarga la poza solo con TW/yo = 0.70 (pag. 10-8).
 HEC14_POZA_TW_SOBRE_YO_SIN_PROTECCION_ADICIONAL = 0.75
+# --- enrocado-hec14 (2026-12-08) --- num. 10.1.1 (pag. impresa 10-2, PDF
+# 203): «152 mm (6 in) high model box culverts from 305 mm (12 in) to 610 mm
+# (24 in) in width». La relacion ancho/alto de los marcos ensayados va de
+# 12/6 = 2 a 24/6 = 4 en las unidades del ensayo (305/152 y 610/152 dan
+# 2.007 y 4.013 solo por el redondeo de la conversion a mm). Fuera de ese
+# rango la poza se aplica a una forma que los ensayos no cubren: se declara
+# en el alcance, no se bloquea.
+HEC14_POZA_ENSAYO_MARCO_B_SOBRE_H_MIN = 2.0
+HEC14_POZA_ENSAYO_MARCO_B_SOBRE_H_MAX = 4.0
 # Figura 10.3 «Distribution of Centerline Velocity for Flow from Submerged
 # Outlets» (num. 10.1.3, pag. impresa 10-4, PDF 205), la CURVA DE DISEÑO:
 # (L/De, VL/Vo) en escala log-log. LEIDA POR IMAGEN (render a 4x, trazado de
@@ -5171,6 +5215,48 @@ HEC14_CAIDA_HO_MAX_M = 4.572
 HEC14_CAIDA_HO_SOBRE_YC_MIN = 1.0
 HEC14_CAIDA_HO_SOBRE_YC_MAX = 15.0
 HEC14_CAIDA_WO_MIN_EN_YC = 1.5
+
+# --- HEC-14 num. 7.3, la RAPIDA CON BLOQUES (USBR Tipo IX), para el canal que
+# entrega a un receptor mas bajo (pags. impresas 7-32 a 7-35, PDF 109 a 112).
+# Limites (cita HEC14.7.3#LIMITES): «slopes of no greater than 50 percent (1:2)
+# and no less than 25 percent (1:4)»; «Unit discharge less than or equal to
+# 5.6 m3/s/m»; «Froude number prior to drop less than 1».
+HEC14_RAPIDA_PENDIENTE_MIN = 0.25
+HEC14_RAPIDA_PENDIENTE_MAX = 0.50
+HEC14_RAPIDA_Q_UNITARIO_MAX = 5.6      # m2/s
+# Bloques (cita HEC14.7.3#BLOQUES): H de 0.8 a 0.9 yc; ancho y separacion
+# «equal to 1.5H, but not less than H».
+HEC14_RAPIDA_BLOQUE_EN_YC = (0.8, 0.9)
+HEC14_RAPIDA_BLOQUE_ANCHO_MAX_EN_H = 1.5
+# El medio bloque o hueco junto al muro no mide menos de H/3 (USBR 6-3
+# (d)(5); Figura 7.9 de HEC-14: «Partial block width 1/3 H to 2/3 H»).
+HEC14_RAPIDA_BLOQUE_PARCIAL_MIN_EN_H = 1.0 / 3.0
+# Su perfil, por la Figura 7.9 (leida por imagen): tope «0.2H, 9\" min.» y
+# base «H/2 + 0.2H», o sea el tope mas H/2.
+HEC14_RAPIDA_BLOQUE_TOPE_EN_H = 0.2
+HEC14_RAPIDA_BLOQUE_TOPE_MIN_M = 0.2286            # 9 in
+HEC14_RAPIDA_BLOQUE_TALUD_EN_H = 0.5
+# Filas (cita HEC14.7.3#FILAS): «Four rows of baffles are required»; «the
+# vertical drop between baffle rows is 0.89H»; «the lower row of baffles
+# buried». La primera, a no mas de 12 in bajo la cresta (USBR 6-3 (d)(3)).
+HEC14_RAPIDA_FILAS_MIN = 4
+HEC14_RAPIDA_DESNIVEL_ENTRE_FILAS_EN_H = 0.89
+USBR_RAPIDA_PRIMERA_FILA_MAX_M = 0.3048            # 12 in
+# «Minimum sidewall height = 3H» (pag. impresa 7-35; USBR 6-3 (d)(9): normal a
+# la losa).
+HEC14_RAPIDA_MURO_EN_H = 3.0
+# Velocidad al pie (cita HEC14.7.3#VELOCIDAD): «no more than one-third of the
+# critical velocity».
+HEC14_RAPIDA_V_PIE_EN_VC = 1.0 / 3.0
+# Piedra junto a los muros: «6 to 12-inch rock».
+HEC14_RAPIDA_PIEDRA_M = (0.1524, 0.3048)           # 6 y 12 in
+# La embocadura (USBR 6-3 (c)(1), cita USBR_DSCS.6-3c#UMBRAL): «The inlet
+# length should be at least 2d1»; perdida de entrada hi = 0.5·Δhv.
+USBR_RAPIDA_EMBOCADURA_EN_D1 = 2.0
+USBR_RAPIDA_PERDIDA_ENTRADA = 0.5
+# HEC-11 num. 4.3 (cita HEC11.4.3#BAJO_AGUA): la capa colocada bajo agua se
+# aumenta un 50 %.
+HEC11_ENROCADO_FACTOR_BAJO_AGUA = 1.5
 
 # --- HEC-14 num. 3.1.3, Figuras 3.3 y 3.4: tirante de borde (T8-08) --------
 # Las dos familias de curvas yo/D = f(TW/D, KuQ/(B·D^1.5)) (marco, pag.
@@ -6095,6 +6181,17 @@ PHI_ZAPATAS_T10_5_5_2_2_1 = {
 NUMERAL_PHI_ZAPATAS = ("AASHTO LRFD 9a ed., Tabla 10.5.5.2.2-1, pag. impresa "
                        "10-42 (PDF 1331)")
 
+# --- aud3 B-2 --- 10.6.3.1.2d y 10.6.3.1.2f, suelo de dos estratos, pags.
+# impresas 10-79 y 10-81 (PDF 1368 y 1370). Los dos coeficientes impresos: el
+# 3 de H_crit = 3·B·ln(q1/q2)/{2·(1 + B/L)} (ec. 10.6.3.1.2d-1) y el 2 del
+# exponente de q_n = q_2·exp{2·(1 + B/L)·K·tan(phi_1)·H_s2/B} (ec.
+# 10.6.3.1.2f-1 con c_1 = 0). El comentario C10.6.3.1.2f la escribe con 0.67
+# en lugar de 2·K·tan(phi_1) para phi_1 de 25 a 50 grados.
+DOS_ESTRATOS_HCRIT_COEFICIENTE = 3
+DOS_ESTRATOS_DRENADO_COEFICIENTE = 2
+NUMERAL_DOS_ESTRATOS = ("AASHTO LRFD 9a ed., 10.6.3.1.2d y 10.6.3.1.2f, "
+                        "pags. impresas 10-79 y 10-81")
+
 # Tabla 11.5.7-1 «Strength Limit State Resistance Factors for Permanent
 # Retaining Walls», pag. impresa 11-17 (PDF 1486), bloque «Mechanically
 # Stabilized Earth Walls, Gravity Walls, and Semigravity Walls»: solo las
@@ -6857,6 +6954,23 @@ VN_TOPE_SOBRE_FC_AASHTO = 0.25
 BETA_SIMPLIFICADO_AASHTO = 2.0
 PERALTE_MAX_SIMPLIFICADO_AASHTO_SI = 16.0 * _M_POR_PULG    # 16.0 in = 0.4064 m (estricto)
 ZAPATA_SIMPLIFICADO_VECES_DV = 3.0
+# --- auditoria Fable 09/12 (M-10) --- Los estribos de una viga (5.7), para
+# la viga de borde de la losa de aproximacion:
+#   5.7.2.3-1 (pag. impresa 5-61, PDF 420): hacen falta si V_u > 0.5·φ·V_c
+#   5.7.2.5-1 (5-62, PDF 421): A_v >= 0.0316·λ·√f'c·b_v·s / f_y (ksi, in); en
+#       SI, A_v/(b_v·s) >= 0.0830·√f'c/f_y (MPa): el mismo coeficiente de V_c
+#   5.7.2.6-1 y -2 (5-63, PDF 422): s <= 0.8·d_v <= 24.0 in si v_u < 0.125·f'c;
+#       si no, s <= 0.4·d_v <= 12.0 in
+#   C5.7.3.3-1 (5-67, PDF 426): V_s = A_v·f_y·d_v·cot θ / s, con θ = 45 grados
+#       en el simplificado de 5.7.3.4.1 (cot θ = 1)
+FRACCION_VC_QUE_PIDE_ESTRIBOS_AASHTO = 0.5
+AV_MINIMO_COEFICIENTE_AASHTO_SI = VC_COEFICIENTE_AASHTO_SI
+TENSION_CORTANTE_ESTRIBOS_SOBRE_FC_AASHTO = 0.125
+S_ESTRIBOS_SOBRE_DV_AASHTO = 0.8
+S_ESTRIBOS_MAX_AASHTO_M = 24.0 * _M_POR_PULG               # 24.0 in = 0.6096 m
+S_ESTRIBOS_SOBRE_DV_TENSION_ALTA_AASHTO = 0.4
+S_ESTRIBOS_MAX_TENSION_ALTA_AASHTO_M = 12.0 * _M_POR_PULG  # 12.0 in = 0.3048 m
+COT_THETA_SIMPLIFICADO_AASHTO = 1.0
 # ---- 5.7.3.4.2 «General Procedure», pags. impresas 5-70 a 5-72 (PDF 429 a
 # 431) (VE-3.14, H-2 de los ensayos del cabezal). Seccion SIN el refuerzo
 # transversal minimo de 5.7.2.5 (el cabezal no lleva estribos):
@@ -7041,3 +7155,138 @@ ZONA_SISMICA_LICUEFACCION_A_CONSIDERAR = 2
 # 50.0 ft convertidos con el factor exacto; el imperial no entra al calculo.
 PROF_NF_LICUEFACCION_PIE = 50.0
 PROF_NF_LICUEFACCION_SI = PROF_NF_LICUEFACCION_PIE * PIE_EN_METROS   # m
+
+
+# ===========================================================================
+# --- canales excavados (Fase 7-bis, MC_canales) --- los canales de entrada y
+# de salida de la obra
+# ===========================================================================
+# Lo que MC_canales lee ademas de las Tablas Nº 11, 32 y 33 (ya derivadas del
+# registro, arriba). Cada valor dice su pagina; las transcripciones literales
+# estan en `normativa/citas.py` (bloque «canales excavados»).
+
+# ---- [N] Pendiente sobre la que la zanja de coronacion se recubre -----------
+# MC-HHD, num. 4.1.2.2 «Cunetas o zanjas de coronación», pag. impresa 181 (PDF
+# 184; cita MC_HHD.4.1.2.2#RECUBRIMIENTO): «Si la pendiente es mayor que 2%,
+# es necesario que el canal tenga recubrimiento de concreto simple o
+# enrocado». El canal excavado de la obra lo toma por ANALOGIA (lo declara el
+# paso CE1/CS1).
+PENDIENTE_MAX_ZANJA_SIN_RECUBRIMIENTO = 0.02        # m/m (2 %)
+
+# ---- [N] Espesor del revestimiento de concreto de la cuneta -----------------
+# MC-HHD, num. 4.1.2.1 e), pag. impresa 180 (PDF 183; cita MC_HHD.4.1.2.1e):
+# «Se recomienda un revestimiento de concreto f´c = 175 kg/cm2 y espesor de
+# 0.075m.» El f'c no entra en ningun calculo (175 kg/cm2 = 17.2 MPa: solo se
+# imprime en el metrado); el espesor fija el sobrecorte de la excavacion y el
+# volumen de concreto del canal revestido.
+ESPESOR_REVESTIMIENTO_CUNETA_M = 0.075              # m
+
+# ---- [N] Tabla 304.10 del DG-2018: valores referenciales del talud de corte -
+# DG-2018, num. 304.10, pag. impresa 204 (PDF 205; cita DG2018.304.10#T304_10),
+# leida por texto y por imagen. (Relacion H:V); aqui como z = H/V. Por
+# material de corte, las filas por ALTURA DE CORTE: (tope de la fila en m,
+# (z del extremo empinado, z del extremo tendido)); el tope None es la ultima
+# fila (> 10 m); el intervalo None es la celda «*»: «(*) Requerimiento de
+# banquetas y/o estudio de estabilidad». Una celda de un solo valor repite el
+# valor en los dos extremos. Que extremo de un intervalo rige es el criterio
+# 'lectura_talud_referencial_corte' [A].
+ALTURAS_CORTE_T304_10_M = (5.0, 10.0)               # m: «<5 m», «5–10 m», «>10 m»
+_H5, _H10 = ALTURAS_CORTE_T304_10_M
+TALUD_CORTE_REFERENCIAL_DG2018 = {
+    "roca_fija": ((_H5, (1 / 10, 1 / 10)), (_H10, (1 / 10, 1 / 10)),
+                  (None, (1 / 8, 1 / 8))),
+    "roca_suelta": ((_H5, (1 / 6, 1 / 4)), (_H10, (1 / 4, 1 / 2)),
+                    (None, (1 / 2, 1 / 2))),
+    "grava": ((_H5, (1 / 3, 1.0)), (_H10, (1.0, 1.0)), (None, None)),
+    "limo_arcilloso_o_arcilla": ((_H5, (1.0, 1.0)), (_H10, (1.0, 1.0)),
+                                 (None, None)),
+    "arenas": ((_H5, (2.0, 2.0)), (_H10, None), (None, None)),
+}
+TALUD_CORTE_T304_10_ROTULO = {
+    "roca_fija": "Roca fija", "roca_suelta": "Roca suelta",
+    "grava": "Grava", "limo_arcilloso_o_arcilla": "Limo arcilloso o arcilla",
+    "arenas": "Arenas"}
+
+# ---- [C] Depresion usual de una entrada deprimida (HEC-14) -------------------
+# HEC-14 3a ed., num. 2.1.2 «Depressed Inlets», pag. impresa 2-1 (PDF 28; cita
+# HEC14.2.1.2#DEPRIMIDA): «Culvert invert depressions of 0.30 or 0.61 m (1 to
+# 2 ft) are usually adequate to obtain minimum cover», y antes: «the
+# depression may result in progressive degradation of the upstream channel
+# unless resistant natural materials or channel protection is provided». La
+# fuente imprime el SI; el mayor de los dos es el tope de lo «usual». Solo
+# AVISA (MC_canales): no es un limite.
+DEPRESION_ENTRADA_USUAL_HEC14_M = 0.61              # m (2 ft)
+
+# ---- [N] Partidas del EG-2013 del canal excavado ------------------------------
+# 208.11 (pag. impresa 224, PDF 232), 209.05 (pag. impresa 231, PDF 239) y
+# 510.10 (pag. impresa 1006, PDF 1014): texto literal de la partida y unidad.
+PARTIDA_ENCAUZAMIENTO_EG2013 = ("208.A", "Obras de encauzamiento de ríos y "
+                                         "quebradas")
+PARTIDA_DME_EG2013 = ("209.A", "Depósito de Materiales Excedentes (DME)")
+# --- aud3 M-2 --- 205.14 (pag. impresa 195, PDF 203): «205.A Terraplenes»,
+# metro cubico; 208.05 remite a la Seccion 205 el relleno con lo excavado.
+PARTIDA_TERRAPLEN_EG2013 = ("205.A", "Terraplenes")
+PARTIDA_CUNETA_REVESTIDA_EG2013 = ("510.A", "Cunetas revestidas en concreto")
+# ---- [C] Losas de aproximacion y vigas de borde de la losa portante (M8b) ---
+# AASHTO LRFD 9a ed. (el Manual de Puentes transcribe 4.6.2.1.4b en su
+# 2.6.4.2.1.4b; lo demas se lee de AASHTO). Las cifras en la unidad que la
+# fuente imprime, convertidas a SI una sola vez con los factores exactos.
+#
+# 3.6.1.2.4 (pag. 3-25, PDF 79; cita AASHTO_LRFD_9.3.6.1.2.4): la carga de
+# carril, 0.64 klf repartida en 10.0 ft de ancho, sin IM.
+CARGA_CARRIL_HL93_KLF = 0.64
+ANCHO_CARGA_CARRIL_PIE = 10.0
+CARGA_CARRIL_HL93_KN_M = CARGA_CARRIL_HL93_KLF * KIP_EN_KN / PIE_EN_METROS
+ANCHO_CARGA_CARRIL_M = ANCHO_CARGA_CARRIL_PIE * PIE_EN_METROS
+# Tabla 3.6.2.1-1 (pag. 3-34, PDF 88; cita AASHTO_LRFD_9.T3.6.2.1-1): «All
+# Other Components ... All Other Limit States 33%». La losa de aproximacion no
+# esta enterrada: no es el IM de 3.6.2.2.
+IM_OTROS_COMPONENTES_PCT = 33.0
+# 3.6.1.1.1 (pag. 3-22, PDF 76; cita AASHTO_LRFD_9.3.6.1.1.1#CARRILES): el
+# numero de carriles es la parte entera de w/12.0 (w en ft).
+ANCHO_CARRIL_DISENO_PIE = 12.0
+ANCHO_CARRIL_DISENO_M = ANCHO_CARRIL_DISENO_PIE * PIE_EN_METROS
+# 4.6.2.3 (pag. 4-48, PDF 299; citas AASHTO_LRFD_9.4.6.2.3#UN_CARRIL y
+# #VARIOS_CARRILES), leidas renderizadas:
+#     E = 10.0 + 5.0 √(L1 W1)              (in; L1, W1 en ft)  (4.6.2.3-1)
+#     E = 84.0 + 1.44 √(L1 W1) <= 12.0 W/N_L                    (4.6.2.3-2)
+# con L1 <= 60.0 ft, W1 <= 30.0 ft con un carril y <= 60.0 ft con varios.
+# En SI con L1 y W1 en m: √(L1 W1) en ft = √(L1 W1) en m / 0.3048, y el
+# coeficiente en in por ft se pasa a m por m multiplicando por 0.0254/0.3048.
+FRANJA_LOSA_UN_CARRIL_BASE_PULG = 10.0
+FRANJA_LOSA_UN_CARRIL_COEF_PULG_POR_PIE = 5.0
+FRANJA_LOSA_VARIOS_BASE_PULG = 84.0
+FRANJA_LOSA_VARIOS_COEF_PULG_POR_PIE = 1.44
+FRANJA_LOSA_TOPE_PULG_POR_PIE = 12.0          # 12.0 W/N_L, W en ft -> in
+FRANJA_LOSA_L1_MAX_PIE = 60.0
+FRANJA_LOSA_W1_MAX_UN_CARRIL_PIE = 30.0
+FRANJA_LOSA_W1_MAX_VARIOS_PIE = 60.0
+FRANJA_LOSA_UN_CARRIL_BASE_M = FRANJA_LOSA_UN_CARRIL_BASE_PULG * _M_POR_PULG
+FRANJA_LOSA_UN_CARRIL_COEF_SI = (FRANJA_LOSA_UN_CARRIL_COEF_PULG_POR_PIE
+                                 * _M_POR_PULG / PIE_EN_METROS)
+FRANJA_LOSA_VARIOS_BASE_M = FRANJA_LOSA_VARIOS_BASE_PULG * _M_POR_PULG
+FRANJA_LOSA_VARIOS_COEF_SI = (FRANJA_LOSA_VARIOS_COEF_PULG_POR_PIE
+                              * _M_POR_PULG / PIE_EN_METROS)
+FRANJA_LOSA_TOPE_SI = FRANJA_LOSA_TOPE_PULG_POR_PIE * _M_POR_PULG / PIE_EN_METROS
+FRANJA_LOSA_L1_MAX_M = FRANJA_LOSA_L1_MAX_PIE * PIE_EN_METROS
+FRANJA_LOSA_W1_MAX_UN_CARRIL_M = FRANJA_LOSA_W1_MAX_UN_CARRIL_PIE * PIE_EN_METROS
+FRANJA_LOSA_W1_MAX_VARIOS_M = FRANJA_LOSA_W1_MAX_VARIOS_PIE * PIE_EN_METROS
+# 4.6.2.1.4b (pag. 4-25, PDF 276; cita AASHTO_LRFD_9.4.6.2.1.4b#ANCHO): el
+# ancho de la franja del borde, la distancia del borde a la barrera + 12.0 in
+# + 1/4 de la franja, sin pasar de 1/2 de la franja ni de 72.0 in.
+FRANJA_BORDE_SUMANDO_PULG = 12.0
+FRANJA_BORDE_FRACCION_DE_LA_FRANJA = 0.25
+FRANJA_BORDE_TOPE_FRACCION_DE_LA_FRANJA = 0.50
+FRANJA_BORDE_TOPE_PULG = 72.0
+FRANJA_BORDE_SUMANDO_M = FRANJA_BORDE_SUMANDO_PULG * _M_POR_PULG
+FRANJA_BORDE_TOPE_M = FRANJA_BORDE_TOPE_PULG * _M_POR_PULG
+# C12.11.2.1 (pag. 12-68, PDF 1706; cita AASHTO_LRFD_9.C12.11.2.1#EXTREMOS):
+# vigas de borde en los extremos del barril por donde la rueda pase a menos
+# de 24.0 in del extremo; solo con menos de 2.0 ft de relleno (#SOLO_SOMERO,
+# `RELLENO_MIN_METODO_TUBO_CONCRETO_M`).
+DISTANCIA_RUEDA_AL_EXTREMO_PULG = 24.0
+DISTANCIA_RUEDA_AL_EXTREMO_M = DISTANCIA_RUEDA_AL_EXTREMO_PULG * _M_POR_PULG
+# C10.5.2.2.1 (pag. 10-30, PDF 1319; cita
+# AASHTO_LRFD_9.C10.5.2.2.1#LOSA_APROXIMACION): el quiebre angular entre el
+# tramo y la losa de aproximacion, «should be limited to 0.004 radians».
+QUIEBRE_ANGULAR_MAX_RAD = 0.004

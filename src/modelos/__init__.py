@@ -72,6 +72,8 @@ from src.modelos.base import (
     EMBOCADURA_MITERED, EMBOCADURAS_DE_OBRA,
     CajaEntrada, ALIMENTACION_TERRENO, ALIMENTACION_CANAL_REVESTIDO,
     ALIMENTACIONES_CAJA,
+    ORIGEN_COTA_MEDIDA, ORIGEN_COTA_DE_PROYECTO, ORIGENES_COTA_DEL_CSV,
+    OrigenDeCotaDeEntrada, LosaArriostrante,
 )
 from src.modelos.memoria import (
     EstadoDeVerificacion, Verificacion, CIFRAS_MAGNITUD, CIFRAS_FINA,
@@ -90,15 +92,18 @@ from src.modelos.hidraulica import (
     TiranteNormal, SinTiranteNormal, TiranteCritico, TransicionEntrada,
     ControlEntrada, PisoDeCargaEntrada, ControlSalida, PerfilLamina,
     METODO_SALIDA_APROXIMACION, METODO_SALIDA_PERFIL, METODOS_CONTROL_SALIDA,
+    METODO_SALIDA_ENVOLVENTE,
     ResaltoHidraulico, RamaDeSalidaPorElPerfil, SalidaPorElPerfil,
     FRONTERA_NORMAL, FRONTERA_S2, FRONTERA_RESALTO, FRONTERA_RECEPTOR,
     FRONTERA_SIN_S2, FRONTERAS_DE_SALIDA,
     SeccionReceptor, SECCION_RECEPTOR_MEDIDA,
     SECCION_RECEPTOR_ADOPTADA, ORIGENES_SECCION_RECEPTOR,
     AVISO_SIN_ACCESO_DE_MANTENIMIENTO, AlcanceDeclarado, ALCANCE_DECLARADO,
+    LIMITES_DECLARADOS,
     ViaDelTW, TWDeterminado, TiranteDeBorde, ResultadoHidraulico,
     ProteccionSalida, FroudeSalida, VelocidadAdmisible, ApronHEC14,
-    ClaseHEC14, PozaDeEnrocado, ProteccionTWAlto, EstructuraDeCaida,
+    ClaseHEC14, PozaDeEnrocado, ProteccionTWAlto, ExtensionTWAlto,
+    EstructuraDeCaida,
     IngresoACaja, INGRESO_POR_VERTEDERO, INGRESO_POR_ORIFICIO,
     INGRESO_POR_EL_CONDUCTO,
     RequisitoDeFiltro, RelacionesDeFiltro, FiltroGranularHEC11,
@@ -106,6 +111,8 @@ from src.modelos.hidraulica import (
     TIPO_LECHO_COHESIVO, TIPOS_DE_LECHO, MaterialLecho, HoyaDeSocavacion,
     ORIGEN_SOCAVACION_DECLARADA, ORIGEN_SOCAVACION_ESTIMADA,
     ORIGEN_SOCAVACION_SIN_DATO, SocavacionSalida, CamaApoyoRelleno,
+    MEDIDA_CABEZAL, MEDIDA_ENROCADO, MEDIDAS_CONTRA_LA_HOYA,
+    ORIGEN_SOCAVACION_CONTENIDA, ORIGEN_SOCAVACION_NO_SE_ESPERA,
     FactoresFlotacion,
 )
 from src.modelos.rasante_espaciamiento import (
@@ -145,7 +152,7 @@ from src.modelos.cabezal import (
     SECCION_PANTALLA, SECCION_PUNTA, SECCION_TALON, SECCION_ALERO,
     SECCION_ALERO_MITAD, SECCION_TALON_ALERO, SECCIONES_DEL_ARMADO,
     BarraPropuesta, SolicitacionDeArmado, ArmadoDeSeccion, FilaDeArmado,
-    ArmadoDelCabezal, DisenoCajaEntrada,
+    ArmadoDelCabezal, ArriostreDelCabezal, DisenoCajaEntrada,
 )
 from src.modelos.proyecto import (
     PeriodoRetorno, PerfilFamilia, Clasificacion, GobiernoPorReceptor,
@@ -164,12 +171,15 @@ from src.modelos.hidrologia import (
     RegistroDeLluvia, SerieDeEstacion, EntradaHidrologica,
     AjusteDeDistribucion, CaudalDeDiseno, ALMACENAMIENTO_SIN,
     ALMACENAMIENTO_TRANSITO, METODOS_ALMACENAMIENTO, CLAVE_CURVA_COTA_VOLUMEN,
+    CLAVE_PROCEDENCIA_CAUDAL,
     CurvaCotaVolumen,
     HidrogramaDeEntrada, TransitoPorEmbalse,
 )
 from src.modelos.estructural import (
     CargaVivaEnterrada, DemandaMarco, GeometriaPortico, EsfuerzoDeSeccion,
     DisenoPortico, ResultadoEstructural,
+    DisenoBordeDeLosa, DisenoLosaAproximacion, DisenoVigaBorde,
+    DisenoLosaPortante,
     MOTIVO_METODO_NO_EVALUABLE_ESTRUCTURAL,
 )
 from src.modelos.remanso import (
@@ -190,14 +200,24 @@ from src.modelos.remanso import (
 from src.modelos.metrados import (
     MOTIVO_METODO_NO_EVALUABLE_METRADO, RUBRO_CONDUCTO, RUBRO_EXCAVACION,
     RUBRO_CONCRETO, RUBRO_ACERO, RUBRO_LOSA, RUBRO_ENROCADO, RUBRO_GEOTEXTIL,
+    RUBRO_RELLENO, RUBRO_CAMA, RUBRO_REEMPLAZO, RUBRO_REVESTIMIENTO,
+    RUBRO_CANAL,
     RUBROS_DE_METRADO, PARTIDA_DEL_EG2013, PARTIDA_ESPECIAL, RenglonDeMetrado,
     MetradoDelPunto, TotalDePartida, ESTADO_RASANTE_COMPATIBLE,
     ESTADO_RASANTE_SUBIR, ESTADO_RASANTE_SIN_TAMIZADO,
     FilaCompatibilidadRasante,
 )
+from src.modelos.canal import (
+    EXTREMO_CANAL_ENTRADA, EXTREMO_CANAL_SALIDA, EXTREMOS_CANAL,
+    REVESTIMIENTO_CANAL_NINGUNO, REVESTIMIENTO_CANAL_CONCRETO,
+    REVESTIMIENTOS_CANAL, ZONA_EMBALSE_DE_OBRA, ZONA_BAJO_INUNDABLE,
+    TIPOS_ZONA_INUNDADA, BordosCanal, ZonaInundada, RapidaConBloques,
+    EnraseDelEnrocado,
+    CanalExcavado, ResultadoRapida, ResultadoCanal,
+)
 
 
-_SUBMODULOS = (errores, base, memoria, conducto, hidraulica, rasante_espaciamiento, cabezal, proyecto, durabilidad, hidrologia, estructural, remanso, metrados,)
+_SUBMODULOS = (errores, base, memoria, conducto, hidraulica, rasante_espaciamiento, cabezal, proyecto, durabilidad, hidrologia, estructural, remanso, metrados, canal,)
 
 # `__module__` de las clases: las del paquete se declaran en `src.modelos`.
 for _sub in _SUBMODULOS:

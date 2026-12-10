@@ -23,9 +23,10 @@ Tres oraculos:
   2. el SIGNO del modelo: con una carga simetrica, los cortantes de los dos
      bordes de la losa son iguales y opuestos en los ejes locales (si el
      modelo devolviera |V| la suma con signo no seria posible);
-  3. SAP2000 24.2.0 en el modelo igual a la app (corrida del 2026-12-05, PR
-     #48, `tests/fixtures/validacion_estructural/corrida_sap2000.json` de la
-     rama `validacion-estructural`): las 12 secciones de 1+100 y de D1,
+  3. SAP2000 24.2.0 en el modelo igual a la app (corrida del 2026-12-07,
+     con las posiciones de la carga viva del cierre C5,
+     `tests/fixtures/validacion_estructural/corrida_sap2000.json`): las 12
+     secciones de 1+100 y de D1,
      corridas en proceso con sus entradas de la iteracion 16
      (`tests/fixtures/validacion_estructural/obra_*`).
 
@@ -35,7 +36,7 @@ TOLERANCIAS, con nombre:
                   (la misma que REL_CERRADA de test_ve5_portico_marco.py).
   REL_SAP2000     el modelo igual a la app en SAP2000. El criterio de la
                   ficha es 0.5 % (`TOLERANCIA_MISMO_MODELO` del generador
-                  del PR #48); medido, coincide hasta 2e-5, y 1e-4 deja el
+                  del PR #48); medido, coincide hasta 3e-5, y 1e-4 deja el
                   margen de la exportacion del modelo (12 cifras) sin dejar
                   pasar una regresion del orden de los 0.5 %.
 
@@ -196,32 +197,35 @@ def test_la_envolvente_de_la_carga_viva_tiene_los_dos_signos():
 
 # V_u de Resistencia I (la envolvente de las cinco combinaciones; en el
 # centro de la losa superior, la de horizontal minimo con EH x 0.5), kN/m,
-# leida de `corrida_sap2000.json` (modelos «app», `V_max` de cada
+# leida de `corrida_sap2000.json` del 2026-12-07, ya con las posiciones de la
+# carga viva del cierre C5 (`M8.posiciones_de_la_carga_viva`: todo el
+# recorrido del vehiculo y un borde de huella en cada seccion de la losa
+# superior; 159 patrones en 1+100 y 133 en D1) (modelos «app», `V_max` de cada
 # combinacion: el mayor |V| de los pasos Max y Min de la combinacion lineal
 # con la envolvente de la carga viva y el patron NULO). Entre parentesis, lo
 # que la app daba al sumar |V|.
 V_U_SAP2000 = {
     "1+100": {
-        "losa_superior_1_izquierda": 107.2411,     # (107.24)
-        "losa_superior_1_centro": 15.1157,         # (15.12)
-        "losa_superior_1_derecha": 107.2411,       # (107.24)
+        "losa_superior_1_izquierda": 107.3692,     # (107.24)
+        "losa_superior_1_centro": 16.5099,         # (15.12)
+        "losa_superior_1_derecha": 107.3692,       # (107.24)
         "losa_inferior_1_derecha": 113.1176,       # (114.27)
-        "losa_inferior_1_centro": 7.4880,          # (7.49)
+        "losa_inferior_1_centro": 7.4983,          # (7.49)
         "losa_inferior_1_izquierda": 113.1176,     # (114.27)
         "pared_0_superior": 17.5612,               # (23.51)
-        "pared_0_centro": 4.0309,                  # (7.06)
-        "pared_0_inferior": 22.4059,               # (24.52)
+        "pared_0_centro": 4.6072,                  # (7.06)
+        "pared_0_inferior": 22.9822,               # (24.52)
         "pared_1_superior": 17.5612,               # (23.51)
-        "pared_1_centro": 4.0309,                  # (7.06)
-        "pared_1_inferior": 22.4059,               # (24.52)
+        "pared_1_centro": 4.6072,                  # (7.06)
+        "pared_1_inferior": 22.9822,               # (24.52)
     },
     "D1": {
-        "losa_superior_1_izquierda": 212.7466,     # (212.75)
-        "losa_superior_1_centro": 13.6149,         # (13.61)
-        "losa_superior_1_derecha": 212.7466,       # (212.75)
-        "losa_inferior_1_derecha": 252.4344,       # (258.23)
-        "losa_inferior_1_centro": 6.4479,          # (6.45)
-        "losa_inferior_1_izquierda": 252.4344,     # (258.23)
+        "losa_superior_1_izquierda": 212.7490,     # (212.75)
+        "losa_superior_1_centro": 13.8159,         # (13.61)
+        "losa_superior_1_derecha": 212.7490,       # (212.75)
+        "losa_inferior_1_derecha": 252.7197,       # (258.23)
+        "losa_inferior_1_centro": 6.4482,          # (6.45)
+        "losa_inferior_1_izquierda": 252.7197,     # (258.23)
         "pared_0_superior": 84.1115,               # (97.44)
         "pared_0_centro": 8.8165,                  # (16.20)
         "pared_0_inferior": 117.8197,              # (118.17)
@@ -318,7 +322,9 @@ def test_el_v_u_coincide_con_sap2000(obra, tmp_path):
     """En cada una de las 12 secciones: la V_u con que se arma (la mayor de
     las solicitaciones de Resistencia I de sus caras armadas, como la lee la
     validacion) y la de las envolventes de Resistencia I del portico
-    coinciden con SAP2000 (REL_SAP2000)."""
+    coinciden entre si y con SAP2000 (REL_SAP2000), que corre las mismas
+    posiciones de la carga viva desde el cierre C5, y NO quedan por debajo
+    de SAP2000 en ninguna seccion."""
     d = _exigir_la_obra_de_sap2000(obra, _corrida(obra, tmp_path))
     armados = {}
     for a in d.armados:
@@ -333,14 +339,15 @@ def test_el_v_u_coincide_con_sap2000(obra, tmp_path):
                     for e in filas if e.seccion == seccion)
         assert V_arma == pytest.approx(V_sap, rel=REL_SAP2000), seccion
         assert V_env == pytest.approx(V_sap, rel=REL_SAP2000), seccion
+        assert V_arma >= V_sap * (1 - REL_SAP2000), seccion
 
 
 @pytest.mark.parametrize("obra", sorted(V_U_SAP2000))
 def test_la_memoria_imprime_el_v_u_con_signo(obra, tmp_path):
     """El paso F8.PORTICO_ANALISIS dice como se suma el cortante (formula,
-    nota y la Ec. 1.3.2.1-1 citada) e imprime en cada seccion la misma V_u
-    que SAP2000, con su signo, la combinacion que la da y donde esta la
-    carga viva."""
+    nota y la Ec. 1.3.2.1-1 citada) e imprime en cada seccion la V_u con
+    que se arma (la de SAP2000), con su signo, la combinacion que la da y
+    donde esta la carga viva."""
     d = _exigir_la_obra_de_sap2000(obra, _corrida(obra, tmp_path))
     (p,) = [p for p in d.pasos if p.codigo == M8.CODIGO_PASO_PORTICO_ANALISIS]
     assert "V_u = max |Σ" in p.formula and "con signo" in p.formula

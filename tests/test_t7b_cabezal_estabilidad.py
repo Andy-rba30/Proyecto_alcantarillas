@@ -805,8 +805,15 @@ def test_las_tres_claves_de_V5_y_V8_son_datos_externos_por_punto():
     # la via sobre el conducto y la losa portante (el paso 3 no subio este
     # numero; se corrige aqui). Paso 4: 40, con la caja de entrada.
     # Arreglos de fallas (punto 1): 41, con la calzada que confina el
-    # embalse (`via_de_entrada_confina_embalse_del_punto`).
-    assert len(servicio.CLAVES_EXTERNAS) == 41
+    # embalse (`via_de_entrada_confina_embalse_del_punto`). Cierre C1: 42,
+    # con la serie de marcos de la obra (`secciones_cajon_del_punto`). Canales
+    # excavados: 44, con `canal_entrada_del_punto` y `canal_salida_del_punto`.
+    # aud2 (pre-vuelo de iter17): 45, con el origen de la cota de fondo de
+    # entrada del CSV (`origen_cota_fondo_entrada_del_punto`). aud3 (M-9): 46,
+    # con el TW minimo de la poza de enrocado (`TW_minimo_m`), y 47 con el
+    # enrase del enrocado (`enrase_enrocado_salida`). Cierre de E4/E5: 48, con
+    # la losa que arriostra los aleros (`losa_arriostrante_del_punto`).
+    assert len(servicio.CLAVES_EXTERNAS) == 48
     assert "desnivel_perfil_canal_m" in servicio.CLAVES_EXTERNAS
     cota = "cota_afectacion_aguas_arriba_msnm"
     assert {f.value for f in servicio.FAMILIAS_QUE_USAN[cota]} == {"A", "B"}
@@ -845,11 +852,17 @@ def test_el_tirante_del_evento_extremo_admite_cero(tmp_path):
 
 
 def test_el_suelo_de_fundacion_por_punto_se_valida_en_la_puerta(tmp_path):
+    # --- aud2 M-05 --- el del punto lleva la traza de su documento; sin
+    # ella (o con un campo de la traza vacio) no entra.
     bueno = {"cohesivo": False, "c_kpa": 0.0, "phi_grados": 32.0,
-             "gamma_kn_m3": 18.0}
+             "gamma_kn_m3": 18.0, "documento": "EMS de prueba, calicata C-1",
+             "fecha": "2026-12-01", "metodo": "corte directo"}
     ext = _externos(tmp_path, puntos={"A-01": {"suelo_fundacion": bueno}})
     assert ext.valor("A-01", "suelo_fundacion") == bueno
+    sin_traza = {k: v for k, v in bueno.items()
+                 if k not in M9.CAMPOS_TRAZA_SUELO}
     for malo in ({"cohesivo": False, "c_kpa": 0.0, "phi_grados": 32.0},
+                 sin_traza, dict(bueno, metodo=""), dict(bueno, fecha=3.0),
                  dict(bueno, phi_grados=-5.0), dict(bueno, phi_grados=60.0),
                  dict(bueno, cohesivo="no"), dict(bueno, gamma_kn_m3=0.0),
                  dict(bueno, otro=1.0), dict(bueno, q_n_kpa=-10.0),
@@ -3235,15 +3248,15 @@ def test_V5_por_cota_de_afectacion_a_mano_y_puede_fallar(tmp_path):
 # --- H3: V8 con el barril a presion, y solo sobre el candidato que cumple -
 
 @pytest.mark.lento
-@pytest.mark.parametrize("Q_ext, regimen, adoptada", [
-    (1.30, "lamina libre", "Ø 0.90 m"),       # x1.11
-    (1.40, "lamina libre", "Ø 0.90 m"),       # x1.20
-    (1.50, "barril a presion", "Ø 0.90 m"),   # x1.29: antes «no evaluable»
-    (1.75, "barril a presion", "Ø 0.90 m"),   # x1.50
-    (2.30, "barril a presion", "Ø 1.05 m"),   # x1.97: Ø 0.90 desborda
+@pytest.mark.parametrize("Q_ext, regimen, adoptada, control", [
+    (1.30, "lamina libre", "Ø 0.90 m", "salida"),       # x1.11
+    (1.40, "lamina libre", "Ø 0.90 m", "entrada"),      # x1.20
+    (1.50, "barril a presion", "Ø 0.90 m", "entrada"),  # x1.29: antes «no evaluable»
+    (1.75, "barril a presion", "Ø 0.90 m", "entrada"),  # x1.50
+    (2.30, "barril a presion", "Ø 1.05 m", "entrada"),  # x1.97: Ø 0.90 desborda
 ])
 def test_H3_el_barrido_del_auditor_sobre_A01(tmp_path, Q_ext, regimen,
-                                             adoptada):
+                                             adoptada, control):
     """
     EL BARRIDO DEL AUDITOR (correcciones de T-7b, H3), Q_ext de 1.11 a 1.97
     veces el de diseño (1.167 m3/s) en A-01, con la plataforma desbordando a
@@ -3258,6 +3271,15 @@ def test_H3_el_barrido_del_auditor_sobre_A01(tmp_path, Q_ext, regimen,
         es un incumplimiento y no un bloqueo, y MD sube a Ø 1.05 m, que
         cumple (43.72). El diametro se mueve por un dato DECLARADO del
         evento extremo, no por el fixture.
+
+    --- hidraulica-envolvente --- con el valor de archivo de
+    'metodo_control_salida' (envolvente) la carga de salida es la mayor de
+    la aproximacion y del perfil: con 1.11·Q, en lamina libre, la del
+    perfil (H + y_salida - S·L) pasa a la de entrada y GOBIERNA LA SALIDA
+    (el escalon de `test_p3_el_salto_del_borde_de_la_banda_...` de
+    `tests/test_t7_verificacion.py`: sobre 1.2D compite el perfil). V8
+    sigue cumpliendo con Ø 0.90 m; desde 1.20·Q gobierna la entrada, como
+    antes.
     """
     _, a01 = _correr_de_prueba(
         tmp_path, extra_a01={"Q_evento_extremo_m3s": Q_ext})
@@ -3267,7 +3289,7 @@ def test_H3_el_barrido_del_auditor_sobre_A01(tmp_path, Q_ext, regimen,
     assert v8.estado is EstadoDeVerificacion.CUMPLE
     hw = next(m for m in v8.paso.sustitucion if m.simbolo == "HW_ext")
     assert regimen in hw.procedencia
-    assert "control que gobierna: entrada" in hw.procedencia
+    assert f"control que gobierna: {control}" in hw.procedencia
     # CAMBIADO DECLARANDOLO (VE-5 met, ficha VE5-MET-01; VE-7 fix-suite):
     # la Fase 11 MIDE y los rubros que no tiene con que medir (el relleno,
     # el revestimiento de la entrada) salen como «metodo no evaluable
@@ -3485,7 +3507,8 @@ def test_la_memoria_del_punto_imprime_la_estabilidad_de_cada_cabezal(tmp_path):
                   "Servicio (volteo y deslizamiento)",
                   "E1 (LRFD), capacidad portante", "E2 (LRFD), excentricidad",
                   "E3 (LRFD), deslizamiento", "E4 y E5",
-                  "diferidas al expediente"):
+                  "diferidas al estudio de suelos (fuera del alcance del "
+                  "programa)"):
         assert pieza in html, pieza
     # Las filas del marco que no rige y fallan van como aviso, no como fallo.
     assert "Este marco NO rige" in html

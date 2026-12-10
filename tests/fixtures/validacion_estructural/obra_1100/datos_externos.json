@@ -21,7 +21,10 @@
     "cohesivo": false,
     "c_kpa": 0.0,
     "phi_grados": 34.0,
-    "gamma_kn_m3": 21.0
+    "gamma_kn_m3": 21.0,
+    "documento": "INFORME_ITERACIONES_CIERRE_DISEÑO_ALCANTARILLAS, decision D-13 (reemplazo GW de la cantera Sojo bajo la zapata)",
+    "fecha": "2026-12-03",
+    "metodo": "valores adoptados por el proyectista para el reemplazo compactado al 95 % del Proctor modificado, sin ensayo de corte (pendiente del EMS)"
    },
    "S_conducto": 0.00326,
    "conducto_marco_del_punto": true

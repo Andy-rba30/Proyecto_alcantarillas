@@ -151,3 +151,11 @@ DIMENSION_CABEZAL_MAX_M = 30.0   # literal-ok: rango fisico de un dato de entrad
 # 40 m; una faja de mas de un kilometro de ancho no es un derecho de via.
 # No entra en ninguna formula.
 ANCHO_DERECHO_VIA_MAX_M = 1000.0   # literal-ok: rango fisico de un dato de entrada, no un umbral de proyecto
+
+# --- desempeño de la licuacion (2026-12-08) --- La razon de sobrepresion de
+# poros ru = delta_u / sigma'_v0 del suelo lateral que declara
+# `suelo_lateral_bajo_nf` (fila V7-L). Con ru = 1 la sobrepresion anula el
+# esfuerzo efectivo inicial: es el suelo licuado entero (ficha
+# 'ru_suelo_lateral_licuado'). Un ru mayor no es un suelo mas licuado, es un
+# dato mal escrito. Solo decide si el dato se puede leer.
+RU_MAX_FISICO = 1.0   # literal-ok: techo de la razon de sobrepresion de poros, no un umbral de proyecto

@@ -374,6 +374,51 @@ CRITERIOS: Dict[str, Criterio] = {
         ),
     ),
 
+    # --- desempeño de la licuacion (decision del autor, 2026-12-08) --- LA
+    # SOBREPRESION DE POROS DEL SUELO LATERAL LICUADO, para la fila V7-L
+    # (`ML.flotacion_con_suelo_lateral_licuado`). Solo la lee la Fase 0-bis,
+    # a expediente, donde el EMS declara que el suelo licua, la base exterior
+    # del conducto queda bajo el freatico medido y el punto no declara otro
+    # suelo lateral (`suelo_lateral_bajo_nf`, con su ru del estudio).
+    "ru_suelo_lateral_licuado": Criterio(
+        valor=1.0,
+        nivel=NIVEL_EXPEDIENTE,
+        etiqueta="C",
+        forma=FORMA_FLOAT,
+        concepto="Razon de sobrepresion de poros ru = delta_u / sigma'_v0 del "
+                 "suelo natural licuado a los lados del conducto (fila V7-L)",
+        justificacion="La licuacion es la perdida de la resistencia al corte "
+                      "del suelo por el incremento de la presion de poros "
+                      "(E.050 38.1, cita E050.38.1#PRESION_DE_POROS; AASHTO "
+                      "C10.5.4.2, cita AASHTO_LRFD_9.C10.5.4.2#PRESION_DE_"
+                      "POROS: la sobrepresion crece hasta reducir el "
+                      "esfuerzo efectivo y la resistencia del suelo). En un "
+                      "suelo sin cohesion la resistencia al corte es la "
+                      "friccion sobre el esfuerzo efectivo, de modo que "
+                      "perderla entera es llevar ese esfuerzo a cero: la "
+                      "sobrepresion iguala al esfuerzo efectivo inicial, "
+                      "ru = 1. Es la lectura que el proyecto hace de la "
+                      "definicion, no un numero que la norma imprima, y es "
+                      "el extremo del lado seguro: ninguna sobrepresion "
+                      "mayor es fisica (el dato del suelo lateral se acota "
+                      "en `dominios.RU_MAX_FISICO`). Un suelo lateral que el "
+                      "proyecto reemplaza por otro que no licua lo declara "
+                      "el punto con su ru y su estudio "
+                      "(`suelo_lateral_bajo_nf`)",
+        fuente="RNE E.050, Art. 38.1, pag. 51; AASHTO LRFD 9a ed., "
+               "C10.5.4.2, pag. impresa 10-34 (PDF 1323). Lectura del "
+               "proyecto sobre las dos definiciones",
+        reemplazado_por="ru del suelo lateral que el estudio de licuacion "
+                        "del punto evalue con el sismo de diseño "
+                        "(`suelo_lateral_bajo_nf`)",
+        resolucion=Libre(
+            que_lo_fija="la definicion de licuacion de E.050 38.1 y AASHTO "
+                        "C10.5.4.2 leida por el proyecto: el suelo licuado "
+                        "entero no conserva esfuerzo efectivo",
+            dominio="0 <= ru <= 1",
+        ),
+    ),
+
     "diametros_normalizados": Criterio(
         valor={"inicio": 0.90, "paso": 0.15},
         nivel=NIVEL_PERFIL,

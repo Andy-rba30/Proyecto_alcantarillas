@@ -1714,3 +1714,68 @@ memorias de la CLI, la lista de vacíos de los JSON y de los tableros (entra
 sin valor» → «172 …, 29 …»). `cli_*.txt`, CSV y la memoria del cajón, idénticos.
 
 **Diámetros, secciones, materiales y HW movidos: ninguno.**
+
+## Regenerada en la sesión de la rasante hidráulica de la Familia C (2026-12-06, sobre `50caefe`): textos de C-01 y la etapa diferida retirada, ningún número de cálculo
+
+La rasante hidráulica de la Sec. 2.3 la juzga VC3 y deja de diferirse por alcance (ficha
+`RHC-01` de `docs/decisiones_diferidas.md`). Lo que cambia, medido con un diff por
+fragmentos de cada archivo:
+
+- **Sale el bloqueo `DiferidoPorAlcance` de C-01** («VC1 - alcance del requisito de la
+  Sec. 2.3 (borde libre verificado; rasante hidraulica, no)») de los cinco `cli_*.txt`,
+  los cuatro JSON y las cuatro memorias. Con él bajan en uno los recuentos «Diferidas por
+  alcance» (16 → 15, 14 → 13, 12 → 11, 6 → 5) y la tabla de etapas diferidas; a nivel de
+  expediente queda «Ninguna etapa diferida por alcance» y `"diferidos": []`.
+- **Textos de la Familia C:** el numeral de VC3 añade «sobreelevacion del canal aguas
+  arriba <= 0»; su umbral se imprime como «umbral del dato externo
+  'desnivel_perfil_canal_m' (--datos-externos)» y no «del criterio»; el aviso del remanso
+  sin sección medida nombra a VC3 como juez; las notas de alcance de V1 y V4 nombran VC1 y
+  VC3; los fundamentos `F7.VC3` y `F7.REMANSO_CANAL`, reescritos.
+- **El JSON del remanso** lleva cuatro campos nuevos (`energia_normal_canal_m`,
+  `tirante_boca_m`, `sobreelevacion_energia_m`, `cota_energia_entrada_msnm`), en `null`
+  porque esta línea base no declara la sección medida del canal.
+- **La huella de la hoja de ruta** (`b2dd4ef…` → `7725fac…`), por la nota «Ampliado» de su
+  Sec. 2.3. CSV y la memoria del cajón, idénticos.
+
+**Diámetros, secciones, materiales, HW y veredictos movidos: ninguno.** VC3 de C-01 sigue
+en 1.023 frente a 1.200.
+## Regenerada con los canales excavados (2026-12-06, sobre `d90e273`): la huella y el recuento, ningún número de cálculo
+
+Dos criterios nuevos de la Fase 7 (complemento, `MC_canales`): `borde_libre_canal_excavado_m`
+([C], 0,5 pie, WSDOT HM 5-5) y `lectura_talud_referencial_corte` ([A], `extremo_tendido`).
+Esta línea base no declara ningún canal, así que ninguno de los dos se lee. Cambian sólo
+`criterios_sha1` en los cuatro JSON y en las cuatro memorias de la CLI, y en éstas el
+recuento del encabezado («181 criterios declarados» → «183 …»; los 28 sin valor no
+cambian). `cli_*.txt`, CSV y la memoria del cajón, idénticos.
+
+**Diámetros, secciones, materiales y HW movidos: ninguno.**
+
+## Regenerada al integrar #60, #59 y #61 en `claude/cierre-definitivo` (2026-12-07, sobre `a7b9193`): lo de cada PR, nada más
+
+Las tres ramas salían de `07fba70`, anterior a C1–C6. Se regeneró después de cada unión y el
+diff de cada paso es exactamente el que cada PR traía sobre `main`:
+
+- **#60** (rasante hidráulica): el de su sección de arriba (sale el diferido de alcance de C-01,
+  textos de VC3, cuatro campos `null` del remanso, huella de la hoja de ruta).
+- **#59** (canales excavados): `criterios_sha1` y el recuento del encabezado, 186 → 188.
+- **#61** (losas de aproximación): `criterios_sha1`, el recuento 188 → 193 y
+  `"losa_portante": null` en dos puntos de `informe_familia_c.json` y de
+  `informe_perfil_ancho.json`.
+
+**Diámetros, secciones, materiales, HW y veredictos movidos por la integración: ninguno.**
+
+## Regenerada al integrar el relleno con la geometría real, la envolvente, #62 y #63 en `claude/cierre-definitivo` (2026-12-07, sobre `be43459`): lo de cada rama, nada más
+
+Las dos primeras ramas salían de `a7b9193`; #62 de `07fba70` y #63 de `a7b9193`. Se regeneró
+después de cada unión y el diff de cada paso es el que cada rama traía:
+
+- **relleno con la geometría real** (`claude/relleno-geometria-real`): `criterios_sha1`, el
+  recuento 193 → 194 y, en la ficha de `talud_terraplen` de las memorias, «subrasante,» pasa a
+  «superficie del terraplen (la subrasante bajo la plataforma, el talud fuera de ella),». El
+  relleno por secciones no aparece: ninguna corrida declara `relleno_estructuras_sobre_clave_m`.
+- **envolvente** (`claude/hidraulica-envolvente`): el de su §31 de `docs/linea_base.md`, palabra
+  por palabra igual al que la rama traía sobre `a7b9193` (huellas aparte).
+- **#62 y #63**: solo validación; la línea base no se mueve.
+
+**Diámetros, secciones, materiales y veredictos movidos por la integración: ninguno; el único
+HW que cambia es el de salida del punto de la envolvente (§31), que no gobierna.**

@@ -155,6 +155,36 @@ class Procedencia:
                          and abs(self.valor - self.valor_de_la_celda)
                          <= TOL_UMBRAL_NORMATIVO))
 
+    def entregable(self) -> bool:
+        """
+        --- aud2 M-01 --- True si la declaracion trae FECHA y algo que diga
+        de donde sale el numero: una nota del proyectista, una cita, una
+        tabla o un catalogo. Es un metodo y no solo una funcion de este
+        modulo porque la memoria (M11) lo pregunta a la procedencia que le
+        llega en el contexto, sin importar `declaracion` (EXT-4).
+        """
+        if not str(self.fecha or "").strip():
+            return False
+        return any(str(x or "").strip() for x in (
+            self.nota, self.cita, self.tabla_id, self.catalogo_id))
+
+    def documento(self) -> str:
+        """
+        --- aud2 (pre-vuelo de iter17) --- De que documento sale el valor, en
+        una linea, para el renglon «Fuente» de la ficha impresa: la cita, la
+        tabla (con su titulo) o el catalogo; si no hay ninguno, la nota del
+        proyectista. Cadena vacia si no trae nada.
+        """
+        if str(self.cita or "").strip():
+            return self.cita.strip()
+        if self.tabla_id:
+            return (f"tabla {self.tabla_id}"
+                    + (f" ({self.titulo_de_la_tabla})"
+                       if self.titulo_de_la_tabla else ""))
+        if self.catalogo_id:
+            return f"catalogo {self.catalogo_id}, que NO es una norma"
+        return str(self.nota or "").strip()
+
     def como_texto(self) -> str:
         """
         La procedencia en una linea, como la imprime una memoria. La compone
@@ -240,6 +270,71 @@ def olvidar_procedencia(clave: str) -> None:
     auditoria adversarial de EXT-4 como el defecto EXT-A-02 por otra puerta.
     """
     _PROCEDENCIAS.pop(clave, None)
+
+
+def origen_del_criterio(clave: str) -> str:
+    """
+    --- aud2 B-02 --- De donde sale el valor de un criterio, en una linea,
+    para la procedencia de una `Magnitud` de la memoria.
+
+    Se lee de la FICHA y de la SESION, nunca se escribe a mano en el paso:
+    el paso del empuje imprimia fijo «ensayo» del relleno sobre
+    'phi_relleno_trasdos', que es un [A] sin valor en su ficha (fuente
+    PENDIENTE) y que en la corrida vale lo que la sesion declara. La memoria
+    afirmaba un ensayo que no existe, 348 veces.
+
+    Reglas:
+      * declarado en la sesion, con procedencia: «[A] declarado para esta
+        corrida (declarado el <fecha> · <nota o cita>)»;
+      * declarado en la sesion, sin procedencia: «[A] declarado para esta
+        corrida, sin procedencia registrada en la sesion»;
+      * del archivo: «[A] del archivo de criterios (<fuente>)».
+    Si la ficha espera un ENSAYO que lo reemplace (`reemplazado_por`) y la
+    procedencia no es de modo `de_ensayo`, se añade «sin ensayo»: el valor
+    no sale de el, y la memoria no puede sugerir lo contrario.
+    """
+    c = _ca.criterio(clave)
+    etiqueta = f"[{c.etiqueta}]"
+    procedencia = _PROCEDENCIAS.get(clave)
+    if _ca.declarado_en_caliente(clave):
+        if procedencia is not None:
+            texto = (f"{etiqueta} declarado para esta corrida "
+                     f"({procedencia.como_texto()})")
+        else:
+            texto = (f"{etiqueta} declarado para esta corrida, sin "
+                     "procedencia registrada en la sesion")
+    else:
+        fuente = str(c.fuente or "").strip()
+        texto = (f"{etiqueta} del archivo de criterios"
+                 + (f" ({fuente})" if fuente and fuente != FUENTE_PENDIENTE
+                    else ", sin fuente declarada en la ficha"))
+    de_ensayo = (procedencia is not None
+                 and procedencia.modo == ModoDeResolucion.DE_ENSAYO.value)
+    if "ensayo" in str(c.reemplazado_por or "").lower() and not de_ensayo:
+        texto += "; sin ensayo"
+    return texto
+
+
+# La fuente de una ficha cuyo valor todavia no tiene respaldo documental.
+FUENTE_PENDIENTE = "PENDIENTE"
+
+
+def procedencia_entregable(procedencia: Optional[Procedencia]) -> bool:
+    """
+    --- aud2 M-01 --- True si una declaracion de sesion trae una procedencia
+    con FECHA y con algo que diga de donde sale el numero: una nota del
+    proyectista, una cita, una tabla o un catalogo.
+
+    Es la frontera entre una declaracion de sesion ENTREGABLE --- el valor
+    gobierna solo esta corrida, pero la memoria imprime de donde salio y
+    cuando, y la sesion lo guarda --- y un TANTEO, un numero puesto para ver
+    que pasa sin nada que lo sostenga. La fecha sola no basta: «declarado el
+    2026-12-07» no dice por que ese numero y no otro.
+
+    El formato con que una sesion JSON trae la procedencia esta en
+    `docs/manual_usuario.md` («Procedencias de los criterios de la sesion»).
+    """
+    return procedencia is not None and procedencia.entregable()
 
 
 def _ahora() -> str:
@@ -1019,11 +1114,32 @@ def restaurar_sesion(estado: Any, *,
         procedencia: Optional[Procedencia] = None
         cruda = guardadas.get(clave)
         if isinstance(cruda, dict):
+            # --- aud2 M-01 --- la forma minima que una sesion escrita a mano
+            # trae (`docs/manual_usuario.md`): fecha y nota (o cita). La
+            # clave, el modo y el valor se completan con los de la
+            # declaracion; si la procedencia los trae, tienen que coincidir.
+            cruda = dict(cruda)
+            cruda.setdefault("clave", clave)
+            cruda.setdefault("valor", valores[clave])
+            if "modo" not in cruda:
+                try:
+                    cruda["modo"] = _ve.variable(clave).modo.value
+                except KeyError:
+                    pass
             try:
                 procedencia = _procedencia_desde_json(cruda, clave)
             except (TypeError, KeyError) as exc:
                 rechazados.append(
                     (clave, f"el valor se restauro y su procedencia no: {exc}"))
+            if procedencia is not None and (
+                    procedencia.clave != clave
+                    or not _ca.mismo_valor(procedencia.valor, valor)):
+                rechazados.append(
+                    (clave, "el valor se restauro y su procedencia no: la "
+                            f"procedencia habla de {procedencia.clave!r} = "
+                            f"{procedencia.valor!r} y la sesion declara "
+                            f"{valor!r}"))
+                procedencia = None
         aceptados.append((clave, valor, procedencia))
 
     # 2. Vaciar, si se abre una sesion y no se importa.

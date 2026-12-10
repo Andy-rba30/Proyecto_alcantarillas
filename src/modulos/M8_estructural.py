@@ -513,11 +513,15 @@ def peso_propio_conducto_kn_m(*, material: Material, seccion: Seccion,
                      "estabilizante, del lado conservador")
     gamma_c = ca.valor(CRITERIO_PESO_CONCRETO)
     area_pared = seccion.area_exterior(espesor) - seccion.area_llena
+    # --- C6 --- con la seccion de la pasada con cartelas, A_interior ya las
+    # descuenta y su concreto pesa.
+    cartelas = ("con las cartelas de la seccion" if getattr(
+        seccion, "cartela", 0.0) > 0 else "sin cartelas, del lado seguro")
     return gamma_c * area_pared, (
         f"peso propio del conducto de concreto: gamma_c = {gamma_c:g} kN/m3 "
         f"('{CRITERIO_PESO_CONCRETO}', AASHTO LRFD Tabla 3.5.1-1) por el "
         f"area de la pared, A_exterior - A_interior = {area_pared:.4f} m2 "
-        "(sin cartelas, del lado seguro); la fila V7 de la hoja de ruta lo "
+        f"({cartelas}); la fila V7 de la hoja de ruta lo "
         "suma con su gamma minimo")
 
 
@@ -535,6 +539,10 @@ NIVEL_V7_EN_LA_CLAVE = "en_la_clave"
 NIVEL_V7_NF_DEL_PUNTO = "nf_del_punto"
 NIVELES_AGUA_V7 = (NIVEL_V7_EN_LA_CLAVE, NIVEL_V7_NF_DEL_PUNTO)
 CRITERIO_MARGEN_NF_V7 = "margen_estacional_nf_v7_m"
+# Como empieza el aviso del portico con el agua en la lectura cruda del
+# freatico: `servicio` lo busca para contarlo como condicion del cierre
+# (auditoria Fable 09/12, M-8).
+AVISO_NIVEL_SIN_ASCENSO = "portico del marco: nivel sin ascenso estacional"
 # El MISMO dato de ensayo que el cabezal lee para su relleno bajo el agua
 # (`M9.CRITERIO_GAMMA_SATURADO`): el proyecto usa un solo relleno, y su peso
 # humedo ya es uno solo ('peso_especifico_relleno_kn_m3', que leen V7 y M9).
@@ -3774,19 +3782,50 @@ SECCION_CENTRO = "centro"
 # (`servicio._fase_8` los cambia por `DIFERIDO_PORTICO`).
 DIFERIDOS_QUE_EL_PORTICO_CIERRA = (DIFERIDO_MARCO, DIFERIDO_EMPUJE_LATERAL_MARCO)
 
+# --- aud2 M-02 (auditoria de la memoria, 07/12) --- Lo que `DIFERIDO_PORTICO`
+# dice de las vigas de borde (C12.11.2.1, solo con menos de 2.0 ft), y con
+# que se reemplaza cuando M8b las diseña (`servicio._fase_8_losa_portante`):
+# el reemplazo saca la entrada de lo que SIGUE FUERA.
+DIFERIDO_VIGAS_DE_BORDE = (
+    "; y (4) las vigas de borde de C12.11.2.1 en los extremos del barril con "
+    "menos de 2.0 ft (sin la losa portante declarada no se diseñan)")
+DIFERIDO_VIGAS_DE_BORDE_DISENADAS = (
+    ". Las vigas de borde de C12.11.2.1 y las losas de aproximacion de la "
+    "losa portante las diseña M8b")
+
+# --- aud2 M-02 --- Hasta aqui el texto listaba como «sigue fuera» el
+# refuerzo de distribucion (que el paso 3 diseña), el minimo de 5.10.6 y el
+# agua exterior (VE-7) entre corchetes, y no decia que el canto se busca.
+# Ahora dice primero lo que SE CALCULA y despues lo que SIGUE FUERA; el
+# alcance declarado ('armado_seccion_marco') dice lo mismo, y
+# `tests/test_aud2_m02_alcance_en_sincronia.py` lo contrasta con los pasos.
 DIFERIDO_PORTICO = (
-    "Del portico del marco sigue fuera: (1) los cantos separados de losa y "
-    "pared EN LA GEOMETRIA DEL PROGRAMA (M2, M5 y M7 forman la clave fisica "
-    "con 'espesor_pared_cajon', y el portico se analiza con ese espesor en "
-    "losas, paredes y tabiques); (2) el refuerzo de distribucion de la losa "
-    "superior con menos de 2.0 ft de relleno (9.7.3.2, que 12.11.2.1 manda) "
-    "y las vigas de borde de C12.11.2.1; (3) [desde VE-7 el acero de las "
-    "caras que no se traccionan se tabula con el minimo de 5.10.6]; (4) el "
-    "desarrollo y los empalmes de las barras; (5) [desde VE-7 el agua "
-    "EXTERIOR entra en las paredes con el nivel sobre la losa inferior, y "
-    "sobre la losa superior con la envolvente seco/sumergido]; y (6) "
+    "Del portico del marco SE CALCULAN el analisis y el armado por seccion y "
+    "cara, el agua exterior, el minimo de 5.10.6 de las caras que no se "
+    "traccionan, el acero longitudinal y, con menos de 2.0 ft de relleno, el "
+    "refuerzo de distribucion de 9.7.3.2 (12.11.2.1), y la reserva de la losa "
+    "superior frente al 3D (A1-3D y A2-3D, demanda/capacidad no mayor que "
+    "'aprovechamiento_max_losa_superior_marco'); si no cumple, se "
+    "prueba la cartela y se busca el menor canto uniforme que lo cierra, que "
+    "se pide declarar. SIGUE FUERA: (1) los cantos separados de losa y pared "
+    "EN LA GEOMETRIA DEL PROGRAMA (M2, M5 y M7 forman la clave fisica con "
+    "'espesor_pared_cajon', y el portico se analiza con ese espesor en "
+    "losas, paredes y tabiques); (2) el desarrollo y los empalmes de las "
+    "barras (el metrado los cubre con 'incremento_acero_por_despiece'); (3) "
     "el V_c de la Eq. 5.12.7.3-1 para las losas con 2.0 ft o mas, que la "
-    "fuente PERMITE y el proyecto no toma (rige 5.7)")
+    "fuente PERMITE y el proyecto no toma (rige 5.7)"
+    + DIFERIDO_VIGAS_DE_BORDE)
+
+
+# El aviso del portico con menos de 2.0 ft que no lleva la viga de borde de
+# C12.11.2.1. Con la losa portante declarada, M8b la diseña y el servicio
+# retira el aviso (`servicio._fase_8_losa_portante`).
+AVISO_VIGAS_DE_BORDE_SIN_DISENO = (
+    "portico del marco con menos de 2.0 ft de relleno: en los extremos del "
+    "barril por donde la rueda pase a menos de 24.0 in del extremo, "
+    "C12.11.2.1 pide vigas de borde en el cajon vaciado in situ; el programa "
+    "no las diseña sin la losa portante declarada (las losas de "
+    "aproximacion y el cabezal son del detalle del expediente)")
 
 
 # ---------------------------------------------------------------------------
@@ -4310,6 +4349,21 @@ def espesores_de_los_miembros(g: GeometriaPortico) -> dict:
     return {m.nombre: m.espesor for m in _miembros_del_portico(g)}
 
 
+def acero_longitudinal_del_marco(portico) -> Optional[float]:
+    """
+    --- cierre de E4/E5 (D1) --- El acero longitudinal del marco en TODA su
+    seccion, mm2: el adoptado en cada miembro y cara (5.10.6 o 9.7.3.2) por el
+    largo del miembro. Es el que trabaja si el marco sujeta a sus dos extremos
+    (`M9.filas_de_la_losa_arriostrante`). None sin portico o sin esas filas.
+    """
+    if portico is None or not portico.longitudinales:
+        return None
+    largos = largos_de_los_miembros(portico.geometria)
+    return sum(f.As_adoptado * largos[f.posicion.split(":", 1)[0]
+                                      .rsplit(".", 1)[0]]
+               for f in portico.longitudinales)
+
+
 def miembros_de_las_secciones(g: GeometriaPortico) -> dict:
     """--- VE-7 lote B, B6 --- {seccion de diseño: miembro al que pertenece}."""
     return {nombre: miembro
@@ -4583,7 +4637,7 @@ def _casos_de_carga(*, punto: PuntoCritico, material: Material,
     mags_sumergido: Tuple[Magnitud, ...] = ()
     if agua is not None and agua[2] is None:
         avisos_agua = (
-            f"portico del marco: nivel sin ascenso estacional -- el agua "
+            f"{AVISO_NIVEL_SIN_ASCENSO} -- el agua "
             f"exterior se toma en la lectura de NF_profundidad_m; "
             f"'{CRITERIO_MARGEN_NF_V7}' [A] no esta declarado (con el, el "
             "nivel sube como en V7)",)
@@ -4820,10 +4874,79 @@ def _agua_exterior_del_portico(punto: PuntoCritico, *, z_sup: float,
     return z_nf, float(gamma_sat), margen
 
 
+def posiciones_de_la_carga_viva(L: float, n_pos: int, l_w: float, ejes,
+                                abscisas=()) -> Tuple[float, ...]:
+    """
+    --- cierre C5 (auditoria del 2026-12-06, I1) --- Las posiciones del
+    primer eje (`x_centro` de `_carga_viva_en`) con que `analizar_portico`
+    mueve un vehiculo sobre la losa superior: la grilla de siempre, L·k/n
+    con k entero, EXTENDIDA a todo el recorrido del vehiculo, desde que la
+    huella del ultimo eje empieza a entrar por el borde izquierdo
+    (x = -(max(ejes) + l_w/2)) hasta que la del primero termina de salir por
+    el derecho (x = L - min(ejes) + l_w/2). Asi cada eje queda SOLO sobre la
+    losa en alguna posicion y las huellas entran y salen por los bordes
+    (AASHTO LRFD 12.11.2: la carga viva en la posicion mas desfavorable).
+
+    Hasta el cierre C5 la grilla era solo k = 0..n (x en [0, L]): faltaban
+    el eje trasero solo sobre la losa y las huellas a medio entrar, que es
+    donde la pared lleva su mayor momento por la carga viva. La grilla nueva
+    CONTIENE a la vieja (los mismos L·k/n), de modo que la envolvente solo
+    puede crecer. `_carga_viva_en` recorta cada huella a [0, L] y una
+    posicion sin carga sobre la losa no aporta nada.
+
+    Y LAS POSICIONES CRITICAS DEL CORTANTE, que una grilla no alcanza: la
+    linea de influencia del cortante de una seccion de la losa superior
+    SALTA en la seccion, y el mayor cortante es el de la huella con un borde
+    justo en ella (toda la carga de un lado). Con el paso L/n la huella
+    queda hasta un paso corrida y el cortante de borde salia hasta un 5 %
+    bajo (medido contra el barrido fino de tests/test_c5_portico_carga_viva.
+    py). Por eso, para cada abscisa global de `abscisas` (las secciones y
+    las lecturas de cortante de la losa superior) y cada eje, se agregan las
+    dos posiciones que ponen un borde de su huella en ella.
+    """
+    paso_x = L / n_pos
+    k_ini = math.floor(-(max(ejes) + l_w / 2) / paso_x)
+    k_fin = math.ceil((L - min(ejes) + l_w / 2) / paso_x)
+    posiciones = [L * k / n_pos for k in range(k_ini, k_fin + 1)]
+    for X in abscisas:
+        for d in ejes:
+            posiciones += [X - d - l_w / 2, X - d + l_w / 2]
+    salida: List[float] = []
+    for x in sorted(posiciones):
+        if not salida or x > salida[-1] + TOL_UMBRAL_NORMATIVO:
+            salida.append(x)
+    return tuple(salida)
+
+
+def abscisas_de_la_losa_superior(g: GeometriaPortico) -> Tuple[float, ...]:
+    """
+    --- cierre C5 --- Las abscisas GLOBALES (desde el eje de la pared
+    izquierda) de los ejes de las paredes, de las secciones de la losa
+    superior y, con cartela, de donde se lee su cortante
+    (`abscisas_de_cortante`): donde un borde de huella hace saltar el
+    cortante o quiebra la linea de influencia (`posiciones_de_la_carga_viva`).
+    """
+    x = g.ejes_x_m
+    cortante = abscisas_de_cortante(g)
+    # Los ejes de las paredes: una huella que entra o sale de la losa (o
+    # cruza un tabique) cambia de golpe el reparto de la reaccion del suelo.
+    salida = set(x)
+    for (nombre, miembro, s, *_r) in secciones_del_portico(g):
+        if not miembro.startswith(MIEMBRO_LOSA_SUPERIOR + "_"):
+            continue
+        c = int(miembro.rsplit("_", 1)[1]) - 1
+        salida.add(x[c] + s)
+        if nombre in cortante:
+            salida.add(x[c] + cortante[nombre])
+    return tuple(sorted(salida))
+
+
 def _carga_viva_en(g: GeometriaPortico, P_L: float, l_w: float, ejes,
                    x_centro: float, winkler: bool = False):
     """Las areas de un vehiculo con el primer eje centrado en x_centro, con
-    la reaccion del suelo que las equilibra (sobre resortes, sin ella)."""
+    la reaccion del suelo que las equilibra (sobre resortes, sin ella). La
+    parte de una huella fuera de la losa ([0, L]) no carga el portico: va
+    al relleno de fuera."""
     L = g.ejes_x_m[-1]
     cargas, verticales = [], []
     for desfase in ejes:
@@ -4862,6 +4985,20 @@ CARTELAS_DEL_PORTICO = (CARTELAS_NO, CARTELAS_SI_EL_CORTANTE_NO_CIERRA)
 CRITERIO_RANGO_CARTELAS = "rango_cartelas_portico"
 CODIGO_PASO_PORTICO_CARTELA = "F8.PORTICO_CARTELA"
 FILA_CORTANTE = "A2"
+# --- segunda auditoria Fable (M-03, decision e)) --- La RESERVA de la losa
+# superior frente al 3D de cascaras (ficha VE-3D-01, lectura (3)): en cada
+# cara armada de la losa superior (apoyos y centro), la demanda entre
+# capacidad de A1 (flexion) y de A2 (cortante) no pasa de
+# 'aprovechamiento_max_losa_superior_marco' [A]. Las filas A1-3D y A2-3D la
+# verifican; A2-3D cuenta como cortante para las cartelas.
+CRITERIO_APROVECHAMIENTO_LOSA_SUPERIOR = "aprovechamiento_max_losa_superior_marco"
+FILA_RESERVA_FLEXION = "A1-3D"
+FILA_RESERVA_CORTANTE = "A2-3D"
+FILAS_DE_CORTANTE = (FILA_CORTANTE, FILA_RESERVA_CORTANTE)
+NUMERAL_RESERVA_3D = ("Fase 8, portico del marco: reserva de la losa superior "
+                      "frente al 3D de cascaras (ficha VE-3D-01; "
+                      "docs/validacion_portico_3d.md)")
+CITA_RESERVA_3D = "AASHTO_LRFD_9.3.6.1.2.6a#MAS_PRECISO"
 K_BAJO = "k bajo"
 K_ALTO = "k alto"
 
@@ -5072,8 +5209,11 @@ def analizar_portico(g: GeometriaPortico, casos: dict, vehiculos=(),
     ({caso: {seccion: (M, V, N)}}, V CON SIGNO, `_esfuerzos_con_signo`), y la
     ENVOLVENTE de la carga viva ({seccion: (M max, M min, V max, V min)}, V
     con el mismo signo) moviendo cada vehiculo a lo largo de la losa superior
-    en `POSICIONES_CARGA_VIVA_POR_CELDA` posiciones por celda (AASHTO LRFD
-    12.11.2; la reaccion del suelo de cada posicion la equilibra). La
+    con el paso de `POSICIONES_CARGA_VIVA_POR_CELDA` posiciones por celda,
+    sobre TODO su recorrido (`posiciones_de_la_carga_viva`, cierre C5: desde
+    que el ultimo eje entra hasta que el primero sale, y con un borde de
+    huella en cada seccion de la losa superior; AASHTO LRFD 12.11.2;
+    la reaccion del suelo de cada posicion la equilibra). La
     envolvente arranca en cero: la carga viva tambien puede NO estar (el
     patron nulo), y entonces cada extremo es a lo sumo cero por su lado.
 
@@ -5090,9 +5230,10 @@ def analizar_portico(g: GeometriaPortico, casos: dict, vehiculos=(),
     envolvente = {s[0]: (0.0, 0.0, 0.0, 0.0) for s in secciones}
     L = g.ejes_x_m[-1]
     n_pos = POSICIONES_CARGA_VIVA_POR_CELDA * g.n_celdas
+    abscisas = abscisas_de_la_losa_superior(g)
     for (_nombre, P_L, l_w, ejes) in vehiculos:
-        for k in range(n_pos + 1):
-            x_c = L * k / n_pos
+        for x_c in posiciones_de_la_carga_viva(L, n_pos, l_w, ejes,
+                                               abscisas):
             cargas = _carga_viva_en(g, P_L, l_w, ejes, x_c,
                                     winkler=apoyo is not None)
             if not cargas:
@@ -5213,23 +5354,26 @@ def _envolvente_de_la_combinacion(combo, por_caso, ll, secciones):
     de los dos extremos de la envolvente (V max o V min, que ya cuentan la
     carga viva ausente). Asi lo suma SAP2000 (combinacion lineal con la
     envolvente de la carga viva y el patron nulo). La reduccion del empuje
-    de 3.11.7 es solo del momento positivo de la losa superior: el cortante
-    lleva el EH entero.
+    de 3.11.7 es SOLO del momento positivo de la losa superior: el momento
+    negativo, el axil y el cortante llevan el EH entero (cierre C5, I8: hasta
+    aqui el factor reducido entraba tambien al M negativo y al N del centro
+    de la losa superior).
     """
     _nombre, _estado, factores, f_ll, reduce = combo
     salida = {}
     for (sec, _m, _s, _t, _d, centro_sup, _suelo) in secciones:
-        M = V_perm = N = 0.0
+        M = M_positivo = V_perm = N = 0.0
         for caso, factor in factores.items():
             if caso not in por_caso:      # WA_ext, solo con el NF arriba
                 continue
             m, v, n = por_caso[caso][sec]
             V_perm += factor * v
-            if caso == CASO_EH and reduce:
-                factor = factor * (_CN.REDUCCION_EMPUJE_3_11_7 if centro_sup
-                                   else 1.0)
             M += factor * m
             N += factor * n
+            if caso == CASO_EH and reduce and centro_sup:
+                M_positivo += factor * _CN.REDUCCION_EMPUJE_3_11_7 * m
+            else:
+                M_positivo += factor * m
         M_mas, M_menos, V_ll_mas, V_ll_menos = ll[sec]
         V_u, lectura = max(
             (V_perm + f_ll * V_ll_mas, LL_DEL_CORTANTE_EN_V_MAX),
@@ -5238,8 +5382,8 @@ def _envolvente_de_la_combinacion(combo, por_caso, ll, secciones):
         if not abs(f_ll * (V_ll_mas if lectura == LL_DEL_CORTANTE_EN_V_MAX
                            else V_ll_menos)) > TOL_UMBRAL_NORMATIVO:
             lectura = LL_DEL_CORTANTE_AUSENTE
-        salida[sec] = (M + f_ll * max(M_mas, 0.0), M + f_ll * min(M_menos, 0.0),
-                       abs(V_u), N, V_u, lectura)
+        salida[sec] = (M_positivo + f_ll * max(M_mas, 0.0),
+                       M + f_ll * min(M_menos, 0.0), abs(V_u), N, V_u, lectura)
     return salida
 
 
@@ -5300,6 +5444,16 @@ def disenar_portico(*, punto: PuntoCritico, material: Material,
     programa NO contrasta con la rasante del CSV en el cruce (no conoce en
     que distancia del perfil cae el eje de la via); se escribe con su
     fuente, del mismo modelo que la rasante del CSV.
+
+    --- segunda auditoria Fable (M-03, ficha VE-3D-01) --- La LOSA SUPERIOR
+    se arma ademas con una reserva sobre el portico 2D: su demanda entre
+    capacidad (M_u / phi·M_n y V_u / phi·V_n) no pasa de
+    'aprovechamiento_max_losa_superior_marco' (0.90 [A]), porque el 3D de
+    cascaras da hasta un 10 % mas en ella (`docs/validacion_portico_3d.md`).
+    La flexion la cierra mas acero (M9, `aprovechamiento_maximo`); el
+    cortante del procedimiento simplificado no depende del acero y lo
+    cierran las cartelas, si la arquitectura las admite, o mas canto (filas
+    A1-3D y A2-3D, paso F8.PORTICO_RESERVA_3D). Con 1.00 no hay reserva.
     """
     H_rel = _relleno_del_portico("altura_relleno", altura_relleno, punto)
     H_max = (None if altura_relleno_max is None else
@@ -5594,7 +5748,12 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
     # «el ancho es el real del elemento»): el largo del miembro entre ejes,
     # en las caras armadas y en las de minimo.
     largos = largos_de_los_miembros(g)
+    # --- M-03 --- la reserva de la losa superior, leida una vez.
+    reserva = aprovechamiento_de_la_losa_superior(id_punto=punto.id)
+    # Con f = 1 no hay reserva: ni acero de mas ni filas que repitan A1/A2.
+    con_reserva = reserva < 1
     for (sec, miembro, _s, t, desc, _c, contra_suelo) in secciones:
+        superior = con_reserva and miembro.startswith(MIEMBRO_LOSA_SUPERIOR)
         for signo, cara in ((1, CARA_INTERIOR), (-1, CARA_EXTERIOR)):
             indice = 0 if signo > 0 else 1
             sols = tuple(
@@ -5630,11 +5789,19 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
                 es_zapata=True, momento_servicio=M_s,
                 ancho_seccion=largos[miembro],
                 contra_el_suelo=contra_suelo and cara == CARA_EXTERIOR,
-                regimen="portico cerrado (12.11)", id_punto=punto.id)
+                regimen="portico cerrado (12.11)", id_punto=punto.id,
+                aprovechamiento_maximo=reserva if superior else None,
+                origen_aprovechamiento=(
+                    f"'{CRITERIO_APROVECHAMIENTO_LOSA_SUPERIOR}' [A], ficha "
+                    "VE-3D-01" if superior else ""))
             armados.append(a)
             verificaciones.extend(a.verificaciones)
             pasos_armado.extend(a.pasos)
             avisos.extend(a.avisos)
+            if superior:
+                filas = _reserva_de_la_losa_superior(a, reserva)
+                verificaciones.extend(filas)
+                pasos_armado.extend(v.paso for v in filas)
     p_minimos = _paso_de_los_minimos(minimos)
     # --- dictamen Fable (ii-b.2) --- el acero LONGITUDINAL minimo de 5.10.6
     # (12.11.5.3.1: «Shrinkage and temperature reinforcement shall be
@@ -5663,12 +5830,7 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
         nuevas = {f_.posicion.split(":", 1)[0]: f_ for f_ in distribucion}
         longitudinales = [nuevas.get(f_.posicion.split(":", 1)[0], f_)
                           for f_ in longitudinales]
-        avisos.append(
-            "portico del marco con menos de 2.0 ft de relleno: en los "
-            "extremos del barril por donde la rueda pase a menos de 24.0 in "
-            "del extremo, C12.11.2.1 pide vigas de borde en el cajon vaciado "
-            "in situ; el programa no las diseña (las losas de aproximacion y "
-            "el cabezal son del detalle del expediente)")
+        avisos.append(AVISO_VIGAS_DE_BORDE_SIN_DISENO)
     p_longitudinal = _paso_de_los_minimos(
         longitudinales, codigo=CODIGO_PASO_PORTICO_LONGITUDINAL,
         que=("Portico del marco: acero longitudinal minimo de retraccion y "
@@ -5710,7 +5872,9 @@ def _disenar_portico_con(*, punto: PuntoCritico, material: Material,
         minimos=tuple(minimos), longitudinales=tuple(longitudinales),
         distribucion_obligatoria=obligatoria,
         distribucion=tuple(distribucion),
-        relleno_max_m=(None if cargas_max is None else cargas_max[0]))
+        relleno_max_m=(None if cargas_max is None else cargas_max[0]),
+        fc_mpa=M9.materiales_del_armado()["fc"],
+        fy_mpa=M9.materiales_del_armado()["fy"])
 
 
 def _distribucion_de_la_losa_superior(M9, *, g: GeometriaPortico, armados,
@@ -5821,6 +5985,142 @@ def _distribucion_de_la_losa_superior(M9, *, g: GeometriaPortico, armados,
     return tuple(filas), p
 
 
+def aprovechamiento_de_la_losa_superior(id_punto=None) -> float:
+    """
+    --- segunda auditoria Fable (M-03, decision e)) --- La reserva de la losa
+    superior del portico: 'aprovechamiento_max_losa_superior_marco' [A]
+    (ficha VE-3D-01), validada en segunda linea (un numero en (0, 1]).
+    """
+    f = ca.valor(CRITERIO_APROVECHAMIENTO_LOSA_SUPERIOR)
+    if isinstance(f, bool) or not isinstance(f, (int, float)) \
+            or not math.isfinite(f) or not 0 < f <= 1:
+        raise DatoInvalidoError(
+            campo=CRITERIO_APROVECHAMIENTO_LOSA_SUPERIOR, valor=f,
+            id_punto=id_punto,
+            motivo="la fraccion maxima de la resistencia es un numero en "
+                   "(0, 1]; 1 es sin reserva")
+    return float(f)
+
+
+def _reserva_de_la_losa_superior(a, f: float) -> Tuple[Verificacion, ...]:
+    """
+    --- segunda auditoria Fable (M-03, decision e)) --- Las dos filas de la
+    reserva de UNA cara armada de la losa superior (ficha VE-3D-01, lectura
+    (3)): A1-3D, max(M_u / phi·M_n) <= f, y A2-3D, max(V_u / phi·V_n) <= f,
+    sobre las combinaciones de Resistencia I y con el acero adoptado
+    (`ArmadoDeSeccion.aprovechamiento_flexion` y `aprovechamiento_cortante`,
+    que `M9.diseno_flexion_corte` calcula con la reserva: el acero de
+    flexion se eligio para M_u/f). Sin resistencia que dividir (ninguna
+    barra del catalogo) la fila no se emite: A1 ya no cumple y lo dice.
+
+    La fraccion es una ADOPCION [A] (`aprovechamiento_de_la_losa_superior`);
+    la norma solo permite el metodo mas preciso con que se midio el exceso
+    (AASHTO 3.6.1.2.6a, cita AASHTO_LRFD_9.3.6.1.2.6a#MAS_PRECISO). Lo que
+    cierra una fila que no cumple: la flexion, mas acero (ya intentado; si
+    no se pudo, el motivo esta en `reserva_no_adoptada`) o mas canto; el
+    cortante, cartelas ('cartelas_portico') o mas canto.
+    """
+    filas = []
+    nota_comun = (
+        "La franja de 3.6.1.2.6b es el metodo de la norma y el programa lo "
+        "mantiene. El 3D de cascaras del conducto entero (docs/validacion_"
+        "portico_3d.md, seccion 7: 1+100 y D1, k bajo y k alto) dio junto "
+        "a la pared M_u +5.4 a +10.0 % y V_u +9.9 a +10.6 % sobre el 2D; "
+        f"con f = {f:g} el margen que queda (1/f = {1 / f:.3f}) es el que "
+        "absorbe ese exceso. El 3D cubre rellenos de 1.2 y 2.2 m: con menos "
+        "relleno la medida se extrapola (ficha VE-3D-01).")
+    for (fila, que, aprov, demanda, capacidad, unidad, simbolo, rige) in (
+            (FILA_RESERVA_FLEXION, "flexion", a.aprovechamiento_flexion,
+             a.rige_flexion.M_u, a.M_r, "kN·m/m", "M", a.rige_flexion),
+            (FILA_RESERVA_CORTANTE, "cortante", a.aprovechamiento_cortante,
+             a.rige_cortante.V_u, a.V_r, "kN/m", "V", a.rige_cortante)):
+        if aprov is None or capacidad is None:
+            continue
+        cumple = aprov <= f + TOL_UMBRAL_NORMATIVO
+        if cumple:
+            explicacion = "cumple"
+        elif fila == FILA_RESERVA_FLEXION:
+            explicacion = (
+                f"M_u / phi·M_n = {aprov:.3f} > {f:g}: "
+                + (f"mas acero no cierra ({a.reserva_no_adoptada}); la "
+                   "salida es mas canto" if a.reserva_no_adoptada else
+                   "la salida es mas acero o mas canto"))
+        elif a.cortante_simplificado:
+            explicacion = (
+                f"V_u / phi·V_n = {aprov:.3f} > {f:g}: con el procedimiento "
+                "simplificado (beta = 2) el acero no sube V_c; la salida son "
+                f"cartelas ('{CRITERIO_CARTELAS_PORTICO}') o mas canto")
+        else:
+            explicacion = (
+                f"V_u / phi·V_n = {aprov:.3f} > {f:g}: "
+                + (f"mas acero no cierra ({a.reserva_no_adoptada})"
+                   if a.reserva_no_adoptada else
+                   "ni con el acero que pide el procedimiento general")
+                + f"; la salida son cartelas ('{CRITERIO_CARTELAS_PORTICO}') "
+                "o mas canto")
+        sust = (
+            Magnitud(f"{simbolo}_u", demanda, unidad,
+                     f"{rige.combinacion}: la combinacion que rige la fila "
+                     f"{'A1' if fila == FILA_RESERVA_FLEXION else 'A2'}",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud(f"phi·{simbolo}_n", capacidad, unidad,
+                     "resistencia factorada con el acero adoptado (fila "
+                     f"{'A1' if fila == FILA_RESERVA_FLEXION else 'A2'})",
+                     cifras=CIFRAS_MAGNITUD),
+            Magnitud("f", f, "", f"'{CRITERIO_APROVECHAMIENTO_LOSA_SUPERIOR}' "
+                     "[A]", cifras=CIFRAS_FACTOR))
+        if fila == FILA_RESERVA_CORTANTE:
+            sust += (Magnitud(
+                "procedimiento",
+                "simplificado (beta = 2)" if a.cortante_simplificado
+                else "general (5.7.3.4.2)", "",
+                "el de la fila A2"),)
+        p = paso(
+            "F8.PORTICO_RESERVA_3D", codigo=f"{fila}.{a.clave}",
+            que=(f"{fila}, reserva de la losa superior frente al 3D "
+                 f"({que}): {a.seccion}, cara {a.cara}"),
+            formula=(f"max({simbolo}_u / phi·{simbolo}_n) <= f, en las "
+                     "combinaciones de Resistencia I"),
+            citas_textuales=(CITA_RESERVA_3D,
+                             "AASHTO_LRFD_9.3.6.1.2.6a#UN_CARRIL"),
+            sustitucion=sust,
+            resultado=Magnitud("D/C", aprov, "", "mayor demanda entre "
+                               "capacidad de las combinaciones",
+                               cifras=CIFRAS_FACTOR),
+            umbral=Umbral(
+                descripcion="demanda entre capacidad <= f",
+                valor=f, unidad="", cita_id=CITA_RESERVA_3D,
+                # El caracter se lee de la cita (PERMISO de 3.6.1.2.6a: un
+                # metodo mas preciso que la franja); la fraccion es [A].
+                caracter=_CN.caracter_del_umbral(
+                    {"citas": (CITA_RESERVA_3D,)}),
+                aplicacion=("Umbral DURO POR ADOPCION del proyecto "
+                            f"('{CRITERIO_APROVECHAMIENTO_LOSA_SUPERIOR}' "
+                            "[A], decision e) de la segunda auditoria "
+                            "Fable): la norma PERMITE el metodo mas preciso "
+                            "con que se midio el exceso y la fraccion f la "
+                            "ADOPTA el proyecto; la losa superior no usa mas "
+                            "de f de su resistencia"),
+                criterio_aplicado=CRITERIO_APROVECHAMIENTO_LOSA_SUPERIOR),
+            veredicto=Veredicto(
+                tipo=(TipoDeVeredicto.CUMPLE if cumple
+                      else TipoDeVeredicto.NO_CUMPLE),
+                margen=f - aprov, unidad="", explicacion=explicacion),
+            nota_del_proyecto=(
+                nota_comun
+                + (f" El acero de esta cara lo pide la reserva: "
+                   f"{a.As_reserva:.0f} mm2/m para M_u/{f:g}, frente a "
+                   f"{a.As_resistencia:.0f} mm2/m para M_u."
+                   if fila == FILA_RESERVA_FLEXION
+                   and a.As_reserva is not None
+                   and a.As_reserva > max(a.As_resistencia,
+                                          a.As_minimo_flexion,
+                                          a.As_minimo_constructivo)
+                   + TOL_UMBRAL_NORMATIVO else "")))
+        filas.append(_verificacion_f8(p, numeral=NUMERAL_RESERVA_3D))
+    return tuple(filas)
+
+
 def _rango_de_cartelas() -> Tuple[float, ...]:
     """
     --- arreglos de fallas (punto 2) --- Las cartelas que se prueban, de la
@@ -5873,7 +6173,9 @@ def _solo_cortante_en_los_bordes(d: DisenoPortico) -> bool:
     secciones = [c.split(".")[1] if c.count(".") >= 2 else "" for c in fallan]
     if any(not sec or sec.endswith("_" + SECCION_CENTRO) for sec in secciones):
         return False
-    return any(c.split(".")[0] == FILA_CORTANTE for c in fallan)
+    # --- M-03 --- A2-3D (la reserva del cortante de la losa superior) es
+    # cortante: con el simplificado el acero no lo cierra y la cartela si.
+    return any(c.split(".")[0] in FILAS_DE_CORTANTE for c in fallan)
 
 
 def _con_la_cartela_que_cierra(d: DisenoPortico, *, punto: PuntoCritico,
@@ -5993,14 +6295,20 @@ def _con_la_cartela_que_cierra(d: DisenoPortico, *, punto: PuntoCritico,
     avisos = list(adoptado.avisos)
     n = adoptado.geometria.n_celdas
     area = n * c_adoptada ** 2
+    # --- C6 --- la seccion que llega ya lleva la cartela cuando la obra
+    # paso por la pasada con cartelas (`MD.pasada_con_cartelas`, paso 4.C).
+    descontada = abs(getattr(seccion, "cartela", 0.0)
+                     - c_adoptada) < TOL_UMBRAL_NORMATIVO
     avisos.append(
         f"Portico de {punto.id}: cartelas de {c_adoptada:.2f} m a 45 grados "
         f"en las cuatro esquinas de cada celda. Las dos de la losa inferior "
         f"le quitan al flujo {area:.4f} m2 ({n} celda(s) x c^2) con "
         f"cualquier tirante, y las cuatro {2 * area:.4f} m2 (2 x {n} x c^2) "
-        "con el flujo lleno o la entrada sumergida; la hidraulica (Fases 5 "
-        "a 7) NO lo descuenta: contrastar el margen de V5 y el tirante con "
-        "esa area menos.")
+        "con el flujo lleno o la entrada sumergida; "
+        + ("la hidraulica de las Fases 4 y 5 ya es la de la seccion con "
+           "cartelas (pasada con cartelas, paso 4.C)." if descontada else
+           "la hidraulica (Fases 5 a 7) NO lo descuenta: contrastar el "
+           "margen de V5 y el tirante con esa area menos."))
     cortos = sorted({a.clave for a in adoptado.armados
                      if not a.clave.split(".")[0].endswith(
                          "_" + SECCION_CENTRO)

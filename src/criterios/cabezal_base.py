@@ -525,8 +525,9 @@ CRITERIOS: Dict[str, Criterio] = {
                "('predimensionamiento_cabezal', [A]) es el punto de partida, "
                "no el tope",
         reemplazado_por="Plano de encofrado del cabezal de cada punto, o el "
-                        "ancho declarado en `cabezal_declarado`, que gana y "
-                        "no se itera",
+                        "ancho declarado en `cabezal_declarado`, que gana: "
+                        "se usa tal como llega y la estabilidad lo verifica "
+                        "sin cambiarlo",
         resolucion=Libre(
             que_lo_fija="el proyectista: modulo de encofrado para el paso y "
                         "el limite a partir del cual prefiere un dentellon o "

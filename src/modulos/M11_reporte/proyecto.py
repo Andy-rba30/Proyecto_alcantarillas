@@ -13,6 +13,7 @@ from typing import (
     Optional,
 )
 from src.constantes_normativas import RECUBRIMIENTO_MP_PISO_MM
+from src.modulos import M2_material as _M2              # --- cierre C1 ---
 
 from src.modulos.M11_reporte._base import (
     FMT_2,
@@ -279,6 +280,9 @@ COLUMNAS_RESUMEN_CSV = (
     "V_erosion_ms", "V_sedimentacion_ms", "y_sobre_D", "HW_m",
     "control_gobernante", "proteccion_d50_m", "proteccion_espesor_m",
     "proteccion_longitud_m", "tipo_cabezal",
+    # --- cierre C1 --- de donde sale la seccion: «serie del proyecto» o
+    # «declarada por la obra» (`secciones_cajon_del_punto`).
+    "origen_seccion",
 )
 
 
@@ -332,4 +336,6 @@ def _fila_resumen_csv(informe: Any) -> List[Any]:
 
     tipo_cabezal = tipo_cabezal_del_punto(informe)
     fila.append("" if tipo_cabezal is None else tipo_cabezal)
+    fila.append(_M2.origen_de_la_seccion(informe.resultado.material)
+                if informe.dimensionado else "")
     return fila

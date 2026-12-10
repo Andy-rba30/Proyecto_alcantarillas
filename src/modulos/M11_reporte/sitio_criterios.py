@@ -209,6 +209,16 @@ def _procedencia(clave: str, contexto: Any) -> str:
     dice_el_archivo = (
         "el archivo lo declara <b>sin valor</b>" if del_archivo is None else
         f"el archivo declara {_valor_legible(del_archivo)}")
+    # --- aud2 M-01 --- una declaracion de sesion con procedencia y fecha es
+    # entregable: se dice asi, sin el rotulo de pendiente.
+    if _procedencia_entregable(clave, contexto):
+        return ("<dt>Procedencia</dt>"
+                "<dd><b>DECLARADO EN LA SESION DE ESTA CORRIDA, con "
+                f"procedencia y fecha</b> &mdash; {dice_el_archivo}. La "
+                "sesion lo guarda con la procedencia de abajo; no esta "
+                "transcrito en <code>criterios_adoptados.py</code> y "
+                "reproducir esta memoria exige la misma sesion.</dd>"
+                + _de_donde_salio(clave, contexto))
     return ('<dt class="pendiente">Procedencia</dt>'
             f'<dd class="pendiente"><b>DECLARADO PARA ESTA CORRIDA</b> '
             f"&mdash; {dice_el_archivo}. El valor de arriba lo declaro quien "
@@ -216,6 +226,41 @@ def _procedencia(clave: str, contexto: Any) -> str:
             "<code>criterios_adoptados.py</code>: no es un valor transcrito "
             "de una norma y reproducir esta memoria exige repetir la "
             "declaracion.</dd>" + _de_donde_salio(clave, contexto))
+
+
+def _procedencia_entregable(clave: str, contexto: Any) -> bool:
+    """
+    --- aud2 M-01 --- True si la sesion de esta corrida declaro el valor con
+    procedencia y fecha (`Procedencia.entregable`). Se le pregunta a la
+    procedencia que trae el contexto: M11 no importa `declaracion` (EXT-4).
+    """
+    procedencia = contexto.procedencia_de(clave)
+    return procedencia is not None and procedencia.entregable()
+
+
+def _fuente_de_la_ficha(clave: str, c: Any, contexto: Any) -> str:
+    """
+    --- aud2 (pre-vuelo de iter17) --- El renglon «Fuente» de la ficha.
+
+    Una ficha [A] sin respaldo documental dice «PENDIENTE - lo que falta».
+    Cuando la sesion de esta corrida declaro el valor con procedencia y fecha
+    (`_procedencia_entregable`), la fuente del valor que gobierna ES esa
+    procedencia: se imprime su documento y su fecha en lugar de «PENDIENTE»,
+    y lo que la ficha pide queda en su propio renglon, sin el rotulo. Sin
+    procedencia entregable, o con una ficha que ya tiene fuente, la fuente
+    de la ficha tal cual.
+    """
+    fuente = str(c.fuente or "")
+    if not (ca.fuente_pendiente(fuente)
+            and _procedencia_entregable(clave, contexto)):
+        return f"<dt>Fuente</dt><dd>{_esc(fuente)}</dd>"
+    procedencia = contexto.procedencia_de(clave)
+    pide = ca.lo_que_pide_la_fuente(fuente)
+    return ("<dt>Fuente</dt><dd>" + _esc(procedencia.documento())
+            + f" &mdash; declarado el {_esc(procedencia.fecha)} en la sesion "
+            "de esta corrida</dd>"
+            + ("" if not pide else
+               f"<dt>Lo que la ficha pide</dt><dd>{_esc(pide)}</dd>"))
 
 
 def _de_donde_salio(clave: str, contexto: Any) -> str:
@@ -284,6 +329,12 @@ def _de_donde_salio(clave: str, contexto: Any) -> str:
     if procedencia.aviso:
         filas.append('<dt class="pendiente">Aviso</dt>'
                      f'<dd class="pendiente">{_esc(procedencia.aviso)}</dd>')
+    # --- aud2 M-01 --- la nota del proyectista es la procedencia de una
+    # declaracion libre (la unica que trae una sesion escrita a mano): sin
+    # ella la memoria solo decia la fecha.
+    if procedencia.nota:
+        filas.append(f"<dt>Nota de la declaracion</dt>"
+                     f"<dd>{_esc(procedencia.nota)}</dd>")
     filas.append(f"<dt>Declarado el</dt><dd>{_esc(procedencia.fecha)}</dd>")
     return "".join(filas)
 
@@ -643,7 +694,7 @@ def bloque_criterios(contexto: Any, solo_usados: bool = True) -> str:
             _procedencia(clave, contexto),
             _de_donde_sale_el_valor(clave, contexto),
             f"<dt>Justificacion</dt><dd>{_esc(c.justificacion)}</dd>",
-            f"<dt>Fuente</dt><dd>{_esc(c.fuente)}</dd>",
+            _fuente_de_la_ficha(clave, c, contexto),
         ]
         if c.reemplazado_por:
             campos.append("<dt>Lo sustituye</dt>"
@@ -672,7 +723,22 @@ def bloque_criterios(contexto: Any, solo_usados: bool = True) -> str:
             f"<code>{_esc(clave)}</code></p><dl>" + "".join(campos)
             + "</dl></div>")
 
-    en_caliente = [k for k in claves if contexto.declarado_en_caliente(k)]
+    # --- aud2 (pre-vuelo de iter17) --- Lo declarado en la sesion con
+    # procedencia y fecha no es un tanteo (M-01): no lleva el recuadro de
+    # bloqueo, lleva la lista con lo que lo sostiene.
+    en_caliente = [k for k in claves if contexto.declarado_en_caliente(k)
+                   and not _procedencia_entregable(k, contexto)]
+    con_procedencia = [k for k in claves if contexto.declarado_en_caliente(k)
+                       and _procedencia_entregable(k, contexto)]
+    if con_procedencia:
+        lista = ", ".join(f"<code>{_esc(k)}</code>" for k in con_procedencia)
+        partes.append(
+            '<div class="nota"><p><b>DECLARADOS EN LA SESION, CON PROCEDENCIA '
+            f"Y FECHA.</b> Los criterios {lista} recibieron su valor en la "
+            "sesion de esta corrida, que guarda de donde sale cada uno y "
+            "cuando se declaro (renglones «Fuente» y «Procedencia» de su "
+            "ficha). No estan transcritos en <code>criterios_adoptados.py"
+            "</code>: esta memoria se reproduce con la misma sesion.</p></div>")
     if en_caliente:
         lista = ", ".join(f"<code>{_esc(k)}</code>" for k in en_caliente)
         partes.append(

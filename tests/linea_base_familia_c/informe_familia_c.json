@@ -3,14 +3,78 @@
     "csv": "<SALIDA>/puntos_c.csv",
     "generado_utc": "<UTC>",
     "csv_sha1": "b715b1694f4a17566bcbb365c439af196c47e185",
-    "criterios_sha1": "78c3aa2d6e8a6714ba42ca0a9d2277964fd3e6d7",
+    "criterios_sha1": "86247557f58cbe1c5e305bc2b821de898fe26aa1",
     "corredor_del_proyecto": {
       "valor": "terraplen de ~5 km de la Fase 0-bis de la hoja de ruta, num. 150",
       "origen": "src/datos_sitio.py"
     },
     "puntos": 4,
     "dimensionados": 3,
-    "cerrado": false
+    "cerrado": false,
+    "titular": "no",
+    "condiciones_del_cierre": [
+      {
+        "punto": "A-01",
+        "clase": "velocidad_salida",
+        "que": "velocidad de salida sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual)",
+        "dato": "'tipo_terreno_receptor' y 'regimen_flujo_descarga'"
+      },
+      {
+        "punto": "A-01",
+        "clase": "velocidad_entrada",
+        "que": "velocidad de entrada sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual)",
+        "dato": "'tipo_terreno_entrada' y 'regimen_flujo_descarga'"
+      },
+      {
+        "punto": "A-01",
+        "clase": "socavacion_salida",
+        "que": "socavacion a la salida sin estimar (HEC-14 Cap. 5): falta el suelo del lecho (`material_lecho_salida`, dato del EMS: tipo, y D84 y D16 si no es cohesivo o indice de plasticidad y resistencia al corte saturada si lo es); el desplante del cabezal de salida queda sin profundidad de socavacion",
+        "dato": "'material_lecho_salida' o 'profundidad_socavacion_estimada_m'"
+      },
+      {
+        "punto": "A-02",
+        "clase": "velocidad_salida",
+        "que": "velocidad de salida sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual)",
+        "dato": "'tipo_terreno_receptor' y 'regimen_flujo_descarga'"
+      },
+      {
+        "punto": "A-02",
+        "clase": "velocidad_entrada",
+        "que": "velocidad de entrada sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual)",
+        "dato": "'tipo_terreno_entrada' y 'regimen_flujo_descarga'"
+      },
+      {
+        "punto": "A-02",
+        "clase": "socavacion_salida",
+        "que": "socavacion a la salida sin estimar (HEC-14 Cap. 5): falta el suelo del lecho (`material_lecho_salida`, dato del EMS: tipo, y D84 y D16 si no es cohesivo o indice de plasticidad y resistencia al corte saturada si lo es); el desplante del cabezal de salida queda sin profundidad de socavacion",
+        "dato": "'material_lecho_salida' o 'profundidad_socavacion_estimada_m'"
+      },
+      {
+        "punto": "C-01",
+        "clase": "velocidad_salida",
+        "que": "velocidad de salida sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual)",
+        "dato": "'tipo_terreno_receptor' y 'regimen_flujo_descarga'"
+      },
+      {
+        "punto": "C-01",
+        "clase": "velocidad_entrada",
+        "que": "velocidad de entrada sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual)",
+        "dato": "'tipo_terreno_entrada' y 'regimen_flujo_descarga'"
+      },
+      {
+        "punto": "C-01",
+        "clase": "socavacion_salida",
+        "que": "socavacion a la salida sin estimar (HEC-14 Cap. 5): falta el suelo del lecho (`material_lecho_salida`, dato del EMS: tipo, y D84 y D16 si no es cohesivo o indice de plasticidad y resistencia al corte saturada si lo es); el desplante del cabezal de salida queda sin profundidad de socavacion",
+        "dato": "'material_lecho_salida' o 'profundidad_socavacion_estimada_m'"
+      },
+      {
+        "punto": null,
+        "clase": "durabilidad",
+        "que": "durabilidad de los materiales (Sec. 3.3) sin ningun ensayo declarado: la matriz no filtro los materiales ni la mezcla (4 obras: A-01, A-02, B-01, C-01)",
+        "dato": "'sulfatos_suelo_ppm' y los demas ensayos de durabilidad del EMS"
+      }
+    ],
+    "riesgos_aceptados": []
   },
   "alcance": {
     "nivel": "perfil",
@@ -171,20 +235,6 @@
       },
       {
         "punto": "C-01",
-        "fase": "Fase 5 - Verificaciones",
-        "etapa": "VC1 - alcance del requisito de la Sec. 2.3 (borde libre verificado; rasante hidraulica, no)",
-        "tipo": "DiferidoPorAlcance",
-        "criterio": null,
-        "etiqueta": null,
-        "concepto": null,
-        "fuente": null,
-        "campo": null,
-        "delta_rasante_m": null,
-        "diferido_por_alcance": true,
-        "mensaje": "ALCANCE DEL REQUISITO DE LA SEC. 2.3 -- FAMILIA C (cruces de canal y dren). La Sec. 2.3 de la hoja de ruta enuncia, para la Familia C, un requisito que ninguna otra familia tiene: la obra NO PUEDE ALTERAR LA RASANTE HIDRAULICA NI EL BORDE LIBRE DEL CANAL. Son DOS exigencias en una frase, y esta corrida evalua UNA. LO QUE SI SE EVALUA -- el borde libre. La verificacion VC1 compara el nivel que el agua alcanza a la entrada (cota del fondo del canal en el cruce mas la carga HW que gobierna) contra la coronacion del canal menos su borde libre, y emite veredicto con margen en metros. La coronacion es columna del CSV -- `cota_coronacion_canal`, dato de sitio [S] del levantamiento de los cruces -- y el borde libre sale del criterio 'borde_libre_canal_m' [A]. Sin cualquiera de los dos VC1 SE DETIENE: no devuelve «no evaluable» ni da el requisito por cumplido. DE DONDE SALE EL BORDE LIBRE, QUE NO ES UN VALOR NORMATIVO DEL CANAL. El Manual de Hidrologia NO fija borde libre para un canal: barridas sus 225 paginas, «borde libre» aparece en dos apartados y ninguno tiene por objeto un canal -- el num. 4.1.1.3.7 b) es de ALCANTARILLAS y es relativo (>= 25 % de la altura del barril), y el num. 4.1.1.4.1 e) es de BADENES y mide contra la superficie de rodadura --. El proyecto adopta el par 0.30-0.50 m del segundo, en su extremo SUPERIOR, que aqui es el conservador porque el borde libre se resta de la coronacion. Son dos decisiones del proyectista y no una lectura de la fuente: la ANALOGIA (de la calzada de un baden a la coronacion de un canal) y la ELECCION dentro de una banda para la que el Manual no da regla. LO QUE NO SE EVALUA -- la rasante hidraulica. VC1 acota el NIVEL que el agua alcanza; no mide EN CUANTO la obra levanta el pelo de agua del canal respecto del que tendria sin ella. Un punto puede cumplir VC1 con holgura y haber elevado la rasante hidraulica del canal en una fraccion apreciable de su calado. Medirlo exige el tirante normal del canal en la seccion del cruce -- su geometria trapecial (ancho de solera y talud) y su n de Manning, ninguno de los dos columna de la Sec. 1.2 -- y la extension aguas arriba del remanso, que VC1 tampoco acota: mide EN LA SECCION DEL CRUCE, de modo que un tercero situado mas arriba, donde el canal tenga la coronacion mas baja, puede quedar afectado por un remanso que en el cruce cumple. V5 NO SE EVALUA EN ESTA FAMILIA, y no por falta de datos: por no aplicar. Su umbral es el ancho del derecho de via y presupone agua extendiendose lateralmente sobre la plataforma al remansarse contra el terraplen; en un paso de canal el agua sube confinada entre las dos coronaciones. VC1 ocupa su posicion en la tabla de la Fase 5 y mide contra la cota que si gobierna. La sustitucion no pierde alcance -- el umbral de V5 era un ancho, no una longitud aguas arriba -- pero tampoco cierra el hueco entero, y por eso el parrafo anterior existe. QUE SIGNIFICA UN «CUMPLE» EN UN PUNTO DE ESTA FAMILIA: que la obra es admisible como alcantarilla de paso Y que no invade el borde libre adoptado del canal en la seccion del cruce. NO significa que la alteracion de la rasante hidraulica del canal se haya medido. QUE CIERRA ESTA DECLARACION: la geometria de la seccion del canal (ancho de solera y talud) y su n de Manning en cada cruce, para calcular su tirante normal y con el la alteracion; y el borde libre que el propio canal adopto en SU proyecto (ANA o Junta de Usuarios del Bajo Piura), que sustituiria a la analogia con el baden."
-      },
-      {
-        "punto": "C-01",
         "fase": "Fase 0-bis - Licuefaccion (ML)",
         "etapa": "Fase 0-bis diferida al expediente (alcance perfil)",
         "tipo": "DiferidoPorAlcance",
@@ -243,7 +293,7 @@
     "declarado": [
       {
         "clave": "armado_seccion_marco",
-        "texto": "El portico del marco de concreto se analiza y se arma con UN canto, el de 'espesor_pared_cajon', en losas, paredes y tabiques, y no se itera: los cantos separados de losa y pared en la geometria del programa, el refuerzo de distribucion y las vigas de borde de la losa con menos de 2.0 ft, el desarrollo y los empalmes y el agua exterior quedan para quien lo arme",
+        "texto": "El portico del marco de concreto SE CALCULA: se analiza por rigidez directa y se arma por seccion y cara (A1 a A6), con el agua exterior cuando el nivel freatico pasa del eje de la losa inferior, el minimo de 5.10.6 en las caras que no se traccionan, el acero longitudinal y, con menos de 2.0 ft de relleno, el refuerzo de distribucion de 9.7.3.2, y la reserva de la losa superior frente al 3D (A1-3D y A2-3D, demanda/capacidad no mayor que 'aprovechamiento_max_losa_superior_marco'); si no cumple, prueba la cartela (si el proyecto la acepta) y busca el menor canto uniforme de la grilla que lo cierra, y detiene la corrida para que se declare (no lo adopta solo: el canto mueve la clave, V4, V7 y G1). SIGUE FUERA: los cantos separados de losa y pared en la geometria del programa (losas, paredes y tabiques llevan 'espesor_pared_cajon'); las vigas de borde de C12.11.2.1 cuando no se declara la losa portante (con ella las diseña M8b); el desarrollo y los empalmes de las barras (el metrado los cubre con 'incremento_acero_por_despiece'); y el V_c de la Eq. 5.12.7.3-1 en las losas con 2.0 ft o mas, que la fuente permite y el proyecto no toma (rige 5.7)",
         "ficha": "T5-07",
         "simbolo": "M8_estructural.disenar_portico"
       },
@@ -255,13 +305,13 @@
       },
       {
         "clave": "iteracion_ancho_zapata_cabezal",
-        "texto": "El cabezal se dimensiona solo como zapata CORRIDA sobre la grilla de 'dimensionamiento_zapata_cabezal': el ancho por la estabilidad (VE-3.5, con la punta si el talon llega al tope), el peralte por el armado de la zapata (VE-3.9) y la pantalla por su armado (VE-3.14). Si ninguna zapata corrida cumple dentro del tope, el cabezal se declara NO FACTIBLE con estos criterios y no se proponen dentellon, llave de corte, mejoramiento del suelo ni pilotes; una dimension declarada (`cabezal_declarado`) no se itera y la estabilidad la juzga como llega; los parametros son los de prueba hasta el EMS",
+        "texto": "El cabezal se dimensiona solo como zapata CORRIDA sobre la grilla de 'dimensionamiento_zapata_cabezal': el ancho por la estabilidad (VE-3.5, con la punta si el talon llega al tope), el peralte por el armado de la zapata (VE-3.9) y la pantalla por su armado (VE-3.14). Si ninguna zapata corrida cumple dentro del tope, el cabezal se declara NO FACTIBLE con estos criterios y no se proponen dentellon, llave de corte, mejoramiento del suelo ni pilotes; una dimension declarada (`cabezal_declarado`) se usa tal como llega: el programa no la cambia, la estabilidad la verifica con ella y, si no cumple, la fila sale NO CUMPLE y hay que declarar otra; los parametros son los de prueba hasta el EMS",
         "ficha": "T7B-09",
         "simbolo": "M9_cabezal.dimensionar_zapata_por_estabilidad"
       },
       {
         "clave": "aleros_como_muro",
-        "texto": "Los aleros se verifican como muro (E1 a E3, y el cuerpo ciclopeo en el de gravedad) en cinco franjas de su longitud (0, L/4, L/2, 3L/4 y L), no entre ellas; su zapata es una zapata CORRIDA de un solo ancho y un solo peralte por cabezal, y el cuerpo del alero de gravedad no se itera",
+        "texto": "Los aleros se verifican como muro (E1 a E3, y el cuerpo ciclopeo en el de gravedad) en cinco franjas de su longitud (0, L/4, L/2, 3L/4 y L), no entre ellas; su zapata es una zapata CORRIDA de un solo ancho y un solo peralte por cabezal, y el cuerpo del alero de gravedad se verifica con las dimensiones de la regla o las declaradas, sin agrandarlo: si no cumple, la fila sale NO CUMPLE",
         "ficha": "VE7-01",
         "simbolo": "M9_cabezal.estabilidad_del_alero"
       },
@@ -270,6 +320,24 @@
         "texto": "Donde las Figuras 3.3 y 3.4 de HEC-14 no dan el tirante de borde a la salida (una forma que no es circular ni rectangular, un caudal o un TW fuera de su familia de curvas, o una lectura que no queda bajo el tirante critico), la velocidad de salida bajo control de salida con el TW bajo el critico se toma al tirante critico: es una cota inferior y el contraste con la Tabla N 11 es un INDICADOR que no concluye",
         "ficha": "T8-08",
         "simbolo": "M4_control.tirante_de_borde"
+      },
+      {
+        "clave": "asentamientos_y_portante_bajo_el_conducto",
+        "texto": "Los asentamientos del conducto (AASHTO LRFD 12.6.2.2: el diferencial a lo largo del conducto, el del conducto frente al relleno y el de las zapatas) y la capacidad portante del suelo bajo el conducto (12.6.3.1) NO SE EVALUAN: son dato del estudio de mecanica de suelos (EMS), fuera del alcance del programa. La capacidad portante se verifica solo bajo la zapata de los cabezales (fila E1, con 'suelo_fundacion'); bajo la losa inferior del marco el suelo entra solo como la reaccion con que se analiza el portico",
+        "ficha": "AUD2-01",
+        "simbolo": "M9_cabezal.ensamble_estabilidad"
+      },
+      {
+        "clave": "configuracion_licuada",
+        "texto": "La configuracion LICUADA de AASHTO LRFD 10.5.4.2 (el flujo, el corrimiento lateral y el asentamiento de los extremos con el suelo licuado) NO SE CALCULA: las filas sismicas E1 a E3 de los cabezales son la configuracion no licuada. Con el enfoque por desempeño de 'licuefaccion_ems' la evalua el estudio declarado, y con la aceptacion del asesor o de la entidad la fila 0B.1 es un riesgo aceptado, no un cumplimiento (con la del autor sola, una condicion del cierre); de esa configuracion el programa verifica solo la flotacion del conducto con la sobrepresion de poros del suelo lateral (V7-L), donde la base queda bajo el freatico medido",
+        "ficha": "LIC-01",
+        "simbolo": "ML_licuefaccion.flotacion_con_suelo_lateral_licuado"
+      },
+      {
+        "clave": "armado_del_vano_y_de_la_losa_de_entrega",
+        "texto": "El armado del cabezal (Fase 9) no cubre el VANO del conducto en la pantalla (el refuerzo de borde de la abertura, E.060 22.6.6.5 por analogia), ni la losa de entrega y su dentellon (se miden con el concreto que el proyecto declara, sin acero), ni el desarrollo y los empalmes de las barras: los dan los planos",
+        "ficha": "AUD3-01",
+        "simbolo": "M9_cabezal.ensamblar_armado"
       },
       {
         "clave": "escalon_regla_salida_hw_1_2_d",
@@ -417,6 +485,11 @@
         "perfil_longitud_llena_m": 0.0,
         "perfil_y_asintota_m": null,
         "perfil_comprobacion_manda": false,
+        "perfil_metodo": "envolvente",
+        "perfil_HW_por_aproximacion_m": 0.9924896843910613,
+        "perfil_HW_por_perfil_m": 0.8624747831474172,
+        "perfil_rige_envolvente": "aproximacion_hds5",
+        "perfil_diferencia_envolvente": 0.15074632184512404,
         "hw_entrada_piso": null,
         "hw_entrada_HW_sobre_D_formula": null,
         "hw_entrada_S_limite_m_m": null
@@ -461,6 +534,7 @@
         },
         "poza_hec14": null,
         "tw_alto_hec14": null,
+        "extension_tw_alto": null,
         "clase_hec14_de_la_piedra": {
           "d50_m": 0.3042217415963143,
           "clase": 4,
@@ -470,7 +544,7 @@
           "ancho_final_m": 6.300000000000001
         },
         "regla_espesor_longitud": "envolvente_hec14",
-        "espesor_adoptado_m": 0.5323880477935501,
+        "espesor_laushey_m": 0.5323880477935501,
         "longitud_adoptada_m": 5.0,
         "filtro": {
           "requisito": "El enrocado lleva FILTRO entre la piedra y el suelo (Lámina Nº 05 del Manual; HEC-14 Sec. 10.2). Si es geotextil: Clase 1 de la Tabla 511-01 (Clase 2 para geotextiles tejidos de monofilamento), con la permitividad y la abertura aparente de la Tabla 511-06 de EG-2013 (num. 511.08). NO SE DIMENSIONA: la tabla entra por el pasante del tamiz N.º 200 del suelo, que es dato del EMS (`material_lecho_salida.pasa_200_pct`). Si es GRANULAR (HEC-11 Sec. 4.4.1): una manta de grava de 0.15 a 0.38 m en una capa, con no mas de 5 % pasando el tamiz N.º 200, cuyos tamaños cumplan la Ec. (14) contra el suelo y contra la piedra. NO SE DIMENSIONA: falta `material_lecho_salida.D85_m` y `material_lecho_salida.D15_m` (granulometria del lecho, dato del EMS)",
@@ -564,6 +638,8 @@
         "cota_entrada_origen": {
           "rotulo": "ADOPTADA",
           "adoptada": true,
+          "de_proyecto": false,
+          "fuente": "",
           "criterio": "origen_cota_fondo_entrada",
           "regla": "cota_terreno",
           "procedencia": "regla 'cota_terreno' declarada en el criterio 'origen_cota_fondo_entrada' [A]; el codigo NO la elige. La fila no trae cota de fondo de entrada medida",
@@ -684,6 +760,7 @@
         ],
         "demanda_marco": null,
         "portico": null,
+        "losa_portante": null,
         "cama_apoyo": null,
         "sujecion_relleno_lateral": null,
         "numeral": null,
@@ -871,7 +948,13 @@
           "criterio_aplicado": "esviaje_max_grados"
         }
       ],
-      "verificaciones_no_evaluadas": [],
+      "verificaciones_no_evaluadas": [
+        "[A-01] velocidad de salida sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual) (falta 'tipo_terreno_receptor' y 'regimen_flujo_descarga')",
+        "[A-01] velocidad de entrada sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual) (falta 'tipo_terreno_entrada' y 'regimen_flujo_descarga')",
+        "[A-01] socavacion a la salida sin estimar (HEC-14 Cap. 5): falta el suelo del lecho (`material_lecho_salida`, dato del EMS: tipo, y D84 y D16 si no es cohesivo o indice de plasticidad y resistencia al corte saturada si lo es); el desplante del cabezal de salida queda sin profundidad de socavacion (falta 'material_lecho_salida' o 'profundidad_socavacion_estimada_m')"
+      ],
+      "riesgos_aceptados": [],
+      "procedencia_caudal": null,
       "bloqueos": [
         {
           "fase": "Fase 0-bis - Licuefaccion (ML)",
@@ -1054,7 +1137,7 @@
         "y_normal_m": 0.3358338199114026,
         "y_critico_m": 0.4031436347123781,
         "HW_entrada_m": 0.5720081284009831,
-        "HW_salida_m": null,
+        "HW_salida_m": 0.311185725562849,
         "HW_gobernante_m": 0.5720081284009831,
         "Q_celda_m3s": 0.48,
         "numero_celdas": 1,
@@ -1081,6 +1164,11 @@
         "perfil_longitud_llena_m": 0.0,
         "perfil_y_asintota_m": null,
         "perfil_comprobacion_manda": false,
+        "perfil_metodo": "envolvente",
+        "perfil_HW_por_aproximacion_m": null,
+        "perfil_HW_por_perfil_m": 0.311185725562849,
+        "perfil_rige_envolvente": "perfil_hy8",
+        "perfil_diferencia_envolvente": null,
         "hw_entrada_piso": null,
         "hw_entrada_HW_sobre_D_formula": null,
         "hw_entrada_S_limite_m_m": null
@@ -1125,6 +1213,7 @@
         },
         "poza_hec14": null,
         "tw_alto_hec14": null,
+        "extension_tw_alto": null,
         "clase_hec14_de_la_piedra": {
           "d50_m": 0.23653400366864571,
           "clase": 3,
@@ -1134,7 +1223,7 @@
           "ancho_final_m": 5.7
         },
         "regla_espesor_longitud": "envolvente_hec14",
-        "espesor_adoptado_m": 0.41393450642013,
+        "espesor_laushey_m": 0.41393450642013,
         "longitud_adoptada_m": 5.0,
         "filtro": {
           "requisito": "El enrocado lleva FILTRO entre la piedra y el suelo (Lámina Nº 05 del Manual; HEC-14 Sec. 10.2). Si es geotextil: Clase 1 de la Tabla 511-01 (Clase 2 para geotextiles tejidos de monofilamento), con la permitividad y la abertura aparente de la Tabla 511-06 de EG-2013 (num. 511.08). NO SE DIMENSIONA: la tabla entra por el pasante del tamiz N.º 200 del suelo, que es dato del EMS (`material_lecho_salida.pasa_200_pct`). Si es GRANULAR (HEC-11 Sec. 4.4.1): una manta de grava de 0.15 a 0.38 m en una capa, con no mas de 5 % pasando el tamiz N.º 200, cuyos tamaños cumplan la Ec. (14) contra el suelo y contra la piedra. NO SE DIMENSIONA: falta `material_lecho_salida.D85_m` y `material_lecho_salida.D15_m` (granulometria del lecho, dato del EMS)",
@@ -1228,6 +1317,8 @@
         "cota_entrada_origen": {
           "rotulo": "ADOPTADA",
           "adoptada": true,
+          "de_proyecto": false,
+          "fuente": "",
           "criterio": "origen_cota_fondo_entrada",
           "regla": "cota_terreno",
           "procedencia": "regla 'cota_terreno' declarada en el criterio 'origen_cota_fondo_entrada' [A]; el codigo NO la elige. La fila no trae cota de fondo de entrada medida",
@@ -1348,6 +1439,7 @@
         ],
         "demanda_marco": null,
         "portico": null,
+        "losa_portante": null,
         "cama_apoyo": null,
         "sujecion_relleno_lateral": null,
         "numeral": null,
@@ -1535,7 +1627,13 @@
           "criterio_aplicado": "esviaje_max_grados"
         }
       ],
-      "verificaciones_no_evaluadas": [],
+      "verificaciones_no_evaluadas": [
+        "[A-02] velocidad de salida sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual) (falta 'tipo_terreno_receptor' y 'regimen_flujo_descarga')",
+        "[A-02] velocidad de entrada sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual) (falta 'tipo_terreno_entrada' y 'regimen_flujo_descarga')",
+        "[A-02] socavacion a la salida sin estimar (HEC-14 Cap. 5): falta el suelo del lecho (`material_lecho_salida`, dato del EMS: tipo, y D84 y D16 si no es cohesivo o indice de plasticidad y resistencia al corte saturada si lo es); el desplante del cabezal de salida queda sin profundidad de socavacion (falta 'material_lecho_salida' o 'profundidad_socavacion_estimada_m')"
+      ],
+      "riesgos_aceptados": [],
+      "procedencia_caudal": null,
       "bloqueos": [
         {
           "fase": "Fase 0-bis - Licuefaccion (ML)",
@@ -1970,6 +2068,8 @@
         }
       ],
       "verificaciones_no_evaluadas": [],
+      "riesgos_aceptados": [],
+      "procedencia_caudal": null,
       "bloqueos": [
         {
           "fase": "Fase 0-bis - Licuefaccion (ML)",
@@ -2092,11 +2192,12 @@
       "avisos": [
         "fondo de entrada adoptado igual al terreno de plataforma: medir en el cauce",
         "plataforma tomada horizontal: no se declaro `bombeo` ni `peralte`. Declarar el bombeo de la seccion tipica: cada 1 % acorta la longitud 22.4 cm en este punto",
-        "Remanso aguas arriba del canal: no se evaluo -- falta la seccion medida del canal (`seccion_receptor_medida` en --datos-externos: ancho de solera, talud, pendiente, n de Manning y profundidad), que en un paso de canal es la del mismo canal. Sin ella no se sabe cuanto levanta la obra la lamina del canal ni hasta donde llega el embalse; VC1 solo mide el nivel contra la coronacion en el cruce",
+        "Remanso aguas arriba del canal: no se evaluo -- falta la seccion medida del canal (`seccion_receptor_medida` en --datos-externos: ancho de solera, talud, pendiente, n de Manning y profundidad), que en un paso de canal es la del mismo canal. Sin ella no se sabe que lamina corresponde a la carga en la boca ni hasta donde llega el embalse. La rasante hidraulica la sigue juzgando VC3 (perdidas frente al desnivel F del perfil del canal, comparando laminas si no hay carga de velocidad del canal), y VC1 mide el nivel contra la coronacion en el cruce",
         "V2b: indicador disparado; el diseño no se detiene -- el conducto queda MAS PLANO que el cauce natural, que es el indicador de colmatacion del num. 5.3.3; el HDS-5 lo llama «built with an upstream depression» y dice que la sedimentacion es el resultado probable. Bajo regimen_v2b = indicador_con_aviso el punto NO se detiene: el indicador queda como aviso de mantenimiento junto al acceso de limpieza declarado, y la seccion no se descarta por el",
         "VC2: indicador disparado; el diseño no se detiene -- la salida queda 0.614 m SOBRE el fondo del canal aguas abajo: no empalma. Lo corrige medir la cota de fondo de la entrada en el cauce o declarar la pendiente que une las dos cotas del canal (S = (entrada - fondo aguas abajo) / L), no otra seccion. Con estas cotas, la pendiente que cerraria el empalme es S = (cota_entrada - cota_fondo_receptor) / L = (36.900 - 36.200) / 21.445 = 0.0326 m/m (valor calculado con la L de esta corrida, de primer orden: la longitud cambia con S). El punto NO se detiene por esto",
         "Proteccion de salida: no se comparo la velocidad con la maxima admisible del terreno (Tabla Nº 11 del Manual) porque falta 'tipo_terreno_receptor' y 'regimen_flujo_descarga' en los datos externos del punto; el enrocado se dimensiona igual, sin saber si el terreno lo necesita",
         "Proteccion de salida: el apron de HEC-14 NO se evaluo -- la Ec. (10.4) es la que la fuente recomienda «for circular culverts» y el conducto es un marco. Hace falta: la poza de enrocado de HEC-14 (Sec. 10.1), que vale para marcos y que la Fase 6 evalua en su lugar (`poza_de_enrocado_hec14`)",
+        "Poza de enrocado: el marco tiene B/H = 1.33, fuera de los marcos ensayados (B/H de 2 a 4: «Tests were conducted with pipes from 152 mm (6 in) to 914 mm (24 in) and 152 mm (6 in) high model box culverts from 305 mm (12 in) to 610 mm (24 in) in width.»): la Ec. (10.1) y las longitudes del num. 10.1 se aplican a una forma que los ensayos no cubren, y la poza es una estimacion fuera de su rango",
         "Poza de enrocado: sin la velocidad admisible del cauce (dato de sitio 'tipo_terreno_receptor' y 'regimen_flujo_descarga') el paso 4 no se contrasta: la velocidad en la salida de la poza es 1.19 m/s y no se sabe si el cauce la resiste",
         "Poza de enrocado: con la piedra que se pone (0.158 m) la hoya no llega a hs/D50 = 2; la poza se dimensiona con la piedra de hs/D50 = 2 (0.067 m) y se reviste con la que se pone: «(A basin sized for smaller riprap may be lined with larger riprap.)»",
         "Poza de enrocado: TW/yo = 0.81 supera 0.75: con el tirante del receptor alto la corriente atraviesa la poza y la fuente pide proteccion aguas abajo, con la atenuacion de la velocidad de su Figura 10.3; sin la velocidad admisible del cauce su extension NO se dimensiona",
@@ -2176,6 +2277,11 @@
         "perfil_longitud_llena_m": 0.0,
         "perfil_y_asintota_m": 0.4248661300981734,
         "perfil_comprobacion_manda": false,
+        "perfil_metodo": "envolvente",
+        "perfil_HW_por_aproximacion_m": 0.6229922386048082,
+        "perfil_HW_por_perfil_m": 0.6229922386048082,
+        "perfil_rige_envolvente": "aproximacion_hds5",
+        "perfil_diferencia_envolvente": 0.0,
         "hw_entrada_piso": null,
         "hw_entrada_HW_sobre_D_formula": null,
         "hw_entrada_S_limite_m_m": null
@@ -2191,7 +2297,9 @@
         "advertencias": [
           "d50 no es un diseño de enrocado: falta la granulometria completa (Sec. 6 de la hoja de ruta, 4.1.1.3.7 c))",
           "El filtro no se dimensiona: se declara como requisito. Sin filtro el enrocado se socava por debajo y falla (Sec. 6 de la hoja de ruta; Lámina Nº 05 del Manual; HEC-14 Sec. 10.2; EG-2013 num. 511.08)",
-          "Alcance: rige la ENVOLVENTE del Manual MTC (num. 4.1.1.3.7 c), d50 de Laushey) y de la POZA DE ENROCADO de HEC-14 Sec. 10.1, que la Tabla 1.1 de esa fuente da donde el apron de la Sec. 10.2 no llega (marco o conducto de mas de 60 in). La piedra es la mayor de las dos, y el espesor y la longitud los mayores de lo adoptado y de la poza; la profundidad, el ancho y la velocidad a su salida estan en los pasos 6.5p y 6.6p. La geometria de la proteccion se cierra en el expediente tecnico"
+          "Alcance: rige la ENVOLVENTE del Manual MTC (num. 4.1.1.3.7 c), d50 de Laushey) y de la POZA DE ENROCADO de HEC-14 Sec. 10.1, que la Tabla 1.1 de esa fuente da donde el apron de la Sec. 10.2 no llega (marco o conducto de mas de 60 in). La piedra es la mayor de las dos, y el espesor y la longitud los mayores de lo adoptado y de la poza; la profundidad, el ancho y la velocidad a su salida estan en los pasos 6.5p y 6.6p. La geometria de la proteccion se cierra en el expediente tecnico",
+          "Alcance: la poza de enrocado se aplica a un marco de B/H = 1.33, fuera de los marcos con que HEC-14 la ensayo (B/H de 2 a 4, num. 10.1.1). La profundidad, las longitudes y el abocinado de la poza son una extrapolacion de la Ec. (10.1) y del num. 10.1 a esa forma, no un resultado cubierto por los ensayos: se revisan en el expediente tecnico",
+          "Alcance: la poza de enrocado se dimensiona con un solo tirante del receptor, el de diseño, que es alto. HEC-14 la dimensiona con el mas bajo del rango (num. 10.1.5, ejemplo resuelto): si el receptor puede estar mas bajo mientras la obra descarga su caudal --un bajo o un embalse que se llena despues-- hay que declarar ese tirante (`TW_minimo_m`); si el tirante es el del propio canal de salida con el mismo caudal, los dos van juntos y no hay otro"
         ],
         "d50_laushey_m": 0.15770496298265965,
         "rige_la_envolvente": true,
@@ -2219,6 +2327,7 @@
           "longitud_poza_m": 3.5999999999999996,
           "longitud_apron_m": 1.2000000000000002,
           "longitud_total_m": 4.8,
+          "longitud_sin_extender_m": 4.8,
           "ancho_final_m": 4.3999999999999995,
           "espesor_m": 0.3154099259653193,
           "espesor_talud_m": 0.47311488894797893,
@@ -2228,12 +2337,21 @@
           "extendida": false,
           "proteccion_adicional": true,
           "proteccion_adicional_hasta_m": null,
-          "D50_proteccion_adicional_m": null
+          "D50_proteccion_adicional_m": null,
+          "no_se_alarga_por_tw_alto": false,
+          "ancho_canal_salida_m": null,
+          "limitada_por_el_canal": false,
+          "ajustada_al_canal": false,
+          "TW_min_m": null,
+          "extension_no_evaluable": null,
+          "relacion_ancho_alto": 1.3333333333333333,
+          "fuera_del_rango_ensayado": true
         },
         "tw_alto_hec14": null,
+        "extension_tw_alto": null,
         "clase_hec14_de_la_piedra": null,
         "regla_espesor_longitud": "envolvente_hec14",
-        "espesor_adoptado_m": 0.2759836852196544,
+        "espesor_laushey_m": 0.2759836852196544,
         "longitud_adoptada_m": 5.0,
         "filtro": {
           "requisito": "El enrocado lleva FILTRO entre la piedra y el suelo (Lámina Nº 05 del Manual; HEC-14 Sec. 10.2). Si es geotextil: Clase 1 de la Tabla 511-01 (Clase 2 para geotextiles tejidos de monofilamento), con la permitividad y la abertura aparente de la Tabla 511-06 de EG-2013 (num. 511.08). NO SE DIMENSIONA: la tabla entra por el pasante del tamiz N.º 200 del suelo, que es dato del EMS (`material_lecho_salida.pasa_200_pct`). Si es GRANULAR (HEC-11 Sec. 4.4.1): una manta de grava de 0.15 a 0.38 m en una capa, con no mas de 5 % pasando el tamiz N.º 200, cuyos tamaños cumplan la Ec. (14) contra el suelo y contra la piedra. NO SE DIMENSIONA: falta `material_lecho_salida.D85_m` y `material_lecho_salida.D15_m` (granulometria del lecho, dato del EMS)",
@@ -2327,6 +2445,8 @@
         "cota_entrada_origen": {
           "rotulo": "ADOPTADA",
           "adoptada": true,
+          "de_proyecto": false,
+          "fuente": "",
           "criterio": "origen_cota_fondo_entrada",
           "regla": "cota_terreno",
           "procedencia": "regla 'cota_terreno' declarada en el criterio 'origen_cota_fondo_entrada' [A]; el codigo NO la elige. La fila no trae cota de fondo de entrada medida",
@@ -2361,7 +2481,7 @@
         "avisos": [
           "fondo de entrada adoptado igual al terreno de plataforma: medir en el cauce",
           "plataforma tomada horizontal: no se declaro `bombeo` ni `peralte`. Declarar el bombeo de la seccion tipica: cada 1 % acorta la longitud 22.4 cm en este punto",
-          "Remanso aguas arriba del canal: no se evaluo -- falta la seccion medida del canal (`seccion_receptor_medida` en --datos-externos: ancho de solera, talud, pendiente, n de Manning y profundidad), que en un paso de canal es la del mismo canal. Sin ella no se sabe cuanto levanta la obra la lamina del canal ni hasta donde llega el embalse; VC1 solo mide el nivel contra la coronacion en el cruce"
+          "Remanso aguas arriba del canal: no se evaluo -- falta la seccion medida del canal (`seccion_receptor_medida` en --datos-externos: ancho de solera, talud, pendiente, n de Manning y profundidad), que en un paso de canal es la del mismo canal. Sin ella no se sabe que lamina corresponde a la carga en la boca ni hasta donde llega el embalse. La rasante hidraulica la sigue juzgando VC3 (perdidas frente al desnivel F del perfil del canal, comparando laminas si no hay carga de velocidad del canal), y VC1 mide el nivel contra la coronacion en el cruce"
         ],
         "geometria_marco": {
           "B_m": 1.2,
@@ -2386,11 +2506,15 @@
           "HW_m": null,
           "cota_lamina_entrada_msnm": null,
           "sobreelevacion_m": null,
+          "energia_normal_canal_m": null,
+          "tirante_boca_m": null,
+          "sobreelevacion_energia_m": null,
+          "cota_energia_entrada_msnm": null,
           "longitud_minima_m": null,
           "concluye": false,
           "y_critico_canal_m": null,
           "motivo_no_concluye": "",
-          "aviso": "Remanso aguas arriba del canal: no se evaluo -- falta la seccion medida del canal (`seccion_receptor_medida` en --datos-externos: ancho de solera, talud, pendiente, n de Manning y profundidad), que en un paso de canal es la del mismo canal. Sin ella no se sabe cuanto levanta la obra la lamina del canal ni hasta donde llega el embalse; VC1 solo mide el nivel contra la coronacion en el cruce"
+          "aviso": "Remanso aguas arriba del canal: no se evaluo -- falta la seccion medida del canal (`seccion_receptor_medida` en --datos-externos: ancho de solera, talud, pendiente, n de Manning y profundidad), que en un paso de canal es la del mismo canal. Sin ella no se sabe que lamina corresponde a la carga en la boca ni hasta donde llega el embalse. La rasante hidraulica la sigue juzgando VC3 (perdidas frente al desnivel F del perfil del canal, comparando laminas si no hay carga de velocidad del canal), y VC1 mide el nivel contra la coronacion en el cruce"
         },
         "factible": true,
         "delta_rasante_cm": null,
@@ -2545,7 +2669,7 @@
         {
           "fase": "Fases 3-5 - Diseno hidraulico (MD: M2/M3/M4/M5)",
           "codigo": "VC3",
-          "numeral": "Sec. 2.3 (paso de canal: «No puede alterar la rasante hidraulica»); criterio [C] del USBR, Design of Small Canal Structures (1978), num. 2-6 (c)(1): perdidas de la obra <= F, el desnivel de la lamina normal del canal en el cruce",
+          "numeral": "Sec. 2.3 (paso de canal: «No puede alterar la rasante hidraulica»): sobreelevacion del canal aguas arriba <= 0; criterio [C] del USBR, Design of Small Canal Structures (1978), num. 2-6 (c)(1): perdidas de la obra <= F, el desnivel de la lamina normal del canal en el cruce",
           "estado": "cumple",
           "cumple": true,
           "veredicto": "cumple",
@@ -2631,21 +2755,14 @@
           "criterio_aplicado": "esviaje_max_grados"
         }
       ],
-      "verificaciones_no_evaluadas": [],
+      "verificaciones_no_evaluadas": [
+        "[C-01] velocidad de salida sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual) (falta 'tipo_terreno_receptor' y 'regimen_flujo_descarga')",
+        "[C-01] velocidad de entrada sin comparar con la maxima admisible del terreno (Tabla Nº 11 del Manual) (falta 'tipo_terreno_entrada' y 'regimen_flujo_descarga')",
+        "[C-01] socavacion a la salida sin estimar (HEC-14 Cap. 5): falta el suelo del lecho (`material_lecho_salida`, dato del EMS: tipo, y D84 y D16 si no es cohesivo o indice de plasticidad y resistencia al corte saturada si lo es); el desplante del cabezal de salida queda sin profundidad de socavacion (falta 'material_lecho_salida' o 'profundidad_socavacion_estimada_m')"
+      ],
+      "riesgos_aceptados": [],
+      "procedencia_caudal": null,
       "bloqueos": [
-        {
-          "fase": "Fase 5 - Verificaciones",
-          "etapa": "VC1 - alcance del requisito de la Sec. 2.3 (borde libre verificado; rasante hidraulica, no)",
-          "tipo": "DiferidoPorAlcance",
-          "criterio": null,
-          "etiqueta": null,
-          "concepto": null,
-          "fuente": null,
-          "campo": null,
-          "delta_rasante_m": null,
-          "diferido_por_alcance": true,
-          "mensaje": "ALCANCE DEL REQUISITO DE LA SEC. 2.3 -- FAMILIA C (cruces de canal y dren). La Sec. 2.3 de la hoja de ruta enuncia, para la Familia C, un requisito que ninguna otra familia tiene: la obra NO PUEDE ALTERAR LA RASANTE HIDRAULICA NI EL BORDE LIBRE DEL CANAL. Son DOS exigencias en una frase, y esta corrida evalua UNA. LO QUE SI SE EVALUA -- el borde libre. La verificacion VC1 compara el nivel que el agua alcanza a la entrada (cota del fondo del canal en el cruce mas la carga HW que gobierna) contra la coronacion del canal menos su borde libre, y emite veredicto con margen en metros. La coronacion es columna del CSV -- `cota_coronacion_canal`, dato de sitio [S] del levantamiento de los cruces -- y el borde libre sale del criterio 'borde_libre_canal_m' [A]. Sin cualquiera de los dos VC1 SE DETIENE: no devuelve «no evaluable» ni da el requisito por cumplido. DE DONDE SALE EL BORDE LIBRE, QUE NO ES UN VALOR NORMATIVO DEL CANAL. El Manual de Hidrologia NO fija borde libre para un canal: barridas sus 225 paginas, «borde libre» aparece en dos apartados y ninguno tiene por objeto un canal -- el num. 4.1.1.3.7 b) es de ALCANTARILLAS y es relativo (>= 25 % de la altura del barril), y el num. 4.1.1.4.1 e) es de BADENES y mide contra la superficie de rodadura --. El proyecto adopta el par 0.30-0.50 m del segundo, en su extremo SUPERIOR, que aqui es el conservador porque el borde libre se resta de la coronacion. Son dos decisiones del proyectista y no una lectura de la fuente: la ANALOGIA (de la calzada de un baden a la coronacion de un canal) y la ELECCION dentro de una banda para la que el Manual no da regla. LO QUE NO SE EVALUA -- la rasante hidraulica. VC1 acota el NIVEL que el agua alcanza; no mide EN CUANTO la obra levanta el pelo de agua del canal respecto del que tendria sin ella. Un punto puede cumplir VC1 con holgura y haber elevado la rasante hidraulica del canal en una fraccion apreciable de su calado. Medirlo exige el tirante normal del canal en la seccion del cruce -- su geometria trapecial (ancho de solera y talud) y su n de Manning, ninguno de los dos columna de la Sec. 1.2 -- y la extension aguas arriba del remanso, que VC1 tampoco acota: mide EN LA SECCION DEL CRUCE, de modo que un tercero situado mas arriba, donde el canal tenga la coronacion mas baja, puede quedar afectado por un remanso que en el cruce cumple. V5 NO SE EVALUA EN ESTA FAMILIA, y no por falta de datos: por no aplicar. Su umbral es el ancho del derecho de via y presupone agua extendiendose lateralmente sobre la plataforma al remansarse contra el terraplen; en un paso de canal el agua sube confinada entre las dos coronaciones. VC1 ocupa su posicion en la tabla de la Fase 5 y mide contra la cota que si gobierna. La sustitucion no pierde alcance -- el umbral de V5 era un ancho, no una longitud aguas arriba -- pero tampoco cierra el hueco entero, y por eso el parrafo anterior existe. QUE SIGNIFICA UN «CUMPLE» EN UN PUNTO DE ESTA FAMILIA: que la obra es admisible como alcantarilla de paso Y que no invade el borde libre adoptado del canal en la seccion del cruce. NO significa que la alteracion de la rasante hidraulica del canal se haya medido. QUE CIERRA ESTA DECLARACION: la geometria de la seccion del canal (ancho de solera y talud) y su n de Manning en cada cruce, para calcular su tirante normal y con el la alteracion; y el borde libre que el propio canal adopto en SU proyecto (ANA o Junta de Usuarios del Bajo Piura), que sustituiria a la analogia con el baden."
-        },
         {
           "fase": "Fase 0-bis - Licuefaccion (ML)",
           "etapa": "Fase 0-bis diferida al expediente (alcance perfil)",
@@ -2853,6 +2970,13 @@
         "concepto": "Que hace la Fase 8 con la carga viva cuando el relleno sobre el conducto supera 8.0 ft (2.44 m) y ademas la luz: conservarla, distribuida a traves del relleno como a cualquier otra profundidad, o despreciarla como la norma de diseño permite (AASHTO LRFD 3.6.1.2.6a)"
       },
       {
+        "clave": "clase_min_enrocado",
+        "etiqueta": "C",
+        "valor": 1,
+        "declarado_en_caliente": false,
+        "concepto": "Clase minima de la piedra de la proteccion de salida, por su numero en la Tabla 10.1 de HEC-14: la piedra que rige no baja del D50 de esa clase"
+      },
+      {
         "clave": "clases_producto_por_relleno",
         "etiqueta": "C",
         "valor": {
@@ -2999,6 +3123,13 @@
         "concepto": "Detalle de embocadura del marco: carta y escala de la Tabla A.1 de HDS-5 que le corresponde (aletas, chaflan, bisel, esviaje)"
       },
       {
+        "clave": "espesor_min_practico_enrocado_m",
+        "etiqueta": "C",
+        "valor": 0.3,
+        "declarado_en_caliente": false,
+        "concepto": "Espesor minimo constructivo de la capa de enrocado de la proteccion de salida, m: rige sobre lo que de la regla declarada, en todas sus ramas"
+      },
+      {
         "clave": "espesor_pared_cajon",
         "etiqueta": "A",
         "valor": 0.2,
@@ -3138,9 +3269,9 @@
       {
         "clave": "metodo_control_salida",
         "etiqueta": "A",
-        "valor": "aproximacion_hds5",
+        "valor": "envolvente",
         "declarado_en_caliente": false,
-        "concepto": "Metodo de calculo del barril: la aproximacion h_o del HDS-5 (num. 3.3.3) para la carga de control de salida, o el perfil de la lamina en el barril como la opcion de perfiles de HY-8 (num. 3.5.3), que da esa carga y, bajo control de entrada, el tirante y la velocidad a la salida"
+        "concepto": "Metodo de calculo del barril: la aproximacion h_o del HDS-5 (num. 3.3.3) para la carga de control de salida, o el perfil de la lamina en el barril como la opcion de perfiles de HY-8 (num. 3.5.3), que da esa carga y, bajo control de entrada, el tirante y la velocidad a la salida; o la envolvente de las dos cargas de salida (la mayor)"
       },
       {
         "clave": "metodo_longitud_conducto",
@@ -3376,7 +3507,9 @@
       "nivel_agua_relleno_sin_drenaje_bajo_sismo",
       "peso_especifico_saturado_relleno_kn_m3",
       "phi_relleno_trasdos",
+      "relleno_estructuras_sobre_clave_m",
       "remanso_derecho_via",
+      "revestimiento_talud_entrada",
       "seccion_bordillo",
       "sobreelevacion_admisible_remanso_m",
       "talud_delante_del_cabezal",

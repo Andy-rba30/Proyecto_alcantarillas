@@ -1,0 +1,66 @@
+{
+ "homogeneidad_serie_fen": "serie_completa",
+ "Mw_licuefaccion": 8.0,
+ "remanso_derecho_via": "cota_de_afectacion",
+ "categoria_refuerzo_aashto": "A",
+ "exposicion_quimica_ems": {
+  "so4_suelo_pct": 0.248,
+  "so4_agua_ppm": 1646,
+  "tabla_4_2": {
+   "baja_permeabilidad": true,
+   "congelamiento_deshielo": false,
+   "cloruros": true
+  }
+ },
+ "secciones_cajon_normalizadas": [
+  [
+   1.2,
+   0.9
+  ],
+  [
+   1.5,
+   0.9
+  ],
+  [
+   2.0,
+   0.9
+  ],
+  [
+   4.0,
+   0.9
+  ],
+  [
+   5.5,
+   0.8
+  ],
+  [
+   4.0,
+   3.25
+  ]
+ ],
+ "TR_evento_extremo": 100.0,
+ "umbral_no_colapso_evento_extremo": "sin_desborde_de_la_plataforma",
+ "talud_terraplen": 1.5,
+ "phi_relleno_trasdos": 34.0,
+ "peso_especifico_saturado_relleno_kn_m3": 22.0,
+ "fc_cabezal_mpa": 35.0,
+ "clase_concreto_losa_entrega": 35.0,
+ "espesor_pared_cajon": 0.3,
+ "incremento_acero_por_despiece": 0.1,
+ "factor_muro_eleccion": "reduccion_por_desplazamiento",
+ "regimen_resistencia_elementos_cabezal": "cedente",
+ "dimensionamiento_zapata_cabezal": {
+  "paso_m": 0.1,
+  "fraccion_ancho_max": 2.0
+ },
+ "acceso_mantenimiento_v2b": "camara_o_buzon_en_cabecera",
+ "distribucion_precipitacion_maxima": "log_pearson_3",
+ "factor_intervalo_fijo_p24": 1.13,
+ "cartelas_portico": "si_el_cortante_no_cierra",
+ "relleno_estructuras_sobre_clave_m": 0.3,
+ "revestimiento_talud_entrada": {
+  "ancho_franja_m": 1.0,
+  "espesor_m": 0.2,
+  "resguardo_sobre_hw_m": 0.3
+ }
+}

@@ -35,9 +35,18 @@ RUBRO_ACERO = "acero"
 RUBRO_LOSA = "losa de entrega"
 RUBRO_ENROCADO = "enrocado"
 RUBRO_GEOTEXTIL = "geotextil"
+# --- cierre C2 --- lo que hasta el cierre salia «no medido».
+RUBRO_RELLENO = "relleno"
+RUBRO_CAMA = "cama del marco"
+RUBRO_REEMPLAZO = "reemplazo"
+RUBRO_REVESTIMIENTO = "revestimiento de la entrada"
+# --- canales excavados --- el canal de entrada y el de salida de la obra
+# (`MC_canales`): su corte, su DME y su revestimiento.
+RUBRO_CANAL = "canal excavado"
 RUBROS_DE_METRADO = (RUBRO_CONDUCTO, RUBRO_EXCAVACION, RUBRO_CONCRETO,
                      RUBRO_ACERO, RUBRO_LOSA, RUBRO_ENROCADO,
-                     RUBRO_GEOTEXTIL)
+                     RUBRO_GEOTEXTIL, RUBRO_RELLENO, RUBRO_CAMA,
+                     RUBRO_REEMPLAZO, RUBRO_REVESTIMIENTO, RUBRO_CANAL)
 
 # De donde sale la partida de un renglon: del EG-2013 (su codigo es [N]) o
 # del proyecto, porque el EG-2013 no tiene una (el enrocado de salida).

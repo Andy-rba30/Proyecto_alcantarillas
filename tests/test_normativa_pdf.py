@@ -251,6 +251,9 @@ def test_T3_la_jerarquia_de_encabezados_tambien_es_literal(reg):
 # el numeral que NO escribe el 9.8 y el que NO escribe el 0.60.
 VALORES_QUE_LA_CITA_SOSTIENE = [
     ("DG2018.304.07.02#INCREMENTO", "5.00 m"),
+    # --- relleno con la geometria real --- 'separacion_secciones_relleno_m'
+    ("EG2013.102.03d#SECCIONES", "cada 5 m"),
+    ("EG2013.102.03d#SECCIONES", "20 m"),
     ("MC_HHD.4.1.1.3.1", "6.0"),
     ("MC_HHD.4.1.1.5.1", "6.0"),
     ("MC_HHD.4.1.1.3.4a", "0.90"),

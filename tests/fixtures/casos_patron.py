@@ -3435,12 +3435,18 @@ CP_VE4C_USBR_WSP = {
 #
 # Tubo de concreto reforzado D = 1.00 m, pared t = 0.10 m: Bc = 1.20 m,
 # A_ext = pi·1.20²/4 = 1.130973 m2. L_metrado = 12.0 m, S = 0.01. Fondo del
-# conducto: 99.90 (entrada) y 99.78 (salida). NF = 0.10 m. SUCS «SP-SM».
+# conducto: 99.90 (entrada) y 99.78 (salida). Terreno del cruce a 99.85 y NF
+# = 0.10 m: freatico a 99.75. SUCS «SP-SM».
 # Cabezales: H = 2.0, B = 3.0, D_f = 1.0, e_corona = e_base = 0.30,
 # e_zapata = 0.40, talon = 1.5, L_c = 1.8; desplante 99.0 (pie 100.0) en la
 # entrada, recto; 98.0 (pie 99.0) en la salida, con dos aleros a 45° de
 # 2.0 m (h0 = 2.0, H_f = 0.4, e = 0.30, zapata 3.0 x 0.40). Losa de entrega
-# 1.5 x 0.30 m, dentellon 0.40 x 0.80 m.
+# 1.5 x 0.30 m con la cara superior en la solera (segunda auditoria Fable,
+# M-07), dentellon 0.40 x 0.80 m bajo el terreno del pie. Entrada: la cara
+# inferior (99.60) queda 0.40 m bajo el terreno (100.00), cajeo d_c = 0.40, y
+# bajo ella 0.40 m de dentellon. Salida: la cara inferior (99.48) queda sobre
+# el terreno (99.00), sin cajeo, y bajo ella 1.28 m de dentellon (hasta
+# 98.20).
 #
 #   conducto (506.14)   12.0 · √(1 + 0.01²)                    = 12.000600 m
 #   zanja (501.09, 506.06, 506.07): W = 1.20 + 0.60 = 1.80; fondo = solera
@@ -3449,10 +3455,13 @@ CP_VE4C_USBR_WSP = {
 #       talones: x_a = 1.8, x_b = 10.2 -> d_a = 0.218, d_b = -0.398
 #       corte en 8.4·0.218/0.616 = 2.972727 m del talon de entrada
 #       V      = 1.80 · 0.218 · 2.972727 / 2                  = 0.583249 m3
-#       V_agua = 1.80 · 0.118 · (8.4·0.118/0.616) / 2         = 0.170885 m3
-#   cimientos de entrada (501.04, s = 0): 3.0·1.8·1.0 + 0.4·1.8·0.8
-#                                       = 5.400 + 0.576       = 5.976 m3
-#       bajo el freatico: 3.0·1.8·0.9 + 0.4·1.8·0.7           = 5.364 m3
+#       el terreno corta el freatico en x = 3.0: en seco va el triangulo
+#       V_agua = V - 1.80 · 0.10 · (3.0 - 1.8) / 2            = 0.475249 m3
+#   cimientos de entrada (501.04, s = 0): zapata 3.0·1.8·1.0, cajeo de la
+#       losa 2.7·0.40, dentellon 0.4·1.8·(0.80 - 0.40)
+#                                 = 5.400 + 1.080 + 0.288     = 6.768 m3
+#       bajo el freatico, 0.25 m bajo el pie:
+#       3.0·1.8·0.75 + 2.7·0.15 + 0.4·1.8·0.40                  = 4.743 m3
 #   cimientos de salida con s = 0.45 y NF = 5.0 (todo en seco):
 #       (3.9·2.7 + 2·3.9·2.9)·1.0 + 0.4·(1.8 + 4·sen45)·0.8    = 34.631097 m3
 #   concreto (503.12): entrada 1.08 + 2.16 - 0.339292         = 2.900708 m3
@@ -3464,20 +3473,20 @@ CP_VE4C_USBR_WSP = {
 #                          2·(2.0/0.25)·1.8·0.56              = 16.128
 #       punta transversal 1/2" @ 0.25: (1.8/0.25)·3.0·1.00     = 21.600
 #       1.10 · 55.728                                         = 61.3008 kg
-#   losa (503.12): entrada 0.3·1.8·1.5 + 0.4·0.8·1.8          = 1.386 m3
+#   losa (503.12): entrada 0.3·1.8·1.5 + 0.4·0.40·1.8         = 1.098 m3
 #       salida: a = 2·cos45 = 1.414214 (el alero llega) < 1.5:
 #       area = 2.7 + 2·(a²/2 + a·(1.5 - a)) = 4.942641
-#       0.3·4.942641 + 0.32·(1.8 + 2a)                        = 2.963889 m3
+#       0.3·4.942641 + 0.4·1.28·(1.8 + 2a)                    = 3.852547 m3
 #   enrocado (HEC-14 10.2): D = 1.0, L = 5.0, e = 0.6; W_0 = 3.0,
 #       W_L = 3.0 + (2/3)·5.0 = 6.333333; A = 23.333333 m2; V = 14.0 m3
 CP_M12_METRADOS = {
     "conducto_m": 12.000600,
-    "zanja_m3": 0.583249, "zanja_agua_m3": 0.170885,
-    "cimientos_entrada_m3": 5.976, "cimientos_entrada_agua_m3": 5.364,
+    "zanja_m3": 0.583249, "zanja_agua_m3": 0.475249,
+    "cimientos_entrada_m3": 6.768, "cimientos_entrada_agua_m3": 4.743,
     "cimientos_salida_s045_m3": 34.631097,
     "concreto_entrada_m3": 2.900708, "concreto_salida_m3": 9.860708,
     "acero_cabezal_kg": 61.3008,
-    "losa_entrada_m3": 1.386, "losa_salida_m3": 2.963889,
+    "losa_entrada_m3": 1.098, "losa_salida_m3": 3.852547,
     "enrocado_m3": 14.0, "geotextil_m2": 23.333333,
 }
 
@@ -3510,4 +3519,44 @@ CP_ML_LICUEFACCION = {
     ),
     "Tr_adoptado": 1000, "Tr_corto": 999,
     "Mw_adoptada_prueba": 8.0, "Mw_menor": 7.9,
+}
+
+
+# ===========================================================================
+# --- canales excavados --- CP_MC_CANAL: el canal excavado de entrada o de
+# salida de la obra (`MC_canales`) y su metrado (`M12.renglones_canal`),
+# CALCULADO A MANO
+# ===========================================================================
+# Trapecio de solera b = 1.00 m y talud z = 2 (H:V), S = 0.005, n = 1/33
+# (Tabla Nº 32, «excavada en terreno», K = 33). Se fija el tirante y se saca
+# el caudal (Manning, num. 4.1.2.1 a):
+#   A = b·y + z·y² = 0.50 + 0.50 = 1.000 m2
+#   P = b + 2·y·(1 + z²)^0.5 = 1 + √5 = 3.236068 m ;  R = A/P = 0.309017 m
+#   Q = (1/n)·A·R^(2/3)·S^(1/2) = 33 · 1.000 · 0.457071 · 0.070711
+#     = 1.066565 m3/s ;  V = Q/A = 1.066565 m/s
+# Tirante critico, Q²·T = g·A³ con g = 9.81 (biseccion a mano hasta 1e-9):
+#   y_c = 0.377594 m  (y_n = 0.50 > y_c: canal de pendiente suave)
+#   Fr = V/(g·A/T)^0.5 con T = b + 2·z·y = 3.00 m: 1.066565/(9.81/3)^0.5
+#      = 0.589812
+# Volumen del corte con la profundidad lineal de d0 = 0.30 a d1 = 1.10 m en
+# L = 40 m (d' = 0.02):
+#   V = b·L·(d0 + d1)/2 + z·(d1³ - d0³)/(3·d')
+#     = 28.000 + 2 · (1.331 - 0.027)/0.06 = 28.000 + 43.466667
+#     = 71.466667 m3
+CP_MC_CANAL = {
+    "b": 1.0, "z": 2.0, "S": 0.005, "K_T32": 33, "y_n": 0.5,
+    "A": 1.0, "P": 3.23606797749979, "R": 0.3090169943749474,
+    "Q": 1.0665646484080253, "V": 1.0665646484080253,
+    "y_c": 0.37759351904018457, "Fr": 0.5898115982906799,
+    "volumen": {"d0": 0.30, "d1": 1.10, "L": 40.0, "V": 71.46666666666668},
+    # El tirante normal sale del corchete de M3 (`tirante_normal_trapecial`)
+    # y el critico de su propio corchete: se comparan con 0.1 mm, muy por
+    # encima de su convergencia y muy por debajo de lo que el canal decide.
+    "tolerancia_tirante_m": 1e-4,
+    # V y Fr con el tirante del corchete: |dV/dy| = Q·T/A² ~ 3.2 por metro,
+    # de modo que 0.1 mm de tirante mueve V en ~3e-4 m/s; se pide 1e-3.
+    "tolerancia_derivada_del_tirante": 1e-3,
+    # Lo cerrado (Q/A, Fr con el mismo tirante, integrales de Simpson sobre
+    # cuadraticas): ruido de redondeo.
+    "tolerancia_relativa": 1e-9,
 }

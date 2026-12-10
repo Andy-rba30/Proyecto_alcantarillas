@@ -12,6 +12,12 @@ Medido al cerrar el item: con las tres corridas de VE-6 quedaban 39 de 154
 fundamentos sin paso; con la cuarta quedan 17. El censo de abajo los nombra
 con la razon por la que esta corrida no los alcanza. `docs/indice_formulas.md`
 NO se regenera aqui: lo sella el integrador.
+
+Segunda auditoria Fable (M-10, decision f)): una SEPTIMA corrida,
+`canal_losa_cartelas`, da paso a los trece que la integracion final habia
+censado (canal excavado, losa portante, cartelas) y el censo vuelve a DOS. El
+censo es `lento`; su cara rapida, la que corre al sellar cada integracion con
+`-m "not lento"`, es `tests/test_censo_fundamentos_sin_puerta.py`.
 """
 
 from pathlib import Path
@@ -80,6 +86,11 @@ SIN_EJERCITAR = {
         "(medido); entro al censo al integrar el lote B",
         "tests/test_ve7_lote_b_subareas.py::"
         "test_cada_C_es_la_celda_de_la_tabla_08"),
+    # --- segunda auditoria Fable (M-10, decision f)) --- SALIERON los trece
+    # que la integracion final censo (los ocho del canal excavado de #59, los
+    # cuatro de la losa portante de #61 y la pasada con cartelas de C6): la
+    # SEPTIMA corrida (`canal_losa_cartelas`, `EJERCITA_LA_SEPTIMA`) los
+    # emite como paso.
 }
 # `F9.DIMENSIONADO_PERALTE` SALIO DEL CENSO al integrar el lote A (ficha
 # VE7C-06): lo emite la zapata de los ALEROS (`9.3.e.s.alero`, A-04 de la
@@ -113,6 +124,23 @@ SIN_EJERCITAR = {
 # --- arreglos de fallas (punto 5) --- BAJA a 2, lo medido: la sexta corrida
 # (`caja_y_transito`) da puerta a los tres de la caja y a los dos del
 # transito (`EJERCITA_LA_SEXTA`).
+# (2 hasta aqui.)
+# INTEGRACION FINAL (claude/cierre-definitivo, 2026-12-07) --- SUBE a 15,
+# declarandolo: los trece de arriba (canales #59, losas #61, cartelas C6)
+# entraron sin censarse porque esta prueba es `lento` y las integraciones de
+# #59/#60/#61 se sellaron con la suite rapida. Los dos del cierre C2
+# (F11.RELLENO, F11.REVESTIMIENTO) NO entran: el juego de T-11 declara desde
+# esta integracion sus dos [A] y la tercera corrida los emite. Volver al
+# tope es decision del autor: una corrida de referencia con un canal, una
+# losa portante y un portico con cartelas (cada uno cabe en la sexta, como
+# la caja).
+# --- segunda auditoria Fable (M-10, decision f)) --- BAJA a 2, lo medido
+# (bajo el tope 5 del dictamen): la septima corrida (`canal_losa_cartelas`)
+# da puerta de paso a los trece; quedan F6.TW_ALTO y FH.C_SUBAREAS, con su
+# razon. Para que no vuelva a entrar nada sin censarse por sellar con la
+# suite rapida, la guardia RAPIDA (sin `lento`) de
+# `tests/test_censo_fundamentos_sin_puerta.py` cruza el registro, el §4.2 del
+# indice generado y este censo.
 MAX_SIN_EJERCITAR = 2
 
 
@@ -129,10 +157,12 @@ def emitidos():
     return por_corrida
 
 
-def test_C6_hay_seis_corridas_y_la_cuarta_es_de_prueba_rotulada():
+def test_C6_hay_ocho_corridas_y_la_cuarta_es_de_prueba_rotulada():
+    # --- desempeño de la licuacion --- ocho desde la octava (`OCTAVA`).
     nombres = [c.nombre for c in ind.CORRIDAS_DE_REFERENCIA]
     assert nombres == ["perfil_guia", "expediente_cabezal",
-                       "hidrologia_calculada", NOMBRE, QUINTA, SEXTA]
+                       "hidrologia_calculada", NOMBRE, QUINTA, SEXTA,
+                       SEPTIMA, OCTAVA]
     cuarta = ind.CORRIDAS_DE_REFERENCIA[3]
     assert cuarta.alcance == "expediente"
     assert cuarta.rotulo.startswith("DATOS DE PRUEBA, NO DEL PROYECTO")
@@ -146,10 +176,11 @@ def test_C6_hay_seis_corridas_y_la_cuarta_es_de_prueba_rotulada():
 
 
 def test_C6_la_cuarta_ejercita_lo_que_las_tres_primeras_no(emitidos):
-    # Las TRES primeras: la quinta y la sexta (que parte de la tercera) son
-    # posteriores.
+    # Las TRES primeras: la quinta, la sexta y la septima (las dos ultimas
+    # parten de la tercera) son posteriores.
+    tres = {c.nombre for c in ind.CORRIDAS_DE_REFERENCIA[:3]}
     otras = set().union(*(e for n, (e, _el, _i) in emitidos.items()
-                          if n not in (NOMBRE, QUINTA, "caja_y_transito")))
+                          if n in tres))
     propios, _el, _i = emitidos[NOMBRE]
     assert EJERCITA_LA_CUARTA <= propios
     assert EJERCITA_LA_CUARTA & otras == TAMBIEN_LA_TERCERA
@@ -188,6 +219,118 @@ def test_la_sexta_es_de_prueba_y_ejercita_la_caja_y_el_transito(emitidos):
     assert por_id["A-09"].punto_de_calculo.opciones.caja_entrada is not None
 
 
+# --- segunda auditoria Fable (M-10, decision f)) --- LA SEPTIMA
+# (`canal_losa_cartelas`): el canal excavado de entrada y de salida (A-10),
+# la losa portante sobre un marco somero (A-11) y el portico que cierra con
+# cartelas (A-12), que ninguna de las seis declara.
+SEPTIMA = "canal_losa_cartelas"
+EJERCITA_LA_SEPTIMA = frozenset({
+    "F7K.TIRANTES", "F7K.VELOCIDAD", "F7K.BORDE_LIBRE", "F7K.TALUD",
+    "F7K.EMPALME", "F7K.NIVEL_SALIDA", "F7K.LLEGADA", "F7K.RAPIDA",
+    "F11.CANAL",
+    "F8.LOSA_APROXIMACION", "F8.LOSA_APROX_CORTANTE",
+    "F8.LOSA_APROX_QUIEBRE", "F8.VIGA_BORDE", "F8.LOSA_APROX_BORDE",
+    "F4.CARTELAS"})
+# Medido: con sus datos las tres obras dimensionan y ninguna verificacion
+# queda sin cumplir (A-11 lleva el canto de 0.40 m porque con 0.30 la viga
+# de borde no cumplia A2; A-12 cierra A2 y A2-3D con las cartelas).
+NO_CUMPLE_EN_LA_SEPTIMA: dict = {}
+
+
+def test_la_septima_es_de_prueba_y_ejercita_el_canal_la_losa_y_las_cartelas(
+        emitidos):
+    from src import constantes_normativas as CN
+    from src.modulos import M8_estructural as M8
+
+    septima = ind.CORRIDAS_DE_REFERENCIA[6]
+    assert septima.nombre == SEPTIMA and septima.alcance == "expediente"
+    assert septima.rotulo.startswith(
+        "DATOS DE PRUEBA, NO DEL PROYECTO, NO ES UN DISEÑO VÁLIDO:")
+    assert septima.declaraciones[M8.CRITERIO_CARTELAS_PORTICO] == \
+        M8.CARTELAS_SI_EL_CORTANTE_NO_CIERRA
+    leeme = septima.carpeta.joinpath("LEEME.md").read_text(encoding="utf-8")
+    assert leeme.startswith("# DATOS DE PRUEBA, NO DEL PROYECTO")
+    for f in EJERCITA_LA_SEPTIMA:
+        assert f in leeme, f
+    propios, _el, informe = emitidos[SEPTIMA]
+    assert EJERCITA_LA_SEPTIMA <= propios
+    # En ninguna de las otras seis, por ninguna de las tres puertas.
+    pasos_otras = tuple(p for n, (_e, _el, i) in emitidos.items()
+                        if n != SEPTIMA for p in ind.pasos_de_la_corrida(i))
+    otras = set().union(*ind.puertas_de_los_fundamentos(pasos_otras).values())
+    assert not (EJERCITA_LA_SEPTIMA & otras)
+    assert {pid: set(r) for pid, r in
+            ind.raices_que_no_cumplen(informe).items()} == \
+        NO_CUMPLE_EN_LA_SEPTIMA
+    por_id = {p.punto.id: p for p in informe.puntos}
+    assert all(p.dimensionado for p in por_id.values())
+    # A-10: los dos canales, comprobados contra la obra.
+    a10 = por_id["A-10"]
+    assert [c.canal.extremo for c in a10.canales] == ["entrada", "salida"]
+    # A-11: el marco somero (menos de 2.0 ft hasta la rasante) con sus losas
+    # de aproximacion y sus vigas de borde diseñadas.
+    e = por_id["A-11"].estructural
+    assert e.H_total_m < CN.RELLENO_MIN_METODO_TUBO_CONCRETO_M
+    assert e.losa_portante is not None
+    assert e.losa_portante.viga_borde is not None
+    # A-12: el portico adopta cartelas y la obra queda con la seccion que
+    # las descuenta (la pasada 4.C la acepto).
+    a12 = por_id["A-12"]
+    assert a12.estructural.portico.geometria.cartela_m > 0
+    assert a12.resultado.seccion.cartela == pytest.approx(
+        a12.estructural.portico.geometria.cartela_m, abs=ABS_MM)
+    assert "4.C" in {p.codigo for p in ind.pasos_de_la_corrida(a12)
+                     if p.fundamento_id == "F4.CARTELAS"}
+
+
+# --- desempeño de la licuacion (decision del autor, 2026-12-08) --- LA
+# OCTAVA (`licuacion_desempeno`): la licuacion tratada por desempeño y la fila
+# V7-L, que ninguna de las siete alcanza (todas declaran «no_licua»).
+OCTAVA = "licuacion_desempeno"
+# --- aud3 B-2 --- y, en A-14, el suelo de fundacion en dos estratos.
+EJERCITA_LA_OCTAVA = frozenset({"F0.FLOTACION_LICUADA",
+                                "F9.E1_DOS_ESTRATOS", "F9.E3_CONTACTO",
+                                "F9.LOSA_ARRIOSTRANTE",
+                                "F9.NEWMARK", "F9.GLOBAL_LICUADA"})
+# Medido: las dos obras dimensionan; A-13 (el ru del criterio, = 1) flota en
+# V7-L, y en las dos los cabezales no cumplen la estabilidad con el agua a
+# 0.30 m, que no es el objeto de la corrida (su LEEME lo dice).
+NO_CUMPLE_EN_LA_OCTAVA = {"A-13": {"E1-LRFD", "E3-LRFD", "V7-L"},
+                          "A-14": {"E1-LRFD", "E1b-LRFD", "E3-LRFD",
+                                   "E3b-LRFD"}}
+
+
+def test_la_octava_es_de_prueba_y_ejercita_la_flotacion_licuada(emitidos):
+    from src.modulos import ML_licuefaccion as ML
+
+    octava = ind.CORRIDAS_DE_REFERENCIA[7]
+    assert octava.nombre == OCTAVA and octava.alcance == "expediente"
+    assert octava.rotulo.startswith(
+        "DATOS DE PRUEBA, NO DEL PROYECTO, NO ES UN DISEÑO VÁLIDO:")
+    leeme = octava.carpeta.joinpath("LEEME.md").read_text(encoding="utf-8")
+    assert leeme.startswith("# DATOS DE PRUEBA, NO DEL PROYECTO")
+    for f in EJERCITA_LA_OCTAVA:
+        assert f in leeme, f
+    propios, _el, informe = emitidos[OCTAVA]
+    assert EJERCITA_LA_OCTAVA <= propios
+    pasos_otras = tuple(p for n, (_e, _el, i) in emitidos.items()
+                        if n != OCTAVA for p in ind.pasos_de_la_corrida(i))
+    otras = set().union(*ind.puertas_de_los_fundamentos(pasos_otras).values())
+    assert not (EJERCITA_LA_OCTAVA & otras)
+    assert {pid: set(r) for pid, r in
+            ind.raices_que_no_cumplen(informe).items()} == \
+        NO_CUMPLE_EN_LA_OCTAVA
+    por_id = {p.punto.id: p for p in informe.puntos}
+    assert all(p.dimensionado for p in por_id.values())
+    a13, a14 = por_id["A-13"].flotacion_licuada, por_id["A-14"].flotacion_licuada
+    assert a13.criterio_aplicado == ML.CRITERIO_RU_LICUADO and not a13.cumple
+    assert a14.criterio_aplicado is None and a14.cumple
+    # el riesgo aceptado por desempeño, en su clase y no como condicion
+    # --- E4/E5 por desempeño --- y los dos de la estabilidad global de A-14
+    assert [r.punto for r in informe.riesgos_aceptados()] == [
+        "A-13", "A-14", "A-14", "A-14"]
+
+
 def test_ic_la_quinta_es_de_prueba_y_ejercita_lo_que_las_cuatro_no(emitidos):
     quinta = ind.CORRIDAS_DE_REFERENCIA[4]
     assert quinta.alcance == "expediente"
@@ -217,8 +360,14 @@ def test_ic_la_quinta_es_de_prueba_y_ejercita_lo_que_las_cuatro_no(emitidos):
 # demanda contra 224.1 de resistencia factorada). La app lo dice con su
 # aviso («ZAPATA DE LOS ALEROS NO FACTIBLE con estos criterios»); el censo
 # lo registra, no lo corrige.
+# --- segunda auditoria Fable (M-03, medido en M-10) --- con la reserva de la
+# losa superior frente al 3D ('aprovechamiento_max_losa_superior_marco' =
+# 0.90, filas A1-3D/A2-3D) el marco de C-01 tampoco cumple
+# `A2-3D.losa_superior_1_{derecha,izquierda}.exterior` (el cortante de los
+# bordes de la losa superior frente a 0.90; sin cartelas declaradas), ademas
+# del `A2.losa_inferior_*` de siempre. Igual en la cuarta.
 NO_CUMPLE_EN_LA_QUINTA = {
-    "C-01": {"A2"},
+    "C-01": {"A2", "A2-3D"},
     "A-04": {"E3-LRFD"},
 }
 CODIGOS_QUE_NO_CUMPLEN_EN_A04_DE_LA_QUINTA = {"E3-LRFD.sis.s.alero.100"}
@@ -255,7 +404,9 @@ def test_C6_los_que_quedan_sin_ejercitar_son_los_censados(emitidos):
     dictamen Fable el indice cuenta las tres puertas (i-a) y hay una quinta
     corrida (i-c): cinco entran como eleccion, uno por el bloque fijo, y
     quedan DOS sin ninguna puerta, censados con su razon medida (cinco
-    desde el paso 4: los tres de la caja de entrada).
+    desde el paso 4: los tres de la caja de entrada). La integracion final
+    los subio a quince (canal, losa portante y cartelas, sin censarse); la
+    septima corrida (M-10) los devuelve a DOS.
     """
     reg = _registro.construir()
     pasos = set().union(*(e for e, _el, _i in emitidos.values()))
@@ -286,10 +437,11 @@ def test_ic_cada_razon_del_censo_nombra_un_test_que_existe():
 
 # --- dictamen Fable, C6.b --- lo que NO cumple en la cuarta, por la raiz del
 # codigo, medido: la corrida ejercita formulas y no es un diseño.
+# (A2-3D en C-01 desde M-03: ver `NO_CUMPLE_EN_LA_QUINTA`.)
 NO_CUMPLE_EN_LA_CUARTA = {
     "A-01": {"A7", "E1-LRFD", "E3-LRFD"},
     "A-02": {"C2", "C3", "C7", "C8", "E1-LRFD", "E3-LRFD"},
-    "C-01": {"A2", "A7", "E1-LRFD", "E3-LRFD"},
+    "C-01": {"A2", "A2-3D", "A7", "E1-LRFD", "E3-LRFD"},
 }
 
 

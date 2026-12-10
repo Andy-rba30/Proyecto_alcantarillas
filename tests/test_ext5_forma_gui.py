@@ -108,6 +108,10 @@ SEIS_EXTERNAS = ("luz_m", "TW_m", "longitud_m", "S_conducto",
                  "seccion_cauce_aproximacion",
                  # --- VE-4d --- la cresta del desborde admitido de V8.
                  "longitud_cresta_desborde_m",
+                 # --- aud3 M-9 --- el TW minimo de la poza de enrocado.
+                 "TW_minimo_m",
+                 # --- aud3 (cierre) --- el enrase del enrocado de salida.
+                 "enrase_enrocado_salida",
                  # --- VE-4c --- la seccion del cauce de aproximacion (el
                  # perfil de remanso de V5); faltaba aqui desde VE-4c.
                  "seccion_cauce_aproximacion",
@@ -128,9 +132,19 @@ SEIS_EXTERNAS = ("luz_m", "TW_m", "longitud_m", "S_conducto",
                  "perfil_via_sobre_conducto", "losa_portante_del_punto",
                  # --- paso 4 --- la caja de entrada.
                  "caja_entrada_del_punto",
+                 # --- cierre de E4/E5 --- la losa que arriostra los aleros.
+                 "losa_arriostrante_del_punto",
                  # --- arreglos de fallas, punto 1 --- la calzada que confina
                  # el embalse.
-                 "via_de_entrada_confina_embalse_del_punto")
+                 "via_de_entrada_confina_embalse_del_punto",
+                 # --- cierre C1 --- la serie de marcos de la obra.
+                 "secciones_cajon_del_punto",
+                 # --- canales excavados --- el canal de entrada y el de
+                 # salida de la obra.
+                 "canal_entrada_del_punto", "canal_salida_del_punto",
+                 # --- aud2 (pre-vuelo de iter17) --- el origen de la cota de
+                 # fondo de entrada que trae el CSV.
+                 "origen_cota_fondo_entrada_del_punto")
 
 
 def _formas_de(clave):

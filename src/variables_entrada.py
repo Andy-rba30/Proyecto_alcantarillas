@@ -144,12 +144,20 @@ _FASE_DE_MODULO: Dict[str, str] = {
     "M6_proteccion": "Fase 6 - Proteccion de entrada y salida",
     "M7_geometria": "Fase 7 - Compatibilidad geometrica",
     "M8_estructural": "Fase 8 - Verificacion estructural del conducto",
+    # --- losas de aproximacion --- corre dentro de la Fase 8
+    # (`servicio._fase_8_losa_portante`).
+    "M8b_losa_aproximacion": "Fase 8 - Verificacion estructural del conducto",
     "M9_cabezal": "Fase 9 - Cabezal y aletas",
     "M10_espaciamiento": "Fase 10 - Alcantarillas de alivio",
     "M11_reporte": "Fase 11 - Entregables",
     # --- VE-5 met --- los metrados y el cuadro de compatibilidad.
     "M12_metrados": "Fase 11 - Entregables",
     "MD": "Bucle de diseño (Fases 3 a 8)",
+    # --- canales excavados --- el canal de entrada y el de salida de la
+    # obra. La hoja de ruta no le da fase propia: se comprueba contra 7.B y
+    # va con la compatibilidad geometrica, donde ya vive VC2 (el empalme de
+    # un paso de canal).
+    "MC_canales": "Fase 7 - Compatibilidad geometrica",
 }
 
 _MODULOS = Path(__file__).resolve().parent / "modulos"
@@ -862,11 +870,13 @@ _COLUMNAS: Dict[str, _Columna] = {
         # La discrepancia de la hoja de ruta (§1.2: «la lee V7», sin esa
         # condicion) se declaraba aqui hasta que el dueño la corrigio
         # (2026-11-18, ficha VE1-01, D3, cerrada).
-        concepto="Profundidad del nivel freatico bajo el terreno natural en "
-                 "el cruce. La leen el cabezal (Fase 9) y su metrado (Fase "
-                 "11), el agua sobre un TMC o un HDPE (Fase 8) y V7 solo con "
-                 "'nivel_agua_diseno_v7' = 'nf_del_punto', no con el de "
-                 "archivo: ficha VE2-C",
+        # --- desempeño de la licuacion --- y V7-L (Fase 0-bis), si el punto
+        # licua; el texto se acorta para seguir bajo los 250 caracteres.
+        concepto="Profundidad del freatico bajo el terreno del cruce. La "
+                 "leen el cabezal (Fase 9) y su metrado (Fase 11), el agua "
+                 "sobre TMC o HDPE (Fase 8), V7-L si licua (LIC-01) y V7 "
+                 "solo con 'nivel_agua_diseno_v7' = 'nf_del_punto', no "
+                 "con el de archivo: ficha VE2-C",
         unidad="m",
         resolucion=DeEnsayo(
             ensayo="medicion del nivel freatico en la calicata o el "
@@ -1345,6 +1355,111 @@ _EXTERNOS: Dict[str, _Externo] = {
              "diseño adoptado), la Fase 9 (`M9_cabezal.caja`) y la Fase 11 "
              "(`M12`)",
     ),
+    "origen_cota_fondo_entrada_del_punto": _Externo(
+        concepto="De donde sale la cota de fondo de la entrada que la fila "
+                 "del CSV trae: «medida» (nivelacion del fondo del cauce, lo "
+                 "que la columna es por contrato) o «de_proyecto» (el fondo "
+                 "de la obra que fija el proyecto), con la fuente: la "
+                 "libreta o el levantamiento, o el informe o el plano con su "
+                 "seccion. Sin ella, la cota de la columna se rotula MEDIDA. "
+                 "Objeto, opcional",
+        unidad="objeto (texto)",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, punto a punto, con el documento de "
+                        "donde sale la cota de la columna",
+            dominio="tipo «medida» o «de_proyecto» y fuente de texto no "
+                    "vacio; solo con la columna cota_fondo_entrada llena",
+        ),
+        fase_declarada=_FASE_DE_MODULO["M5_verificaciones"],
+        nota="Campo `OpcionesDeObra.origen_cota_fondo_entrada` del punto "
+             "(`OrigenDeCotaDeEntrada`); lo lee `M5.cota_de_entrada`, que "
+             "rotula la cota DE PROYECTO o MEDIDA con su fuente en la Fase 7 "
+             "de la memoria, en el JSON y en el volcado de la CLI",
+    ),
+    "losa_arriostrante_del_punto": _Externo(
+        concepto="La losa de entrega de la obra, monolitica con las zapatas "
+                 "de los aleros, que los arriostra uno contra otro (boca en "
+                 "U): el empuje que toma deja de resistirlo la base de cada "
+                 "muro, y el programa verifica el equilibrio del conjunto "
+                 "(LA1) y, si va unida a un marco, el acero longitudinal que "
+                 "sujeta los dos extremos (LA2). El espesor y la longitud de "
+                 "la losa son los de `cabezal_declarado`. Objeto, opcional",
+        unidad="objeto (booleano, texto)",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, punto a punto, con los planos de la "
+                        "losa y el documento donde se verifican su flexion, "
+                        "su flotacion y sus uniones",
+            dominio="unida_al_marco true o false (true solo en un marco de "
+                    "concreto); documento, fecha (AAAA-MM-DD) y metodo de "
+                    "texto no vacio; opcionales, extremos (lista con "
+                    "«entrada» o «salida») y acero_transversal_mm2_m (> 0, "
+                    "el de alero a alero en cada cara; lo lee el metrado)",
+        ),
+        fase_declarada=_FASE_DE_MODULO["M9_cabezal"],
+        nota="Campo `OpcionesDeObra.losa_arriostrante` del punto "
+             "(`LosaArriostrante`); lo lee la Fase 9 "
+             "(`M9_cabezal.arriostre`)",
+    ),
+    "canal_entrada_del_punto": _Externo(
+        concepto="El canal excavado que lleva el agua del terreno natural a "
+                 "la boca de entrada cuando la entrada queda bajo el terreno: "
+                 "longitud, seccion trapecial (solera y talud H:V), fondo al "
+                 "inicio y al fin en el sentido del agua (el fin es la boca), "
+                 "perfil del terreno a lo largo de la traza, terreno y "
+                 "regimen de la Tabla Nº 11, material de corte de la Tabla "
+                 "304.10 del DG-2018 y, opcionales, revestimiento, bordos "
+                 "y fuente. "
+                 "Se calcula con el caudal de diseño y se comprueba contra "
+                 "la cota de entrada de 7.B (CE1 a CE5). Objeto, opcional",
+        unidad="objeto (m, msnm, texto)",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, punto a punto, con la traza y el "
+                        "perfil del canal tomados del levantamiento o del "
+                        "MDT; sin el, la obra no tiene canal de entrada",
+            dominio="longitud_m > 0; ancho_fondo_m y talud_HV >= 0 (uno de "
+                    "los dos > 0); fondo de inicio > fondo de fin; "
+                    "perfil_terreno [[s, cota], ...] con s creciente de 0 a "
+                    "longitud_m; tipo_terreno y regimen_flujo de la Tabla Nº "
+                    "11; material_corte de la Tabla 304.10; revestimiento "
+                    "«ninguno» o «concreto» (sin el, lo decide el calculo); "
+                    "bordos {altura_sobre_fondo_m, ancho_corona_m, "
+                    "talud_exterior_HV}, los tres > 0; Familias A y B",
+        ),
+        fase_declarada=_FASE_DE_MODULO["MC_canales"],
+        nota="Lo valida `MC.validar_canal` en la puerta y lo calculan "
+             "`MC.disenar_canal` (`InformePunto.canales`) y, a expediente, "
+             "`M12.renglones_canal` (208.A, 205.A, 209.A y 510.A)",
+    ),
+    "canal_salida_del_punto": _Externo(
+        concepto="El canal excavado que lleva el agua de la boca de salida "
+                 "al receptor: los mismos campos que el de entrada, con el "
+                 "inicio en la boca, y opcionales el nivel del receptor "
+                 "donde entrega (cota_agua_fin_msnm) y la zona inundada en "
+                 "que desemboca, con su documento, o la rapida con bloques "
+                 "(USBR Tipo IX, HEC-14 7.3) con que baja a un receptor mas "
+                 "hondo. Tiene que contener el agua hasta su fin, y se "
+                 "comprueba contra la cota de salida de 7.B y contra el TW "
+                 "con que se diseño la obra (CS1 a CS5; la rapida, CS6 y "
+                 "CS7). Objeto, opcional",
+        unidad="objeto (m, msnm, texto)",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, punto a punto, con la traza y el "
+                        "perfil del canal hasta el receptor; sin el, la obra "
+                        "no tiene canal de salida",
+            dominio="los del canal de entrada, mas cota_agua_fin_msnm no "
+                    "menor que el fondo del fin y zona_inundada {tipo: "
+                    "«embalse_de_obra» o «bajo_inundable», cota_agua_msnm, "
+                    "documento, fecha, metodo}, y rapida {ancho_m, talud_HV, "
+                    "cota_entrega_msnm, perfil_terreno desde el fin del "
+                    "canal, espesor_concreto_m, profundidad_dentellon_m, "
+                    "receptor}; Familias A y B",
+        ),
+        fase_declarada=_FASE_DE_MODULO["MC_canales"],
+        nota="Lo valida `MC.validar_canal` en la puerta y lo calculan "
+             "`MC.disenar_canal` (`InformePunto.canales`) y, a expediente, "
+             "`M12.renglones_canal` (208.A, 205.A, 209.A y 510.A; la "
+             "rapida, 503, 504, 501, 511.A y su enrocado)",
+    ),
     "n_barriles_del_punto": _Externo(
         concepto="Barriles de la obra: tubos en paralelo (Familias A y B) o "
                  "celdas del marco, de 1 al tope 'n_barriles_max_obra'; cada "
@@ -1379,6 +1494,30 @@ _EXTERNOS: Dict[str, _Externo] = {
         fase_declarada=_FASE_DE_MODULO["M2_material"],
         nota="Campo `OpcionesDeObra.embocadura` del punto; la traducen "
              "`M2.EMBOCADURAS_DEL_TUBO` y `M2.EMBOCADURAS_DEL_MARCO`",
+    ),
+    "secciones_cajon_del_punto": _Externo(
+        concepto="La serie (o la seccion, con un solo par) de marcos de ESA "
+                 "obra, con su motivo: gana sobre 'secciones_cajon_normalizadas'"
+                 " solo en esa obra, para la que el proyectista fija otra "
+                 "seccion que la menor de la serie del proyecto (margen de "
+                 "nivel, relleno sobre la losa, camara de limpieza). La "
+                 "verificacion es la misma; si la serie no cumple, la obra no "
+                 "cae a la del proyecto. Objeto, opcional",
+        unidad="objeto (pares [B, H] en m, texto)",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, punto a punto, con el motivo que "
+                        "la memoria imprime",
+            dominio="serie: pares [B, H] en m, los dos > 0 y sin repetidos; "
+                    "motivo: texto no vacio; en las Familias A y B, con "
+                    "conducto_marco_del_punto = true",
+        ),
+        criterio_destino="secciones_cajon_normalizadas",
+        fase_declarada=_FASE_DE_MODULO["M2_material"],
+        nota="Campos `OpcionesDeObra.secciones_cajon` y "
+             "`motivo_secciones_cajon` del punto, validados en la carga con "
+             "la guardia del criterio (`M2.pares_de_cajon`); el marco los "
+             "lleva en `Material.secciones_cajon` y los lee "
+             "`M2.progresion_de_cajon`",
     ),
     "espesor_pared_cajon_del_punto_m": _Externo(
         concepto="Canto del marco de ESA obra, m: gana sobre el criterio "
@@ -1538,7 +1677,10 @@ _EXTERNOS: Dict[str, _Externo] = {
                  "`Sv_Pa`) para estimar la hoya de socavacion por HEC-14 "
                  "Cap. 5, `pasa_200_pct` (pasante del tamiz N. 200) para "
                  "el geotextil de filtro de EG-2013, y `D85_m` y `D15_m` "
-                 "(juntos) para el filtro granular de HEC-11. Sin el, la "
+                 "(juntos) para el filtro granular de HEC-11. Con `tipo`, "
+                 "ademas, `cota_superior` (el ensayo que falta: lo declarado "
+                 "es el lado que da la hoya mayor) y `medida` contra la "
+                 "hoya ('cabezal', por defecto, o 'enrocado'). Sin el, la "
                  "socavacion no se estima y el filtro no se dimensiona; la "
                  "corrida lo avisa",
         unidad="objeto (-, m, m, -, N/m2, %, m, m)",
@@ -1550,7 +1692,8 @@ _EXTERNOS: Dict[str, _Externo] = {
                         "defecto",
             dominio="tres formas: solo `pasa_200_pct` (0 a 100); "
                     "`tipo`='no_cohesivo' con D84_m >= D16_m > 0; "
-                    "`tipo`='cohesivo' con IP >= 0 y Sv_Pa > 0; las tres "
+                    "`tipo`='cohesivo' con IP >= 0 y Sv_Pa > 0 (0 solo con "
+                    "`cota_superior`); las tres "
                     "admiten D85_m >= D15_m > 0, juntos, y en orden con "
                     "D84_m y D16_m si vienen",
         ),
@@ -1588,8 +1731,10 @@ _EXTERNOS: Dict[str, _Externo] = {
                  "del cauce receptor al pie de la salida). GANA sobre la "
                  "hoya estimada por el programa (HEC-14 Cap. 5) y es la que "
                  "se entrega al desplante del cabezal de salida; si es menor "
-                 "que la estimada, la corrida lo avisa. Admite 0: el estudio "
-                 "dice que no hay socavacion (lecho de roca)",
+                 "que la estimada, la corrida lo avisa. Admite 0 (el estudio "
+                 "dice que no hay socavacion: lecho de roca), pero solo como "
+                 "objeto {valor, documento, fecha, metodo}: un 0 suelto "
+                 "apagaria la condicion del cierre sin decir quien lo dice",
         unidad="m",
         resolucion=Libre(
             que_lo_fija="el estudio de socavacion o de hidraulica fluvial "
@@ -1713,6 +1858,47 @@ _EXTERNOS: Dict[str, _Externo] = {
         fase_declarada=_FASE_DE_MODULO["M5_verificaciones"],
         nota="Solo se lee con 'TR_evento_extremo' y `Q_evento_extremo_m3s` "
              "declarados; sin el, V8 se detiene con DatoFaltanteError",
+    ),
+
+    # --- aud3 M-9 --- el tirante minimo del receptor, para la poza.
+    "TW_minimo_m": _Externo(
+        concepto="Tirante MINIMO del cuerpo receptor sobre el fondo de la "
+                 "salida que puede coincidir con el caudal de diseño, m. Con "
+                 "el se dimensiona la poza de enrocado (HEC-14 usa el TW mas "
+                 "bajo del rango); la proteccion aguas abajo va con el de "
+                 "diseño. Admite 0 (salida libre)",
+        unidad="m",
+        resolucion=Libre(
+            que_lo_fija="el estudio hidrologico o hidraulico del receptor; "
+                        "entrada por punto, opcional y sin valor por defecto",
+            dominio="m >= 0, finito y no mayor que el TW de diseño",
+        ),
+        fase_declarada=_FASE_DE_MODULO["M6_proteccion"],
+        nota="Hace falta donde el receptor puede estar mas bajo mientras la "
+             "obra descarga su caudal (un bajo o un embalse que se llena "
+             "despues). Sin el, la poza se dimensiona con el TW de diseño y "
+             "la memoria lo declara en su alcance. Solo lo lee la poza de "
+             "enrocado (`M6.poza_de_enrocado_hec14`)",
+    ),
+
+    # --- aud3 (cierre) --- el enrase del enrocado de salida con el terreno.
+    "enrase_enrocado_salida": _Externo(
+        concepto="El enrase del final del enrocado de salida con el terreno, "
+                 "donde el terreno queda sobre la solera y no hay canal de "
+                 "salida: el enrocado sube de la solera a la cota declarada "
+                 "y el agua sale sobre el terreno. Objeto, opcional",
+        unidad="objeto (msnm, m, texto)",
+        resolucion=Libre(
+            que_lo_fija="el proyectista, con el perfil del terreno desde la "
+                        "boca de salida; sin el, el enrocado es horizontal a "
+                        "la cota de la solera",
+            dominio="{cota_fin_msnm, perfil_terreno [[s, cota], ...] desde "
+                    "s = 0 en la boca, fuente}",
+        ),
+        fase_declarada=_FASE_DE_MODULO["M12_metrados"],
+        nota="Lo valida `MC.validar_enrase` en la puerta y, a expediente, lo "
+             "mide `M12.renglones_enrase_enrocado` (501): el corte sobre el "
+             "enrocado hasta el terreno",
     ),
 
     # --- VE-4d --- la longitud de la cresta del vertedero de la plataforma.
@@ -1871,6 +2057,10 @@ _META_SITIO: Dict[str, _Meta] = {
         unidad="%", criterio_destino="reaccion_suelo_portico"),
     "cbr_material_reemplazo_pct": _Meta(
         unidad="%", criterio_destino="reaccion_suelo_portico"),
+    # --- cierre C2 --- el reemplazo bajo cada alcantarilla del estudio de
+    # suelos; lo mide M12 (cama y reemplazo, y su excavacion).
+    "espesor_reemplazo_bajo_alcantarilla_m": _Meta(unidad="m"),
+    "sobreancho_reemplazo_bajo_alcantarilla_m": _Meta(unidad="m"),
 }
 
 
@@ -2018,6 +2208,12 @@ _META_CRITERIOS: Dict[str, _Meta] = {
     "sobreancho_excavacion_estructuras_m": _Meta(unidad="m"),
     "incremento_acero_por_despiece": _Meta(unidad="- (fraccion del peso)"),
     "clase_concreto_losa_entrega": _Meta(unidad="-"),
+    # --- cierre C2 --- el relleno, la cama del marco y el revestimiento de
+    # la entrada (los consume M12).
+    "relleno_estructuras_sobre_clave_m": _Meta(unidad="m"),
+    "separacion_secciones_relleno_m": _Meta(unidad="m"),
+    "cama_marco": _Meta(unidad="m"),
+    "revestimiento_talud_entrada": _Meta(unidad="m"),
     "momento_talon_cabezal": _Meta(unidad="-"),
     "carga_pantalla_cabezal": _Meta(unidad="-"),
     "distribucion_incremento_sismico": _Meta(unidad="-"),
@@ -2057,6 +2253,8 @@ _META_CRITERIOS: Dict[str, _Meta] = {
     "cuantia_vertical_cortante_alto_e060_art_11_10_10_3": _Meta(unidad="-"),
     "regimen_cortante_muro_e060_art_11_10_2": _Meta(unidad="-"),
     "demanda_sismica_licuefaccion": _Meta(unidad="años"),   # VE-5: la consume ML_licuefaccion
+    # desempeño de la licuacion: el ru del suelo lateral licuado de V7-L.
+    "ru_suelo_lateral_licuado": _Meta(unidad="-"),   # la consume ML_licuefaccion
     "distribucion_precipitacion_maxima": _Meta(unidad="-"),
     "duracion_minima_lluvia_min": _Meta(unidad="min"),
     # almacenamiento-terraplen (ficha TPE-01): si el pico del racional se
@@ -2250,6 +2448,16 @@ _META_CRITERIOS: Dict[str, _Meta] = {
         unidad="-",
         nota="Categoria: Co de la Ec. (10.1) de HEC-14 por la envolvente "
              "(Ec. 10.2) o por el mejor ajuste (Ec. 10.3)"),
+    # --- cierre C4 --- el piso constructivo del enrocado de salida.
+    "espesor_min_practico_enrocado_m": _Meta(
+        unidad="m",
+        nota="Espesor minimo de la capa de enrocado de salida (HEC-11 Sec. "
+             "4.3, 0.30 m por analogia): rige sobre la regla en todas sus "
+             "ramas (paso 6.6d)"),
+    "clase_min_enrocado": _Meta(
+        unidad="- (numero de clase de la Tabla 10.1 de HEC-14)",
+        nota="La piedra de salida no baja del D50 de esa clase (la Clase 1, "
+             "0.125 m); rige sobre la regla en todas sus ramas (paso 6.6d)"),
     "referencia_profundidad_socavacion": _Meta(
         unidad="-",
         nota="Categoria: cota desde la que se mide la profundidad de "
@@ -2351,6 +2559,10 @@ _META_CRITERIOS: Dict[str, _Meta] = {
     "instalacion_estandar_concreto": _Meta(unidad="- (tipo de instalacion)"),
     "fabricacion_tmc": _Meta(unidad="-"),
     "eta_importancia_operativa_conducto": _Meta(unidad="-"),
+    # --- segunda auditoria Fable (M-03) --- la reserva de la losa superior
+    # del marco (VE-3D-01): demanda entre capacidad, adimensional.
+    "aprovechamiento_max_losa_superior_marco": _Meta(
+        unidad="- (demanda/capacidad)"),
     "eta_ductilidad_cabezal": _Meta(unidad="-"),
     "eta_redundancia_cabezal": _Meta(unidad="-"),
     "relleno_estructural_hdpe": _Meta(unidad="- (columna de la Tabla 12.12.3.5-1)"),
@@ -2362,6 +2574,26 @@ _META_CRITERIOS: Dict[str, _Meta] = {
     "perfil_hdpe_fabricante": _Meta(unidad="mm2/mm, mm4/mm, m (por diametro en mm)"),
     # --- T-3 --- la tolerancia de VC2 (M7, Familia C).
     "desajuste_empalme_canal_m": _Meta(unidad="m"),
+    # --- canales excavados --- el borde libre y la lectura del talud del
+    # canal de entrada y de salida (`MC_canales`).
+    "borde_libre_canal_excavado_m": _Meta(unidad="m"),
+    "lectura_talud_referencial_corte": _Meta(unidad="extremo del intervalo"),
+    # --- losas de aproximacion (M8b) --- solo con la losa portante.
+    "longitud_losa_aproximacion_m": _Meta(
+        unidad="m",
+        nota="Solo se lee con 'losa_portante_del_punto' en un marco"),
+    "espesor_losa_aproximacion": _Meta(
+        unidad="m (minimo, maximo y paso)",
+        nota="Solo se lee con 'losa_portante_del_punto' en un marco"),
+    "apoyo_losa_aproximacion_m": _Meta(
+        unidad="m",
+        nota="Solo se lee con 'losa_portante_del_punto' en un marco"),
+    "asentamiento_relleno_losa_aproximacion_m": _Meta(
+        unidad="m",
+        nota="Solo se lee con 'losa_portante_del_punto' en un marco"),
+    "cortante_losa_aproximacion": _Meta(
+        unidad="- (lectura del cortante)",
+        nota="Solo se lee con 'losa_portante_del_punto' en un marco"),
 }
 
 

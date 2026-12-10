@@ -26,6 +26,7 @@ from src.modulos.M11_reporte.tablas_diseno import (
     _td,
 )
 from src.modulos.M11_reporte.trazas import (
+    TITULO_TRAZA_CANAL,
     TITULO_TRAZA_ESPACIAMIENTO,
     TITULO_TRAZA_GEOMETRIA,
     TITULO_TRAZA_GEOMETRIA_PREVIA,
@@ -119,7 +120,16 @@ def _fase_6_ampliada(informe: Any) -> str:
             f"{_esc('; '.join(e.elementos))}.</p>")
     soc = getattr(informe, "socavacion", None)
     if soc is not None:
-        if soc.profundidad_para_desplante is None:
+        if getattr(soc, "sin_socavacion", ""):
+            texto = ("<b>no se espera</b>: " + _esc(soc.sin_socavacion))
+        elif getattr(soc, "contenida", False):
+            h = soc.estimada
+            texto = ("la hoya queda <b>contenida por el enrocado</b>, que "
+                     f"llega hasta su final ({_num(h.longitud)} m), y el "
+                     "cabezal queda con su desplante minimo. Sin proteger, "
+                     f"{_esc(h.metodo)}: profundidad {_num(h.profundidad)} m, "
+                     f"ancho {_num(h.ancho)} m")
+        elif soc.profundidad_para_desplante is None:
             texto = ("<b>sin dato</b>: " + _esc(soc.motivo_no_estimada))
         else:
             texto = (f"<b>{_num(soc.profundidad_para_desplante)} m</b> "
@@ -187,6 +197,15 @@ def _bloques_fases_finales(informe: Any) -> str:
                 f"velocidad de SALIDA de HDS-5 3.1.6 V = "
                 f"{_num(p.V, FMT_2)} m/s (su procedencia, en el paso "
                 "6.1).</p>")
+        if p.rige_el_piso:
+            # --- cierre C4 --- la piedra o el espesor de arriba ya no son
+            # los de la regla: los subio el piso constructivo.
+            resumen += (
+                "<p>La piedra o el espesor de arriba los fija el PISO "
+                "CONSTRUCTIVO de la capa (paso 6.6d): piedra no menor que "
+                "la clase de <code>clase_min_enrocado</code> y espesor no "
+                "menor que <code>espesor_min_practico_enrocado_m</code>, "
+                "los dos [C].</p>")
         partes.append("<h4>Fase 6 &mdash; Proteccion de entrada y salida</h4>"
                       + resumen + avisos + _fase_6_ampliada(informe))
 
@@ -220,7 +239,13 @@ def _bloques_fases_finales(informe: Any) -> str:
         # de verificaciones, con veredicto de indicador.
         # --- T-10 --- la nota la escribe el objeto (`CotaDeEntrada.nota`),
         # la misma que lleva el JSON.
-        if g.cota_entrada.medida:
+        # --- aud2 (pre-vuelo de iter17) --- o de PROYECTO, si el punto
+        # declara que la columna trae la cota del proyecto y no una
+        # nivelacion (`CotaDeEntrada.de_proyecto`).
+        if g.cota_entrada.medida and g.cota_entrada.de_proyecto:
+            origen_entrada = (f"<b>de proyecto</b>: "
+                              f"{_esc(g.cota_entrada.nota)}")
+        elif g.cota_entrada.medida:
             origen_entrada = f"<b>medida</b>: {_esc(g.cota_entrada.nota)}"
         else:
             origen_entrada = (
@@ -266,6 +291,29 @@ def _bloques_fases_finales(informe: Any) -> str:
                     for a in getattr(informe, "avisos_de_geometria",
                                      lambda: ())())
                 + bloque_pasos(pasos_7b, TITULO_TRAZA_GEOMETRIA_PREVIA))
+
+    # --- canales excavados --- el canal de entrada y el de salida que la
+    # obra declara: su seccion, lo que rige y el paso 7K.1; las
+    # verificaciones CE*/CS* van en la tabla del punto con las demas.
+    for canal in getattr(informe, "canales", ()):
+        c = canal.canal
+        origen = ("lo decidio el calculo" if canal.revestimiento_decidido
+                  else "declarado")
+        partes.append(
+            f"<h4>Fase 7 &mdash; Canal de {_esc(c.extremo)} excavado</h4>"
+            f"<p>L = {_num(c.longitud_m, FMT_2)} m, solera "
+            f"{_num(c.ancho_fondo_m)} m, talud {_num(c.talud_HV)} H:V, fondo "
+            f"de {_num(c.cota_fondo_inicio_msnm)} a "
+            f"{_num(c.cota_fondo_fin_msnm)} msnm (S = "
+            f"{_num(c.pendiente, FMT_4)} m/m); revestimiento "
+            f"<b>{_esc(canal.revestimiento)}</b> ({origen}); "
+            f"y<sub>n</sub> = {_num(canal.y_n)} m, y<sub>c</sub> = "
+            f"{_num(canal.y_c)} m, V = {_num(canal.V, FMT_2)} m/s frente a "
+            f"{_num(canal.V_admisible, FMT_2)} m/s. Perfil y cotas: "
+            f"{_esc(c.fuente or 'fuente no declarada')}.</p>"
+            + "".join(f'<div class="aviso"><p><b>Aviso:</b> {_esc(a)}.'
+                      "</p></div>" for a in canal.avisos)
+            + bloque_pasos(canal.pasos, TITULO_TRAZA_CANAL))
 
     # --- T-5 --- Lo que la Fase 8 sigue sin verificar, UNA vez por punto,
     # con su razon: desde T-5 ya no es el item 5 entero (lo implementa M8),

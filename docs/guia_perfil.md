@@ -159,6 +159,8 @@ si no se declara:
 | `cota_afectacion_aguas_arriba_msnm` | no | número | — | A, B | nada a nivel de perfil; a expediente, con `remanso_derecho_via` declarado, V5 se detiene |
 | `seccion_cauce_aproximacion` | no | objeto | — | A, B | nada a nivel de perfil; a expediente, con `remanso_derecho_via` declarado, V5 se detiene |
 | `longitud_cresta_desborde_m` | no | número | — | las tres | nada a nivel de perfil; a expediente, con `umbral_no_colapso_evento_extremo` declarado, V8 se detiene |
+| `TW_minimo_m` | no | número | — | las tres | el programa la resuelve por otra vía |
+| `enrase_enrocado_salida` | no | objeto | — | las tres | el programa la resuelve por otra vía |
 | `desnivel_perfil_canal_m` | no | número | — | C | el pre-vuelo la lista como falta |
 | `borde_libre_canal_del_punto_m` | no | número | — | C | el programa la resuelve por otra vía |
 | `carga_velocidad_canal_m` | no | número | — | C | el programa la resuelve por otra vía |
@@ -167,9 +169,14 @@ si no se declara:
 | `losa_portante_del_punto` | no | booleano | — | las tres | es opcional: sin ella no se afirma nada |
 | `via_de_entrada_confina_embalse_del_punto` | no | booleano | — | las tres | es opcional: sin ella no se afirma nada |
 | `caja_entrada_del_punto` | no | objeto | — | A, B | es opcional: sin ella la boca de entrada es el cabezal |
+| `origen_cota_fondo_entrada_del_punto` | no | objeto | — | las tres | es opcional: sin ella la cota de la columna se rotula MEDIDA |
+| `losa_arriostrante_del_punto` | no | objeto | — | las tres | el programa la resuelve por otra vía |
+| `canal_entrada_del_punto` | no | objeto | — | A, B | es opcional: sin él la obra no tiene ese canal |
+| `canal_salida_del_punto` | no | objeto | — | A, B | es opcional: sin él la obra no tiene ese canal |
 | `espesor_pared_cajon_del_punto_m` | no | número | — | las tres | el programa la resuelve por otra vía |
 | `n_barriles_del_punto` | no | número | — | las tres | el programa la resuelve por otra vía |
 | `embocadura_conducto_del_punto` | no | texto | — | las tres | el programa la resuelve por otra vía |
+| `secciones_cajon_del_punto` | no | objeto | — | A, B, C | el programa la resuelve por otra vía |
 | `arrastre_de_solidos` | no | booleano | — | las tres | es opcional: sin ella no se afirma nada |
 <!-- fin: externos -->
 
@@ -304,6 +311,8 @@ declara:
 | `existe_informacion_secundaria_tramo` | categoria | perfil | sí | `si`, `no` |
 | `cbr_fundacion_natural_min_pct` | float | expediente | sí | — |
 | `cbr_material_reemplazo_pct` | float | expediente | sí | — |
+| `espesor_reemplazo_bajo_alcantarilla_m` | float | expediente | sí | — |
+| `sobreancho_reemplazo_bajo_alcantarilla_m` | float | expediente | sí | — |
 <!-- fin: sitio -->
 
 La forma se exige en la puerta: `"0.30"` (texto) no es un `float`, `true` no es
@@ -354,7 +363,7 @@ Puntos dimensionados    : 4
 Verificaciones incumplidas: 1
 Verificaciones con aviso: 1
 Etapas bloqueadas       : 0
-Diferidas por alcance   : 17 (ver ALCANCE DE LA CORRIDA; no cuentan para el cierre)
+Diferidas por alcance   : 16 (ver ALCANCE DE LA CORRIDA; no cuentan para el cierre)
 Expediente cerrado      : no
 ```
 
@@ -509,7 +518,7 @@ Puntos dimensionados    : 4
 Verificaciones incumplidas: 1
 Verificaciones con aviso: 1
 Etapas bloqueadas       : 0
-Diferidas por alcance   : 17 (ver ALCANCE DE LA CORRIDA; no cuentan para el cierre)
+Diferidas por alcance   : 16 (ver ALCANCE DE LA CORRIDA; no cuentan para el cierre)
 Expediente cerrado      : no
 ```
 
@@ -555,10 +564,11 @@ pestaña 4 de la ventana y el encabezado de la memoria. Significan esto:
   intentan y su fallo se difiere; de la Fase 8 (estructural del conducto) no
   se ejecutan la cama de apoyo ni la demanda del marco —la clase, el calibre o
   el perfil del tubo SÍ se verifican, como filas `F8.*` de la Fase 5, desde
-  T-5—; la Fase 9 (cabezal) no se ejecuta; y en la Familia C la mitad del requisito de
-  la Sec. 2.3 que VC1 no mide (la rasante hidráulica del canal) queda
-  declarada. Cada una está en el bloque «ALCANCE DE LA CORRIDA» con su
-  fundamento, y todas se ejecutan sin cambios con `--alcance expediente`.
+  T-5—; y la Fase 9 (cabezal) no se ejecuta. Cada una está en el bloque
+  «ALCANCE DE LA CORRIDA» con su fundamento, y todas se ejecutan sin cambios
+  con `--alcance expediente`. Hasta el 2026-12-06 la Familia C sumaba una
+  más: la mitad del requisito de la Sec. 2.3 que VC1 no mide (la rasante
+  hidráulica del canal). Esa mitad la juzga VC3 y ya no se difiere.
 - **Expediente cerrado.** `si` sólo si no falta nada **al alcance declarado**:
   todos los puntos dimensionados, ninguna etapa bloqueada y ninguna
   verificación incumplida. Mientras una etapa siga bloqueada dice `no`, y la
@@ -599,7 +609,7 @@ corrida usó, no el estado del proceso al exportar.
   por punto, con estas columnas (`M11.COLUMNAS_RESUMEN_CSV`):
 
   <!-- generado: csv_resumen -->
-`id`, `progresiva`, `familia`, `TR_anios`, `tipo_hidraulico`, `material`, `norma_producto`, `seccion`, `V_erosion_ms`, `V_sedimentacion_ms`, `y_sobre_D`, `HW_m`, `control_gobernante`, `proteccion_d50_m`, `proteccion_espesor_m`, `proteccion_longitud_m`, `tipo_cabezal`
+`id`, `progresiva`, `familia`, `TR_anios`, `tipo_hidraulico`, `material`, `norma_producto`, `seccion`, `V_erosion_ms`, `V_sedimentacion_ms`, `y_sobre_D`, `HW_m`, `control_gobernante`, `proteccion_d50_m`, `proteccion_espesor_m`, `proteccion_longitud_m`, `tipo_cabezal`, `origen_seccion`
 <!-- fin: csv_resumen -->
 
 - **Sesión.** La escribe la ventana (`python -m gui.app`, botón «Guardar

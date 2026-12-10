@@ -39,6 +39,19 @@ from src.modelos import (DeCatalogo, DeEnsayo, Derivada, DeTabla, EnRango,
                          Libre)
 
 
+# --- aud2 M-09 --- Las filas de los tableros de la hoja de ruta que un
+# CRITERIO resuelve: si la corrida lo uso con valor, la fila esta resuelta en
+# esta corrida (`M11_reporte.tableros.conciliar_tableros`). Es dato de la
+# hoja y del catalogo, no del reporte, y vive aqui y no en M11 por una razon
+# medida: el censo de `variables_entrada` cuenta como CONSUMIDOR de una clave
+# a todo modulo de `src/modulos` que la escribe, y la memoria no invoca el
+# criterio, lee el valor que el contexto de la corrida ya registro.
+CRITERIO_QUE_RESUELVE_LA_FILA = {
+    "2.2": "Mw_licuefaccion",
+    "3.4": "exposicion_quimica_ems",
+}
+
+
 @dataclass(frozen=True)
 class Responsabilidad:
     """

@@ -152,6 +152,51 @@ Cuando una etapa se detiene, el programa **no inventa valores**: registra un `Bl
 - **En la CLI:** use `--declarar CLAVE=VALOR` (repetible) para criterios `[A]` dentro de su ventana de sensibilidad.
 - Para guardar todo el trabajo de la GUI (rutas, alcance, criterios y datos de sitio declarados), use **«Guardar sesion»**; podrá reabrirla en la ventana con **«Cargar sesion»** o reproducirla en consola con `python cli.py --sesion mi_sesion.json`.
 
+### 4.1 Procedencias de los criterios de la sesión
+
+Un criterio declarado en la sesión gobierna solo esa corrida. La memoria lo
+trata de dos maneras distintas según traiga o no **procedencia**:
+
+- **Con procedencia y fecha** (y una nota, una cita, una tabla o un catálogo
+  que diga de dónde sale el número): es una **declaración de sesión
+  entregable**. La memoria la lista en «Declarados en la sesión, con
+  procedencia y fecha» e imprime la procedencia junto al valor.
+- **Sin procedencia:** es un **tanteo**. La memoria lo dice («válido para
+  explorar y no para entregar») hasta que se declare con su procedencia o se
+  escriba en `criterios_adoptados.py`.
+- Una declaración con el **mismo valor** que el archivo no pisa nada: la
+  memoria la nombra aparte y no la cuenta como tanteo.
+
+La ventana registra la procedencia sola al declarar. Una sesión escrita a mano
+la trae en `criterios.procedencias`, con la misma clave que en
+`criterios.valores`. La forma mínima es la fecha y una nota (o una cita):
+
+```json
+"criterios": {
+  "valores": {
+    "phi_relleno_trasdos": 34.0
+  },
+  "procedencias": {
+    "phi_relleno_trasdos": {
+      "fecha": "2026-12-07",
+      "nota": "Adoptado por el proyectista para grava arenosa compactada al 95 % del Proctor modificado; sin ensayo de corte directo"
+    }
+  }
+}
+```
+
+Campos de cada procedencia (todos texto salvo `valor`):
+
+| Campo | Obligatorio | Qué es |
+|---|---|---|
+| `fecha` | sí | fecha de la declaración (ISO, `AAAA-MM-DD`) |
+| `nota` | una de `nota`, `cita`, `tabla_id` o `catalogo_id` | de dónde sale el número, en palabras del proyectista |
+| `cita` | | la cita textual o el documento que lo sostiene |
+| `tabla_id`, `filas`, `columnas` | | la tabla del registro normativo y la fila o columna elegida |
+| `catalogo_id` | | el catálogo de fabricante (no es una norma) |
+| `modo` | no | `libre`, `de_tabla`, `en_rango`, `derivada`, `de_ensayo` o `de_catalogo`; si falta, el del criterio. Solo `de_ensayo` permite a la memoria decir que el valor sale de un ensayo |
+| `clave`, `valor` | no | si faltan, los de la declaración; si están, tienen que coincidir con ella, o la procedencia se rechaza (el valor se restaura igual) y la CLI lo dice |
+
 ---
 
 ## 5. Exportar memorias y entregables

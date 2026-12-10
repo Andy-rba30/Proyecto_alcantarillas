@@ -235,6 +235,31 @@ TOL_ABS_COTA_TRANSITO_M = 1e-9
 # M(y_c) que no baja de M(y1) ya no es ruido sino un error, y se lanza.
 TOL_CONJUGADO_CASI_CRITICO_M = 1e-3
 
+# --- cierre de condiciones (2026-12-08) --- LA RESOLUCION DE UNA COTA
+# DECLARADA. Las cotas del CSV vienen al milimetro, y la de salida de 7.B
+# sale de la de entrada menos S*L: en C7-L2 (iteracion 17) quedaba 0.004 mm
+# bajo el fondo del receptor, y la socavacion de HEC-14 leia una caida
+# NEGATIVA donde la salida esta a ras del lecho. Una diferencia de cotas
+# por debajo de medio milimetro (la mitad del ultimo digito declarado) no
+# es una medida: la salida esta a ras. Es tolerancia de PRESENTACION de un
+# dato, no un umbral de proyecto.
+TOL_ABS_COTA_DECLARADA_M = 5e-4
+
+# --- cierre de condiciones (2026-12-08) --- LA RESOLUCION DE UN CAUDAL
+# DECLARADO. Los caudales del CSV vienen al litro por segundo (tres
+# decimales en m3/s): la suma de las partes de la procedencia declarada de un
+# caudal (`MH.validar_procedencia_caudal`) se compara con el Q del punto con
+# medio litro por segundo, la mitad del ultimo digito. Presentacion de un
+# dato, no un umbral de proyecto.
+TOL_ABS_CAUDAL_DECLARADO_M3S = 5e-4
+
+# --- E4/E5 por desempeño (2026-12-09) --- LA RESOLUCION DE UN FS DECLARADO.
+# El FS y la aceleracion de fluencia de un analisis externo de taludes llegan
+# del informe con dos decimales: la coherencia entre los dos (FS >= 1 con k_h
+# si y solo si k_y >= k_h, `newmark.exigir_coherencia`) se comprueba con la
+# mitad del ultimo digito. Presentacion de un dato, no un umbral de proyecto.
+TOL_FS_DECLARADO = 5e-3
+
 # ---------------------------------------------------------------------------
 # El comparador de dos `informe_json` (E-B, E14): cuando dos numeros de dos
 # volcados son "el mismo numero"
@@ -448,3 +473,25 @@ TOL_ABS_TIRANTE_TANTEO_DESBORDE_M = 1e-6
 # `TRAMOS_CUNA_DE_TANTEO`: no es un valor normativo ni una eleccion del
 # proyecto entre opciones de una fuente, y no entra en ninguna formula.
 FRACCIONES_DE_ESTABILIDAD_DEL_ALERO = (0, 1 / 4, 1 / 2, 3 / 4, 1)
+
+
+# ---------------------------------------------------------------------------
+# --- losas de aproximacion (M8b) --- La carga movil sobre una viga de un
+# tramo y la serie de espesores que se prueban
+# ---------------------------------------------------------------------------
+# `M8b.momento_maximo_empotrado` y `momento_maximo_simple` recorren las
+# posiciones del grupo de cargas en tantos pasos (mas las posiciones exactas
+# de los extremos y del teorema de Barre): con 2000 pasos en una luz de 3 m
+# el paso es de 1.5 mm y el maximo que se escapa es del orden de 1e-6 de la
+# escala. Es una DISCRETIZACION, no un valor de proyecto.
+DIVISIONES_CARGA_MOVIL = 2000
+# Los espesores de 'espesor_losa_aproximacion' se generan como minimo +
+# k·paso y se redondean a estos decimales para que 0.20 + 2·0.025 sea 0.25 y
+# no 0.25000000000000006 (aritmetica binaria). No es un valor de proyecto.
+DECIMALES_SERIE_DE_ESPESORES = 6
+# La huella de una rueda repartida paralela al vano (E_span de 4.6.2.10.2-2,
+# viga de borde de M8b) se recorre como estas cargas puntuales iguales, cada
+# una en el centro de su tramo. Con 20 el momento de la huella centrada
+# difiere de P(2L - c)/8 en menos de c^2/(32·20^2) por unidad de P: una
+# DISCRETIZACION, no un valor de proyecto.
+DIVISIONES_HUELLA_DE_RUEDA = 20

@@ -69,7 +69,12 @@ def test_proteccion_salida_calcula_espesor_antes_de_detenerse(monkeypatch):
 
     assert isinstance(resultado, ProteccionSalida)
     assert resultado.d50 == pytest.approx(0.13167, abs=1e-4)
-    assert resultado.espesor == pytest.approx(1.75 * resultado.d50, abs=1e-9)
+    # --- cierre C4 --- el espesor adoptado sigue siendo 1.75*d50, pero el
+    # que rige no baja del piso constructivo de 0.30 m (paso 6.6d).
+    assert resultado.espesor_adoptado == pytest.approx(1.75 * resultado.d50,
+                                                       abs=1e-9)
+    assert resultado.espesor == pytest.approx(0.30, rel=REL_TRANSPORTE)
+    assert resultado.rige_el_piso
     assert resultado.longitud == pytest.approx(5.0, rel=REL_TRANSPORTE)
     assert resultado.criterio_espesor == CRITERIO_ESPESOR
     assert resultado.criterio_longitud == CRITERIO_LONGITUD

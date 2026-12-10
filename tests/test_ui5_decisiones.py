@@ -539,7 +539,7 @@ def test_1_la_ventana_real_conserva_la_frontera_de_la_decision(app, ventana_real
 # (2) La remision de la resumida a su completa dice la verdad
 # ===========================================================================
 
-_ENCABEZADO = ("SHA-1 del CSV de entrada", "SHA-1 de criterios_adoptados.py")
+_ENCABEZADO = ("SHA-1 del CSV de entrada", "Huella del catálogo de criterios (SHA-1)")
 
 
 def _encabezado(html):
@@ -1272,6 +1272,10 @@ SIN_NADA_QUE_BARRER = {
     # de los cabezales, sin valor de archivo y sin ventana (ninguna fuente
     # del repositorio la fija: la da el despiece de los planos).
     "incremento_acero_por_despiece",
+    # cierre C2: las dimensiones del emboquillado de la entrada, sin valor
+    # de archivo; su ventana es por campo y sin valor no hay un punto de
+    # partida del que mover un campo a la vez.
+    "revestimiento_talud_entrada",
     # VE-5 (mh, ficha T1-05): los factores K, m, n de la ecuacion (17), [S]
     # sin valor de archivo: un dato de un estudio regional no tiene ventana.
     "factores_idf_regional",
@@ -1390,7 +1394,25 @@ def test_4_el_barrido_cubre_los_141_y_censa_lo_que_no_barre(candidatos):
     # 179 con los arreglos de fallas (punto 1): 'subrasante_referencia_v4'
     # (cruce_con_el_eje | via_junto_al_embalse).
     # 181 con el punto 2: 'cartelas_portico' y 'rango_cartelas_portico'.
-    assert len(por_clave) == len(ca.CRITERIOS) == 181
+    # 184 con el cierre C2: 'relleno_estructuras_sobre_clave_m',
+    # 'cama_marco' y 'revestimiento_talud_entrada'.
+    # 186 con el cierre C4: 'espesor_min_practico_enrocado_m' y
+    # 'clase_min_enrocado' [C], sin ventana.
+    # 188 con los canales excavados (2026-12-06): 'borde_libre_canal_
+    # excavado_m' [C] (0.5 pie, WSDOT 5-5) y 'lectura_talud_referencial_
+    # corte' [A] (extremo_tendido | extremo_empinado).
+    # 193 con las losas de aproximacion (M8b): 'longitud_losa_aproximacion_m'
+    # (3.0-6.0), 'espesor_losa_aproximacion' (ventana por campo),
+    # 'apoyo_losa_aproximacion_m' (0.25-0.40),
+    # 'asentamiento_relleno_losa_aproximacion_m' (0.005-0.020) y
+    # 'cortante_losa_aproximacion' (satisfactorio_por_momento | verificar_5_7).
+    # 194 con el relleno con la geometria real:
+    # 'separacion_secciones_relleno_m' [N→], ventana 5 a 20 m.
+    # 195 con la reserva de la losa superior del marco (segunda auditoria
+    # Fable, M-03): 'aprovechamiento_max_losa_superior_marco' [A], 0.85-1.00.
+    # 196 con el desempeño de la licuacion: 'ru_suelo_lateral_licuado' [C],
+    # sin ventana; se barre su valor de archivo (ru = 1).
+    assert len(por_clave) == len(ca.CRITERIOS) == 196
     assert fuera == FILAS_FUERA_DE_SU_VENTANA
     assert {k for k, cs in por_clave.items() if not cs} == SIN_NADA_QUE_BARRER
     # Y el barrido no es de juguete: cada valor de archivo esta, y mas.

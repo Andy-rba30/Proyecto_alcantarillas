@@ -134,6 +134,24 @@ def _yc_trapecial(Q, b, z):
     return 0.5 * (lo + hi)
 
 
+def _y_subcritico_de_energia(Q, b, z, E):
+    """
+    El tirante de la rama subcritica cuya energia especifica es E:
+    y + Q^2/(2 g A^2) = E en [y_c, E], por biseccion. Es la lectura de HDS-5
+    3a ed. num. 3.1.4 («HWo is the depth from the inlet invert to the energy
+    grade line»): el HW de la obra es ENERGIA, y la lamina en la boca es el
+    tirante que la tiene (sesion de la rasante hidraulica, 2026-12-06).
+    """
+    def e(y):
+        A = (b + z * y) * y
+        return y + Q * Q / (2.0 * G * A * A)
+    lo, hi = _yc_trapecial(Q, b, z), E
+    for _ in range(200):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (lo, mid) if e(mid) > E else (mid, hi)
+    return 0.5 * (lo + hi)
+
+
 def _puntos():
     return {p.id: p for p in cargar_puntos(CSV)}
 
@@ -377,8 +395,12 @@ def test_h2_canal_suave_sigue_dando_la_cota_inferior():
     assert y_c < y_n
     assert rem.concluye
     assert rem.y_critico_canal_m == pytest.approx(y_c, abs=TOL_BISECCION)
-    assert rem.longitud_minima_m == pytest.approx((0.90 - y_n) / S_CANAL_SUAVE,
-                                                  abs=TOL_LONGITUD_SUAVE)
+    # La cota inferior es (y_boca - y_n)/S, con y_boca el tirante cuya energia
+    # es HW (HDS-5 num. 3.1.4): ya no HW - y_n, que mezclaba energia y tirante.
+    y_boca = _y_subcritico_de_energia(0.85, 1.0, 1.0, 0.90)
+    assert rem.tirante_boca_m == pytest.approx(y_boca, abs=TOL_BISECCION)
+    assert rem.longitud_minima_m == pytest.approx(
+        (y_boca - y_n) / S_CANAL_SUAVE, abs=TOL_LONGITUD_SUAVE)
     assert "AL MENOS" in rem.aviso
 
 
@@ -645,12 +667,23 @@ def test_h8_VC2_rechaza_una_tolerancia_nula():
             M7.vc2_empalme_canal(punto=_c01(), cota_salida_m=36.20)
 
 
-def test_h8_la_cota_de_la_lamina_es_la_entrada_mas_HW():
+def test_h8_la_cota_de_la_lamina_es_la_entrada_mas_el_tirante_de_la_boca():
+    """
+    Antes «entrada + HW». HW es la carga sobre la plantilla HASTA LA LINEA DE
+    ENERGIA (HDS-5 num. 3.1.4), de modo que entrada + HW es la cota de la
+    ENERGIA, y la lamina queda debajo, a la altura del tirante subcritico que
+    tiene esa energia. Los dos numeros salen, cada uno con su nombre.
+    """
     canal = SeccionReceptor(b_m=1.0, z_HV=1.0, S=0.001, n=0.025,
                             altura_total_m=2.0)
     rem = M7.remanso_canal(punto=_c01(), cota_entrada_msnm=36.90, HW=0.90,
                            Q=0.85, seccion_canal=canal)
-    assert rem.cota_lamina_entrada_msnm == pytest.approx(36.90 + 0.90, abs=ABS)
+    y_boca = _y_subcritico_de_energia(0.85, 1.0, 1.0, 0.90)
+    assert rem.cota_lamina_entrada_msnm == pytest.approx(36.90 + y_boca,
+                                                         abs=TOL_BISECCION)
+    assert rem.cota_energia_entrada_msnm == pytest.approx(36.90 + 0.90,
+                                                          abs=ABS)
+    assert rem.cota_lamina_entrada_msnm < rem.cota_energia_entrada_msnm
 
 
 @pytest.mark.parametrize("Q, HW", [(float("nan"), 0.9), (float("inf"), 0.9),

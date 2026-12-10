@@ -97,6 +97,12 @@ diferencia importa porque se corrigen en sitios distintos:
       Y, desde VE-4d, `longitud_cresta_desborde_m` (m; la longitud de la
       cresta por la que la plataforma desborda, del perfil de la via), que
       lee V8 con el umbral «desborde_admitido_con_terraplen_protegido».
+      Y, desde la auditoria del 09/12, `TW_minimo_m` (m; el menor tirante del
+      receptor que puede coincidir con el caudal de diseño; admite 0), con el
+      que la Fase 6 dimensiona la poza de enrocado, y
+      `enrase_enrocado_salida` (objeto {cota_fin_msnm, perfil_terreno,
+      fuente}: donde el terreno queda sobre la solera y no hay canal, la cota
+      a que sube el final del enrocado), con el que la Fase 11 mide su corte.
       Y, desde VE-5, `arrastre_de_solidos` (booleano, [S] por punto de la
       inspeccion del cauce: si arrastra palizada, troncos o material de
       cauce), que lee V6 con mas de una celda: con `false` acepta la
@@ -122,9 +128,27 @@ diferencia importa porque se corrigen en sitios distintos:
       Y, desde el paso 4, `caja_entrada_del_punto` (objeto: la caja de
       entrada en lugar del cabezal de la boca de entrada, con cota del borde,
       ancho, largo, espesor y alimentacion «terreno» o «canal_revestido»).
+      Y `losa_arriostrante_del_punto` (objeto {unida_al_marco, documento,
+      fecha, metodo, extremos?}: la losa de entrega monolitica que arriostra
+      un alero contra el otro; filas LA1 y LA2).
       Y `via_de_entrada_confina_embalse_del_punto` (booleano, con el perfil:
       la calzada del extremo de entrada es otra via que confina el embalse;
       V4 se mide contra su subrasante, con tope en la del cruce).
+      Y, desde el cierre C1, `secciones_cajon_del_punto` (objeto {serie,
+      motivo}: la serie de marcos de la obra, que gana sobre
+      'secciones_cajon_normalizadas' en esa obra; la memoria dice que la
+      seccion es «declarada por la obra», con el motivo).
+      Y `canal_entrada_del_punto` y `canal_salida_del_punto` (objeto: el
+      canal excavado que lleva el agua a la boca de entrada o la saca de la
+      de salida, con su seccion trapecial, la pendiente, el n del terreno y
+      el perfil del terreno a lo largo del eje; Fase 7, complemento, MC; con
+      `bordos` si los lleva y, en el de salida, la `zona_inundada` en que
+      desemboca y la `rapida` con bloques con que baja a un receptor mas
+      hondo).
+      Y `origen_cota_fondo_entrada_del_punto` (objeto {tipo, fuente}: si la
+      `cota_fondo_entrada` de la fila es una nivelacion o la cota de
+      PROYECTO del fondo de la obra, con su documento; la Fase 7 la rotula
+      asi).
   (b) COLUMNAS QUE UNA FAMILIA DEJA VACIAS POR TABLERO. `Q_m3s` y `S_cauce`.
       La columna existe y para la Familia C va vacia a proposito
       (`M0_carga._VACIAS_FAMILIA_C`): su valor no lo tiene quien escribe el
@@ -220,7 +244,9 @@ MD recibe L y TW en vez de derivarlos:
                           filtro no elige columna de EG-2013; la corrida avisa.
     duracion_caudal_pico_min  min. Sin ella rige el criterio
                           'duracion_caudal_pico_socavacion_min'.
-    profundidad_socavacion_estimada_m  m. Admite 0; si falta, la estimada.
+    profundidad_socavacion_estimada_m  m, positiva; o el objeto con valor
+                          (admite 0), documento, fecha y metodo. Si falta,
+                          rige la estimada.
 
 Ninguna tiene valor por defecto. Sin declararla, la etapa que la
 necesita queda bloqueada y el informe lo dice; no se sustituye por un numero
@@ -337,6 +363,7 @@ from src.modelos import MURO_ALERO                      # --- VE-7 ---
 from src.modelos import CapacidadBordillo, LADO_MAYOR   # --- Fase 10 con bordillo ---
 from src.modulos import M2_material as M2
 from src.modulos import M5_verificaciones as M5
+from src.modulos import ML_licuefaccion as ML
 from src.modulos.M8_estructural import (CODIGO_PASO_HMAX_TIPO4,
                                         verificacion_diferida_estructural)
 # La agregacion de criterios bloqueantes y el armado de la memoria son de la
@@ -442,6 +469,38 @@ def _veredicto_de(v: Verificacion) -> Optional[str]:
     return v.paso.veredicto.tipo.value
 
 
+# --- auditoria Fable 09/12 (M-7 y m-8) --- lo que la fila no decia en la
+# salida publicada: que vale solo para la configuracion no licuada, y con que
+# suelo de fundacion se calculo. Las dos cosas estaban en la memoria (la
+# explicacion del veredicto y la sustitucion del paso) y no en el volcado.
+MARCA_CONDICIONADA_POR_LICUEFACCION = (
+    "CONDICIONADA a la mitigacion de la licuefaccion")
+_SEPARADOR_CONDICIONADO = " -- CONDICIONADO: "
+_MAGNITUD_SUELO_DE_FUNDACION = "suelo de fundacion"
+
+
+def _marca_de_licuefaccion(v: Verificacion) -> Optional[str]:
+    """La marca de una fila sismica de un muro sobre suelo que licua."""
+    if v.paso is None or v.paso.veredicto is None:
+        return None
+    explicacion = v.paso.veredicto.explicacion or ""
+    if f" -- {ML.MARCA_CONFIGURACION_NO_LICUADA}" in explicacion:
+        return ML.MARCA_CONFIGURACION_NO_LICUADA
+    if _SEPARADOR_CONDICIONADO in explicacion:
+        return MARCA_CONDICIONADA_POR_LICUEFACCION
+    return None
+
+
+def _suelo_de_fundacion_de(v: Verificacion) -> Optional[Dict[str, str]]:
+    """Los parametros del suelo con que se calculo la fila, y su origen."""
+    if v.paso is None:
+        return None
+    for m in v.paso.sustitucion:
+        if m.simbolo == _MAGNITUD_SUELO_DE_FUNDACION:
+            return {"parametros": str(m.valor), "origen": m.procedencia}
+    return None
+
+
 def _verificacion_json(fase: str, v: Verificacion) -> Dict[str, Any]:
     # `veredicto` entra en PF-4: `cumple` dice si el punto se detiene y el
     # veredicto dice que juzgo la memoria. Bajo `regimen_v2b` =
@@ -455,7 +514,12 @@ def _verificacion_json(fase: str, v: Verificacion) -> Dict[str, Any]:
             "cumple": v.cumple, "veredicto": _veredicto_de(v),
             "valor_obtenido": _num(v.valor_obtenido),
             "valor_admisible": _num(v.valor_admisible),
-            "criterio_aplicado": v.criterio_aplicado}
+            "criterio_aplicado": v.criterio_aplicado,
+            # --- auditoria Fable 09/12 --- solo en las filas que lo llevan.
+            **{clave: dato for clave, dato in (
+                ("configuracion", _marca_de_licuefaccion(v)),
+                ("suelo_de_fundacion", _suelo_de_fundacion_de(v)))
+               if dato is not None}}
 
 
 def _paso_json(paso: PasoDiseno) -> Dict[str, Any]:
@@ -537,6 +601,10 @@ CLAVES_DISENO_JSON = (
     "perfil_y_entrada_m", "perfil_y_max_m", "perfil_V_min_m_s",
     "perfil_fraccion_llena", "perfil_longitud_llena_m",
     "perfil_y_asintota_m", "perfil_comprobacion_manda",
+    # --- hidraulica-envolvente --- el metodo de control de salida, la carga
+    # de salida por cada uno, cual rige en la envolvente y la diferencia.
+    "perfil_metodo", "perfil_HW_por_aproximacion_m", "perfil_HW_por_perfil_m",
+    "perfil_rige_envolvente", "perfil_diferencia_envolvente",
     # EL PISO DE LA CARGA A LA ENTRADA (PF-1, PC-03): que opcion del criterio
     # `hw_entrada_fuera_de_rango` se adopto (None cuando la ecuacion entrego
     # carga por si sola, que es todo el corredor), el HW/D que la ecuacion
@@ -563,6 +631,17 @@ def _diseno_con_alternativa_json(resultado: ResultadoPunto) -> Dict[str, Any]:
     if resultado.alternativas_descartadas:
         diseno["alternativas_descartadas"] = list(
             resultado.alternativas_descartadas)
+    # --- cierre C1 --- la seccion que declara la obra
+    # (`secciones_cajon_del_punto`), con su motivo. Solo cuando la hay: sin
+    # ella el JSON es el de siempre.
+    if material.secciones_cajon:
+        diseno["seccion_declarada"] = {
+            "origen": M2.origen_de_la_seccion(material),
+            "serie": [list(par) for par in material.secciones_cajon],
+            "motivo": material.motivo_secciones_cajon,
+            "texto": M2.texto_de_la_serie_declarada(
+                material.secciones_cajon, material.motivo_secciones_cajon),
+        }
     # --- almacenamiento-terraplen (ficha TPE-01) --- el transito por
     # embalse de la seccion adoptada. Solo cuando lo hay: sin el criterio
     # declarado el JSON es el de siempre.
@@ -688,6 +767,20 @@ def _diseno_json(resultado: ResultadoPunto) -> Dict[str, Any]:
                 perfil, lambda p: _num(p.y_asintota_m)),
             "perfil_comprobacion_manda": _campo_del_perfil(
                 perfil, lambda p: p.comprobacion_manda),
+            # --- hidraulica-envolvente --- el metodo de control de salida
+            # con que se resolvio, la carga de salida por cada uno (con sus
+            # reglas; null si ese metodo no da carga), cual rige en la
+            # envolvente y la diferencia (fraccion, mayor/menor - 1). Se
+            # publican con cualquier metodo: solo deciden con la envolvente.
+            "perfil_metodo": _campo_del_perfil(perfil, lambda p: p.metodo),
+            "perfil_HW_por_aproximacion_m": _campo_del_perfil(
+                perfil, lambda p: _num(p.HW_por_aproximacion_m)),
+            "perfil_HW_por_perfil_m": _campo_del_perfil(
+                perfil, lambda p: _num(p.HW_por_perfil_m)),
+            "perfil_rige_envolvente": _campo_del_perfil(
+                perfil, lambda p: p.rige_en_envolvente),
+            "perfil_diferencia_envolvente": _campo_del_perfil(
+                perfil, lambda p: _num(p.diferencia_envolvente)),
             "hw_entrada_piso": (None if hidraulica.piso_hw_entrada is None
                                 else hidraulica.piso_hw_entrada.adoptado),
             "hw_entrada_HW_sobre_D_formula": (
@@ -749,10 +842,15 @@ def _lineas_fase_6(informe: InformePunto) -> List[str]:
                    f"{_fmt(a.D50_requerido)} m, {geometria} (Sec. 10.2)")
     z = p.poza
     if z is not None:
+        # --- enrocado-hec14 --- con el receptor alto, hasta donde sigue la
+        # proteccion por la Figura 10.3 (paso 6.6q).
+        cola = ("" if z.proteccion_adicional_hasta is None else
+                f"; proteccion hasta {_fmt(z.proteccion_adicional_hasta)} m "
+                "de la boca (Figura 10.3)")
         out.append(f"{SANGRIA_DETALLE}poza de enrocado de HEC-14: hs = "
                    f"{_fmt(z.hs)} m, LB = {_fmt(z.longitud_total)} m, WB = "
                    f"{_fmt(z.ancho_final)} m, D50 = {_fmt(z.D50_piedra)} m "
-                   f"(Sec. 10.1)")
+                   f"(Sec. 10.1){cola}")
     e = informe.proteccion_entrada
     if e is not None:
         velocidad = ("sin velocidad publicada" if e.V_entrada is None
@@ -829,6 +927,7 @@ def _proteccion_json(p: ProteccionSalida) -> Dict[str, Any]:
         "Wo_m": _num(z.Wo), "longitud_poza_m": _num(z.longitud_poza),
         "longitud_apron_m": _num(z.longitud_apron),
         "longitud_total_m": _num(z.longitud_total),
+        "longitud_sin_extender_m": _num(z.longitud_sin_extender),
         "ancho_final_m": _num(z.ancho_final), "espesor_m": _num(z.espesor),
         "espesor_talud_m": _num(z.espesor_talud),
         "yc_salida_m": _num(z.yc_salida),
@@ -836,20 +935,44 @@ def _proteccion_json(p: ProteccionSalida) -> Dict[str, Any]:
         "V_admisible_m_s": _num(z.V_admisible), "extendida": z.extendida,
         "proteccion_adicional": z.proteccion_adicional,
         "proteccion_adicional_hasta_m": _num(z.proteccion_adicional_hasta),
-        "D50_proteccion_adicional_m": _num(z.D50_proteccion_adicional)}
+        "D50_proteccion_adicional_m": _num(z.D50_proteccion_adicional),
+        # --- enrocado-hec14 --- el alargamiento solo con el receptor bajo,
+        # el tope del canal de salida y el rango de los ensayos.
+        "no_se_alarga_por_tw_alto": z.no_se_alarga_por_tw_alto,
+        "ancho_canal_salida_m": _num(z.ancho_canal_salida),
+        "limitada_por_el_canal": z.limitada_por_el_canal,
+        # --- aud3 --- el ajuste al canal (M-3), el TW minimo (M-9) y la
+        # figura que no llega (m-1).
+        "ajustada_al_canal": z.ajustada_al_canal,
+        "TW_min_m": _num(z.TW_min),
+        "extension_no_evaluable": z.extension_no_evaluable,
+        "relacion_ancho_alto": _num(z.relacion_ancho_alto),
+        "fuera_del_rango_ensayado": z.fuera_del_rango_ensayado}
     # --- VE-5 (lote m6) --- el TW sobre 1.0·D: Figura 10.3 y Ec. (10.6).
     t = p.tw_alto
     salida["tw_alto_hec14"] = None if t is None else {
         "De_m": _num(t.De), "Vo_m_s": _num(t.Vo),
         "V_admisible_m_s": _num(t.V_admisible), "D50_m": _num(t.D50),
         "longitud_m": _num(t.longitud), "espesor_m": _num(t.espesor)}
+    # --- aud3 M-1 --- la longitud por la Figura 10.3 sin poza (paso 6.6v).
+    x = p.extension
+    salida["extension_tw_alto"] = None if x is None else {
+        "De_m": _num(x.De), "Vo_m_s": _num(x.Vo),
+        "V_admisible_m_s": _num(x.V_admisible),
+        "TW_sobre_yo": _num(x.TW_sobre_yo), "longitud_m": _num(x.longitud),
+        "D50_m": _num(x.D50)}
+    # --- aud3 (cierre) --- el enrase de su final con el terreno.
+    if p.enrase is not None:
+        salida["enrase_cota_fin_msnm"] = _num(p.enrase.cota_fin_msnm)
     c = p.clase_de_la_piedra
     salida["clase_hec14_de_la_piedra"] = None if c is None else {
         "d50_m": _num(c.d50_de_partida), "clase": c.clase,
         "D50_clase_m": _num(c.D50_clase), "longitud_m": _num(c.longitud),
         "espesor_m": _num(c.espesor), "ancho_final_m": _num(c.ancho_final)}
     salida["regla_espesor_longitud"] = p.regla_espesor_longitud
-    salida["espesor_adoptado_m"] = _num(p.espesor_adoptado)
+    # --- aud3 H-11 --- con su nombre: el multiplo de la piedra de Laushey,
+    # no el espesor que se construye (`espesor_m`).
+    salida["espesor_laushey_m"] = _num(p.espesor_adoptado)
     salida["longitud_adoptada_m"] = _num(p.longitud_adoptada)
     f = p.filtro
     salida["filtro"] = None if f is None else {
@@ -913,7 +1036,13 @@ def _socavacion_json(s) -> Dict[str, Any]:
     desplante del cabezal, con su origen, y la hoya estimada si la hay.
     """
     e = s.estimada
-    return {"profundidad_para_desplante_m": _num(s.profundidad_para_desplante),
+    # --- aud3 --- por que no hay hoya que entregar, si la socavacion esta
+    # resuelta sin bajar el cabezal.
+    resuelta = ({"sin_socavacion": s.sin_socavacion} if s.sin_socavacion
+                else {"contenida_por_el_enrocado": True} if s.contenida
+                else {})
+    return {**resuelta,
+            "profundidad_para_desplante_m": _num(s.profundidad_para_desplante),
             "origen": s.origen, "declarada_m": _num(s.declarada_m),
             "referencia": s.referencia,
             "cota_referencia_msnm": _num(s.cota_referencia),
@@ -1012,6 +1141,13 @@ def _geometria_t3_json(g: CompatibilidadGeometrica) -> Dict[str, Any]:
         "HW_m": _num(r.HW_m),
         "cota_lamina_entrada_msnm": _num(r.cota_lamina_entrada_msnm),
         "sobreelevacion_m": _num(r.sobreelevacion_m),
+        # --- Familia C, rasante hidraulica --- la lamina sale de la energia
+        # (HDS-5 num. 3.1.4): la energia del canal sin obra, la lamina en la
+        # boca, la sobreelevacion de la energia y la cota de la energia.
+        "energia_normal_canal_m": _num(r.energia_normal_canal_m),
+        "tirante_boca_m": _num(r.tirante_boca_m),
+        "sobreelevacion_energia_m": _num(r.sobreelevacion_energia_m),
+        "cota_energia_entrada_msnm": _num(r.cota_energia_entrada_msnm),
         "longitud_minima_m": _num(r.longitud_minima_m),
         # --- T-3 (auditoria, H2 y H3) --- si la cuenta concluye, el tirante
         # critico del canal y, si no concluye, por que.
@@ -1046,6 +1182,10 @@ def _geometria_json(g: CompatibilidadGeometrica) -> Dict[str, Any]:
             "cota_entrada_origen": {
                 "rotulo": g.cota_entrada.rotulo,
                 "adoptada": not g.cota_entrada.medida,
+                # --- aud2 (pre-vuelo de iter17) --- la columna del CSV con
+                # la cota de PROYECTO, y la fuente que el punto declara.
+                "de_proyecto": g.cota_entrada.de_proyecto,
+                "fuente": g.cota_entrada.fuente,
                 "criterio": M5.CRITERIO_ORIGEN_COTA_ENTRADA,
                 "regla": g.cota_entrada.regla,
                 "procedencia": g.cota_entrada.procedencia,
@@ -1283,6 +1423,23 @@ def _lineas_durabilidad(informe: InformePunto) -> List[str]:
     return out
 
 
+def _procedencia_caudal_json(procedencia: Optional[dict]
+                             ) -> Optional[Dict[str, Any]]:
+    """
+    --- cierre de condiciones (2026-12-08) --- La procedencia declarada del
+    caudal del punto, por partes, tal como se valido; None sin ella.
+    """
+    if procedencia is None:
+        return None
+    return {"componentes": [
+                {**c, **({"anios": list(c["anios"])} if "anios" in c else {})}
+                for c in procedencia["componentes"]],
+            "documento": procedencia["documento"],
+            "fecha": procedencia["fecha"],
+            # --- auditoria Fable 09/12 (M-5) --- la del operador del canal.
+            "confirmacion_operador": procedencia["confirmacion_operador"]}
+
+
 def _licuefaccion_json(v: Optional[Verificacion]) -> Optional[Dict[str, Any]]:
     """
     --- VE-7, lote C (C4; VE5-CAT-03; decision del consultor Fable, triaje
@@ -1297,6 +1454,7 @@ def _licuefaccion_json(v: Optional[Verificacion]) -> Optional[Dict[str, Any]]:
         return None
     return {"codigo": v.codigo, "numeral": v.numeral,
             "estado": v.estado.value, "cumple": v.cumple,
+            "veredicto": _veredicto_de(v),
             "valor_obtenido": _num(v.valor_obtenido),
             "valor_admisible": _num(v.valor_admisible),
             "criterio_aplicado": v.criterio_aplicado,
@@ -1376,7 +1534,18 @@ def _punto_json(informe: InformePunto) -> Dict[str, Any]:
         # Desde S20 la lista esta VACIA -- V4b se cableo en S14 y V2b en S20
         # --, y la clave se conserva por lo mismo que la funcion: su forma es
         # la del conjunto, no la de su contenido de hoy.
-        "verificaciones_no_evaluadas": list(M5.verificaciones_no_evaluadas()),
+        # --- aud2 B-01 --- y, detras, las condiciones del cierre del punto:
+        # las verificaciones que la corrida no evaluo por falta de un dato.
+        "verificaciones_no_evaluadas": (
+            list(M5.verificaciones_no_evaluadas())
+            + [c.como_texto() for c in informe.condiciones_del_cierre()]),
+        # --- desempeño de la licuacion --- los riesgos del punto aceptados
+        # por desempeño: ni cumplen ni son condiciones del cierre.
+        "riesgos_aceptados": [r.como_texto()
+                              for r in informe.riesgos_aceptados()],
+        # --- cierre de condiciones --- la procedencia declarada del caudal.
+        "procedencia_caudal": _procedencia_caudal_json(
+            informe.procedencia_caudal),
         "bloqueos": [_bloqueo_json(b) for b in informe.bloqueos],
     }
     # --- T-5 --- La Fase 8: lo que eligio y su relleno maximo (los dos
@@ -1398,6 +1567,10 @@ def _punto_json(informe: InformePunto) -> Dict[str, Any]:
     if informe.tramo_alivio_mayor is not None:
         salida["tramo_alivio_mayor"] = _tramo_alivio_json(
             informe.tramo_alivio_mayor)
+    # --- canales excavados --- Solo en el punto que declara un canal de
+    # entrada o de salida: los demas no cambian de forma.
+    if informe.canales:
+        salida["canales"] = [_canal_json(c) for c in informe.canales]
     if informe.aporte_alivio_mayor is not None:
         salida["aporte_alivio_mayor"] = _aporte_alivio_json(
             informe.aporte_alivio_mayor)
@@ -1425,6 +1598,55 @@ def _gobierno_por_receptor_json(g: Any) -> Dict[str, Any]:
         "TW_admisible_m": g.tw_admisible_m,
         "descenso_tw_m": g.descenso_tw_m,
         "alternativa_no_verificada": True,
+    }
+
+
+def _losa_portante_json(d: Any) -> Optional[Dict[str, Any]]:
+    """--- losas de aproximacion (M8b) --- Las losas de aproximacion y las
+    vigas de borde de la losa portante, o None sin losa portante."""
+    if d is None:
+        return None
+
+    def _armado(a: Any) -> Dict[str, Any]:
+        return {"seccion": a.seccion, "cara": a.cara,
+                "M_u_kNm_m": _num(a.rige_flexion.M_u),
+                "V_u_kN_m": _num(a.rige_cortante.V_u),
+                "As_adoptado_mm2_m": _num(a.As_adoptado),
+                "barra": None if a.barra is None else a.barra.texto,
+                "cumple": all(v.cumple for v in a.verificaciones)}
+
+    def _fila(f: Any) -> Dict[str, Any]:
+        return {"posicion": f.posicion, "As_adoptado_mm2_m": _num(f.As_adoptado),
+                "barra": None if f.barra is None else f.barra.texto}
+
+    lo, v, b = d.losa, d.viga_borde, d.losa.borde
+    return {
+        "cumple": d.cumple, "relleno_m": _num(d.relleno_m),
+        "losas_de_aproximacion": {
+            "n": d.n_losas, "longitud_m": _num(lo.longitud_m),
+            "luz_m": _num(lo.luz_m), "ancho_m": _num(lo.ancho_m),
+            "espesor_m": _num(lo.espesor_m), "apoyo_m": _num(lo.apoyo_m),
+            "franja_interior_m": _num(lo.franja_interior_m),
+            "franja_borde_m": _num(lo.franja_borde_m),
+            "reaccion_u_kN_m": _num(lo.reaccion_u_kn_m),
+            "presion_relleno_kPa": _num(lo.presion_relleno_kpa),
+            "quiebre_rad": _num(lo.quiebre_rad),
+            "armado": _armado(lo.armado),
+            # --- auditoria Fable 09/12 (M-10) --- la viga de los dos bordes
+            "viga_de_borde": (None if b is None else {
+                "ancho_m": _num(b.ancho_m), "V_u_kN_m": _num(b.V_u),
+                "V_r_kN_m": _num(b.V_r), "estribos": b.estribos or None,
+                "barra": (None if b.barra_principal is None
+                          else b.barra_principal.texto),
+                "cumple": b.cumple}),
+            "distribucion": _fila(lo.distribucion),
+            "cara_superior": _fila(lo.temperatura)},
+        "vigas_de_borde": (None if v is None else {
+            "n": d.n_vigas_borde, "ancho_m": _num(v.ancho_m),
+            "canto_m": _num(v.canto_m), "luz_m": _num(v.luz_m),
+            "largo_m": _num(v.largo_m),
+            "armados": [_armado(v.armado_positivo),
+                        _armado(v.armado_negativo)]}),
     }
 
 
@@ -1467,6 +1689,9 @@ def _estructural_json(informe: InformePunto) -> Dict[str, Any]:
                  "barra": None if a.barra is None else a.barra.texto,
                  "cumple": all(v.cumple for v in a.verificaciones)}
                 for a in r.portico.armados]}),
+        # --- losas de aproximacion (M8b) --- lo que la losa portante exige.
+        "losa_portante": _losa_portante_json(
+            None if r is None else getattr(r, "losa_portante", None)),
         "cama_apoyo": None, "sujecion_relleno_lateral": None, "numeral": None,
         # Lo que no se verifica DEL CONDUCTO DE ESTE PUNTO; la lista de
         # todos los materiales solo cuando el punto trae la cama y no el
@@ -1569,6 +1794,55 @@ def _compatibilidad_json(f: Any) -> Dict[str, Any]:
             "cota_salida": _num(f.cota_salida),
             "provisional": f.provisional, "aviso": f.aviso,
             "motivo": f.motivo}
+
+
+def _canal_json(r: Any) -> Dict[str, Any]:
+    """--- canales excavados --- El canal de un extremo, calculado: su
+    seccion, tirantes, velocidad, revestimiento y lo que impone a la obra
+    (las verificaciones CE*/CS* viajan en `verificaciones`)."""
+    c = r.canal
+    return {"extremo": c.extremo, "longitud_m": _num(c.longitud_m),
+            "ancho_fondo_m": _num(c.ancho_fondo_m),
+            "talud_HV": _num(c.talud_HV),
+            "cota_fondo_inicio_msnm": _num(c.cota_fondo_inicio_msnm),
+            "cota_fondo_fin_msnm": _num(c.cota_fondo_fin_msnm),
+            "pendiente": _num(c.pendiente), "Q_m3s": _num(r.Q),
+            "revestimiento": r.revestimiento,
+            "revestimiento_decidido": r.revestimiento_decidido,
+            "n": _num(r.n), "y_n_m": _num(r.y_n), "y_c_m": _num(r.y_c),
+            "V_m_s": _num(r.V), "Fr": _num(r.Fr),
+            "V_admisible_m_s": _num(r.V_admisible),
+            "altura_corte_max_m": _num(r.altura_corte_max_m),
+            "longitud_encajonada_m": _num(r.longitud_encajonada_m),
+            # --- aud3 M-2 --- lo que contiene el agua, declarado.
+            "bordos": None if c.bordos is None else {
+                "altura_sobre_fondo_m": _num(c.bordos.altura_sobre_fondo_m),
+                "ancho_corona_m": _num(c.bordos.ancho_corona_m),
+                "talud_exterior_HV": _num(c.bordos.talud_exterior_HV)},
+            "zona_inundada": None if c.zona_inundada is None else {
+                "tipo": c.zona_inundada.tipo,
+                "cota_agua_msnm": _num(c.zona_inundada.cota_agua_msnm),
+                "documento": c.zona_inundada.documento,
+                "fecha": c.zona_inundada.fecha,
+                "metodo": c.zona_inundada.metodo},
+            # --- aud3 (cierre) --- la rapida con bloques del fin del canal.
+            "rapida": None if r.rapida is None else {
+                "receptor": r.rapida.rapida.receptor,
+                "ancho_m": _num(r.rapida.rapida.ancho_m),
+                "talud_HV": _num(r.rapida.rapida.talud_HV),
+                "cota_entrega_msnm": _num(r.rapida.rapida.cota_entrega_msnm),
+                "q_m2s": _num(r.rapida.q), "y_c_m": _num(r.rapida.y_c),
+                "V_pie_m_s": _num(r.rapida.V_pie),
+                "cota_cresta_msnm": _num(r.rapida.cota_cresta_msnm),
+                "cota_pie_msnm": _num(r.rapida.cota_pie_msnm),
+                "altura_bloque_m": _num(r.rapida.altura_bloque_m),
+                "ancho_bloque_m": _num(r.rapida.ancho_bloque_m),
+                "n_filas": r.rapida.n_filas,
+                "separacion_filas_m": _num(r.rapida.separacion_filas_m),
+                "longitud_losa_m": _num(r.rapida.longitud_losa_m),
+                "longitud_planta_m": _num(r.rapida.longitud_planta_m),
+                "altura_muro_m": _num(r.rapida.altura_muro_m)},
+            "fuente": c.fuente, "avisos": list(r.avisos)}
 
 
 def _fase_11_json(informe: InformePunto) -> Dict[str, Any]:
@@ -1678,7 +1952,19 @@ def _informe_json_base(informe: Informe, bloqueantes: Any,
                 "origen": contexto.dato_efectivo("corredor_del_proyecto").origen},
             "puntos": len(informe.puntos),
             "dimensionados": informe.dimensionados,
-            "cerrado": informe.cerrado},
+            "cerrado": informe.cerrado,
+            # --- aud2 B-01 --- el titular y las condiciones del cierre: lo
+            # que el «cerrado» no evalua, con el dato que lo levanta.
+            "titular": informe.titular_del_cierre(),
+            "condiciones_del_cierre": [
+                {"punto": c.punto, "clase": c.clase, "que": c.que,
+                 "dato": c.dato}
+                for c in informe.condiciones_del_cierre()],
+            # --- desempeño de la licuacion --- su clase propia.
+            "riesgos_aceptados": [
+                {"punto": r.punto, "clase": r.clase, "que": r.que,
+                 "estudio": r.estudio, "aceptado_por": r.aceptado_por}
+                for r in informe.riesgos_aceptados()]},
         # Constancia del alcance de la corrida (no cosmetica: es la
         # declaracion que la memoria necesita). "cerrado" de arriba se lee AL
         # ALCANCE declarado aqui: lo diferido no cuenta como bloqueo, pero
@@ -1782,14 +2068,36 @@ def _lineas_verificaciones(informe: InformePunto) -> List[str]:
                    f"{_fmt(v.valor_admisible)}")
         if v.estado is EstadoDeVerificacion.NO_APLICA:
             out.append(f"{SANGRIA_DETALLE}no aplica: {v.motivo_no_aplica}")
+        marca_sismica = _marca_de_licuefaccion(v)
+        if marca_sismica is not None:
+            out.append(f"{SANGRIA_DETALLE}{marca_sismica} (AASHTO LRFD "
+                       "10.5.4.2)")
         if v.criterio_aplicado:
             # Consulta tolerante: una clave que no este en CRITERIOS se imprime
             # tal cual, sin etiqueta. Un desajuste de nombre es un problema de
             # reporte y no puede tumbar la memoria del punto.
             declarado = ca.CRITERIOS.get(v.criterio_aplicado)
             etiqueta = f" [{declarado.etiqueta}]" if declarado is not None else ""
+            # --- Familia C, rasante hidraulica (ficha VE3-06) --- un umbral
+            # que es un DATO de --datos-externos (el desnivel F de VC3) no es
+            # un criterio y no se imprime como tal.
+            if declarado is None and v.criterio_aplicado in CLAVES_EXTERNAS:
+                out.append(f"{SANGRIA_DETALLE}umbral del dato externo "
+                           f"'{v.criterio_aplicado}' (--datos-externos)")
+                continue
             out.append(f"{SANGRIA_DETALLE}umbral del criterio "
                        f"'{v.criterio_aplicado}'{etiqueta}")
+    # --- auditoria Fable 09/12 (m-8) --- con que suelo se calcularon E1 y
+    # E3, y de donde sale: una linea por suelo distinto, no una por fila.
+    suelos: Dict[str, List[str]] = {}
+    for _fase, v in filas:
+        suelo = _suelo_de_fundacion_de(v)
+        if suelo is not None:
+            suelos.setdefault(" -- ".join(suelo.values()), []).append(
+                (v.codigo or "").split("-")[0])
+    for suelo, codigos in suelos.items():
+        out.append(f"{SANGRIA}Suelo de fundacion de "
+                   f"{', '.join(dict.fromkeys(codigos))}: {suelo}")
     return out
 
 
@@ -1827,7 +2135,7 @@ def _lineas_licuefaccion(informe: InformePunto) -> List[str]:
         return []
     linea = f"{SANGRIA}Fase 0-bis {v.codigo} ({v.numeral}): {v.estado.value}"
     if v.valor_obtenido is not None:
-        linea += f" · EMS: {v.valor_obtenido}"
+        linea += f" · declarado: {v.valor_obtenido}"
     if v.valor_admisible is not None:
         linea += f" · exige: {v.valor_admisible}"
     if v.criterio_aplicado:
@@ -1937,6 +2245,16 @@ def _lineas_punto(informe: InformePunto) -> List[str]:
                      + ("ninguna" if pf.HW_efectivo_m is None
                         else f"{_fmt(pf.HW_efectivo_m)} m")
                      if pf.usa_perfil
+                     else (f"envolvente (metodo_control_salida = {pf.metodo}): "
+                           f"aproximacion "
+                           + ("ninguna" if pf.HW_por_aproximacion_m is None
+                              else f"{_fmt(pf.HW_por_aproximacion_m)} m")
+                           + " / perfil "
+                           + ("ninguna" if pf.HW_por_perfil_m is None
+                              else f"{_fmt(pf.HW_por_perfil_m)} m")
+                           + "; rige "
+                           + (pf.rige_en_envolvente or "ninguno"))
+                     if pf.es_envolvente
                      else "sustituye a la aproximacion (HW_aprox/D < 0.75)"
                      if pf.sustituye_aproximacion
                      else "manda: la comprobacion pide mas carga que la aproximacion"
@@ -2205,6 +2523,11 @@ def _lineas_cabezal_del_punto(informe: InformePunto) -> List[str]:
                 f"{_fmt(combo.N, 2)} kN/m, H = {_fmt(combo.H, 2)} kN/m, "
                 f"M_e = {_fmt(combo.M_estabilizante, 2)} / M_v = "
                 f"{_fmt(combo.M_volcante, 2)} kN.m/m")
+        # --- aud3 B-2 / M-05 --- de donde sale el suelo de E1 y E3 (una
+        # vez por cabezal: la condicion estatica).
+        if e.origen_suelo and e.muro != MURO_ALERO \
+                and e.condicion.value == "estatico":
+            out.extend(_lineas_del_suelo(e))
         for codigo, motivo in e.pendientes:
             if e.condicion.value == "estatico":
                 out.append(f"{SANGRIA_DETALLE}{codigo} sin evaluar: {motivo}")
@@ -2249,6 +2572,43 @@ def _lineas_cabezal_del_punto(informe: InformePunto) -> List[str]:
     return out
 
 
+def _lineas_del_suelo(e) -> List[str]:
+    """
+    --- aud3 B-2 --- El suelo de fundacion con que se evaluaron E1 y E3 del
+    cabezal y de donde sale; y, si es una capa, el estrato que tiene debajo o
+    que no se declaro.
+    """
+    s = e.suelo_fundacion or {}
+    out = [f"{SANGRIA_DETALLE}suelo de E1 y E3: phi = "
+           f"{_fmt(s.get('phi_grados'), 1)} grados, c = "
+           f"{_fmt(s.get('c_kpa'), 1)} kPa; {e.origen_suelo}"]
+    if s.get("espesor_capa_m") is None:
+        return out
+    bajo = s.get("estrato_inferior")
+    if bajo is None:
+        out.append(f"{SANGRIA_DETALLE}es una capa de "
+                   f"{_fmt(s['espesor_capa_m'], 2)} m: el terreno de debajo "
+                   "NO se verifica")
+        return out
+    c_u = bajo.get("c_u_kpa")
+    out.append(
+        f"{SANGRIA_DETALLE}capa de {_fmt(s['espesor_capa_m'], 2)} m sobre: "
+        f"phi = {_fmt(bajo['phi_grados'], 1)} grados, c = "
+        f"{_fmt(bajo['c_kpa'], 1)} kPa"
+        + ("" if c_u is None else f", c_u = {_fmt(c_u, 1)} kPa")
+        + f"; «{bajo['documento']}» ({bajo['fecha']}), {bajo['metodo']}")
+    return out
+
+
+def _suelo_json(e) -> Dict[str, Any]:
+    """--- aud3 B-2 / M-05 --- El suelo de E1 y E3 y su traza, para el JSON."""
+    if e.suelo_fundacion is None:
+        return {}
+    suelo = {k: (v if isinstance(v, (str, bool, dict)) else _num(v))
+             for k, v in e.suelo_fundacion.items()}
+    return {"suelo_fundacion": suelo, "origen_suelo": e.origen_suelo}
+
+
 def _estabilidad_json(e) -> Dict[str, Any]:
     """
     --- T-7b --- El ensamble de estabilidad de UN cabezal (o, desde VE-7,
@@ -2264,6 +2624,7 @@ def _estabilidad_json(e) -> Dict[str, Any]:
            else {"fraccion_alero": _num(e.fraccion_alero)}),
 
         "regla_de_marco": e.regla_de_marco,
+        **_suelo_json(e),
         "K_A": _num(e.K_A), "K_AE": _num(e.K_AE), "k_h": _num(e.k_h),
         "i_grados": _num(e.i_grados), "delta_grados": _num(e.delta_grados),
         "altura_empuje_m": _num(e.altura_empuje), "h_eq_m": _num(e.h_eq),
@@ -2354,7 +2715,8 @@ def _cabezal_del_punto_json(informe: InformePunto) -> Optional[Dict[str, Any]]:
                 "profundidad_dentellon_m": _num(g.losa.profundidad_dentellon),
                 "ancho_dentellon_m": _num(g.losa.ancho_dentellon),
                 "cota_terreno_msnm": _num(g.losa.cota_terreno),
-                "cota_base_dentellon_msnm": _num(g.losa.cota_base_dentellon)}),
+                "cota_base_dentellon_msnm": _num(g.losa.cota_base_dentellon),
+                "cota_cara_superior_msnm": _num(g.losa.cota_cara_superior)}),
             "dimensiones": [{"nombre": d.nombre, "valor": _num(d.valor),
                              "unidad": d.unidad, "origen": d.origen,
                              "regla": d.regla, "criterio": d.criterio}
@@ -2576,6 +2938,47 @@ def _lineas_alcance(informe: Informe) -> List[str]:
     return out
 
 
+def _lineas_condiciones(informe: Informe) -> List[str]:
+    """
+    --- aud2 B-01 --- Las condiciones del cierre, una por linea y con el
+    dato que la levanta: lo que el «si» del titular no evalua. Sin ninguna,
+    la constancia positiva.
+    """
+    out = _titulo("CONDICIONES DEL CIERRE")
+    condiciones = informe.condiciones_del_cierre()
+    if not condiciones:
+        out.append("Ninguna: esta corrida evaluo todas las verificaciones "
+                   "que el programa implementa.")
+        return out
+    out.append(f"{len(condiciones)} verificacion(es) que esta corrida NO "
+               "evaluo por falta de un dato. No son bloqueos ni "
+               "incumplimientos y no cambian el cierre; cada una nombra el "
+               "dato que la levanta:")
+    for c in condiciones:
+        out.append(f"{SANGRIA}{c.como_texto()}")
+    return out
+
+
+def _lineas_riesgos_aceptados(informe: Informe) -> List[str]:
+    """
+    --- desempeño de la licuacion --- Los riesgos aceptados por desempeño,
+    uno por linea, con el estudio que los evalua fuera de la app y quien los
+    acepta. Sin ninguno, nada: la seccion solo existe si hay que decirla.
+    """
+    riesgos = informe.riesgos_aceptados()
+    if not riesgos:
+        return []
+    out = _titulo("RIESGOS ACEPTADOS POR DESEMPEÑO")
+    out.append(f"{len(riesgos)} fila(s) que el programa no da por cumplidas "
+               "ni por pendientes: el riesgo residual de un diseño por "
+               "desempeño, evaluado fuera de la app y aceptado por quien "
+               "nombra cada fila. "
+               "No cambian el cierre:")
+    for r in riesgos:
+        out.append(f"{SANGRIA}{r.como_texto()}")
+    return out
+
+
 def _lineas_resumen(informe: Informe) -> List[str]:
     # Las cifras salen de `Informe.resumen`, la misma que leen la GUI y la
     # memoria (EXT-G-02): aqui no se cuenta nada.
@@ -2594,7 +2997,16 @@ def _lineas_resumen(informe: Informe) -> List[str]:
     if r.diferidas:
         out.append(f"Diferidas por alcance   : {r.diferidas} (ver ALCANCE DE "
                    "LA CORRIDA; no cuentan para el cierre)")
-    out.append(f"Expediente cerrado      : {'si' if r.cerrado else 'no'}")
+    # --- aud2 B-01 --- el titular cuenta y nombra las condiciones del
+    # cierre (`Informe.titular_del_cierre`, la misma frase del JSON y la
+    # memoria); con el expediente abierto se dicen en su propia linea.
+    out.append(f"Expediente cerrado      : {informe.titular_del_cierre()}")
+    if not informe.cerrado and r.condiciones:
+        out.append(f"Condiciones del cierre  : {r.condiciones} (ver "
+                   "CONDICIONES DEL CIERRE)")
+    if not informe.cerrado and r.riesgos_aceptados:
+        out.append(f"Riesgos aceptados       : {r.riesgos_aceptados} (ver "
+                   "RIESGOS ACEPTADOS POR DESEMPEÑO)")
     if not informe.cerrado:
         out.append("")
         if r.bloqueadas or not r.incumplidas:
@@ -2662,6 +3074,8 @@ def volcar(informe: Informe, con_criterios: bool = False) -> str:
     lineas.extend(_lineas_alcance(informe))
     lineas.append("")
     lineas.extend(_lineas_criterios_bloqueantes(informe))
+    lineas.extend(_lineas_condiciones(informe))   # --- aud2 B-01 ---
+    lineas.extend(_lineas_riesgos_aceptados(informe))   # --- desempeño ---
     lineas.extend(_lineas_resumen(informe))
     if con_criterios:
         # La foto de la corrida, no el registro vivo del proceso (EXT-4).

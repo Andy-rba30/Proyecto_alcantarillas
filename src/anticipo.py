@@ -376,6 +376,23 @@ AVISO_HIDROLOGIA_NO_CALCULADA = (
     "serie corta y prueba de Kolmogorov-Smirnov), en filas «"
     + POBLACION_HIDROLOGIA + "»; lo que depende del periodo de retorno se "
     "anuncia como «puede detener», y la lista definitiva la da la corrida.")
+# --- aud2 (pre-vuelo de iter17) --- El caudal del evento extremo de V8 que
+# la corrida CALCULA con la Fase 1-bis (`servicio.caudal_extremo_calculable`,
+# el mismo predicado que `servicio._caudal_del_evento_extremo`): sin
+# compuertas de la Fase 1-bis que lo detengan, espera a la hidrologia como el
+# `Q_m3s` vacio; con alguna, la corrida no llegaria a calcularlo y V8 lo
+# pediria declarado.
+DETALLE_Q_EXTREMO_CALCULADO = (
+    "No se declara y no hace falta: la corrida trae la cuenca de la obra y "
+    "la serie de su estacion, y con 'TR_evento_extremo' declarado la Fase "
+    "1-bis calcula este caudal en ese periodo de retorno, por la misma "
+    "puerta que el caudal de diseño. Si ese calculo se detuviera, V8 lo "
+    "pediria declarado")
+DETALLE_Q_EXTREMO_FASE_1_BIS_DETENIDA = (
+    "La corrida lo calcularia con la Fase 1-bis ('TR_evento_extremo' "
+    "declarado y la cuenca de la obra con su estacion), pero la Fase 1-bis "
+    "se detendria antes, y entonces V8 lo pide declarado y sin el se detiene "
+    "con DatoFaltanteError. Lo que la detiene: ")
 COLUMNA = "columna del CSV"
 EXTERNO = "dato externo"
 # Los modulos del censo que LEEN la columna sin consumirla en un calculo: la
@@ -707,6 +724,27 @@ def datos_faltantes_por_punto(ruta_csv: Any, externos: Any,
                 # embalse a nivel y el perfil de remanso).
                 metodos = servicio.METODO_QUE_EXIGE_LA_CLAVE.get(clave)
                 if metodos is not None and declarado not in metodos:
+                    continue
+                # --- aud2 (pre-vuelo de iter17) --- el caudal del evento
+                # extremo que la corrida calcula no es una falta que detenga.
+                if (clave == servicio.CLAVE_Q_EVENTO_EXTREMO
+                        and servicio.caudal_extremo_calculable(
+                            hidrologia, id_punto, familia)):
+                    obstaculos = tuple(
+                        o for _etapa, o in servicio.anticipar_fase_hidrologia(
+                            hidrologia, id_punto, familia,
+                            area_ha=_numero_o_none(fila.get("area_ha", "")),
+                            caudal_declarado=False))
+                    if not obstaculos:
+                        anadir(clave, EXTERNO,
+                               f"{concepto}. {DETALLE_Q_EXTREMO_CALCULADO}",
+                               ETAPA_DEPENDE_DE_LA_HIDROLOGIA, False)
+                    else:
+                        anadir(clave, EXTERNO,
+                               f"{concepto}. "
+                               f"{DETALLE_Q_EXTREMO_FASE_1_BIS_DETENIDA}"
+                               + "; ".join(o.mensaje for o in obstaculos),
+                               servicio.ETAPA_BUCLE_DE_MD, True)
                     continue
                 anadir(clave, EXTERNO,
                        f"{concepto}. El criterio '{criterio}' esta declarado "

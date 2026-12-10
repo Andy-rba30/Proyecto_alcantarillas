@@ -250,7 +250,8 @@ def test_proteccion_salida_solo_con_V_no_añade_pasos_de_HEC14():
     p = M6.proteccion_salida(V=_V(2.0))
     assert p.d50 == pytest.approx(4.0 / (3.1 * 9.8), rel=REL_FORMULA)
     assert p.apron is None and p.froude is None
-    assert [x.codigo for x in p.pasos] == ["6.1", "6.2"]
+    # --- cierre C4 --- el piso constructivo (6.6d) sale en toda rama.
+    assert [x.codigo for x in p.pasos] == ["6.1", "6.2", "6.6d"]
 
 
 # ===========================================================================
@@ -853,7 +854,7 @@ def test_la_traza_de_la_fase_6_la_imprime_la_memoria(corrida_con_datos):
     assert emitidos == {"F6.LAUSHEY", "F6.GEOMETRIA_ADOPTADA", "F6.FROUDE",
                         "F6.V_ADMISIBLE", "F6.APRON", "F6.APRON_GEOMETRIA",
                         "F6.FILTRO", "F6.ENTRADA", "F6.SOCAVACION",
-                        "F6.SOCAVACION_DESPLANTE"}
+                        "F6.SOCAVACION_DESPLANTE", "F6.PISO_ENROCADO"}
 
 
 @pytest.mark.parametrize("bruto, campo, motivo", [
@@ -879,6 +880,13 @@ def test_la_traza_de_la_fase_6_la_imprime_la_memoria(corrida_con_datos):
     ({"profundidad_socavacion_estimada_m": -1},
      "profundidad_socavacion_estimada_m", "positivo"),
     ({"duracion_caudal_pico_min": 0}, "duracion_caudal_pico_min", "positivo"),
+    # --- auditoria Fable 09/12 (m-3) --- el 0 apaga la condicion del cierre:
+    # solo con el estudio que lo sostiene, entero.
+    ({"profundidad_socavacion_estimada_m": 0},
+     "profundidad_socavacion_estimada_m", "solo entra con el estudio"),
+    ({"profundidad_socavacion_estimada_m":
+      {"valor": 0, "documento": "Estudio X", "fecha": "2026-05-01"}},
+     "profundidad_socavacion_estimada_m", "metodo"),
 ])
 def test_los_datos_de_T8_se_validan_en_la_carga(tmp_path, bruto, campo, motivo):
     """
@@ -899,7 +907,9 @@ def test_los_datos_de_T8_validos_se_cargan_con_su_tipo(tmp_path):
                  "material_lecho_salida": {"tipo": "cohesivo", "IP": 12,
                                            "Sv_Pa": 23970, "pasa_200_pct": 70}},
         "A-02": {"material_lecho_salida": {"pasa_200_pct": 35},
-                 "profundidad_socavacion_estimada_m": 0}}})
+                 "profundidad_socavacion_estimada_m": {
+                     "valor": 0, "documento": "Estudio de socavacion X",
+                     "fecha": "2026-05-01", "metodo": "Lischtvan-Lebediev"}}}})
     lecho = ext.valor("A-01", "material_lecho_salida")
     assert isinstance(lecho, MaterialLecho)
     assert lecho.tipo == "cohesivo" and lecho.IP == pytest.approx(12.0, rel=REL_TRANSPORTE)
@@ -1036,7 +1046,10 @@ def test_la_salida_al_nivel_del_lecho_se_estima_y_la_declarada_va_en_el_paso(
         1.0, rel=REL_TRANSPORTE)
     simbolos = [m.simbolo for m in s.pasos[-1].sustitucion]
     assert simbolos == ["hs declarada", "hs estimada"]
-    assert any("revestimiento hasta donde" in x for x in s.avisos)
+    # --- aud3 M-1 --- la hoya mas larga que la proteccion se avisa y se dice
+    # que no es su longitud.
+    assert any("es la maxima de los ensayos, sin proteccion" in x
+               for x in s.avisos)
     assert not any("MENOR que la estimada" in x for x in s.avisos)
 
 

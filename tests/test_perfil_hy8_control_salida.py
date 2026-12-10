@@ -8,9 +8,10 @@ es la opcion de perfiles de HY-8 (HDS-5 3.a ed., num. 3.5.3, pag. impresa
 
 Lo que fijan estas pruebas, sin ningun dorado del programa:
 
-  1. El criterio: [A], ventana cerrada de dos valores, y el valor de archivo
-     es la aproximacion (`aproximacion_hds5`), para que la linea base no se
-     mueva sin una declaracion.
+  1. El criterio: [A], ventana cerrada, y el valor de archivo. Fue la
+     aproximacion (`aproximacion_hds5`) hasta hidraulica-envolvente; desde
+     el 2026-12-07 es la envolvente de las dos cargas de salida
+     (`tests/test_envolvente_control_salida.py`).
   2. Las reglas de `PerfilLamina.HW_efectivo_m` con el perfil, como
      IDENTIDADES de las piezas: con el remanso que alcanza la entrada, el HW
      es el remanso; sin el, H + y_salida - S·L con el H y la caida de
@@ -31,6 +32,7 @@ import pytest
 
 from src import criterios_adoptados as ca
 from src.modelos import (DatoInvalidoError, METODO_SALIDA_APROXIMACION,
+                         METODO_SALIDA_ENVOLVENTE,
                          METODO_SALIDA_PERFIL, METODOS_CONTROL_SALIDA,
                          SeccionCircular, SeccionRectangular)
 from src.modulos import M4_control as M4
@@ -61,10 +63,10 @@ def _piezas(seccion, Q, S, L, TW, metodo):
 # 1. El criterio
 # ===========================================================================
 
-def test_el_criterio_es_un_A_de_ventana_cerrada_y_su_valor_de_archivo_es_la_aproximacion():
+def test_el_criterio_es_un_A_de_ventana_cerrada_y_su_valor_de_archivo_es_la_envolvente():
     c = ca.criterio("metodo_control_salida")
     assert c.etiqueta == "A"
-    assert c.valor == METODO_SALIDA_APROXIMACION
+    assert c.valor == METODO_SALIDA_ENVOLVENTE
     assert tuple(c.sensibilidad) == METODOS_CONTROL_SALIDA
     assert c.nivel == "perfil"
     assert "HDS5_3ED.3.5.3#OPCIONES" in c.fuente
@@ -102,8 +104,8 @@ def test_sin_metodo_explicito_el_perfil_lee_el_criterio():
     perfil = M4.perfil_lamina(Q_celda=0.6, seccion=sec, S=0.002, L=20.0,
                               TW=0.0, n=N_CONCRETO, ke=KE, critico=critico,
                               HW_aproximado=0.8)
-    assert perfil.metodo == METODO_SALIDA_APROXIMACION
-    assert not perfil.usa_perfil
+    assert perfil.metodo == METODO_SALIDA_ENVOLVENTE
+    assert perfil.es_envolvente and not perfil.usa_perfil
 
 
 def test_el_tipo_no_admite_un_metodo_desconocido_ni_el_perfil_sin_su_carga():

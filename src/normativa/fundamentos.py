@@ -125,14 +125,75 @@ LICUEFACCION = _fundamento(
         "declarado del EMS donde la norma exige la evaluacion, contrasta que "
         "use la demanda sismica y la magnitud que el proyecto adopta, y no "
         "cierra el expediente con un suelo que licua sin medida de "
-        "mitigacion."),
+        "mitigacion. Si el proyecto responde a ese suelo POR DESEMPEÑO "
+        "--acepta que licue y diseña para un nivel declarado--, AASHTO "
+        "recomienda analizar la obra en dos configuraciones, sin licuar y "
+        "licuada: el programa calcula la primera, la segunda la evalua el "
+        "estudio que el dato declara, y el riesgo residual lo acepta por "
+        "escrito quien corresponde. Eso no es un cumplimiento y se cuenta "
+        "aparte."),
     verbo=Verbo.OBLIGA,
     citas=("AASHTO_LRFD_9.10.5.4.2",       # EXIGENCIA -> sostiene OBLIGA
-           "E050.38.3"),                   # EXIGENCIA
+           "E050.38.3",                    # EXIGENCIA
+           # --- desempeño de la licuacion --- las dos configuraciones
+           "AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES",   # RECOMENDACION
+           # --- auditoria Fable 09/12 (M-6) --- lo que la E.050 dice del
+           # suelo que licua y de los muros; solo se imprimen si licua.
+           "E050.38.6.1",                  # EXIGENCIA
+           "E050.6.2.1g"),                 # EXIGENCIA
     que_pasa_si_no_se_hace=(
         "El expediente se cerraria sobre la llanura licuable del Bajo Piura "
         "sin que nadie hubiera dicho si el suelo licua, que es el "
         "condicionante mayor del proyecto (Fase 0-bis de la hoja de ruta)."),
+)
+
+
+# --- desempeño de la licuacion (decision del autor, 2026-12-08) --- La fila
+# V7-L: la parte de la configuracion licuada que el programa SI verifica. Verbo
+# OBLIGA por 12.6.1 («shall be evaluated»), que es la exigencia de evaluar la
+# flotacion; las dos definiciones (C10.5.4.2 y E.050 38.1) dan el mecanismo y
+# no exigen nada. Lleva las mismas citas de los factores que V7, incluida la
+# que apunta al reves (gamma_EV maximo): V7-L usa el mismo minimo.
+FLOTACION_LICUADA = _fundamento(
+    id="F0.FLOTACION_LICUADA",
+    fase=F0_BIS,
+    que_paso=("V7-L - Flotacion del conducto vacio con la sobrepresion de "
+              "poros del suelo lateral licuado"),
+    por_que=(
+        "Un suelo saturado que licua pierde su resistencia porque la presion "
+        "del agua de sus poros sube hasta comerse el esfuerzo efectivo. Si "
+        "ese suelo esta a los lados de un conducto cuya base queda bajo el "
+        "freatico, la sobrepresion empuja la base hacia arriba ademas de la "
+        "subpresion hidrostatica, y un conducto que V7 da por estable puede "
+        "flotar durante el sismo. AASHTO obliga a evaluar la flotacion de "
+        "las estructuras enterradas con el invert bajo el freatico; no trata "
+        "la sobrepresion de la licuacion, que es una EXTENSION del proyecto: "
+        "al mismo equilibrio de factores de V7 se le suma Ud = ru*sigma'_v0*Bc "
+        "con el freatico medido, donde ru es la razon de sobrepresion del "
+        "suelo lateral (1 si es el natural que licua, o la que el estudio "
+        "asigna al relleno que lo reemplaza; con un manto drenante bajo el "
+        "conducto se calcula, con el natural licuado entero). Se imprime tambien el ru con el "
+        "que dejaria de cumplir, para que se vea cuanto margen deja la medida "
+        "del proyecto. No se combina con la crecida de V7: el sismo y la "
+        "crecida son dos acciones extremas que no se aplican a la vez, y el "
+        "freatico que acompaña al sismo es el medio, no el maximo."),
+    verbo=Verbo.OBLIGA,
+    citas=("AASHTO_LRFD_9.12.6.1#FLOTACION",          # EXIGENCIA -> OBLIGA
+           "AASHTO_LRFD_9.C10.5.4.2#PRESION_DE_POROS",  # DEFINICION
+           "E050.38.1#PRESION_DE_POROS",              # DEFINICION
+           "MP.2.4.3.8.2",                            # EXIGENCIA (subpresion)
+           "MP.2.4.5.3.1#MINIMO",                     # EXIGENCIA: minorar
+           "AASHTO_LRFD_9.12.6.1#GAMMA_EV_MAX",       # la que apunta al reves
+           # --- auditoria Fable 09/12 (B-1, Codex 2) --- sin la crecida
+           "AASHTO_LRFD_9.C3.4.1#EVENTOS_SEPARADOS",  # RECOMENDACION
+           "AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO",  # RECOMENDACION
+           # --- cierre de E4/E5 (D1) --- con un manto drenante
+           "AASHTO_LRFD_9.C11.8.8#DRENAJE"),          # RECOMENDACION
+    que_pasa_si_no_se_hace=(
+        "El conducto que cruza bajo el freatico en suelo licuable se daria "
+        "por estable con la flotacion hidrostatica, que es la de un suelo que "
+        "no licua: la configuracion licuada quedaria sin la unica comprobacion "
+        "que se puede hacer con los datos del expediente."),
 )
 
 
@@ -486,6 +547,42 @@ PERFIL = _fundamento(
         "con HW/D = 0.589 siendo un barril supercritico (y_n = 0.2965 < "
         "y_c = 0.3157): la aproximacion decidia el control con un h_o que la "
         "fuente le prohibe usar ahi."),
+)
+
+
+# --- hidraulica-envolvente (2026-12-07) --- el paso 4.3e: las dos cargas de
+# control de salida y la mayor, con el criterio 'metodo_control_salida' =
+# envolvente.
+ENVOLVENTE = _fundamento(
+    id="F4.ENVOLVENTE",
+    fase=F4,
+    que_paso=("Carga de control de salida por los dos metodos que HY-8 "
+              "ofrece --la aproximacion h_o y el perfil de la lamina-- y "
+              "adopcion de la mayor (envolvente)"),
+    por_que=(
+        "Para el control de salida la fuente describe dos caminos y no elige "
+        "entre ellos: repetir la solucion del nomograma con el barril lleno "
+        "y la aproximacion h_o, o calcular el perfil de la lamina en el "
+        "barril. La aproximacion es rapida pero es una aproximacion: con la "
+        "carga bajo 1.2D la fuente pide comprobarla con el remanso, y su "
+        "propio procedimiento manual se declara exacto solo dentro de un "
+        "diez por ciento en la carga. Y los dos caminos pueden separarse "
+        "mas que eso, en uno u otro sentido: donde la "
+        "aproximacion supone el barril lleno y no lo esta pide de mas, y "
+        "donde el remanso sube mas de lo que (d_c + D)/2 supone pide de "
+        "menos. La envolvente no apuesta por ninguno: calcula los dos, "
+        "adopta el que pide mas carga --que es el lado de la inundacion, el "
+        "que V4 y V5 juzgan-- y deja impresa la otra cifra y la diferencia, "
+        "para que el diseño no dependa de una aproximacion sin contraste."),
+    verbo=Verbo.DEFINE,
+    citas=("HDS5_3ED.3.5.3#OPCIONES", "HDS5_3ED.3.3.3#HO_1_2D",
+           "HDS5_3ED.3.1.1#PRECISION"),
+    que_pasa_si_no_se_hace=(
+        "La carga de salida seria la de un solo metodo sin contraste: con la "
+        "aproximacion sola, un punto con el barril parcialmente lleno podria "
+        "quedar por debajo de lo que el remanso pide; con el perfil solo, el "
+        "diseño dependeria de un calculo que el revisor no puede rehacer a "
+        "mano con el nomograma."),
 )
 
 
@@ -1185,6 +1282,31 @@ GEOMETRIA_ADOPTADA = _fundamento(
         "un numero que no se puede construir."),
 )
 
+# --- cierre C4 (auditoria del 2026-12-06, I3) --- El piso constructivo de
+# la capa de enrocado de salida, en todas las ramas de la regla.
+PISO_ENROCADO = _fundamento(
+    id="F6.PISO_ENROCADO",
+    fase=F6,
+    que_paso=("Piso constructivo de la proteccion de salida: espesor minimo "
+              "de la capa y piedra minima"),
+    por_que=(
+        "La regla de la proteccion da una piedra y un espesor que salen de "
+        "la velocidad de salida, y con velocidades bajas los dos bajan a "
+        "milimetros: una capa de 5 mm sobre piedra de 3 mm no es un "
+        "enrocado, no se puede colocar y no protege nada. La capa de "
+        "enrocado tiene un espesor por debajo del cual no se construye --la "
+        "fuente lo pone en 300 mm por razones de colocacion-- y la piedra "
+        "mas pequeña que un catalogo de aprons de salida ofrece es la de su "
+        "primera clase. Por eso, sea cual sea la rama de la regla, la "
+        "piedra y el espesor que rigen no bajan de esos pisos, y el paso "
+        "dice si alguno gobierna."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("HEC11.4.3#300_MM", "HEC14.10.2#T10_1"),
+    que_pasa_si_no_se_hace=(
+        "Las salidas lentas quedarian con capas de enrocado de milimetros, "
+        "que no se pueden construir ni presupuestar como enrocado."),
+)
+
 # --- VE-4g --- La poza de enrocado de HEC-14 Sec. 10.1.
 POZA = _fundamento(
     id="F6.POZA",
@@ -1228,19 +1350,81 @@ POZA_SALIDA = _fundamento(
         "profundidad de la hoya, con un minimo en anchos del conducto, la "
         "abre en planta a razon de 1:3 y comprueba que el tirante critico "
         "a la salida, con los taludes laterales de la poza, deje una "
-        "velocidad no mayor que la admisible. Si la supera, su propio "
-        "ejemplo alarga el apron con el mismo abocinado hasta bajarla. Con "
-        "el tirante del receptor alto la corriente atraviesa la poza y "
-        "hace falta proteccion aguas abajo, que la fuente estima con la "
+        "velocidad no mayor que la admisible. Si la supera con el receptor "
+        "bajo, su propio ejemplo alarga el apron con el mismo abocinado "
+        "hasta bajarla, y la salida de la poza tiene que ajustarse a la "
+        "seccion del cauce que la recibe: no se abre mas que el canal de "
+        "salida, y si asi no baja hace falta revestir el tramo o un "
+        "disipador. Con el tirante del receptor alto la corriente atraviesa "
+        "la poza y no sale en el critico que esa comprobacion supone: la "
+        "poza no se alarga, y la proteccion aguas abajo se estima con la "
         "atenuacion de la velocidad de su Figura 10.3."),
     verbo=Verbo.RECOMIENDA,
     citas=("HEC14.10.1#LONGITUDES", "HEC14.10.1.2#ABOCINADO",
            "HEC14.10.1.5#SALIDA", "HEC14.10.1#EXTENDER",
+           "HEC14.10.1.5#PASO_3", "HEC14.10.1.1#TW_ALTO",
            "HEC14.10.1.5#PASO_5", "MC_HHD.4.1.1.3.6#T11"),
     que_pasa_si_no_se_hace=(
         "La poza podria entregar al cauce una corriente mas rapida que la "
         "que el terreno resiste, y la erosion solo se correria aguas "
         "abajo."),
+)
+
+# --- enrocado-hec14 (2026-12-08) --- La poza con el receptor alto: no se
+# alarga por velocidad; la longitud de la proteccion la da la Figura 10.3.
+POZA_TW_ALTO = _fundamento(
+    id="F6.POZA_TW_ALTO",
+    fase=F6,
+    que_paso=("Longitud de la proteccion de salida de la poza de enrocado "
+              "con el tirante del receptor alto, por la Figura 10.3 de "
+              "HEC-14"),
+    por_que=(
+        "Con el receptor alto el nucleo rapido de la descarga atraviesa la "
+        "poza y se difunde aguas abajo: la poza no sale en el tirante "
+        "critico, y alargarla y abrirla hasta que la velocidad critica baje "
+        "a la admisible es aplicar su comprobacion de salida fuera del caso "
+        "en que vale --- el ejemplo de la fuente solo la alarga con el "
+        "receptor bajo ---. Lo que la fuente pide entonces es estimar la "
+        "velocidad en el eje aguas abajo con la atenuacion de su Figura "
+        "10.3 y llevar la proteccion hasta donde baja a la admisible, con "
+        "la piedra que esa velocidad pide; si llega mas lejos que la poza, "
+        "la proteccion sigue por el cauce, y si no, la poza basta."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("HEC14.10.1.5#PASO_5", "HEC14.10.1.1#TW_ALTO",
+           "HEC14.10.1.3#FIGURA_10_3", "HEC14.10.1#HASTA_VALLOW",
+           "HEC14.10.1#MAS_ALLA_DE_LA_POZA", "HEC14.10.3#EC_10_6"),
+    que_pasa_si_no_se_hace=(
+        "Con el receptor alto la poza se alargaria por una comprobacion que "
+        "no describe el flujo --- decenas de metros de enrocado que la "
+        "fuente no pide --- o la proteccion se cortaria en la salida de la "
+        "poza aunque la velocidad del eje siguiera sobre la admisible."),
+)
+
+# --- aud3 M-1 (2026-12-09) --- La longitud de la proteccion sin poza.
+LONGITUD_TW_ALTO = _fundamento(
+    id="F6.LONGITUD_TW_ALTO",
+    fase=F6,
+    que_paso=("Longitud de la proteccion de salida con el receptor alto y "
+              "sin poza, hasta donde la velocidad baja a la admisible "
+              "(Figura 10.3 de HEC-14)"),
+    por_que=(
+        "El Manual pide que el revestimiento de la salida se extienda hasta "
+        "donde la socavacion local no incida sobre el, y no da con que "
+        "medirlo. La socavacion local es la del flujo rapido que sale del "
+        "conducto, y deja de actuar donde su velocidad baja a la que el "
+        "cauce resiste. Con el receptor alto ese flujo no se abre ni cae: "
+        "atraviesa el agua quieta y se atenua despacio, y HEC-14 da la "
+        "atenuacion en su Figura 10.3 y dice que sirve para fijar hasta "
+        "donde hace falta el enrocado. La figura no depende de que haya "
+        "una poza, de modo que se aplica igual donde la salida lleva solo "
+        "enrocado."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("MC_HHD.4.1.1.3.7c#REVESTIMIENTOS", "HEC14.10.1.3#FIGURA_10_3",
+           "HEC14.10.1#HASTA_VALLOW", "HEC14.10.3#EC_10_6"),
+    que_pasa_si_no_se_hace=(
+        "La proteccion terminaria donde la corriente todavia va mas rapido "
+        "de lo que el cauce resiste, y la erosion empezaria al pie del "
+        "enrocado."),
 )
 
 # --- VE-5 (lote m6) --- La Figura 10.3 de HEC-14: el tirante alto.
@@ -1461,9 +1645,16 @@ SOCAVACION_PARA_DESPLANTE = _fundamento(
         "de un estudio del cauce, que conoce el lecho y su historia, o de "
         "la estimacion de este programa. Cuando el estudio existe manda el "
         "estudio, y la estimacion se imprime al lado para que se vea cuanto "
-        "difieren."),
+        "difieren. Hay dos casos en que el cabezal no tiene que bajar: "
+        "cuando el agua sale a una velocidad que el cauce ya admite, y no "
+        "se espera hoya que lo descalce; y cuando el proyecto decide que "
+        "el enrocado llegue hasta el final de la hoya, que es la otra "
+        "medida que las fuentes dan contra ella."),
     verbo=Verbo.RECOMIENDA,
-    citas=("HEC14.5.1.3#CABEZAL", "HDS5_3ED.5.3.2#APRON", "HEC14.10.1#HS"),
+    citas=("HEC14.5.1.3#CABEZAL", "HDS5_3ED.5.3.2#APRON", "HEC14.10.1#HS",
+           "MC_HHD.4.1.1.3.6#V_SALIDA", "MC_HHD.4.1.1.3.6#T11",
+           "HEC14.1.1#PASO_2", "MC_HHD.4.1.1.3.7c#REVESTIMIENTOS",
+           "HDS5_3ED.5.8.2#HOYA_NATURAL", "HDS5_3ED.5.8.2#DISIPADOR"),
     que_pasa_si_no_se_hace=(
         "El cabezal se cimentaria a la profundidad minima constructiva, "
         "sin relacion con lo que el lecho puede perder."),
@@ -2407,6 +2598,39 @@ YC = _fundamento(
 
 # El nombre de Python anterior, para quien lo importaba: es el MISMO objeto.
 YC_RECT = YC
+
+
+# La pasada con cartelas del marco (`MD.pasada_con_cartelas`). Cita el
+# numeral que define area, perimetro mojado y radio hidraulico (el mismo de
+# F4.SECCION: la cartela cambia como se calculan, no que se calculen) y la
+# condicion de flujo critico, que con el ancho superficial variable ya no se
+# despeja y se resuelve sobre la seccion con cartelas. Las dos son DEFINICION.
+CARTELAS = _fundamento(
+    id="F4.CARTELAS",
+    fase=F4,
+    que_paso=("Hidraulica del marco con las cartelas que adopta el portico: "
+              "area, perimetro mojado, tirante critico y carga, otra vez"),
+    por_que=(
+        "Las cartelas que el portico del marco necesita para cerrar el "
+        "cortante ocupan las esquinas interiores de la celda, y el agua no "
+        "pasa por ese concreto. La seccion que se construye tiene menos area "
+        "llena y otro perimetro mojado que el rectangulo B x H con que se "
+        "eligio el escalon, y con lamina libre su ancho superficial cambia "
+        "dentro de las cartelas. Por eso, cuando la estructura adopta "
+        "cartelas, el tirante normal, el critico, los controles de entrada y "
+        "salida y las verificaciones de la obra se repiten una vez con la "
+        "seccion que de verdad se construye: si siguen cumpliendo, esa es la "
+        "hidraulica que se publica, y si alguna deja de cumplir la obra no "
+        "se acepta con una seccion que no es la suya."),
+    verbo=Verbo.DEFINE,
+    citas=("MC_HHD.4.1.1.3.6",          # DEFINICION: A, P y R = A/P
+           "HDS5_3ED.A.3.1#CRITICO"),   # DEFINICION: la condicion critica
+    que_pasa_si_no_se_hace=(
+        "La memoria publicaria la carga y las verificaciones de un "
+        "rectangulo que no se construye: la seccion real, con las cartelas, "
+        "tiene menos area y da mas carga a la entrada, y el margen de nivel "
+        "que se declara cumplido podria no serlo."),
+)
 
 
 # ===========================================================================
@@ -3557,6 +3781,41 @@ PORTICO_MARCO = _fundamento(
 )
 
 
+# --- segunda auditoria Fable (M-03, decision e)) --- La reserva de la losa
+# superior del marco frente al 3D de cascaras (ficha VE-3D-01). Verbo PERMITE:
+# la norma deja usar un metodo mas preciso que la franja de 3.6.1.2.6b, y el
+# proyecto usa la medida de ese metodo para fijar cuanto margen deja; el 0.90
+# es una adopcion [A], no una exigencia de la fuente.
+PORTICO_RESERVA_3D = _fundamento(
+    id="F8.PORTICO_RESERVA_3D",
+    fase=F8,
+    que_paso=("Marco de concreto: reserva de la losa superior frente al "
+              "modelo tridimensional (demanda entre capacidad, en flexion y "
+              "en cortante, en los apoyos y en el centro)"),
+    por_que=(
+        "La carga viva llega a la losa superior repartida en una franja de "
+        "ancho unico, que es el metodo de la norma. Un modelo "
+        "tridimensional del conducto entero, rueda por rueda, mostro que "
+        "junto a la pared la losa superior recibe entre un 5 y un 11 % mas "
+        "de momento y de cortante que con la franja; la losa inferior y "
+        "las paredes quedan del lado seguro. La norma permite un metodo mas "
+        "preciso, y el proyecto mantiene el de la franja pero no deja que "
+        "la losa superior use toda su resistencia: adopta una fraccion "
+        "maxima elegida para que el margen que queda absorba el mayor "
+        "exceso medido. Si la fraccion no se cumple, la flexion se cierra "
+        "con mas acero y el cortante con cartelas antes que con mas canto; "
+        "si nada de eso alcanza, el portico no cumple y lo dice."),
+    verbo=Verbo.PERMITE,
+    citas=("AASHTO_LRFD_9.3.6.1.2.6a#MAS_PRECISO",   # PERMISO
+           "AASHTO_LRFD_9.3.6.1.2.6a#UN_CARRIL"),
+    que_pasa_si_no_se_hace=(
+        "La losa superior de un marco somero podria quedar con menos del "
+        "margen que el propio 3D de la tesis midio: con la franja cumple "
+        "por poco y con la carga real junto a la pared pasaria de su "
+        "resistencia."),
+)
+
+
 # --- T-3 --- (cadena T, INF-0.4) Los tres pasos que 7.B emite para un paso
 # de canal: la geometria del marco, el empalme de la salida con el fondo del
 # canal (VC2) y el remanso aguas arriba. Ninguno lleva verbo de obligacion:
@@ -3647,56 +3906,80 @@ REMANSO_CANAL = _fundamento(
     id="F7.REMANSO_CANAL",
     fase=F7,
     que_paso=("Sobreelevacion de la lamina del canal en el cruce y longitud "
-              "minima del remanso aguas arriba (aviso)"),
+              "del remanso aguas arriba (aviso)"),
     por_que=(
         "La Sec. 2.3 de la hoja de ruta prohibe que un cruce altere la "
-        "rasante hidraulica del canal, y VC1 solo mide el nivel contra la "
-        "coronacion EN EL CRUCE. Cuanto levanta la obra la lamina se mide "
-        "contra la que el canal tendria sin ella, su tirante normal, que "
-        "sale de Manning sobre la seccion medida del canal -- la formula que "
-        "el Manual da para canales abiertos y tuberias --. Desde el cruce, el "
-        "embalse se extiende aguas arriba: la lamina horizontal del embalse "
-        "corta la lamina normal a sobreelevacion / S, y el perfil real llega "
-        "mas lejos, de modo que esa distancia es una cota inferior. El "
-        "perfil se calcula por paso directo, el metodo con que el HDS-5 "
-        "calcula la lamina en el barril, aplicado al canal: en un canal de "
-        "pendiente fuerte la S1 llega hasta el resalto, donde el tirante baja "
-        "al conjugado del normal; en uno suave la M1 es asintotica al normal "
-        "y su longitud se da hasta donde el proyectista declare. No hay "
-        "umbral en ninguna fuente: el numero se publica para que el "
-        "proyecto lo contraste con la coronacion del canal aguas arriba."),
+        "rasante hidraulica del canal, y eso lo juzga VC3: las perdidas de la "
+        "obra frente al desnivel que el perfil del canal provee. Este paso "
+        "publica la LAMINA que corresponde a la misma energia y, si sube, "
+        "hasta donde llega. La lamina sin obra es el tirante normal del "
+        "canal, que sale de Manning sobre su seccion medida -- la formula que "
+        "el Manual da para canales abiertos y tuberias --. La lamina con obra "
+        "sale de la carga a la entrada, que el HDS-5 define como la "
+        "profundidad hasta la linea de energia y en la que admite contar la "
+        "velocidad de llegada: en un canal esa velocidad es la del propio "
+        "canal, y la lamina en la boca es la energia menos su carga de "
+        "velocidad. Si la lamina sube, el embalse se extiende aguas arriba: "
+        "la lamina horizontal del embalse corta la lamina normal a "
+        "sobreelevacion / S, y el perfil real llega mas lejos, de modo que "
+        "esa distancia es una cota inferior. El perfil se calcula por paso "
+        "directo, el metodo con que el HDS-5 calcula la lamina en el barril, "
+        "aplicado al canal: en un canal de pendiente fuerte la S1 llega hasta "
+        "el resalto, donde el tirante baja al conjugado del normal; en uno "
+        "suave la M1 es asintotica al normal y su longitud se da hasta donde "
+        "el proyectista declare."),
     verbo=Verbo.DEFINE,
-    citas=("MC_HHD.4.1.1.3.6", "HDS5_3ED.3.5#PERFIL"),
+    citas=("MC_HHD.4.1.1.3.6", "HDS5_3ED.3.5#PERFIL",
+           "HDS5_3ED.3.1.4#HW_ENERGIA", "HDS5_3ED.3.1.4#VELOCIDAD_LLEGADA"),
     que_pasa_si_no_se_hace=(
         "Un cruce que cumple VC1 con holgura puede haber levantado la lamina "
         "del canal varios decimetros y embalsado decenas de metros aguas "
         "arriba, donde la coronacion puede ser mas baja, sin que la memoria "
-        "lo diga: es el hueco 2 de §13 de docs/ruta_familia_c.md."),
+        "lo diga: es el hueco 2 de §13 de docs/ruta_familia_c.md. Y leer el "
+        "HW como una lamina hace decir a la memoria que la obra levanta el "
+        "canal cuando VC3, que compara energias, dice que no."),
 )
 
 
 # --- VE-3.6 --- VC3: la rasante hidraulica del canal en un paso de canal.
+# --- Familia C, rasante hidraulica (2026-12-06) --- el mismo criterio, dicho
+# como lo que es: la sobreelevacion del canal aguas arriba frente a su perfil
+# sin obra, con limite cero, y con las dos lecturas de «rasante».
 VC3_RASANTE_CANAL = _fundamento(
     id="F7.VC3",
     fase=F7,
-    que_paso=("VC3: perdidas de la obra frente al desnivel que el perfil del "
-              "canal provee en el cruce"),
+    que_paso=("VC3: rasante hidraulica del canal -- sobreelevacion aguas "
+              "arriba, con las perdidas de la obra frente al desnivel que el "
+              "perfil del canal provee en el cruce"),
     por_que=(
         "La Sec. 2.3 de la hoja de ruta prohibe que un paso de canal altere "
         "la rasante hidraulica del canal. El USBR, en el diseño de un cruce "
         "de camino sobre un canal, da el criterio con que se juzga: el "
         "perfil del canal provee entre aguas arriba y aguas abajo del cruce "
         "un desnivel de su lamina normal, F, y el diseño es adecuado si las "
-        "perdidas calculadas de la obra no lo superan. Si las superan, la "
-        "lamina aguas arriba queda por encima de la normal del canal: la "
-        "obra altero la rasante. F es un dato del proyecto del canal."),
+        "perdidas calculadas de la obra no lo superan. Es lo mismo que decir "
+        "que la obra no eleva el canal aguas arriba sobre el perfil que "
+        "tendria sin ella: la sobreelevacion, perdidas menos F, no puede ser "
+        "positiva, y no hay tolerancia que la admita. La energia con la obra "
+        "es la cota de entrada mas la carga a la entrada, que el HDS-5 define "
+        "como la profundidad hasta la linea de energia; contar la velocidad "
+        "del canal aguas abajo es la forma que el HDS-5 da para incluir las "
+        "velocidades de llegada y de salida, con la perdida de salida "
+        "funcion del cambio de velocidad. En un canal suave la lamina sube si "
+        "y solo si sube la energia. La otra lectura de la rasante, el fondo "
+        "del canal, la cubre la geometria: la obra arranca en la plantilla "
+        "del canal y empalma con ella a la salida, y el USBR no admite "
+        "hundirla mas de medio diametro. F es un dato del proyecto del "
+        "canal."),
     verbo=Verbo.RECOMIENDA,
-    citas=("USBR_DSCS.2-6#CHECK", "USBR_DSCS.2-6#F"),
+    citas=("USBR_DSCS.2-6#CHECK", "USBR_DSCS.2-6#F",
+           "HDS5_3ED.3.1.4#HW_ENERGIA", "HDS5_3ED.3.1.4#VELOCIDADES",
+           "HDS5_3ED.3.1.4#PERDIDA_SALIDA", "USBR_DSCS.2-5#PLANTILLA"),
     que_pasa_si_no_se_hace=(
         "La obra puede cumplir VC1 -- el nivel bajo la coronacion menos el "
         "borde libre -- y aun asi levantar la lamina del canal por encima de "
         "la que su proyecto preve, que es lo que la Sec. 2.3 prohibe: es la "
-        "mitad abierta de la ficha VC1-01."),
+        "mitad que la ficha VC1-01 dejaba abierta."),
 )
 
 
@@ -4519,6 +4802,76 @@ E3_LRFD_CABEZAL = _fundamento(
         "El empuje arrastraria el cabezal hacia el cauce."),
 )
 
+E1_DOS_ESTRATOS_CABEZAL = _fundamento(
+    id="F9.E1_DOS_ESTRATOS",
+    fase=F9,
+    que_paso=("E1b: presion sobre la zapata frente a la resistencia portante "
+              "del sistema de dos estratos, la capa de reemplazo y el "
+              "terreno natural debajo"),
+    por_que=(
+        "La resistencia de la capa de reemplazo solo vale si la cuña de "
+        "falla de la zapata cabe dentro de ella. La fuente da la "
+        "profundidad critica hasta la que un segundo estrato cuenta, y manda "
+        "usar entonces sus reglas para dos estratos: la resistencia de una "
+        "zapata igual apoyada en el estrato inferior, aumentada por el "
+        "reparto de la carga a traves de la capa, sin pasar de la que da la "
+        "capa sola. Un estrato cohesivo pide ademas el analisis en "
+        "esfuerzos totales."),
+    verbo=Verbo.OBLIGA,
+    citas=("AASHTO_LRFD_9.10.6.3.1.2d#ESTRATOS",
+           "AASHTO_LRFD_9.10.6.3.1.2f#DRENADO",
+           "AASHTO_LRFD_9.10.6.3.1.2a#QN",
+           "AASHTO_LRFD_9.10.6.3.1.2a#COHESIVO"),
+    que_pasa_si_no_se_hace=(
+        "El cabezal cumpliria con la resistencia de una capa delgada "
+        "mientras el terreno natural, mas debil, falla debajo."),
+)
+
+E3_CONTACTO_CABEZAL = _fundamento(
+    id="F9.E3_CONTACTO",
+    fase=F9,
+    que_paso=("E3b: fuerza horizontal frente a la resistencia al "
+              "deslizamiento en el contacto de la capa de reemplazo con el "
+              "terreno natural"),
+    por_que=(
+        "El muro puede arrastrar consigo la capa de reemplazo y deslizar por "
+        "el contacto con el terreno natural, que tiene menos friccion. La "
+        "fuente define la falla por deslizamiento con la resistencia mas "
+        "critica entre la del suelo y la del contacto con la zapata: E3 mira "
+        "la segunda y esta fila la primera, minorada con el factor de suelo "
+        "sobre suelo."),
+    verbo=Verbo.OBLIGA,
+    citas=("AASHTO_LRFD_9.C10.6.3.4#SUELO",
+           "AASHTO_LRFD_9.10.6.3.4#RESISTENCIA",
+           "AASHTO_LRFD_9.10.5.5.2.2#T1"),
+    que_pasa_si_no_se_hace=(
+        "El deslizamiento se daria por bueno con la friccion de la grava en "
+        "un plano que no es el mas debil."),
+)
+
+LOSA_ARRIOSTRANTE_CABEZAL = _fundamento(
+    id="F9.LOSA_ARRIOSTRANTE",
+    fase=F9,
+    que_paso=("Losa que arriostra los aleros: lo que toma del empuje, el "
+              "equilibrio del conjunto y el tirante del marco"),
+    por_que=(
+        "Con la losa de entrega monolitica con las zapatas, la boca trabaja "
+        "en U: cada alero empuja contra el otro a traves de la losa y su "
+        "base queda descargada de esa parte del empuje. Lo que los dos no "
+        "se compensan va a la friccion, y lo que cada extremo empuja hacia "
+        "afuera lo sujeta el otro por el acero longitudinal del marco, si "
+        "van unidos. Lo que la losa quita de una base hay que verificarlo "
+        "donde llega."),
+    verbo=Verbo.OBLIGA,
+    citas=("AASHTO_LRFD_9.10.6.3.4#RESISTENCIA",
+           "AASHTO_LRFD_9.5.6.6.1#TRACCION",
+           "AASHTO_LRFD_9.11.6.1.4#MONOLITICO",
+           "USACE_EM_1110_2_2902.3-5.f#U"),
+    que_pasa_si_no_se_hace=(
+        "Cada zapata se dimensionaria como si su muro estuviera solo, o se "
+        "le quitaria empuje sin verificar quien lo recibe."),
+)
+
 E_ASD_CABEZAL = _fundamento(
     id="F9.E_ASD",
     fase=F9,
@@ -4546,7 +4899,7 @@ GLOBAL_CABEZAL = _fundamento(
     id="F9.GLOBAL",
     fase=F9,
     que_paso=("E4 y E5: estabilidad global del muro y del talud, diferidas "
-              "al expediente"),
+              "al estudio de suelos (fuera del alcance del programa)"),
     por_que=(
         "La fuente manda evaluar la estabilidad global del muro, del talud "
         "que retiene y del terreno de fundacion con metodos de equilibrio "
@@ -4589,6 +4942,51 @@ GLOBAL_DECLARADA_CABEZAL = _fundamento(
         "Un cabezal estable por si mismo puede moverse entero con el talud "
         "que lo soporta, y la memoria no diria con que factor de seguridad "
         "se dio por estable."),
+)
+
+# --- E4/E5 por desempeño (2026-12-09) --- E4 y E5 bajo sismo por
+# desplazamiento, y con el suelo licuado.
+NEWMARK_CABEZAL = _fundamento(
+    id="F9.NEWMARK",
+    fase=F9,
+    que_paso=("E4N y E5N: desplazamiento permanente del cabezal bajo el sismo "
+              "de diseño, por Newmark, contra el que admite el propietario"),
+    por_que=(
+        "La fuente deja diseñar el muro con una aceleracion menor si el "
+        "propietario admite que se mueva, y aplica la misma reduccion a la "
+        "estabilidad global. Cuanto se mueve se estima con un bloque "
+        "deslizante a partir de la aceleracion con que el talud llega al "
+        "limite. El admisible no lo fija la fuente: pide elegirlo mirando "
+        "lo que el muro sostiene. Vale solo para el sismo y solo para el "
+        "suelo sin licuar."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("AASHTO_LRFD_9.11.6.5.2.2#ADMISIBLE",
+           "AASHTO_LRFD_9.11.6.5.2.2#NEWMARK",
+           "AASHTO_LRFD_9.A11.5.2#MEDIA",
+           "AASHTO_LRFD_9.11.6.5.2.2#REDUCCION"),
+    que_pasa_si_no_se_hace=(
+        "Un factor de seguridad sismico insuficiente se taparia con una "
+        "frase, sin decir cuanto se mueve el cabezal ni quien lo admite."),
+)
+
+GLOBAL_LICUADA_CABEZAL = _fundamento(
+    id="F9.GLOBAL_LICUADA",
+    fase=F9,
+    que_paso=("E4L y E5L: factor de seguridad declarado de la estabilidad "
+              "global con el suelo licuado"),
+    por_que=(
+        "Donde el suelo licua, la fuente pide mirar dos configuraciones, sin "
+        "licuar y licuada. La segunda tiene la resistencia residual del "
+        "suelo, y su factor de seguridad sale del mismo analisis externo. El "
+        "programa lo contrasta con el factor de resistencia del evento "
+        "extremo y no lo da por cumplido cuando la licuacion se acepta por "
+        "desempeño."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES",
+           "AASHTO_LRFD_9.11.5.8#GLOBAL"),
+    que_pasa_si_no_se_hace=(
+        "La memoria daria la estabilidad global por verificada con el suelo "
+        "sin degradar, en un sitio que licua."),
 )
 
 # --- VE-3.5 --- El dimensionamiento de la zapata por estabilidad. La fuente
@@ -5113,10 +5511,15 @@ METRADO_CONCRETO = _fundamento(
         "y consolidada, de modo que el vano por donde pasa el conducto se "
         "descuenta, y el desperdicio no se suma: esta en el precio unitario. "
         "La clase de la partida es la de la tabla de clases de concreto "
-        "estructural que alcanza la resistencia con que se diseño."),
+        "estructural que alcanza la resistencia con que se diseño. La losa "
+        "de entrega, que ninguna fase arma, tambien esta en el suelo y el "
+        "agua del cauce: su concreto no puede tener menos resistencia que la "
+        "que E.060 exige por la exposicion a sulfatos."),
     verbo=Verbo.OBLIGA,
     citas=("EG2013.503.12", "EG2013.503.13#DESPERDICIOS",
-           "EG2013.503.04#T503_07"),
+           "EG2013.503.04#T503_07",
+           # --- auditoria Fable 09/12 (M-4) --- la losa de entrega
+           "E060.T4.4", "E060.T4.2"),
     que_pasa_si_no_se_hace=(
         "El cabezal se pagaria con el volumen bruto o con un factor de "
         "desperdicio que la especificacion ya pone en el precio: dos veces."),
@@ -5143,25 +5546,494 @@ METRADO_ACERO = _fundamento(
         "armado que el calculo dio."),
 )
 
+# ===========================================================================
+# --- canales excavados (MC_canales) --- el canal de entrada y el de salida
+# de la obra: tirantes, revestimiento y velocidad, borde libre, talud,
+# empalme con la boca, nivel aguas abajo, llegada a la entrada y metrado. Son
+# de la Fase 7 (la compatibilidad de la obra con el terreno y el cauce, donde
+# ya vive VC2, el empalme de un paso de canal); el metrado, de la 11.
+# ===========================================================================
+
+CANAL_TIRANTES = _fundamento(
+    id="F7K.TIRANTES",
+    fase=F7,
+    que_paso=("Canal excavado de entrada o de salida: tirante normal por "
+              "Manning y tirante critico con el caudal de diseño de la obra, "
+              "velocidad y regimen"),
+    por_que=(
+        "El Manual pide acondicionar el cauce a la entrada y a la salida de "
+        "la alcantarilla con obras de encauzamiento cuando la ubicacion lo "
+        "exige, y la zanja de drenaje es el canal que lleva el agua del pie "
+        "del terraplen a la descarga. Ese canal se dimensiona como cualquier "
+        "canal abierto: el tirante normal sale de la ecuacion de Manning con "
+        "el n de la tabla de rugosidades de las cunetas, y el critico de la "
+        "condicion de energia minima. La comparacion de los dos dice si el "
+        "canal es de pendiente suave o fuerte, que es lo que decide como "
+        "entrega el agua a la obra o la recibe de ella."),
+    verbo=Verbo.DEFINE,
+    citas=("MC_HHD.4.1.2.1a#MANNING", "MC_HHD.4.1.2.1#T32",
+           "HDS5_3ED.A.3.1#CRITICO", "MC_HHD.4.1.1.3.2", "MC_HHD.4.1.2.3"),
+    que_pasa_si_no_se_hace=(
+        "El canal que une la boca con el terreno quedaria sin seccion "
+        "hidraulica: ni su velocidad ni su borde libre ni el nivel que impone "
+        "a la obra tendrian de donde salir."),
+)
+
+CANAL_VELOCIDAD = _fundamento(
+    id="F7K.VELOCIDAD",
+    fase=F7,
+    que_paso=("Canal excavado: revestimiento y velocidad frente a la "
+              "admisible del terreno (Tabla Nº 11) o del concreto (Tabla Nº "
+              "33)"),
+    por_que=(
+        "Un canal sin revestir resiste mientras la velocidad no pase de la "
+        "maxima admisible de su terreno; el Manual la tabula para los canales "
+        "no revestidos y manda revestir la cuneta cuando la corriente la "
+        "supera, y revestir la zanja de coronacion cuando la pendiente pasa "
+        "del 2 %. El canal excavado de la obra es un canal de esa misma "
+        "clase y se le aplican las dos reglas por analogia; revestido, se "
+        "calcula con el n del concreto y se contrasta con la velocidad limite "
+        "del concreto."),
+    verbo=Verbo.OBLIGA,
+    citas=("MC_HHD.4.1.1.3.6#T11", "MC_HHD.4.1.2.1#T33", "MC_HHD.4.1.2.1e",
+           "MC_HHD.4.1.2.2#RECUBRIMIENTO", "MC_HHD.4.1.2.1#T32"),
+    que_pasa_si_no_se_hace=(
+        "El canal se excavaria en un terreno que la corriente erosiona, y la "
+        "erosion llegaria a la boca de la obra."),
+)
+
+CANAL_BORDE_LIBRE = _fundamento(
+    id="F7K.BORDE_LIBRE",
+    fase=F7,
+    que_paso=("Canal excavado: el terreno, o los bordos, contienen el tirante "
+              "normal mas el borde libre"),
+    por_que=(
+        "Un canal excavado contiene el agua con el terreno que lo rodea o "
+        "con los bordos que se le dan, y la seccion se diseña con una "
+        "holgura sobre el nivel de diseño. Que el agua quepa no se negocia: "
+        "el tirante normal es el de un canal, y si sus paredes no llegan a "
+        "el, el agua sale al terreno y el nivel aguas abajo con que se "
+        "diseño la obra no existe; eso no cumple. La holgura, en cambio, el "
+        "Manual no la fija para un canal (sus dos borde libre son de la "
+        "alcantarilla y del baden): se toma la de la zanja al pie de la via "
+        "de una fuente tecnica reconocida, que admite menos en terreno plano "
+        "si la profundidad basta, y por eso solo se avisa."),
+    verbo=Verbo.OBLIGA,
+    citas=("WSDOT_HM.5-5#BORDE_LIBRE", "MC_HHD.4.1.1.4.1e#RANGO"),
+    que_pasa_si_no_se_hace=(
+        "El agua del canal podria salir al terreno natural antes de llegar a "
+        "la obra o al receptor, sin que nadie lo hubiera visto en el "
+        "diseño."),
+)
+
+CANAL_TALUD = _fundamento(
+    id="F7K.TALUD",
+    fase=F7,
+    que_paso=("Canal excavado: talud de corte frente al valor referencial de "
+              "la Tabla 304.10 del DG-2018 para su material y su altura"),
+    por_que=(
+        "Los taludes de corte dependen del terreno y los fija el estudio de "
+        "suelos; mientras ese estudio no existe para el canal, la norma de "
+        "diseño geometrico da valores referenciales por material y por "
+        "altura de corte, y marca donde hacen falta banquetas o un estudio "
+        "de estabilidad. El canal es un corte y se contrasta con esa tabla "
+        "por analogia."),
+    verbo=Verbo.DEFINE,
+    citas=("DG2018.304.10#T304_10", "DG2018.304.10"),
+    que_pasa_si_no_se_hace=(
+        "Se excavaria un canal con un talud que su terreno no sostiene, y el "
+        "derrumbe lo cegaria."),
+)
+
+CANAL_EMPALME = _fundamento(
+    id="F7K.EMPALME",
+    fase=F7,
+    que_paso=("Canal excavado: su fondo en la boca frente a la cota de "
+              "fondo de la obra en ese extremo"),
+    por_que=(
+        "El canal y la obra son una sola linea de flujo: el fondo del canal "
+        "en la boca tiene que ser el de la obra, con la misma tolerancia con "
+        "que se controla el empalme de un paso de canal (VC2). Si no "
+        "empalman, el canal y la obra se contradicen y uno de los dos esta "
+        "mal declarado."),
+    verbo=Verbo.OBLIGA,
+    citas=("EG2013.503.11g#COTAS", "MC_HHD.4.1.1.3.2"),
+    que_pasa_si_no_se_hace=(
+        "La obra podria quedar con un escalon contra su canal, o el canal "
+        "con una contrapendiente en la boca, sin aviso."),
+)
+
+CANAL_NIVEL_SALIDA = _fundamento(
+    id="F7K.NIVEL_SALIDA",
+    fase=F7,
+    que_paso=("Canal de salida: el nivel del agua que impone en la boca de "
+              "salida frente al TW con que se diseño la obra"),
+    por_que=(
+        "El control de salida de la obra se calcula con el nivel del agua "
+        "aguas abajo. Si la obra entrega a un canal excavado, ese nivel es "
+        "el del canal: su tirante normal si es de pendiente suave (o el "
+        "nivel del receptor, si queda mas alto) y el critico si es de "
+        "pendiente fuerte. Un TW de diseño por debajo de ese nivel supone "
+        "menos agua de la que habra; por encima, queda del lado seguro para "
+        "la carga a la entrada y no para la velocidad de salida."),
+    verbo=Verbo.OBLIGA,
+    citas=("EG2013.503.11g#COTAS", "MC_HHD.4.1.1.3.2"),
+    que_pasa_si_no_se_hace=(
+        "El TW de la obra y el canal que la descarga podrian decir dos "
+        "niveles distintos del agua en el mismo punto."),
+)
+
+CANAL_LLEGADA = _fundamento(
+    id="F7K.LLEGADA",
+    fase=F7,
+    que_paso=("Canal de entrada: el regimen con que el agua llega a la boca "
+              "y la profundidad de la entrada bajo el terreno"),
+    por_que=(
+        "A caudal de diseño el agua se embalsa en la entrada y acelera solo "
+        "en una distancia corta; con caudales menores el embalse baja y la "
+        "velocidad sube, sobre todo en canales de pendiente fuerte. Un canal "
+        "de entrada supercritico forma el embalse con un resalto dentro de "
+        "el, y una entrada deprimida mas de lo usual puede degradar el cauce "
+        "aguas arriba si no se protege. Las dos cosas se avisan."),
+    verbo=Verbo.DEFINE,
+    citas=("HEC14.2.1.1#APROXIMACION", "HDS5_3ED.A.3.1#CRITICO",
+           "HEC14.2.1.2#DEPRIMIDA"),
+    que_pasa_si_no_se_hace=(
+        "El canal de entrada podria erosionarse hasta la boca con los "
+        "caudales menores, o degradarse aguas arriba, sin que la memoria lo "
+        "hubiera dicho."),
+)
+
+CANAL_RAPIDA = _fundamento(
+    id="F7K.RAPIDA",
+    fase=F7,
+    que_paso=("Canal de salida que entrega a un receptor mas bajo: la rapida "
+              "con bloques (USBR Tipo IX) que baja el agua sin acelerarla"),
+    por_que=(
+        "Donde el canal termina sobre el talud de un cauce mas hondo, el agua "
+        "baja ese desnivel y llega abajo con toda su energia: erosiona el "
+        "talud, se come el canal hacia atras y socava el receptor. La rapida "
+        "con bloques rompe esa energia fila por fila en vez de disiparla al "
+        "pie, de modo que la velocidad de salida depende del caudal por metro "
+        "de ancho y no de la altura, y no necesita que el receptor lleve agua. "
+        "Su cresta se fija con el balance de energia del canal para que la "
+        "lamina de aguas arriba quede en el tirante normal con que se diseño "
+        "la obra: sin esa seccion de control el agua se aceleraria en tierra "
+        "antes de caer. Si el receptor es un cauce o un dren, la obra la "
+        "aprueba la autoridad del agua."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("HEC14.7.3#LIMITES", "HEC14.7.3#VELOCIDAD", "HEC14.7.3#BLOQUES",
+           "HEC14.7.3#FILAS", "USBR_DSCS.6-3c#UMBRAL", "LEY_29338.104",
+           "MC_HHD.4.1.1.3.6#T11"),
+    que_pasa_si_no_se_hace=(
+        "El talud del receptor se erosionaria bajo la entrega y el canal "
+        "retrocederia hasta la obra."),
+)
+
+METRADO_CANAL = _fundamento(
+    id="F11.CANAL",
+    fase=F11,
+    que_paso=("Metrado del canal excavado de entrada o de salida: volumen de "
+              "corte, el de sus bordos, su disposicion en el DME y, si va "
+              "revestido, la longitud de canal revestido"),
+    por_que=(
+        "El canal es una obra de encauzamiento: profundiza el cauce para el "
+        "funcionamiento de la obra de drenaje, y su corte se mide por metro "
+        "cubico, geometricamente, segun los perfiles del proyecto. Los "
+        "bordos, si los lleva, se conforman con ese corte y se miden como "
+        "terraplen. El "
+        "material que no se reutiliza va a un deposito de material "
+        "excedente, que se mide por el volumen depositado. El canal revestido "
+        "se mide como una cuneta revestida, por metro lineal, con el espesor "
+        "de revestimiento que el Manual recomienda."),
+    verbo=Verbo.OBLIGA,
+    citas=("EG2013.208.01", "EG2013.208.09", "EG2013.208.05",
+           "EG2013.205.14", "EG2013.209.04", "EG2013.510.09",
+           "MC_HHD.4.1.2.1e"),
+    que_pasa_si_no_se_hace=(
+        "El canal se excavaria sin partida que lo pague, y el presupuesto de "
+        "la obra quedaria corto en el movimiento de tierras."),
+)
+
+
 METRADO_ENROCADO = _fundamento(
     id="F11.ENROCADO",
     fase=F11,
     que_paso=("Metrado del enrocado de salida y del geotextil bajo el: area "
-              "en planta del apron con su abocinado y volumen con el espesor "
-              "que rige"),
+              "en planta del apron o de la poza con su abocinado y volumen "
+              "con el espesor que rige"),
     por_que=(
         "La proteccion de salida tiene longitud y espesor, que la Fase 6 "
-        "fija; el ancho lo da HEC-14 con el apron que empieza en tres veces "
-        "la altura del conducto y se abre 1:3 a cada lado. Con eso el "
-        "enrocado tiene area y volumen. La especificacion general no tiene "
-        "partida para el enrocado de salida --- la unica que mide enrocado es "
-        "la de defensas riberenas, por metro lineal ---, de modo que se "
-        "entrega en volumen para una partida especial. El geotextil de "
-        "filtro se mide por metro cuadrado, con los traslapes incluidos en "
-        "la medida: el area en planta del enrocado."),
+        "fija; el ancho lo da HEC-14. Con el apron, que empieza en tres "
+        "veces la altura del conducto --- y nunca mas angosto que la boca "
+        "--- y se abre 1:3 a cada lado. Con la poza de enrocado, la planta "
+        "es la suya: arranca en el ancho del conducto, se abre 1:3 hasta su "
+        "ancho de salida a lo largo de su longitud y, si la proteccion "
+        "sigue mas alla, el cauce se reviste con ese ancho hasta donde "
+        "llega. Con eso el enrocado tiene area y volumen. La especificacion "
+        "general no tiene partida para el enrocado de salida --- la unica "
+        "que mide enrocado es la de defensas riberenas, por metro lineal "
+        "---, de modo que se entrega en volumen para una partida especial. "
+        "El geotextil de filtro se mide por metro cuadrado, con los "
+        "traslapes incluidos en la medida: el area en planta del "
+        "enrocado."),
     verbo=Verbo.PERMITE,
-    citas=("HEC14.10.2#ANCHO", "EG2013.603.10", "EG2013.511.13"),
+    citas=("HEC14.10.2#ANCHO", "HEC14.10.1#LONGITUDES",
+           "HEC14.10.1.2#ABOCINADO", "HEC14.10.1#MAS_ALLA_DE_LA_POZA",
+           "EG2013.603.10", "EG2013.511.13"),
     que_pasa_si_no_se_hace=(
         "La proteccion de salida se quedaria en un tamaño de piedra sin "
         "cantidad, y el expediente sin la partida que la paga."),
+)
+
+# --- cierre C2 --- Lo que hasta el cierre salia «no medido» (VE-7 lote B,
+# B7): el relleno para estructuras, la cama del marco, el reemplazo bajo el
+# conducto y el revestimiento del talud de la entrada.
+METRADO_RELLENO = _fundamento(
+    id="F11.RELLENO",
+    fase=F11,
+    que_paso=("Metrado del relleno para estructuras: la zanja y el relleno "
+              "del conducto por secciones, los cimientos y el trasdos de los "
+              "cabezales, compactado y en su posicion final"),
+    por_que=(
+        "El relleno para obras de concreto y drenaje se mide en metros "
+        "cubicos de material compactado en su posicion final, sin el volumen "
+        "que ocupan las estructuras y los tubos, y sin nada fuera de las "
+        "lineas del proyecto. Las lineas son las de la excavacion que ya se "
+        "mide (la zanja y los cimientos) y, sobre el terreno, las que el "
+        "proyecto declara para el relleno del conducto y el trasdos de los "
+        "cabezales; lo demas es terraplen de la via. El relleno del conducto "
+        "se mide en secciones a lo largo de su eje, con la separacion que la "
+        "especificacion pide a las secciones del terreno y una seccion "
+        "adicional en cada quiebre."),
+    verbo=Verbo.OBLIGA,
+    citas=("EG2013.502.10", "EG2013.502.10#AREAS_PROMEDIOS",
+           "EG2013.502.10#LINEAS", "EG2013.502.01",
+           "EG2013.102.03d#SECCIONES"),
+    que_pasa_si_no_se_hace=(
+        "El relleno alrededor de la obra quedaria sin cantidad, y el "
+        "expediente sin la partida 502.A que lo paga."),
+)
+
+METRADO_CAMA = _fundamento(
+    id="F11.CAMA",
+    fase=F11,
+    que_paso="Metrado de la cama de apoyo del marco",
+    por_que=(
+        "El marco vaciado en sitio se apoya en la misma cama granular que la "
+        "especificacion pide al tubo de concreto: un espesor compactado "
+        "minimo y un ancho igual al exterior mas un sobreancho. En el tubo la "
+        "paga la partida del tubo; en el marco no hay partida que la "
+        "incluya, de modo que se mide aparte, en volumen."),
+    verbo=Verbo.OBLIGA,
+    citas=("EG2013.506.07#ESPESOR",),
+    que_pasa_si_no_se_hace=(
+        "El marco quedaria apoyado en una cama que el expediente no paga."),
+)
+
+METRADO_REEMPLAZO = _fundamento(
+    id="F11.REEMPLAZO",
+    fase=F11,
+    que_paso=("Metrado del material de reemplazo bajo el conducto que manda "
+              "el estudio de suelos"),
+    por_que=(
+        "El estudio de suelos, que es del profesional responsable, manda "
+        "reemplazar el suelo bajo cada alcantarilla por material granular "
+        "compactado, mas ancho que la obra. Es un relleno compactado en su "
+        "posicion final, y se mide como tal: en metros cubicos dentro de las "
+        "lineas que el estudio fija."),
+    verbo=Verbo.OBLIGA,
+    citas=("EG2013.502.10", "E050.38.3"),
+    que_pasa_si_no_se_hace=(
+        "La mitigacion que pide el estudio de suelos no tendria cantidad ni "
+        "partida en el expediente."),
+)
+
+METRADO_REVESTIMIENTO = _fundamento(
+    id="F11.REVESTIMIENTO",
+    fase=F11,
+    que_paso="Metrado del revestimiento del talud de la entrada",
+    por_que=(
+        "La Fase 6 enumera lo que se protege en la entrada segun su "
+        "embocadura. El piso es la losa de entrega del cabezal, que ya se "
+        "mide en concreto; el talud del terraplen se reviste a cada lado "
+        "desde el pie hasta el nivel del agua de diseño mas un resguardo, "
+        "con las dimensiones que el proyecto declara. La especificacion "
+        "general no tiene partida de emboquillado: se entrega en volumen "
+        "para una partida especial."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("MC_HHD.4.1.1.3.7c#PROTECCION", "MC_HHD.4.1.1.3.7c#REVESTIMIENTOS",
+           "HDS5_3ED.5.3.1#ENTRADA"),
+    que_pasa_si_no_se_hace=(
+        "La proteccion de la entrada quedaria en una clase de revestimiento "
+        "sin cantidad."),
+)
+
+# ===========================================================================
+# --- losas de aproximacion y vigas de borde (M8b) --- Lo que la losa
+# portante exige y la obra declara ('losa_portante_del_punto'): la losa de
+# aproximacion a cada lado (C3.11.6.5) y, con menos de 2.0 ft de relleno, la
+# viga de borde del extremo del barril (C12.11.2.1 -> 4.6.2.1.4). El armado
+# de cada seccion lo verifica `M9.diseno_flexion_corte` con sus fundamentos
+# (A1 a A6).
+# ===========================================================================
+LOSA_APROXIMACION = _fundamento(
+    id="F8.LOSA_APROXIMACION",
+    fase=F8,
+    que_paso=("Losa de aproximacion: luz, franja equivalente, cargas y "
+              "esfuerzos de la losa que lleva el pavimento del terraplen a la "
+              "losa portante"),
+    por_que=(
+        "Cuando la losa superior del marco soporta directamente el "
+        "pavimento, a cada lado de la obra el pavimento pasa del terraplen, "
+        "que se asienta, al concreto, que no se asienta. La losa de "
+        "aproximacion salva ese paso: apoyada en un borde sobre la obra y en "
+        "el otro sobre el relleno, lleva la carga del trafico a la "
+        "estructura sin que la rueda caiga en el escalon. Se calcula como "
+        "una franja de losa de un tramo, simplemente apoyada entre sus dos "
+        "apoyos, con la carga viva de diseño completa (camion o tandem con su "
+        "incremento dinamico, mas la carga de carril) repartida en el ancho "
+        "equivalente de las losas, y con la franja del borde, que lleva una "
+        "linea de ruedas en un ancho menor."),
+    verbo=Verbo.OBLIGA,
+    citas=("AASHTO_LRFD_9.4.6.2.1.6#FRANJAS",          # EXIGENCIA
+           "AASHTO_LRFD_9.C3.11.6.5#LOSA_APROXIMACION",
+           "AASHTO_LRFD_9.4.6.2.3#UN_CARRIL",
+           "AASHTO_LRFD_9.4.6.2.3#VARIOS_CARRILES",
+           "AASHTO_LRFD_9.C4.6.2.3#PRESENCIA",
+           "AASHTO_LRFD_9.3.6.1.1.1#CARRILES",
+           "AASHTO_LRFD_9.3.6.1.2.4",
+           "AASHTO_LRFD_9.3.6.2.1#IM",
+           "AASHTO_LRFD_9.T3.6.2.1-1",
+           "AASHTO_LRFD_9.4.6.2.1.4b#UNA_LINEA",
+           "AASHTO_LRFD_9.4.6.2.1.4b#ANCHO",
+           "MP.2.4.3.2.2.2",
+           "MP.2.4.3.2.2.3",
+           "MP.2.4.3.2.2.6"),
+    que_pasa_si_no_se_hace=(
+        "La excepcion de la losa portante descansaria en una losa que nadie "
+        "dimensiono: la condicion (b) de V4 seria una declaracion sin plano, "
+        "y el pavimento junto a la obra quedaria sin con que construirse."),
+)
+
+LOSA_APROXIMACION_QUIEBRE = _fundamento(
+    id="F8.LOSA_APROX_QUIEBRE",
+    fase=F8,
+    que_paso=("Losa de aproximacion: quiebre angular por el asentamiento del "
+              "relleno bajo su extremo libre"),
+    por_que=(
+        "El relleno bajo el extremo libre de la losa de aproximacion se "
+        "asienta y la obra no: la losa gira y el pavimento hace un quiebre "
+        "en la junta con la obra. Para que el paso de los vehiculos sea "
+        "comodo ese quiebre se limita; con un asentamiento dado, la losa mas "
+        "larga gira menos, y por eso este es el control de su longitud."),
+    verbo=Verbo.RECOMIENDA,
+    citas=("AASHTO_LRFD_9.C10.5.2.2.1#LOSA_APROXIMACION",),
+    que_pasa_si_no_se_hace=(
+        "La longitud de la losa de aproximacion quedaria sin control: una "
+        "losa corta sobre un relleno que se asienta deja un escalon en la "
+        "rasante junto a la obra."),
+)
+
+VIGA_DE_BORDE = _fundamento(
+    id="F8.VIGA_BORDE",
+    fase=F8,
+    que_paso=("Viga de borde de la losa superior del marco en los extremos "
+              "del barril: ancho de la franja, cargas y esfuerzos"),
+    por_que=(
+        "Con poco relleno la rueda llega casi directa a la losa superior del "
+        "marco, y en el extremo del barril la losa termina en un borde "
+        "libre: alli la carga no se reparte a los dos lados y la franja que "
+        "la resiste es mas angosta que la del interior. La norma pide en ese "
+        "borde una viga que lleve una linea de ruedas en un ancho reducido, "
+        "y solo cuando el relleno es menor de dos pies; con mas relleno la "
+        "carga ya llega repartida."),
+    verbo=Verbo.OBLIGA,
+    citas=("AASHTO_LRFD_9.4.6.2.1.4b#UNA_LINEA",       # EXIGENCIA
+           "MP.2.6.4.2.1.4b",
+           "MP2018.2.6.4.2.1.4b",
+           "AASHTO_LRFD_9.4.6.2.1.4b#ANCHO",
+           "AASHTO_LRFD_9.C12.11.2.1#VIGAS_DE_BORDE",
+           "AASHTO_LRFD_9.C12.11.2.1#EXTREMOS",
+           "AASHTO_LRFD_9.C12.11.2.1#SOLO_SOMERO",
+           "AASHTO_LRFD_9.4.6.2.1.6#FRANJAS",
+           "AASHTO_LRFD_9.4.6.2.10.2#FRANJA",
+           "AASHTO_LRFD_9.4.6.2.10.2#UN_CARRIL",
+           "AASHTO_LRFD_9.T3.6.1.2.6a-1",
+           "AASHTO_LRFD_9.5.12.7.3#SOMERO",
+           "MP.2.4.3.2.2.2",
+           "MP.2.4.3.2.2.3",
+           "MP.2.4.3.2.2.6",
+           "MP.2.4.3.3.2"),
+    que_pasa_si_no_se_hace=(
+        "El extremo del barril bajo la calzada quedaria armado como la "
+        "franja interior, que reparte la rueda en un ancho que el borde no "
+        "tiene."),
+)
+
+
+LOSA_APROXIMACION_CORTANTE = _fundamento(
+    id="F8.LOSA_APROX_CORTANTE",
+    fase=F8,
+    que_paso=("Losa de aproximacion: el cortante de una losa calculada por "
+              "momento con las franjas de las losas"),
+    por_que=(
+        "En una losa maciza de un tramo corto la carga de la rueda se "
+        "reparte en las dos direcciones, y la experiencia con los puentes "
+        "losa muestra que, dimensionada por flexion con el ancho equivalente "
+        "de las losas, la losa no falla por cortante: por eso la norma "
+        "permite darlo por cumplido, y en el mismo parrafo pide las vigas de "
+        "borde, porque el borde libre concentra una linea de ruedas en un "
+        "ancho angosto. La losa de aproximacion no es un puente losa y el "
+        "permiso le llega por analogia; si el proyecto no lo toma, el "
+        "cortante se verifica en la cara del apoyo, con la franja interior "
+        "sin refuerzo transversal y el borde como una viga."),
+    verbo=Verbo.PERMITE,
+    citas=("AASHTO_LRFD_9.5.12.2.1#CORTANTE",
+           "AASHTO_LRFD_9.5.12.2.1#VIGAS_DE_BORDE",
+           "AASHTO_LRFD_9.5.7.3.2#CARA"),
+    que_pasa_si_no_se_hace=(
+        "El cortante de la losa quedaria dado por cumplido con un permiso "
+        "que es de otra estructura y sin las vigas de borde que lo "
+        "acompañan, o la losa se engrosaria por el cortante de una franja "
+        "de borde que se resuelve con estribos."),
+)
+
+# --- auditoria Fable 09/12 (M-10) ---
+LOSA_APROXIMACION_BORDE = _fundamento(
+    id="F8.LOSA_APROX_BORDE",
+    fase=F8,
+    que_paso=("Losa de aproximacion: viga de borde de cada lado, con sus "
+              "estribos"),
+    por_que=(
+        "En los dos bordes laterales de la losa la rueda no puede "
+        "repartirse hacia afuera: toda una linea de ruedas baja por una "
+        "franja de menos de un metro y el cortante por metro sube a una vez y "
+        "media el del interior. La norma pide reforzar ese borde o apoyarlo "
+        "en una viga, y deja diseñarla como viga con el ancho de la franja. "
+        "El concreto solo no alcanza con un espesor razonable; con estribos "
+        "cerrados si, sin engrosar el resto de la losa. El estribo va por "
+        "fuera del acero principal, que en esa franja pierde el diametro del "
+        "estribo de peralte: la flexion y la fisuracion se comprueban con "
+        "el peralte que queda y, si hace falta, el borde lleva una barra "
+        "mayor."),
+    verbo=Verbo.OBLIGA,
+    citas=("AASHTO_LRFD_9.9.7.1.4#BORDE",              # EXIGENCIA
+           "AASHTO_LRFD_9.5.12.2.1#VIGAS_DE_BORDE",
+           "AASHTO_LRFD_9.9.7.1.4#ANCHO",
+           "AASHTO_LRFD_9.4.6.2.1.4b#UNA_LINEA",
+           "AASHTO_LRFD_9.4.6.2.1.4b#ANCHO",
+           "AASHTO_LRFD_9.5.7.3.2#CARA",
+           "AASHTO_LRFD_9.5.7.2.3#TRANSVERSAL",
+           "AASHTO_LRFD_9.5.7.3.3#VN",
+           "AASHTO_LRFD_9.C5.7.3.3#VS",
+           "AASHTO_LRFD_9.5.7.3.4.1#SIMPLIFICADO",
+           "AASHTO_LRFD_9.5.7.2.8#DV",
+           "AASHTO_LRFD_9.5.7.2.5#MINIMO",
+           "AASHTO_LRFD_9.5.7.2.6#ESPACIAMIENTO",
+           "AASHTO_LRFD_9.5.5.4.2#CORTE",
+           "AASHTO_LRFD_9.5.6.3.2.1#MR"),
+    que_pasa_si_no_se_hace=(
+        "El borde de la losa, que es donde la rueda concentra mas, quedaria "
+        "con un cortante de una vez y media el que el concreto resiste."),
 )

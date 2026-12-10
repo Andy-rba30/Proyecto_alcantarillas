@@ -138,8 +138,9 @@ FICHA_DEL_METODO: Tuple[Tuple[str, str, str], ...] = (
      "generalizado (GLE) con el agua del relleno"),
     ("procedimiento simplificado", "T7C-03",
      "procedimiento general de cortante de AASHTO 5.7.3.4.2"),
-    ("ALCANCE DEL REQUISITO DE LA SEC. 2.3", "VC1-01",
-     "la alteracion de la rasante hidraulica del canal (Familia C)"),
+    # Hasta 2026-12-06 aqui iba ("ALCANCE DEL REQUISITO DE LA SEC. 2.3",
+    # "VC1-01", la rasante hidraulica de la Familia C): esa mitad de la Sec.
+    # 2.3 la juzga VC3 y ya no se difiere, de modo que ningun bloqueo la usa.
     # --- VE-5 met --- un rubro de la Fase 11 que no se mide (el acero sin
     # armado del cabezal, el enrocado de varios barriles, la zanja de varios
     # tubos): lo que falta lo nombra el propio bloqueo; la ficha es la de
@@ -978,7 +979,8 @@ def generar(*, base: Any = None, por_defecto: Any = None,
       "que desde VE-3.14 se dimensionan por su armado. Donde ninguna zapata "
       "corrida de la grilla cumple la estabilidad dentro del tope, el "
       "cabezal se declara NO FACTIBLE con estos criterios (VE-3.14) y su "
-      "peralte no se itera: por eso pueden quedar filas del armado de la "
+      "peralte no crece por su armado: por eso pueden quedar filas del "
+      "armado de la "
       "zapata sin cumplir. Desde VE-3.14 la condición **sísmica se evalúa** "
       "también con el relleno saturado (AASHTO C11.6.5.3: el incremento con "
       "el peso total bajo el agua, `agua_del_relleno_bajo_sismo` [C]); con "

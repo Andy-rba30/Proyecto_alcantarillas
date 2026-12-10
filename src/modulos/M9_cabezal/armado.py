@@ -432,6 +432,21 @@ def _fila_de_reparto(*, elemento: str, posicion: str, es_zapata: bool,
                              desde=catalogo["reparto"]))
 
 
+def armado_minimo_de_losa(*, elemento: str, posicion: str, espesor: float,
+                          ancho: float) -> FilaDeArmado:
+    """
+    --- aud3 (cierre) --- El acero MINIMO, por cara, de una losa o un muro
+    bajo que no es del cabezal (la rapida de un canal): el de retraccion y
+    temperatura, con el acero, el catalogo de barras y la regla de minimos
+    con que se arma el cabezal.
+    """
+    return _fila_de_reparto(
+        elemento=elemento, posicion=posicion, es_zapata=True,
+        direccion="reparto", espesor=espesor, ancho=ancho,
+        fy=materiales_del_armado()["fy"], regla=_regla_de_minimos(),
+        catalogo=catalogo_de_barras(), hm=None, lm=None)
+
+
 def _fila_de_peralte_de_zapata(entorno: EntornoDelCabezal,
                                piezas: Sequence[ArmadoDeSeccion], *,
                                catalogo: dict, regla: str) -> Verificacion:
@@ -509,12 +524,14 @@ def _fila_de_peralte_de_zapata(entorno: EntornoDelCabezal,
         cumple=altura >= minimo - TOL_UMBRAL_NORMATIVO,
         margen=altura - minimo, decide=regla == MINIMOS_MAS_EXIGENTE,
         obtenido=altura,
-        nota=("El espesor no se itera (la geometria lo propone y el "
-              "armado lo arma). La zapata de REGLA cumple por construccion: "
-              "su piso es 300 mm + el recubrimiento con que se arma + medio "
-              "diametro de la mayor barra del catalogo. Si esta fila no "
-              "cumple es porque el espesor se DECLARO por debajo de ese "
-              "piso, y el remedio es engrosar la zapata: bajar el "
+        nota=("La zapata de REGLA cumple esta fila por construccion: su "
+              "espesor nace con el piso de 300 mm + el recubrimiento con "
+              "que se arma + medio diametro de la mayor barra del catalogo, "
+              "y crece por paso si otra fila de su armado no cumple "
+              "(`dimensionar_peralte_por_armado`). Un espesor DECLARADO se "
+              "verifica tal como llega, sin cambiarlo: si esta fila no "
+              "cumple es porque se DECLARO por debajo de ese piso, y el "
+              "remedio es engrosar la zapata: bajar el "
               "recubrimiento con el dato de exposicion no alcanza por si "
               "solo. La altura se lee hasta el eje de la capa inferior; con "
               "el recubrimiento de cota por falta de dato es la menor "

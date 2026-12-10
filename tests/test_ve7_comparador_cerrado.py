@@ -56,7 +56,9 @@ CLAVES_DEL_PUNTO = sorted({
     "proteccion_entrada", "socavacion_salida", "geometria", "cabezal",
     "estructural", "espaciamiento_alivio", "tramo_alivio", "aporte_alivio",
     "iteraciones", "verificaciones", "verificaciones_no_evaluadas",
-    "bloqueos", "compatibilidad_rasante"})
+    "bloqueos", "compatibilidad_rasante",
+    # --- desempeño de la licuacion y cierre de condiciones (2026-12-08) ---
+    "riesgos_aceptados", "procedencia_caudal"})
 
 
 def test_las_claves_del_punto_son_las_del_volcado(volcado):

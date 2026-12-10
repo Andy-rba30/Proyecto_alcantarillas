@@ -93,6 +93,21 @@ VALOR_DE_PRUEBA = {
                                "ancho_interior_m": 1.5,
                                "largo_interior_m": 1.5,
                                "alimentacion": "terreno", "espesor_m": 0.2},
+    # --- canales excavados --- los canales de entrada y de salida
+    # (Familias A y B: en la C no se aplican). Un canal cualquiera que pasa
+    # la puerta: en la C no tiene que mover nada.
+    "canal_entrada_del_punto": {
+        "longitud_m": 20.0, "ancho_fondo_m": 1.0, "talud_HV": 2.0,
+        "cota_fondo_inicio_msnm": 15.2, "cota_fondo_fin_msnm": 15.0,
+        "perfil_terreno": [[0.0, 15.8], [20.0, 16.0]],
+        "tipo_terreno": "arena_fina_no_coloidal",
+        "regimen_flujo": "intermitente", "material_corte": "arenas"},
+    "canal_salida_del_punto": {
+        "longitud_m": 20.0, "ancho_fondo_m": 1.0, "talud_HV": 2.0,
+        "cota_fondo_inicio_msnm": 14.0, "cota_fondo_fin_msnm": 13.8,
+        "perfil_terreno": [[0.0, 14.8], [20.0, 14.6]],
+        "tipo_terreno": "arena_fina_no_coloidal",
+        "regimen_flujo": "intermitente", "material_corte": "arenas"},
 }
 
 

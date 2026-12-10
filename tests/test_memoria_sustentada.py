@@ -621,6 +621,16 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # corrida no tiene ningun punto asi. Que los dos pasos se emiten lo
         # mide tests/test_ve4g_hec14_limites.py, pieza a pieza y por la Fase 6.
         "F6.POZA", "F6.POZA_SALIDA",
+        # --- enrocado-hec14 --- Y su tercer paso, 6.6q (la proteccion hasta
+        # la Figura 10.3 con el receptor alto, sin alargar la poza): cuelga de
+        # la poza, que esta corrida no evalua. Que se emite lo mide
+        # tests/test_ve4g_hec14_limites.py (E-10 y el ejemplo SI con TW alto).
+        "F6.POZA_TW_ALTO",
+        # --- aud3 M-1 --- LA LONGITUD POR LA FIGURA 10.3 SIN POZA (6.6v):
+        # solo con el receptor alto y la velocidad sobre la admisible del
+        # terreno, que esta corrida no declara. Que se emite lo mide
+        # tests/test_aud3_hidraulica.py.
+        "F6.LONGITUD_TW_ALTO",
         # --- VE-5 (lote m6) --- LA CAIDA RECTA de HEC-14 Cap. 11: solo con
         # la salida colgada (pendiente maxima o mas alla de la Tabla 5.2), y
         # esta corrida no tiene ningun punto asi. Que se emiten lo mide
@@ -631,6 +641,16 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # Lo mide tests/test_ve5_m6_figura_10_3.py, pieza a pieza y por la
         # Fase 6.
         "F6.TW_ALTO",
+        # --- cierre C4 --- EL PISO CONSTRUCTIVO DEL ENROCADO (paso 6.6d):
+        # se emite en todo punto cuya proteccion de salida se dimensiona, y
+        # esta corrida no dimensiona ninguna (la razon de F6.LAUSHEY). Lo
+        # miden tests/test_c4_piso_enrocado.py y test_t8_proteccion.py.
+        "F6.PISO_ENROCADO",
+        # --- cierre C6 --- LA PASADA CON CARTELAS (paso 4.C): solo en un
+        # marco aceptado cuyo portico adopta cartelas, con el portico a
+        # expediente; esta corrida no dimensiona ningun marco. Lo mide
+        # tests/test_c6_cartelas_hidraulica.py.
+        "F4.CARTELAS",
         # --- N3 (plan 12) --- EL FILTRO GRANULAR de HEC-11 Sec. 4.4.1: solo
         # con el D85 y el D15 del lecho (`material_lecho_salida.D85_m` y
         # `.D15_m`), que esta corrida no trae. Lo miden
@@ -713,6 +733,11 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # y sobre un marco dimensionado). Los mide
         # `tests/test_ve4f_relleno_bajo.py` y `tests/test_ve5_portico_marco.py`.
         "F8.COBERTURA", "F8.PORTICO",
+        # --- segunda auditoria Fable (M-03) --- la reserva de la losa
+        # superior del marco frente al 3D (filas A1-3D y A2-3D) cuelga del
+        # portico, por la misma razon. La mide
+        # `tests/test_reserva_losa_superior.py`.
+        "F8.PORTICO_RESERVA_3D",
         # LOS TRES DE T-3, por la razon de F6.LAUSHEY: 7.B cuelga de un punto
         # dimensionado, y el marco y el paso de canal ademas de un punto de
         # Familia C que dimensione. Que los pasos existen y llevan su
@@ -757,6 +782,10 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # referencia `expediente_cabezal`.
         "F11.CONDUCTO", "F11.EXCAVACION", "F11.CONCRETO", "F11.ACERO",
         "F11.ENROCADO",
+        # --- cierre C2 --- los cuatro de lo que antes salia «no medido»,
+        # por la misma razon. Los miden `tests/test_cierre_c2_metrados.py`
+        # (el fundamento de cada paso) y `tests/test_cierre_expediente.py`.
+        "F11.RELLENO", "F11.CAMA", "F11.REEMPLAZO", "F11.REVESTIMIENTO",
         # --- VE-7 lote B, B10 --- el C ponderado por subareas solo sale con
         # la columna `subareas` del CSV de cuencas, que esta corrida no
         # trae. Lo mide `tests/test_ve7_lote_b_subareas.py`.
@@ -773,6 +802,41 @@ def test_todo_fundamento_declarado_lo_usa_algun_paso(informe):
         # «sin_almacenamiento». Los mide `tests/test_transito_embalse.py`,
         # que lee la memoria del punto (paso 1b.9 y 1b.10).
         "FH.HIDROGRAMA_DE_ENTRADA", "FH.TRANSITO_POR_EMBALSE",
+        # --- canales excavados --- los del canal de entrada y de salida
+        # solo salen con una obra que declare `canal_entrada_del_punto` o
+        # `canal_salida_del_punto`, y el fixture no tiene ninguna (y el
+        # metrado, ademas, cuelga del cabezal). Los mide
+        # `tests/test_MC_canales.py`, que lee el fundamento de cada
+        # paso.
+        "F7K.TIRANTES", "F7K.VELOCIDAD", "F7K.BORDE_LIBRE", "F7K.TALUD",
+        "F7K.EMPALME", "F7K.NIVEL_SALIDA", "F7K.LLEGADA", "F7K.RAPIDA",
+        "F11.CANAL",
+        # --- losas de aproximacion (M8b) --- la losa de aproximacion, su
+        # cortante, el quiebre angular y la viga de borde solo salen con una
+        # obra que declare `losa_portante_del_punto` sobre un marco somero, y
+        # el fixture no tiene ninguna. Los mide
+        # `tests/test_M8b_losa_aproximacion.py`, que lee el fundamento de los
+        # pasos del punto.
+        "F8.LOSA_APROXIMACION", "F8.LOSA_APROX_CORTANTE",
+        "F8.LOSA_APROX_QUIEBRE", "F8.VIGA_BORDE", "F8.LOSA_APROX_BORDE",
+        # --- desempeño de la licuacion (ficha LIC-01) --- la fila V7-L solo
+        # sale si el EMS declara que el suelo licua y la base exterior del
+        # conducto queda bajo el freatico medido; esta corrida no declara el
+        # EMS de licuefaccion. La emite la octava corrida de referencia
+        # (`licuacion_desempeno`) y la miden `tests/test_desempeno_licuacion.py`
+        # y `tests/test_ve7_lote_c_cuarta_corrida.py` (`EJERCITA_LA_OCTAVA`).
+        "F0.FLOTACION_LICUADA",
+        # --- aud3 B-2 --- las filas E1b y E3b solo salen si el suelo de
+        # fundacion del punto declara la capa de reemplazo y el estrato que
+        # tiene debajo; esta corrida no lo declara. Las emite la octava
+        # corrida de referencia y las mide
+        # `tests/test_aud3_b2_dos_estratos.py`.
+        "F9.E1_DOS_ESTRATOS", "F9.E3_CONTACTO",
+        "F9.LOSA_ARRIOSTRANTE",
+        # --- E4/E5 por desempeño (ficha E4E5-01) --- y las de E4/E5 por
+        # desplazamiento y con el suelo licuado, que piden el dato declarado:
+        # la octava corrida y `tests/test_e4e5_desempeno.py`.
+        "F9.NEWMARK", "F9.GLOBAL_LICUADA",
     }
     declarados = set(F.FUNDAMENTOS)
     huerfanos = declarados - emitidos - del_bloque_fijo - sin_alcanzar

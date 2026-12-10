@@ -1,0 +1,150 @@
+{
+ "globales": {
+  "luz_m": 3.0,
+  "TW_m": 0.3,
+  "bombeo": 0.02,
+  "acceso_mantenimiento_previsto": true,
+  "regimen_flujo_descarga": "intermitente",
+  "ancho_derecho_via_m": 20.0,
+  "sulfatos_suelo_ppm": 500,
+  "sulfatos_agua_ppm": 100,
+  "cloruros_ppm": 50,
+  "pH": 7.5,
+  "resistividad_ohm_cm": 3500,
+  "abrasion": "poco_abrasivo",
+  "licuefaccion_ems": {
+   "resultado": "no_licua",
+   "Mw": 8.0,
+   "periodo_retorno_anios": 1000,
+   "documento": "EMS de DATOS DE PRUEBA, NO DEL PROYECTO (validacion integral, T-11)",
+   "fecha": "2026-11-20",
+   "metodo": "procedimiento simplificado de PRUEBA (ningun ensayo)"
+  }
+ },
+ "puntos": {
+  "A-10": {
+   "cota_afectacion_aguas_arriba_msnm": 44.0,
+   "TW_evento_extremo_m": 0.5,
+   "tipo_terreno_receptor": "graduado_grava_gruesa",
+   "tipo_terreno_entrada": "graduado_grava_gruesa",
+   "material_lecho_salida": {
+    "tipo": "no_cohesivo",
+    "D84_m": 0.03,
+    "D16_m": 0.002,
+    "pasa_200_pct": 8
+   },
+   "duracion_caudal_pico_min": 60,
+   "Q_evento_extremo_m3s": 2.0,
+   "canal_entrada_del_punto": {
+    "longitud_m": 40.0,
+    "ancho_fondo_m": 1.0,
+    "talud_HV": 2.0,
+    "cota_fondo_inicio_msnm": 42.3,
+    "cota_fondo_fin_msnm": 42.1,
+    "perfil_terreno": [
+     [
+      0.0,
+      43.1
+     ],
+     [
+      20.0,
+      43.0
+     ],
+     [
+      40.0,
+      42.9
+     ]
+    ],
+    "tipo_terreno": "graduado_grava",
+    "regimen_flujo": "intermitente",
+    "material_corte": "arenas",
+    "revestimiento": "ninguno",
+    "fuente": "DATOS DE PRUEBA, NO DEL PROYECTO: canal de entrada sintetico"
+   },
+   "canal_salida_del_punto": {
+    "longitud_m": 40.0,
+    "ancho_fondo_m": 1.0,
+    "talud_HV": 2.0,
+    "cota_fondo_inicio_msnm": 41.99,
+    "cota_fondo_fin_msnm": 41.79,
+    "perfil_terreno": [
+     [
+      0.0,
+      42.8
+     ],
+     [
+      20.0,
+      42.7
+     ],
+     [
+      40.0,
+      42.6
+     ]
+    ],
+    "tipo_terreno": "graduado_grava",
+    "regimen_flujo": "intermitente",
+    "material_corte": "arenas",
+    "revestimiento": "ninguno",
+    "rapida": {
+     "ancho_m": 1.2,
+     "talud_HV": 2.0,
+     "cota_entrega_msnm": 39.5,
+     "perfil_terreno": [
+      [
+       0.0,
+       42.6
+      ],
+      [
+       8.0,
+       38.6
+      ]
+     ],
+     "espesor_concreto_m": 0.2,
+     "profundidad_dentellon_m": 0.6,
+     "receptor": "dren de PRUEBA, NO DEL PROYECTO"
+    },
+    "fuente": "DATOS DE PRUEBA, NO DEL PROYECTO: canal de salida sintetico"
+   },
+   "TW_m": 0.52
+  },
+  "A-11": {
+   "cota_afectacion_aguas_arriba_msnm": 41.75,
+   "Q_evento_extremo_m3s": 1.2,
+   "TW_evento_extremo_m": 0.5,
+   "tipo_terreno_receptor": "graduado_grava_a_piedras_mayor_20cm",
+   "tipo_terreno_entrada": "graduado_grava_a_piedras_mayor_20cm",
+   "profundidad_socavacion_estimada_m": 0.8,
+   "conducto_marco_del_punto": true,
+   "secciones_cajon_del_punto": {
+    "serie": [
+     [
+      1.5,
+      1.0
+     ]
+    ],
+    "motivo": "DATOS DE PRUEBA, NO DEL PROYECTO: marco somero bajo losa portante"
+   },
+   "losa_portante_del_punto": true,
+   "espesor_pared_cajon_del_punto_m": 0.4
+  },
+  "A-12": {
+   "cota_afectacion_aguas_arriba_msnm": 41.0,
+   "Q_evento_extremo_m3s": 3.0,
+   "TW_evento_extremo_m": 0.5,
+   "tipo_terreno_receptor": "graduado_grava_a_piedras_mayor_20cm",
+   "tipo_terreno_entrada": "graduado_grava_a_piedras_mayor_20cm",
+   "profundidad_socavacion_estimada_m": 0.8,
+   "conducto_marco_del_punto": true,
+   "secciones_cajon_del_punto": {
+    "serie": [
+     [
+      5.5,
+      0.8
+     ]
+    ],
+    "motivo": "DATOS DE PRUEBA, NO DEL PROYECTO: el marco 5.50 x 0.80 de tests/test_cartelas_portico.py"
+   },
+   "espesor_pared_cajon_del_punto_m": 0.45
+  }
+ }
+}

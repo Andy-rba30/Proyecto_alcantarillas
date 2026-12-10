@@ -59,7 +59,7 @@ registro.
 
 # Índice de fichas
 
-> Tabla derivada automáticamente de las **426** fichas del documento (`90` cerradas, `159` abiertas/parciales, `177` diferidas/declaradas).
+> Tabla derivada automáticamente de las **440** fichas del documento (`96` cerradas, `160` abiertas/parciales, `184` diferidas/declaradas).
 > Regla de estado (verificada por `tests/test_decisiones_diferidas.py`): `cerrada` si el título marca IMPLEMENTADA/CERRADA o tiene `**Cerrado` sin `**Abierto`; `abierta / parcial` si declara `**Abierto`; `diferida / declarada` en el resto.
 
 | Ficha | Tema | Estado |
@@ -108,7 +108,7 @@ registro.
 | C8-02 | `Registro.discrepancias_abiertas` sigue sin consumidor de producción | diferida / declarada |
 | C8-03 | `Registro.discrepancias_de_cita` solo lo usa el propio registro | diferida / declarada |
 | C8-04 | `M2.diametro_exterior` — se RETIRÓ, y por qué no se difirió | diferida / declarada |
-| VC1-01 | La deuda de §13 se cierra por MITADES, y la otra mitad sigue diferida | abierta / parcial |
+| VC1-01 | La deuda de §13 se cerró por MITADES: el borde libre lo mide VC1 y la rasante hidráulica VC3 | abierta / parcial |
 | VC1-02 | V5 no se difiere en la Familia C: NO APLICA, y VC1 ocupa su hueco | diferida / declarada |
 | R2a-01 | `factores_carga_aashto`: el par único descartado, y la dirección que la ficha NOR-PUE-03 invierte | diferida / declarada |
 | R2a-02 | `HW_D_max`: V4b estuvo declarado y sin cablear a propósito | diferida / declarada |
@@ -455,7 +455,7 @@ registro.
 | VE7B-05 | El largo del área cargada sobre el tubo de concreto somero: el del neumático, valor de archivo (VE4F-01) | abierta / parcial |
 | VE7B-06 | El coeficiente de escorrentía ponderado por subáreas (cierre de VE5-MH-01) | abierta / parcial |
 | VE7B-07 | La región pluvial de la Tabla Nº 34 como [S] opcional (cierre de VE5-CAT-02) | abierta / parcial |
-| VE7B-08 | Lo que la Fase 11 no metra sale como renglón «no medido» (VE5-MET-01) | abierta / parcial |
+| VE7B-08 | Lo que la Fase 11 no metra sale como renglón «no medido» (VE5-MET-01) | cerrada |
 | VE7B-09 | Las caras del pórtico que no se traccionan llevan el mínimo de 5.10.6 (T5-07 (3)) | abierta / parcial |
 | VE7B-10 | El agua exterior del pórtico con el freático sobre la losa inferior (T5-07 (5)) | abierta / parcial |
 | VE7B-11 | El pórtico que no cumple dice qué canto declarar, y no se lo auto-adopta (T5-07 (1)) | abierta / parcial |
@@ -490,6 +490,20 @@ registro.
 | VE-EST-01 | El cortante del pórtico sumaba el \|V\| de cada caso — CERRADA por el #52 (cortante con signo) | cerrada |
 | VE-EST-02 | La reacción lineal del suelo bajo el marco frente a Winkler — CERRADA por el #56 (losa inferior sobre resortes y envolvente) | cerrada |
 | VE-EST-03 | La estabilidad del cabezal en ASD queda por debajo de GEO5: cuatro decisiones del lado seguro | diferida / declarada |
+| RHC-01 | La rasante hidráulica de la Familia C: VC3 la juzga como sobreelevación de la energía aguas arriba, con límite cero | cerrada |
+| VE-3D-01 | La franja w_w de 3.6.1.2.6 queda corta en la losa superior junto a la pared: el 3D de cáscaras da +5 a +11 % en M_u y V_u | cerrada |
+| MC-01 | El canal excavado de entrada y de salida se comprueba con lámina uniforme y talud referencial; no se traza ni cambia la obra (#59) | diferida / declarada |
+| M8B-01 | Losas de aproximación y viga de borde de la losa portante: sin acción en dos direcciones, sin estribos de la viga y sin esviaje (#61) | diferida / declarada |
+| C6-01 | Cartelas del pórtico: solo cuando falla el cortante de los bordes, y la hidráulica se repite una vez con la sección que se construye | diferida / declarada |
+| AUD2-01 | Asentamientos y portante bajo el conducto: dato del EMS, no se evalúan | diferida / declarada |
+| LIC-01 | La configuración licuada se evalúa fuera de la app: riesgo aceptado por desempeño y V7-L | abierta / parcial |
+| E4E5-01 | Cabezales sobre dos estratos y E4/E5 sísmico por desplazamiento: qué verifica el programa y qué no | abierta / parcial |
+| E4E5-02 | La losa que arriostra un alero contra el otro (boca en U): qué verifica el programa y qué no | diferida / declarada |
+| AUD3-01 | El armado del cabezal no cubre el vano, la losa de entrega ni su dentellón | diferida / declarada |
+| AUD3-02 | Los límites declarados del cálculo, en la memoria | diferida / declarada |
+| AUD3-03 | Hasta dónde llega el enrocado de salida: la Figura 10.3 también sin poza, la poza ajustada al canal y el TW mínimo | cerrada |
+| AUD3-04 | Cómo entrega el canal de salida a un receptor más hondo: la rápida con bloques, y el enrase del enrocado | cerrada |
+| AUD3-05 | La socavación a la salida sin ensayo del lecho: cuándo no se espera, y la hoya contenida por el enrocado | cerrada |
 
 ---
 
@@ -1377,7 +1391,7 @@ catorce, y su ficha lo dice sin borrarse.
 
 # Parte IX — Lo que VC1 cerró, y la mitad que dejó abierta
 
-## VC1-01 · La deuda de §13 se cierra por MITADES, y la otra mitad sigue diferida
+## VC1-01 · La deuda de §13 se cerró por MITADES: el borde libre lo mide VC1 y la rasante hidráulica VC3
 
 - **Cerrado:** la mitad del requisito de la Sec. 2.3 que habla del **borde
   libre del canal**. `M5.vc1_borde_libre_canal` compara `cota_entrada + HW`
@@ -1385,13 +1399,17 @@ catorce, y su ficha lo dice sin borrarse.
   con veredicto y margen en metros. Corre en la posición de V5 —que en esta
   familia no aplica— y es OBLIGATORIA también a `--alcance perfil`: sin la
   columna o sin el criterio se detiene, no devuelve «no evaluable».
-- **Abierto (cerrado en VE-3.6 y VE-3.7: fichas VE3-06 y VE3-07; sigue abierta sólo la
-  coronación a lo largo del tramo):** la mitad que habla de la **rasante hidráulica**. VC1 acota el
-  NIVEL que el agua alcanza; no mide en cuánto la obra levanta el pelo de agua
-  del canal respecto del que tendría sin ella. Un punto puede cumplir VC1 con
-  holgura y haber elevado la rasante hidráulica en una fracción apreciable del
-  calado. Y VC1 mide **en la sección del cruce**: no acota cuánto se extiende
-  el remanso aguas arriba, donde el canal puede tener la coronación más baja.
+- **Cerrado (sesión de la rasante hidráulica, 2026-12-06; ficha RHC-01):** la
+  mitad que habla de la **rasante hidráulica**. La juzgaba VC3 desde VE-3.6
+  (ficha VE3-06) y la declaración de alcance seguía diciendo «rasante
+  hidráulica, no»: se retiró la etapa diferida (`servicio._declarar_alcance_familia_c`)
+  y VC3 lee ahora su veredicto como **sobreelevación de la energía del canal
+  aguas arriba** frente al perfil sin obra, con límite cero.
+- **Abierto (sólo lo que deja VE3-07):** el remanso supone un canal prismático
+  y la coronación a lo largo del tramo no es dato. En un canal de pendiente
+  suave con VC3 cumplida la lámina en la boca queda bajo la normal y no hay
+  remanso aguas arriba, de modo que ese resto sólo pesa en un canal de
+  pendiente fuerte, donde la S1 llega hasta el resalto.
 - **Qué haría falta:** dos datos que hoy no son columna de la Sec. 1.2. (1) La
   **geometría trapecial del canal** en cada cruce —ancho de solera y talud— y
   su **n de Manning**, con los que se calcula su tirante normal y, restándolo,
@@ -1402,10 +1420,12 @@ catorce, y su ficha lo dice sin borrarse.
   **borde libre que el propio canal adoptó en SU proyecto** (ANA / Junta de
   Usuarios del Bajo Piura), que sustituiría a la analogía con el badén: si
   fuera mayor que 0.50 m, esta verificación es menos exigente que el proyecto
-  del canal.
+  del canal. (1) ya está (`seccion_receptor_medida`); (2) lo hace el paso
+  directo de VE3-07; el borde libre del proyecto del canal sigue faltando.
 - **Dónde vive:** `src/modulos/M5_verificaciones.py::NOTA_VC1_LO_QUE_NO_MIDE`
-  (la advertencia pegada al veredicto) y `cli.py::DECLARACION_ALCANCE_FAMILIA_C`
-  (la declaración entera, una vez por punto)
+  (la advertencia pegada al veredicto). La declaración entera, que salía una
+  vez por punto como etapa diferida (`DECLARACION_ALCANCE_FAMILIA_C`), se
+  retiró el 2026-12-06.
 
 ## VC1-02 · V5 no se difiere en la Familia C: NO APLICA, y VC1 ocupa su hueco
 
@@ -3077,9 +3097,10 @@ cada una lleva su argumento y su símbolo.
   coinciden (`docs/validacion_hy8.md` §8).
 - **Cerrado en parte (velocidad-salida-perfil, 2026-12-05):** con `perfil_hy8`
   también la velocidad de salida bajo control de entrada (ficha T11-04).
-- **Abierto:** el valor de archivo sigue en `aproximacion_hds5` y la línea
-  base no cambia; pasarlo a `perfil_hy8` es decisión del dueño.
-- **Qué haría falta:** esa decisión (y, si se toma, regenerar la línea base).
+- **Cerrado en parte (hidraulica-envolvente):** valor de archivo
+  `envolvente`, la mayor carga (paso 4.3e; `docs/linea_base.md` §31).
+- **Abierto:** la velocidad de salida no tiene envolvente.
+- **Qué haría falta:** esa envolvente (M5 V3, Fase 6).
 - **Dónde vive:** `src/modelos/hidraulica.py::PerfilLamina` y
   `src/criterios/hidraulica.py::metodo_control_salida`
 
@@ -5354,10 +5375,12 @@ se corrigieron donde las auditorías las desmintieron (cada una lo dice).
   dueño); armado de cada cara traccionada con `M9.diseno_flexion_corte` y los φ del cajón
   vaciado in situ (Tabla 12.5.5-1). Sus verificaciones cuentan en el punto. El empuje
   lateral queda cerrado. Las lecturas del proyecto están en el docstring del símbolo.
-- **Abierto:** lo que lista `M8.DIFERIDO_PORTICO`. El principal: los cantos separados
-  existen en `GeometriaPortico` pero no en la geometría del programa (M2/M5/M7 forman la
-  clave con `espesor_pared_cajon`), y el pórtico no itera el canto: con 0.20 m y el
-  recubrimiento de la cota más exigente la losa de A-01 no cumple A1. Los pasos del armado
+- **Abierto:** lo que `M8.DIFERIDO_PORTICO` lista en «SIGUE FUERA» (aud2 M-02 lo
+  reescribió: el texto anterior decía «no se itera» y daba por fuera la distribución y el
+  agua exterior que el código ya calculaba). El principal: los cantos separados existen en
+  `GeometriaPortico` pero no en la geometría del programa (M2/M5/M7 forman la clave con
+  `espesor_pared_cajon`); el pórtico busca el menor canto uniforme que cierra y detiene la
+  corrida para que se declare (VE7B-11), sin adoptarlo. Los pasos del armado
   llevan los fundamentos F9.ARM_* (rótulo «Fase 9»). Decisiones pendientes de Fable (sin
   subagentes en la sesión): reutilizar para el marco `phi_relleno_trasdos` y los criterios
   de material, recubrimiento y exposición del cabezal; la altura de la Tabla 3.11.6.4-1.
@@ -6098,7 +6121,8 @@ sobre el árbol corregido, y cada una dice qué cambió.
   4.200 m, donde la FASE A daba 2.970 m a los dos. El CSV da la magnitud del esviaje, no
   su sentido: «corto» y «largo», y el lado lo fija la planta. Con α + θ ≥ 90°,
   `LimiteNumericoError` con el par y su remedio. Un muro normal al eje deja el talud a
-  cotas distintas en sus extremos, Δz = L_c·sen θ/talud (0.22 m en A-01), y se AVISA.
+  cotas distintas en sus extremos, Δz = L_c·sen θ/talud (0.22 m en A-01), y se AVISA;
+  si rebasa la corona, T7A-06.
 - **Abierto:** (1) **el cabezal PARALELO A LA VÍA**, que haría coincidir corona y talud:
   el dueño (2026-11-13) dejó el NORMAL AL EJE como el de archivo en las tres familias —es
   lo que supone la hidráulica del HDS-5— y el paralelo como alternativa SOLO para el marco
@@ -6178,7 +6202,8 @@ sobre el árbol corregido, y cada una dice qué cambió.
 
 - **Cerrado (T-7a, corregido en H6):** la ficha T6-01 pedía la coronación del cabezal para
   cerrar la longitud entre cabezales. **El talud muere en el RELLENO que cada muro retiene
-  —la coronación menos el bordillo, que por definición sobresale—, contra la cara
+  —la coronación menos el bordillo, que por definición sobresale, o menos Δz/2 de T7A-03
+  si el esviaje pide más (09/12/2026: 0,71 m en D1)—, contra la cara
   interior (trasdós) del muro**: `L_cab = [ancho + talud·(borde_e − rel_e + borde_s −
   rel_s)] / cos(esviaje)`, paso 9.0.5. La FASE A lo hacía morir en la corona del bordillo:
   en A-01 daba 12.865 m y ahora 13.486 m (frente a 18.869 m al fondo y 14.676 m a la
@@ -6821,7 +6846,8 @@ fichas en su sitio y añadió T7C-11 a T7C-13.
   es `clase_exposicion_fisuracion_cabezal` [A] **sin valor de archivo**: declarada,
   decide y la barra propuesta la respeta; sin declarar, la propuesta respeta la Clase 1
   —la menos exigente, «an upper bound in regards to crack width» (C5.6.7)— y A6 imprime
-  las dos y sale INDICADOR «no decidida» cuando el espaciamiento solo cumple la 1. d_c es
+  las dos; si en el diseño final alguna fila solo cumple la 1, el punto se detiene con
+  `CriterioPendienteError` (`M9.exigir_clase_de_exposicion`, aud2 M-06). d_c es
   el recubrimiento real con que se arma (C5.6.7: «the actual concrete cover thickness
   should be used»); la alternativa de «2.0 in plus the bar radius» de la práctica no se
   toma. En A-01 con datos de prueba aplica solo en la pantalla de salida.
@@ -8641,9 +8667,10 @@ la línea base se regeneró y su diff es la frase de la remisión en la resumida
 - **Por qué así:** es el criterio del propio diseño de canales (la obra no puede consumir más
   carga que la que el perfil del canal le deja), y F es del canal, no del proyectista de la
   vía: un cruce sin él no se entrega sin verificar.
-- **Qué haría falta:** el bloqueo diferido de VC1 sigue diciendo «rasante hidráulica, no»
-  aunque VC3 ya la verifica, y la CLI imprime «umbral del criterio» para un dato externo:
-  dos textos por corregir.
+- **Qué haría falta:** nada. Los dos textos que quedaban por corregir se
+  corrigieron el 2026-12-06 (ficha RHC-01): el bloqueo diferido de VC1 que decía
+  «rasante hidráulica, no» se retiró, y la CLI imprime «umbral del dato externo
+  'desnivel_perfil_canal_m' (--datos-externos)» en lugar de «umbral del criterio».
 - **Dónde vive:** `src/modulos/M5_verificaciones.py::vc3_rasante_canal`
 ## VE3-07 · El remanso del canal por paso directo (Familia C)
 
@@ -9012,12 +9039,17 @@ la línea base se regeneró y su diff es la frase de la remisión en la resumida
   como aviso (la poza lo dice con «barriles»). (2) **Froude ≥ 3**: la Tabla 1.1 limita la
   poza a Fr < 3; por encima, los disipadores de los Caps. 7 a 9, fuera de alcance (D). (3)
   La hoya que no llega a 2·D50 ni con la piedra de 0.1·ye no se extrapola. (4) Vallow es la
-  de la Tabla N° 11 (criterio de estabilidad); la fuente admite la normal del cauce si es
-  mayor, que el programa no tiene: lado conservador, declarado en el umbral del paso 6.6p.
+  de la Tabla N° 11, no la mayor de ella y de la normal del cauce: lado seguro (umbral 6.6p).
   (5) **IP fuera de 5–16** en la hoya cohesiva (Ec. 5.2 y 5.3): la fuente limita sus
   ecuaciones y no da otra; sigue como aviso.
 - **Qué haría falta:** para (1), una fuente que dé la protección de varios barriles (o un
   modelo físico); para (2), los disipadores de los Caps. 7–9, que el dueño dejó fuera.
+- **Enmendado (enrocado-hec14, 2026-12-08):** el alargamiento hasta Vc = Vallow es solo con
+  TW/yo ≤ 0.75 (citas `HEC14.10.1#EXTENDER` y `HEC14.10.1.1#TW_ALTO`); con el receptor alto
+  la longitud la da la Figura 10.3 (paso 6.6q), y con canal de salida la poza no pasa su
+  solera. (4) queda justificado (`M6.LECTURA_VALLOW_POZA`). Nuevo (6): marco fuera de B/H 2–4
+  de los ensayos, en el alcance.
+- **Enmendado (auditoría 3, 2026-12-09):** ver AUD3-03.
 - **Dónde vive:** `src/modulos/M6_proteccion.py::poza_de_enrocado_hec14`
 
 ## VE5-M6-02 · La Figura 10.3 de HEC-14 está digitalizada: el TW sobre 1.0·D y el paso 5 de la poza (VE-5, lote m6)
@@ -9050,6 +9082,7 @@ la línea base se regeneró y su diff es la frase de la remisión en la resumida
   HEC-11 trata revestimientos de talud y de cauce y no da el ancho de la protección a la
   salida de una alcantarilla; su detalle de bordes (Sec. 4.6, Figuras 20 y 21) es de talud.
   (2) y (3) no dependen de HEC-11 y siguen como estaban.
+- **Enmendado (auditoría 3, 2026-12-09):** ver AUD3-03; cierra (4).
 - **Dónde vive:** `src/modulos/M6_proteccion.py::proteccion_tw_alto_hec14`
 
 ## VE5-M6-03 · La salida colgada se cierra con la caída recta de HEC-14 Cap. 11 (decisión del dueño: dentro del alcance)
@@ -9990,6 +10023,13 @@ Fable (triaje VE-7, 2026-11-20): Fable decidió QUÉ hacer; estas fichas dicen c
   `AVISO_CIMENTACION_PROVISIONAL` (el recorrido registra los dos valores y los avisos por
   punto). Invariantes: nada no comparable, ningún punto de un solo lado, nada en diseño,
   verificaciones, iteraciones ni `dimensionado`. El fixture v3 no se regenera.
+  Después se sumaron (7) los textos de fuente y trazabilidad que N1 y N2 reescribieron, (8)
+  el diferido de VC1 que el #60 retiró y (9) el titular del cierre y sus condiciones
+  (segunda auditoría Fable, B-01), claves nuevas del expediente que v3 no tenía: solo si en
+  v3 faltan. Medida la (9) con la suite completa del 08/12, tras unir `claude/aud2-memoria`.
+  Y (10) `riesgos_aceptados` del expediente y de cada punto (licuación por desempeño, ficha
+  LIC-01): solo si en v3 falta y hoy sale vacía; un riesgo de verdad cae. Medida con la
+  suite completa de `claude/desempeno-licuacion` (08/12).
 - **Abierto:** otro lote que sume claves o avisos añade una clase: se mide y se registra.
 - **Qué haría falta:** nada, mientras v3 sea la sesión de la versión anterior.
 - **Dónde vive:** `tests/test_ui4_recorrido_ventana.py::_diferencia_admitida`
@@ -10159,11 +10199,16 @@ Fable (triaje VE-7, 2026-11-20): Fable decidió QUÉ hacer; estas fichas dicen c
 - **Revisado por Fable (dictamen del consultor, 2026-11-20): defecto 7, aplicado.** En una tubería
   la cama la paga la partida del tubo (nota del paso 11.1): el «no medido» de la cama sale sólo en el
   marco. Desde (ii-b.3), también el de la distribución de la losa superior cuando es obligatoria.
-- **Abierto:** a expediente el punto con cabezal ya no queda sin bloqueos de la Fase 11 mientras
-  estas partes no se metren: es lo que la decisión pide decir. Su medición sigue sin hacerse.
-- **Qué haría falta:** la sección del relleno y de la cama de los planos; la geometría del
-  zampeado y del dentellón de la entrada (ficha T8-03).
-- **Dónde vive:** `src/modulos/M12_metrados.py::renglon_no_medido`
+- **Cerrado (cierre C2, 2026-12-06):** las tres partes se miden (pasos 11.9 a 11.12: relleno
+  502.A, cama del marco con el [N→] `cama_marco`, reemplazo del estudio de suelos con dos [S], y
+  revestimiento del talud; el piso es la losa de 11.6). En la lista de no medidos queda la
+  distribución del marco sin armar (VE7B-12). Guardia: `tests/test_cierre_expediente.py`.
+- **Por qué se cierra así:** el «no medido» era un bloqueo real y ningún expediente cerraba. Lo
+  que ninguna fuente fija es [A] sin valor (`relleno_estructuras_sobre_clave_m`,
+  `revestimiento_talud_entrada`): sin declararlo el renglón se detiene como criterio pendiente.
+- **Qué haría falta para sustituirlo:** la sección típica del relleno, la cama y el emboquillado de
+  los planos del expediente, que reemplazan a los dos [A] y al [N→].
+- **Dónde vive:** `src/modulos/M12_metrados.py::renglones_relleno_estructuras`
 
 ## VE7B-09 · Las caras del pórtico que no se traccionan llevan el mínimo de 5.10.6 (T5-07 (3))
 
@@ -11036,3 +11081,334 @@ sigue diferida.
   queda diferida; el análisis [3] de GEO5 que copie los supuestos de la app
   se hará después de la corrida definitiva.
 - **Dónde vive:** `src/modulos/M9_cabezal/estabilidad_cargas.py::combinaciones_de_estabilidad`
+
+## RHC-01 · La rasante hidráulica de la Familia C: VC3 la juzga como sobreelevación de la energía aguas arriba, con límite cero
+
+- **Cerrado (2026-12-06):** la Sec. 2.3 («No puede alterar la rasante
+  hidráulica ni el borde libre del canal») se verifica entera: el borde libre
+  con VC1 y la rasante con VC3 (desde VE-3.6, ficha VE3-06). Se retiró la etapa
+  diferida «rasante hidraulica, no». Definición: la obra no eleva la energía
+  del canal aguas arriba sobre la que tendría sin ella, `dE = (cota_entrada +
+  HW) − (cota_fondo_receptor + TW + F + hv) = pérdidas − F ≤ 0`; en la rama
+  subcrítica la lámina sube si y sólo si sube la energía. Fuentes (PDF
+  verificado): USBR 1978 núm. 2-6 y 2-5; HDS-5 3ª ed. núm. 3.1.4 (HW hasta la
+  línea de energía; ec. 3.4c y 3.6a con las velocidades). Límite cero, sin
+  `[A]`: ninguna norma del repositorio fija una sobreelevación tolerable. El
+  remanso de 7.B.R usa la misma lectura (lámina en la boca = tirante
+  subcrítico con energía HW); antes restaba `HW − y_n` (ec. 3.6b), que
+  contradecía a VC3. Resultados con la candidata iter17 (corrida A; C6-L2 y
+  C9-L2 con su variante del banco), dE / dh de la lámina en mm, todas en canal
+  suave y sin remanso: C8-L2 −13.1 / −13.7 · C1-L2 −16.7 / −19.5 · C4-L2
+  −18.5 / −19.2 · C5-L2 −50.9 / −64.5 · D1 −8.0 / −7.7 · C6-L2 −6.7 / −7.2 ·
+  C9-L2 −14.3 / −15.5 · C7-L2 −17.2 / −18.5. Secciones y veredictos de las 29,
+  sin cambios.
+- **Por qué así:** VC3 ya dimensionaba con ese criterio; los defectos eran de
+  lectura (una declaración que lo negaba y un aviso con otra ecuación).
+  Unificarlos no afloja nada: el número del veredicto es el mismo.
+- **Qué haría falta:** (1) F del proyecto del canal (ANA / Junta): en iter17 es
+  la diferencia de cotas de fondo del levantamiento. (2) Con la ec. 3.6b
+  (velocidades despreciadas) C1-L2 y D1 no cumplirían con su sección de
+  iter17. (3) `carga_velocidad_canal_m` declarada reemplaza a la calculada (en
+  iter17, 0.5 mm de dE o menos de diferencia).
+- **Dónde vive:** `src/modulos/M5_verificaciones.py::vc3_rasante_canal`
+
+## VE-3D-01 · La franja w_w de 3.6.1.2.6 queda corta en la losa superior junto a la pared: el 3D de cáscaras da +5 a +11 % en M_u y V_u
+
+- **Qué se difirió:** el 3D de cáscaras del conducto entero en SAP2000
+  (`docs/validacion_portico_3d.md`, 1+100 y D1, k bajo y k alto) reproduce
+  el pórtico 2D con las cargas permanentes (≤ 1.2 %) y, con el HL-93 rueda
+  por rueda (3.6.1.2.6a), da en la LOSA SUPERIOR junto a la pared más que la
+  app: M_u +10.0 % (1+100) y +5.4 % (D1), V_u +9.9 % y +10.6 %; en 1+100 el
+  M+ del centro, +5.4 %. La losa inferior y las paredes quedan del lado
+  seguro. La rueda junto al extremo y dos carriles (fuera de la norma,
+  sección 6) suben el 3D otro 4 a 20 %.
+- **Por qué:** la app aplica el método de AASHTO (3.6.1.2.6b, un carril con
+  m = 1.2, cita `AASHTO_LRFD_9.3.6.1.2.6a#UN_CARRIL`); el 3D es el «more
+  precise method» de 3.6.1.2.6a. Es la norma medida contra un modelo mejor,
+  no un error de la app.
+- **Cerrado (2026-12-07, segunda auditoría Fable, M-03 / decisión e)):** de
+  las tres lecturas (un `[C]` de concentración, un ancho propio del apoyo, o
+  mantener AASHTO con una reserva) se adoptó la tercera: la losa superior
+  del marco se arma con demanda/capacidad ≤
+  'aprovechamiento_max_losa_superior_marco' = 0.90 `[A]` (ventana 0.85–1.00;
+  1/0.90 = 1.11 cubre el +10.6 %), fundamento `F8.PORTICO_RESERVA_3D` con el
+  PERMISO de 3.6.1.2.6a (cita `AASHTO_LRFD_9.3.6.1.2.6a#MAS_PRECISO`). La
+  flexión la cierra más acero; el cortante simplificado, cartelas o canto;
+  lo que no cierra es incumplimiento con su motivo (filas A1-3D y A2-3D).
+  Con las entradas de la comprobación: 3+660 y E-15 cierran con acero, 1+680
+  con cartelas de 0.15 m y acero; la mayor D/C de las 29 queda en 0.871.
+- **Qué haría falta:** para retirar o afinar la reserva, un 3D más con
+  relleno intermedio y con menos de 1.2 m (bajo ese relleno la medida se
+  extrapola).
+- **Dónde vive:** `src/modulos/M8_estructural.py::_reserva_de_la_losa_superior`
+  (la reserva; el acero, en `M9.diseno_flexion_corte`; la franja, en
+  `carga_viva_enterrada`).
+
+## MC-01 · El canal excavado de entrada y de salida se comprueba con lámina uniforme y talud referencial; no se traza ni cambia la obra (#59)
+
+- **Qué se difirió:** `MC_canales` comprueba el canal que la obra declara
+  (`canal_entrada_del_punto`, `canal_salida_del_punto`): tirantes,
+  velocidad, borde libre, talud, empalme con la boca y el borde que impone
+  (CE1–CE5, CS1–CS5) y su metrado (208.A, 205.A, 209.A, 510.A). No traza el canal
+  ni lee el MDT, no calcula su remanso (lámina uniforme), no verifica la
+  estabilidad del talud por equilibrio límite y no cambia el TW ni el fondo
+  de entrada de la obra.
+- **Por qué:** el MC-HHD nombra el encauzamiento (4.1.1.3.2) pero no fija
+  borde libre de canal ni método de talud; el DG-2018 subordina su Tabla
+  304.10 al estudio de suelos, que no da parámetros de corte. La traza y el
+  perfil son datos del trazo, con su fuente. Ninguna obra de la comprobación
+  declara canal; desde la segunda auditoría Fable lo ejercita la séptima
+  corrida de referencia (`canal_losa_cartelas`).
+- **Qué haría falta:** el perfil del canal medido en campo o en el MDT
+  confiable por obra; el remanso del canal si el TW del receptor lo
+  gobierna; la estabilidad del talud con los parámetros del EMS.
+- **Enmendado (auditoría 3, M-2, 2026-12-09):** que el tirante normal no quepa en el canal
+  es NO CUMPLE (CE2/CS2), no aviso: sin paredes no hay canal, ni el TW con que se diseñó la
+  obra. El borde libre sigue siendo aviso. Lectura del proyecto: el MC-HHD no lo escribe. La
+  salida es física (`bordos`, que se metran en 205.A) o un dato con documento
+  (`zona_inundada`: el embalse de otra obra o un bajo que la crecida llena), que solo vale
+  donde esa agua cubre el nivel del canal y obliga a que el TW de la obra no quede debajo.
+- **Dónde vive:** `src/modulos/MC_canales.py::disenar_canal`
+
+## M8B-01 · Losas de aproximación y viga de borde de la losa portante: sin acción en dos direcciones, sin estribos de la viga y sin esviaje (#61)
+
+- **Qué se difirió:** con `losa_portante_del_punto`, `M8b` dimensiona la
+  losa de aproximación de cada lado y, con menos de 2.0 ft de relleno, la
+  viga de borde de C12.11.2.1. Quedan fuera: la acción en dos direcciones de
+  5.12.8.6 bajo la rueda, los estribos de la viga de borde (si A2 no
+  cierra, un aviso pide engrosar o armarlos), el esviaje de la losa y del
+  extremo del barril, las juntas de dilatación del barril y la suma de la
+  reacción de la losa al pórtico; el apoyo en el relleno se juzga por el
+  quiebre angular con un asentamiento `[A]`, no por capacidad portante.
+- **Por qué:** son los límites que el módulo declara en su docstring: la
+  obra no declara juntas, el EMS no da capacidad del relleno de la
+  plataforma y la reacción baja por la pared en compresión. El portico
+  tampoco verifica la acción en dos direcciones.
+- **Qué haría falta:** el asentamiento del relleno del EMS en lugar del
+  `[A]`; el esviaje medido de cada obra con losa portante (0+776, 3+480,
+  4+396); y, si una viga de borde no cierra A2, su diseño con estribos.
+- **Dónde vive:** `src/modulos/M8b_losa_aproximacion.py::disenar_losa_portante`
+
+## C6-01 · Cartelas del pórtico: solo cuando falla el cortante de los bordes, y la hidráulica se repite una vez con la sección que se construye
+
+- **Qué se difirió:** con 'cartelas_portico' = si_el_cortante_no_cierra,
+  el pórtico prueba las cartelas de 'rango_cartelas_portico' solo si lo que
+  falla es el cortante junto a los nudos (A2 y, desde M-03, A2-3D); si falla
+  otra cosa sigue la búsqueda del canto, que no se adopta. Con cartela, las
+  Fases 4 y 5 se repiten UNA vez con la sección con cartelas (paso 4.C,
+  `F4.CARTELAS`); si algo deja de cumplir la obra queda bloqueada y no se
+  vuelve a la sección sin cartelas.
+- **Por qué:** la cartela no mueve la clave, V4, V7 ni G1, y el canto sí;
+  la lectura del cortante a d_v pasada la cartela es de C5.12.8.6.1 por
+  analogía `[N→]`. No se itera hidráulica–estructura porque la sección que
+  se construye es una sola.
+- **Qué haría falta:** leer el cortante a d_v de la cara también sin
+  cartela (5.7.3.2) sería otra decisión, que la búsqueda no toma; y, si una
+  pasada con cartelas no cumpliera, decidir entre canto y otra sección.
+- **Dónde vive:** `src/modulos/M8_estructural.py::_con_la_cartela_que_cierra`
+  (la hidráulica, en `MD.pasada_con_cartelas`).
+
+# Parte LXVIII — Lo que la auditoría de la memoria (07/12) dejó escrito
+
+## AUD2-01 · Asentamientos y portante bajo el conducto: dato del EMS, no se evalúan
+
+- **Qué se difirió:** los asentamientos del conducto y la capacidad portante del suelo
+  bajo él. AASHTO LRFD 9a ed., 12.6.2.2.1 (pág. impresa 12-15, PDF 1653, leída): «Settlement
+  shall be determined as specified in Article 10.6.2», con tres movimientos a considerar:
+  el diferencial a lo largo del conducto, el del conducto frente al relleno y el de las
+  zapatas. 12.6.3.1 (pág. 12-19, PDF 1657) manda investigar la falla por capacidad portante
+  de las estructuras enterradas y de sus zapatas. El programa no evalúa ninguno.
+- **Por qué:** son del estudio de mecánica de suelos (EMS): piden la compresibilidad y la
+  resistencia del suelo de fundación de cada obra (10.6.2), que el programa no recibe. La
+  portante se verifica solo bajo la zapata de cada cabezal (fila E1, con `suelo_fundacion`);
+  bajo el marco el suelo entra solo como la reacción con que se analiza el pórtico (rígida,
+  envolvente o resortes con el CBR). Hasta la auditoría del 07/12 (EG-06, M-02) el alcance
+  declarado no lo decía: «asentamiento» no salía en M8, en la estabilidad del cabezal ni
+  en `ALCANCE_DECLARADO`.
+- **Qué haría falta:** el EMS por obra con el asentamiento total y diferencial y la
+  portante bajo el conducto, y una fila que los contraste con el movimiento tolerable de
+  12.6.2.1, que el proyecto tendría que fijar como [A].
+- **Dónde vive:** `src/modelos/hidraulica.py::ALCANCE_DECLARADO`
+
+## LIC-01 · La configuración licuada se evalúa fuera de la app: riesgo aceptado por desempeño y V7-L
+
+- **Qué se difirió:** la configuración LICUADA que AASHTO LRFD 9a ed., 10.5.4.2 pide
+  analizar junto a la no licuada (cita `AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES`). El
+  programa no calcula el flujo, el corrimiento lateral ni el asentamiento de los extremos
+  con el suelo licuado; las filas sísmicas E1 a E3 usan el suelo sin degradar.
+- **Por qué:** el autor la trata POR DESEMPEÑO (08/12/2026; nivel 3, sin colapso) y la
+  evalúa un estudio (`LICUACION_ALTERNATIVAS/LEEME.md`) con métodos que el programa no
+  tiene. `licuefaccion_ems` declara el enfoque, el estudio, el riesgo residual y quién lo
+  acepta; con la aceptación la fila 0B.1 sale como **riesgo aceptado por desempeño,
+  evaluado fuera de la app**, y el titular lo cuenta aparte. El programa sí verifica la
+  flotación del conducto con la sobrepresión de poros (fila V7-L, `F0.FLOTACION_LICUADA`).
+- **Abierto:** sin la aceptación del **asesor** o de la **entidad**
+  (`licuefaccion_ems.aceptado_por`) la fila 0B.1 es condición del cierre, UNA del proyecto
+  si el dato es de `globales`; la del autor sola no la levanta (auditoría Fable del
+  09/12/2026, B-1). La lectura de E.050 38.6.1 y 6.2.1 g) la decide quien acepta el
+  riesgo: la fila 0B.1 imprime las dos citas con la que el proyecto declara (M-6).
+- **V7-L y la crecida:** no se combinan (`AASHTO_LRFD_9.C3.4.1#EVENTOS_SEPARADOS`,
+  `AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO` por analogía). Con la base sobre el freático
+  medido la fila sale «no aplica» (m-6); con un `ru` adoptado sin ensayo, imprime el `ru`
+  con que dejaría de cumplir y es condición del cierre (m-5).
+- **Con un manto drenante** (`suelo_lateral_bajo_nf.drenaje`): el ru se calcula con el
+  natural licuado entero (`ML.carga_en_el_dren_m`; `AASHTO_LRFD_9.C11.8.8#DRENAJE` por
+  analogía). No mira el empuje del suelo licuado que fluye bajo el conducto: es del estudio.
+- **Qué haría falta:** para calcular la configuración licuada en el programa, la
+  resistencia residual del suelo por obra (SPT o CPT), el análisis de flujo y de
+  desplazamiento de los extremos y un criterio [A] del desplazamiento tolerable.
+- **Dónde vive:** `src/modelos/hidraulica.py::ALCANCE_DECLARADO`,
+  `src/modulos/ML_licuefaccion.py` y `src/servicio.py::RiesgoAceptado`; la corrida de
+  referencia que lo ejercita es la octava, `licuacion_desempeno` (datos de PRUEBA), y lo
+  miden `tests/test_desempeno_licuacion.py` y `tests/test_ve7_lote_c_cuarta_corrida.py`.
+
+## E4E5-01 · Cabezales sobre dos estratos y E4/E5 sísmico por desplazamiento: qué verifica el programa y qué no
+
+- **Qué se difirió:** tres cosas. (a) La capacidad portante de dos estratos **cohesivos** en
+  carga no drenada (AASHTO LRFD 9a ed., 10.6.3.1.2e, pág. impresa 10-79, PDF 1368): una capa
+  de reemplazo cohesiva detiene las filas E1b y E3b. (b) El empuje del terreno de detrás sobre
+  el canto de la capa y el pasivo del de delante, que E3b no cuenta: el bloque que arrastra la
+  cuña de detrás es el de la estabilidad global (E4). (c) El análisis de taludes mismo: E4 y E5
+  entran declarados, y con ellos k_y y el FS de la configuración licuada.
+- **Por qué:** la auditoría del 09/12 (B-2) halló E1 y E3 en «cumple» con el φ de un reemplazo
+  de 0,60 m. Con `espesor_capa_m` y `estrato_inferior` el programa verifica ahora E1b
+  (10.6.3.1.2d y f, págs. 10-79 y 10-81, leídas) y E3b (C10.6.3.4, pág. 10-84, leída: la más
+  crítica entre la resistencia del suelo y la del contacto). Y la regla sísmica: 11.6.5.2.2
+  (pág. 11-28) deja el desplazamiento admisible al propietario y A11.5.2-3 (pág. 11-157) da
+  cómo estimarlo. Un FS sísmico menor que 1/φ puede ser un **riesgo aceptado** (fila E4N o E5N)
+  solo si el admisible tiene sustento, fecha anterior al análisis, la revisión de las
+  consecuencias cuando pasa de 2 in, la firma del asesor o de la entidad, y el desplazamiento
+  cabe en él. Sin la firma es una condición del cierre, una por proyecto. Nunca es un
+  cumplimiento, y el estático no se acoge. Un desplazamiento mayor que
+  el admisible es NO CUMPLE aunque el FS alcance 1/φ.
+- **Abierto:** el admisible de este proyecto y su firma; la resistencia no drenada del natural
+  fino (`c_u_kpa`), que con un SUCS fino sale como condición del cierre (10.6.3.1.2a, pág.
+  10-70: los suelos cohesivos se evalúan en esfuerzos totales); y el FS con el suelo licuado
+  (filas E4L y E5L), condición del cierre donde el EMS dice que licúa y no se trata por
+  desempeño (si se trata así, la cuenta la fila 0B.1).
+- **Qué haría falta:** (a) la ecuación 10.6.3.1.2e con su factor de forma; (b) la cuña de
+  tanteo hasta el fondo de la capa, con los dos suelos; (c) un programa de equilibrio límite.
+- **Dónde vive:** `src/modulos/M9_cabezal/estratos.py::filas_del_estrato_inferior`,
+  `src/modulos/M9_cabezal/newmark.py` y `src/servicio.py::RiesgoAceptado`; lo miden
+  `tests/test_aud3_b2_dos_estratos.py` y `tests/test_e4e5_desempeno.py`, y lo ejercita la
+  octava corrida de referencia.
+
+## E4E5-02 · La losa que arriostra un alero contra el otro (boca en U): qué verifica el programa y qué no
+
+- **Qué se difirió:** la losa como elemento de concreto (flexión, cortante y acero), su
+  flotación, las uniones con los aleros y con el marco, y el giro en planta cuando los dos
+  aleros son muy distintos.
+- **Por qué:** con un marco de varios metros de luz, dimensionar cada alero como un muro
+  suelto pide zapatas de más del doble de su altura: el empuje inclina la carga sobre un suelo
+  flojo y el término N_γ se cae (10.6.3.1.2a-7). La boca en U es lo habitual (USACE
+  EM 1110-2-2902, 3-5.f: las estructuras de salida «are normally cast-in-place concrete,
+  U-wall-type structures») y AASHTO 11.6.1.4 admite el alerón monolítico con el estribo. El
+  dato `losa_arriostrante_del_punto` la declara y el programa verifica lo que gobierna: cada
+  muro sin el empuje que la losa le quita a su base, el equilibrio del conjunto (LA1, con el
+  empuje del alero opuesto en su mínimo) y el marco como tirante (LA2). Del lado seguro, los
+  momentos y la excentricidad de cada muro **no** se reducen aunque la losa también los tome.
+  El factor de evento extremo de LA2 es el 0,90 de resistencia, no 1,0.
+  Nada de esto bloquea: lo que no se calcula sale en el aviso de cada cabezal, con el
+  documento que el dato declara, que es el que lo verifica.
+- **Qué haría falta:** un modelo de la sección transversal en U sobre resortes, con su acero y
+  su flotación, dentro del programa.
+- **Dónde vive:** `src/modulos/M9_cabezal/arriostre.py::filas_de_la_losa_arriostrante` y
+  `src/servicio.py::_fase_9_losa_arriostrante`; lo mide `tests/test_losa_arriostrante.py` y lo
+  ejercita la octava corrida de referencia.
+
+## AUD3-01 · El armado del cabezal no cubre el vano, la losa de entrega ni su dentellón
+
+- **Qué se difirió:** el refuerzo de borde alrededor de la abertura del conducto en la
+  pantalla (E.060 22.6.6.5 pide dos barras de 5/8" en las aberturas de los muros de
+  concreto simple; para el armado, por analogía), el acero de la losa de entrega y del
+  dentellón, y el desarrollo y los empalmes de las barras.
+- **Por qué:** la pantalla se arma como voladizo en la sección llena de los machones; la
+  losa de entrega es un zampeado apoyado en el suelo, sin carga de diseño que la norma fije.
+  El aviso salía en cada cabezal (58 veces en una corrida de 29 obras) y el alcance
+  declarado lo callaba (auditoría Fable del 09/12/2026, M-8). Su concreto sí se contrasta
+  con la exposición a sulfatos (E.060 Tabla 4.4; M-4).
+- **Qué haría falta:** el detalle del vano y de la losa de entrega en los planos, o una regla
+  [A] del proyecto que los dimensione.
+- **Dónde vive:** `src/modelos/hidraulica.py::ALCANCE_DECLARADO` y el aviso de
+  `src/modulos/M9_cabezal/armado.py`.
+
+## AUD3-02 · Los límites declarados del cálculo, en la memoria
+
+- **Qué se difirió:** los menores que la auditoría del 07/12/2026 dejó para después de la
+  corrida definitiva (m-01, m-02, m-07, m-08, m-10, m-12, m-13, H-09, H-10, H-11, EG-09,
+  EG-10 y EG-11), más el apoyo de la losa de aproximación. H-11 ya no está: el JSON dice
+  `espesor_laushey_m`. Ninguno deja una verificación sin
+  hacer: son simplificaciones o lecturas de lo que sí se calcula.
+- **Por qué:** estaban escritos solo en una nota del proyecto; quien lee la memoria no los
+  veía (auditoría del 09/12/2026, m-14). Desde entonces la memoria los imprime en «Límites
+  declarados», aparte del alcance (lo que no se hace) y de las condiciones del cierre (lo que
+  falta por un dato). NMM-12 no está en la lista porque se resolvió: el paso 11.9 cita el
+  método de áreas promedios de EG-2013 502.10.
+- **Qué haría falta:** cada texto dice la salida que tiene, si la tiene.
+- **Dónde vive:** `src/modelos/hidraulica.py::LIMITES_DECLARADOS` y
+  `src/modulos/M11_reporte/memoria.py::bloque_limites`; lo mide `tests/test_t10_memoria.py`.
+
+# Parte LXIX — Lo que la auditoría 3 (09/12) dejó escrito
+
+## AUD3-03 · Hasta dónde llega el enrocado de salida: la Figura 10.3 también sin poza, la poza ajustada al canal y el TW mínimo
+
+- **Cerrado:** (a) con TW/yo > 0.75 y la velocidad de salida sobre la admisible, el apron de
+  un tubo o la regla del Manual en un marco no quedan más cortos que la Figura 10.3 (paso
+  6.6v). (b) La hoya del Cap. 5 solo fija la longitud donde ninguna pieza de HEC-14 da una
+  (paso 6.6h). (c) Con canal de salida la poza toma WB = el menor del abocinado y de la
+  solera del canal, con el receptor alto y con el bajo; si la velocidad sigue sobre la
+  admisible, la protección continúa por el canal (paso 6.6r). (d) Figura 10.3 no evaluable:
+  bloqueo, no aviso. (e) El enrocado no se abre más que el canal (Sec. 10.2,
+  `HEC14.10.2#ANCHO`) y su cola sigue recta. (f) `TW_minimo_m` dimensiona la poza.
+- **Por qué:** el núm. 4.1.1.3.7 c) pide llegar «hasta zonas donde la socavación local no
+  tenga incidencia», que es donde la velocidad baja a la admisible: en los tubos es lectura
+  del Manual, porque la longitud de la Tabla 10.1 de HEC-14 sola no lo pide. La hoya es en
+  la Tabla 1.1 de HEC-14 una alternativa de disipador, sin enrocado y con TW bajo. Con
+  varios TW el ejemplo del núm. 10.1 usa el más bajo: da el Co menor y la poza más honda.
+- **Qué haría falta:** nada; para acortar los tubos, otra lectura del núm. 4.1.1.3.7 c).
+- **Dónde vive:** `src/modulos/M6_proteccion.py::extension_tw_alto_hec14`
+
+## AUD3-04 · Cómo entrega el canal de salida a un receptor más hondo: la rápida con bloques, y el enrase del enrocado
+
+- **Cerrado:** (a) `rapida` en `canal_salida_del_punto`: la rápida con bloques (USBR Tipo IX,
+  HEC-14 núm. 7.3) que baja el canal al talud de un dren. `MC.disenar_rapida` fija la cresta
+  (USBR, *Design of Small Canal Structures*, 6-3: conserva el tirante normal del canal), los
+  bloques, las filas y el pie enterrado; CS6 juzga los límites de HEC-14, CS7 la velocidad al
+  pie con la Tabla Nº 11, y un aviso pide la autorización del cauce (Ley 29338, art. 104).
+  `M12.renglones_rapida` mide 503, 504, 501, 511.A y el enrocado de los muros. (b)
+  `enrase_enrocado_salida`: donde el terreno queda sobre la solera, el enrocado sube hasta él
+  en su final y su corte se mide (501).
+- **Por qué:** en la tesis, los canales de 1+490 y 1+680 acababan en el borde del Dren Sechura,
+  3,2 m sobre su agua. Alternativas: terminar en lámina sobre el borde deja al agua bajar por
+  un talud del 28 % sin protección; otro bajo del DEM queda al otro lado de una carretera y
+  pediría otra alcantarilla; el canal de la obra 30 y el embalse de 1+680 quedan aguas arriba;
+  el enrocado suelto a esa pendiente no tiene criterio en las fuentes del proyecto; la caída
+  recta (HEC-14 Cap. 11, ya en la app) pide un muro de más de 3 m y un estanque dentro del
+  dren. La rápida no depende del nivel del dren y llega abajo a Vc/3, 0,6 m/s.
+- **Qué haría falta:** nada en la app. En obra: el lecho del dren, que el dron no ve (el pie se
+  alarga con él y la velocidad no cambia), la autorización y el paso del camino de vigilancia.
+- **Dónde vive:** `src/modulos/MC_canales.py::disenar_rapida`,
+  `src/modulos/M12_metrados.py::renglones_rapida` y `::renglones_enrase_enrocado`;
+  `tests/test_MC_canales.py` (ejemplo SI de HEC-14) y `tests/test_M12_metrados.py`.
+
+## AUD3-05 · La socavación a la salida sin ensayo del lecho: cuándo no se espera, y la hoya contenida por el enrocado
+
+- **Cerrado:** (a) sin `tipo_terreno_…`, la velocidad se compara con la menor admisible de toda
+  la Tabla Nº 11 (0,75 m/s): si no la pasa, no la pasa en ningún terreno. (b) La salida que no
+  supera esa velocidad, o que entrega el agua con el tirante y la velocidad del canal que cruza
+  (menos de un 10 % por encima, HEC-14 núm. 1.1, paso 2), no abre hoya, y el paso 6.14n lo dice.
+  (c) `material_lecho_salida` admite `cota_superior` (el ensayo que falta: lo declarado da la
+  hoya mayor; con él, `Sv_Pa` puede ser 0) y `medida`: con `enrocado`, la protección llega hasta
+  el final de la hoya (6.6h) y el cabezal conserva su desplante mínimo.
+- **Por qué:** 18 obras de la tesis no tienen todo el ensayo del lecho. En las arenas de C-2
+  falta D16 (menos de 0,075 mm, sin hidrómetro): con 0,075 la hoya sale mayor que la real. En
+  los finos de C-3 y C-4 falta la resistencia saturada: la Ec. (5.4) con Sv = 0, el mínimo
+  físico, da la τc menor posible. Esa cota no es un dato, y bajar el cabezal hasta ella lo
+  llevaba a 2–3,6 m, con zapatas de hasta 9,5 m bajo el agua. HDS-5 (núm. 5.8.2) da las dos
+  medidas como alternativas. Donde la hoya sale de un ensayo (C-1 y C-5) sigue la decisión 14:
+  baja el cabezal. En contra, HDS-5 núm. 5.3.2: el apron resiste tormentas menores y para
+  crecidas grandes se diseña con HEC-14; aquí se dimensiona así, con el caudal de diseño.
+- **Qué haría falta:** nada para el cierre. Los ensayos (hidrómetro en C-2; veleta o compresión
+  no confinada de muestra saturada en C-3 y C-4) solo pueden acortar el enrocado.
+- **Dónde vive:** `src/modulos/M6_proteccion.py::socavacion_salida` y
+  `::proteccion_hasta_la_hoya`; `tests/test_aud3_socavacion.py`.

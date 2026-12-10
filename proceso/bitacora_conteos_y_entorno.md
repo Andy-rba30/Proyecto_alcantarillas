@@ -3027,3 +3027,88 @@ La primera suite completa, sobre `9153513`, dio `2 failed, 9778 passed, 32 skipp
 Frente al sello de la integración (`2f50930`): `+76` pasados, los mismos `32` saltos y `0` fallos. Un intento intermedio sobre `5114bad` se cortó al `70 %` cuando se cerró la sesión que lo había lanzado; los errores de su registro son del corte, no de la suite, y no cuenta.
 
 Duración (`--durations=10`): las preparaciones más largas son `tests/test_t11_sensibilidad.py` (`1798.68 s`), las dos de `tests/test_t11_validacion_integral.py` (`896.31 s` y `780.23 s`) y `tests/test_ui4_recorrido_ventana.py` (`779.17 s`).
+
+## Integración final del relleno con la geometría real, la envolvente, #62 y #63 (2026-12-07): el par MEDIDO, sellado sobre `9974994`
+
+Árbol del código sellado: `claude/cierre-definitivo` en `9974994` = `be43459` unida con `--no-ff` a `origin/claude/relleno-geometria-real` (`af0d4f9`, merge `d8d9b3d`), `origin/claude/hidraulica-envolvente` (`a025596`, merge `1cfcd6a`), la rama del #62 `claude/validacion-portico-3d-12789c` (`eebff61`, merge `b6c229c`) y la del #63 `claude/validacion-estructural-c5` (`c385656`, merge `3542ffc`), más el anexo de sensibilidad (`1108907`) y los arreglos de la suite completa (`9974994`).
+
+Entorno medido: Windows 11 Home (`10.0.26300`), `16` hilos lógicos (i7-11800H), Python `3.13.2`, PyMuPDF sí, ventana Tk sí, `NORMAS_DIR` = clon en `18fc144`, worktree limpio, corrida paralela de `3309.21 s` (`55 min 09 s`); paso aislado de `37.67 s`.
+
+| Suite y árbol | `NORMAS_DIR` | Ventana Tk | `passed` | `skipped` | `collected` |
+|---|---|---|---|---|---|
+| entregable, `1108907`, worktree limpio Windows, `-n auto` (16) `--dist loadfile` (56 min 31 s) | sí (`18fc144`) | sí | 10050 y 10 `failed` | 39 | 10099 (+1 `aislado` deseleccionado) |
+| entregable, `9974994`, worktree limpio Windows, `-n auto` (16) `--dist loadfile` | sí (`18fc144`) | sí | 10060 y 1 `failed` por tiempo (ver abajo) | 39 | 10100 (+1 `aislado` deseleccionado) |
+| entregable, `9974994`, `tests/test_ext11_mutacion.py::test_el_arnes_mata_de_verdad_un_mutante_conocido` solo, sin `-n` (11.06 s) | sí | sí | 1 | 0 | 1 |
+| entregable, `9974994`, paso `-m aislado` sin `-n`, intento 1 (37.67 s) | sí | sí | 1 | 0 | 1 (10100 deseleccionados) |
+| **entregable, `9974994`, par del sello** | sí | sí | **10062** | **39** | **10101** |
+
+La primera suite completa, sobre `1108907`, dio `10 failed, 10050 passed, 39 skipped`. Ninguna de las diez se veía con la suite rápida (todas `lento`); se corrigieron en `9974994` (ver su mensaje): cinco de la envolvente como valor de archivo (`test_t12_entregable` 4, `test_t7b_cabezal_estabilidad::test_H3` 1) y cinco anteriores a esta integración (`test_t11_validacion_integral` 3 y `test_ui4_recorrido_ventana::c7`, de C2 y del #60; `test_ve7_lote_c_cuarta_corrida::C6`, de #59, #61 y C6).
+
+La segunda, sobre `9974994`, dio `1 failed, 10060 passed, 39 skipped`. La falla es `tests/test_ext11_mutacion.py::test_el_arnes_mata_de_verdad_un_mutante_conocido`: su corrida de referencia en subproceso (`tests.apoyo.mutacion.correr_pytest`) agotó los `120 s` de `TIEMPO_LIMITE_S` con los dieciséis trabajadores ocupados y devolvió `-1`; en la primera suite completa pasó, y sola pasa en `11.06 s`. Es del entorno (carga), no del código: se cuenta una vez, en su repetición sola, y no se cambió el límite.
+
+Frente al sello de `be43459` (suite rápida `9664 passed, 36 skipped`): no comparable línea a línea, porque aquel par no traía los `lento`.
+
+## Auditoría de la memoria (2026-12-07), hallazgo m-16: la prueba del arnés de mutación pasa a `aislado`
+
+El «10062 passed» del sello de `9974994` es compuesto, y así está declarado arriba: `test_ext11_mutacion.py::test_el_arnes_mata_de_verdad_un_mutante_conocido` falló por tiempo bajo `-n auto` y se contó en su repetición sola. Desde la rama `claude/aud2-memoria` esa prueba lleva la marca `aislado` (`TESTS_AISLADOS` de `tests/test_guardias_de_la_suite.py` la nombra): con xdist se deselecciona y corre en el paso `-m aislado` sin `-n`, de modo que el par del sello vuelve a ser la suma de dos invocaciones sin repeticiones a mano. Desde aquí el paso aislado tiene dos pruebas, no una.
+
+## Integración de la segunda auditoría (2026-12-08): el par MEDIDO, sellado sobre `494e955`
+
+Árbol del código sellado: `claude/cierre-definitivo` en `494e955` = `ab8e2f9` unida con `--no-ff` a `origin/claude/aud2-memoria` (`9fe6285`, merge `abc7a53`, sin conflictos) y a `origin/claude/aud2-estructura` (`28e1ef1`, merge `ed31d47`; conflictos en `M12_metrados.py`, `decisiones_diferidas.md` y los generados, ver su mensaje), más la fila 3.2 del Tablero 3 (`80cf29f`), los generados regenerados (`dcf615f`, `18ab704`, `a1446bf`), los arreglos de la primera suite completa (`d9bd36c`) y el sello PROVISIONAL (`494e955`). 195 criterios, 432 fichas, 774 citas de 27 fuentes.
+
+Entorno medido: Windows 11 Home (`10.0.26300`), `16` hilos lógicos (i7-11800H), Python `3.13.2`, PyMuPDF sí, ventana Tk sí, `NORMAS_DIR` = clon en `18fc144`, worktree limpio. **`-n 6`** y no `-n auto`, por pedido de la sesión (no saturar el equipo), una suite a la vez y nada más en paralelo. Corrida paralela de `06:16:56` a `07:11:33` (`3277 s`, `54 min 37 s`); paso aislado a las `07:11:41` (`47.25 s`).
+
+| Suite y árbol | `NORMAS_DIR` | Ventana Tk | `passed` | `skipped` | `collected` |
+|---|---|---|---|---|---|
+| entregable, `a1446bf`, worktree limpio Windows, `-n 6` `--dist loadfile` (54 min 41 s) | sí (`18fc144`) | sí | 10196 y 2 `failed` | 39 | 10237 (+2 `aislado` deseleccionados) |
+| entregable, `494e955`, worktree limpio Windows, `-n 6` `--dist loadfile` | sí (`18fc144`) | sí | 10198 | 39 | 10237 (+2 `aislado` deseleccionados) |
+| entregable, `494e955`, paso `-m aislado` sin `-n` (47.25 s) | sí | sí | 2 | 0 | 2 (10237 deseleccionados) |
+| **entregable, `494e955`, par del sello** | sí | sí | **10200** | **39** | **10239** |
+
+La primera suite completa, sobre `a1446bf`, dio `2 failed, 10196 passed, 39 skipped`. Las dos son del cruce de las ramas o de una prueba `lento` que la rama de memoria no corrió (midió solo la suite rápida), y se corrigieron de raíz en `d9bd36c`:
+
+- `tests/test_aud2_m02_alcance_en_sincronia.py::test_los_pasos_del_portico_de_una_corrida_estan_dichos`: el pórtico de M-03 (estructura) emite las filas `A1-3D` y `A2-3D`, que el alcance de M-02 (memoria) no decía. El alcance declarado y `M8.DIFERIDO_PORTICO` las dicen ahora en «SE CALCULA», y la prueba las reconoce por `M8.FILA_RESERVA_FLEXION` y `FILA_RESERVA_CORTANTE`.
+- `tests/test_ui4_recorrido_ventana.py::test_c7_la_sesion_v3_se_abre_reproduce_y_se_reescribe`: el comparador ve en el expediente las claves nuevas `titular` y `condiciones_del_cierre` (B-01), que la sesión v3 no tenía. Clase (9) de `_diferencia_admitida`, solo si en v3 faltan; la ficha VE7C-07 la registra.
+
+Frente al sello de `9974994` (`10062 passed, 39 skipped`, `10101` recogidos): `+138` pasados, los mismos `39` saltos y `0` fallos. El paso aislado pasa de una prueba a dos (m-16). Duración (`--durations=10`): las preparaciones más largas son `tests/test_t11_sensibilidad.py` (`1769.01 s`), las dos de `tests/test_t11_validacion_integral.py` (`941.86 s` y `671.61 s`) y `tests/test_ui4_recorrido_ventana.py` (`752.58 s`).
+
+## Licuación por desempeño (2026-12-08 y 09): el par MEDIDO, sellado sobre `5a79117`
+
+Árbol del código sellado: `claude/desempeno-licuacion` en `5a79117` = `dc6af03` más la licuación por desempeño, V7-L y el cierre de condiciones (`10a6096`), los generados con sello PROVISIONAL (`4615854`), la línea de riesgos del resumen de la CLI (`95504d7`) y los arreglos de la primera suite completa (`5a79117`). 196 criterios, 433 fichas, 777 citas de 27 fuentes y ocho corridas de referencia (la octava, `licuacion_desempeno`, da puerta a `F0.FLOTACION_LICUADA`).
+
+Entorno medido: Windows 11 Home (`10.0.26300`), `16` hilos lógicos (i7-11800H), Python `3.13.2`, PyMuPDF sí, ventana Tk sí, `NORMAS_DIR` = clon en `18fc144`, worktree limpio. **`-n 4`** `--dist loadfile`, por pedido de la sesión (el equipo se cuelga con más), una suite a la vez.
+
+| Suite y árbol | `NORMAS_DIR` | Ventana Tk | `passed` | `skipped` | `collected` |
+|---|---|---|---|---|---|
+| rápida `-m "not lento"`, árbol de trabajo sin commit (antes de `10a6096`), con los generados de `dc6af03` | sí (`18fc144`) | sí | 9845 y 28 `failed` | 36 | 9909 |
+| rápida `-m "not lento"`, `4615854` (15 min 53 s) | sí | sí | 9875 | 36 | 9911 |
+| entregable, `95504d7`, `-n 4` `--dist loadfile` | sí | sí | 10253 y 4 `failed` | 39 | 10296 (+2 `aislado` deseleccionados) |
+| entregable, `5a79117`, `-n 4` `--dist loadfile` (65 min 05 s, de `12:52:24` a `13:57:31` del 09/12) | sí | sí | 10257 | 39 | 10296 (+2 `aislado` deseleccionados) |
+| entregable, `5a79117`, paso `-m aislado` sin `-n`, intentos 1 y 2 (`13:57` y `14:02`) | sí | sí | 1 y 1 `failed` | 0 | 2 |
+| entregable, `5a79117`, paso `-m aislado` sin `-n`, intento 3 con el equipo libre (`14:16:10`, 51.84 s) | sí | sí | 2 | 0 | 2 (10296 deseleccionados) |
+| **entregable, `5a79117`, par del sello** | sí | sí | **10259** | **39** | **10298** |
+
+La primera suite rápida (28 fallas) era la esperada antes de regenerar: los generados (manifiesto, trazabilidad, índice, anexo de sensibilidad, índice de fichas, línea base) y los censos que suman el criterio `ru_suelo_lateral_licuado` (195 → 196), la clave `procedencia_caudal` y `riesgos_aceptados`, más tres arreglos de código: `MH_hidrologia` dejó de cargarse al importar la CLI (la clave de la procedencia vive en `src/modelos/hidrologia.py`, como la curva cota-volumen), el componente de la procedencia pasó de `Q_m3s` a `caudal_m3s` (la Fase 1-bis no lee el caudal de un canal) y V7-L se sumó a los lectores del NF de la guardia de VE-1.
+
+La primera suite completa, sobre `95504d7`, dio `4 failed, 10253 passed, 39 skipped`, todas `lento` y corregidas en `5a79117` (ver su mensaje): el README sin la ficha LIC-01, la clase (10) de la sesión v3 en `test_c7` (`riesgos_aceptados`), la §7 del contrato con dos filas que no detienen nada y `docs/validacion_integral.md` (sin `regimen_flujo_descarga` el juego da 8 avisos nuevos y no 11). Esa corrida duró `26 h 48 min` de reloj porque el equipo se suspendió durante la preparación de `tests/test_t11_sensibilidad.py` (`94307 s` contra `1582 s` en la segunda); no cambia el conteo.
+
+El paso aislado falló dos veces en `test_ext8_rendimiento_gui.py::test_pc10_import_cli_cabe_en_el_presupuesto_sin_weasyprint` (`0.312 s` y `0.422 s` de CPU contra `0.3 s`) mientras otra sesión corría su suite rápida `-n 4` en el mismo equipo (procesos desde las `13:59`). Medido en el mismo momento, alternando 60 importaciones de cada árbol, `import cli` de `5a79117` no cuesta más que el de `dc6af03` (mínimo `0.4375` contra `0.4531 s`, media `0.540` contra `0.621 s`). Con el equipo libre pasó (`2 passed`): se cuenta ese intento y no se cambió el presupuesto.
+
+Frente al sello de `494e955` (`10200 passed, 39 skipped`, `10239` recogidos): `+59` pasados (las pruebas nuevas de `tests/test_desempeno_licuacion.py`, la octava corrida y los censos), los mismos `39` saltos y `0` fallos.
+
+## v2.4.0 (2026-12-10): el par MEDIDO, sellado sobre `64b5b8a3`
+
+Árbol del código sellado: `claude/cierre-definitivo` en `64b5b8a3` = `main` `07fba70` más la integración del cierre definitivo (C1–C6, PR #59 a #63), las correcciones de las auditorías Fable del 07/12 y del 09/12, el desempeño sísmico de los cabezales (E4/E5), los aleros esviados, la cota superior de la socavación (AUD3-05) y los generados. Con este árbol corre la iteración 17, la definitiva, de las 29 alcantarillas y la obra 30.
+
+Entorno medido: Windows 11 Home (`10.0.26300`), `16` hilos lógicos (i7-11800H), Python `3.13.2`, ventana Tk sí, `NORMAS_DIR` = clon local de Normas, worktree limpio. **`-n 5`** `--dist loadfile`.
+
+| Suite y árbol | `NORMAS_DIR` | Ventana Tk | `passed` | `skipped` | `collected` |
+|---|---|---|---|---|---|
+| entregable, `67df35a5`, `-n 5` `--dist loadfile` (64 min 08 s) | sí | sí | 10505 y 8 `failed` | 39 | 10552 (+2 `aislado` deseleccionados) |
+| entregable, `64b5b8a3`, `-n 5` `--dist loadfile` (63 min 02 s) | sí | sí | 10513 | 39 | 10552 (+2 `aislado` deseleccionados) |
+| entregable, `64b5b8a3`, paso `-m aislado` sin `-n` (51.88 s) | sí | sí | 2 | 0 | 2 (10552 deseleccionados) |
+| **entregable, `64b5b8a3`, par del sello** | sí | sí | **10515** | **39** | **10554** |
+
+Después del sello solo cambió la marca `pdf` de una prueba de `tests/test_desempeno_licuacion.py`, para que la integración continua, sin los PDF, la salte. Las 8 fallas de `67df35a5` se corrigieron en `64b5b8a3` sin tocar ningún cálculo: seis del recorrido de la ventana (el JSON de la ventana y el de la CLI dan los mismos números y solo difieren en la procedencia con que se declaró `c_phi_fundacion`, que la ventana pide y `--declarar` no lleva), el bloque `externos` de la guía de perfil y los reexportes de `M9_cabezal`.
+
+Frente al sello de `5a79117` (`10259 passed, 39 skipped`, `10298` recogidos): `+256` pasados, los mismos `39` saltos y `0` fallos.

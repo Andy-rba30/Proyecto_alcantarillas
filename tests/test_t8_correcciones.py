@@ -59,7 +59,8 @@ from src.constantes_normativas import (
     HEC14_APRON_ALTURA_MAX_M, HEC14_SOCAVACION_CH, HEC14_SOCAVACION_COHESIVO,
     HEC14_SOCAVACION_CS, HEC14_SOCAVACION_NO_COHESIVO, V_MAX_NO_REVESTIDOS)
 from src.modelos import (
-    ControlGobernante, DatoInvalidoError, LimiteNumericoError, Magnitud,
+    ControlGobernante, DatoFaltanteError, DatoInvalidoError,
+    LimiteNumericoError, Magnitud,
     MaterialLecho, MetodoNoEvaluableError, SeccionCircular, TiranteDeBorde,
     TipoDeVeredicto)
 from src.modulos import M11_reporte as M11
@@ -230,9 +231,13 @@ def test_h1_con_manual_la_piedra_que_hec14_pide_de_mas_se_avisa(
     p = _con_regla("manual", lambda: M6.proteccion_salida(
         V=r.V_salida, resultado=r, seccion=SeccionCircular(0.9)))
     assert not p.rige_la_envolvente
-    assert p.d50 == pytest.approx(0.10756, rel=REL_ARITMETICA)
-    assert p.d50 == pytest.approx(p.d50_laushey, rel=REL_FORMULA)
-    assert p.espesor == pytest.approx(0.18823, rel=REL_ARITMETICA)
+    assert p.d50_laushey == pytest.approx(0.10756, rel=REL_ARITMETICA)
+    assert p.espesor_adoptado == pytest.approx(0.18823, rel=REL_ARITMETICA)
+    # --- cierre C4 --- lo que se construye lleva el piso constructivo
+    # (paso 6.6d): piedra de la Clase 1 (0.125 m) y 0.30 m de capa.
+    assert p.rige_el_piso
+    assert p.d50 == pytest.approx(0.125, rel=REL_ARITMETICA)
+    assert p.espesor == pytest.approx(0.30, rel=REL_ARITMETICA)
     assert p.longitud == pytest.approx(5.0, rel=REL_FORMULA)
     assert any("pide una piedra mayor que Laushey" in x and "0.168" in x
                and "0.108" in x for x in p.avisos), p.avisos
@@ -329,8 +334,12 @@ def test_h1_donde_hec14_no_es_evaluable_rige_laushey_y_se_avisa(
     p = M6.proteccion_salida(V=r.V_salida, resultado=r,
                              seccion=SeccionCircular(0.9))
     assert p.apron is None and not p.rige_la_envolvente
-    assert p.d50 == pytest.approx(p.d50_laushey, rel=REL_FORMULA)
-    assert p.espesor == pytest.approx(1.75 * p.d50, rel=REL_FORMULA)
+    # --- cierre C4 --- Laushey y lo adoptado, con el piso constructivo
+    # encima (paso 6.6d): la piedra no baja de la Clase 1 ni la capa de
+    # 0.30 m.
+    assert p.d50 == pytest.approx(max(p.d50_laushey, 0.125), rel=REL_FORMULA)
+    assert p.espesor == pytest.approx(max(1.75 * p.d50, 0.30),
+                                      rel=REL_FORMULA)
     assert p.longitud == pytest.approx(5.0, rel=REL_FORMULA)
     assert any("apron de HEC-14 NO se evaluo" in x for x in p.avisos)
     assert any("no es evaluable en este punto" in x and "Laushey" in x
@@ -791,10 +800,15 @@ def test_h6_y_h10a_el_limite_del_tw_con_el_diametro_ajustado_se_llama_D_prima():
 
 def test_h7_un_terreno_o_una_embocadura_que_no_son_texto_son_dato_invalido(
         resultado_a01):
-    for malo in (["grava_fina"], {"a": 1}, 3, None):
+    for malo in (["grava_fina"], {"a": 1}, 3):
         with pytest.raises(DatoInvalidoError):
             M6.velocidad_admisible_del_cauce(
                 V=_V(1.0), tipo_terreno=malo, regimen_flujo="intermitente")
+    # --- aud3 --- sin declarar no es un dato malo: es uno que falta, porque
+    # 1.0 m/s pasa de la menor admisible de la tabla.
+    with pytest.raises(DatoFaltanteError):
+        M6.velocidad_admisible_del_cauce(
+            V=_V(1.0), tipo_terreno=None, regimen_flujo="intermitente")
     with pytest.raises(DatoInvalidoError):
         M6.velocidad_admisible_del_cauce(
             V=_V(1.0), tipo_terreno="grava_fina", regimen_flujo=["x"])

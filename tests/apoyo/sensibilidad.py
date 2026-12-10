@@ -260,8 +260,11 @@ def ventana_legible(clave: str) -> Optional[Tuple[Any, ...]]:
     c = ca.criterio(clave)
     s = c.sensibilidad
     efectivo = _efectivo(clave)
-    if c.forma == "categoria" and isinstance(s, tuple) and s and \
-            all(isinstance(x, str) for x in s):
+    # Una forma mixta (una categoria o un numero: 'clase_concreto_losa_entrega',
+    # auditoria Fable 09/12) se barre como la de su valor efectivo.
+    formas = c.forma if isinstance(c.forma, tuple) else (c.forma,)
+    if "categoria" in formas and isinstance(efectivo, str) and \
+            isinstance(s, tuple) and s and all(isinstance(x, str) for x in s):
         return tuple(v for v in s if v != efectivo)
     if c.forma in ("float", "int") and isinstance(s, tuple) and len(s) == 2 \
             and all(isinstance(x, (int, float)) and not isinstance(x, bool)
@@ -272,18 +275,23 @@ def ventana_legible(clave: str) -> Optional[Tuple[Any, ...]]:
 
 def barribles_del_censo() -> Tuple[str, ...]:
     """
-    Todo criterio con valor efectivo en el juego (el que el juego declara o
-    el de archivo) y ventana legible por maquina, en el orden del archivo.
+    Todo criterio [A] o [C] con valor efectivo en el juego (el que el juego
+    declara o el de archivo) y ventana legible por maquina, en el orden del
+    archivo. Un [N→] con ventana no se barre: su valor lo fija la analogia
+    con la norma, no una eleccion del proyectista (relleno con la geometria
+    real, 'separacion_secciones_relleno_m').
     """
     return tuple(k for k in ca.CRITERIOS
-                 if _efectivo(k) is not None and ventana_legible(k))
+                 if ca.CRITERIOS[k].etiqueta in ("A", "C")
+                 and _efectivo(k) is not None and ventana_legible(k))
 
 
 def _grupo(clave: str) -> str:
     from src import variables_entrada as ve
     modulos = set(ve.variable(clave).consumido_por)
     if modulos & {"M2_material", "M3_hidraulica", "M4_control",
-                  "M5_verificaciones", "M7_geometria", "M8_estructural", "MD"}:
+                  "M5_verificaciones", "M7_geometria", "M8_estructural",
+                  "M8b_losa_aproximacion", "MC_canales", "MD"}:
         return GRUPO_CONDUCTO
     if "M9_cabezal" in modulos:
         return GRUPO_CABEZAL
@@ -362,6 +370,27 @@ NO_BARRIBLES: Dict[str, str] = {
     # --- VE-4d --- el desborde admitido de V8, que el juego no declara (su
     # umbral es «sin_desborde_de_la_plataforma»).
     "caudal_unitario_admisible_desborde_m2s": _R_SIN_VALOR,
+    # --- cierres C2 y C4 (entraron sin clasificar; se clasifican al integrar
+    # #59/#60/#61): el revestimiento de la entrada y la cama del marco con
+    # ventana por campo y los dos pisos [C] del enrocado, sin ventana. Desde
+    # la integracion del relleno con la geometria real el juego declara los
+    # dos [A] del metrado de C2 (datos de prueba): el revestimiento sigue sin
+    # barrerse (ventana por campo) y la linea del relleno sobre la clave
+    # (0.30 m, ventana 0 a 1 m) pasa a los barridos derivados del censo.
+    "revestimiento_talud_entrada": (
+        "el juego lo declara (franjas de 1.00 m, 0.20 m y 0.30 m de "
+        "resguardo, datos de prueba); " + _R_POR_CAMPO + "; y solo mueve "
+        "el metrado del revestimiento, que el anexo no compara"),
+    "cama_marco": _R_POR_CAMPO,
+    "espesor_min_practico_enrocado_m": _R_ANALOGIA,
+    "clase_min_enrocado": _R_ANALOGIA,
+    # --- relleno con la geometria real --- [N→] (EG-2013 102.03 d., por
+    # analogia) con ventana 5 a 20 m: no es una eleccion que barrer, y solo
+    # lo lee el relleno 502.A (M12, paso 11.9).
+    "separacion_secciones_relleno_m": (
+        "[N→] por analogia con EG-2013 102.03 d.: su valor lo fija la norma "
+        "y no se barre; y solo mueve el metrado del relleno 502.A (M12, "
+        "paso 11.9), que el anexo no compara"),
     # --- VE-4c --- la sobreelevacion admisible del perfil de remanso de V5
     # (0 a 0.30 m), que solo se lee con el metodo
     # «perfil_de_remanso_paso_a_paso», que el juego no declara.
@@ -380,6 +409,12 @@ NO_BARRIBLES: Dict[str, str] = {
     # contrastar `licuefaccion_ems`) y desde VE-5 lo lee la Fase 0-bis.
     "Mw_licuefaccion": ("el juego lo declara (8.0, dato de prueba) pero no "
                         "tiene ventana: " + _R_ENSAYO),
+    # --- desempeño de la licuacion --- el ru del suelo lateral licuado de
+    # la fila V7-L: su valor es el extremo fisico (ru = 1), no una eleccion.
+    "ru_suelo_lateral_licuado": (
+        _R_ANALOGIA + " (es el extremo fisico de la definicion de "
+        "licuacion, ru = 1); y solo lo lee la fila V7-L, en un punto que "
+        "licua con la base del conducto bajo el freatico medido"),
     # --- VE-5 (mh, ficha T1-05) --- los K, m y n de la IDF regional.
     "factores_idf_regional": (
         _R_SIN_VALOR + "; " + _R_ENSAYO + "; y sólo los lee el caudal "
@@ -481,6 +516,11 @@ NO_BARRIBLES: Dict[str, str] = {
     "nivel_agua_relleno_sin_drenaje_bajo_sismo": (
         _R_SIN_VALOR + "; condicional que el juego no dispara (trasdós sin "
         "drenaje declarado)"),
+    # --- losas de aproximacion (M8b) --- la serie de espesores de la losa
+    # (minimo, maximo y paso, cada uno con su ventana).
+    "espesor_losa_aproximacion": (_R_POR_CAMPO + "; condicional que el juego "
+                                  "no dispara (ninguna obra declara losa "
+                                  "portante)"),
 }
 
 
@@ -551,6 +591,28 @@ NO_LEIDO_PORQUE: Dict[Tuple[str, str], str] = {
         "sólo lo lee la estabilidad del cabezal con `regimen_cabezal` = "
         "'no_cedente'; en el juego los cabezales son cedentes (lo mide el "
         "barrido de `regimen_cabezal`)"),
+    # --- losas de aproximacion (M8b) --- los cuatro barribles de la losa de
+    # aproximacion: solo los lee M8b, y M8b solo corre con una obra que
+    # declare `losa_portante_del_punto` sobre un marco somero.
+    **{(clave, "juego"): (
+        "sólo lo lee el diseño de las losas de aproximación (M8b), que sólo "
+        "corre con `losa_portante_del_punto` sobre un marco somero; ninguna "
+        "obra del juego declara losa portante (lo mide "
+        "`tests/test_M8b_losa_aproximacion.py`)")
+       for clave in ("longitud_losa_aproximacion_m",
+                     "apoyo_losa_aproximacion_m",
+                     "asentamiento_relleno_losa_aproximacion_m",
+                     "cortante_losa_aproximacion")},
+    # --- canales excavados (MC_canales) --- el borde libre y la lectura del
+    # talud del canal: solo los lee MC_canales, y MC_canales solo corre con
+    # una obra que declare `canal_entrada_del_punto` o `canal_salida_del_punto`.
+    **{(clave, "juego"): (
+        "sólo lo lee el canal excavado de entrada o de salida (MC_canales), "
+        "que sólo corre con `canal_entrada_del_punto` o "
+        "`canal_salida_del_punto`; ninguna obra del juego declara canal (lo "
+        "mide `tests/test_MC_canales.py`)")
+       for clave in ("borde_libre_canal_excavado_m",
+                     "lectura_talud_referencial_corte")},
 }
 
 

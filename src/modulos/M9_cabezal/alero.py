@@ -111,7 +111,7 @@ def _portante_de_menor_resistencia(lecturas: Sequence[EstabilidadDelCabezal]
         return base
     nuevas = []
     for v in base.verificaciones:
-        if not (v.codigo or "").startswith("E1-"):
+        if not (v.codigo or "").startswith(("E1-", "E1b-")):
             nuevas.append(v)
             continue
         otras = [w for e in lecturas for w in e.verificaciones

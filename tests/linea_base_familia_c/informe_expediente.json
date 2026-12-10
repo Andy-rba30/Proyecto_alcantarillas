@@ -3,37 +3,44 @@
     "csv": "tests/ejemplo_puntos.csv",
     "generado_utc": "<UTC>",
     "csv_sha1": "7ae59002159b228f3681ec0d34a4e8ae65052015",
-    "criterios_sha1": "78c3aa2d6e8a6714ba42ca0a9d2277964fd3e6d7",
+    "criterios_sha1": "86247557f58cbe1c5e305bc2b821de898fe26aa1",
     "corredor_del_proyecto": {
       "valor": "terraplen de ~5 km de la Fase 0-bis de la hoja de ruta, num. 150",
       "origen": "src/datos_sitio.py"
     },
     "puntos": 4,
     "dimensionados": 0,
-    "cerrado": false
+    "cerrado": false,
+    "titular": "no",
+    "condiciones_del_cierre": [
+      {
+        "punto": null,
+        "clase": "durabilidad",
+        "que": "durabilidad de los materiales (Sec. 3.3) sin ningun ensayo declarado: la matriz no filtro los materiales ni la mezcla (4 obras: A-01, A-02, B-01, C-01)",
+        "dato": "'sulfatos_suelo_ppm' y los demas ensayos de durabilidad del EMS"
+      },
+      {
+        "punto": null,
+        "clase": "tablero",
+        "que": "fila 3.1 del Tablero 3 de la hoja de ruta (Caudal de diseño y geometría de los drenes y canales receptores), abierta y de criticidad maxima",
+        "dato": "lo que pide la fila 3.1 del Tablero 3: ANA / Junta de Usuarios del Bajo Piura"
+      },
+      {
+        "punto": null,
+        "clase": "tablero",
+        "que": "fila 3.2 del Tablero 3 de la hoja de ruta (¿La serie SENAMHI contiene 1983, 1998 y 2017?), abierta y de criticidad maxima",
+        "dato": "lo que pide la fila 3.2 del Tablero 3: SENAMHI / tu propio análisis"
+      }
+    ],
+    "riesgos_aceptados": []
   },
   "alcance": {
     "nivel": "expediente",
-    "diferidos": [
-      {
-        "punto": "C-01",
-        "fase": "Fase 5 - Verificaciones",
-        "etapa": "VC1 - alcance del requisito de la Sec. 2.3 (borde libre verificado; rasante hidraulica, no)",
-        "tipo": "DiferidoPorAlcance",
-        "criterio": null,
-        "etiqueta": null,
-        "concepto": null,
-        "fuente": null,
-        "campo": null,
-        "delta_rasante_m": null,
-        "diferido_por_alcance": true,
-        "mensaje": "ALCANCE DEL REQUISITO DE LA SEC. 2.3 -- FAMILIA C (cruces de canal y dren). La Sec. 2.3 de la hoja de ruta enuncia, para la Familia C, un requisito que ninguna otra familia tiene: la obra NO PUEDE ALTERAR LA RASANTE HIDRAULICA NI EL BORDE LIBRE DEL CANAL. Son DOS exigencias en una frase, y esta corrida evalua UNA. LO QUE SI SE EVALUA -- el borde libre. La verificacion VC1 compara el nivel que el agua alcanza a la entrada (cota del fondo del canal en el cruce mas la carga HW que gobierna) contra la coronacion del canal menos su borde libre, y emite veredicto con margen en metros. La coronacion es columna del CSV -- `cota_coronacion_canal`, dato de sitio [S] del levantamiento de los cruces -- y el borde libre sale del criterio 'borde_libre_canal_m' [A]. Sin cualquiera de los dos VC1 SE DETIENE: no devuelve «no evaluable» ni da el requisito por cumplido. DE DONDE SALE EL BORDE LIBRE, QUE NO ES UN VALOR NORMATIVO DEL CANAL. El Manual de Hidrologia NO fija borde libre para un canal: barridas sus 225 paginas, «borde libre» aparece en dos apartados y ninguno tiene por objeto un canal -- el num. 4.1.1.3.7 b) es de ALCANTARILLAS y es relativo (>= 25 % de la altura del barril), y el num. 4.1.1.4.1 e) es de BADENES y mide contra la superficie de rodadura --. El proyecto adopta el par 0.30-0.50 m del segundo, en su extremo SUPERIOR, que aqui es el conservador porque el borde libre se resta de la coronacion. Son dos decisiones del proyectista y no una lectura de la fuente: la ANALOGIA (de la calzada de un baden a la coronacion de un canal) y la ELECCION dentro de una banda para la que el Manual no da regla. LO QUE NO SE EVALUA -- la rasante hidraulica. VC1 acota el NIVEL que el agua alcanza; no mide EN CUANTO la obra levanta el pelo de agua del canal respecto del que tendria sin ella. Un punto puede cumplir VC1 con holgura y haber elevado la rasante hidraulica del canal en una fraccion apreciable de su calado. Medirlo exige el tirante normal del canal en la seccion del cruce -- su geometria trapecial (ancho de solera y talud) y su n de Manning, ninguno de los dos columna de la Sec. 1.2 -- y la extension aguas arriba del remanso, que VC1 tampoco acota: mide EN LA SECCION DEL CRUCE, de modo que un tercero situado mas arriba, donde el canal tenga la coronacion mas baja, puede quedar afectado por un remanso que en el cruce cumple. V5 NO SE EVALUA EN ESTA FAMILIA, y no por falta de datos: por no aplicar. Su umbral es el ancho del derecho de via y presupone agua extendiendose lateralmente sobre la plataforma al remansarse contra el terraplen; en un paso de canal el agua sube confinada entre las dos coronaciones. VC1 ocupa su posicion en la tabla de la Fase 5 y mide contra la cota que si gobierna. La sustitucion no pierde alcance -- el umbral de V5 era un ancho, no una longitud aguas arriba -- pero tampoco cierra el hueco entero, y por eso el parrafo anterior existe. QUE SIGNIFICA UN «CUMPLE» EN UN PUNTO DE ESTA FAMILIA: que la obra es admisible como alcantarilla de paso Y que no invade el borde libre adoptado del canal en la seccion del cruce. NO significa que la alteracion de la rasante hidraulica del canal se haya medido. QUE CIERRA ESTA DECLARACION: la geometria de la seccion del canal (ancho de solera y talud) y su n de Manning en cada cruce, para calcular su tirante normal y con el la alteracion; y el borde libre que el propio canal adopto en SU proyecto (ANA o Junta de Usuarios del Bajo Piura), que sustituiria a la analogia con el baden."
-      }
-    ],
+    "diferidos": [],
     "declarado": [
       {
         "clave": "armado_seccion_marco",
-        "texto": "El portico del marco de concreto se analiza y se arma con UN canto, el de 'espesor_pared_cajon', en losas, paredes y tabiques, y no se itera: los cantos separados de losa y pared en la geometria del programa, el refuerzo de distribucion y las vigas de borde de la losa con menos de 2.0 ft, el desarrollo y los empalmes y el agua exterior quedan para quien lo arme",
+        "texto": "El portico del marco de concreto SE CALCULA: se analiza por rigidez directa y se arma por seccion y cara (A1 a A6), con el agua exterior cuando el nivel freatico pasa del eje de la losa inferior, el minimo de 5.10.6 en las caras que no se traccionan, el acero longitudinal y, con menos de 2.0 ft de relleno, el refuerzo de distribucion de 9.7.3.2, y la reserva de la losa superior frente al 3D (A1-3D y A2-3D, demanda/capacidad no mayor que 'aprovechamiento_max_losa_superior_marco'); si no cumple, prueba la cartela (si el proyecto la acepta) y busca el menor canto uniforme de la grilla que lo cierra, y detiene la corrida para que se declare (no lo adopta solo: el canto mueve la clave, V4, V7 y G1). SIGUE FUERA: los cantos separados de losa y pared en la geometria del programa (losas, paredes y tabiques llevan 'espesor_pared_cajon'); las vigas de borde de C12.11.2.1 cuando no se declara la losa portante (con ella las diseña M8b); el desarrollo y los empalmes de las barras (el metrado los cubre con 'incremento_acero_por_despiece'); y el V_c de la Eq. 5.12.7.3-1 en las losas con 2.0 ft o mas, que la fuente permite y el proyecto no toma (rige 5.7)",
         "ficha": "T5-07",
         "simbolo": "M8_estructural.disenar_portico"
       },
@@ -45,13 +52,13 @@
       },
       {
         "clave": "iteracion_ancho_zapata_cabezal",
-        "texto": "El cabezal se dimensiona solo como zapata CORRIDA sobre la grilla de 'dimensionamiento_zapata_cabezal': el ancho por la estabilidad (VE-3.5, con la punta si el talon llega al tope), el peralte por el armado de la zapata (VE-3.9) y la pantalla por su armado (VE-3.14). Si ninguna zapata corrida cumple dentro del tope, el cabezal se declara NO FACTIBLE con estos criterios y no se proponen dentellon, llave de corte, mejoramiento del suelo ni pilotes; una dimension declarada (`cabezal_declarado`) no se itera y la estabilidad la juzga como llega; los parametros son los de prueba hasta el EMS",
+        "texto": "El cabezal se dimensiona solo como zapata CORRIDA sobre la grilla de 'dimensionamiento_zapata_cabezal': el ancho por la estabilidad (VE-3.5, con la punta si el talon llega al tope), el peralte por el armado de la zapata (VE-3.9) y la pantalla por su armado (VE-3.14). Si ninguna zapata corrida cumple dentro del tope, el cabezal se declara NO FACTIBLE con estos criterios y no se proponen dentellon, llave de corte, mejoramiento del suelo ni pilotes; una dimension declarada (`cabezal_declarado`) se usa tal como llega: el programa no la cambia, la estabilidad la verifica con ella y, si no cumple, la fila sale NO CUMPLE y hay que declarar otra; los parametros son los de prueba hasta el EMS",
         "ficha": "T7B-09",
         "simbolo": "M9_cabezal.dimensionar_zapata_por_estabilidad"
       },
       {
         "clave": "aleros_como_muro",
-        "texto": "Los aleros se verifican como muro (E1 a E3, y el cuerpo ciclopeo en el de gravedad) en cinco franjas de su longitud (0, L/4, L/2, 3L/4 y L), no entre ellas; su zapata es una zapata CORRIDA de un solo ancho y un solo peralte por cabezal, y el cuerpo del alero de gravedad no se itera",
+        "texto": "Los aleros se verifican como muro (E1 a E3, y el cuerpo ciclopeo en el de gravedad) en cinco franjas de su longitud (0, L/4, L/2, 3L/4 y L), no entre ellas; su zapata es una zapata CORRIDA de un solo ancho y un solo peralte por cabezal, y el cuerpo del alero de gravedad se verifica con las dimensiones de la regla o las declaradas, sin agrandarlo: si no cumple, la fila sale NO CUMPLE",
         "ficha": "VE7-01",
         "simbolo": "M9_cabezal.estabilidad_del_alero"
       },
@@ -60,6 +67,24 @@
         "texto": "Donde las Figuras 3.3 y 3.4 de HEC-14 no dan el tirante de borde a la salida (una forma que no es circular ni rectangular, un caudal o un TW fuera de su familia de curvas, o una lectura que no queda bajo el tirante critico), la velocidad de salida bajo control de salida con el TW bajo el critico se toma al tirante critico: es una cota inferior y el contraste con la Tabla N 11 es un INDICADOR que no concluye",
         "ficha": "T8-08",
         "simbolo": "M4_control.tirante_de_borde"
+      },
+      {
+        "clave": "asentamientos_y_portante_bajo_el_conducto",
+        "texto": "Los asentamientos del conducto (AASHTO LRFD 12.6.2.2: el diferencial a lo largo del conducto, el del conducto frente al relleno y el de las zapatas) y la capacidad portante del suelo bajo el conducto (12.6.3.1) NO SE EVALUAN: son dato del estudio de mecanica de suelos (EMS), fuera del alcance del programa. La capacidad portante se verifica solo bajo la zapata de los cabezales (fila E1, con 'suelo_fundacion'); bajo la losa inferior del marco el suelo entra solo como la reaccion con que se analiza el portico",
+        "ficha": "AUD2-01",
+        "simbolo": "M9_cabezal.ensamble_estabilidad"
+      },
+      {
+        "clave": "configuracion_licuada",
+        "texto": "La configuracion LICUADA de AASHTO LRFD 10.5.4.2 (el flujo, el corrimiento lateral y el asentamiento de los extremos con el suelo licuado) NO SE CALCULA: las filas sismicas E1 a E3 de los cabezales son la configuracion no licuada. Con el enfoque por desempeño de 'licuefaccion_ems' la evalua el estudio declarado, y con la aceptacion del asesor o de la entidad la fila 0B.1 es un riesgo aceptado, no un cumplimiento (con la del autor sola, una condicion del cierre); de esa configuracion el programa verifica solo la flotacion del conducto con la sobrepresion de poros del suelo lateral (V7-L), donde la base queda bajo el freatico medido",
+        "ficha": "LIC-01",
+        "simbolo": "ML_licuefaccion.flotacion_con_suelo_lateral_licuado"
+      },
+      {
+        "clave": "armado_del_vano_y_de_la_losa_de_entrega",
+        "texto": "El armado del cabezal (Fase 9) no cubre el VANO del conducto en la pantalla (el refuerzo de borde de la abertura, E.060 22.6.6.5 por analogia), ni la losa de entrega y su dentellon (se miden con el concreto que el proyecto declara, sin acero), ni el desarrollo y los empalmes de las barras: los dan los planos",
+        "ficha": "AUD3-01",
+        "simbolo": "M9_cabezal.ensamblar_armado"
       },
       {
         "clave": "escalon_regla_salida_hw_1_2_d",
@@ -233,6 +258,8 @@
         }
       ],
       "verificaciones_no_evaluadas": [],
+      "riesgos_aceptados": [],
+      "procedencia_caudal": null,
       "bloqueos": [
         {
           "fase": "Fase 0-bis - Licuefaccion (ML)",
@@ -426,6 +453,8 @@
         }
       ],
       "verificaciones_no_evaluadas": [],
+      "riesgos_aceptados": [],
+      "procedencia_caudal": null,
       "bloqueos": [
         {
           "fase": "Fase 0-bis - Licuefaccion (ML)",
@@ -660,6 +689,8 @@
         }
       ],
       "verificaciones_no_evaluadas": [],
+      "riesgos_aceptados": [],
+      "procedencia_caudal": null,
       "bloqueos": [
         {
           "fase": "Fase 0-bis - Licuefaccion (ML)",
@@ -830,20 +861,9 @@
         }
       ],
       "verificaciones_no_evaluadas": [],
+      "riesgos_aceptados": [],
+      "procedencia_caudal": null,
       "bloqueos": [
-        {
-          "fase": "Fase 5 - Verificaciones",
-          "etapa": "VC1 - alcance del requisito de la Sec. 2.3 (borde libre verificado; rasante hidraulica, no)",
-          "tipo": "DiferidoPorAlcance",
-          "criterio": null,
-          "etiqueta": null,
-          "concepto": null,
-          "fuente": null,
-          "campo": null,
-          "delta_rasante_m": null,
-          "diferido_por_alcance": true,
-          "mensaje": "ALCANCE DEL REQUISITO DE LA SEC. 2.3 -- FAMILIA C (cruces de canal y dren). La Sec. 2.3 de la hoja de ruta enuncia, para la Familia C, un requisito que ninguna otra familia tiene: la obra NO PUEDE ALTERAR LA RASANTE HIDRAULICA NI EL BORDE LIBRE DEL CANAL. Son DOS exigencias en una frase, y esta corrida evalua UNA. LO QUE SI SE EVALUA -- el borde libre. La verificacion VC1 compara el nivel que el agua alcanza a la entrada (cota del fondo del canal en el cruce mas la carga HW que gobierna) contra la coronacion del canal menos su borde libre, y emite veredicto con margen en metros. La coronacion es columna del CSV -- `cota_coronacion_canal`, dato de sitio [S] del levantamiento de los cruces -- y el borde libre sale del criterio 'borde_libre_canal_m' [A]. Sin cualquiera de los dos VC1 SE DETIENE: no devuelve «no evaluable» ni da el requisito por cumplido. DE DONDE SALE EL BORDE LIBRE, QUE NO ES UN VALOR NORMATIVO DEL CANAL. El Manual de Hidrologia NO fija borde libre para un canal: barridas sus 225 paginas, «borde libre» aparece en dos apartados y ninguno tiene por objeto un canal -- el num. 4.1.1.3.7 b) es de ALCANTARILLAS y es relativo (>= 25 % de la altura del barril), y el num. 4.1.1.4.1 e) es de BADENES y mide contra la superficie de rodadura --. El proyecto adopta el par 0.30-0.50 m del segundo, en su extremo SUPERIOR, que aqui es el conservador porque el borde libre se resta de la coronacion. Son dos decisiones del proyectista y no una lectura de la fuente: la ANALOGIA (de la calzada de un baden a la coronacion de un canal) y la ELECCION dentro de una banda para la que el Manual no da regla. LO QUE NO SE EVALUA -- la rasante hidraulica. VC1 acota el NIVEL que el agua alcanza; no mide EN CUANTO la obra levanta el pelo de agua del canal respecto del que tendria sin ella. Un punto puede cumplir VC1 con holgura y haber elevado la rasante hidraulica del canal en una fraccion apreciable de su calado. Medirlo exige el tirante normal del canal en la seccion del cruce -- su geometria trapecial (ancho de solera y talud) y su n de Manning, ninguno de los dos columna de la Sec. 1.2 -- y la extension aguas arriba del remanso, que VC1 tampoco acota: mide EN LA SECCION DEL CRUCE, de modo que un tercero situado mas arriba, donde el canal tenga la coronacion mas baja, puede quedar afectado por un remanso que en el cruce cumple. V5 NO SE EVALUA EN ESTA FAMILIA, y no por falta de datos: por no aplicar. Su umbral es el ancho del derecho de via y presupone agua extendiendose lateralmente sobre la plataforma al remansarse contra el terraplen; en un paso de canal el agua sube confinada entre las dos coronaciones. VC1 ocupa su posicion en la tabla de la Fase 5 y mide contra la cota que si gobierna. La sustitucion no pierde alcance -- el umbral de V5 era un ancho, no una longitud aguas arriba -- pero tampoco cierra el hueco entero, y por eso el parrafo anterior existe. QUE SIGNIFICA UN «CUMPLE» EN UN PUNTO DE ESTA FAMILIA: que la obra es admisible como alcantarilla de paso Y que no invade el borde libre adoptado del canal en la seccion del cruce. NO significa que la alteracion de la rasante hidraulica del canal se haya medido. QUE CIERRA ESTA DECLARACION: la geometria de la seccion del canal (ancho de solera y talud) y su n de Manning en cada cruce, para calcular su tirante normal y con el la alteracion; y el borde libre que el propio canal adopto en SU proyecto (ANA o Junta de Usuarios del Bajo Piura), que sustituiria a la analogia con el baden."
-        },
         {
           "fase": "Fase 0-bis - Licuefaccion (ML)",
           "etapa": "evaluacion de licuefaccion (Fase 0-bis; AASHTO 10.5.4.2, E.050 38.3)",
@@ -1012,11 +1032,11 @@
       "Sin llamador de produccion -- verificar_estabilidad / verificar_capacidad_portante / verificar_volteo / verificar_deslizamiento / verificar_excentricidad_sismica: Las cinco verificaciones sueltas de antes de T-7b, que comparan con los factores de seguridad de E.050 lo que el llamador les pase. El ensamble no las usa: emite sus propias verificaciones, una por fila y por marco, con el paso de memoria que dice que cargas recibio cada una -- que es justo lo que a estas les faltaba (INF-5.1.5). Se conservan con sus tests; ninguna corrida las llama",
       "Sin llamador de produccion -- aplica_sobrecarga_trasdos: Comprueba la regla de la distancia H/2 para el trafico. No la llama nadie a proposito: Sec. 9.2 cierra el punto diciendo que en un cabezal bajo terraplen vial la sobrecarga SIEMPRE aplica, y el ensamble la aplica siempre; esta queda para quien tenga la distancia medida y quiera comprobarlo",
       "Sin llamador de produccion -- sobrecarga_trasdos_siempre_aplica: Declaracion para la memoria; el paso de la sobrecarga del ensamble (F9.SOBRECARGA) dice lo mismo en su nota",
-      "Sin llamador de produccion -- verificar_estabilidad_global / verificar_talud: E4 y E5. El ensamble NO las llama: las imprime como diferidas al expediente con el EMS (`PENDIENTES_E4_E5`). Llamadas a mano se detienen en 'metodo_estabilidad_global' y, declarado este, con «metodo no evaluable»: el analisis de superficies de falla no esta en este programa (hasta T-7b terminaban en un AssertionError)",
+      "Sin llamador de produccion -- verificar_estabilidad_global / verificar_talud: E4 y E5. El ensamble NO las llama: las imprime como diferidas al estudio de suelos (`PENDIENTES_E4_E5`). Llamadas a mano se detienen en 'metodo_estabilidad_global' y, declarado este, con «metodo no evaluable»: el analisis de superficies de falla no esta en este programa (hasta T-7b terminaban en un AssertionError)",
       "Sin llamador de produccion -- piezas sueltas del num. 9.4 (seis funciones): `cuantia_de_diseno`, `verificar_cuantia`, `requiere_temperatura_dos_caras`, `nota_temperatura_dos_caras`, `verificar_espaciamiento` y `verificar_ciclopeo` comparan con los minimos de E.060 lo que el llamador les pase y devuelven una verificacion SIN paso de memoria. El armado de T-7c no las usa: emite sus propias filas (A3 el acero minimo, A4 el espaciamiento, C4 y C5 el material del ciclopeo) con el paso que dice que minimo gobierna y de que norma sale, y en el minimo junta a E.060 con AASHTO 5.10.6, que estas no conocen. Se conservan con sus tests como piezas revisables una a una; ninguna corrida las llama",
       "Sin llamador de produccion -- clase_exposicion_sulfatos / factor_recubrimiento_por_ac: No tienen llamador de PRODUCCION directo y no son deuda: las llama `requisitos_durabilidad_concreto` y `_recubrimiento_aashto_detallado`, que si estan en el camino de la CLI. Se declaran aparte porque son las dos piezas que un revisor va a querer ejecutar sueltas para reproducir la clasificacion de la Tabla 4.4 y el factor por a/c sin montar el recubrimiento entero",
       "Sin llamador de produccion -- n_q_zapata_en_talud / n_s_zapata_en_talud: `capacidad_portante_zapata_en_talud` solo se alcanza con 'terreno_delante_del_cabezal' = 'talud_descendente', que no es el valor de archivo, y entonces pide la geometria del talud ('talud_delante_del_cabezal' [S]); desde VE-5 la reduccion es la RC_BC de AASHTO 10.6.3.1.2c, cuyas tablas leen N_s (`coeficiente_rcbc`). Ninguna corrida con el valor de archivo las llama (SIS-B-21)",
-      "La estabilidad del cabezal (E1 a E3) se ensambla POR PUNTO y por cabezal, en la Fase 9 de cada punto dimensionado (T-7b, M9.ensamble_estabilidad), y en DOS MARCOS que no se cruzan: el de estados limite de AASHTO LRFD 11.6 -- cargas factoradas contra resistencias minoradas, y la excentricidad de la resultante en lugar del volteo -- y el de factores de seguridad de E.050, por analogia, sobre cargas de servicio. Cual rige lo declara 'marco_estabilidad_cabezal' [A]; las verificaciones del otro informan. La excentricidad bajo sismo, que antes era la fila suelta E6, es la fila E2 del marco LRFD en condicion sismica. E4 y E5 -- estabilidad global del muro y del talud -- NO las calcula este programa: quedan diferidas al expediente con el estudio de suelos, y cada punto lo dice, salvo que el punto declare el factor de seguridad del analisis externo (`estabilidad_global_declarada`, con su documento), que se contrasta en los dos marcos (VE-4a). Detras de la estabilidad, y con la misma geometria, cada cabezal se ARMA (T-7c, M9.armar_elemento): la resistencia de la pantalla, de la zapata y de los aleros se verifica con AASHTO LRFD Seccion 5 y E.060 se calcula al lado como contraste, por analogia; el cabezal de gravedad se verifica como concreto ciclopeo. Aqui, del proyecto, van las piezas que no dependen del punto: la cadena sismica (9.2), los recubrimientos (9.4) y las cuantias minimas de referencia. Que funciones de M9 quedan sin llamador de produccion, y por que cada una, se declara en UN SOLO SITIO -- M9.FUNCIONES_SIN_CONSUMIDOR -- y esta CLI lo lee de alli en vez de repetirlo.",
+      "La estabilidad del cabezal (E1 a E3) se ensambla POR PUNTO y por cabezal, en la Fase 9 de cada punto dimensionado (T-7b, M9.ensamble_estabilidad), y en DOS MARCOS que no se cruzan: el de estados limite de AASHTO LRFD 11.6 -- cargas factoradas contra resistencias minoradas, y la excentricidad de la resultante en lugar del volteo -- y el de factores de seguridad de E.050, por analogia, sobre cargas de servicio. Cual rige lo declara 'marco_estabilidad_cabezal' [A]; las verificaciones del otro informan. La excentricidad bajo sismo, que antes era la fila suelta E6, es la fila E2 del marco LRFD en condicion sismica. E4 y E5 -- estabilidad global del muro y del talud -- NO las calcula este programa: quedan diferidas al estudio de suelos (fuera del alcance del programa), y cada punto lo dice, salvo que el punto declare el factor de seguridad del analisis externo (`estabilidad_global_declarada`, con su documento), que se contrasta en los dos marcos (VE-4a). Detras de la estabilidad, y con la misma geometria, cada cabezal se ARMA (T-7c, M9.armar_elemento): la resistencia de la pantalla, de la zapata y de los aleros se verifica con AASHTO LRFD Seccion 5 y E.060 se calcula al lado como contraste, por analogia; el cabezal de gravedad se verifica como concreto ciclopeo. Aqui, del proyecto, van las piezas que no dependen del punto: la cadena sismica (9.2), los recubrimientos (9.4) y las cuantias minimas de referencia. Que funciones de M9 quedan sin llamador de produccion, y por que cada una, se declara en UN SOLO SITIO -- M9.FUNCIONES_SIN_CONSUMIDOR -- y esta CLI lo lee de alli en vez de repetirlo.",
       "Cuantia minima de refuerzo del muro: se aplica integra la de num. 14.3.1 · 'REFUERZO MÍNIMO' · pag. impresa 133 · PDF 133. El E.060 Art. 14.8.2, pag. 134 permite exceptuarla en muros de contencion -- \"El refuerzo mínimo será el indicado en 14.3. Este requisito podrá exceptuarse cuando el Ingeniero Proyectista disponga juntas de contracción y señale procedimientos constructivos que controlen los efectos de contracción y temperatura\" --, y este expediente NO ejerce esa excepcion: no declara juntas de contraccion ni procedimientos constructivos de control de contraccion y temperatura, que son las dos condiciones que el articulo exige a la vez. Ejercerla es una decision del proyectista y obliga a declarar las dos en el expediente"
     ],
     "bloqueos": [
@@ -1390,9 +1410,9 @@
       {
         "clave": "metodo_control_salida",
         "etiqueta": "A",
-        "valor": "aproximacion_hds5",
+        "valor": "envolvente",
         "declarado_en_caliente": false,
-        "concepto": "Metodo de calculo del barril: la aproximacion h_o del HDS-5 (num. 3.3.3) para la carga de control de salida, o el perfil de la lamina en el barril como la opcion de perfiles de HY-8 (num. 3.5.3), que da esa carga y, bajo control de entrada, el tirante y la velocidad a la salida"
+        "concepto": "Metodo de calculo del barril: la aproximacion h_o del HDS-5 (num. 3.3.3) para la carga de control de salida, o el perfil de la lamina en el barril como la opcion de perfiles de HY-8 (num. 3.5.3), que da esa carga y, bajo control de entrada, el tirante y la velocidad a la salida; o la envolvente de las dos cargas de salida (la mayor)"
       },
       {
         "clave": "metodo_longitud_conducto",
@@ -1703,7 +1723,9 @@
       "nivel_agua_relleno_sin_drenaje_bajo_sismo",
       "peso_especifico_saturado_relleno_kn_m3",
       "phi_relleno_trasdos",
+      "relleno_estructuras_sobre_clave_m",
       "remanso_derecho_via",
+      "revestimiento_talud_entrada",
       "seccion_bordillo",
       "sobreelevacion_admisible_remanso_m",
       "talud_delante_del_cabezal",

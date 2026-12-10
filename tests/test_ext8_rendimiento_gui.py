@@ -261,11 +261,28 @@ CORRIDAS_IMPORT_CLI = 25
 # la obra ante la autoridad del agua y sus citas ---; N3 (el filtro granular)
 # medido sobre 9613621 deja 112.41, igual que antes. El techo sube a la medida
 # nueva, pegado como los anteriores.
-KB_POR_PUNTO_MAX = 113.15
+# --- hidraulica-envolvente (2026-12-07) --- 115.65 KB y 32.33 paginas por
+# punto, medidos con este mismo metodo sobre la rama (contra el techo de
+# 113.15 y 31.5 en `a7b9193`): +2.5 KB marginales por punto porque con el
+# valor de archivo nuevo ('metodo_control_salida' = envolvente) cada
+# escalon de la Fase 4 imprime el paso 4.3e --- las dos cargas de salida,
+# cual rige, la diferencia en % y sus tres citas --- y el 4.3d trae H +
+# y_salida - S*L, que con la aproximacion no imprimia. Es contenido que la
+# decision obliga a poder rehacer. Los techos suben a la medida nueva,
+# pegados como los anteriores.
+KB_POR_PUNTO_MAX = 115.7
 # Paginas por punto: 14.0 medidas en EXT-8; 16.0 en E-A con los dos pasos
 # del perfil por escalon; 18.7 sobre `5bca7c6` y 20.7 con T-6, 31.7 con
-# T-3, 32.3 con T-9 y 31.0 con T-10 (ver arriba).
-PAGINAS_POR_PUNTO_MAX = 31.5
+# T-3, 32.3 con T-9, 31.0 con T-10 y 32.33 con hidraulica-envolvente (ver
+# arriba).
+# --- aud2-memoria (2026-12-07) --- 32.67 paginas por punto, medidas con este
+# mismo metodo sobre la rama (el KB marginal sigue bajo su techo): +0.34 por
+# punto de lo que la segunda auditoria de la memoria pidio imprimir --- el
+# paso 4.2 con K, M, H_c, c, Y y S (m-05), el suelo de fundacion con su
+# traza en E1 y E3 (M-05), las condiciones del cierre del punto (B-01) y la
+# columna de conciliacion de los tableros (M-09) ---. El techo sube a la
+# medida nueva, pegado como los anteriores.
+PAGINAS_POR_PUNTO_MAX = 32.7
 
 
 def _arbol(ruta: Path) -> ast.Module:

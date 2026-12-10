@@ -30,8 +30,8 @@ Las cargas son alturas sobre el fondo de la entrada (HW), en metros. En HY-8, «
 | Punto | Altura D (m) | HW control de entrada (m) · HW/D | HW control de salida (m) · HW/D | HW que gobierna (m) · HW/D | Control | Tirante normal, n máx. (m) | Tirante crítico (m) | Velocidad a la salida (m/s) | Cómo sale la velocidad | ¿Lleva veredicto? | Régimen del barril |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | A-01 | 0.900 | 1.042 · 1.158 | 0.993 · 1.104 | 1.042 · 1.158 | entrada | 0.627 | 0.640 | 3.040 | control de entrada: V_erosión = Q/A(y_n), con el tirante normal resuelto con n_mín (HDS-5 3.3.2 y HEC-14 3.2.2: la velocidad a tirante normal; `M3.resolver_manning`, desde VE-2), la estimación alta para V3 y el d50 de la regla de doble n. No es la velocidad de un perfil: HY-8 la saca del perfil supercrítico del barril. Con `perfil_hy8` el programa también la saca del perfil y se compara en §8 | no | parcialmente lleno |
-| A-02 | 0.900 | 0.572 · 0.636 | no se forma: el perfil S1 no alcanza la entrada (la aproximación descartada da 0.562) | 0.572 · 0.636 | entrada | 0.336 | 0.403 | 2.681 | control de entrada: V_erosión = Q/A(y_n), con el tirante normal resuelto con n_mín (HDS-5 3.3.2 y HEC-14 3.2.2: la velocidad a tirante normal; `M3.resolver_manning`, desde VE-2), la estimación alta para V3 y el d50 de la regla de doble n. No es la velocidad de un perfil: HY-8 la saca del perfil supercrítico del barril. Con `perfil_hy8` el programa también la saca del perfil y se compara en §8 | no | parcialmente lleno |
-| B-01 | 0.900 | 0.232 · 0.258 | no se forma: el perfil S1 no alcanza la entrada (la aproximación descartada da 0.356) | 0.232 · 0.258 | entrada | 0.140 | 0.175 | 1.809 | control de entrada: V_erosión = Q/A(y_n), con el tirante normal resuelto con n_mín (HDS-5 3.3.2 y HEC-14 3.2.2: la velocidad a tirante normal; `M3.resolver_manning`, desde VE-2), la estimación alta para V3 y el d50 de la regla de doble n. No es la velocidad de un perfil: HY-8 la saca del perfil supercrítico del barril. Con `perfil_hy8` el programa también la saca del perfil y se compara en §8 | no | parcialmente lleno |
+| A-02 | 0.900 | 0.572 · 0.636 | 0.314 (envolvente: rige el perfil, H + y_salida − S·L; el perfil S1 no alcanza la entrada) · 0.349 | 0.572 · 0.636 | entrada | 0.336 | 0.403 | 2.681 | control de entrada: V_erosión = Q/A(y_n), con el tirante normal resuelto con n_mín (HDS-5 3.3.2 y HEC-14 3.2.2: la velocidad a tirante normal; `M3.resolver_manning`, desde VE-2), la estimación alta para V3 y el d50 de la regla de doble n. No es la velocidad de un perfil: HY-8 la saca del perfil supercrítico del barril. Con `perfil_hy8` el programa también la saca del perfil y se compara en §8 | no | parcialmente lleno |
+| B-01 | 0.900 | 0.232 · 0.258 | 0.118 (envolvente: rige el perfil, H + y_salida − S·L; el perfil S1 no alcanza la entrada) · 0.132 | 0.232 · 0.258 | entrada | 0.140 | 0.175 | 1.809 | control de entrada: V_erosión = Q/A(y_n), con el tirante normal resuelto con n_mín (HDS-5 3.3.2 y HEC-14 3.2.2: la velocidad a tirante normal; `M3.resolver_manning`, desde VE-2), la estimación alta para V3 y el d50 de la regla de doble n. No es la velocidad de un perfil: HY-8 la saca del perfil supercrítico del barril. Con `perfil_hy8` el programa también la saca del perfil y se compara en §8 | no | parcialmente lleno |
 | C-01 | 0.900 | 0.590 · 0.656 | 0.623 (remanso, perfil M2) · 0.692 | 0.623 · 0.692 | salida | 0.425 | 0.371 | 1.728 | control de salida: Q/A en la sección de salida con el tirante y_salida = 0.410 m (HDS-5 3.1.6; el perfil de la lámina arranca ahí), sin n: la misma magnitud que HY-8 da en la salida | sí | parcialmente lleno |
 
 ## 5. Tolerancia de la comparación: criterio del proyecto, NO normativo (aceptado por el dueño el 2026-11-13)
@@ -61,7 +61,7 @@ Una tabla por punto. La columna HY-8 es la lectura de su «Culvert Summary Table
 | Tirante normal, n máx. (m) | 0.627 | 0.625 | -0.36 | informativo |
 | Tirante crítico (m) | 0.640 | 0.640 | +0.02 | informativo |
 
-**A-01, HW control de salida (m).** Causa identificada: el tirante de salida h_o de HW = H + h_o − S·L. El programa usa la aproximación del HDS-5, h_o = max(TW, (d_c + D)/2) = (0.640 + 0.900)/2 = 0.770 m; HY-8 calcula el perfil del barril y su tirante de salida es el crítico, d_c = 0.640 m. La diferencia entre las dos, (D − d_c)/2 = 0.130 m, es la de las cargas, 0.131 m. Con HW/D = 1.10, entre 0.75 y 1.2, la fuente admite la aproximación con cautela: «If a more accurate headwater is necessary, backwater calculations (Section 3.5) should be used to check the result from the approximate method» (HDS-5 3.ª ed., núm. 3.3.3, pág. impresa 3.24, PDF 106; hoja de ruta §4.3, `NOR-HDS-05`). HY-8 hace ese cálculo. El programa queda del lado seguro (carga mayor) y esta carga no gobierna el punto: el control y la carga que gobierna coinciden. Con el criterio `metodo_control_salida` = `perfil_hy8` el programa usa el tirante del perfil y la carga coincide con la de HY-8 (§8).
+**A-01, HW control de salida (m).** Causa identificada: el tirante de salida h_o de HW = H + h_o − S·L. Con la envolvente (valor de archivo de `metodo_control_salida`) el programa calcula las dos cargas de salida y rige la mayor, la de la aproximación del HDS-5, h_o = max(TW, (d_c + D)/2) = (0.640 + 0.900)/2 = 0.770 m; HY-8 calcula el perfil del barril y su tirante de salida es el crítico, d_c = 0.640 m. La diferencia entre las dos, (D − d_c)/2 = 0.130 m, es la de las cargas, 0.131 m. Con HW/D = 1.10, entre 0.75 y 1.2, la fuente admite la aproximación con cautela: «If a more accurate headwater is necessary, backwater calculations (Section 3.5) should be used to check the result from the approximate method» (HDS-5 3.ª ed., núm. 3.3.3, pág. impresa 3.24, PDF 106; hoja de ruta §4.3, `NOR-HDS-05`). HY-8 hace ese cálculo. El programa queda del lado seguro (carga mayor) y esta carga no gobierna el punto: el control y la carga que gobierna coinciden. Con el criterio `metodo_control_salida` = `perfil_hy8` el programa usa el tirante del perfil y la carga coincide con la de HY-8 (§8).
 
 ### A-02 — versión de HY-8: 8.0.1.2 (build del 18 de febrero de 2025) · fecha de la corrida: 2026-11-28 (obligatorios) · tipo de flujo: 1-S2n
 
@@ -71,7 +71,7 @@ Una tabla por punto. La columna HY-8 es la lectura de su «Culvert Summary Table
 | HW/D que gobierna | 0.636 | 0.646 | +1.70 | coincide |
 | Control | entrada | entrada | — | coincide |
 | HW control de entrada (m) | 0.572 | 0.579 | +1.24 | coincide |
-| HW control de salida (m) | no se forma | 0.314 | — | no comparable: el programa no la forma (§4) |
+| HW control de salida (m) | 0.314 | 0.314 | -0.03 | coincide |
 | Velocidad a la salida (m/s) — sin veredicto | 2.681 | 2.167 | -19.16 | sin veredicto (§5, regla 4) |
 | Tirante normal, n máx. (m) | 0.336 | 0.335 | -0.16 | informativo |
 | Tirante crítico (m) | 0.403 | 0.402 | -0.20 | informativo |
@@ -84,7 +84,7 @@ Una tabla por punto. La columna HY-8 es la lectura de su «Culvert Summary Table
 | HW/D que gobierna | 0.258 | 0.263 | +1.92 | coincide |
 | Control | entrada | entrada | — | coincide |
 | HW control de entrada (m) | 0.232 | 0.238 | +2.48 | coincide |
-| HW control de salida (m) | no se forma | 0.119 | — | no comparable: el programa no la forma (§4) |
+| HW control de salida (m) | 0.118 | 0.119 | +0.42 | coincide |
 | Velocidad a la salida (m/s) — sin veredicto | 1.809 | 0.512 | -71.69 | sin veredicto (§5, regla 4) |
 | Tirante normal, n máx. (m) | 0.140 | 0.140 | +0.07 | informativo |
 | Tirante crítico (m) | 0.175 | 0.174 | -0.61 | informativo |
@@ -105,19 +105,19 @@ Una tabla por punto. La columna HY-8 es la lectura de su «Culvert Summary Table
 ## 7. Resumen
 
 - **La carga que gobierna, su HW/D y el tipo de control**: 12 de 12 comparaciones coinciden.
-- **Todas las magnitudes con veredicto**: coinciden 18; para explicar, 0; discrepancias, 1. Cada fila que no coincide lleva su causa debajo de su tabla.
+- **Todas las magnitudes con veredicto**: coinciden 20; para explicar, 0; discrepancias, 1. Cada fila que no coincide lleva su causa debajo de su tabla.
 - **Sin veredicto o no comparables**: las velocidades que el programa no saca del mismo modo que HY-8 con el valor de archivo (§5, regla 4; con el perfil se juzgan en §8) y la carga de control de salida donde el programa no la forma (§4).
 
 ## 8. Con el perfil en el barril (`metodo_control_salida` = `perfil_hy8`)
 
-La misma corrida de §3 con el criterio `metodo_control_salida` [A] declarado en `perfil_hy8` (el valor de archivo es `aproximacion_hds5`, el de §4 a §7). Con el perfil, la carga de control de salida es la del remanso por paso directo cuando alcanza la entrada (HDS-5 3.ª ed., pág. impresa 3.12) y, cuando no la alcanza —barril supercrítico, que la opción de perfiles de HY-8 calcula en control de entrada (núm. 3.5.3, pág. impresa 3.39)—, H + y_salida − S·L: la ecuación del paso 4.3 con el tirante de la frontera del perfil, max(TW, d_c), en lugar de h_o = max(TW, (d_c + D)/2). La diferencia y el juicio son los de §5, contra la carga con el perfil.
+La misma corrida de §3 con el criterio `metodo_control_salida` [A] declarado en `perfil_hy8` (el valor de archivo es `envolvente`, el de §4 a §7: la mayor de la carga de salida de la aproximación y la del perfil, paso 4.3e). Con el perfil, la carga de control de salida es la del remanso por paso directo cuando alcanza la entrada (HDS-5 3.ª ed., pág. impresa 3.12) y, cuando no la alcanza —barril supercrítico, que la opción de perfiles de HY-8 calcula en control de entrada (núm. 3.5.3, pág. impresa 3.39)—, H + y_salida − S·L: la ecuación del paso 4.3 con el tirante de la frontera del perfil, max(TW, d_c), en lugar de h_o = max(TW, (d_c + D)/2). La diferencia y el juicio son los de §5, contra la carga con el perfil.
 
-| Punto | HW control de salida con la aproximación (m) | Con el perfil (m) | HY-8 (m) | Diferencia (%) | Juicio (§5) | Cómo sale con el perfil | HW que gobierna con la aproximación | Con el perfil | ¿Cambia lo que gobierna? | Sección con la aproximación / con el perfil |
+| Punto | HW control de salida con la envolvente (m) y método que rige | Con el perfil (m) | HY-8 (m) | Diferencia (%) | Juicio (§5) | Cómo sale con el perfil | HW que gobierna con la envolvente | Con el perfil | ¿Cambia lo que gobierna? | Sección con la envolvente / con el perfil |
 |---|---|---|---|---|---|---|---|---|---|---|
-| A-01 | 0.993 | 0.863 | 0.863 | -0.07 | coincide | H + y_salida − S·L (el perfil S1 no alcanza la entrada) | 1.042 (entrada) | 1.042 (entrada) | no | Ø 0.90 m / Ø 0.90 m |
-| A-02 | no se forma | 0.314 | 0.314 | -0.03 | coincide | H + y_salida − S·L (el perfil S1 no alcanza la entrada) | 0.572 (entrada) | 0.572 (entrada) | no | Ø 0.90 m / Ø 0.90 m |
-| B-01 | no se forma | 0.118 | 0.119 | +0.42 | coincide | H + y_salida − S·L (el perfil S1 no alcanza la entrada) | 0.232 (entrada) | 0.232 (entrada) | no | Ø 0.90 m / Ø 0.90 m |
-| C-01 | 0.623 | 0.623 | 0.622 | -0.20 | coincide | remanso, perfil M2 | 0.623 (salida) | 0.623 (salida) | no | marco 1.20 × 0.90 m / marco 1.20 × 0.90 m |
+| A-01 | 0.993 (rige la aproximación) | 0.863 | 0.863 | -0.07 | coincide | H + y_salida − S·L (el perfil S1 no alcanza la entrada) | 1.042 (entrada) | 1.042 (entrada) | no | Ø 0.90 m / Ø 0.90 m |
+| A-02 | 0.314 (rige el perfil) | 0.314 | 0.314 | -0.03 | coincide | H + y_salida − S·L (el perfil S1 no alcanza la entrada) | 0.572 (entrada) | 0.572 (entrada) | no | Ø 0.90 m / Ø 0.90 m |
+| B-01 | 0.118 (rige el perfil) | 0.118 | 0.119 | +0.42 | coincide | H + y_salida − S·L (el perfil S1 no alcanza la entrada) | 0.232 (entrada) | 0.232 (entrada) | no | Ø 0.90 m / Ø 0.90 m |
+| C-01 | 0.623 (rige la aproximación) | 0.623 | 0.622 | -0.20 | coincide | remanso, perfil M2 | 0.623 (salida) | 0.623 (salida) | no | marco 1.20 × 0.90 m / marco 1.20 × 0.90 m |
 
 Bajo control de **entrada**, con el perfil la velocidad a la salida sale también del perfil del barril, como en HY-8: la S2 arranca en el crítico justo aguas abajo de la boca (HDS-5 3.ª ed., núm. 3.1.3, pág. impresa 3.2) y baja por paso directo hasta la salida; vale el normal si lo alcanza antes y el TW si el resalto queda dentro del barril. La regla de doble n queda declarada: la rama de **n mínimo** es la de diseño (la que recibe la Fase 6 y juzga V3) y la de **n máximo**, la de registro y la que se compara con HY-8, corrido con n máximo (§2). El juicio es el de §5 contra la rama de n máximo.
 

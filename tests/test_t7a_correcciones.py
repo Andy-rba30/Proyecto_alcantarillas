@@ -288,6 +288,33 @@ def test_h1_sin_esviaje_no_hay_aviso_de_desnivel(corrida_perfil):
     assert a.longitud_corto == pytest.approx(a.longitud_largo, rel=REL)
 
 
+@pytest.mark.parametrize("theta, avisa", [(30.0, False), (45.0, True)])
+def test_un_alero_que_sigue_el_pie_del_terraplen_se_avisa(
+        corrida_perfil, theta, avisa):
+    """
+    A 30 grados del barril, con 45 de esviaje el alero largo mide
+    1/cos 75 = 3.9 veces lo que corre el talud que contiene: se avisa,
+    aunque mida menos que la longitud entre cabezales (C7-L2: 21.1 m de
+    alero para 1.65 m de altura, con 28.6 entre cabezales). Con 30 grados de
+    esviaje son 2.0 veces, y no.
+    """
+    informe, externos = corrida_perfil
+    original = _punto(informe, "A-02")
+    a02 = replace(original, cabezal=None, bloqueos=list(original.bloqueos),
+                  embocadura=replace(original.embocadura, angulo_aletas=30.0,
+                                     esviaje_grados=theta))
+    servicio._fase_9(a02, externos)
+    a = a02.cabezal.entrada.aleros
+    veces = 1 / math.cos(math.radians(30.0 + theta))
+    assert (veces > M9.VECES_EL_TALUD_DEL_ALERO_LARGO) is avisa
+    assert a.longitud_largo < a02.cabezal.longitud_entre_cabezales
+    avisos = [x for x in a02.avisos() if "sigue el pie del terraplen" in x]
+    assert len(avisos) == (1 if avisa else 0)
+    if avisa:
+        assert "MAS que la longitud entre" not in avisos[0]
+        assert "angulo_alero_largo_grados" in avisos[0]
+
+
 def test_h1_el_paso_9_0_3_lleva_theta_y_las_dos_longitudes(a01):
     p = next(x for x in a01.cabezal.pasos if x.codigo == "9.0.3e")
     nombres = [m.simbolo for m in p.sustitucion]
@@ -410,6 +437,34 @@ def test_h3_el_dentellon_de_salida_de_a01_baja_desde_el_receptor(a01):
     assert lo.profundidad_dentellon == pytest.approx(0.80, rel=REL)
     # la misma referencia que el desplante
     assert a01.cabezal.salida.cota_desplante == pytest.approx(40.50, rel=REL)
+
+
+# Media unidad de la tercera cifra: la cota del docstring, redondeada.
+ABS_TRES_CIFRAS = 0.0005
+
+
+def test_m07_la_cara_superior_de_la_losa_queda_en_la_solera(a01):
+    """
+    --- segunda auditoria Fable (M-07) --- La losa de entrega pone su cara
+    superior en la solera de su extremo (el agua pasa de la boca a la losa
+    sin escalon); el dentellon sigue bajando desde el terreno del pie. En la
+    salida de A-01 el pie (el receptor, 41.30) queda 0.687 m bajo la solera:
+    la cara inferior de la losa (41.687) queda sobre el terreno, y el
+    dentellon propio va de ella a su base (40.50), 1.187 m.
+    """
+    from src.modulos import M12_metrados as M12
+    g = a01.geometria
+    assert a01.cabezal.entrada.losa.cota_cara_superior == pytest.approx(
+        g.cota_entrada.valor, rel=REL)
+    lo = a01.cabezal.salida.losa
+    assert lo.cota_cara_superior == pytest.approx(g.cota_salida, rel=REL)
+    # la solera de A-01 a la salida, con las tres cifras del docstring
+    assert lo.cota_cara_superior == pytest.approx(41.987,
+                                                  abs=ABS_TRES_CIFRAS)
+    d_c, h_bajo, h_exc = M12.cortes_de_la_losa(lo)
+    assert d_c == pytest.approx(0.0, abs=ABS_CERO)    # max(0, ...)
+    assert h_bajo == pytest.approx(g.cota_salida - 0.30 - 40.50, rel=REL)
+    assert h_exc == pytest.approx(0.80, rel=REL)
 
 
 def test_h3_la_nota_de_la_lamina_04_dice_desde_donde_se_mide():

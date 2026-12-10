@@ -255,6 +255,16 @@ RELACIONES: Dict[str, Tuple[Relacion, ...]] = {
     "F4.PERFIL@4.3d": (
         ("V_min=Q_celda/A(y_max)", "v['V_min']", "v['Q_celda'] / v['y_max'] ** 2"),
     ),
+    # M4 --- hidraulica-envolvente: HW_salida = max(HW_aprox, HW_perfil),
+    # las dos cargas de salida y la adoptada en metros. Cuando un metodo no
+    # da carga su magnitud es un rotulo sin unidad ("no da carga"): en la
+    # corrida del piloto le pasa a HW_aprox en cuatro de los nueve pasos y a
+    # HW_perfil en ninguno, de modo que la relacion se declara solo con el
+    # perfil (si la corrida cambia y HW_perfil pasa a rotulo, falla con su
+    # nombre, que es lo que el censo quiere).
+    "F4.ENVOLVENTE@4.3e": (
+        ("HW_salida~HW_perfil", "r", "v['HW_perfil']"),
+    ),
     # M4 --- HW = max(HW_entrada, HW_salida).
     "F4.CONTROL@4.4": (
         ("HW~HW_entrada", "r", "v['HW_entrada']"),

@@ -186,7 +186,11 @@ def test_los_juicios_del_anexo(medidas):
             "metodo_longitud_conducto",
             "momento_talon_cabezal",
             "peso_especifico_relleno_kn_m3",
-            "talud_terraplen"},
+            "talud_terraplen",
+            # --- segunda auditoria Fable (M-03) --- la reserva de la losa
+            # superior del marco (ventana 0.85-1.00) mueve las filas A1-3D y
+            # A2-3D del portico de C-01; ninguna seccion ni HW se mueve.
+            "aprovechamiento_max_losa_superior_marco"},
         "MUEVE EL HW": {"n_manning_cajon", "ke_entrada"},
         "LEÍDO, SIN EFECTO MEDIBLE": {
             # --- paso 5 --- el apoyo de la losa inferior del portico: en el
@@ -252,6 +256,11 @@ def test_los_juicios_del_anexo(medidas):
             "demanda_sismica_licuefaccion",
             "clase_concreto_losa_entrega",
             "relacion_co_poza_enrocado_hec14",
+            # --- cierre C2 (integracion del relleno con la geometria real) ---
+            # la linea del relleno sobre la clave, que el juego declara desde
+            # esta integracion (0.30 m): solo mueve el metrado del relleno
+            # 502.A, que el anexo no compara.
+            "relleno_estructuras_sobre_clave_m",
             # --- perfil-hy8 (2026-12-05) --- `metodo_control_salida`,
             # derivado del censo: con `perfil_hy8` cambian las cargas de
             # salida de A-01, A-02 y B-01 (`docs/validacion_hy8.md` §8),
@@ -272,6 +281,8 @@ def test_los_juicios_del_anexo(medidas):
             # de la via: con las dos lecturas V4 se mide en el cruce.
             "subrasante_referencia_v4"},
         "NO LO LEE LA CORRIDA": {
+            # canales excavados (#59): solo los lee MC_canales.
+            "borde_libre_canal_excavado_m", "lectura_talud_referencial_corte",
             # --- arreglos de fallas, punto 2 --- derivado del censo: el
             # marco de C-01 cierra sin buscar cartela (su razon, en
             # `S.NO_LEIDO_PORQUE`).
@@ -291,7 +302,12 @@ def test_los_juicios_del_anexo(medidas):
             # (su razon, en `S.NO_LEIDO_PORQUE`).
             "carga_viva_tubo_concreto_somero",
             "empuje_sismico_muro_que_no_cede",
-            "intervalos_de_clase_chi_cuadrado"},
+            "intervalos_de_clase_chi_cuadrado",
+            # --- losas de aproximacion (M8b) --- solo los lee M8b, con una
+            # obra que declare losa portante; el juego no tiene ninguna.
+            "longitud_losa_aproximacion_m", "apoyo_losa_aproximacion_m",
+            "asentamiento_relleno_losa_aproximacion_m",
+            "cortante_losa_aproximacion"},
     }
 
 

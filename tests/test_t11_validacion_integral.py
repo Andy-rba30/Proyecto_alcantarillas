@@ -201,21 +201,15 @@ def test_las_tres_familias_llegan_a_la_fase_11_con_diseno(base):
         assert fase11[r["id"]] == (True, True), r["id"]
 
 
-RUBRO_RELLENO = ("metrado de relleno para estructuras (EG-2013 502.A): no "
-                 "medido")
-RUBRO_REVESTIMIENTO = ("metrado de revestimiento de la entrada (emboquillado): "
-                       "no medido")
-RUBRO_CAMA_DEL_MARCO = "metrado de cama de apoyo del conducto: no medido"
-ETAPA_VC1 = ("VC1 - alcance del requisito de la Sec. 2.3 (borde libre "
-             "verificado; rasante hidraulica, no)")
-
-
 def test_el_unico_bloqueo_de_la_corrida_completa_es_un_alcance_con_ficha(base):
     """
     Con el juego completo no queda ningun bloqueo por entrada ni por
-    criterio: el unico es el ALCANCE del requisito de la Sec. 2.3 en C-01
-    (la rasante hidraulica del canal no se mide; ficha VC1-01), que el punto
-    lleva aunque dimensione.
+    criterio: solo los rubros de la Fase 11 que no se miden (ficha
+    VE5-MET-01), que son alcance con ficha.
+
+    Hasta la sesion de la rasante hidraulica (2026-12-06) C-01 llevaba ademas
+    el ALCANCE del requisito de la Sec. 2.3 (ficha VC1-01, «rasante
+    hidraulica, no»). Esa mitad la juzga VC3 y ya no se difiere.
     """
     bloqueos = V.todos_los_bloqueos(base)
     # CAMBIADO DECLARANDOLO (VE-5 met, ficha VE5-MET-01; VE-7 fix-suite):
@@ -225,14 +219,18 @@ def test_el_unico_bloqueo_de_la_corrida_completa_es_un_alcance_con_ficha(base):
     # no evaluable (metrados, Fase 11)» con su ficha. Son tambien ALCANCE
     # con ficha, no una entrada ni un criterio: el juicio del test no
     # cambia. Medido: los dos de cada punto, y la cama solo en el marco.
-    assert all(b.clase == V.CLASE_METODO for b in bloqueos), bloqueos
-    assert sorted((b.punto, b.que, b.etapa) for b in bloqueos) == sorted(
-        [(i, "VE5-MET-01", etapa) for i in ("A-01", "A-02", "B-01", "C-01")
-         for etapa in (RUBRO_RELLENO, RUBRO_REVESTIMIENTO)]
-        + [("C-01", "VE5-MET-01", RUBRO_CAMA_DEL_MARCO),
-           ("C-01", "VC1-01", ETAPA_VC1)])
-    assert _punto(base, "C-01").bloqueos[0].tipo \
-        is TipoDeBloqueo.DIFERIDO_POR_ALCANCE
+    # CAMBIADO DECLARANDOLO (cierre C2; integracion del relleno con la
+    # geometria real): desde C2 el relleno, el revestimiento de la entrada y
+    # la cama del marco SE MIDEN (pasos 11.9, 11.10 y 11.11). La cama tiene
+    # valor de archivo; los otros dos son [A] sin valor que el juego declara
+    # (datos de prueba, como los otros dos del metrado), y con ellos la
+    # corrida completa no deja NINGUN bloqueo: ni entrada, ni criterio, ni
+    # metodo. Sin declararlos, cada punto se detenia en esos dos renglones
+    # con un criterio pendiente (lo mide la lista exacta del §7, que los
+    # nombra por la medida de quitar una).
+    assert bloqueos == (), bloqueos
+    assert not [b for b in _punto(base, "C-01").bloqueos
+                if b.tipo is TipoDeBloqueo.DIFERIDO_POR_ALCANCE]
 
 
 def test_B01_corre_con_el_TW_de_la_guia_y_el_tramo_declarado(base):
@@ -361,7 +359,9 @@ def test_cada_metodo_no_evaluable_nombra_una_ficha_que_existe(una, variantes,
     # VE-5 met (VE-7 fix-suite): mas VE5-MET-01, los rubros de la Fase 11
     # que el programa no tiene con que medir (relleno, revestimiento de la
     # entrada, cama del marco) y el acero de un portico que no cierra.
-    assert fichas == {"VC1-01", "VE5-MET-01"}
+    # Hasta 2026-12-06 tambien VC1-01 (la rasante hidraulica de la Familia
+    # C, diferida por alcance): desde entonces la juzga VC3.
+    assert fichas == {"VE5-MET-01"}
     for ficha in fichas:
         assert f"## {ficha} · " in texto, ficha
 
@@ -636,10 +636,12 @@ def test_la_corrida_titular_es_la_de_las_decisiones_de_archivo(titular):
     # CAMBIADO DECLARANDOLO (VE-3.14, H-3): sin los dos T7B-05 por punto
     # (el sismo de los dos cabezales con el relleno saturado se evalua).
     # VE-5 met (VE-7 fix-suite): mas los rubros de la Fase 11 que no se
-    # miden (VE5-MET-01), los mismos que en la corrida completa.
-    assert sorted(set(bloqueos)) == [
-        ("A-01", "VE5-MET-01"), ("A-02", "VE5-MET-01"),
-        ("B-01", "VE5-MET-01"), ("C-01", "VC1-01"), ("C-01", "VE5-MET-01")]
+    # miden (VE5-MET-01), los mismos que en la corrida completa. Sin
+    # ("C-01", "VC1-01") desde 2026-12-06: VC3 juzga la rasante hidraulica.
+    # CAMBIADO DECLARANDOLO (cierre C2): los rubros de VE5-MET-01 se miden
+    # desde C2 y el juego declara sus dos [A] (ver la corrida completa): la
+    # titular tampoco deja ningun bloqueo.
+    assert bloqueos == []
 
 
 def test_el_documento_presenta_primero_la_titular():
@@ -893,7 +895,8 @@ PERFIL_SIN_VALOR_QUE_ESPERA_UNA_ENTRADA = {
     # perfil se detiene en el.
     "peso_especifico_saturado_relleno_kn_m3": (
         "el ensayo del material de cantera del relleno (lo lee el cabezal "
-        "con agua en el relleno, y V7 solo con 'nivel_agua_diseno_v7' = "
+        "con agua en el relleno, V7-L si el punto licua y su base queda "
+        "bajo el freatico medido, y V7 solo con 'nivel_agua_diseno_v7' = "
         "'nf_del_punto' y el nivel sobre la clave)"),
     # --- VE-5 (mh, ficha T1-05) --- medido con
     # `ca.criterios_de_perfil_sin_valor()`.

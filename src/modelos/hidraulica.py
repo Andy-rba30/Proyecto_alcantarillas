@@ -15,9 +15,11 @@ from enum import Enum
 from typing import TYPE_CHECKING, Optional, Tuple
 
 from src.modelos.base import ControlGobernante, RegimenBarril
+from src.tolerancias import TOL_UMBRAL_NORMATIVO
 
 if TYPE_CHECKING:  # solo anotaciones (cadenas con `from __future__`)
     from src.modelos.base import RegimenEntrada, TipoDePerfil
+    from src.modelos.canal import EnraseDelEnrocado
     from src.modelos.conducto import ConstantesHDS5, Geometria
     from src.modelos.memoria import Magnitud, PasoDeMemoria
 
@@ -361,7 +363,15 @@ class ControlSalida:
 # reglas de E-A-- o calcular el perfil de la lamina en el barril.
 METODO_SALIDA_APROXIMACION = "aproximacion_hds5"
 METODO_SALIDA_PERFIL = "perfil_hy8"
-METODOS_CONTROL_SALIDA = (METODO_SALIDA_APROXIMACION, METODO_SALIDA_PERFIL)
+# --- hidraulica-envolvente (2026-12-07) --- EL TERCER VALOR: las dos cargas
+# de salida, cada una con sus reglas (`PerfilLamina.HW_por_aproximacion_m` y
+# `PerfilLamina.HW_por_perfil_m`), y la MAYOR. No es una tercera opcion de
+# HY-8: es no elegir entre las dos que la fuente ofrece sin preferir ninguna
+# (num. 3.5.3) y quedarse del lado de la inundacion, con la diferencia
+# impresa (paso 4.3e).
+METODO_SALIDA_ENVOLVENTE = "envolvente"
+METODOS_CONTROL_SALIDA = (METODO_SALIDA_APROXIMACION, METODO_SALIDA_PERFIL,
+                          METODO_SALIDA_ENVOLVENTE)
 
 
 @dataclass(frozen=True)
@@ -466,9 +476,24 @@ class PerfilLamina:
             imprime en esos puntos (corrida del autor, A-01, A-02 y B-01:
             `docs/validacion_hy8.md`); no impone carga si no es positiva.
 
+        `METODO_SALIDA_ENVOLVENTE` (hidraulica-envolvente)
+            las DOS cargas, cada una con sus reglas --`HW_por_aproximacion_m`
+            (las de E-A) y `HW_por_perfil_m` (las del perfil)--, y la MAYOR
+            (`rige_en_envolvente`). La fuente describe las dos opciones de
+            HY-8 sin elegir (num. 3.5.3, pag. impresa 3.39) y pide comprobar
+            la aproximacion con el remanso (pag. impresa 3.24); la envolvente
+            no elige: adopta la que pide mas carga, del lado de la
+            inundacion, y el paso 4.3e imprime las dos y su diferencia. Si
+            una de las dos no da carga (la aproximacion descartada bajo 0.75
+            sin remanso que alcance la entrada, o H + y_salida - S·L no
+            positiva) vale la otra; si ninguna, el control de salida no
+            impone carga. La velocidad de salida bajo control de entrada NO
+            cambia con la envolvente: es la de la aproximacion (tirante
+            normal con n minimo), `usa_perfil` es False.
+
     `HW_tirante_salida_m` viaja siempre que se calcula (la memoria la
     imprime con los dos metodos); solo la lee `HW_efectivo_m` con el del
-    perfil.
+    perfil o con la envolvente.
     """
 
     tipo: TipoDePerfil
@@ -503,10 +528,12 @@ class PerfilLamina:
             raise ValueError(
                 f"PerfilLamina: metodo de control de salida desconocido "
                 f"({self.metodo!r}); se espera uno de {METODOS_CONTROL_SALIDA}")
-        if self.usa_perfil and self.HW_tirante_salida_m is None:
+        if ((self.usa_perfil or self.es_envolvente)
+                and self.HW_tirante_salida_m is None):
             raise ValueError(
-                "PerfilLamina: con el metodo del perfil hace falta la carga "
-                "H + y_salida - S·L del barril que el remanso no remonta")
+                "PerfilLamina: con el metodo del perfil (o la envolvente) hace "
+                "falta la carga H + y_salida - S·L del barril que el remanso "
+                "no remonta")
         if not 0 <= self.fraccion_llena <= 1:
             raise ValueError(
                 f"PerfilLamina: la fraccion llena ({self.fraccion_llena!r}) no "
@@ -532,6 +559,98 @@ class PerfilLamina:
         return self.metodo == METODO_SALIDA_PERFIL
 
     @property
+    def es_envolvente(self) -> bool:
+        """
+        --- hidraulica-envolvente --- True con el criterio
+        'metodo_control_salida' en `METODO_SALIDA_ENVOLVENTE`: la carga de
+        salida es la MAYOR de la aproximacion (reglas de E-A) y del perfil.
+        """
+        return self.metodo == METODO_SALIDA_ENVOLVENTE
+
+    @property
+    def HW_por_aproximacion_m(self) -> Optional[float]:
+        """
+        --- hidraulica-envolvente --- La carga de control de salida con las
+        reglas de E-A, sea cual sea el metodo declarado: el remanso bajo
+        HW_aprox/D = 0.75 (la aproximacion «should not be used», HDS-5 pag.
+        impresa 3.24; `None` si el remanso no alcanza la entrada), el mayor de
+        aproximacion y remanso en la banda de cautela, y la aproximacion por
+        encima. Es `HW_efectivo_m` con `METODO_SALIDA_APROXIMACION`.
+        """
+        if self.sustituye_aproximacion:
+            return self.HW_remanso_m
+        if (self.cautela_aproximacion and self.HW_remanso_m is not None
+                and self.HW_remanso_m > self.HW_aproximado_m):
+            return self.HW_remanso_m
+        return self.HW_aproximado_m
+
+    @property
+    def HW_por_perfil_m(self) -> Optional[float]:
+        """
+        --- hidraulica-envolvente --- La carga de control de salida con las
+        reglas del perfil (la opcion de perfiles de HY-8, HDS-5 num. 3.5.3),
+        sea cual sea el metodo declarado: el remanso si alcanza la entrada;
+        si no, H + y_salida - S·L cuando es positiva; `None` si no lo es.
+        `None` tambien si el perfil no trae esa carga (un constructor de
+        antes de perfil-hy8). Es `HW_efectivo_m` con `METODO_SALIDA_PERFIL`.
+        """
+        if self.HW_remanso_m is not None:
+            return self.HW_remanso_m
+        if (self.HW_tirante_salida_m is not None
+                and self.HW_tirante_salida_m > 0):
+            return self.HW_tirante_salida_m
+        return None
+
+    @property
+    def rige_en_envolvente(self) -> Optional[str]:
+        """
+        --- hidraulica-envolvente --- Cual de los dos metodos da la carga
+        mayor: `METODO_SALIDA_PERFIL` si el perfil pide mas por encima de
+        `TOL_UMBRAL_NORMATIVO` (o es el unico que da carga),
+        `METODO_SALIDA_APROXIMACION` en el resto, y `None` si ninguno da
+        carga. EL EMPATE ES DE LA APROXIMACION, con la misma tolerancia y la
+        misma razon que `M4.hw_gobernante` da al de la entrada: con la linea
+        de energia llena de punta a punta el remanso ES la aproximacion con
+        h_o = TW, y las dos cifras difieren en el ultimo bit; el rotulo no
+        puede depender de ese bit. Se calcula con cualquier metodo (la
+        memoria lo imprime); solo decide la carga con la envolvente.
+        """
+        aprox, perfil = self.HW_por_aproximacion_m, self.HW_por_perfil_m
+        if aprox is None and perfil is None:
+            return None
+        if aprox is None or (perfil is not None
+                             and perfil > aprox + TOL_UMBRAL_NORMATIVO):
+            return METODO_SALIDA_PERFIL
+        return METODO_SALIDA_APROXIMACION
+
+    @property
+    def diferencia_envolvente(self) -> Optional[float]:
+        """
+        --- hidraulica-envolvente --- (HW mayor - HW menor) / HW menor, en
+        fraccion (el paso 4.3e la imprime en %): cuanto pide de MAS el metodo
+        que rige frente al otro. `None` si alguno de los dos no da carga o
+        si la menor no es positiva (no hay base para el cociente).
+        """
+        aprox, perfil = self.HW_por_aproximacion_m, self.HW_por_perfil_m
+        if aprox is None or perfil is None:
+            return None
+        mayor, menor = max(aprox, perfil), min(aprox, perfil)
+        if not menor > 0:
+            return None
+        return (mayor - menor) / menor
+
+    @property
+    def rige_el_perfil(self) -> bool:
+        """
+        --- hidraulica-envolvente --- True cuando la carga de salida del
+        punto es la del PERFIL: con `perfil_hy8` siempre, y con la envolvente
+        cuando el perfil pide mas (`rige_en_envolvente`).
+        """
+        return self.usa_perfil or (
+            self.es_envolvente
+            and self.rige_en_envolvente == METODO_SALIDA_PERFIL)
+
+    @property
     def aproximacion_descartada(self) -> bool:
         """
         --- perfil-hy8 --- True cuando la aproximacion h_o NO es la carga de
@@ -540,8 +659,11 @@ class PerfilLamina:
         como metodo, HW_aprox/D < 0.75 (`sustituye_aproximacion`, pag. 3.24).
         Es lo que leen las banderas de h_o y el paso 4.3c, que juzgan la
         aproximacion solo cuando se usa.
+
+        --- hidraulica-envolvente --- Con la envolvente, tambien cuando rige
+        el perfil (`rige_el_perfil`): la carga del punto no es la de h_o.
         """
-        return self.usa_perfil or self.sustituye_aproximacion
+        return self.rige_el_perfil or self.sustituye_aproximacion
 
     @property
     def comprobacion_manda(self) -> bool:
@@ -579,16 +701,14 @@ class PerfilLamina:
         cuando es positiva, y `None` si no lo es.
         """
         if self.usa_perfil:
-            if self.HW_remanso_m is not None:
-                return self.HW_remanso_m
-            if self.HW_tirante_salida_m > 0:
-                return self.HW_tirante_salida_m
-            return None
-        if self.sustituye_aproximacion:
-            return self.HW_remanso_m
-        if self.comprobacion_manda:
-            return self.HW_remanso_m
-        return self.HW_aproximado_m
+            return self.HW_por_perfil_m
+        if self.es_envolvente:
+            # --- hidraulica-envolvente --- la MAYOR de las dos que dan carga:
+            # la del metodo que rige (el empate, de la aproximacion).
+            if self.rige_en_envolvente == METODO_SALIDA_PERFIL:
+                return self.HW_por_perfil_m
+            return self.HW_por_aproximacion_m
+        return self.HW_por_aproximacion_m
 
     @property
     def salida_no_se_forma(self) -> bool:
@@ -605,8 +725,11 @@ class PerfilLamina:
 
         --- perfil-hy8 --- Con el metodo del perfil, cuando ni el remanso
         alcanza la entrada ni H + y_salida - S·L es positiva.
+
+        --- hidraulica-envolvente --- Con la envolvente, cuando ninguno de
+        los dos metodos da carga.
         """
-        if self.usa_perfil:
+        if self.usa_perfil or self.es_envolvente:
             return self.HW_efectivo_m is None
         return self.sustituye_aproximacion and self.HW_remanso_m is None
 
@@ -840,14 +963,35 @@ ALCANCE_DECLARADO: Tuple[AlcanceDeclarado, ...] = (
         clave="armado_seccion_marco",
         # --- VE-5 (m8) --- Hasta VE-5 decia que el armado de la seccion del
         # marco no se diseñaba. Desde VE-5 el portico se analiza y se arma
-        # (`M8.disenar_portico`); lo que sigue fuera es lo de abajo.
-        texto=("El portico del marco de concreto se analiza y se arma con UN "
-               "canto, el de 'espesor_pared_cajon', en losas, paredes y "
-               "tabiques, y no se itera: los cantos separados de losa y "
-               "pared en la geometria del programa, el refuerzo de "
-               "distribucion y las vigas de borde de la losa con menos de "
-               "2.0 ft, el desarrollo y los empalmes y el agua exterior "
-               "quedan para quien lo arme"),
+        # (`M8.disenar_portico`).
+        # --- aud2 M-02 (auditoria de la memoria, 07/12) --- Hasta aqui
+        # decia que el portico «no se itera» y que la distribucion, las
+        # vigas de borde y el agua exterior «quedan para quien lo arme», y
+        # el codigo hacia las tres cosas y buscaba el canto. El texto se
+        # parte en lo que SE CALCULA y lo que SIGUE FUERA; la prueba de
+        # sincronia (`tests/test_aud2_m02_alcance_en_sincronia.py`) exige
+        # que cada paso que el portico emite este dicho en la primera parte.
+        texto=("El portico del marco de concreto SE CALCULA: se analiza por "
+               "rigidez directa y se arma por seccion y cara (A1 a A6), con "
+               "el agua exterior cuando el nivel freatico pasa del eje de la "
+               "losa inferior, el minimo de 5.10.6 en las caras que no se "
+               "traccionan, el acero longitudinal y, con menos de 2.0 ft de "
+               "relleno, el refuerzo de distribucion de 9.7.3.2, y la "
+               "reserva de la losa superior frente al 3D (A1-3D y A2-3D, "
+               "demanda/capacidad no mayor que "
+               "'aprovechamiento_max_losa_superior_marco'); si no "
+               "cumple, prueba la cartela (si el proyecto la acepta) y busca "
+               "el menor canto uniforme de la grilla que lo cierra, y detiene "
+               "la corrida para que se declare (no lo adopta solo: el canto "
+               "mueve la clave, V4, V7 y G1). SIGUE FUERA: los cantos "
+               "separados de losa y pared en la geometria del programa "
+               "(losas, paredes y tabiques llevan 'espesor_pared_cajon'); "
+               "las vigas de borde de C12.11.2.1 cuando no se declara la losa "
+               "portante (con ella las diseña M8b); el desarrollo y los "
+               "empalmes de las barras (el metrado los cubre con "
+               "'incremento_acero_por_despiece'); y el V_c de la Eq. "
+               "5.12.7.3-1 en las losas con 2.0 ft o mas, que la fuente "
+               "permite y el proyecto no toma (rige 5.7)"),
         ficha="T5-07", simbolo="M8_estructural.disenar_portico"),
     AlcanceDeclarado(
         clave="cabezal_paralelo_a_la_via",
@@ -873,8 +1017,10 @@ ALCANCE_DECLARADO: Tuple[AlcanceDeclarado, ...] = (
                "cumple dentro del tope, el cabezal se declara NO FACTIBLE con "
                "estos criterios y no se proponen dentellon, llave de corte, "
                "mejoramiento del suelo ni pilotes; una dimension declarada "
-               "(`cabezal_declarado`) no se itera y la estabilidad la juzga "
-               "como llega; los parametros son los de prueba hasta el EMS"),
+               "(`cabezal_declarado`) se usa tal como llega: el programa no "
+               "la cambia, la estabilidad la verifica con ella y, si no "
+               "cumple, la fila sale NO CUMPLE y hay que declarar otra; los "
+               "parametros son los de prueba hasta el EMS"),
         ficha="T7B-09",
         simbolo="M9_cabezal.dimensionar_zapata_por_estabilidad"),
     AlcanceDeclarado(
@@ -886,7 +1032,9 @@ ALCANCE_DECLARADO: Tuple[AlcanceDeclarado, ...] = (
                "ciclopeo en el de gravedad) en cinco franjas de su longitud "
                "(0, L/4, L/2, 3L/4 y L), no entre ellas; su zapata es una "
                "zapata CORRIDA de un solo ancho y un solo peralte por cabezal, "
-               "y el cuerpo del alero de gravedad no se itera"),
+               "y el cuerpo del alero de gravedad se verifica con las "
+               "dimensiones de la regla o las declaradas, sin agrandarlo: si "
+               "no cumple, la fila sale NO CUMPLE"),
         ficha="VE7-01", simbolo="M9_cabezal.estabilidad_del_alero"),
     # --- VE-5 (m8, item 26 del censo) --- 'flotacion_marco_sin_peso_propio'
     # SALIO: V7 pesa el concreto del marco (`M5.peso_propio_conducto_kn_m`,
@@ -906,6 +1054,52 @@ ALCANCE_DECLARADO: Tuple[AlcanceDeclarado, ...] = (
                "cota inferior y el contraste con la Tabla N 11 es un "
                "INDICADOR que no concluye"),
         ficha="T8-08", simbolo="M4_control.tirante_de_borde"),
+    # --- aud2 M-02 (EG-06 de la auditoria de la memoria, 07/12) --- El
+    # alcance callaba lo que el programa NO hace: «asentamiento» no salia en
+    # M8, en la estabilidad del cabezal ni aqui, y AASHTO LRFD 12.6.2.2.1
+    # manda determinarlo (pag. impresa 12-15; 12.6.3.1, pag. 12-19, la
+    # portante). Ficha AUD2-01.
+    AlcanceDeclarado(
+        clave="asentamientos_y_portante_bajo_el_conducto",
+        texto=("Los asentamientos del conducto (AASHTO LRFD 12.6.2.2: el "
+               "diferencial a lo largo del conducto, el del conducto frente "
+               "al relleno y el de las zapatas) y la capacidad portante del "
+               "suelo bajo el conducto (12.6.3.1) NO SE EVALUAN: son dato "
+               "del estudio de mecanica de suelos (EMS), fuera del alcance "
+               "del programa. La capacidad portante se verifica solo bajo la "
+               "zapata de los cabezales (fila E1, con 'suelo_fundacion'); "
+               "bajo la losa inferior del marco el suelo entra solo como la "
+               "reaccion con que se analiza el portico"),
+        ficha="AUD2-01", simbolo="M9_cabezal.ensamble_estabilidad"),
+    # --- desempeño de la licuacion (decision del autor, 2026-12-08) --- la
+    # configuracion licuada de AASHTO 10.5.4.2 que el programa NO calcula.
+    AlcanceDeclarado(
+        clave="configuracion_licuada",
+        texto=("La configuracion LICUADA de AASHTO LRFD 10.5.4.2 (el "
+               "flujo, el corrimiento lateral y el asentamiento de los "
+               "extremos con el suelo licuado) NO SE CALCULA: las filas "
+               "sismicas E1 a E3 de los cabezales son la configuracion no "
+               "licuada. Con el enfoque por desempeño de 'licuefaccion_ems' "
+               "la evalua el estudio declarado, y con la aceptacion del "
+               "asesor o de la entidad la fila 0B.1 es un riesgo aceptado, "
+               "no un cumplimiento (con la del autor sola, una condicion del "
+               "cierre); de esa "
+               "configuracion el programa verifica solo la flotacion del "
+               "conducto con la sobrepresion de poros del suelo lateral "
+               "(V7-L), donde la base queda bajo el freatico medido"),
+        ficha="LIC-01",
+        simbolo="ML_licuefaccion.flotacion_con_suelo_lateral_licuado"),
+    # --- auditoria Fable 09/12 (M-8) --- lo que M9 avisa en cada cabezal y
+    # el alcance callaba (ficha AUD3-01).
+    AlcanceDeclarado(
+        clave="armado_del_vano_y_de_la_losa_de_entrega",
+        texto=("El armado del cabezal (Fase 9) no cubre el VANO del conducto "
+               "en la pantalla (el refuerzo de borde de la abertura, E.060 "
+               "22.6.6.5 por analogia), ni la losa de entrega y su dentellon "
+               "(se miden con el concreto que el proyecto declara, sin "
+               "acero), ni el desarrollo y los empalmes de las barras: los "
+               "dan los planos"),
+        ficha="AUD3-01", simbolo="M9_cabezal.ensamblar_armado"),
     # --- T-11 --- El escalon de la regla de E-A en HW/D = 1.2 (medido por
     # la verificacion de T-7, no corregido), que el dueño dejo fuera
     # (PRECISIONES_T-11, punto 4 (ii)).
@@ -920,6 +1114,116 @@ ALCANCE_DECLARADO: Tuple[AlcanceDeclarado, ...] = (
                "la fuente escribe y no se suaviza; en V8 lo cubre la guardia "
                "de la carga del evento extremo"),
         ficha="T7V-01", simbolo="M4_control.resolver_control"),
+)
+
+
+# --- auditoria Fable 09/12 (m-14) --- LOS LIMITES DECLARADOS: las
+# simplificaciones de lo que el programa SI calcula. No son alcance (no hay
+# nada que falte calcular) ni condiciones del cierre (no falta ningun dato):
+# son lecturas y supuestos que la auditoria del 07/12 dejo para despues y que
+# el jurado tiene que poder leer en la memoria (`M11.bloque_limites`). Cada
+# una dice que se simplifica, hacia que lado y, si la hay, la salida.
+LIMITES_DECLARADOS: Tuple[AlcanceDeclarado, ...] = (
+    AlcanceDeclarado(                                                # m-01
+        clave="nivel_de_salida",
+        texto=("La velocidad de salida se calcula con el nivel del receptor "
+               "(TW) del punto, que es el de su crecida. Si la obra puede "
+               "descargar antes de que el receptor suba, la poza de enrocado "
+               "se dimensiona con el tirante minimo que el punto declare "
+               "(`TW_minimo_m`); la velocidad con ese nivel, que bajo "
+               "control de salida es mayor, pide correr el punto tambien con "
+               "el"),
+        ficha="AUD3-02", simbolo="M4_control.resolver_control"),
+    AlcanceDeclarado(                                                # m-02
+        clave="envolvente_de_salida_bajo_075D",
+        texto=("Con HW/D menor que 0.75 la aproximacion del control de "
+               "salida no vale (HDS-5 3.3.3) y rige el remanso: alli la "
+               "envolvente del paso 4.3e compara el remanso consigo mismo y "
+               "no contrasta nada"),
+        ficha="AUD3-02", simbolo="M4_control.resolver_control"),
+    AlcanceDeclarado(                                                # m-07
+        clave="espesor_del_enrocado_en_tubos_y_marcos",
+        texto=("Con la misma clase de piedra el enrocado de salida sale mas "
+               "grueso en un tubo que en un marco: el apron de HEC-14, que "
+               "multiplica el D50 de la clase, es de salidas circulares; en "
+               "el marco rigen los 2 D50 de su poza o, sin poza, el multiplo "
+               "del proyecto, con el minimo practico de HEC-11"),
+        ficha="AUD3-02", simbolo="M6_proteccion.proteccion_salida"),
+    AlcanceDeclarado(                                                # m-08
+        clave="reduccion_del_empuje_3_11_7",
+        texto=("La reduccion a la mitad del empuje que alivia (AASHTO LRFD "
+               "3.11.7) se toma en el momento positivo de la losa superior "
+               "del marco. En el de la losa inferior se deja el empuje "
+               "entero con el gamma minimo; reducirlo subiria esa demanda "
+               "unos 4 puntos de la resistencia en el marco de mayor luz "
+               "que se reviso (de 0.92 a 0.96)"),
+        ficha="AUD3-02", simbolo="M8_estructural.disenar_portico"),
+    AlcanceDeclarado(                                                # m-10
+        clave="relleno_dentro_del_terraplen",
+        texto=("El relleno de la obra que queda dentro del terraplen de la "
+               "via se mide en la partida 502 y su volumen se imprime en el "
+               "paso 11.9; el programa no conoce el modelo de la via y no "
+               "lo descuenta del terraplen: lo hace el metrado de la via"),
+        ficha="AUD3-02", simbolo="M12_metrados.renglones_relleno_estructuras"),
+    AlcanceDeclarado(                                                # m-12
+        # --- cierre de E4/E5 --- bajo los cabezales ya se mide, donde el
+        # suelo de fundacion declara su capa (partidas 11.14 y 11.15).
+        clave="reemplazo_sin_geotextil_ni_talud",
+        texto=("El material de reemplazo se mide bajo el conducto con el "
+               "espesor y el sobreancho del estudio de suelos, y bajo los "
+               "cabezales donde 'suelo_fundacion' declara su capa: ni el "
+               "geotextil de separacion ni la zanja mas ancha que pida su "
+               "talud"),
+        ficha="AUD3-02", simbolo="M12_metrados.renglones_cama_y_reemplazo"),
+    AlcanceDeclarado(                                                # m-13
+        clave="criterios_sin_ventana",
+        texto=("Cinco criterios de expediente que el archivo deja sin valor "
+               "('TR_evento_extremo', 'Mw_licuefaccion', "
+               "'metodo_estabilidad_global', "
+               "'caudal_unitario_admisible_desborde_m2s' e "
+               "'incremento_acero_por_despiece') no declaran ventana de "
+               "sensibilidad: el barrido no los mueve"),
+        ficha="AUD3-02", simbolo="M11_reporte.bloque_criterios"),
+    AlcanceDeclarado(                                                # H-09
+        clave="un_solo_n_en_el_canal",
+        texto=("El canal excavado se calcula con una sola rugosidad para la "
+               "capacidad y la velocidad, y el tipo de terreno declarado no "
+               "se cruza con el material del corte del metrado"),
+        ficha="AUD3-02", simbolo="MC_canales.disenar_canal"),
+    AlcanceDeclarado(                                                # H-10
+        clave="sentido_del_agua",
+        texto=("El sentido del agua no es un dato: lo fijan las cotas de "
+               "entrada y de salida del CSV, y quien las declara responde "
+               "por el"),
+        ficha="AUD3-02", simbolo="M7_geometria.cota_salida"),
+    AlcanceDeclarado(                                                # EG-09
+        clave="validacion_externa_del_portico",
+        texto=("La validacion del portico contra SAP2000 (2D y 3D) se hizo "
+               "con rellenos de mas de 2.0 ft, sin cartelas y con luces de "
+               "hasta 4.00 m: fuera de ahi el resultado es el del programa"),
+        ficha="AUD3-02", simbolo="M8_estructural.disenar_portico"),
+    AlcanceDeclarado(                                                # EG-10
+        clave="cerca_de_un_umbral_de_metodo",
+        texto=("La norma cambia de metodo en umbrales (2.0 ft de relleno "
+               "para repartir la rueda, 16.0 in de canto para el cortante "
+               "simplificado): el programa aplica el metodo de cada lado y "
+               "no avisa que una obra queda cerca"),
+        ficha="AUD3-02", simbolo="M8_estructural.disenar_portico"),
+    AlcanceDeclarado(                                                # EG-11
+        clave="vigas_de_borde_del_marco",
+        texto=("Las vigas de borde del extremo del barril (C12.11.2.1) se "
+               "diseñan solo con la losa portante declarada, sin estribos: "
+               "si su cortante no cierra con el canto de la losa, un aviso "
+               "lo dice"),
+        ficha="AUD3-02", simbolo="M8b_losa_aproximacion.disenar_viga_de_borde"),
+    AlcanceDeclarado(
+        clave="apoyo_de_la_losa_de_aproximacion",
+        texto=("La losa de aproximacion se calcula simplemente apoyada, sin "
+               "contar el relleno entre sus apoyos (lado seguro); la presion "
+               "en el extremo sobre el relleno se informa y se juzga por el "
+               "quiebre angular, no por capacidad portante"),
+        ficha="AUD3-02",
+        simbolo="M8b_losa_aproximacion.disenar_losa_aproximacion"),
 )
 
 
@@ -1272,6 +1576,11 @@ class ResultadoHidraulico:
     # diseño) y la validacion con HY-8 (la rama de registro). None con el
     # valor de archivo de 'metodo_control_salida'.
     salida_por_el_perfil: Optional[SalidaPorElPerfil] = None
+    # --- hidraulica-envolvente (2026-12-07) --- lo que la hidraulica de la
+    # combinacion tiene que decir en voz alta sin detenerse: hoy, que con la
+    # envolvente como metodo el perfil no fue evaluable y la carga de salida
+    # quedo en la aproximacion sola. Suben a `InformePunto.avisos()`.
+    avisos: Tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if self.Q_celda_m3s is None:
@@ -1396,6 +1705,61 @@ class ProteccionSalida:
     # --- VE-5 (lote m6) --- Con el TW sobre 1.0·D de un tubo de hasta 60
     # in: la Figura 10.3 y la Ec. (10.6). None en otro caso.
     tw_alto: Optional["ProteccionTWAlto"] = None
+    # --- cierre C4 --- True si el piso constructivo (paso 6.6d: piedra de
+    # la clase minima y espesor minimo practico, criterios
+    # 'clase_min_enrocado' y 'espesor_min_practico_enrocado_m' [C]) subio
+    # la piedra o el espesor que la regla dejaba.
+    rige_el_piso: bool = False
+    # --- aud2 B-01 --- Los datos externos del punto que faltaron para
+    # comparar la velocidad con la admisible del terreno (Tabla Nº 11):
+    # vacio si el contraste se hizo. Es una condicion del cierre que el
+    # titular cuenta, con el nombre del dato que la levanta.
+    faltan_para_el_contraste: Tuple[str, ...] = ()
+    # --- aud3 M-1 (2026-12-09) --- La longitud por la velocidad del eje
+    # (Figura 10.3 de HEC-14, paso 6.6v) donde el receptor es alto (TW/yo >
+    # 0.75) y no hay poza ni tw_alto que ya la traigan. None si no aplica.
+    extension: Optional["ExtensionTWAlto"] = None
+    # La longitud que daba la regla, antes de la extension: hasta ella se
+    # abre el apron (abocinado 1:3) en el metrado; la cola sigue recta.
+    longitud_sin_extension: Optional[float] = None
+    # --- aud3 (cierre) --- el enrase del final del enrocado con el terreno,
+    # si la obra lo declara (`EnraseDelEnrocado`).
+    enrase: Optional["EnraseDelEnrocado"] = None
+    # --- aud3 m-1 --- El motivo por el que la Figura 10.3 no da la longitud
+    # que el receptor alto pide: no es un aviso, detiene la etapa
+    # (`M6.exigir_proteccion_dentro_de_la_tabla`).
+    extension_no_evaluable: Optional[str] = None
+    # --- aud3 M-8.5 --- El motivo por el que la poza de un marco (o de un
+    # conducto de mas de 60 in) queda fuera de metodo por su Froude: detiene
+    # la etapa por la misma puerta.
+    poza_fuera_de_metodo: Optional[str] = None
+
+    @property
+    def sin_pieza_de_hec14(self) -> bool:
+        """
+        --- aud3 M-1 --- True si la velocidad supera la admisible y ninguna
+        pieza de HEC-14 --apron, poza, Figura 10.3-- dio una longitud: rige
+        lo adoptado, y entonces la unica medida de hasta donde llega la
+        socavacion local es la hoya estimada (`M6.proteccion_hasta_la_hoya`).
+        """
+        return (bool(self.requerida) and self.apron is None
+                and self.poza is None and self.tw_alto is None
+                and self.extension is None)
+
+    @property
+    def fuera_de_la_tabla_10_1(self) -> bool:
+        """
+        --- aud2 B-01 --- True si la piedra que pide HEC-14 (Ec. 10.4) o la
+        que rige no cabe en la Tabla 10.1: la tabla no da clase, profundidad
+        ni longitud para ella y la salida pide un disipador, que este
+        programa no diseña. Son exactamente los casos en que M6 escribia el
+        aviso «la salida pide un disipador»; desde la segunda auditoria no
+        son un aviso sino un metodo no evaluable
+        (`M6.exigir_proteccion_dentro_de_la_tabla`).
+        """
+        return ((self.apron is not None and self.apron.clase is None)
+                or (self.clase_de_la_piedra is not None
+                    and self.clase_de_la_piedra.clase is None))
 
 
 # ---------------------------------------------------------------------------
@@ -1431,8 +1795,12 @@ class VelocidadAdmisible:
     """
 
     donde: str                            # "salida" o "entrada"
-    tipo_terreno: str                     # clave de fila de la Tabla Nº 11
-    regimen_flujo: str                    # "intermitente" o "permanente"
+    # clave de fila de la Tabla Nº 11; None si el terreno no se declaro y la
+    # velocidad no pasa de la menor admisible de la tabla (aud3)
+    tipo_terreno: Optional[str]
+    # "intermitente" o "permanente"; None si no se declaro y la fila del
+    # terreno da el mismo valor en las dos columnas (`M6.regimen_indiferente`)
+    regimen_flujo: Optional[str]
     V: float                              # m/s
     V_admisible: float                    # m/s
     supera: bool
@@ -1540,6 +1908,31 @@ class PozaDeEnrocado:
     # piedra en la salida de la poza (Ec. 10.6). None si no aplica.
     proteccion_adicional_hasta: Optional[float] = None
     D50_proteccion_adicional: Optional[float] = None
+    # --- aud3 m-1 --- El motivo por el que la Figura 10.3 no da esa
+    # longitud. Detiene la etapa; None si la dio o si no hacia falta.
+    extension_no_evaluable: Optional[str] = None
+    # --- enrocado-hec14 (2026-12-08) --- El alargamiento por velocidad del
+    # paso 4 solo con el receptor bajo (TW/yo <= 0.75):
+    # `no_se_alarga_por_tw_alto` dice que Vc superaba la admisible y la poza
+    # NO se alargo porque el receptor es alto (la longitud la da la Figura
+    # 10.3, paso 6.6q). Con el canal de salida declarado la poza no se abre
+    # mas que su solera (`ancho_canal_salida`): `limitada_por_el_canal`
+    # dice que ese tope corto el alargamiento y Vc quedo sobre la admisible.
+    # --- aud3 M-3 --- y `ajustada_al_canal`, que el abocinado 3:1 la abria
+    # mas que el canal y se redujo para que su salida tenga el ancho de el
+    # (pasos 3 y 4), con el receptor alto o bajo. El tope nunca baja del
+    # ancho del conducto.
+    no_se_alarga_por_tw_alto: bool = False
+    ancho_canal_salida: Optional[float] = None
+    limitada_por_el_canal: bool = False
+    ajustada_al_canal: bool = False
+    # --- aud3 M-9 --- El tirante MINIMO del receptor con que se dimensiona
+    # la poza, si el punto lo declara; None si hay un solo TW.
+    TW_min: Optional[float] = None
+    # La relacion ancho/alto del marco (None en un tubo) y si queda fuera
+    # de la de los marcos ensayados (num. 10.1.1: de 2 a 4).
+    relacion_ancho_alto: Optional[float] = None
+    fuera_del_rango_ensayado: bool = False
 
 
 @dataclass(frozen=True)
@@ -1563,6 +1956,24 @@ class ProteccionTWAlto:
     pasos: Tuple["PasoDeMemoria", ...] = ()
     # --- N3 --- el +50 % bajo agua de HEC-11 Sec. 4.3, que no se aplica.
     avisos: Tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class ExtensionTWAlto:
+    """
+    --- aud3 M-1 (2026-12-09) --- Hasta donde llega la proteccion de salida
+    con el receptor alto (TW/yo > 0.75) donde no hay poza: la Figura 10.3 de
+    HEC-14 (num. 10.1.3), hasta que la velocidad del eje baja a la admisible
+    del terreno. `M6.extension_tw_alto_hec14`, paso 6.6v.
+    """
+
+    De: float                             # m - diametro equivalente de borde
+    Vo: float                             # m/s - velocidad de salida
+    V_admisible: float                    # m/s
+    TW_sobre_yo: Optional[float]          # - alto si pasa 0.75; None sin yo
+    longitud: float                       # m - hasta VL = Vallow
+    D50: float                            # m - Ec. (10.6) con Vo, en la boca
+    pasos: Tuple["PasoDeMemoria", ...] = ()
 
 
 # --- caja de entrada (paso 4) --- Que controla el nivel aguas arriba.
@@ -1773,6 +2184,8 @@ class ProteccionEntrada:
     velocidad_admisible: Optional["VelocidadAdmisible"] = None
     pasos: Tuple["PasoDeMemoria", ...] = ()
     avisos: Tuple[str, ...] = ()
+    # --- aud2 B-01 --- como en `ProteccionSalida`.
+    faltan_para_el_contraste: Tuple[str, ...] = ()
 
 
 TIPO_LECHO_NO_COHESIVO = "no_cohesivo"
@@ -1796,6 +2209,13 @@ class MaterialLecho:
         D85_m, D15_m    --- N3 --- granulometria del lecho para el FILTRO
                         GRANULAR (HEC-11 Ec. 14): van juntos, y no son D84 y
                         D16, que son los de la hoya (HEC-14 Ec. 5.1).
+        cota_superior   --- aud3 --- el motivo por el que el suelo se declara
+                        por el lado que da la hoya MAYOR (un ensayo que no se
+                        hizo): la hoya estimada es una cota superior. Vacio
+                        si los valores son del ensayo.
+        medida          --- aud3 --- con que se resuelve la hoya estimada:
+                        MEDIDA_CABEZAL (el cabezal baja hasta su fondo) o
+                        MEDIDA_ENROCADO (el enrocado llega hasta su final).
     """
 
     tipo: Optional[str] = None
@@ -1806,6 +2226,17 @@ class MaterialLecho:
     pasa_200_pct: Optional[float] = None
     D85_m: Optional[float] = None
     D15_m: Optional[float] = None
+    cota_superior: str = ""
+    medida: str = "cabezal"
+
+
+# --- aud3 --- Las dos medidas contra la hoya de la salida, que HDS-5 3a ed.
+# num. 5.8.2 pone como alternativas: la hoya natural con el cabezal bajo su
+# fondo («checked by a cutoff wall»), o el disipador externo --el enrocado--
+# «where estimated outlet scour hole is not acceptable».
+MEDIDA_CABEZAL = "cabezal"
+MEDIDA_ENROCADO = "enrocado"
+MEDIDAS_CONTRA_LA_HOYA = (MEDIDA_CABEZAL, MEDIDA_ENROCADO)
 
 
 @dataclass(frozen=True)
@@ -1837,6 +2268,10 @@ class HoyaDeSocavacion:
 ORIGEN_SOCAVACION_DECLARADA = "declarada (dato externo)"
 ORIGEN_SOCAVACION_ESTIMADA = "estimada (HEC-14, Cap. 5)"
 ORIGEN_SOCAVACION_SIN_DATO = "sin dato"
+# --- aud3 --- Las dos salidas sin hoya que entregar al desplante.
+ORIGEN_SOCAVACION_CONTENIDA = ("hoya contenida: el enrocado de salida llega "
+                               "hasta su final")
+ORIGEN_SOCAVACION_NO_SE_ESPERA = "no se espera socavacion local"
 
 
 @dataclass(frozen=True)
@@ -1846,6 +2281,11 @@ class SocavacionSalida:
     desplante del cabezal (T-7a): la DECLARADA si el punto la trae, y si no
     la ESTIMADA por HEC-14. `profundidad_para_desplante` es None cuando no
     hay ninguna de las dos, y `motivo_no_estimada` dice que dato falta.
+
+    --- aud3 --- Y es None tambien cuando la socavacion esta RESUELTA sin
+    bajar el cabezal (`resuelta`): la velocidad de salida no socava
+    (`sin_socavacion` dice por que), o el enrocado llega hasta el final de la
+    hoya (`contenida`).
     """
 
     profundidad_para_desplante: Optional[float]   # m
@@ -1867,6 +2307,15 @@ class SocavacionSalida:
     # mas alla de la Tabla 5.2). None si no hace falta o no es evaluable
     # (lo dice un aviso).
     caida: Optional["EstructuraDeCaida"] = None
+    # --- aud3 ---
+    sin_socavacion: str = ""
+    contenida: bool = False
+
+    @property
+    def resuelta(self) -> bool:
+        """Hay profundidad para el desplante, o no hace falta ninguna."""
+        return (self.profundidad_para_desplante is not None
+                or self.contenida or bool(self.sin_socavacion))
 
 
 @dataclass(frozen=True)

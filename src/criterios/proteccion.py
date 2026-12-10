@@ -3,12 +3,14 @@ Fichas de criterios adoptados del dominio: proteccion.
 """
 
 from typing import Dict
+from src.constantes_normativas import HEC11_ENROCADO_ESPESOR_MIN_M
 from src.modelos import Libre
 from src.criterios._base import (
     Criterio,
     FORMA_CATEGORIA,
     FORMA_DICT_CON_CAMPOS,
     FORMA_FLOAT,
+    FORMA_INT,
     NIVEL_PERFIL,
 )
 
@@ -402,6 +404,82 @@ CRITERIOS: Dict[str, Criterio] = {
                         "falla de la poza que acepte",
             dominio="declaracion de la relacion; el conjunto cerrado de "
                     "valores admisibles viaja en `sensibilidad`",
+        ),
+    ),
+
+    # --- cierre C4 (auditoria del 2026-12-06, hallazgo I3) --- EL PISO
+    # CONSTRUCTIVO DE LA CAPA DE ENROCADO DE SALIDA, en TODAS las ramas de
+    # la Fase 6. Hasta aqui el piso de 0.30 m solo regia con el receptor
+    # sobre la clave (paso 6.5t), y donde HEC-14 no es evaluable (marcos)
+    # salian capas de 5 mm sobre piedra de 3 mm, que no se pueden construir.
+    # Decision del autor (2026-12-06): espesor no menor que 0.30 m y piedra
+    # no menor que la Clase 1. Los consume `M6._piso_constructivo` en todo
+    # punto que dimensiona: nivel de perfil, como los demas de la Fase 6.
+    "espesor_min_practico_enrocado_m": Criterio(
+        valor=HEC11_ENROCADO_ESPESOR_MIN_M,    # m, la transcripcion [C]
+        nivel=NIVEL_PERFIL,
+        etiqueta="C",
+        forma=FORMA_FLOAT,
+        positivo=True,
+        concepto="Espesor minimo constructivo de la capa de enrocado de la "
+                 "proteccion de salida, m: rige sobre lo que de la regla "
+                 "declarada, en todas sus ramas",
+        justificacion="HEC-11 Sec. 4.3 pone a toda capa de enrocado un piso "
+                      "de 300 mm «for practical placement» (cita "
+                      "HEC11.4.3#300_MM): por debajo de ese espesor la capa "
+                      "no se puede colocar con piedra entera. El Manual da "
+                      "solo el d50 y la regla del proyecto deja, donde "
+                      "HEC-14 no es evaluable (marcos, varios barriles), el "
+                      "espesor adoptado k·d50, que con las velocidades de "
+                      "salida bajas de esta obra baja a milimetros. Se aplica "
+                      "por analogia ([C]): HEC-11 trata revestimientos de "
+                      "talud y cauce, y la frase lo da como piso "
+                      "constructivo, que no depende de lo que la capa "
+                      "proteja. Decision del autor",
+        fuente="HEC-11 (FHWA-IP-89-016, version SI), Sec. 4.3 «Layer "
+               "Thickness», PDF 48: «It should not be less than 300 mm for "
+               "practical placement.» (cita HEC11.4.3#300_MM). Valor "
+               "transcrito en `constantes_normativas."
+               "HEC11_ENROCADO_ESPESOR_MIN_M`",
+        reemplazado_por="El diseño de la proteccion de salida del "
+                        "expediente, con su metodo de colocacion",
+        resolucion=Libre(
+            que_lo_fija="la fuente tecnica (HEC-11 Sec. 4.3), aplicada por "
+                        "analogia por decision del autor",
+            dominio="m > 0",
+        ),
+    ),
+
+    "clase_min_enrocado": Criterio(
+        valor=1,                    # Clase 1 de la Tabla 10.1: D50 = 125 mm
+        nivel=NIVEL_PERFIL,
+        etiqueta="C",
+        forma=FORMA_INT,
+        positivo=True,
+        concepto="Clase minima de la piedra de la proteccion de salida, "
+                 "por su numero en la Tabla 10.1 de HEC-14: la piedra que "
+                 "rige no baja del D50 de esa clase",
+        justificacion="La menor piedra que la Tabla 10.1 de HEC-14 cataloga "
+                      "para un apron de salida es la de la Clase 1, D50 = "
+                      "125 mm (cita HEC14.10.2#T10_1). El d50 de Laushey con "
+                      "las velocidades bajas de esta obra da piedras de 3 a "
+                      "40 mm, que no son enrocado sino grava. La tabla es un "
+                      "ejemplo de estandar de proyecto, no un minimo "
+                      "normativo: por eso es [C] y no [N]. Decision del "
+                      "autor: piedra no menor que la Clase 1",
+        fuente="HEC-14 3a ed. (FHWA-NHI-06-086), Sec. 10.2, Table 10.1 "
+               "«Example Riprap Classes and Apron Dimensions», pag. impresa "
+               "10-18 (PDF 219), cita HEC14.10.2#T10_1; transcrita en "
+               "`constantes_normativas.HEC14_TABLA_10_1`",
+        reemplazado_por="La granulometria de la cantera de piedra del "
+                        "expediente",
+        resolucion=Libre(
+            que_lo_fija="el autor, sobre la Tabla 10.1 de HEC-14: el numero "
+                        "de la clase",
+            dominio="entero, una de las clases de la Tabla 10.1 (1 a 6)",
+            tabla_pendiente="HEC-14 3a ed., Table 10.1, transcrita en "
+                            "constantes_normativas.HEC14_TABLA_10_1 y no "
+                            "como tabla del registro",
         ),
     ),
 

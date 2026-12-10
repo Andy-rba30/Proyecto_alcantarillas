@@ -250,10 +250,12 @@ def test_v1_de_un_punto_de_familia_c_lleva_la_advertencia_de_alcance(concreto):
     # nota tiene que decir es que ESTE umbral no mide contra el canal y que
     # hay que leer tambien la fila VC1, que si.
     assert "COMO CRUCE DE CANAL" in nota
-    assert "VC1, que SI se evalua" in nota
-    # Y lo que VC1 tampoco cierra sigue nombrado junto al numero, que es la
-    # unica forma de que el revisor lo vea sin bajar al bloque de alcance.
-    assert "rasante" in nota and "hidraulica" in nota
+    # Desde la sesion de la rasante hidraulica (2026-12-06) la otra mitad de
+    # la Sec. 2.3 tampoco queda sin nombre: la mide VC3, y la nota manda a
+    # leer las dos filas junto a este umbral.
+    assert "VC1 y VC3, que SI se evaluan" in nota
+    assert "RASANTE HIDRAULICA" in nota and "BORDE LIBRE" in nota
+    assert "hay que leer las tres filas" in nota
     # Y sigue llevando lo que ya llevaba: la nota se suma, no sustituye.
     assert "umbral duro" in nota
 
@@ -845,7 +847,9 @@ def test_vc1_usa_el_invert_MEDIDO_y_no_invoca_la_regla_del_terreno():
     procedencia = [m for m in v.paso.sustitucion
                    if m.simbolo == "cota_entrada"][0].procedencia
     assert "cota_fondo_entrada" in procedencia
-    assert "MEDIDO" in procedencia
+    # --- NMM-16 (auditoria Fable 09/12, m-10) --- dice de donde sale, no que
+    # se midio: la columna es el valor que el expediente declara.
+    assert procedencia.startswith("columna cota_fondo_entrada del CSV")
     # Y con la columna vacia se aplica la regla, que aqui es `cota_terreno`.
     v2 = vc1_borde_libre_canal(
         punto=_punto_de_canal(cota_fondo_entrada=None,
@@ -1468,7 +1472,8 @@ def test_la_memoria_de_V4_dice_si_el_invert_vino_MEDIDO_o_de_la_regla():
                     if m.simbolo == "cota_entrada")
 
     assert "cota_fondo_entrada" in _procedencia(medida)
-    assert "MEDIDO" in _procedencia(medida)
+    assert _procedencia(medida).startswith(
+        "columna cota_fondo_entrada del CSV")
     assert "regla" in _procedencia(adoptada)
     assert _procedencia(medida) != _procedencia(adoptada), (
         "las dos vias tienen que imprimirse distinto o la memoria no las "

@@ -1371,14 +1371,16 @@ USACE_EM_1110_2_2902 = Fuente(
                  "(1997, Change 1 1998).pdf"),
     sha1="cfdc3bfd1c9291d30c98de11f27b1f1fbf7a95d8",
     paginas_pdf=87,
-    paginacion=PorCapitulo(base={"B": 64}, separadores=("-",)),
+    paginacion=PorCapitulo(base={"3": 19, "B": 64},
+                           separadores=("-",)),
     vigencia=Vigencia(
         estado=VIGENCIA_GABINETE, fecha=VIGENCIA_VERIFICADA_EL_VE3,
-        como=("no se busco su vigencia: se usa SOLO por la tabla «ASTM C76 "
+        como=("no se busco su vigencia: se usa por la tabla «ASTM C76 "
               "Class and D0.01» de su ejemplo resuelto del Apendice B (pag. "
               "impresa B-7), como fuente secundaria de las D-load de 0.3 mm "
               "de AASHTO M 170M / ASTM C76M que el ejemplar de normas/ no deja "
-              "leer"),
+              "leer, y por la frase de 3-5.f sobre la boca en U usual, que "
+              "describe la practica y no fija ningun numero"),
         pendiente_gabinete=("sustituir la cita por la tabla de un ejemplar "
                             "legible de AASHTO M 170M (la vigente) o de ASTM "
                             "C76M en cuanto el dueño lo consiga")),

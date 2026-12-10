@@ -650,8 +650,9 @@ def comparacion_salida_con_perfil(informe: Any, informe_perfil: Any
                                   ) -> List[Dict[str, str]]:
     """
     --- perfil-hy8 --- Las filas de §8: por punto, la carga de control de
-    salida del programa con la aproximacion (`informe`, el valor de archivo
-    del criterio) y con el perfil (`informe_perfil`), la de HY-8, la
+    salida del programa con el valor de archivo del criterio (`informe`; la
+    envolvente desde hidraulica-envolvente) y con el perfil
+    (`informe_perfil`), la de HY-8, la
     diferencia hy8 / perfil - 1 y el juicio de `juicio_hy8`, y lo que
     gobierna con cada metodo. Las cifras salen de los dos informes y del
     fixture, no se escriben.
@@ -686,6 +687,12 @@ def comparacion_salida_con_perfil(informe: Any, informe_perfil: Any
         filas.append({
             "id": id_punto,
             "base": "no se forma" if hw_base is None else f"{hw_base:.3f}",
+            # --- hidraulica-envolvente --- que metodo da la carga del valor
+            # de archivo (la envolvente): la aproximacion o el perfil.
+            "rige_base": ("ninguno" if rb.perfil.rige_en_envolvente is None
+                          else "rige la aproximación"
+                          if rb.perfil.rige_en_envolvente == "aproximacion_hds5"
+                          else "rige el perfil"),
             "perfil": "no se forma" if hw is None else f"{hw:.3f}",
             "hy8": f"{hy8:.3f}", "diferencia": dif, "juicio": juicio,
             "como": como,
@@ -881,6 +888,14 @@ def generar_hy8(informe: Any, informe_perfil: Any = None) -> str:
             hw_salida = (f"no se forma: el perfil {d.get('perfil_tipo')} no "
                          "alcanza la entrada (la aproximación descartada da "
                          f"{d['perfil_HW_aproximado_m']:.3f})")
+        elif (d.get("perfil_rige_envolvente") == "perfil_hy8"
+              and not d.get("perfil_alcanza_entrada")):
+            # --- hidraulica-envolvente --- rige el perfil y su remanso no
+            # alcanza la entrada: la carga es H + y_salida - S·L.
+            hw_salida = (f"{d['HW_salida_m']:.3f} (envolvente: rige el "
+                         f"perfil, H + y_salida − S·L; el perfil "
+                         f"{d.get('perfil_tipo')} no alcanza la entrada) · "
+                         f"{d['HW_salida_m'] / D:.3f}")
         elif d.get("perfil_sustituye_aproximacion"):
             hw_salida = (f"{d['HW_salida_m']:.3f} (remanso, perfil "
                          f"{d.get('perfil_tipo')}) · "
@@ -1001,8 +1016,9 @@ def _seccion_perfil(informe: Any, informe_perfil: Any) -> List[str]:
       "`perfil_hy8`)")
     A("")
     A("La misma corrida de §3 con el criterio `metodo_control_salida` [A] "
-      "declarado en `perfil_hy8` (el valor de archivo es "
-      "`aproximacion_hds5`, el de §4 a §7). Con el perfil, la carga de "
+      "declarado en `perfil_hy8` (el valor de archivo es `envolvente`, el "
+      "de §4 a §7: la mayor de la carga de salida de la aproximación y la "
+      "del perfil, paso 4.3e). Con el perfil, la carga de "
       "control de salida es la del remanso por paso directo cuando alcanza la "
       "entrada (HDS-5 3.ª ed., pág. impresa 3.12) y, cuando no la alcanza "
       "—barril supercrítico, que la opción de perfiles de HY-8 calcula en "
@@ -1011,17 +1027,18 @@ def _seccion_perfil(informe: Any, informe_perfil: Any) -> List[str]:
       "perfil, max(TW, d_c), en lugar de h_o = max(TW, (d_c + D)/2). La "
       "diferencia y el juicio son los de §5, contra la carga con el perfil.")
     A("")
-    A("| Punto | HW control de salida con la aproximación (m) | Con el perfil "
-      "(m) | HY-8 (m) | Diferencia (%) | Juicio (§5) | Cómo sale con el "
-      "perfil | HW que gobierna con la aproximación | Con el perfil | "
-      "¿Cambia lo que gobierna? | Sección con la aproximación / con el "
-      "perfil |")
+    A("| Punto | HW control de salida con la envolvente (m) y método que "
+      "rige | Con el perfil (m) | HY-8 (m) | Diferencia (%) | Juicio (§5) | "
+      "Cómo sale con el perfil | HW que gobierna con la envolvente | Con el "
+      "perfil | ¿Cambia lo que gobierna? | Sección con la envolvente / con "
+      "el perfil |")
     A("|---|---|---|---|---|---|---|---|---|---|---|")
     for f in filas:
         A("| " + " | ".join(_celda(c) for c in (
-            f["id"], f["base"], f["perfil"], f["hy8"], f["diferencia"],
-            f["juicio"], f["como"], f["gobierna_base"], f["gobierna"],
-            f["cambia"], f"{f['seccion_base']} / {f['seccion']}")) + " |")
+            f["id"], f"{f['base']} ({f['rige_base']})", f["perfil"], f["hy8"],
+            f["diferencia"], f["juicio"], f["como"], f["gobierna_base"],
+            f["gobierna"], f["cambia"],
+            f"{f['seccion_base']} / {f['seccion']}")) + " |")
     A("")
     velocidades = comparacion_velocidad_con_perfil(informe, informe_perfil)
     if velocidades:
@@ -1088,7 +1105,9 @@ def _causa_ho(d: Dict[str, Any], D: float, hw_hy8: float) -> str:
     hw = d["HW_salida_m"]
     return (
         "Causa identificada: el tirante de salida h_o de HW = H + h_o − S·L. "
-        "El programa usa la aproximación del HDS-5, h_o = max(TW, (d_c + "
+        "Con la envolvente (valor de archivo de `metodo_control_salida`) el "
+        "programa calcula las dos cargas de salida y rige la mayor, la de la "
+        "aproximación del HDS-5, h_o = max(TW, (d_c + "
         f"D)/2) = ({dc:.3f} + {D:.3f})/2 = {(dc + D) / 2:.3f} m; HY-8 "
         "calcula el perfil del barril y su tirante de salida es el crítico, "
         f"d_c = {dc:.3f} m. La diferencia entre las dos, (D − d_c)/2 = "

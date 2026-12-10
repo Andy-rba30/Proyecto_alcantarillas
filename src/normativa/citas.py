@@ -159,6 +159,27 @@ _SHA = {
 FECHA_N1MP = "2026-11-24"
 POR_N1MP = "normas2/N1 · lectura directa de la pagina por la sesion"
 N1MP = (FECHA_N1MP, POR_N1MP)
+# --- desempeño de la licuacion (2026-12-08) --- Mismo regimen que T-0 a N1:
+# la propia sesion abrio cada pagina por su capa de texto (AASHTO LRFD 9a
+# ed., pag. PDF 1323; E.050, pag. 51) y comprobo cada literal con
+# `extraccion.pdf.aparece_en_pagina`.
+FECHA_DES = "2026-12-08"
+POR_DES = "desempeno-licuacion · lectura directa de la pagina por la sesion"
+DES = (FECHA_DES, POR_DES)
+# --- E4/E5 por desempeño y suelo de dos estratos (2026-12-09) --- Mismo
+# regimen: la sesion abrio cada pagina de AASHTO LRFD 9a ed. por su capa de
+# texto (PDF 1359, 1368, 1370, 1373, 1497, 1624 y 1626) y comprobo cada
+# literal con `extraccion.pdf.aparece_en_pagina`.
+FECHA_E4E5 = "2026-12-09"
+POR_E4E5 = "e4e5-desempeno · lectura directa de la pagina por la sesion"
+E4E5 = (FECHA_E4E5, POR_E4E5)
+# --- auditoria Fable del 09/12/2026 --- Mismo regimen que DES: la propia
+# sesion abrio cada pagina por su capa de texto (E.050, pags. 13 y 53; AASHTO
+# LRFD 9a ed., pags. PDF 65 y 1481) y el literal se comprueba con
+# `extraccion.pdf.aparece_en_pagina`.
+FECHA_AUD3 = "2026-12-09"
+POR_AUD3 = "auditoria-fable-3 · lectura directa de la pagina por la sesion"
+AUD3 = (FECHA_AUD3, POR_AUD3)
 
 _TODAS = []
 
@@ -2655,6 +2676,39 @@ HDS5_3_5_3_OPCIONES = _cita(
 )
 
 
+# --- hidraulica-envolvente (2026-12-07) --- La sesion abrio la pag. impresa
+# 3.1 (PDF 83) por su capa de texto. Es la cota de precision que la propia
+# fuente pone a su procedimiento manual: el fundamento F4.ENVOLVENTE la usa
+# para leer la diferencia entre la aproximacion y el perfil.
+FECHA_ENVOLVENTE = "2026-12-07"
+POR_ENVOLVENTE = ("hidraulica-envolvente · lectura directa de la pagina por la "
+                  "sesion")
+ENVOLVENTE = (FECHA_ENVOLVENTE, POR_ENVOLVENTE)
+
+HDS5_3_1_1_PRECISION = _cita(
+    id="HDS5_3ED.3.1.1#PRECISION",
+    fuente_id="HDS5_3ED",
+    numeral="3.1.1",
+    titulo_numeral="General",
+    pagina_impresa="3.1",
+    pagina_pdf=83,
+    pagina_pdf_titulo=83,
+    texto_literal=Verbatim(
+        texto=("Therefore, it should be assumed that the results of the "
+               "procedure are accurate to within plus or minus ten percent, "
+               "in terms of headwater elevation."),
+        pagina_pdf=83),
+    caracter=Caracter.APROXIMACION,
+    sesion=ENVOLVENTE,
+    nota=("Cierra el parrafo que enumera las fuentes de error del "
+          "procedimiento manual (ajuste de las ecuaciones, correlacion con "
+          "los nomogramas, reproduccion de las cartas). Es la escala con que "
+          "el paso 4.3e lee la diferencia entre la aproximacion h_o y el "
+          "perfil de la lamina: una diferencia por encima del 10 % no es "
+          "ruido del metodo. La cita la usaba ya `docs/validacion_hds5.md` "
+          "como tolerancia de la fuente, sin registrarla."),
+)
+
 # ---------------------------------------------------------------------------
 # 3.1.6 Outlet Velocity -- con QUE AREA se mide la velocidad a la salida
 # ---------------------------------------------------------------------------
@@ -3482,6 +3536,33 @@ AASHTO_C3_4_1 = _cita(
           "propietario»."),
 )
 
+AASHTO_C3_4_1_EVENTOS_SEPARADOS = _cita(
+    id="AASHTO_LRFD_9.C3.4.1#EVENTOS_SEPARADOS",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C3.4.1",
+    titulo_numeral="3.4.1-Load Factors and Load Combinations",
+    pagina_impresa="3-11",
+    pagina_pdf=65,
+    pagina_pdf_titulo=63,
+    texto_literal=Verbatim(
+        texto=("The joint probability of these events is extremely low, "
+               "and, therefore, the events are specified to be applied "
+               "separately."),
+        pagina_pdf=65),
+    caracter=Caracter.RECOMENDACION,
+    sesion=AUD3,
+    nota=("Comentario de los dos estados de Evento Extremo (abre en la pag. "
+          "impresa 3-10: «The following applies to both Extreme Event I and "
+          "II»). El I es el sismo; el II incluye la crecida de verificacion "
+          "(«check flood»). Es lo que sostiene que V7-L, que es del sismo, "
+          "no se combine con el nivel de la crecida de V7. MATIZ: la carga "
+          "de agua (WA) SI entra en el Evento Extremo I con factor 1.0, y "
+          "V7-L la lleva (la subpresion bajo el freatico medido); lo que no "
+          "se suma es una SEGUNDA accion extrema. La crecida de diseño de la "
+          "alcantarilla no es literalmente la «check flood» de la fuente: la "
+          "lectura es por analogia."),
+)
+
 
 # ===========================================================================
 # Manual de Puentes -- el resto de la cadena
@@ -3946,6 +4027,84 @@ AASHTO_LICUEFACCION_ESPECTRO = _cita(
           "decir: AASHTO ESPERA que a un sitio licuable le aplique un factor "
           "de sitio TABULADO de 3.10.3.2. Eso es incompatible con que la "
           "licuefaccion lo hiciera Clase F por si sola."),
+)
+
+# --- desempeño de la licuacion (2026-12-08) --- Las tres frases que
+# sostienen el diseño POR DESEMPEÑO frente a la licuacion: que AASHTO pide
+# dos configuraciones (las filas E1 a E3 son la NO licuada), y por que el
+# suelo que licua empuja el conducto hacia arriba (la sobrepresion de poros
+# que anula el esfuerzo efectivo), que es la fila V7-L.
+AASHTO_LICUEFACCION_DOS_CONFIGURACIONES = _cita(
+    id="AASHTO_LRFD_9.10.5.4.2#DOS_CONFIGURACIONES",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="10.5.4.2, configuraciones no licuada y licuada",
+    titulo_numeral="Liquefaction Design Requirements",
+    pagina_impresa="10-34",
+    pagina_pdf=1323,
+    texto_literal=Verbatim(
+        texto=("For sites where liquefaction occurs around bridge "
+               "foundations, bridges should be analyzed and designed in two "
+               "configurations as follows:"),
+        pagina_pdf=1323),
+    caracter=Caracter.RECOMENDACION,
+    sesion=DES,
+    nota=("La primera de las dos es la NO licuada: «The structure should be "
+          "analyzed and designed, assuming no liquefaction occurs, using the "
+          "ground response spectrum appropriate for the site soil conditions "
+          "in a nonliquefied state» (misma pagina). Es la que calculan las "
+          "filas sismicas E1 a E3 de los cabezales, con el suelo de "
+          "fundacion sin degradar. La configuracion LICUADA no la calcula el "
+          "programa: con el diseño por desempeño la evalua el estudio que la "
+          "declaracion `licuefaccion_ems` nombra. Dice «should», como el "
+          "resto del numeral fuera de su primera frase."),
+)
+
+AASHTO_C10_5_4_2_PRESION_DE_POROS = _cita(
+    id="AASHTO_LRFD_9.C10.5.4.2#PRESION_DE_POROS",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C10.5.4.2",
+    titulo_numeral="Liquefaction Design Requirements",
+    pagina_impresa="10-34",
+    pagina_pdf=1323,
+    texto_literal=Verbatim(
+        texto=("A sustained ground acceleration that is large enough and "
+               "acting over a long enough period of time to develop excess "
+               "pore-water pressure, thereby reducing effective stress and "
+               "soil strength."),
+        pagina_pdf=1323),
+    caracter=Caracter.DEFINICION,
+    sesion=DES,
+    nota=("Es la primera de las condiciones generales que el comentario "
+          "pone para que haya licuacion. Lo que la fila V7-L toma de ella es "
+          "el mecanismo: la sobrepresion de poros crece a costa del esfuerzo "
+          "efectivo. Que en el suelo LICUADO la sobrepresion iguale al "
+          "esfuerzo efectivo inicial (ru = 1) es la lectura de la ficha "
+          "'ru_suelo_lateral_licuado' con la definicion de E.050 38.1 "
+          "(E050.38.1#PRESION_DE_POROS)."),
+)
+
+E050_ART_38_1_PRESION_DE_POROS = _cita(
+    id="E050.38.1#PRESION_DE_POROS",
+    fuente_id="E050",
+    numeral="Art. 38, 38.1",
+    titulo_numeral="Licuación de suelos",
+    pagina_impresa="51",
+    pagina_pdf=51,
+    texto_literal=Verbatim(
+        texto=("consiste en la pérdida momentánea de la resistencia al corte "
+               "del suelo, como consecuencia del incremento de la presión de "
+               "poros que se genera en el agua contenida en sus vacíos"),
+        pagina_pdf=51),
+    caracter=Caracter.DEFINICION,
+    sesion=DES,
+    nota=("La misma frase que E050.38.1, entera: la cita anterior se corta "
+          "en «resistencia al corte del suelo» y deja fuera la causa. En un "
+          "suelo sin cohesion la resistencia al corte es la friccion sobre "
+          "el esfuerzo efectivo; perderla entera es llevar el esfuerzo "
+          "efectivo a cero, o sea una sobrepresion de poros igual al "
+          "esfuerzo efectivo inicial: ru = 1. Esa deduccion es del "
+          "proyecto, no de la norma, y la declara la ficha "
+          "'ru_suelo_lateral_licuado'."),
 )
 
 # ---------------------------- Manual de Puentes ----------------------------
@@ -7160,6 +7319,56 @@ E050_ART_38_1 = _cita(
           "de un suelo SM, SP o ML no se lea como «apto» (H9)."),
 )
 
+# --- auditoria Fable del 09/12/2026 (M-6) --- Lo que la E.050 dice del suelo
+# que licua y de los muros, y que la memoria callaba. Las dos se imprimen en
+# la fila 0B.1 con la lectura que el proyecto les da (`ML.NOTA_E050`).
+E050_38_6_1 = _cita(
+    id="E050.38.6.1",
+    fuente_id="E050",
+    numeral="Art. 38, 38.6.1",
+    titulo_numeral="Cimentaciones en áreas de suelos licuables.",
+    pagina_impresa="53",
+    pagina_pdf=53,
+    texto_literal=Verbatim(
+        texto=("no está permitido cimentar directamente sobre suelos "
+               "licuables."),
+        pagina_pdf=53),
+    caracter=Caracter.EXIGENCIA,
+    sesion=AUD3,
+    nota=("El numeral abre: las cimentaciones construidas sobre suelos que "
+          "se licuan (PL>10%) «están sometidas a grandes asentamientos, "
+          "desplazamiento lateral y falla de la cimentación y de la "
+          "estructura. Por lo tanto,» y sigue el literal. El 38.6.2 manda "
+          "apoyar sobre suelo no licuable o de potencial bajo, y el 38.6.4 "
+          "deja al PR proponer la cimentacion o la mejora del terreno. El "
+          "programa NO comprueba este numeral: lo imprime en la fila 0B.1 "
+          "con la lectura declarada del proyecto (E.050 Art. 1: cimentacion "
+          "de edificaciones «y otras obras indicadas en esta Norma»)."),
+)
+
+E050_6_2_1_G = _cita(
+    id="E050.6.2.1g",
+    fuente_id="E050",
+    numeral="Art. 6, 6.2.1 g)",
+    titulo_numeral="Casos donde existe obligatoriedad de un EMS",
+    pagina_impresa="13",
+    pagina_pdf=13,
+    pagina_pdf_titulo=12,
+    texto_literal=Verbatim(
+        texto=("Muros de contención con alturas mayores a 2.00 m y cercos "
+               "perimétricos ubicados en terrenos que no tengan EMS."),
+        pagina_pdf=13),
+    caracter=Caracter.EXIGENCIA,
+    sesion=AUD3,
+    nota=("La lista de casos con EMS obligatorio abre en la pag. 12 "
+          "(«6.2.1 Los casos donde existe obligatoriedad de un EMS son los "
+          "siguientes»). Es una de las «otras obras indicadas en esta "
+          "Norma» del Art. 1, y por eso la lectura de que la E.050 solo "
+          "alcanza a las edificaciones no es entera: un cabezal de mas de "
+          "2.00 m es un muro de contencion. Lo que la fila 0B.1 dice de "
+          "esto es lo que el proyecto declara, no un cumplimiento."),
+)
+
 EG2013_508_02_A = _cita(
     id="EG2013.508.02a",
     fuente_id="EG2013",
@@ -10370,6 +10579,36 @@ AASHTO_3_6_1_2_6A_UN_CARRIL = _cita(
           "3-27): el vano de un tubo es su diametro, medido a lo largo de la "
           "via. La lectura de que las obras de este expediente caen ahi es "
           "del proyecto y la dice el paso de la carga viva."),
+)
+
+# --- segunda auditoria Fable (M-03, decision e)) --- El permiso de un metodo
+# mas preciso, en la misma columna de la pag. 3-26 (PDF 80), leido en la capa
+# de texto por la sesion: es lo que deja medir la franja de 3.6.1.2.6b contra
+# el 3D de cascaras (docs/validacion_portico_3d.md, ficha VE-3D-01) y
+# calibrar con esa medida la reserva de la losa superior del marco.
+FECHA_AUD2 = "2026-12-07"
+POR_AUD2 = ("aud2-estructura · lectura directa de la pagina por la sesion")
+AUD2 = (FECHA_AUD2, POR_AUD2)
+
+AASHTO_3_6_1_2_6A_MAS_PRECISO = _cita(
+    id="AASHTO_LRFD_9.3.6.1.2.6a#MAS_PRECISO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="3.6.1.2.6a",
+    titulo_numeral="3.6.1.2.6a—General",
+    pagina_impresa="3-26",
+    pagina_pdf=80,
+    texto_literal=Verbatim(
+        texto="More precise methods of analysis may be used.",
+        pagina_pdf=80),
+    caracter=Caracter.PERMISO,
+    sesion=AUD2,
+    nota=("Cierra el parrafo de la rueda distribuida a traves del relleno "
+          "(cita #RELLENO). El 3D de cascaras de la tesis es ese metodo mas "
+          "preciso: el programa NO lo adopta (sigue con la franja de "
+          "3.6.1.2.6b), pero con su medida (+5 a +11 % en M_u y V_u de la "
+          "losa superior junto a la pared) fija la reserva "
+          "'aprovechamiento_max_losa_superior_marco' [A], la lectura (3) de "
+          "la ficha VE-3D-01."),
 )
 
 AASHTO_3_6_1_2_6A_DESPRECIABLE = _cita(
@@ -13854,6 +14093,30 @@ AASHTO_C11_5_6_SOBRECARGA = _cita(
           "factor de WA «is always 1.0»."),
 )
 
+AASHTO_C11_5_6_FREATICO = _cita(
+    id="AASHTO_LRFD_9.C11.5.6#FREATICO_SISMICO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C11.5.6",
+    titulo_numeral="Load Combinations and Load Factors",
+    pagina_impresa="11-12",
+    pagina_pdf=1481,
+    pagina_pdf_titulo=1480,
+    texto_literal=Verbatim(
+        texto=("Instead, it is more appropriate to use the time-averaged "
+               "mean groundwater elevation or a reasonable engineering "
+               "estimate of this elevation."),
+        pagina_pdf=1481),
+    caracter=Caracter.RECOMENDACION,
+    sesion=AUD3,
+    nota=("El numeral lo dice del empuje sismico de un muro: «the peak "
+          "seismic lateral pressures acting on the wall should not be based "
+          "on the maximum ground water elevation due to the low probability "
+          "that the design peak seismic acceleration would be combined with "
+          "the maximum ground water level». V7-L lo aplica por analogia a la "
+          "flotacion del conducto con el suelo lateral licuado: el freatico "
+          "medido, no el de la crecida."),
+)
+
 AASHTO_C11_5_6_FIGURAS = _cita(
     id="AASHTO_LRFD_9.C11.5.6#FIGURAS",
     fuente_id="AASHTO_LRFD_9",
@@ -13933,6 +14196,158 @@ AASHTO_11_6_5_2_2_REDUCCION = _cita(
           "the design seismic event is acceptable to the Owner». La segunda "
           "no es tecnica: la decide el Propietario. Es la fuente del "
           "criterio 'factor_muro_eleccion' (de archivo, sin reduccion)."),
+)
+
+# --- E4/E5 por desempeño (2026-12-09) --- El otro camino del mismo numeral:
+# en vez del 0.5·kh0, el desplazamiento admitido y su estimacion por Newmark.
+AASHTO_11_6_5_2_2_ADMISIBLE = _cita(
+    id="AASHTO_LRFD_9.11.6.5.2.2#ADMISIBLE",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="11.6.5.2.2",
+    titulo_numeral="Estimation of Acceleration Acting on Wall Mass",
+    pagina_impresa="11-28",
+    pagina_pdf=1497,
+    texto_literal=Verbatim(
+        texto=("The selection of a maximum acceptable lateral deformation "
+               "should take into consideration the effect that deformation "
+               "will have on the stability of the wall under consideration, "
+               "the desired seismic performance level, and the effect that "
+               "deformation could have on any facilities or structures "
+               "supported by the wall."),
+        pagina_pdf=1497),
+    caracter=Caracter.RECOMENDACION,
+    derivado_de="AASHTO_LRFD_9.11.6.5.2.2#REDUCCION",
+    sesion=E4E5,
+    nota=("La oracion anterior pone la condicion: «if lateral wall movement "
+          "during the design seismic event is acceptable to the Owner, kh0 "
+          "should be reduced to account for the allowed lateral wall "
+          "deformation». La fuente NO fija el admisible: lo elige el "
+          "propietario, y el programa exige su sustento, su fecha y quien lo "
+          "acepta. El «1.0 to 2.0 in. or more» del 0.5·kh0 no es un "
+          "maximo admisible."),
+)
+
+AASHTO_11_6_5_2_2_NEWMARK = _cita(
+    id="AASHTO_LRFD_9.11.6.5.2.2#NEWMARK",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="11.6.5.2.2",
+    titulo_numeral="Estimation of Acceleration Acting on Wall Mass",
+    pagina_impresa="11-28",
+    pagina_pdf=1497,
+    texto_literal=Verbatim(
+        texto=("This reduction in kh shall also be considered applicable to "
+               "the investigation of overall stability of the wall and "
+               "slope."),
+        pagina_pdf=1497),
+    caracter=Caracter.EXIGENCIA,
+    derivado_de="AASHTO_LRFD_9.11.6.5.2.2#REDUCCION",
+    sesion=E4E5,
+    nota=("La reduccion por desplazamiento vale tambien para la estabilidad "
+          "global (E4 y E5). El parrafo siguiente dice con que se estima el "
+          "desplazamiento: un bloque deslizante de Newmark o una forma "
+          "simplificada (A11.5.2)."),
+)
+
+AASHTO_A11_5_2_MEDIA = _cita(
+    id="AASHTO_LRFD_9.A11.5.2#MEDIA",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="A11.5.2",
+    titulo_numeral="NCHRP Report 611—Anderson et al. (2008)",
+    pagina_impresa="11-157",
+    pagina_pdf=1626,
+    pagina_pdf_titulo=1624,
+    texto_literal=Verbatim(
+        texto="Note that the above displacement equations represent mean "
+              "values.",
+        pagina_pdf=1626),
+    caracter=Caracter.DEFINICION,
+    sesion=E4E5,
+    nota=("Las ecuaciones son A11.5.2-3 (todos los sitios menos la roca del "
+          "centro y este de EE. UU.) y A11.5.2-4; el programa usa la -3. Dan "
+          "el desplazamiento MEDIO: la memoria lo dice. PGV = 38·Fv·S1 (ec. "
+          "-5), y k_y es el k_h con que el programa de taludes da FS = 1.0 "
+          "(misma pagina)."),
+)
+
+# --- cierre de E4/E5 (D1) --- el manto drenante bajo el conducto (V7-L).
+AASHTO_C11_8_8_DRENAJE = _cita(
+    id="AASHTO_LRFD_9.C11.8.8#DRENAJE",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C11.8.8",
+    titulo_numeral="11.8.8—Drainage",
+    pagina_impresa="11-44",
+    pagina_pdf=1513,
+    texto_literal=Verbatim(
+        texto=("Water pressures may be considered reduced in design only if "
+               "positive drainage, e.g., drainage blanket, geocomposite "
+               "drainage panels, gravel drains with outlet pipes, is provided "
+               "to prevent buildup of hydrostatic pressure behind the wall."),
+        pagina_pdf=1513),
+    caracter=Caracter.RECOMENDACION,
+    sesion=E4E5,
+    nota=("Lo dice de la presion del agua detras de un muro, y añade que la "
+          "eficacia del drenaje se evalua con un analisis de filtracion. V7-L "
+          "lo aplica por analogia [N→] a la sobrepresion bajo la base de un "
+          "conducto con un manto drenante: la reduce solo por el drenaje y "
+          "con su analisis (Darcy). La fuente no habla de la licuacion."),
+)
+
+# --- cierre de E4/E5 (D1) --- la boca en U: la losa que arriostra los aleros.
+USACE_EM_1110_2_2902_3_5_F_U = _cita(
+    id="USACE_EM_1110_2_2902.3-5.f#U",
+    fuente_id="USACE_EM_1110_2_2902",
+    numeral="3-5.f",
+    titulo_numeral="Installation: Levees",
+    pagina_impresa="3-6",
+    pagina_pdf=25,
+    pagina_pdf_titulo=24,
+    texto_literal=Verbatim(
+        texto=("Outlet structures are normally cast-in-place concrete, "
+               "U-wall-type structures."),
+        pagina_pdf=25),
+    caracter=Caracter.RECOMENDACION,
+    sesion=E4E5,
+    nota=("La boca usual de un conducto: muros y losa de piso monoliticos, en "
+          "U. El parrafo 4-3 c lo repite para el metalico. La fuente no dice "
+          "como se reparte el empuje: eso es equilibrio."),
+)
+
+AASHTO_11_6_1_4_MONOLITICO = _cita(
+    id="AASHTO_LRFD_9.11.6.1.4#MONOLITICO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="11.6.1.4",
+    titulo_numeral="Wingwalls",
+    pagina_impresa="11-20",
+    pagina_pdf=1489,
+    texto_literal=Verbatim(
+        texto=("Wingwalls may either be designed as monolithic with the "
+               "abutments, or be separated from the abutment wall with an "
+               "expansion joint and designed to be free standing."),
+        pagina_pdf=1489),
+    caracter=Caracter.PERMISO,
+    sesion=E4E5,
+    nota=("La oracion siguiente fija la longitud del alero con el talud de la "
+          "via: «The wingwall lengths shall be computed using the required "
+          "roadway slopes»."),
+)
+
+AASHTO_5_6_6_1_TRACCION = _cita(
+    id="AASHTO_LRFD_9.5.6.6.1#TRACCION",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="5.6.6.1",
+    titulo_numeral="Resistance to Tension",
+    pagina_impresa="5-55",
+    pagina_pdf=414,
+    texto_literal=Verbatim(
+        texto=("Members in which the factored loads induce tensile stresses "
+               "throughout the cross section shall be regarded as tension "
+               "members, and the axial force shall be assumed to be resisted "
+               "only by the steel elements."),
+        pagina_pdf=414),
+    caracter=Caracter.EXIGENCIA,
+    sesion=E4E5,
+    nota=("P_r = phi·P_n (ec. 5.6.6.1-1), con la P_n del tirante de 5.8.2.4.1, "
+          "que sin pretensado es A_st·f_y, y la phi de 5.5.4.2, 0.90."),
 )
 
 AASHTO_11_6_5_2_2_ALTURA = _cita(
@@ -14274,6 +14689,102 @@ AASHTO_10_6_3_1_2A_T1 = _cita(
           "width below the footing base, the bearing resistance is "
           "affected». La tabla no dice que hacer entre filas: el ensamble "
           "interpola linealmente y lo declara."),
+)
+
+# --- aud3 B-2 (auditoria Fable del 09/12) --- EL SUELO DE DOS ESTRATOS: la
+# capa de reemplazo bajo la zapata del cabezal y el terreno natural debajo.
+AASHTO_C10_6_3_4_SUELO = _cita(
+    id="AASHTO_LRFD_9.C10.6.3.4#SUELO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C10.6.3.4",
+    titulo_numeral="Failure by Sliding",
+    pagina_impresa="10-84",
+    pagina_pdf=1373,
+    texto_literal=Verbatim(
+        texto=("Sliding failure occurs if the force effects due to the "
+               "horizontal component of loads exceed the more critical of "
+               "either the factored shear resistance of the soils or the "
+               "factored shear resistance at the interface between the soil "
+               "and the foundation."),
+        pagina_pdf=1373),
+    caracter=Caracter.DEFINICION,
+    sesion=E4E5,
+    nota=("Es comentario: define la falla por deslizamiento y nombra las DOS "
+          "resistencias que hay que mirar, la del contacto con la zapata "
+          "(E3) y la del suelo. Con una capa de reemplazo, el suelo menos "
+          "resistente es el natural, en la cara de abajo de la capa: es la "
+          "fila E3b."),
+)
+
+AASHTO_10_6_3_1_2A_COHESIVO = _cita(
+    id="AASHTO_LRFD_9.10.6.3.1.2a#COHESIVO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="10.6.3.1.2a",
+    titulo_numeral="Basic Formulation",
+    pagina_impresa="10-70",
+    pagina_pdf=1359,
+    texto_literal=Verbatim(
+        texto=("The nominal bearing resistance of spread footings on "
+               "cohesive soils shall be evaluated for total stress analyses "
+               "and undrained soil strength parameters."),
+        pagina_pdf=1359),
+    caracter=Caracter.EXIGENCIA,
+    sesion=E4E5,
+    nota=("La frase siguiente añade que, si el suelo cohesivo puede "
+          "ablandarse con el tiempo, «shall also be evaluated for permanent "
+          "loading conditions using effective stress analyses and drained "
+          "soil strength parameters». Por eso el estrato inferior admite los "
+          "dos juegos (`c_u_kpa`) y rige el menor; con un suelo fino y sin "
+          "c_u, el analisis en esfuerzos totales queda sin hacer y el "
+          "titular lo cuenta."),
+)
+
+AASHTO_10_6_3_1_2D_ESTRATOS = _cita(
+    id="AASHTO_LRFD_9.10.6.3.1.2d#ESTRATOS",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="10.6.3.1.2d",
+    titulo_numeral="Considerations for Two-Layer Soil Systems—Critical Depth",
+    pagina_impresa="10-79",
+    pagina_pdf=1368,
+    texto_literal=Verbatim(
+        texto=("Where the soil profile contains a second layer of soil with "
+               "different properties affecting shear strength within a "
+               "distance below the footing less than Hcrit, the bearing "
+               "resistance of the layered soil profile shall be determined "
+               "using the provisions for two-layered soil systems herein."),
+        pagina_pdf=1368),
+    caracter=Caracter.EXIGENCIA,
+    sesion=E4E5,
+    nota=("Ec. 10.6.3.1.2d-1: H_crit = 3·B·ln(q_1/q_2)/{2·(1 + B/L)}, con "
+          "q_1 la resistencia nominal de la zapata en la capa superior "
+          "supuesta indefinida y q_2 la de una zapata ficticia igual apoyada "
+          "en la superficie del estrato inferior. Si el estrato inferior es "
+          "mas resistente, ln(q_1/q_2) es negativo y no rige."),
+)
+
+AASHTO_10_6_3_1_2F_DRENADO = _cita(
+    id="AASHTO_LRFD_9.10.6.3.1.2f#DRENADO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="10.6.3.1.2f",
+    titulo_numeral="Two-Layered Soil System in Drained Loading",
+    pagina_impresa="10-81",
+    pagina_pdf=1370,
+    texto_literal=Verbatim(
+        texto=("Where a footing supported on a two-layered soil system is "
+               "subjected to a drained loading, the nominal bearing "
+               "resistance, in ksf, may be taken as:"),
+        pagina_pdf=1370),
+    caracter=Caracter.PERMISO,
+    derivado_de="AASHTO_LRFD_9.10.6.3.1.2d#ESTRATOS",
+    sesion=E4E5,
+    nota=("Ec. 10.6.3.1.2f-1: q_n = [q_2 + (1/K)·c_1·cot(phi_1)]·exp{2·[1 + "
+          "B/L]·K·tan(phi_1)·H_s2/B} - (1/K)·c_1·cot(phi_1); ec. -2: K = (1 "
+          "- sen²phi_1)/(1 + sen²phi_1). Con la capa friccionante c_1 = 0 y "
+          "queda q_2 por la exponencial (C10.6.3.1.2f-1, que la aproxima con "
+          "0.67·[1 + B/L]·H_s2/B). La ecuacion es independiente de las "
+          "unidades. No se usa 10.6.3.1.2e (no drenada): es de dos capas "
+          "cohesivas, y la capa de reemplazo es granular; el estrato "
+          "inferior no drenado entra en q_2."),
 )
 
 AASHTO_10_6_3_1_2C_TALUD = _cita(
@@ -16206,6 +16717,139 @@ USBR_DSCS_2_6_CHECK = _cita(
 
 
 # ===========================================================================
+# --- Familia C, rasante hidraulica (2026-12-06) --- Lo que hace falta para
+# leer VC3 como lo que es -- la sobreelevacion del canal aguas arriba frente a
+# su perfil sin obra -- y para que el remanso de 7.B.R diga lo mismo: (a) el
+# HDS-5 define la carga a la entrada como una profundidad hasta la LINEA DE
+# ENERGIA, admite contar la velocidad de llegada como parte de ella y dice
+# como incluir las velocidades de llegada y aguas abajo (ec. 3.6a con la
+# perdida de salida 3.4c), num. 3.1.4, pags. impresas 3.10 a 3.12; (b) el
+# USBR acota cuanto puede bajar la plantilla de la obra bajo la del canal
+# (num. 2-5 a), la lectura de la rasante como FONDO. Leidas en la capa de
+# texto (HDS-5, PDF 92 a 94; USBR, escaneo con OCR, PDF 44 y 45): las cinco
+# frases salen limpias.
+# ===========================================================================
+FECHA_RASANTE_C = "2026-12-06"
+POR_RASANTE_C = ("familia-c-rasante · lectura directa de la pagina por la "
+                 "sesion")
+RASANTE_C = (FECHA_RASANTE_C, POR_RASANTE_C)
+
+HDS5_3_1_4_PERDIDA_SALIDA = _cita(
+    id="HDS5_3ED.3.1.4#PERDIDA_SALIDA",
+    fuente_id="HDS5_3ED",
+    numeral="3.1.4, ec. (3.4c)",
+    titulo_numeral="Outlet Control",
+    pagina_impresa="3.10",
+    pagina_pdf=92,
+    pagina_pdf_titulo=87,
+    texto_literal=Verbatim(
+        texto=("The exit loss is a function of the change in velocity at the "
+               "outlet of the culvert barrel."),
+        pagina_pdf=92),
+    caracter=Caracter.DEFINICION,
+    sesion=RASANTE_C,
+    nota=("La ecuacion sigue a la frase: Ho = 1.0 [V^2/2g - Vd^2/2g] para "
+          "una expansion brusca, con Vd «the channel velocity downstream of "
+          "the culvert» (ec. 3.4c). La misma pagina dice que la velocidad "
+          "aguas abajo «is usually neglected» y que entonces Ho = V^2/2g "
+          "(ec. 3.4d, la opcion estandar de HY-8). Con la ec. 3.4c, la "
+          "energia a la entrada es la misma que da la 3.6b (HW = TW + H - "
+          "LS) y lo que cambia es la lectura: la lamina a la entrada es esa "
+          "energia menos la carga de velocidad del canal (VC3, 7.B.R)."),
+)
+
+HDS5_3_1_4_HW_ENERGIA = _cita(
+    id="HDS5_3ED.3.1.4#HW_ENERGIA",
+    fuente_id="HDS5_3ED",
+    numeral="3.1.4",
+    titulo_numeral="Outlet Control",
+    pagina_impresa="3.11",
+    pagina_pdf=93,
+    pagina_pdf_titulo=87,
+    texto_literal=Verbatim(
+        texto="HWo is the depth from the inlet invert to the energy grade line.",
+        pagina_pdf=93),
+    caracter=Caracter.DEFINICION,
+    sesion=RASANTE_C,
+    nota=("Es la lectura de la carga a la entrada que la Familia C necesita: "
+          "el HW de M4 es una ENERGIA sobre la plantilla de la entrada, no "
+          "una lamina. En un embalse quieto son lo mismo; en un canal la "
+          "lamina es la energia menos la carga de velocidad del canal "
+          "(`M3.tirante_subcritico_de_energia_trapecial`)."),
+)
+
+HDS5_3_1_4_VELOCIDAD_LLEGADA = _cita(
+    id="HDS5_3ED.3.1.4#VELOCIDAD_LLEGADA",
+    fuente_id="HDS5_3ED",
+    numeral="3.1.4, ec. (3.6a)",
+    titulo_numeral="Outlet Control",
+    pagina_impresa="3.11",
+    pagina_pdf=93,
+    pagina_pdf_titulo=87,
+    texto_literal=Verbatim(
+        texto=("In most instances, the approach velocity is low, and the "
+               "approach velocity head is neglected. However, it can be "
+               "considered to be a part of the available headwater and used "
+               "to convey the flow through the culvert."),
+        pagina_pdf=93),
+    caracter=Caracter.PERMISO,
+    sesion=RASANTE_C,
+    nota=("Sigue a la ec. 3.6a: HWo + Vu^2/2g + LS = TW + Vd^2/2g + HL. Un "
+          "paso de canal es el caso en que la velocidad de llegada NO es "
+          "baja respecto de lo que se mide: es la del propio canal, del orden "
+          "de la sobreelevacion que la Sec. 2.3 prohibe."),
+)
+
+HDS5_3_1_4_VELOCIDADES = _cita(
+    id="HDS5_3ED.3.1.4#VELOCIDADES",
+    fuente_id="HDS5_3ED",
+    numeral="3.1.4, ecs. (3.4c) y (3.6a)",
+    titulo_numeral="Outlet Control",
+    pagina_impresa="3.12",
+    pagina_pdf=94,
+    pagina_pdf_titulo=87,
+    texto_literal=Verbatim(
+        texto=("If it is desired to include the approach and/or downstream "
+               "velocities, use Equation 3.4c for exit losses and Equation "
+               "3.6a instead of Equation 3.6b to calculate the headwater."),
+        pagina_pdf=94),
+    caracter=Caracter.PERMISO,
+    sesion=RASANTE_C,
+    nota=("Es lo que VC3 hace cuando suma la carga de velocidad del canal "
+          "aguas abajo: compara energias con la perdida de salida de la ec. "
+          "3.4c. Sin ella compara laminas con las velocidades despreciadas "
+          "(ec. 3.6b), que en un canal cuenta como sobreelevacion la carga "
+          "de velocidad que el canal ya trae: es la lectura mas exigente, y "
+          "la que el remanso de 7.B.R hacia hasta el 2026-12-06."),
+)
+
+USBR_DSCS_2_5_PLANTILLA = _cita(
+    id="USBR_DSCS.2-5#PLANTILLA",
+    fuente_id="USBR_DSCS",
+    numeral="2-5 (a)",
+    titulo_numeral="2-5. Design Considerations",
+    jerarquia_numeral=("ROAD CROSSINGS",),
+    pagina_impresa="22",
+    pagina_pdf=45,
+    pagina_pdf_titulo=44,
+    texto_literal=Verbatim(
+        texto=("However, the maximum vertical distance from the canal invert "
+               "to the pipe invert should not exceed one-half the pipe "
+               "diameter, except where a control structure is required."),
+        pagina_pdf=45),
+    caracter=Caracter.RECOMENDACION,
+    sesion=RASANTE_C,
+    nota=("La lectura de la rasante como FONDO del canal: el cruce puede "
+          "hundir su plantilla bajo la del canal (para ganar cobertura), "
+          "pero no mas de medio diametro. Las obras C del proyecto arrancan "
+          "en la plantilla del canal (columna cota_fondo_entrada) y VC2 "
+          "controla el empalme de la salida con ella, de modo que el canal "
+          "conserva fondo y pendiente; la cita queda para el dia que una "
+          "obra se hunda."),
+)
+
+
+# ===========================================================================
 # --- VE-3.12 --- Las Clases III a V del tubo de concreto (decisiones 1 y 7
 # del dueño, 2026-11-17): la D-load de 0.3 mm, del ejemplo resuelto del
 # USACE (fuente [C] secundaria, capa de texto), y lo que el ejemplar de M 170M
@@ -17159,8 +17803,16 @@ HEC14_10_1_5_SALIDA = _cita(
           "Vallow». yc por la Ec. (7.14), Q²/g = [yc(WB + z·yc)]³/(WB + "
           "2z·yc). El programa toma como Vallow la de la Tabla Nº 11 del "
           "Manual para el terreno declarado del receptor, que es un criterio "
-          "de estabilidad; no tiene la velocidad normal del cauce receptor y "
-          "no toma el mayor de las dos: lado conservador."),
+          "de estabilidad, y no el mayor de las dos (enrocado-hec14, "
+          "2026-12-08). Por que basta: es un PERMISO («may be taken») cuyo "
+          "techo es el mayor, y la de estabilidad nunca lo pasa, de modo que "
+          "la poza y la proteccion aguas abajo nunca salen mas cortas que "
+          "con la regla de la fuente. Y coinciden siempre que el cauce "
+          "receptor sea de tierra y estable: si su velocidad normal pasara "
+          "la de la Tabla Nº 11, el cauce mismo se erosionaria (el canal de "
+          "salida declarado se verifica contra esa misma tabla, CS1). La "
+          "velocidad normal del cauce no es un dato del programa: el TW de "
+          "la Familia A llega como cota, sin la seccion del cauce."),
 )
 
 HEC14_10_1_EXTENDER = _cita(
@@ -17180,8 +17832,92 @@ HEC14_10_1_EXTENDER = _cita(
     sesion=VE4G,
     nota=("Es la salida que el ejemplo da cuando la velocidad en la salida de "
           "la poza supera la admisible (2.3 contra 2.1 m/s). El ejemplo CU "
-          "repite la frase con 90 ft. El programa la aplica: alarga el apron "
-          "con el mismo abocinado hasta que Vc = Vallow."),
+          "repite la frase con 90 ft. Los dos lo hacen con el TW mas bajo, "
+          "TW/yo = 0.70 («use the lowest to determine the basin size»); con "
+          "el TW alto (1.28 m, TW/yo = 1.05) el mismo ejemplo no alarga la "
+          "poza y lleva la proteccion a 41.0 m por la Figura 10.3. El "
+          "programa la aplica igual (enrocado-hec14, 2026-12-08): alarga el "
+          "apron con el mismo abocinado hasta que Vc = Vallow solo con TW/yo "
+          "<= 0.75, y nunca mas ancho que la solera del canal de salida "
+          "declarado."),
+)
+
+# --- enrocado-hec14 (2026-12-08) --- La poza con el receptor alto, la
+# salida que se ajusta al cauce y la proteccion que pasa la poza. Paginas
+# leidas en la capa de texto por la sesion (PDF 203, 206 y 209 de hec14.pdf).
+FECHA_ENROCADO_HEC14 = "2026-12-08"
+POR_ENROCADO_HEC14 = ("enrocado-hec14 · lectura directa de la pagina por la "
+                      "sesion")
+ENROCADO_HEC14 = (FECHA_ENROCADO_HEC14, POR_ENROCADO_HEC14)
+
+HEC14_10_1_1_TW_ALTO = _cita(
+    id="HEC14.10.1.1#TW_ALTO",
+    fuente_id="HEC14",
+    numeral="10.1.1",
+    titulo_numeral="10.1.1 Design Development",
+    pagina_impresa="10-2",
+    pagina_pdf=203,
+    texto_literal=Verbatim(
+        texto=("For high tailwater (TW/yo > 0.75), the high velocity core of "
+               "water passes through the basin and diffuses downstream."),
+        pagina_pdf=203),
+    caracter=Caracter.DEFINICION,
+    sesion=ENROCADO_HEC14,
+    nota=("Sigue: «As a result, the scour hole is shallower and longer.» Y "
+          "la anterior, con el receptor bajo: «the scour hole functions well "
+          "as an energy dissipator if hs/D50 > 2. The flow at the culvert "
+          "brink plunges into the hole, a jump forms and flow is generally "
+          "well dispersed». Con el receptor alto la salida de la poza no va "
+          "en el critico que el paso 4 supone (yB = yc): por eso el programa "
+          "no alarga la poza por velocidad y deja la longitud a la Figura "
+          "10.3, que es lo que el paso 5 pide."),
+)
+
+HEC14_10_1_5_PASO_3 = _cita(
+    id="HEC14.10.1.5#PASO_3",
+    fuente_id="HEC14",
+    numeral="10.1.5",
+    titulo_numeral="10.1.5 Design Procedure",
+    pagina_impresa="10-5",
+    pagina_pdf=206,
+    texto_literal=Verbatim(
+        texto=("The walls and apron of the basin should be warped (or "
+               "transitioned) so that the cross section of the basin at the "
+               "exit conforms to the cross section of the natural channel."),
+        pagina_pdf=206),
+    caracter=Caracter.RECOMENDACION,
+    sesion=ENROCADO_HEC14,
+    nota=("Del paso 3. El paso 4 lo repite en la otra direccion: «It may "
+          "also be possible to maintain the dissipator pool, but reduce the "
+          "flare on the apron to reduce the exit width to better fit the "
+          "downstream channel». El programa, con el canal de salida "
+          "declarado, no abre la poza al alargarla mas que la solera del "
+          "canal; si asi la velocidad no baja a la admisible, lo avisa "
+          "(revestir el tramo o poner un disipador)."),
+)
+
+HEC14_10_1_MAS_ALLA_DE_LA_POZA = _cita(
+    id="HEC14.10.1#MAS_ALLA_DE_LA_POZA",
+    fuente_id="HEC14",
+    numeral="10.1.5 (ejemplo resuelto)",
+    titulo_numeral="10.1.5 Design Procedure",
+    pagina_impresa="10-8",
+    pagina_pdf=209,
+    pagina_pdf_titulo=206,
+    texto_literal=Verbatim(
+        texto=("Protection must extend at least 41.0 m downstream from the "
+               "culvert brink, which is 12.6 m beyond the basin exit."),
+        pagina_pdf=209),
+    caracter=Caracter.DEFINICION,
+    sesion=ENROCADO_HEC14,
+    nota=("Es la segunda condicion del ejemplo del marco SI, TW = 1.28 m "
+          "(TW/yo = 1.05): la poza de 28.4 m no se alarga y la proteccion "
+          "sigue 12.6 m mas alla de su salida, hasta donde la Figura 10.3 "
+          "baja la velocidad del eje a la admisible (L/De = 21). La frase "
+          "anterior: «As a practical consideration, the channel can be "
+          "lined with the same size rock used for the basin». El programa "
+          "mide la proteccion asi: la planta de la poza (de Wo a WB a lo "
+          "largo de LB) y la cola, de ancho WB, hasta esa distancia."),
 )
 
 HEC14_10_1_5_PASO_5 = _cita(
@@ -17725,6 +18461,131 @@ EG2013_501_09 = _cita(
           "ancho que fijan 506.06, 507.05 y 508.04."),
 )
 
+# --- cierre C2 --- El RELLENO PARA ESTRUCTURAS (Seccion 502), que hasta el
+# cierre salia «no medido». Leidas en la capa de texto de las paginas 903 y
+# 909 del PDF (desfase +8 del corpus).
+FECHA_CIERRE_C2 = "2026-12-06"
+POR_CIERRE_C2 = ("cierre-c1c3 · lectura directa de la pagina por la sesion")
+CIERRE_C2 = (FECHA_CIERRE_C2, POR_CIERRE_C2)
+
+EG2013_502_01 = _cita(
+    id="EG2013.502.01",
+    fuente_id="EG2013",
+    numeral="502.01",
+    titulo_numeral="Descripción",
+    pagina_impresa="895",
+    pagina_pdf=903,
+    texto_literal=Verbatim(
+        texto=("Este trabajo consistirá en la construcción de capas "
+               "compactadas de relleno para obras de concreto y drenaje, con "
+               "materiales aprobados provenientes de excavaciones u otras "
+               "fuentes, de acuerdo con estas especificaciones y de "
+               "conformidad con el Proyecto."),
+        pagina_pdf=903),
+    caracter=Caracter.DEFINICION,
+    sesion=CIERRE_C2,
+    nota=("El alcance de la partida 502.A: el relleno compactado alrededor "
+          "del conducto y de los cabezales, el que la Seccion de cada tubo "
+          "remite a la 502 (506.11, 507.08, 508.07)."),
+)
+
+EG2013_502_10 = _cita(
+    id="EG2013.502.10",
+    fuente_id="EG2013",
+    numeral="502.10",
+    titulo_numeral="Medición",
+    pagina_impresa="901",
+    pagina_pdf=909,
+    texto_literal=Verbatim(
+        texto=("La unidad de medida para los volúmenes de rellenos será el "
+               "metro cúbico (m3), aproximado al décimo de metro cúbico, de "
+               "material compactado, aprobado por el Supervisor, en su "
+               "posición final. No se considera los volúmenes ocupados por "
+               "las estructuras de concreto, tubos de drenaje y cualquier "
+               "otro elemento de drenaje cubierto por el relleno."),
+        pagina_pdf=909),
+    caracter=Caracter.EXIGENCIA,
+    sesion=CIERRE_C2,
+    nota=("Compactado y en su posicion final: sin esponjamiento ni "
+          "contraccion; el volumen del conducto y de los cabezales se "
+          "descuenta."),
+)
+
+# --- auditoria Fable 07/12 (NMM-12) ---
+EG2013_502_10_AREAS = _cita(
+    id="EG2013.502.10#AREAS_PROMEDIOS",
+    fuente_id="EG2013",
+    numeral="502.10",
+    titulo_numeral="Medición",
+    pagina_impresa="901",
+    pagina_pdf=909,
+    texto_literal=Verbatim(
+        texto=("Los volúmenes serán determinados por el método de áreas "
+               "promedios de secciones transversales del proyecto "
+               "localizado, en su posición final, verificadas y aprobadas "
+               "por el Supervisor antes y después de ser ejecutados los "
+               "trabajos."),
+        pagina_pdf=909),
+    caracter=Caracter.EXIGENCIA,
+    sesion=AUD3,
+    nota=("Es la regla del trapecio a lo largo del eje del conducto con que "
+          "el paso 11.9 integra las areas de las secciones."),
+)
+
+EG2013_502_10_LINEAS = _cita(
+    id="EG2013.502.10#LINEAS",
+    fuente_id="EG2013",
+    numeral="502.10",
+    titulo_numeral="Medición",
+    pagina_impresa="901",
+    pagina_pdf=909,
+    texto_literal=Verbatim(
+        texto=("No habrá medida para los rellenos por fuera de las líneas "
+               "del proyecto y aprobadas por el Supervisor, efectuados por "
+               "el Contratista, ya sea por error o por conveniencia para la "
+               "operación de sus equipos."),
+        pagina_pdf=909),
+    caracter=Caracter.EXIGENCIA,
+    sesion=CIERRE_C2,
+    nota=("Las lineas del relleno son las del proyecto: el metrado toma las "
+          "de la excavacion (zanja y cimientos) y, sobre el terreno, el "
+          "relleno del conducto hasta h_s sobre la clave sin pasar la "
+          "superficie del terraplen, y el trasdos de los cabezales."),
+)
+
+# --- relleno con la geometria real --- La separacion de las secciones con
+# que se integra el relleno a lo largo del conducto. Leida en la capa de
+# texto de la pagina 111 del PDF (impresa 103; el numeral abre en la 110).
+FECHA_RELLENO_GEO = "2026-12-07"
+POR_RELLENO_GEO = ("relleno-geometria-real · lectura directa de la pagina "
+                   "por la sesion")
+RELLENO_GEO = (FECHA_RELLENO_GEO, POR_RELLENO_GEO)
+
+EG2013_102_03D_SECCIONES = _cita(
+    id="EG2013.102.03d#SECCIONES",
+    fuente_id="EG2013",
+    numeral="102.03",
+    titulo_numeral="Requerimientos de construcción",
+    pagina_impresa="103",
+    pagina_pdf=111,
+    pagina_pdf_titulo=110,
+    texto_literal=Verbatim(
+        texto=("El espaciamiento entre secciones no deberá ser mayor de 20 m "
+               "en tramos en tangente y de 10 m en tramos de curvas. En caso "
+               "de quiebres en la topografía se tomarán secciones adicionales "
+               "por lo menos cada 5 m."),
+        pagina_pdf=111),
+    caracter=Caracter.EXIGENCIA,
+    sesion=RELLENO_GEO,
+    nota=("Literal d. «Sección transversal» de la Seccion 102 (Topografia y "
+          "georreferenciacion): la separacion de las secciones del terreno a "
+          "lo largo del eje de la via. El metrado la aplica POR ANALOGIA a "
+          "las secciones del relleno a lo largo del eje del conducto, con la "
+          "de los quiebres (5 m) porque la obra los tiene (los taludes y el "
+          "borde de la plataforma), y toma ademas una seccion en cada "
+          "quiebre."),
+)
+
 EG2013_503_12 = _cita(
     id="EG2013.503.12",
     fuente_id="EG2013",
@@ -18030,6 +18891,7 @@ HEC11_4_4_FUNCION = _cita(
         pagina_pdf=49),
     caracter=Caracter.DEFINICION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "Es la frase que dice PARA QUE va el filtro: retener los finos del "
         "suelo, repartir el peso de la piedra y aliviar la presion del agua."),
@@ -18051,6 +18913,7 @@ HEC11_4_4_CUANDO = _cita(
         pagina_pdf=49),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "CUANDO va el filtro, para un revestimiento de talud o de cauce. En "
         "la salida de la alcantarilla el proyecto no decide con esta frase: "
@@ -18078,6 +18941,7 @@ HEC11_4_4_1_RELACION_5 = _cita(
         pagina_pdf=49),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "La relacion de TUBIFICACION de la Ec. (14): D15 del grueso / D85 del "
         "fino, «5 or less». El 5 es `constantes_normativas."
@@ -18100,6 +18964,7 @@ HEC11_4_4_1_D15_D15 = _cita(
         pagina_pdf=49),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "La relacion D15 del grueso / D15 del fino: mayor que 5 "
         "(permeabilidad) y menor que 40 (uniformidad). El «(32)» es la "
@@ -18125,6 +18990,7 @@ HEC11_4_4_1_EC_14 = _cita(
         pagina_pdf=49),
     caracter=Caracter.DEFINICION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     interpretacion=Interpretacion(
         texto=("La relacion de tubificacion (D15 del grueso / D85 del fino) "
                "admite el 5 justo, como dice el texto («5 or less»); las dos "
@@ -18165,6 +19031,7 @@ HEC11_4_4_1_INTERFACES = _cita(
         pagina_pdf=49),
     caracter=Caracter.DEFINICION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     interpretacion=Interpretacion(
         texto=("El «bank material» de HEC-11 es, en la salida de la "
                "alcantarilla, el suelo del lecho donde apoya el apron "
@@ -18198,6 +19065,7 @@ HEC11_4_4_1_VARIAS_CAPAS = _cita(
         pagina_pdf=49),
     caracter=Caracter.EXIGENCIA,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "Cuando la ventana de una capa queda vacia el programa lo avisa y no "
         "diseña las capas: el numero y la granulometria de cada una son del "
@@ -18218,6 +19086,7 @@ HEC11_4_4_1_PASA_200 = _cita(
         pagina_pdf=49),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "Requisito del MATERIAL del filtro, no del suelo: el 5 es "
         "`HEC11_FILTRO_PASA_200_MAX_PCT` [C]. La frase anterior pide ademas "
@@ -18238,6 +19107,7 @@ HEC11_4_4_1_ESPESOR = _cita(
         pagina_pdf=49),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "LA FRASE CRUZA EL SALTO DE PAGINA: sigue en la PDF 50 («layer, or "
         "from 100 mm to 200 mm for individual layers of a multiple layer "
@@ -18261,6 +19131,7 @@ HEC11_4_4_1_ESPESOR_VARIAS_CAPAS = _cita(
         pagina_pdf=50),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "La segunda mitad de la frase de HEC11.4.4.1#ESPESOR, en la PDF 50: "
         "el espesor de CADA capa de una manta de varias "
@@ -18283,6 +19154,7 @@ HEC11_4_4_1_PARALELAS = _cita(
         pagina_pdf=50),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "Lo que mueve el espesor DENTRO del intervalo: el paralelismo de las "
         "curvas, que el programa no puede juzgar sin la curva del filtro. "
@@ -18307,6 +19179,7 @@ HEC11_4_4_2_CAMA_DE_GRAVA = _cita(
         pagina_pdf=51),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "Es una de las precauciones de colocacion del geotextil («Heavy "
         "riprap may stretch the cloth as it settles»): con un D50 mayor que "
@@ -18356,6 +19229,7 @@ HEC11_4_2_T2 = _cita(
     caracter=Caracter.RECOMENDACION,
     metodo=AMBOS,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     interpretacion=INTERPRETACION_BANDA_T2_HEC11,
     nota=_SIN_FOLIO_HEC11 + (
         "LA TABLA 2, «Table 2. Rock Riprap Gradation Limits», leida por "
@@ -18387,6 +19261,7 @@ HEC11_4_3_D100 = _cita(
         pagina_pdf=48),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "Primer criterio del espesor de la capa de enrocado. Con el D100 de "
         "la Tabla 2 (1.5 a 1.7 D50) el mayor de los dos es a lo sumo 1.7·D50, "
@@ -18407,6 +19282,7 @@ HEC11_4_3_300_MM = _cita(
         pagina_pdf=48),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     interpretacion=Interpretacion(
         texto=("El piso de 300 mm de la capa de enrocado se aplica POR "
                "ANALOGIA ([C]) al espesor de la proteccion de salida con el "
@@ -18415,7 +19291,10 @@ HEC11_4_3_300_MM = _cita(
                "que HEC-14 pone a la poza y al apron. El primer criterio de "
                "la misma Sec. 4.3 (no menos que el D100 ni que 1.5·D50) es "
                "solo comprobacion: con el D100 en el techo de la fila del "
-               "100 % de la Tabla 2 (1.7·D50) el 2·D50 lo domina."),
+               "100 % de la Tabla 2 (1.7·D50) el 2·D50 lo domina. Desde el "
+               "cierre C4 (decision del autor, 2026-12-06) el mismo piso, "
+               "como criterio 'espesor_min_practico_enrocado_m' [C], rige "
+               "en TODAS las ramas de la proteccion de salida (paso 6.6d)."),
         en_contra=("HEC-14 Sec. 10.1.3 (pag. impresa 10-4) remite a HEC 11 «or "
                    "the method provided in Section 10.3» para «sizing "
                    "riprap»: el TAMAÑO de la piedra, como alternativa a la "
@@ -18435,8 +19314,12 @@ HEC11_4_3_300_MM = _cita(
         "`HEC11_ENROCADO_ESPESOR_MIN_M` [C] aplicado por analogia (dictamen "
         "del consultor, 2026-11-24). Rige el espesor de la proteccion con el "
         "receptor alto (`M6.proteccion_tw_alto_hec14`), donde HEC-14 remite "
-        "a HEC 11 el tamaño de la piedra (HEC14.10.1.3#FIGURA_10_3), y no se "
-        "extiende al apron, a la poza ni a la regla manual."),
+        "a HEC 11 el tamaño de la piedra (HEC14.10.1.3#FIGURA_10_3), y "
+        "desde el cierre C4 (2026-12-06) es tambien el valor del criterio "
+        "'espesor_min_practico_enrocado_m', que `M6._piso_constructivo` "
+        "aplica despues de la regla declarada en todas sus ramas (apron, "
+        "poza, receptor alto, regla manual y HEC-14 no evaluable). Texto "
+        "contrastado con el PDF (hec11si.pdf, PDF 48) el 2026-12-06."),
 )
 
 HEC11_4_3_BAJO_AGUA = _cita(
@@ -18453,6 +19336,7 @@ HEC11_4_3_BAJO_AGUA = _cita(
         pagina_pdf=48),
     caracter=Caracter.RECOMENDACION,
     verificada=False,
+    texto_comprobado_sin_folio=True,   # aud2 m-06
     nota=_SIN_FOLIO_HEC11 + (
         "Depende de COMO se coloca la piedra --bajo agua o en seco--, que es "
         "una condicion de obra que el programa no conoce: no se aplica. Con "
@@ -20244,6 +21128,312 @@ CHOW_HA_T11_5_1 = _cita(
           "MC_HHD.3.7.1.6 con Cs < 0 (revision Fable de la LP3)."),
 )
 
+# ===========================================================================
+# --- canales excavados (Fase 7-bis, MC_canales) --- el canal de entrada y el
+# de salida de la obra: su definicion (la zanja de drenaje), su
+# revestimiento, su borde libre, su talud, la llegada del agua a la boca y su
+# metrado. Leidas por la propia sesion en la capa de texto de cada pagina; la
+# Tabla 304.10 del DG-2018 tambien por imagen (la celda «1:6- 1:4» se parte
+# en dos lineas en el texto).
+# ===========================================================================
+FECHA_CANALES = "2026-12-06"
+POR_CANALES = ("canales-excavados · lectura directa de la pagina por la "
+               "sesion")
+CANALES = (FECHA_CANALES, POR_CANALES)
+
+MC_HHD_4_1_2_2_RECUBRIMIENTO = _cita(
+    id="MC_HHD.4.1.2.2#RECUBRIMIENTO",
+    fuente_id="MC_HHD",
+    numeral="4.1.2.2",
+    titulo_numeral="Cunetas o zanjas de coronación",
+    pagina_impresa="181",
+    pagina_pdf=184,
+    pagina_pdf_titulo=183,
+    texto_literal=Verbatim(
+        texto=("Si la pendiente es mayor que 2%, es necesario que el canal "
+               "tenga recubrimiento de concreto simple o enrocado, teniendo "
+               "en cuenta además del área mojada y la rugosidad del canal."),
+        pagina_pdf=184),
+    caracter=Caracter.EXIGENCIA,
+    sesion=CANALES,
+    nota=("Sigue: «Para pendientes mayores, las zanjas deben ser escalonadas "
+          "con emboquillado de piedra bajo la caída.» Es la zanja de "
+          "coronacion; el canal excavado de la obra lo toma POR ANALOGIA "
+          "(`MC_canales`, paso CE1/CS1): sobre el 2 % el canal se reviste. El "
+          "numeral abre en la impresa 180 (PDF 183)."),
+)
+
+MC_HHD_4_1_2_3 = _cita(
+    id="MC_HHD.4.1.2.3",
+    fuente_id="MC_HHD",
+    numeral="4.1.2.3",
+    titulo_numeral="Zanjas de drenaje",
+    pagina_impresa="182",
+    pagina_pdf=185,
+    texto_literal=Verbatim(
+        texto=("Las zanjas de drenaje son canales que se construyen en la "
+               "parte inferior de los taludes de relleno en forma "
+               "longitudinal lateral o transversal al alineamiento de la "
+               "carretera, para recoger las aguas que bajan por el talud y "
+               "terrenos adyacentes para conducirlas hacia la quebrada o "
+               "descarga más próxima del sistema general de drenaje, "
+               "evitando de este modo la erosión del terreno."),
+        pagina_pdf=185),
+    caracter=Caracter.DEFINICION,
+    sesion=CANALES,
+    nota=("Sigue: «Normalmente son de forma rectangular, pero también pueden "
+          "ser trapezoidales, si se requiere una mayor dimensión.» Es la "
+          "clase de canal mas cercana al canal excavado de entrada o de "
+          "salida de una alcantarilla al pie del terraplen; el Manual no le "
+          "fija seccion, borde libre ni talud, y por eso `MC_canales` toma "
+          "la velocidad de las Tablas Nº 11 y Nº 33, el borde libre de WSDOT "
+          "y el talud del DG-2018."),
+)
+
+WSDOT_5_5_BORDE_LIBRE = _cita(
+    id="WSDOT_HM.5-5#BORDE_LIBRE",
+    fuente_id="WSDOT_HM",
+    numeral="5-5",
+    titulo_numeral="Roadside Ditch Design Criteria",
+    pagina_impresa="5-9",
+    pagina_pdf=109,
+    texto_literal=Verbatim(
+        texto=("Ditches shall be designed to convey the 10-year recurrence "
+               "interval with 0.5 foot of freeboard (from the ditch design "
+               "WSEL to the bottom of the pavement subgrade or ditch spill) "
+               "and a maximum side slope of 2H:1V"),
+        pagina_pdf=109),
+    caracter=Caracter.EXIGENCIA,
+    sesion=CANALES,
+    nota=("0.5 ft = 0.1524 m. Sostiene 'borde_libre_canal_excavado_m' [C]: "
+          "el MC-HHD no fija borde libre de canal. El mismo numeral admite "
+          "menos en terreno plano: «In those cases where the grade is flat, "
+          "preventing adequate freeboard, the depth of channel shall still "
+          "be sufficient to remove the water without saturating the subgrade "
+          "shoulder.» Por eso el borde libre del canal AVISA y no detiene. "
+          "El periodo de retorno de WSDOT (10 años) no se toma: el canal se "
+          "calcula con el caudal de diseño de la obra."),
+)
+
+DG2018_304_10 = _cita(
+    id="DG2018.304.10",
+    fuente_id="DG2018",
+    numeral="304.10",
+    titulo_numeral="Taludes",
+    pagina_impresa="202",
+    pagina_pdf=203,
+    texto_literal=Verbatim(
+        texto=("Los taludes para las secciones en corte, variarán de acuerdo "
+               "a las características geomecánicas del terreno; su altura, "
+               "inclinación y otros detalles de diseño o tratamiento, se "
+               "determinarán en función al estudio de mecánica de suelos o "
+               "geológicos correspondientes"),
+        pagina_pdf=203),
+    caracter=Caracter.EXIGENCIA,
+    metodo=AMBOS,
+    sesion=CANALES,
+    nota=("Es lo que subordina la Tabla 304.10 (valores «referenciales») al "
+          "estudio de suelos: el contraste de talud del canal (CE3/CS3) no "
+          "reemplaza un analisis de estabilidad."),
+)
+
+DG2018_304_10_T304_10 = _cita(
+    id="DG2018.304.10#T304_10",
+    fuente_id="DG2018",
+    numeral="304.10, Tabla 304.10",
+    titulo_numeral="Taludes",
+    pagina_impresa="204",
+    pagina_pdf=205,
+    pagina_pdf_titulo=203,
+    texto_literal=Verbatim(
+        texto=("La Tabla 304.10, muestra valores referenciales de taludes en "
+               "zonas de corte."),
+        pagina_pdf=205),
+    # DEFINICION, y la palabra es de la fuente: «referenciales».
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=CANALES,
+    nota=("«Valores referenciales para taludes en corte (Relación H: V)», "
+          "transcrita en `constantes_normativas.TALUD_CORTE_REFERENCIAL_"
+          "DG2018` (la leyo la sesion por imagen, PDF 205 a 150 dpi): cinco "
+          "materiales por tres alturas de corte (<5 m, 5-10 m, >10 m); «1:10» "
+          "en roca fija, «1:6- 1:4» y «1:4- 1:2» en roca suelta, «1:1 - 1:3» "
+          "en grava, «1:1» en limo arcilloso o arcilla y «2:1» en arenas "
+          "bajo 5 m; las celdas «*» llaman a «(*) Requerimiento de banquetas "
+          "y/o estudio de estabilidad». Que extremo de un intervalo rige es "
+          "'lectura_talud_referencial_corte' [A]."),
+)
+
+HEC14_2_1_1_APROXIMACION = _cita(
+    id="HEC14.2.1.1#APROXIMACION",
+    fuente_id="HEC14",
+    numeral="2.1.1",
+    titulo_numeral="Channel Alignment and Approach Velocity",
+    pagina_impresa="2-1",
+    pagina_pdf=28,
+    texto_literal=Verbatim(
+        texto=("At design discharge, water will normally pond at the culvert "
+               "inlet and flow from this pool will accelerate over a "
+               "relatively short distance."),
+        pagina_pdf=28),
+    caracter=Caracter.DEFINICION,
+    sesion=CANALES,
+    nota=("Termina: «Since depth of ponding at the inlet is less for smaller "
+          "discharges, greater velocities may occur. This is especially true "
+          "in channels with steep slopes where high velocity flow "
+          "prevails.» Es el apoyo del aviso CE5: un canal de entrada de "
+          "pendiente fuerte llega en regimen supercritico."),
+)
+
+HEC14_2_1_2_DEPRIMIDA = _cita(
+    id="HEC14.2.1.2#DEPRIMIDA",
+    fuente_id="HEC14",
+    numeral="2.1.2",
+    titulo_numeral="Depressed Inlets",
+    pagina_impresa="2-1",
+    pagina_pdf=28,
+    texto_literal=Verbatim(
+        texto=("However, the depression may result in progressive degradation "
+               "of the upstream channel unless resistant natural materials or "
+               "channel protection is provided. Culvert invert depressions of "
+               "0.30 or 0.61 m (1 to 2 ft) are usually adequate to obtain "
+               "minimum cover"),
+        pagina_pdf=28),
+    caracter=Caracter.RECOMENDACION,
+    sesion=CANALES,
+    nota=("Sostiene `DEPRESION_ENTRADA_USUAL_HEC14_M` (0.61 m): la entrada "
+          "que queda mas hondo que eso bajo el terreno se AVISA, no se "
+          "detiene (`MC_canales`, canal de entrada)."),
+)
+
+EG2013_208_01 = _cita(
+    id="EG2013.208.01",
+    fuente_id="EG2013",
+    numeral="208.01",
+    titulo_numeral="Descripción",
+    pagina_impresa="221",
+    pagina_pdf=229,
+    texto_literal=Verbatim(
+        texto=("Este trabajo consiste en alinear, acomodar, ampliar o "
+               "profundizar los cauces de ríos y quebradas, para facilitar el "
+               "flujo de cuerpos de agua, proteger la vía y mejorar el "
+               "funcionamiento de las obras de drenaje, complementarias y "
+               "puentes."),
+        pagina_pdf=229),
+    caracter=Caracter.DEFINICION,
+    sesion=CANALES,
+    nota=("Seccion 208 «Obras de Encauzamiento». Es la partida que mide el "
+          "corte del canal excavado de entrada o de salida: profundizar el "
+          "cauce para el funcionamiento de la obra de drenaje. Sigue: "
+          "«Incluye la eliminación de huaycos o aluviones y materiales que "
+          "resulten excedentes de las labores de encauzamiento.»"),
+)
+
+EG2013_208_05 = _cita(
+    id="EG2013.208.05",
+    fuente_id="EG2013",
+    numeral="208.05",
+    titulo_numeral="Disposición de los materiales",
+    pagina_impresa="222",
+    pagina_pdf=230,
+    texto_literal=Verbatim(
+        texto=("En caso contrario, los materiales excavados y no utilizados, "
+               "deberán transportarse, a depósitos de material excedente "
+               "autorizados, y disponerse de acuerdo a lo señalado en la "
+               "Sección 209"),
+        pagina_pdf=230),
+    caracter=Caracter.EXIGENCIA,
+    sesion=CANALES,
+    nota=("Antes: el excedente «podrán ser utilizados con autorización del "
+          "Supervisor, en el relleno de depresiones existentes del lecho o "
+          "en el recubrimiento de riberas». El metrado no supone ese uso: "
+          "todo el corte del canal va al DME (partida 209.A)."),
+)
+
+EG2013_208_09 = _cita(
+    id="EG2013.208.09",
+    fuente_id="EG2013",
+    numeral="208.09",
+    titulo_numeral="Obras de encauzamiento de ríos y quebradas",
+    pagina_impresa="224",
+    pagina_pdf=232,
+    pagina_pdf_titulo=231,
+    texto_literal=Verbatim(
+        texto=("La medición de los volúmenes de obras correspondiente a esta "
+               "partida se determinará geométricamente según los perfiles "
+               "del Proyecto"),
+        pagina_pdf=232),
+    caracter=Caracter.EXIGENCIA,
+    sesion=CANALES,
+    nota=("Sigue: «Para efectos de pago, la construcción de obras de "
+          "encauzamiento de ríos y quebradas, se identificará por metro "
+          "cúbico (m3) de movimiento de tierra requerido». El metrado integra "
+          "la seccion trapecial del canal entre el fondo y el terreno a lo "
+          "largo del perfil declarado (sin esponjamiento)."),
+)
+
+# --- aud3 M-2 --- la partida de los bordos del canal.
+EG2013_205_14 = _cita(
+    id="EG2013.205.14",
+    fuente_id="EG2013",
+    numeral="205.14",
+    titulo_numeral="Pago",
+    pagina_impresa="195",
+    pagina_pdf=203,
+    texto_literal=Verbatim(
+        texto=("La obtención de los materiales para construcción de "
+               "terraplenes provenientes de préstamos laterales o de cantera "
+               "se pagarán en esta partida"),
+        pagina_pdf=203),
+    caracter=Caracter.EXIGENCIA,
+    sesion=CANALES,
+    nota=("La partida es 205.A «Terraplenes», en m3. Con ella se miden los "
+          "bordos del canal excavado, que 208.05 permite hacer con lo excavado "
+          "conforme a la Seccion 205."),
+)
+
+EG2013_209_04 = _cita(
+    id="EG2013.209.04",
+    fuente_id="EG2013",
+    numeral="209.04",
+    titulo_numeral="Medición",
+    pagina_impresa="230",
+    pagina_pdf=238,
+    texto_literal=Verbatim(
+        texto=("La medición de la adecuación y el manejo del lugar final del "
+               "depósito de materiales excedentes, se hará por metro cúbico "
+               "(m3) de material depositado y conformado."),
+        pagina_pdf=238),
+    caracter=Caracter.EXIGENCIA,
+    sesion=CANALES,
+    nota=("El volumen depositado y conformado se toma igual al volumen en "
+          "corte: el metrado no aplica esponjamiento (CLAUDE.md, M12). El "
+          "transporte se paga con la Seccion 700 (209.05) y no se mide aqui."),
+)
+
+EG2013_510_09 = _cita(
+    id="EG2013.510.09",
+    fuente_id="EG2013",
+    numeral="510.09",
+    titulo_numeral="Medición",
+    pagina_impresa="1005",
+    pagina_pdf=1013,
+    texto_literal=Verbatim(
+        texto=("La unidad de medida será el metro lineal (m), aproximado al "
+               "décimo de metro, de cuneta satisfactoriamente elaborada y "
+               "terminada, de acuerdo con la sección transversal, cotas y "
+               "alineamientos indicados en el Proyecto y aprobadas por el "
+               "Supervisor."),
+        pagina_pdf=1013),
+    caracter=Caracter.DEFINICION,
+    sesion=CANALES,
+    nota=("Seccion 510 «Cunetas revestidas de concreto». El canal excavado "
+          "revestido se mide POR ANALOGIA como una cuneta revestida, en "
+          "metros de canal; el metrado imprime ademas el area y el volumen "
+          "del revestimiento (espesor del num. 4.1.2.1 e) del MC-HHD) para "
+          "que el precio unitario se pueda armar."),
+)
+
 # --- arreglos de fallas (punto 2) --- Las cartelas del portico del marco:
 # la seccion de cortante a d_v pasada la cartela y el momento negativo donde
 # la cartela termina.
@@ -20295,6 +21485,752 @@ AASHTO_12_11_5_2 = _cita(
     sesion=CARTELAS,
     nota=("Con cartela, las secciones de borde del portico se arman a "
           "flexion donde la cartela termina (`M8.secciones_del_portico`)."),
+)
+
+# ===========================================================================
+# --- losas de aproximacion y vigas de borde (M8b) --- Lo que exige la losa
+# portante ('losa_portante_del_punto'): la losa de aproximacion a cada lado y,
+# con menos de 2.0 ft de relleno, la viga de borde del extremo del barril
+# (C12.11.2.1 -> 4.6.2.1.4). Leidas en la capa de texto de las paginas 3-22,
+# 3-25, 3-33, 3-34, 3-152, 4-25, 4-26, 4-48, 10-30 y 12-68 de AASHTO LRFD 9a
+# ed., y 170 (MP 2016) y 160 (MP 2018) del Manual de Puentes. El Manual de
+# Puentes NO trata la losa de aproximacion como elemento de diseño: solo su
+# 2.1.4.3.5.3 (cortinas) dice que el diente superior de la cortina del
+# estribo la soporta; su longitud, su espesor y su apoyo en el terraplen no
+# los fija ninguna de las dos fuentes (fichas [A] de src/criterios/
+# losa_aproximacion.py).
+# ===========================================================================
+FECHA_LA = "2026-12-06"
+POR_LA = "losas-aproximacion · lectura directa de la pagina por la sesion"
+LA = (FECHA_LA, POR_LA)
+
+AASHTO_C12_11_2_1_VIGAS_DE_BORDE = _cita(
+    id="AASHTO_LRFD_9.C12.11.2.1#VIGAS_DE_BORDE",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C12.11.2.1",
+    titulo_numeral="C12.11.2.1",
+    pagina_impresa="12-68",
+    pagina_pdf=1706,
+    texto_literal=Verbatim(
+        texto=("For cast-in-place box culverts, and for precast box culverts "
+               "with top slabs having span-to-thickness ratios (s/t) >18 or "
+               "segment lengths <4.0 ft, edge beams shall be provided as "
+               "specified in Article 4.6.2.1.4 as follows:"),
+        pagina_pdf=1706),
+    caracter=Caracter.RECOMENDACION,
+    sesion=LA,
+    nota=("Comentario, aunque escrito con «shall»: por eso RECOMENDACION, "
+          "como la cita #COMBINACIONES de la misma pagina. El marco del "
+          "proyecto es vaciado in situ, y la frase rige sin la condicion de "
+          "s/t. La auditoria del 2026-12-06 (decision 3) la pasa a "
+          "entregable de la losa portante."),
+)
+
+AASHTO_C12_11_2_1_EXTREMOS = _cita(
+    id="AASHTO_LRFD_9.C12.11.2.1#EXTREMOS",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C12.11.2.1",
+    titulo_numeral="C12.11.2.1",
+    pagina_impresa="12-68",
+    pagina_pdf=1706,
+    texto_literal=Verbatim(
+        texto=("At ends of culvert runs where wheel loads travel within "
+               "24.0 in. from the end of culvert,"),
+        pagina_pdf=1706),
+    caracter=Caracter.RECOMENDACION,
+    sesion=LA,
+    nota=("Primera vineta de la cita #VIGAS_DE_BORDE. La segunda («At "
+          "expansion joints of cast-in-place culverts where wheel loads "
+          "travel over or adjacent to the expansion joint») no se aplica: "
+          "la obra no declara juntas de dilatacion en el barril (limite "
+          "declarado de M8b)."),
+)
+
+AASHTO_C12_11_2_1_SOLO_SOMERO = _cita(
+    id="AASHTO_LRFD_9.C12.11.2.1#SOLO_SOMERO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C12.11.2.1",
+    titulo_numeral="C12.11.2.1",
+    pagina_impresa="12-68",
+    pagina_pdf=1706,
+    texto_literal=Verbatim(
+        texto=("The edge beam provisions are only applicable for culverts "
+               "with less than 2.0 ft of fill."),
+        pagina_pdf=1706),
+    caracter=Caracter.DEFINICION,
+    sesion=LA,
+    nota=("El relleno se mide como el H de 4.6.2.10.2, «depth of fill from "
+          "top of culvert to top of pavement»: el H_total de la Fase 8 (el "
+          "minimo del perfil de la via, si lo hay)."),
+)
+
+AASHTO_4_6_2_1_4B_UNA_LINEA = _cita(
+    id="AASHTO_LRFD_9.4.6.2.1.4b#UNA_LINEA",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="4.6.2.1.4b",
+    titulo_numeral="4.6.2.1.4b—Longitudinal Edges",
+    pagina_impresa="4-25",
+    pagina_pdf=276,
+    texto_literal=Verbatim(
+        texto=("Edge beams shall be assumed to support one line of wheels "
+               "and, where appropriate, a tributary portion of the design "
+               "lane load."),
+        pagina_pdf=276),
+    caracter=Caracter.EXIGENCIA,
+    sesion=LA,
+    nota=("El Manual de Puentes la transcribe en su 2.6.4.2.1.4b (citas "
+          "MP.2.6.4.2.1.4b y MP2018.2.6.4.2.1.4b), con «carga viva "
+          "distribuida» por «design lane load». En el marco la carga de "
+          "carril no entra (la losa superior lleva el EJE de 4.6.2.10.2, "
+          "cita #FRANJA); en la losa de aproximacion, si."),
+)
+
+AASHTO_4_6_2_1_4B_ANCHO = _cita(
+    id="AASHTO_LRFD_9.4.6.2.1.4b#ANCHO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="4.6.2.1.4b",
+    titulo_numeral="4.6.2.1.4b—Longitudinal Edges",
+    pagina_impresa="4-25",
+    pagina_pdf=276,
+    texto_literal=Verbatim(
+        texto=("Where decks span primarily in the direction of traffic, the "
+               "effective width of a strip, with or without an edge beam, "
+               "may be taken as the sum of the distance between the edge of "
+               "the deck and the inside face of the barrier, plus 12.0 in., "
+               "plus one-quarter of the strip width, specified in either "
+               "Article 4.6.2.1.3, Article 4.6.2.3, or Article 4.6.2.10, as "
+               "appropriate, but not exceeding either one-half the full "
+               "strip width or 72.0 in."),
+        pagina_pdf=276),
+    caracter=Caracter.PERMISO,
+    sesion=LA,
+    nota=("La losa superior del marco y la losa de aproximacion se "
+          "extienden en la direccion del trafico (Case 1 de 4.6.2.10.2). Sin "
+          "barrera sobre la obra la distancia al borde es cero (lectura del "
+          "proyecto). La 9a ed. añade «or Article 4.6.2.10», que el Manual "
+          "de Puentes (2016 y 2018) no trae: la franja del marco es la de "
+          "4.6.2.10 y se toma de AASHTO [C]."),
+)
+
+MP_2_6_4_2_1_4B = _cita(
+    id="MP.2.6.4.2.1.4b",
+    fuente_id="MP",
+    numeral="2.6.4.2.1.4b",
+    titulo_numeral="Bordes Longitudinales",
+    pagina_impresa="170",
+    pagina_pdf=171,
+    texto_literal=Verbatim(
+        texto=("Se asumirá que las vigas de borde soportan una línea de "
+               "ruedas, y donde sea apropiado, una porción tributaria de la "
+               "carga viva distribuida."),
+        pagina_pdf=171),
+    caracter=Caracter.EXIGENCIA,
+    corresponde_en=("MP2018.2.6.4.2.1.4b",),
+    sesion=LA,
+    nota=("Transcribe 4.6.2.1.4b de AASHTO. El ancho de la franja del borde "
+          "(«12.0 in (300 mm), más ¼ del ancho de franja ... pero no "
+          "excederá la mitad del ancho total de la franja o 72.0 in (1,800 "
+          "mm)») remite a 2.6.4.2.1.3 o 2.6.4.2.1.2a, no a 4.6.2.10."),
+)
+
+MP2018_2_6_4_2_1_4B = _cita(
+    id="MP2018.2.6.4.2.1.4b",
+    fuente_id="MP2018",
+    numeral="2.6.4.2.1.4b",
+    titulo_numeral="Bordes Longitudinales",
+    pagina_impresa="160",
+    pagina_pdf=164,
+    texto_literal=Verbatim(
+        texto=("Se asumirá que las vigas de borde soportan una línea de "
+               "ruedas, y donde sea apropiado, una porción tributaria de la "
+               "carga viva distribuida."),
+        pagina_pdf=164),
+    caracter=Caracter.EXIGENCIA,
+    corresponde_en=("MP.2.6.4.2.1.4b",),
+    sesion=LA,
+    nota=("IGUAL que en 2016 la frase de la linea de ruedas. El ancho de la "
+          "franja retira las equivalencias en mm y corrige la remision: "
+          "«2.6.4.2.1.3 (4.6.2.1.3 AASHTO) o 2.6.4.2.3 (4.6.2.3 AASHTO)»."),
+)
+
+AASHTO_4_6_2_1_6_FRANJAS = _cita(
+    id="AASHTO_LRFD_9.4.6.2.1.6#FRANJAS",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="4.6.2.1.6",
+    titulo_numeral="4.6.2.1.6—Calculation of Force Effects",
+    pagina_impresa="4-26",
+    pagina_pdf=277,
+    texto_literal=Verbatim(
+        texto=("The strips shall be treated as continuous beams or simply "
+               "supported beams as appropriate. Span length shall be taken "
+               "as the center-to-center distance between the supporting "
+               "components."),
+        pagina_pdf=277),
+    caracter=Caracter.EXIGENCIA,
+    sesion=LA,
+    nota=("La losa de aproximacion es una franja simplemente apoyada entre "
+          "sus dos apoyos (en la pared exterior del marco y en el relleno). "
+          "La viga de borde del marco se toma con las dos cotas de sus "
+          "apoyos: simple para el momento positivo y empotrada para el "
+          "negativo (lectura del proyecto, del lado seguro). C4.6.2.1.6 "
+          "permite modelar la rueda como carga concentrada."),
+)
+
+AASHTO_4_6_2_3_UN_CARRIL = _cita(
+    id="AASHTO_LRFD_9.4.6.2.3#UN_CARRIL",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="4.6.2.3",
+    titulo_numeral="4.6.2.3—Equivalent Strip Widths for Slab-Type Bridges",
+    pagina_impresa="4-48",
+    pagina_pdf=299,
+    texto_literal=Verbatim(
+        texto=("The equivalent width of longitudinal strips per lane for "
+               "both shear and moment with one lane, i.e., two lines of "
+               "wheels, loaded may be determined as:"),
+        pagina_pdf=299),
+    caracter=Caracter.PERMISO,
+    metodo=AMBOS,
+    sesion=LA,
+    nota=("Ecuacion leida RENDERIZADA (la capa de texto la parte): «E = "
+          "10.0 + 5.0 √(L1 W1)» (4.6.2.3-1), en in, con L1 la luz menor que "
+          "60.0 ft y W1 el ancho de borde a borde, no mayor que 30.0 ft para "
+          "un carril cargado. Es la franja de la losa de aproximacion, que "
+          "se calcula como una losa de un tramo (vista de calculo en "
+          "constantes_normativas, FRANJA_LOSA_*)."),
+)
+
+AASHTO_4_6_2_3_VARIOS_CARRILES = _cita(
+    id="AASHTO_LRFD_9.4.6.2.3#VARIOS_CARRILES",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="4.6.2.3",
+    titulo_numeral="4.6.2.3—Equivalent Strip Widths for Slab-Type Bridges",
+    pagina_impresa="4-48",
+    pagina_pdf=299,
+    texto_literal=Verbatim(
+        texto=("The equivalent width of longitudinal strips per lane for "
+               "both shear and moment with more than one lane loaded may be "
+               "determined as:"),
+        pagina_pdf=299),
+    caracter=Caracter.PERMISO,
+    metodo=AMBOS,
+    sesion=LA,
+    nota=("Ecuacion leida RENDERIZADA: «E = 84.0 + 1.44 √(L1 W1) ≤ 12.0 "
+          "W/N_L» (4.6.2.3-2), en in, con W1 no mayor que 60.0 ft, W el "
+          "ancho fisico de borde a borde (ft) y N_L el numero de carriles de "
+          "3.6.1.1.1. Gobierna la menor de las dos franjas (mas carga por "
+          "metro)."),
+)
+
+AASHTO_C4_6_2_3_PRESENCIA = _cita(
+    id="AASHTO_LRFD_9.C4.6.2.3#PRESENCIA",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C4.6.2.3",
+    titulo_numeral="C4.6.2.3",
+    pagina_impresa="4-48",
+    pagina_pdf=299,
+    texto_literal=Verbatim(
+        texto=("In Eq. 4.6.2.3-1, the strip width has been divided by 1.20 "
+               "to account for the multiple presence effect."),
+        pagina_pdf=299),
+    caracter=Caracter.DEFINICION,
+    sesion=LA,
+    nota=("Por eso la franja interior de la losa de aproximacion NO "
+          "multiplica por m: la presencia multiple ya esta en E. El borde, "
+          "que lleva una linea de ruedas en su propio ancho, si la lleva."),
+)
+
+AASHTO_3_6_1_2_4 = _cita(
+    id="AASHTO_LRFD_9.3.6.1.2.4",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="3.6.1.2.4",
+    titulo_numeral="3.6.1.2.4—Design Lane Load",
+    pagina_impresa="3-25",
+    pagina_pdf=79,
+    texto_literal=Verbatim(
+        texto=("The design lane load shall consist of a load of 0.64 klf "
+               "uniformly distributed in the longitudinal direction. "
+               "Transversely, the design lane load shall be assumed to be "
+               "uniformly distributed over a 10.0-ft width. The force effects "
+               "from the design lane load shall not be subject to a dynamic "
+               "load allowance."),
+        pagina_pdf=79),
+    caracter=Caracter.EXIGENCIA,
+    sesion=LA,
+    nota=("La losa de aproximacion no es una estructura enterrada: lleva el "
+          "HL-93 completo, camion o tandem mas la carga de carril "
+          "(3.6.1.3.1), y no la regla de los ejes de 3.6.1.2.6a, que es de "
+          "las alcantarillas."),
+)
+
+AASHTO_3_6_2_1_IM = _cita(
+    id="AASHTO_LRFD_9.3.6.2.1#IM",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="3.6.2.1",
+    titulo_numeral="3.6.2.1—General",
+    pagina_impresa="3-33",
+    pagina_pdf=87,
+    texto_literal=Verbatim(
+        texto=("the static effects of the design truck or tandem, other than "
+               "centrifugal and braking forces, shall be increased by the "
+               "percentage specified in Table 3.6.2.1-1 for dynamic load "
+               "allowance."),
+        pagina_pdf=87),
+    caracter=Caracter.EXIGENCIA,
+    sesion=LA,
+)
+
+AASHTO_T3_6_2_1_1 = _cita(
+    id="AASHTO_LRFD_9.T3.6.2.1-1",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="Table 3.6.2.1-1",
+    titulo_numeral="Table 3.6.2.1-1—Dynamic Load Allowance, IM",
+    pagina_impresa="3-34",
+    pagina_pdf=88,
+    texto_literal=Verbatim(
+        texto="Table 3.6.2.1-1—Dynamic Load Allowance, IM",
+        pagina_pdf=88),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=LA,
+    nota=("Fila leida RENDERIZADA: «All Other Components: ... All Other "
+          "Limit States 33%» (la capa de texto pone los dos porcentajes "
+          "juntos al final). Es el IM de la losa de aproximacion, que no "
+          "esta enterrada; el de la losa superior del marco sigue siendo el "
+          "de 3.6.2.2 con D_E = 0 (el mismo 33 %)."),
+)
+
+AASHTO_3_6_1_1_1_CARRILES = _cita(
+    id="AASHTO_LRFD_9.3.6.1.1.1#CARRILES",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="3.6.1.1.1",
+    titulo_numeral="3.6.1.1.1—Number of Design Lanes",
+    pagina_impresa="3-22",
+    pagina_pdf=76,
+    texto_literal=Verbatim(
+        texto=("The number of design lanes should be determined by taking "
+               "the integer part of the ratio w/12.0, where w is the clear "
+               "roadway width in feet between curbs, barriers, or both."),
+        pagina_pdf=76),
+    caracter=Caracter.RECOMENDACION,
+    sesion=LA,
+    nota=("Sobre la losa de aproximacion no hay bordillos ni barreras: w es "
+          "el ancho de la plataforma (columna ancho_plataforma del CSV), "
+          "lectura del proyecto."),
+)
+
+AASHTO_C3_11_6_5_LOSA_APROXIMACION = _cita(
+    id="AASHTO_LRFD_9.C3.11.6.5#LOSA_APROXIMACION",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C3.11.6.5",
+    titulo_numeral="C3.11.6.5",
+    pagina_impresa="3-152",
+    pagina_pdf=206,
+    texto_literal=Verbatim(
+        texto=("This Article relates primarily to approach slabs which are "
+               "supported at one edge by the backwall of an abutment, thus "
+               "transmitting load directly thereto."),
+        pagina_pdf=206),
+    caracter=Caracter.DEFINICION,
+    sesion=LA,
+    nota=("Es lo que AASHTO dice de la losa de aproximacion como elemento: "
+          "apoyada en un borde sobre la estructura, a la que transmite la "
+          "carga. El Manual de Puentes (2.1.4.3.5.3, cortinas) pone ese "
+          "apoyo en el diente superior de la cortina del estribo. En la "
+          "obra, el apoyo es la pared exterior del marco."),
+)
+
+AASHTO_C10_5_2_2_1_LOSA_APROXIMACION = _cita(
+    id="AASHTO_LRFD_9.C10.5.2.2.1#LOSA_APROXIMACION",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C10.5.2.2.1",
+    titulo_numeral="C10.5.2.2.1",
+    pagina_impresa="10-30",
+    pagina_pdf=1319,
+    texto_literal=Verbatim(
+        texto=("To address bridge rideability, the angular break caused by "
+               "differential settlement between either adjacent spans, or a "
+               "span and the approach slab, should be limited to 0.004 "
+               "radians."),
+        pagina_pdf=1319),
+    caracter=Caracter.RECOMENDACION,
+    sesion=LA,
+    nota=("Por analogia [N->]: entre la losa superior del marco (el tramo) "
+          "y la losa de aproximacion, el quiebre angular es el asentamiento "
+          "diferencial del relleno bajo el extremo libre de la losa dividido "
+          "por su luz. Es la regla que liga la longitud de la losa con el "
+          "asentamiento que tiene que cubrir."),
+)
+
+# --- aud2 m-09 (EG-08 de la auditoria de la memoria, 07/12) --- Se citaba
+# como el comentario de 5.12.2.1; el parrafo esta en el CUERPO del articulo
+# (columna izquierda de la pag. 5-205, PDF 564, debajo de «Cast-in-place,
+# longitudinally reinforced slabs...»: medido con las coordenadas de las
+# palabras, x = 86 a 276 pt, la columna del articulo). El caracter no
+# cambia: «may be considered» es un permiso.
+AASHTO_5_12_2_1_CORTANTE = _cita(
+    id="AASHTO_LRFD_9.5.12.2.1#CORTANTE",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="5.12.2.1",
+    titulo_numeral="5.12.2.1—Cast-in-Place Solid Slab Superstructures",
+    pagina_impresa="5-205",
+    pagina_pdf=564,
+    texto_literal=Verbatim(
+        texto=("Slabs and slab bridges designed for moment in conformance "
+               "with Article 4.6.2.3 may be considered satisfactory for "
+               "shear."),
+        pagina_pdf=564),
+    caracter=Caracter.PERMISO,
+    sesion=LA,
+    nota=("Cuerpo de 5.12.2.1 (Cast-in-Place Solid Slab "
+          "Superstructures), no su comentario. La losa de aproximacion es "
+          "una losa maciza "
+          "vaciada en sitio, armada en la direccion del trafico y calculada "
+          "por momento con las franjas de 4.6.2.3, pero no es un puente losa "
+          "(«Slab Superstructures»; Tabla 4.6.2.3-1): el permiso le llega "
+          "por analogia [N->]. Y el mismo articulo lo acompaña de las vigas "
+          "de borde de 9.7.1.4 (cita #VIGAS_DE_BORDE). Tomarlo es la eleccion "
+          "'cortante_losa_aproximacion' [A]; con «verificar_5_7» el cortante "
+          "de 5.7 decide."),
+)
+
+# --- auditoria Fable 09/12 (M-10) --- el cortante de la losa de aproximacion
+# sin el permiso: las vigas de borde y sus estribos.
+AASHTO_5_12_2_1_VIGAS_DE_BORDE = _cita(
+    id="AASHTO_LRFD_9.5.12.2.1#VIGAS_DE_BORDE",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="5.12.2.1",
+    titulo_numeral="5.12.2.1—Cast-in-Place Solid Slab Superstructures",
+    pagina_impresa="5-205",
+    pagina_pdf=564,
+    texto_literal=Verbatim(
+        texto=("Edge beams shall be provided as specified in Article "
+               "9.7.1.4."),
+        pagina_pdf=564),
+    caracter=Caracter.EXIGENCIA,
+    sesion=AUD3,
+    nota=("La frase que sigue al permiso del cortante, en el mismo parrafo: "
+          "quien toma el permiso tiene que dar las vigas de borde."),
+)
+
+AASHTO_9_7_1_4_BORDE = _cita(
+    id="AASHTO_LRFD_9.9.7.1.4#BORDE",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="9.7.1.4",
+    titulo_numeral="9.7.1.4—Edge Support",
+    pagina_impresa="9-8",
+    pagina_pdf=1247,
+    texto_literal=Verbatim(
+        texto=("Unless otherwise specified, at lines of discontinuity, the "
+               "edge of the deck shall either be strengthened or be "
+               "supported by a beam or other line component."),
+        pagina_pdf=1247),
+    caracter=Caracter.EXIGENCIA,
+    sesion=AUD3,
+    nota=("El articulo exime el borde cuando la direccion principal es la "
+          "transversal o hay una barrera continua compuesta con la losa; la "
+          "losa de aproximacion se arma en la direccion del trafico y no "
+          "lleva barrera: sus dos bordes se refuerzan."),
+)
+
+AASHTO_9_7_1_4_ANCHO = _cita(
+    id="AASHTO_LRFD_9.9.7.1.4#ANCHO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="9.7.1.4",
+    titulo_numeral="9.7.1.4—Edge Support",
+    pagina_impresa="9-8",
+    pagina_pdf=1247,
+    texto_literal=Verbatim(
+        texto=("The edge beams may be designed as beams whose width may be "
+               "taken as the effective width of the deck specified in "
+               "Article 4.6.2.1.4."),
+        pagina_pdf=1247),
+    caracter=Caracter.PERMISO,
+    sesion=AUD3,
+    nota=("Al diseñarla como viga rige la regla de las vigas de 5.7.2.3 "
+          "(estribos con V_u > 0.5·φ·V_c), de la que las losas estan "
+          "exceptuadas."),
+)
+
+AASHTO_5_7_2_5_MINIMO = _cita(
+    id="AASHTO_LRFD_9.5.7.2.5#MINIMO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="5.7.2.5",
+    titulo_numeral="5.7.2.5—Minimum Transverse Reinforcement",
+    pagina_impresa="5-62",
+    pagina_pdf=421,
+    texto_literal=Verbatim(
+        texto=("Where transverse reinforcement is required as specified in "
+               "either Article 5.7.2.3 or Article 5.12.5.3.8c, and "
+               "nonprestressed reinforcement is used to satisfy that "
+               "requirement, the area of steel shall satisfy:"),
+        pagina_pdf=421),
+    caracter=Caracter.EXIGENCIA,
+    metodo=AMBOS,
+    sesion=AUD3,
+    nota=("Ec. 5.7.2.5-1, leida por imagen: A_v >= 0.0316·λ·√f'c·b_v·s / f_y "
+          "(in2, ksi, in); en SI, A_v/(b_v·s) >= 0.0830·√f'c/f_y con f'c y "
+          "f_y en MPa."),
+)
+
+AASHTO_5_7_2_6_ESPACIAMIENTO = _cita(
+    id="AASHTO_LRFD_9.5.7.2.6#ESPACIAMIENTO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="5.7.2.6",
+    titulo_numeral="5.7.2.6—Maximum Spacing of Transverse Reinforcement",
+    pagina_impresa="5-63",
+    pagina_pdf=422,
+    texto_literal=Verbatim(
+        texto=("The spacing of the transverse reinforcement shall not exceed "
+               "the maximum permitted spacing, smax, determined as:"),
+        pagina_pdf=422),
+    caracter=Caracter.EXIGENCIA,
+    metodo=AMBOS,
+    sesion=AUD3,
+    nota=("Ecs. 5.7.2.6-1 y -2, leidas por imagen: s_max = 0.8·d_v <= 24.0 in "
+          "si v_u < 0.125·f'c; s_max = 0.4·d_v <= 12.0 in si no."),
+)
+
+AASHTO_C5_7_3_3_VS = _cita(
+    id="AASHTO_LRFD_9.C5.7.3.3#VS",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="C5.7.3.3",
+    titulo_numeral="5.7.3.3—Nominal Shear Resistance",
+    pagina_impresa="5-67",
+    pagina_pdf=426,
+    texto_literal=Verbatim(
+        texto="Where α = 90 degrees, Eq. 5.7.3.3-4 reduces to:",
+        pagina_pdf=426),
+    caracter=Caracter.DEFINICION,
+    metodo=AMBOS,
+    sesion=AUD3,
+    nota=("Ec. C5.7.3.3-1, leida por imagen: V_s = A_v·f_y·d_v·cot θ·λ_duct / "
+          "s. Sin ductos λ_duct = 1; con el simplificado de 5.7.3.4.1, θ = 45 "
+          "grados."),
+)
+
+AASHTO_5_7_3_2_CARA = _cita(
+    id="AASHTO_LRFD_9.5.7.3.2#CARA",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="5.7.3.2",
+    titulo_numeral="5.7.3.2—Sections near Supports",
+    pagina_impresa="5-67",
+    pagina_pdf=426,
+    pagina_pdf_titulo=425,
+    texto_literal=Verbatim(
+        texto=("face of a support, the shear load and shear resistance "
+               "shall be calculated at the face of the support."),
+        pagina_pdf=426),
+    caracter=Caracter.EXIGENCIA,
+    sesion=AUD3,
+    nota=("La frase abre en la pag. 5-66: «In those cases where the "
+          "sectional design model is used and a concentrated load exists "
+          "within dv from the». La rueda puede estar junto al apoyo, de "
+          "modo que el cortante se toma en la cara y no a d_v de ella."),
+)
+
+AASHTO_5_12_7_3_SOMERO = _cita(
+    id="AASHTO_LRFD_9.5.12.7.3#SOMERO",
+    fuente_id="AASHTO_LRFD_9",
+    numeral="5.12.7.3",
+    titulo_numeral="5.12.7.3—Design for Shear in Slabs of Box Culverts",
+    pagina_impresa="5-249",
+    pagina_pdf=608,
+    pagina_pdf_titulo=607,
+    texto_literal=Verbatim(
+        texto=("The provisions of Articles 5.7 and 5.12.8.6 shall apply to "
+               "slabs of box culverts under less than 2.0 ft of fill and to "
+               "sidewalls."),
+        pagina_pdf=608),
+    caracter=Caracter.EXIGENCIA,
+    sesion=LA,
+    nota=("La viga de borde es la franja del borde de la losa superior del "
+          "marco con menos de 2.0 ft: su cortante es el de 5.7 (el del "
+          "armado, `M9.diseno_flexion_corte`), sin la Eq. 5.12.7.3-1 ni el "
+          "permiso de 5.12.2.1, que es de las losas de 4.6.2.3. La accion en "
+          "dos direcciones de 5.12.8.6 bajo la rueda no se verifica (limite "
+          "declarado de M8b, como en el portico)."),
+)
+
+# ---- --- aud3 (cierre de la socavacion) --- Cuando la hoya de la salida no se
+# estima, y las dos medidas contra ella: HEC-14 num. 1.1 y HDS-5 num. 5.8.2.
+HEC14_1_1_PASO_2 = _cita(
+    id="HEC14.1.1#PASO_2",
+    fuente_id="HEC14",
+    numeral="1.1, Step 2",
+    titulo_numeral="1.1 ENERGY DISSIPATOR DESIGN PROCEDURE",
+    pagina_impresa="1-4",
+    pagina_pdf=17,
+    pagina_pdf_titulo=14,
+    texto_literal=Verbatim(
+        texto=("If the exit velocity and flow depth approximates the natural "
+               "flow condition in the downstream channel, the culvert design "
+               "is acceptable."),
+        pagina_pdf=17),
+    caracter=Caracter.RECOMENDACION,
+    sesion=CANALES,
+    nota=("Es el paso 2 de los cinco del procedimiento; la hoya de "
+          "socavacion es el 3, y solo se llega a el si la velocidad es "
+          "mayor. Cuanto es «approximately equal» lo dice el mismo parrafo, "
+          "como guia que hay que revisar en cada sitio: «the ranges of less "
+          "than 10 percent, between 10 and 30 percent, and greater than 30 "
+          "percent». El programa usa el 10 %."),
+)
+
+HDS5_5_8_2_HOYA_NATURAL = _cita(
+    id="HDS5_3ED.5.8.2#HOYA_NATURAL",
+    fuente_id="HDS5_3ED",
+    numeral="5.8.2",
+    titulo_numeral="5.8.2  Selection Guidelines",
+    pagina_impresa="5.25",
+    pagina_pdf=161,
+    texto_literal=Verbatim(
+        texto=("Natural scour holes are used where undermining of the culvert "
+               "outlet will not occur or it is practical to be checked by a "
+               "cutoff wall"),
+        pagina_pdf=161),
+    caracter=Caracter.RECOMENDACION,
+    sesion=CANALES,
+    nota=("Dejar que la hoya se abra es UNA de las medidas, y pide que el "
+          "conducto no se descalce: la pantalla que baja hasta su fondo es "
+          "la forma de impedirlo. Es lo que el proyecto hace donde la hoya "
+          "se calcula con el suelo ensayado."),
+)
+
+HDS5_5_8_2_DISIPADOR = _cita(
+    id="HDS5_3ED.5.8.2#DISIPADOR",
+    fuente_id="HDS5_3ED",
+    numeral="5.8.2",
+    titulo_numeral="5.8.2  Selection Guidelines",
+    pagina_impresa="5.25",
+    pagina_pdf=161,
+    texto_literal=Verbatim(
+        texto=("External Dissipators (HEC-14, Chapters 9, 10, and 11).  "
+               "External dissipators are used where:"),
+        pagina_pdf=161),
+    caracter=Caracter.RECOMENDACION,
+    derivado_de="HDS5_3ED.5.8.2#HOYA_NATURAL",
+    sesion=CANALES,
+    nota=("Sigue una lista que empieza por «Estimated outlet scour hole is "
+          "not acceptable»: el enrocado del Cap. 10 de HEC-14 es la "
+          "alternativa a la hoya y no un añadido a ella. En contra: el num. "
+          "5.3.2 del mismo HDS-5 dice que el apron esta pensado para "
+          "tormentas menores y que para crecidas grandes la proteccion se "
+          "diseña con HEC-14; la del proyecto se dimensiona asi, con el "
+          "caudal de diseño."),
+)
+
+# ---- --- aud3 (cierre) --- HEC-14 num. 7.3, la rapida con bloques (USBR Tipo
+# IX), y el umbral de su embocadura (USBR, Small Canal Structures, 6-3).
+HEC14_7_3_VELOCIDAD = _cita(
+    id="HEC14.7.3#VELOCIDAD",
+    fuente_id="HEC14",
+    numeral="7.3",
+    titulo_numeral="7.3 USBR TYPE IX BAFFLED APRON",
+    pagina_impresa="7-32",
+    pagina_pdf=109,
+    texto_literal=Verbatim(
+        texto=("Based on model studies reported by Peterka, the baffled apron "
+               "design produces velocities at the bottom of the apron equal to "
+               "no more than one-third of the critical velocity if the design "
+               "guidance is followed."),
+        pagina_pdf=109),
+    caracter=Caracter.APROXIMACION,
+    sesion=CANALES,
+    nota=("Sigue: «This approach works satisfactorily with or without "
+          "downstream tailwater and is generally not susceptible to trash or "
+          "debris accumulation». Es la razon de usarla donde el nivel del "
+          "receptor no se conoce o varia."),
+)
+
+HEC14_7_3_LIMITES = _cita(
+    id="HEC14.7.3#LIMITES",
+    fuente_id="HEC14",
+    numeral="7.3",
+    titulo_numeral="7.3 USBR TYPE IX BAFFLED APRON",
+    pagina_impresa="7-33",
+    pagina_pdf=110,
+    pagina_pdf_titulo=109,
+    texto_literal=Verbatim(
+        texto=("The USBR Type IX baffled apron is limited to the following "
+               "site conditions and design limits:"),
+        pagina_pdf=110),
+    caracter=Caracter.APROXIMACION,
+    sesion=CANALES,
+    nota=("Siguen las tres: «1. Culvert/chute slopes of no greater than 50 "
+          "percent (1:2) and no less than 25 percent (1:4). 2. Unit discharge "
+          "less than or equal to 5.6 m3/s/m (60 ft3/s/ft). 3. Approach "
+          "velocity less than critical velocity (Froude number prior to drop "
+          "less than 1)». La velocidad de llegada «recommended», 1.5 m/s menor "
+          "que la critica, es para que el agua no salte sobre las primeras "
+          "filas: con caudales unitarios chicos la critica no llega a 1.5 m/s "
+          "y la recomendacion no se puede cumplir."),
+)
+
+HEC14_7_3_BLOQUES = _cita(
+    id="HEC14.7.3#BLOQUES",
+    fuente_id="HEC14",
+    numeral="7.3",
+    titulo_numeral="7.3 USBR TYPE IX BAFFLED APRON",
+    pagina_impresa="7-33",
+    pagina_pdf=110,
+    pagina_pdf_titulo=109,
+    texto_literal=Verbatim(
+        texto=("The height may be increased as high as 0.9yc, but should not "
+               "be less than 0.8yc."),
+        pagina_pdf=110),
+    caracter=Caracter.RECOMENDACION,
+    sesion=CANALES,
+    nota=("En la pagina siguiente (7-34, PDF 111): «the baffle widths and "
+          "horizontal baffle spacing should be equal to 1.5H, but not less "
+          "than H. Each row should be alternating and partial blocks will "
+          "likely be necessary at the culvert/chute walls». La Figura 7.9 (por "
+          "imagen) da el perfil del bloque: tope de 0.2H, 9 in como minimo, y "
+          "base de H/2 + 0.2H."),
+)
+
+HEC14_7_3_FILAS = _cita(
+    id="HEC14.7.3#FILAS",
+    fuente_id="HEC14",
+    numeral="7.3",
+    titulo_numeral="7.3 USBR TYPE IX BAFFLED APRON",
+    pagina_impresa="7-34",
+    pagina_pdf=111,
+    pagina_pdf_titulo=109,
+    texto_literal=Verbatim(
+        texto=("Four rows of baffles are required to establish full control of "
+               "the flow, although fewer rows have been successful."),
+        pagina_pdf=111),
+    caracter=Caracter.RECOMENDACION,
+    sesion=CANALES,
+    nota=("Antes: «the spacing along the apron slope may be increased such "
+          "that the vertical drop between baffle rows is 0.89H». Despues: «the "
+          "chute is generally extended below the bed level of the downstream "
+          "channel with the lower row of baffles buried to control scour. "
+          "Riprap consisting of 6 to 12-inch rock should be placed at the "
+          "downstream ends of the sidewalls»."),
+)
+
+USBR_DSCS_6_3_UMBRAL = _cita(
+    id="USBR_DSCS.6-3c#UMBRAL",
+    fuente_id="USBR_DSCS",
+    numeral="6-3",
+    titulo_numeral="6-3. Design Considerations",
+    pagina_impresa="302",
+    pagina_pdf=325,
+    pagina_pdf_titulo=324,
+    texto_literal=Verbatim(
+        texto="balance between the inlet and the upstream",
+        pagina_pdf=325),
+    caracter=Caracter.RECOMENDACION,
+    sesion=CANALES,
+    nota=("Apartado (c)(1) «Sill control»: la altura del umbral sale del "
+          "balance de energia entre la embocadura y el canal, hs = Es1 - Esc - "
+          "hi, con hi = 0.5·Δhv y el flujo critico en la cresta. Con hs "
+          "negativo la embocadura baja bajo el fondo del canal, que es la "
+          "llegada rehundida que HEC-14 admite («providing a recessed "
+          "approach»). El mismo apartado pide una embocadura de 2·d1, y el "
+          "(d)(9) muros de tres veces el bloque, normales a la losa. Escaneo "
+          "con OCR: se cita el tramo que sale limpio."),
 )
 
 CITAS: Dict[str, Cita] = {c.id: c for c in _TODAS}

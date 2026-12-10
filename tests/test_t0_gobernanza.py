@@ -492,8 +492,28 @@ def test_hec14_la_cita_T8_y_wsdot_las_tiene_desde_t4():
         "HEC14.1", "HEC14.10.1", "HEC14.10.1.1", "HEC14.10.1.2",
         "HEC14.10.1.3", "HEC14.10.1.4", "HEC14.10.1.5", "HEC14.10.3",
         "HEC14.11.1.3"} for c in de_ve4g), sorted(de_ve4g)
+    # Los canales excavados (2026-12-06) suman DOS del num. 2.1 (el canal de
+    # aproximacion y la entrada deprimida), firmadas por su propia sesion.
+    # Se amplia declarandolo.
+    # Y el cierre de la auditoria 3 (2026-12-09), CUATRO del num. 7.3 (la
+    # rapida con bloques en que termina el canal de salida).
+    de_canales = {c.id for c in hec14 if "canales-excavados" in c.verificado.por}
+    assert de_canales == {
+        "HEC14.2.1.1#APROXIMACION", "HEC14.2.1.2#DEPRIMIDA",
+        "HEC14.7.3#VELOCIDAD", "HEC14.7.3#LIMITES", "HEC14.7.3#BLOQUES",
+        "HEC14.7.3#FILAS",
+        # y el cierre de la socavacion, el paso 2 del procedimiento
+        "HEC14.1.1#PASO_2"}
+    # La correccion del enrocado (2026-12-08) suma TRES de la Sec. 10.1 (el
+    # receptor alto, la salida de la poza ajustada al canal y la proteccion
+    # mas alla de la poza del ejemplo SI), firmadas por su propia sesion. Se
+    # amplia declarandolo.
+    de_enrocado = {c.id for c in hec14 if "enrocado-hec14" in c.verificado.por}
+    assert de_enrocado == {"HEC14.10.1.1#TW_ALTO", "HEC14.10.1.5#PASO_3",
+                           "HEC14.10.1#MAS_ALLA_DE_LA_POZA"}
     assert all("T-8" in c.verificado.por for c in hec14
-               if c.id not in de_ve2 | de_t8_08 | de_ve5_m45 | de_ve4g)
+               if c.id not in de_ve2 | de_t8_08 | de_ve5_m45 | de_ve4g
+               | de_canales | de_enrocado)
     assert {"WSDOT_HM.2-6.3#TC_MINIMO", "WSDOT_HM.2-6.2#T2-2",
             "WSDOT_HM.2-6.2#FRECUENCIA"} <= {c.id for c in reg.citas_de("WSDOT_HM")}
 

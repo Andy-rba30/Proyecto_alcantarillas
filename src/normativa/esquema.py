@@ -611,6 +611,13 @@ class Cita:
     corresponde_en: Tuple[str, ...] = ()
     derivado_de: str = ""
     nota: str = ""
+    # --- aud2 m-06 (H-07 de la auditoria de la memoria, 07/12) --- Una cita
+    # SIN FIRMA porque su fuente no imprime folio (el invariante T6 no deja
+    # firmar una pagina PDF sin paginacion medida), cuyo texto SI se
+    # comprobo en la pagina PDF declarada. La memoria la rotulaba «[cita NO
+    # verificada]», que dice otra cosa: ahora dice «sin folio impreso,
+    # texto comprobado en el PDF N». Solo vale sin `verificado`.
+    texto_comprobado_sin_folio: bool = False
 
     def __post_init__(self) -> None:
         if not isinstance(self.caracter, Caracter):
@@ -667,8 +674,21 @@ class Cita:
         if not esta_por_transcribir(self.pagina_pdf):
             trozos.append(f"PDF {self.pagina_pdf}")
         if self.verificado is None:
-            trozos.append("[cita NO verificada]")
+            trozos.append(rotulo_sin_firma(self))
         return " · ".join(trozos)
+
+
+def rotulo_sin_firma(cita: "Cita") -> str:
+    """
+    --- aud2 m-06 --- El rotulo de una cita sin `verificado`: «[cita NO
+    verificada]», o, si su texto se comprobo en una fuente sin folio
+    (`Cita.texto_comprobado_sin_folio`), «[sin folio impreso: texto
+    comprobado en el PDF N, sin firma]».
+    """
+    if cita.texto_comprobado_sin_folio:
+        return (f"[sin folio impreso: texto comprobado en el PDF "
+                f"{cita.pagina_pdf}, sin firma]")
+    return "[cita NO verificada]"
 
 
 # ===========================================================================

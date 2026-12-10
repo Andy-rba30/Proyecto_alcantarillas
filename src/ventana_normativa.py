@@ -105,7 +105,8 @@ from src.normativa.esquema import (Acotada, AfirmacionNegativa,
                                NoUsada, PendienteDeCondicion, PisoUnico,
                                PorCriterio, PorDatoDeSitio, PorExpresion,
                                QuePasaFuera, ROTULOS_DE_RANGO, TechoUnico,
-                               Usada, esta_por_transcribir)
+                               Usada, esta_por_transcribir,
+                               rotulo_sin_firma)
 
 
 # ===========================================================================
@@ -472,7 +473,10 @@ def _linea_de_cita(cita_id: str) -> str:
     if not esta_por_transcribir(cita.pagina_pdf):
         trozos.append(f"PDF {cita.pagina_pdf}")
     if cita.verificado is None:
-        trozos.append("[cita NO verificada contra el PDF]")
+        # --- aud2 m-06 --- la de una fuente sin folio, con su texto
+        # comprobado, no es «no verificada».
+        trozos.append(rotulo_sin_firma(cita) if cita.texto_comprobado_sin_folio
+                      else "[cita NO verificada contra el PDF]")
     return " · ".join(trozos)
 
 

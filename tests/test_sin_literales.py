@@ -1056,7 +1056,7 @@ CENSO_DE_MARCAS = {
     # marcas son las MISMAS (5 + 2), repartidas por donde vive su tipo:
     # las cinco de la geometría de `SeccionRectangular`/`SeccionCircular` en
     # `conducto.py` y las dos de `CIFRAS_*` en `memoria.py`.
-    "src/modelos/conducto.py": 5,
+    "src/modelos/conducto.py": 7,   # C6: 2 c^2 y sqrt(2) de las cartelas
     "src/modelos/memoria.py": 2,
     # 3 -> 5 en S20, con la Sec. 1.3 ("TW se calcula, no se mide"): el 2 de
     # `perimetro_trapecial` (los DOS taludes de un trapecio), la semilla y la
@@ -1081,8 +1081,13 @@ CENSO_DE_MARCAS = {
     # a porcentaje en el TEXTO del paso 4.3c. 8 -> 9 en VE-4d: el exponente
     # 1.5 de la Ec. 3.9 del HDS-5 (`caudal_sobre_la_plataforma`). 9 -> 10
     # en el paso 4 (caja de entrada): las Ecs. 7.14 y 7.15 de HEC-22
-    # despejadas en `ingreso_a_la_caja` ((2g)^0.5, el 2/3 y el 2g).
-    "src/modulos/M4_control.py": 10,
+    # despejadas en `ingreso_a_la_caja` ((2g)^0.5, el 2/3 y el 2g). 10 -> 11
+    # en hidraulica-envolvente: el 100 que lleva la diferencia entre los dos
+    # metodos a porcentaje en el TEXTO del paso 4.3e.
+    "src/modulos/M4_control.py": 11,
+    # --- hidraulica-envolvente --- 0 -> 1: el mismo 100 de la diferencia
+    # entre los dos metodos, en la celda «Perfil» de la tabla de diseño.
+    "src/modulos/M11_reporte/tablas_diseno.py": 1,
     # 0 -> 9 con la Log Pearson III (2026-12-03): el 3 del tercer momento y
     # del s³ y el n < 3 del (n − 2) del coeficiente de asimetria, ec.
     # (11.3.7) de Chow (tres); y las potencias 3, 4 y 5 de k y las dos
@@ -1117,6 +1122,14 @@ CENSO_DE_MARCAS = {
     # sentencia), el 5/6 del area de cortante del rectangulo y el
     # G = 1/(2(1 + nu)) con E = 1.
     "src/modulos/M8_estructural.py": 62,           # paso 3: % a fraccion de 9.7.3.2
+    # --- losas de aproximacion (M8b) --- 11 en 9 lineas: los tres % a
+    # fraccion (IM de 3.6.2.1 y 3.6.2.2, distribucion de 9.7.3.2), los
+    # w L^2/8 de la viga simple y w L^2/12 de la biempotrada, y el centro
+    # (k + 0.5) de cada tramo de la huella repartida.
+    "src/modulos/M8b_losa_aproximacion.py": 11,
+    # --- auditoria Fable 09/12 (m-5) --- los tres escalones de ru
+    # intermedios del barrido que imprime V7-L.
+    "src/modulos/ML_licuefaccion.py": 4,
     # 1 -> 0 en C7, y por eso desaparece del censo: el `pi/4` de la
     # subpresion se fue a `SeccionCircular.area_exterior`. M8 dejo de
     # saber que forma tiene el conducto, que es justo lo que se buscaba.
@@ -1141,6 +1154,8 @@ CENSO_DE_MARCAS = {
     # del cuerpo se fueron con el diagrama a `diagrama_del_suelo_sobre`,
     # que lo nombra con `LADOS_DEL_TRIANGULO`, como lo nuevo de H1 y H3.
     "src/modulos/M9_cabezal/_criterios.py": 1,
+    # --- cierre de E4/E5 --- la fuerza del tirante, de N a kN.
+    "src/modulos/M9_cabezal/arriostre.py": 1,
     # --- paso 4 --- la caja de entrada: el angulo entre 0 y 90 grados, los
     # tercios y la mitad de los diagramas triangular y rectangular del
     # voladizo, la media losa hasta su eje y el qL^2/8 de la losa de fondo.
@@ -1149,6 +1164,10 @@ CENSO_DE_MARCAS = {
     "src/modulos/M9_cabezal/empujes.py": 3,
     "src/modulos/M9_cabezal/estabilidad_base.py": 3,
     "src/modulos/M9_cabezal/estabilidad_cargas.py": 7,
+    # --- E4/E5 por desempeño --- 10**log d, el antilogaritmo de A11.5.2-3.
+    "src/modulos/M9_cabezal/newmark.py": 1,
+    # --- aleros --- el umbral del aviso del alero largo [A].
+    "src/modulos/M9_cabezal/geometria.py": 1,
     # --- T-9 --- los exponentes de Manning (ecuacion (117)) y el 3/2 de las
     # ecuaciones (4.2) y (4.5) del num. 4.1.2.1 a).
     "src/modulos/M10_espaciamiento.py": 2,
@@ -1156,7 +1175,11 @@ CENSO_DE_MARCAS = {
     # a lo largo del alero de gravedad (el 3 de (h1² + h1·h2 + h2²)/3).
     # 1 -> 2 en el paso 4: las caras y las dos direcciones del acero de la
     # caja de entrada (`caras_de_la_caja`, `renglones_caja_entrada`).
-    "src/modulos/M12_metrados.py": 3,   # +1 arreglos de fallas (cartelas)
+    # +2 canales excavados: los pesos 4 y 6 de la regla de Simpson
+    # (`_simpson`, integral exacta del corte por tramos).
+    "src/modulos/M12_metrados.py": 5,   # +1 arreglos de fallas (cartelas)
+    # aud3 (cierre): el centimetro a que se redondea el bloque de la rapida.
+    "src/modulos/MC_canales.py": 1,
     "src/normativa/extraccion/__main__.py": 5,
     "src/normativa/extraccion/pdf.py": 6,
     "src/normativa/manifiesto.py": 3,

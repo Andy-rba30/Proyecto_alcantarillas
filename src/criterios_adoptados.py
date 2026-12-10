@@ -101,6 +101,7 @@ from src.modelos import (
     modo_de,
 )
 from src.normativa import esquema as _esquema, registro as _registro_normativo
+from src.tolerancias import TOL_UMBRAL_NORMATIVO
 from src.criterios import (
     ARCHIVOS_DE_FICHAS,
     CRITERIOS_DE_FICHAS,
@@ -719,8 +720,47 @@ def criterios_pisados_en_caliente() -> List[str]:
     transcrita, que sigue en el archivo diciendo otra cosa. Un lector de la
     memoria tiene que poder ver esa segunda, con los DOS valores delante; si
     no, tantear y falsear se imprimen igual.
+
+    --- aud2 M-01 --- Un override IGUAL al valor del archivo no pisa nada:
+    la sesion repite lo transcrito (la de la iteracion 17 declara
+    'acceso_mantenimiento_v2b' con el mismo valor del archivo, y la memoria
+    lo imprimia «pisado» y la llamaba TANTEO). Esos van en
+    `criterios_declarados_iguales_al_archivo`.
     """
-    return sorted(c for c in _OVERRIDES if CRITERIOS[c].valor is not None)
+    return sorted(c for c in _OVERRIDES if CRITERIOS[c].valor is not None
+                  and not mismo_valor(_OVERRIDES[c], CRITERIOS[c].valor))
+
+
+def criterios_declarados_iguales_al_archivo() -> List[str]:
+    """
+    --- aud2 M-01 --- Los declarados en caliente con el MISMO valor que el
+    archivo: la sesion los repite y no cambian nada. No son pisados ni
+    rellenos; la memoria los dice aparte para que no se lean como tanteo.
+    """
+    return sorted(c for c in _OVERRIDES if CRITERIOS[c].valor is not None
+                  and mismo_valor(_OVERRIDES[c], CRITERIOS[c].valor))
+
+
+def mismo_valor(a: Any, b: Any) -> bool:
+    """
+    --- aud2 M-01 --- Dos valores de criterio son el mismo: los reales con la
+    tolerancia `TOL_UMBRAL_NORMATIVO` (nunca `==` entre flotantes), las
+    secuencias elemento a elemento sin distinguir lista de tupla (la sesion
+    JSON trae listas donde el archivo tiene tuplas), los dict clave a clave
+    (sin distinguir la clave entera de su texto, como la escribe JSON) y lo
+    demas por igualdad.
+    """
+    if _es_real(a) and _es_real(b):
+        return abs(float(a) - float(b)) <= TOL_UMBRAL_NORMATIVO
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        return len(a) == len(b) and all(mismo_valor(x, y)
+                                        for x, y in zip(a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        ka = {str(k): v for k, v in a.items()}
+        kb = {str(k): v for k, v in b.items()}
+        return set(ka) == set(kb) and all(mismo_valor(ka[k], kb[k])
+                                          for k in ka)
+    return a == b
 
 
 def criterio_efectivo(clave: str) -> Criterio:
@@ -775,6 +815,32 @@ def criterios_sin_consumidor() -> List[str]:
 # ---------------------------------------------------------------------------
 # Coherencia de las etiquetas
 # ---------------------------------------------------------------------------
+
+# --- aud2 (pre-vuelo de iter17) --- La fuente de una ficha que todavia no
+# tiene respaldo documental empieza con este rotulo («PENDIENTE - lo que
+# falta»). Una sola definicion para la guardia de los opcionales y para la
+# memoria, que en su lugar imprime la procedencia de la sesion cuando la
+# corrida declaro el valor con documento y fecha.
+PREFIJO_FUENTE_PENDIENTE = "PENDIENTE"
+_RE_PREFIJO_PENDIENTE = re.compile(
+    r"^\s*" + PREFIJO_FUENTE_PENDIENTE + r"\s*[-:–—]?\s*",
+    re.IGNORECASE)
+
+
+def fuente_pendiente(fuente: Optional[str]) -> bool:
+    """True si la fuente de la ficha es «PENDIENTE» (sin respaldo todavia)."""
+    return str(fuente or "").strip().upper().startswith(
+        PREFIJO_FUENTE_PENDIENTE)
+
+
+def lo_que_pide_la_fuente(fuente: Optional[str]) -> str:
+    """
+    La fuente sin el rotulo «PENDIENTE»: lo que la ficha espera que sustente
+    el valor (un ensayo, un estudio, un documento). Cadena vacia si la ficha
+    no dice mas que «PENDIENTE».
+    """
+    return _RE_PREFIJO_PENDIENTE.sub("", str(fuente or ""), count=1).strip()
+
 
 ETIQUETAS_VALIDAS = ("N", "N->", "S", "C", "A")
 
@@ -1721,7 +1787,7 @@ def _verificar_criterio(clave: str, c: Criterio) -> None:
         # archivo: la norma que `fuente` cita. Sin ese defecto, `valor=None`
         # no significa "se aplica lo normativo", significa "no hay nada", y
         # marcarlo opcional convierte un vacio en un silencio.
-        if not c.fuente or c.fuente.strip().upper().startswith("PENDIENTE"):
+        if not c.fuente or fuente_pendiente(c.fuente):
             raise ValueError(
                 f"'{clave}' es opcional y su fuente es {c.fuente!r}. Un "
                 "criterio opcional refina un valor que la norma YA fija: su "
@@ -2036,7 +2102,20 @@ def reporte_criterios(solo_usados: bool = True, *,
         if c.de_catalogo:
             out.append(f"     DE CATALOGO   : {c.de_catalogo}")
         out.append(f"     Justificacion : {c.justificacion}")
-        out.append(f"     Fuente        : {c.fuente}")
+        # --- aud2 (pre-vuelo de iter17) --- con la procedencia de la sesion
+        # (documento y fecha), en lugar de «PENDIENTE»: la misma regla que
+        # el renglon «Fuente» de la memoria HTML (M11 `_fuente_de_la_ficha`).
+        procedencia = None if contexto is None else contexto.procedencia_de(k)
+        if (fuente_pendiente(c.fuente) and procedencia is not None
+                and procedencia.entregable()):
+            out.append(f"     Fuente        : {procedencia.documento()} -- "
+                       f"declarado el {procedencia.fecha} en la sesion de "
+                       "esta corrida")
+            if lo_que_pide_la_fuente(c.fuente):
+                out.append("     La ficha pide : "
+                           f"{lo_que_pide_la_fuente(c.fuente)}")
+        else:
+            out.append(f"     Fuente        : {c.fuente}")
         if c.reemplazado_por:
             out.append(f"     Se sustituye por: {c.reemplazado_por}")
         if c.sensibilidad:

@@ -1115,3 +1115,59 @@ mueve:
 Regenerada otra vez sobre `1b9aeb2`, con los cambios del dictamen del consultor: sólo las dos
 huellas (criterios y hoja de ruta) y, en la memoria completa, la ficha de
 `techos_de_transcripcion_fase_6`, que suma `'D85_m' (m)`. Ningún número se mueve.
+
+## 31. hidraulica-envolvente: el valor de archivo de `metodo_control_salida` pasa a `envolvente` (2026-12-07)
+
+Regenerada con `sh tests/linea_base_familia_c/regenerar.sh` (con `PYTHON` apuntando al Python 3.13
+del proyecto). La carga de control de salida se calcula con la aproximación y con el perfil y se
+adopta la mayor (paso 4.3e, fundamento F4.ENVOLVENTE). En los puntos de la línea base las dos
+reglas dan el mismo remanso o rige la aproximación, salvo el punto bajo control de entrada cuyo
+remanso S1 no alcanza la entrada: allí la aproximación no da carga y el perfil da H + y_salida −
+S·L. Lo que se mueve:
+
+- La huella `criterios_sha1` en los JSON y en las memorias, y la ficha del criterio
+  (`valor` = «envolvente», concepto y justificación).
+- `HW_salida_m` de ese punto: de `null` («no se forma») a 0.311 m, y su línea «Control» de la
+  CLI (`salida 0.311`). Gobierna la entrada igual (0.572 m).
+- El JSON suma `perfil_metodo`, `perfil_HW_por_aproximacion_m`, `perfil_HW_por_perfil_m`,
+  `perfil_rige_envolvente` y `perfil_diferencia_envolvente`; la línea «Perfil» de la CLI dice
+  las dos cargas y cuál rige.
+- Las memorias suman el paso 4.3e y el 4.3d imprime H + y_salida − S·L y cita
+  `HDS5_3ED.3.5.3#OPCIONES`.
+
+**Diámetros, secciones, materiales, HW gobernante, controles y verificaciones movidos: ninguno.**
+
+## 32. Licuación por desempeño y cierre de condiciones (2026-12-08)
+
+Regenerada con `sh tests/linea_base_familia_c/regenerar.sh` (con `PYTHON` apuntando al Python 3.13
+del proyecto), en la rama `claude/desempeno-licuacion` (ficha LIC-01). Lo que se mueve:
+
+- La huella `criterios_sha1` y el conteo de la memoria (195 → 196 criterios): entra
+  `ru_suelo_lateral_licuado` [C] (= 1), el r<sub>u</sub> del suelo lateral licuado de V7-L.
+- El alcance declarado suma la entrada `configuracion_licuada` (ficha LIC-01: la configuración
+  licuada de AASHTO 10.5.4.2 no se calcula) y reescribe las de T7B-09 y VE7-01, que decían «no
+  se itera», con lo que de verdad pasa (se verifica tal como llega y, si no cumple, la fila sale
+  NO CUMPLE).
+- El JSON suma `riesgos_aceptados` en el expediente y en cada punto (vacíos: ningún punto de la
+  línea base declara la licuación por desempeño) y `procedencia_caudal` en cada punto (`null`).
+  La memoria completa y la resumida suman la fila «Riesgos aceptados por desempeño» (0).
+- La condición y la verificación no evaluada de la socavación dicen qué falta: «falta el suelo
+  del lecho (`material_lecho_salida`, …)» en vez de remitir a dos claves.
+
+**Diámetros, secciones, materiales, HW, verificaciones y bloqueos movidos: ninguno.** Los CSV de
+resumen y la memoria del punto cajón no cambian.
+
+## 33. Auditoría Fable del 09/12: aceptación con rol, alcance y durabilidad (2026-12-09)
+
+Regenerada en la rama `claude/aud3-cierre` (B-1, M-4, M-8, M-10). Lo que se mueve:
+
+- La huella `criterios_sha1`: cambian `clase_concreto_losa_entrega` (admite f'c en MPa) y el
+  valor de archivo de `cortante_losa_aproximacion` (`verificar_5_7`).
+- El alcance declarado suma `armado_del_vano_y_de_la_losa_de_entrega` (ficha AUD3-01) y el
+  texto de `configuracion_licuada` dice de quién es la aceptación; las memorias suman los
+  «Límites declarados» (ficha AUD3-02).
+- Una condición del cierre más, del proyecto: la durabilidad de los materiales sin ningún
+  ensayo declarado (la línea base no declara ninguno). Sale en la CLI, el JSON y la memoria.
+
+**Diámetros, secciones, materiales, HW, verificaciones y bloqueos movidos: ninguno.** Los CSV de
+resumen y la memoria del punto cajón no cambian.

@@ -410,8 +410,12 @@ def test_d2_guardia_quien_lee_el_nf_es_la_fase_8_y_el_cabezal():
     # --- VE-5 met --- Y la Fase 11: el metrado de la excavacion la parte en
     # «en seco» y «bajo agua» por el freatico del punto (EG-2013 501.01,
     # `M12.renglones_excavacion`). No juzga nada: clasifica la partida.
+    # --- desempeño de la licuacion (2026-12-08) --- Y la Fase 0-bis, para
+    # V7-L: la flotacion con la sobrepresion de poros del suelo lateral
+    # licuado, solo si el punto licua; sin base bajo el NF medido no hay
+    # fila (`ML.flotacion_con_suelo_lateral_licuado`). V7 sigue igual.
     assert _lectores_del_nf() == {"M8_estructural", "M9_cabezal",
-                                  "M12_metrados"}
+                                  "M12_metrados", "ML_licuefaccion"}
 
 
 def _fila_del_contrato(columna: str) -> str:
@@ -719,8 +723,19 @@ def test_h2_guardia_el_valor_de_archivo_de_todos_los_criterios_sigue_pasando():
     # 178 al integrar Winkler (claude/winkler, paso 5):
     # 'reaccion_suelo_portico'.
     # 179 con los arreglos de fallas (punto 1): 'subrasante_referencia_v4'; 181
-    # con el punto 2: 'cartelas_portico' y 'rango_cartelas_portico'.
-    assert len(ca.CRITERIOS) == 181 and barridos > 100, (len(ca.CRITERIOS),
+    # con el punto 2: 'cartelas_portico' y 'rango_cartelas_portico'; 184 con el
+    # cierre C2: 'relleno_estructuras_sobre_clave_m', 'cama_marco' y
+    # 'revestimiento_talud_entrada'; 186 con el cierre C4:
+    # 'espesor_min_practico_enrocado_m' y 'clase_min_enrocado'; 188 con
+    # los canales excavados: 'borde_libre_canal_excavado_m' y
+    # 'lectura_talud_referencial_corte'; 193 con las losas de aproximacion
+    # (M8b): 'longitud_losa_aproximacion_m', 'espesor_losa_aproximacion',
+    # 'apoyo_losa_aproximacion_m', 'asentamiento_relleno_losa_aproximacion_m'
+    # y 'cortante_losa_aproximacion'; 194 con el relleno con la geometria
+    # real: 'separacion_secciones_relleno_m'; 195 con la reserva de la losa
+    # superior del marco: 'aprovechamiento_max_losa_superior_marco'; 196
+    # con el desempeño de la licuacion: 'ru_suelo_lateral_licuado' (V7-L).
+    assert len(ca.CRITERIOS) == 196 and barridos > 100, (len(ca.CRITERIOS),
                                                           barridos)
 
 

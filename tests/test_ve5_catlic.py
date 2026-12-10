@@ -316,7 +316,11 @@ def test_6_licua_sin_mitigacion_bloquea_y_con_ella_cumple_con_aviso(mw):
         id_punto="A-01", NF_profundidad_m=1.4,
         declarada=_declarada(resultado="licua",
                              mitigacion="columnas de grava bajo el terraplen"))
+    # --- aud2 M-04 --- no detiene el punto, pero no es un cumplimiento: la
+    # mitigacion no se verifica y la fila queda condicionada (indicador).
     assert v.cumple and "columnas de grava" in v.avisos[0]
+    assert v.estado is EstadoDeVerificacion.INDICADOR
+    assert ML.condicion_de_licuefaccion(v) is not None
 
 
 @pytest.mark.parametrize("malo", [

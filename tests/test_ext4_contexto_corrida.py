@@ -559,6 +559,9 @@ LECTURAS_ESTATICAS = {
     # del modificado por ultima vez. Es una lectura del DISCO, como la que
     # ya hacia `fecha_archivo(ARCHIVO_CRITERIOS)`, no del estado del proceso.
     "ca.archivo_de_criterios_mas_reciente",
+    # aud2 (pre-vuelo de iter17): dos funciones PURAS del texto de la fuente
+    # de una ficha (si dice «PENDIENTE» y que pide); no leen estado.
+    "ca.fuente_pendiente", "ca.lo_que_pide_la_fuente",
 }
 
 
